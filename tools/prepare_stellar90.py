@@ -185,6 +185,48 @@ NAVAL_PLAN = 'common/scripted_triggers/sihai_plan.txt'
 NAVAL_PEACE = 'common/scripted_triggers/sihai_peace.txt'
 
 
+def frontier_inputs(text):
+    """Use the commitment's exact stock test during preparation and execution."""
+    # The complement of >450 / >650 includes equality. Check both goods
+    # for a hybrid. Keep the existing civilian and research branches intact.
+    short = block(text, '^sh_course48_short')
+    old = '''            has_country_flag = sh_aim31_edge
+            OR = {
+                AND = { country_uses_bio_ships = no has_resource = { type = alloys amount < 450 } }
+                AND = { country_uses_bio_ships = yes has_resource = { type = food amount < 650 } }
+            }'''
+    need(short.count(old) == 1, 'Review frontier preparation supplies')
+    # This branch is reached through the deepest civilian eligibility chain.
+    # Reuse the assembled three stock checks without adding a ninth call.
+    stock = block(text, '^sh_w98_stock').partition('{')[2].rsplit('}',1)[0]
+    deficit = 'NAND = {\n' + '\n'.join('                '+line.strip() for line in stock.splitlines()
+                                      if line.strip()) + '\n            }'
+    arm = '            has_country_flag = sh_aim31_edge\n            '+deficit
+    text = text.replace(short, short.replace(old, arm), 1)
+
+    pause = block(text, '^sh_route50_pause')
+    old = '''                AND = {
+                    country_uses_bio_ships = no
+                    OR = {
+                        has_resource = { type = alloys amount < 450 }
+                        sh_due46 = { GOOD = alloys MONTHS = 12 }
+                    }
+                }
+                AND = {
+                    country_uses_bio_ships = yes
+                    OR = {
+                        has_resource = { type = food amount < 650 }
+                        sh_due46 = { GOOD = food MONTHS = 12 }
+                    }
+                }'''
+    need(pause.count(old) == 1, 'Review frontier interruption supplies')
+    tests = '''                sh_w98_stock = no
+                AND = { stellarai_alloy_navy = yes sh_due46 = { GOOD = alloys MONTHS = 12 } }
+                AND = { stellarai_food_navy = yes sh_due46 = { GOOD = food MONTHS = 12 } }
+                AND = { stellarai_mineral_navy = yes sh_due46 = { GOOD = minerals MONTHS = 12 } }'''
+    return text.replace(pause, pause.replace(old, tests), 1)
+
+
 def naval_inputs(text, path):
     """Use the budget's own navy classes in the staged Sihai triggers only.
 
@@ -237,6 +279,7 @@ def naval_inputs(text, path):
         replace('sh_w98_base', net=('> 4', '> 6'))
         replace('sh_w98_stock', stock=full)
         replace('sh_w98_consider', stock=(250, 350), indent=12)
+        text = frontier_inputs(text)
         replace('sh_posture42_reserve', net=('>= 0', '>= 0'), protect_alloys=True)
         replace('sh_posture42_reserve', stock=full, monthly=True)
     else:

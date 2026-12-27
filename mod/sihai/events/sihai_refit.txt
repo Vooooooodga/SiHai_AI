@@ -42,6 +42,7 @@ country_event = {
         }
     }
     immediate = {
+        sh151_note_loss = yes
         if = {
             limit = { has_country_flag = sh_refit28_loss }
             set_timed_country_flag = { flag = sh_refit141_pair days = 1280 }

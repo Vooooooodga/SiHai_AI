@@ -39,6 +39,7 @@ _DELIVERY = {
 }
 _PREFLIGHT = {
     'before':'复核前尝试买入舰材',
+    'preparing':'上述尝试发生在旧条件会拦截的备料阶段',
     'paid_alloys':'复核前已付费买入合金',
     'paid_food':'复核前已付费买入食物',
     'paid_minerals':'复核前已付费买入矿物',
@@ -236,9 +237,21 @@ def report(rows: list[tuple[int, str]]) -> list[str]:
     if sum(pending.values()) or unmatched:
         purchases=sum(value for k,value in pending.items() if k.startswith('paid_'))
         lines.append(f'推迟动员期间，复核前尝试采购 {pending["before"]} 次，确认支付且目标一致 {purchases} 次，'
+                     f'尝试中处于备料阶段 {pending["preparing"]} 次，'
                      f'无法绑定的买前或成交记录 {unmatched} 条。付费后复核通过 {pending["resumed"]}，'
                      f'被打断 {pending["preempted"]}，目标不再合格 {pending["invalid"]}，'
                      f'仍未准备好 {pending["unready"]}。不计入正式动员付款，未到复核日或失联可能缺少结果。')
+    relief = Counter()
+    for _, msg in rows:
+        match = re.fullmatch(r'SIHAI151 RELIEF ([a-z0-9_]+) issuer=.+',msg)
+        if match:
+            relief[match[1]] += 1
+    if relief:
+        lines.append(f'游牧援军，防御战损记录 {relief["loss"]} 条，申请 {relief["request"]}，'
+                     f'已发布 {relief["issued"]}，发布未确认 {relief["issue_unknown"]}。'
+                     f'同次贸易库存减少一万 {relief["trade_delta_minus_10000"]}，扣费未确认 {relief["cost_unknown"]}。'
+                     f'确认受雇并加入原防守方 {relief["hired_and_joined"]}，结束未确认 {relief["ended_unconfirmed"]}，'
+                     f'观察到多场战争并存 {relief["additional_war"]}。不代表舰队已抵达或开火。')
     if lines:
         lines.insert(0, '按发起国 → 目标国核对。单国参战记录不能用来推断对手。国名可能重复或变更。')
         if not pairs:

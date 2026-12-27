@@ -162,6 +162,10 @@ def trace_market(mod):
       limit = { root = { has_country_flag = sh_w142_review@prev } }
       root = { set_timed_country_flag = { flag = sh150_before@prev days = 1 } }
       log = "SIHAI150 PREFLIGHT before \\[Root.GetName] / \\[This.GetName]"
+      if = {
+       limit = { root = { sh_mode30_inputs = yes sh_mode30_civil = no } }
+       log = "SIHAI150 PREFLIGHT preparing \\[Root.GetName] / \\[This.GetName]"
+      }
      }
     }
     else = { log = "SIHAI150 PREFLIGHT unbound_before" }

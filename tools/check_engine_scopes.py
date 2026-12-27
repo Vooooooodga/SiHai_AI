@@ -165,6 +165,7 @@ ITER = {}
 for output, suffixes in {
     'country':'country neighbor_country relation attacker defender war_participant subject',
     'agreement':'agreement',
+    'mission':'issued_mission',
     'war':'war', 'colony':'owned_colony', 'ship':'owned_ship',
     'galactic_object':'neighbor_system system_within_border',
     'planet':'owned_planet system_planet', 'starbase':'owned_starbase owned_nonprimary_starbase',
@@ -1264,7 +1265,8 @@ def check_scopes(mod, docs, base, profile=None, collection=None):
             if name.startswith('sh149_'):
                 check_role(body,'condition')
                 walk(body,('country',),('country',),{},name,name)
-        inputs={'sh_w98_base','sh_w98_stock','sh_w98_consider','sh_posture42_reserve','sh_arm43_funds'}
+        inputs={'sh_w98_base','sh_w98_stock','sh_w98_consider','sh_posture42_reserve','sh_arm43_funds',
+                'sh_course48_short','sh_route50_pause'}
         for filename in ('sihai_plan.txt','sihai_peace.txt'):
             for name,body,_ in statements(folder/'scripted_triggers',filename):
                 if name in inputs:

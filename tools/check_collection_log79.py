@@ -95,6 +95,12 @@ def report_war_windows(records, start, last):
                       '仅本项使战备成立',states['additional'],'选择器不一致',states['inconsistent'],
                       '另满足造舰权重 ×1.45 的国家条件',factor,'同期窗口内下水事件',count(receipt),
                       '。乘数还需匹配舰材，取样不证明预算重算或下单，完工可能来自旧订单。')
+        relief = Counter(msg.split()[2] for msg in segment if msg.startswith('SIHAI151 RELIEF ') and len(msg.split()) >= 4)
+        if relief:
+            print('防御援军，本段战损记录',relief['loss'],'申请',relief['request'],'已发布',relief['issued'],
+                  '发布未确认',relief['issue_unknown'],'即时贸易库存减少一万',relief['trade_delta_minus_10000'],
+                  '费用未确认',relief['cost_unknown'],'受雇并在原战防守方',relief['hired_and_joined'],
+                  '结束未确认',relief['ended_unconfirmed'],'。各步按发生时间计数，可能跨段，不代表舰队抵达。')
         extra, existing = (count('SIHAI150 FRONTIER '+key+' ') for key in ('additional','existing'))
         if extra or existing:
             print('已选中的邻国依靠边疆利益才合格',extra,'次，原条件已合格',existing,'次。选中后仍需表决。')
@@ -652,7 +658,7 @@ def last_campaign(game, version, edition=None):
             first_master = first_master or date
             last_master = date
         if message.startswith(('SIHAI FRONT entered ', 'SIHAI FRONT national hull lost ', 'SIHAI142 NAVY ', 'SIHAI143 NAVY ',
-                               'SIHAI149 NAVY ', 'SIHAI149 PURCHASE ', 'SIHAI150 DELIVERY ', 'SIHAI150 PREFLIGHT ', 'SIHAI150 FRONTIER ', 'SIHAI ARM own launch during watch ', 'SIHAI MUSTER own launch observed ',
+                               'SIHAI151 RELIEF ', 'SIHAI149 NAVY ', 'SIHAI149 PURCHASE ', 'SIHAI150 DELIVERY ', 'SIHAI150 PREFLIGHT ', 'SIHAI150 FRONTIER ', 'SIHAI ARM own launch during watch ', 'SIHAI MUSTER own launch observed ',
                                'SIHAI141 STATION ', 'SIHAI141 REFIT ', 'SIHAI139 FOOD ', 'SIHAI139 REFIT ', 'SIHAI137 REFIT ', 'SIHAI137 DEFER ', 'SIHAI REFIT ', 'SIHAI FRONT late launch cleared warning ',
                                'SIHAI85 PEACE ', 'SIHAI PEACE ', 'SIHAI WAR repeated home loss ')):
             war_records.append((date, message))

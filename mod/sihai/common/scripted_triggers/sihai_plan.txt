@@ -1812,12 +1812,46 @@ sh_w98_consider = {
         }
     }
 }
-# Shared by the one deferred vote and the intervening market check.
-# No payment or approval after losing the original mandate.
+# ROOT is the claimant. The target is PREV during shopping, FROM at review.
+# A change of status or suzerain cannot transfer permission to spend.
+sh151_review_rights = {
+    is_same_value = root
+    OR = {
+        AND = { is_subject = no has_country_flag = sh151_review_independent }
+        AND = {
+            is_subject = yes
+            exists = overlord
+            has_country_flag = sh151_review_liege@root.overlord
+            $PEER$ = {
+                NOR = { is_same_value = root.overlord has_overlord = root has_overlord = root.overlord }
+            }
+            any_agreement = {
+                owner = { is_same_value = root.overlord }
+                target = { is_same_value = root }
+                OR = {
+                    has_term_value = { term = subject_diplomacy value = subject_can_do_diplomacy }
+                    has_term_value = { term = subject_diplomacy value = subject_can_do_diplomacy_but_not_vote }
+                }
+            }
+        }
+    }
+}
+# Both callers require an active, settled AI. Keep the managed development
+# checks, but preparation for THIS shortage cannot bar its own purchase.
+# The final hearing still checks normal civil permission and full stocks.
 sh150_review_preempted = {
     OR = {
         NOT = { has_country_flag = sh_aim31_edge }
-        sh_mode30_civil = no
+        NOT = { has_country_flag = sh_mode30_valid }
+        NOT = { check_variable = { which = sh_mode30 value = 0 } }
+        sh_d35_hold = yes
+        sh_peace39_clear = no
+        sh_task290_live = yes
+        has_country_flag = sh_n71_committed
+        has_country_flag = sh_vote_open
+        has_country_flag = sh_debate
+        has_country_flag = sh_review47_pending
+        has_country_flag = sh_mask99_standby
         sh_mode30_alarm = yes
         sh_urgent_front = yes
         sh_free = no

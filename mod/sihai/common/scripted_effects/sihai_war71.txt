@@ -1,3 +1,127 @@
+# sihaiwater.280 already verified the ROOT empire, hostile FROM and loss
+# of an owned combat ship. Do not issue orders in a destruction callback.
+sh151_note_loss = {
+    if = {
+        limit = {
+            has_nomads_dlc = yes
+            count_war = { count = 1 limit = { always = yes } }
+        }
+        every_war = {
+            limit = {
+                sh151_main_defence = yes
+                is_war_participant = { who = from side = attackers }
+            }
+            set_timed_war_flag = { flag = sh151_loss@root days = 360 }
+            log = "SIHAI151 RELIEF loss issuer=\\[Root.GetName]"
+        }
+    }
+}
+
+# Quarterly, after the war plan. Nomads owns payment, eligibility, expiry
+# and entry into combat. The target restricts pickup, not acceptance.
+sh151_seek_relief = {
+    if = {
+        limit = { sh151_needs_relief = yes sh151_may_request = yes }
+        random_relation = {
+            limit = { sh151_nomad_contact = yes }
+            # Only a previous hire observed in our own defence counts.
+            weights = {
+                base = 1
+                modifier = { factor = 2 root = { has_country_flag = sh151_prior_service@prev } }
+            }
+            save_event_target_as = sh151_nomad
+            root = {
+                # At most one attempt per war, including an ambiguous result.
+                every_war = { set_war_flag = sh151_requested@root }
+                set_timed_country_flag = { flag = sh151_relief_rest days = 2160 }
+                export_resource_stockpile_to_variable = { resource = trade variable = sh151_before }
+                log = "SIHAI151 RELIEF request issuer=\\[Root.GetName] operator=\\[event_target:sh151_nomad.GetName]"
+                issue_contract = {
+                    contract = contract_join_war
+                    location = capital_scope
+                    target = event_target:sh151_nomad
+                }
+                export_resource_stockpile_to_variable = { resource = trade variable = sh151_after }
+                if = {
+                    limit = {
+                        has_country_flag = join_war_contract_active
+                        any_issued_mission = { is_mission_type = contract_join_war }
+                    }
+                    set_timed_country_flag = { flag = sh151_relief_live days = 1800 }
+                    set_timed_country_flag = { flag = sh151_operator@prev days = 1980 }
+                    set_timed_country_flag = { flag = sh151_followup days = 1980 }
+                    every_war = { set_timed_war_flag = { flag = sh151_relief_war@root days = 1800 } }
+                    log = "SIHAI151 RELIEF issued issuer=\\[Root.GetName] operator=\\[event_target:sh151_nomad.GetName]"
+                }
+                else = { log = "SIHAI151 RELIEF issue_unknown issuer=\\[Root.GetName]" }
+                # A callback proves issuance only. If no immediate debit was
+                # observed, stop new SiHai requests for this issuer. Do not
+                # infer payment from later stockpiles or debit it ourselves.
+                subtract_variable = { which = sh151_before value = 10000 }
+                if = {
+                    limit = { check_variable = { which = sh151_after value = sh151_before } }
+                    log = "SIHAI151 RELIEF trade_delta_minus_10000 issuer=\\[Root.GetName]"
+                }
+                else = {
+                    set_country_flag = sh151_unverified_cost
+                    log = "SIHAI151 RELIEF cost_unknown issuer=\\[Root.GetName]"
+                }
+                clear_variable = sh151_before
+                clear_variable = sh151_after
+            }
+        }
+    }
+}
+
+# Quarterly, even after peace. Only the named operator joining the original
+# defence with the issuer's vanilla hiring flag counts. No claim about fleet
+# travel, engagement or victory. Do not cancel native contracts on war changes.
+sh151_review_relief = {
+    if = {
+        limit = { has_country_flag = sh151_followup }
+        if = {
+            limit = {
+                count_war = { count > 1 limit = { always = yes } }
+                NOT = { has_country_flag = sh151_second_front }
+            }
+            set_timed_country_flag = { flag = sh151_second_front days = 1980 }
+            log = "SIHAI151 RELIEF additional_war issuer=\\[Root.GetName]"
+        }
+        every_war = {
+            limit = { has_war_flag = sh151_relief_war@root }
+            every_defender = {
+                limit = {
+                    root = {
+                        has_country_flag = sh151_followup
+                        has_country_flag = sh151_operator@prev
+                        has_country_flag = hired_nomad_merc@prev
+                    }
+                }
+                root = {
+                    remove_country_flag = sh151_followup
+                    remove_country_flag = sh151_relief_live
+                    remove_country_flag = sh151_prior_service@prev
+                    set_timed_country_flag = { flag = sh151_prior_service@prev days = 3600 }
+                }
+                log = "SIHAI151 RELIEF hired_and_joined issuer=\\[Root.GetName] operator=\\[This.GetName]"
+            }
+        }
+        if = {
+            limit = {
+                has_country_flag = sh151_followup
+                OR = {
+                    NOT = { has_country_flag = sh151_relief_live }
+                    NOT = { any_war = { has_war_flag = sh151_relief_war@root } }
+                    NOT = { any_issued_mission = { is_mission_type = contract_join_war } }
+                }
+            }
+            remove_country_flag = sh151_followup
+            remove_country_flag = sh151_relief_live
+            log = "SIHAI151 RELIEF ended_unconfirmed issuer=\\[Root.GetName]"
+        }
+    }
+}
+
 # Quarterly country event. The acting empire is both ROOT and THIS.
 # Only the strategic posture is renewed. Movement, combat and production
 # remain engine decisions. The military triggers recheck feasibility as

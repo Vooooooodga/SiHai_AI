@@ -245,6 +245,8 @@ PREFLIGHT = '''NOT = { is_variable_set = sh142_bid }
    }
    sh150_review_preempted = no
    sh_posture42_hold = no
+   used_naval_capacity_percent < 0.8
+   has_resource = { type = energy amount > 400 }
    sh_w98_stock = no
    sh_w98_consider = yes
    NAND = { is_difficulty > 3 sh_risk46 = { MONTHS = 24 } }
@@ -253,7 +255,10 @@ PREFLIGHT = '''NOT = { is_variable_set = sh142_bid }
     limit = { root = { has_country_flag = sh_w142_review@prev } }
    }
    any_neighbor_country = {
-    root = { has_country_flag = sh_w142_review@prev }
+    root = {
+     has_country_flag = sh_w142_review@prev
+     sh151_review_rights = { PEER = prev }
+    }
     sh_w30_contact = yes
    }'''
 
@@ -436,8 +441,11 @@ def verify(base, root):
          '请复核动员、盟友预警和战后警戒的舰材采购次序')
     need('limit={sh_mask80_route=yes}if={limit={OR={sh135_build_alloys=yes' in gates
          and 'which=sh142_bidvalue=7}}}if={limit={NOT={is_variable_set=sh142_bid}has_country_flag=sh_w98_wait' in gates
-         and 'sh_w98_stock=nosh_w98_consider=yes' in gates
-         and 'root={has_country_flag=sh_w142_review@prev}sh_w30_contact=yes}}set_variable={which=sh142_bidvalue=8}' in gates
+         and 'sh150_review_preempted=nosh_posture42_hold=noused_naval_capacity_percent<0.8'
+             'has_resource={type=energyamount>400}sh_w98_stock=nosh_w98_consider=yes' in gates
+         and 'count_neighbor_country={count=1limit={root={has_country_flag=sh_w142_review@prev}}}'
+             'any_neighbor_country={root={has_country_flag=sh_w142_review@prevsh151_review_rights={PEER=prev}}'
+             'sh_w30_contact=yes}}set_variable={which=sh142_bidvalue=8}' in gates
          and 'which=sh142_bidvalue=8}}sh150_muster_yard=yes' in gates
          and gates.count('flag=sh150_prefundeddays=190') == 1
          and gates.count('which=stellarai_market_batch_capvalue=@stellarai_market_small_batch') == 2

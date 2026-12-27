@@ -1,3 +1,87 @@
+# ROOT issues the offer. Record the destroyed ship on its actual war, not
+# on a country that can be fighting a different enemy by the next quarter.
+sh151_main_defence = {
+    exists = defender
+    defender = { is_same_value = root }
+}
+
+# Country scope. Loss and posture are mandatory even for commercial or
+# interventionist empires. Isolationists wait for a more serious emergency.
+sh151_needs_relief = {
+    sh_posture42_guard = yes
+    sh_front64_free = yes
+    sh_aid28_outstanding = no
+    OR = {
+        # Current alarms interrupt the quarterly war plan. A recent
+        # battle at home can still matter once that alarm has lifted.
+        has_country_flag = sh_home53_recent
+        used_naval_capacity_percent < 0.25
+        AND = {
+            used_naval_capacity_percent < 0.45
+            is_xenophobe = no
+            is_pacifist = no
+            OR = { is_militarist = yes is_xenophile = yes sh_war71_industry = yes }
+        }
+    }
+}
+
+# As in nomads.3001, test issuer opinion, not the candidate's private
+# assessment. Only the operator and the game decide whether to accept.
+sh151_nomad_contact = {
+    is_nomadic = yes
+    has_communications = root
+    can_accept_contracts_trigger = yes
+    is_subject = no
+    has_federation = no
+    NOR = {
+        is_at_war_with = root
+        is_hostile = root
+        has_defensive_pact = root
+    }
+    root = {
+        opinion_level = { who = prev level >= neutral }
+        NOT = { is_hostile = prev }
+    }
+}
+
+sh151_may_request = {
+    is_at_war = yes
+    is_subject = no
+    has_nomads_dlc = yes
+    NOR = {
+        has_country_flag = sh151_relief_rest
+        has_country_flag = sh151_relief_live
+        has_country_flag = sh151_unverified_cost
+        has_country_flag = join_war_contract_active
+        has_valid_civic = civic_inwards_perfection
+    }
+    count_war = { count = 1 limit = { always = yes } }
+    any_war = {
+        sh151_main_defence = yes
+        has_war_flag = sh151_loss@root
+        defender_war_exhaustion < 0.6
+        attacker_war_exhaustion < 0.6
+        NOR = {
+            has_war_flag = sh151_requested@root
+            has_war_flag = nomad_mercs
+            any_defender = { is_nomadic = yes }
+        }
+    }
+    # 02_contracts: 10000 Trade. Keep a reserve and never pay by script.
+    has_resource = { type = trade amount >= 12000 }
+    resource_income_compare = { resource = trade value >= 0 }
+    count_issued_contracts = 0
+    exists = capital_scope
+    capital_scope = {
+        is_owned_by = root
+        is_controlled_by = root
+        exists = solar_system
+        solar_system = { is_owned_by = root }
+    }
+    can_issue_contracts_trigger = yes
+    NOT = { any_relation = { root = { has_country_flag = hired_nomad_merc@prev } } }
+}
+
 # These checks describe the deciding country. No foreign resource or fleet
 # inspection. Enemy comparisons are made by sh_front46_clear and its guards.
 sh_war71_review = {

@@ -1805,13 +1805,30 @@ def check_reports(base, local, events, links, ids, docs):
            'flag = sh_w98_wait days = 190 } country_event = { id = sihaiwater.9801 days = 180 scopes = { from = prev }')
     pieces(bodies[125],'flag = sh_cycle_lock days = 270')
     pieces(triggers['sh150_review_preempted'],'NOT = { has_country_flag = sh_aim31_edge }',
-           'sh_mode30_civil = no sh_mode30_alarm = yes sh_urgent_front = yes sh_free = no sh_task290_busy = yes',
+           'NOT = { has_country_flag = sh_mode30_valid } NOT = { check_variable = { which = sh_mode30 value = 0 } } '
+           'sh_d35_hold = yes sh_peace39_clear = no sh_task290_live = yes has_country_flag = sh_n71_committed',
+           'sh_mode30_alarm = yes sh_urgent_front = yes sh_free = no sh_task290_busy = yes',
            'has_country_flag = sh_w30_rest has_country_flag = sh_strategy_rest has_country_flag = sh_n71_hearing has_country_flag = sh_w30_committed')
     pieces(bodies[9801],'remove_country_flag = sh_w98_wait','sh150_review_preempted = yes',
            'exists = from is_neighbor_of = from from = { sh_w30_contact = yes }','sh_w30_ready = no',
            'sh150_muster_yard = no','sh_risk46 = { MONTHS = 24 }','from = { root = { sh_w98_commit = yes } } sh_mode30_enter = { CODE = 4 }')
     pieces(bodies[9801],'sh_mode30_enter = { CODE = 4 } if = { limit = { sh_mode30_muster = yes has_country_flag = sh_w30_muster } sh_rally48_try = yes }')
     pieces(effects['sh_w30_plan'],'flag = sh_w142_review@prev days = 190')
+    pieces(effects['sh_w30_plan'],'flag = sh151_review_liege@root.overlord days = 190',
+           'is_subject = no } set_timed_country_flag = { flag = sh151_review_independent days = 190')
+    pieces(triggers['sh151_review_rights'],'is_subject = no has_country_flag = sh151_review_independent',
+           'is_subject = yes exists = overlord has_country_flag = sh151_review_liege@root.overlord',
+           '$PEER$ = { NOR = { is_same_value = root.overlord has_overlord = root has_overlord = root.overlord } }',
+           'owner = { is_same_value = root.overlord } target = { is_same_value = root }',
+           'subject_can_do_diplomacy_but_not_vote')
+    pieces(bodies[9801],'sh151_review_rights = { PEER = from }','sh_mode30_civil = no sh_w30_ready = no')
+    expect(not any(key in triggers['sh150_review_preempted'] for key in
+                   ('sh_mode30_civil', 'sh_course48_short', 'sh_stage48_prepare')),
+           'Preparation may not veto the market purchase for that shortage')
+    pieces(bodies[125],'sh_mask80_hidden = yes NOT = { has_country_flag = sh_w98_wait }')
+    expect(bodies[125].index('sh_mode30_muster = yes } log =') <
+           bodies[125].index('else_if = { limit = { has_country_flag = sh_w98_wait }') <
+           bodies[125].index('sh_input74_mandate = yes'),'Do not award two votes for one material shortage')
     pieces(bodies[9801], 'has_country_flag = sh_w98_wait exists = from has_country_flag = sh_w142_review@from',
            'remove_country_flag = sh_w142_review@from remove_country_flag = sh_w98_wait')
     pieces(effects['sh_forget_stakes'], 'remove_country_flag = sh_w142_review@$PEER$ remove_country_flag = sh_w98_wait')
@@ -2426,7 +2443,19 @@ def check_reports(base, local, events, links, ids, docs):
         pieces(bodies[280],'remove_country_flag = sh_refit64_lost_'+hull+' ')
     pieces(bodies[283],'sh_refit64_match = { COUNTRY = root.owner }',
            'has_country_flag = sh_refit28_build has_country_flag = sh_refit64_typed')
-    pieces(bodies[280], 'flag = sh_refit28_loss days = 720', 'sh_refit137_next = yes')
+    pieces(bodies[280], 'flag = sh_refit28_loss days = 720', 'sh_refit137_next = yes','sh151_note_loss = yes')
+    pieces(bodies[7101], 'sh151_review_relief = yes',
+           'sh_war71_plan = yes if = { limit = { is_at_war = yes } sh151_seek_relief = yes }')
+    pieces(triggers['sh151_may_request'],'has_nomads_dlc = yes','has_war_flag = sh151_loss@root',
+           'is_subject = no','count_war = { count = 1 limit = { always = yes } }',
+           'has_country_flag = sh151_unverified_cost','has_resource = { type = trade amount >= 12000 }',
+           'count_issued_contracts = 0','can_issue_contracts_trigger = yes')
+    pieces(effects['sh151_seek_relief'],'sh151_needs_relief = yes sh151_may_request = yes',
+           'factor = 2 root = { has_country_flag = sh151_prior_service@prev }',
+           'has_country_flag = join_war_contract_active any_issued_mission = { is_mission_type = contract_join_war }')
+    pieces(effects['sh151_review_relief'],'has_war_flag = sh151_relief_war@root } every_defender =',
+           'has_country_flag = sh151_operator@prev has_country_flag = hired_nomad_merc@prev',
+           'flag = sh151_prior_service@prev days = 3600')
     pieces(bodies[286], 'flag = sh_refit28_lock days = 560', 'flag = sh_refit28_due days = 405',
            'flag = sh_refit139_first days = 380', 'id = sihaiwater.282 days = 361')
     pieces(bodies[282], 'sh_refit28_ordered = no sh139_refit_priority = yes',
@@ -4110,6 +4139,32 @@ def check_inbox(game, local, events, callbacks):
     print(f'Player inbox: owner, two stock decision callbacks, {len(excluded)} exclusions, neutral close, five opt-ins checked')
 
 
+def check_relief_contract(base, docs, commands):
+    """Check the exact optional Nomads contract and its two native receipts."""
+    stock = folder(base/'missions'/'missions')
+    matches = [b for k,b,d in blocks(stock) if not d and k=='contract_join_war']
+    expect(len(matches)==1, 'Missing or repeated Join Wars contract')
+    contract = ' '.join(matches[0].split())
+    expect(re.search(r'\bcost = 10000\b',contract) and all(s in contract for s in (
+        'time_to_accept = @contract_time_base',
+        'on_issue = { set_timed_country_flag = { flag = join_war_contract_active days = @contract_time_base }',
+        'join_war_on_side = { war = prev side = event_target:join_war_contract_issuer }',
+        'set_country_flag = hired_nomad_merc@root')),
+        'Review native Join Wars price, issuer flag, operator and war side')
+    variables = folder(base/'scripted_variables')
+    expect(re.findall(r'@contract_time_base\s*=\s*(\w+)',variables)==['1800'],
+           'Review the contract acceptance deadline')
+    issue = re.compile(r'\bissue_contract\s*=\s*\{\s*contract\s*=\s*contract_join_war\s+'
+                       r'location\s*=\s*capital_scope\s+target\s*=\s*event_target:sh151_nomad\s*\}')
+    opinion = re.compile(r'\bopinion_level\s*=\s*\{\s*who\s*=\s*prev\s+level\s*>=\s*neutral\s*\}')
+    expect('issue_contract - Adds the specified contract' in read(docs/'effects.log')
+           and '<target = this>' in read(docs/'effects.log')
+           and 'opinion_level = { who = <target> level >= neutral }' in read(docs/'triggers.log')
+           and len(issue.findall(commands))==1 and len(re.findall(r'\bissue_contract\s*=',commands))==1
+           and len(opinion.findall(commands))==1, 'Review directed contract or issuer opinion arguments')
+    return opinion.sub('opinion_level = { }',issue.sub('issue_contract = { }',commands))
+
+
 def check_agreement_clauses(base, docs, definitions, commands):
     """Validate term/value pairs in their owning triggers before stripping nested fields."""
     signature = read(docs/'triggers.log')
@@ -4155,7 +4210,15 @@ def check_agreement_clauses(base, docs, definitions, commands):
            and 'has_country_flag = sh_w30_committed' in muster
            and 'has_overlord = root.overlord' in muster,
            'Review subject-only muster, rights, target exclusions and original overlord')
-    expected = defence + [pair for pairs in requests.values() for pair in pairs] + requests['market'] * 2
+    reserved = definitions['sh151_review_rights']
+    agreements = [body for key,body,_ in blocks(reserved) if key=='any_agreement']
+    expect(len(agreements)==1 and 'owner = { is_same_value = root.overlord }' in agreements[0]
+           and 'target = { is_same_value = root }' in agreements[0]
+           and sorted(clause.findall(agreements[0]))==sorted(requests['market'])
+           and 'has_country_flag = sh151_review_liege@root.overlord' in reserved
+           and 'has_overlord = root.overlord' in reserved,
+           'Review the pending purchase against the original overlord and current diplomacy rights')
+    expected = defence + [pair for pairs in requests.values() for pair in pairs] + requests['market'] * 3
     expect(sorted(clause.findall(commands)) == sorted(expected)
            and len(re.findall(r'\bhas_term_value\s*=', commands)) == len(expected),
            'Unreviewed or malformed agreement clause')
@@ -4322,6 +4385,7 @@ def check(game, docs):
     commands = assigned.sub(r'num_pops_assigned_to_job = { value \1 }',commands)
     commands = check_claim_war(base, docs, finance, commands)
     commands = check_agreement_clauses(base, docs, finance, commands)
+    commands = check_relief_contract(base, docs, commands)
     # These are fields of one validated trigger and one ordered iterator.
     # Never whitelist them as free-standing engine commands.
     side = re.compile(r'\bis_war_participant\s*=\s*\{\s*war\s*=\s*from\s+side\s*=\s*defenders\s*\}')

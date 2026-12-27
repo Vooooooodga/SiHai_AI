@@ -1428,6 +1428,14 @@ sh_w30_plan = {
                             # The event retains the original neighbour. The 270-day
                             # cycle lock outlasts both this review and its permission.
                             # Recontact voids this pair without assigning a war target.
+                            if = {
+                                limit = { is_subject = yes exists = overlord }
+                                set_timed_country_flag = { flag = sh151_review_liege@root.overlord days = 190 }
+                            }
+                            else_if = {
+                                limit = { is_subject = no }
+                                set_timed_country_flag = { flag = sh151_review_independent days = 190 }
+                            }
                             set_timed_country_flag = { flag = sh_w142_review@prev days = 190 }
                             set_timed_country_flag = { flag = sh_w98_wait days = 190 }
                             country_event = { id = sihaiwater.9801 days = 180 scopes = { from = prev } }

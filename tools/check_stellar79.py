@@ -365,6 +365,7 @@ def check_naval_inputs(entries, layers):
         need('country_uses_bio_ships' not in body, 'Unexpected binary construction gate')
     ready=[]
     waiting=[]
+    overdue=[]
     for kind,good,full,low,net in (('alloy','alloys',450,250,4), ('food','food',650,350,6),
                                    ('mineral','minerals',650,350,6)):
         start='OR = { stellarai_'+kind+'_navy = no '
@@ -372,6 +373,7 @@ def check_naval_inputs(entries, layers):
         income='resource_income_compare = { resource = '+good+' value '
         ready.append(start+stock+' }')
         waiting.append(start+f'has_resource = {{ type = {good} amount > {low} }} }}')
+        overdue.append('AND = { stellarai_'+kind+'_navy = yes sh_due46 = { GOOD = '+good+' MONTHS = 12 } }')
         contains(base,start+income+'> '+str(net)+' } }')
         contains(funds,start+'AND = { '+stock+' '+income+'> 0 } } }')
         contains(reserve,start+income+'>= 0 } }',
@@ -380,6 +382,17 @@ def check_naval_inputs(entries, layers):
          and compact(one(plan,'sh_w98_consider')) ==
          'sh_w98_base = yes OR = { sh_w98_stock = yes AND = { has_country_flag = sh_aim31_edge '
          +' '.join(waiting)+' } }', 'Review independent navy floors and deferred eligibility')
+    lab=('AND = { has_country_flag = sh_aim31_lab country_uses_consumer_goods = yes '
+         'OR = { has_resource = { type = consumer_goods amount < 300 } '
+         'resource_income_compare = { resource = consumer_goods value < 0 } } }')
+    need(compact(one(plan,'sh_course48_short')) ==
+         'OR = { NOT = { sh_treasury = yes } sh_risk46 = { MONTHS = 12 } '+lab+
+         ' AND = { has_country_flag = sh_aim31_edge NAND = { '+' '.join(ready)+' } } }'
+         and compact(one(plan,'sh_route50_pause')) ==
+         'has_country_flag = sh_stage48_execute OR = { AND = { has_country_flag = sh_aim31_edge '
+         'OR = { has_country_flag = sh_mask45_low has_country_flag = sh_mask45_surge '
+         'sh_w98_stock = no '+' '.join(overdue)+' } } '+lab+' }',
+         'Check frontier preparation and interruption against the actual ship inputs')
 
 
 def check_private(entries,order):

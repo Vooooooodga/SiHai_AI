@@ -40,9 +40,11 @@ country_event = {
         remove_country_flag = sh_n71_pending
         sh_role65_review = yes
         sh_basic34_tick = yes
+        if = { limit = { has_country_flag = sh151_followup } sh151_review_relief = yes }
         if = {
             limit = { sh_posture42_eligible = yes }
             sh_war71_plan = yes
+            if = { limit = { is_at_war = yes } sh151_seek_relief = yes }
             # The annual civil meeting does not run at war. A confirmed
             # guard posture can observe one capital pair, never move it.
             if = {
@@ -174,6 +176,7 @@ country_event = {
                         exists = from
                         is_neighbor_of = from
                         from = { sh_w30_contact = yes }
+                        sh151_review_rights = { PEER = from }
                     }
                 }
                 log = "SIHAI98 MUSTER target invalid [Root.GetName]"
@@ -181,6 +184,7 @@ country_event = {
             else_if = {
                 limit = {
                     OR = {
+                        sh_mode30_civil = no
                         sh_w30_ready = no
                         sh150_muster_yard = no
                         AND = { is_difficulty > 3 sh_risk46 = { MONTHS = 24 } }

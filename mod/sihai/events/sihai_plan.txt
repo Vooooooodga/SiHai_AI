@@ -550,7 +550,7 @@ country_event = {
         }
         if = { limit = { sh_mode30_civil = yes } sh_mask45_review = yes }
         if = {
-            limit = { sh_mask80_hidden = yes }
+            limit = { sh_mask80_hidden = yes NOT = { has_country_flag = sh_w98_wait } }
             if = { limit = { sh_mask81_slot = yes } sh_mask80_prepare = yes }
             else = {
                 log = "SIHAI81 MASK annual preempted"
@@ -599,6 +599,9 @@ country_event = {
         else_if = { limit = { has_country_flag = sh_after_war } set_timed_country_flag = { flag = sh_civilian_rebuild days = 375 } log = "SIHAI PLAN REBUILD" }
         # A muster occupies the hearing. Keep the final rally check below.
         else_if = { limit = { sh_mode30_muster = yes } log = "SIHAI90 MUSTER annual exclusive [This.GetName]" }
+        # There is one scheduled vote for this neighbour. Do not also
+        # schedule a second first vote as soon as the same supplies arrive.
+        else_if = { limit = { has_country_flag = sh_w98_wait } log = "SIHAI151 MUSTER reserved [This.GetName]" }
         # A ship order or an existing fleet commitment occupies the meeting. No new civil vote or
         # delayed first vote. Foreign contacts and urgent relief stay live.
         else_if = { limit = { has_country_flag = sh_mask80_orders } log = "SIHAI81 MASK annual exclusive" }

@@ -195,6 +195,13 @@ END {
     note132["purchase149 " r149[1]]++
     note132["purchase149"]++
   }
+  if (/\. SIHAI151 RELIEF [a-z0-9_]+ issuer=/) {
+    relief151=$0
+    sub(/^.*\. SIHAI151 RELIEF /,"",relief151)
+    sub(/ .*/,"",relief151)
+    note132["relief151 " relief151]++
+    note132["relief151"]++
+  }
   if (/\. SIHAI150 FRONTIER additional /) note132["frontier150 additional"]++
   if (/\. SIHAI150 FRONTIER existing /) note132["frontier150 existing"]++
   if (/\. SIHAI150 DELIVERY (muster|truce) (after_payment |no_receipt |uncertain |unbound$)/) {
@@ -204,7 +211,7 @@ END {
     note132["delivery150 " parts150[1]]++
     note132["delivery150 " parts150[1] " " parts150[2]]++
   }
-  if (/\. SIHAI150 PREFLIGHT (before |paid_(alloys|minerals|food) |resumed |preempted |unready |invalid |unbound_(before|paid)$)/) {
+  if (/\. SIHAI150 PREFLIGHT (before |preparing |paid_(alloys|minerals|food) |resumed |preempted |unready |invalid |unbound_(before|paid)$)/) {
     review150=$0
     sub(/^.*\. SIHAI150 PREFLIGHT /,"",review150)
     sub(/ .*/,"",review150)
@@ -595,10 +602,14 @@ END {
     key150=i150?"delivery150 truce":"delivery150 muster"
     if (note132[key150]) printf "%s首艘合格军舰交付，已确认同目标采购在先 %d，未见本次专项采购凭据 %d，状态或付款存疑 %d，无法绑定 %d。可能是旧订单，不推断下单或归队。\n",(i150?"战后戒备":"战前动员"),note132[key150 " after_payment"],note132[key150 " no_receipt"],note132[key150 " uncertain"],note132[key150 " unbound"]
   }
+  if (note132["relief151"]) {
+    printf "游牧援军申请 %d，确认发布 %d，发布未确认 %d，即时贸易库存减少一万 %d，费用未确认 %d。受雇并加入原防守方 %d，结束未确认 %d。未核对是否抵达战场。\n",note132["relief151 request"],note132["relief151 issued"],note132["relief151 issue_unknown"],note132["relief151 trade_delta_minus_10000"],note132["relief151 cost_unknown"],note132["relief151 hired_and_joined"],note132["relief151 ended_unconfirmed"]
+  }
   if (note132["frontier150 additional"] + note132["frontier150 existing"]) {
     printf "已抽中的邻国依靠边疆利益才合格 %d 次，原条件已合格 %d 次。选中不代表动员或开战。\n",note132["frontier150 additional"],note132["frontier150 existing"]
   }
   if (note132["preflight150"]) {
+    printf "备料阶段进入采购 %d 次，已计入采购尝试。原来的常规发展条件会拦下这些尝试。\n",note132["preflight150 preparing"]
     printf "动员复核前尝试采购 %d 次，同一目标已购合金 %d，食物 %d，矿物 %d，买前无法绑定 %d，购后无法绑定 %d。与正式动员分开统计。\n",note132["preflight150 before"],note132["preflight150 paid_alloys"],note132["preflight150 paid_food"],note132["preflight150 paid_minerals"],note132["preflight150 unbound_before"],note132["preflight150 unbound_paid"]
     printf "复核前已购入材料的提议，复核通过 %d，被打断 %d，目标不再合格 %d，仍未准备好 %d。失联和未到期可能缺少结果。\n",note132["preflight150 resumed"],note132["preflight150 preempted"],note132["preflight150 invalid"],note132["preflight150 unready"]
   }
