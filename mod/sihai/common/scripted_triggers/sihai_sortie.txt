@@ -428,7 +428,7 @@ sh_sortie39_overstretch = {
                     used_naval_capacity_percent < 0.6
                     is_pacifist = yes
                     has_country_flag = sh_temper31_careful
-                    has_country_flag = sh_front41_unfilled
+                    AND = { has_country_flag = sh_front41_watch has_country_flag = sh_front41_unfilled }
                     AND = {
                         has_communications = fromfromfrom
                         has_intel = { who = fromfromfrom intel = relative_fleet }

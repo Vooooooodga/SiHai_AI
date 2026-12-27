@@ -260,24 +260,52 @@ ship_event = {
         has_global_flag = sh_runtime40_ready
         exists = owner
         owner = {
-            has_country_flag = sh_front41_watch
-            NOT = { has_country_flag = sh_front41_delivered }
+            OR = {
+                # A late national launch can retire a no-output warning even
+                # after the marked front has closed. Never credit a new war.
+                has_country_flag = sh_front41_unfilled
+                AND = {
+                    has_country_flag = sh_front41_watch
+                    NOT = { has_country_flag = sh_front41_delivered }
+                    is_at_war = yes
+                    OR = { has_country_flag = sh_front41_loss has_country_flag = sh_front41_build }
+                }
+            }
             sh_028_active = yes
-            is_at_war = yes
-            OR = { has_country_flag = sh_front41_loss has_country_flag = sh_front41_build }
         }
         sh_refit28_own = { COUNTRY = root.owner }
+        sh_refit68_new_hull = yes
     }
     immediate = {
         owner = {
-            set_timed_country_flag = { flag = sh_front41_delivered days = 540 }
+            # The front tracks national output of any military family.
+            # Only .283 can record a replacement of the lost family.
             if = {
-                limit = { has_country_flag = sh_front41_build }
-                remove_country_flag = sh_front41_build
+                limit = { has_country_flag = sh_front41_unfilled }
                 remove_country_flag = sh_front41_unfilled
-                log = "SIHAI FRONT launch during priority [Root.Owner.GetName]"
+                log = "SIHAI FRONT late launch cleared warning [Root.Owner.GetName]"
             }
-            else = { log = "SIHAI FRONT launch outside priority [Root.Owner.GetName]" }
+            if = {
+                limit = {
+                    has_country_flag = sh_front41_watch
+                    NOT = { has_country_flag = sh_front41_delivered }
+                    OR = { has_country_flag = sh_front41_loss has_country_flag = sh_front41_build }
+                    any_war = {
+                        has_war_flag = sh_front41_war@prev
+                        OR = {
+                            is_war_participant = { who = prev side = attackers }
+                            is_war_participant = { who = prev side = defenders }
+                        }
+                    }
+                }
+                set_timed_country_flag = { flag = sh_front41_delivered days = 540 }
+                if = {
+                    limit = { has_country_flag = sh_front41_build }
+                    remove_country_flag = sh_front41_build
+                    log = "SIHAI FRONT launch during priority [Root.Owner.GetName]"
+                }
+                else = { log = "SIHAI FRONT launch outside priority [Root.Owner.GetName]" }
+            }
         }
     }
 }

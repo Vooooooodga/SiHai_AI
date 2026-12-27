@@ -615,7 +615,9 @@ sh_war39_decline_front = {
             OR = {
                 has_country_flag = sh_aid28_pledged
                 has_country_flag = sh_joint_reserve
-                has_country_flag = sh_front41_unfilled
+                # Only a current watch can veto participation. A previous
+                # war's delayed production can still inform its peace review.
+                AND = { has_country_flag = sh_front41_watch has_country_flag = sh_front41_unfilled }
                 sh_exhausted = yes
                 sh_rationing = yes
                 used_naval_capacity_percent < 0.5

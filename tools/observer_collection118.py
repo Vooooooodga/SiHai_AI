@@ -5,7 +5,7 @@ from shutil import copytree
 from observer_roster85 import seed, instrument_cast
 from observer_scenario85 import defaults
 from prepare_owners80 import PREFIX
-from prepare_dpe46 import need
+from prepare_dpe46 import block, compact, masked, need
 from observe_fleet136 import trace_fleet136
 
 def aid_trace(text):
@@ -392,6 +392,69 @@ def trace_refit(mod):
         ('means','sh_refit_means = no'),
     )
     p.write_text(text.replace(marker,marker+'\n'+first_reason(checks,'SIHAI131 REFIT','other')))
+    trace_refit_budget(mod)
+
+
+def trace_refit_budget(mod):
+    """Sample both eligibility checks at decision time. No budget edits or spend claims."""
+    path=mod/'events/sihai_refit.txt'
+    text=path.read_text(encoding='utf-8-sig')
+    room=masked(block((mod/'common/scripted_triggers/sihai_refit.txt').read_text(encoding='utf-8-sig'),
+                      'sh_refit28_room'))
+    # Group the original conditions without duplicating stock or income cutoffs.
+    # Each group can independently veto the review, only report the first.
+    body=room.partition('{')[2].rsplit('}',1)[0]
+    groups=(('country','sh_mode30_supply'),('defence','sh_defence_need'),
+            ('reserve','sh_posture42_reserve'),('rebuild','NOT = { AND = { has_country_flag = sh_civilian_rebuild'),
+            ('committed','NOR = {'),('funds','has_resource = { type = minerals'),
+            ('ship_material','OR = {\n        AND = {'))
+    offsets=[body.index(token) for _,token in groups]+[len(body)]
+    need(not body[:offsets[0]].strip() and offsets==sorted(set(offsets)), 'Review refit conditions')
+    checks=[]
+    for (reason,_),begin,end in zip(groups,offsets,offsets[1:]):
+        part=body[begin:end].strip()
+        need(part.count('{')==part.count('}') and 'random' not in part,'Review refit group '+reason)
+        checks.append((reason,'NOT = { AND = { '+part+' } }'))
+    checks.extend((('executive','sh_executive_room = no'),
+                   ('access','has_country_flag = sh_access_lock'),
+                   ('yard','sh_yard_alternative = no'),
+                   ('order','sh_refit28_ordered = yes')))
+    deferred='log = "SIHAI REFIT postwar review deferred country=[Root.GetName]"'
+    need(text.count(deferred)==1,'Review postwar deferral')
+    text=text.replace(deferred,deferred+'\n'+first_reason(checks,'SIHAI137 DEFER','other'))
+    def sample(action, resource, leaf, key):
+        entry=block((mod/'common/ai_budget'/(leaf+'.txt')).read_text(encoding='utf-8-sig'), key)
+        trigger='sh135_'+action+'_'+resource
+        need(compact(block(entry,'weight')).count('modifier={factor=1.25'+trigger+'=yes}')==1,
+             'Review refit weight '+key)
+        # Only the country potential runs here. Never copy the weight calculation,
+        # evaluate random chances or use a country seen through another scope.
+        clause=masked(block(entry,'potential')).partition('{')[2].rsplit('}',1)[0].strip()
+        need(clause and not any(word in clause.lower() for word in ('@','$','random','prev','from')),
+             'Review refit potential '+key)
+        mark='SIHAI137 REFIT '+action+' '+resource+' '
+        return f'''
+            if = {{
+                limit = {{ {trigger} = no }}
+                log = "{mark}signal_closed"
+            }}
+            else_if = {{
+                limit = {{ {clause} }}
+                log = "{mark}eligible"
+            }}
+            else = {{ log = "{mark}budget_closed" }}
+        '''
+    for action,label,alloy_key,food_leaf,food_key in (
+        ('build','replacement','alloys_expenditure_ships','stellarai_strategy_budgets','stellarai_food_routine_ships'),
+        ('upgrade','upgrade','alloys_expenditure_ship_upgrades','~stellarai_food_budget','food_expenditure_ship_upgrades'),
+    ):
+        marker='log = "SIHAI REFIT postwar '+label+' priority country=[Root.GetName]"'
+        need(text.count(marker)==1,'Review postwar choice '+label)
+        food=sample(action,'food',food_leaf,food_key)
+        alloys=sample(action,'alloys','01_alloys_budget',alloy_key)
+        trace='\n        if = { limit = { country_uses_bio_ships = yes }'+food+'}\n        else = {'+alloys+'}'
+        text=text.replace(marker,marker+trace)
+    path.write_text(text,encoding='utf-8')
 
 
 def trace_transfers(mod):

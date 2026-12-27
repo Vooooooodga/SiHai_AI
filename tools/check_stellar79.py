@@ -264,6 +264,50 @@ def check_fleet_evidence(route, budgets):
                      'stellarai_fleet_readiness_focus = yes')
 
 
+def check_refit_budgets(route, budgets):
+    """Trace each build/upgrade decision to one existing expenditure weight."""
+    route = masked(route)
+    scripts = {path: masked(body) for path,body in budgets.items()}
+    need(compact(one(route, 'sh135_refit_clear')) ==
+         'NOT = { has_country_flag = sh_w30_ship } stellarai_managed_empire = yes '
+         'stellarai_mineral_navy = no sh_mask80_route = yes sh_intel123_rearm = no',
+         'Check refit eligibility and conflicting priorities')
+    targets = (
+        ('01_alloys_budget', 'alloys_expenditure_ships', 'build', 'alloys'),
+        ('01_alloys_budget', 'alloys_expenditure_ship_upgrades', 'upgrade', 'alloys'),
+        ('stellarai_strategy_budgets', 'stellarai_food_routine_ships', 'build', 'food'),
+        ('~stellarai_food_budget', 'food_expenditure_ship_upgrades', 'upgrade', 'food'),
+    )
+    # Count all references, including any in potential, mineral budgets or a
+    # second provider under a different filename. Each must be accounted for.
+    refs = re.compile(r'\b(?:sh135_\w+|(?:sh_bid33_)?sh_refit28_(?:build|upgrade)\w*)\b')
+    expected = []
+    all_budgets = '\n'.join(scripts.values())
+    for leaf,key,action,resource in targets:
+        path = BUDGET+'/'+leaf+'.txt'
+        budget = one(all_budgets, key)
+        need(path in scripts and budget == one(scripts[path], key), 'Missing Stellar budget '+path)
+        category = 'ships' if action == 'build' else 'ship_upgrades'
+        contains(budget, f'resource = {resource} type = expenditure category = {category}')
+        trigger = f'sh135_{action}_{resource}'
+        expected.append(trigger)
+        weights = [compact(b) for k,b in top(one(budget, 'weight')) if k == 'modifier' and refs.search(b)]
+        need(weights == [f'factor = 1.25 {trigger} = yes'], 'Check direct refit factor in '+key)
+        other = 'upgrade' if action == 'build' else 'build'
+        bio = 'yes' if resource == 'food' else 'no'
+        # The upstream upgrade bid is resource-neutral despite its name.
+        bid = 'upgrade_alloys' if action == 'upgrade' else 'build_'+resource
+        need(compact(one(route, trigger)) ==
+             f'has_country_flag = sh_refit28_{action} NOT = {{ has_country_flag = sh_refit28_{other} }} '
+             f'country_uses_bio_ships = {bio} sh135_refit_clear = yes sh132_dispatch = no '
+             f'sh_mask80_stellar = no sh_bid33_sh_refit28_{bid} = yes',
+             'Check exclusive refit decision in '+trigger)
+    need(all('sh135_' not in body for key,body in top(route) if key not in expected),
+         'Refit decisions must not activate the readiness selector')
+    need(sorted(refs.findall(all_budgets)) == sorted(expected),
+         'Extra refit budget or misplaced refit trigger')
+
+
 def check_private(entries,order):
     # Require real files in the assembled order, not just source templates.
     layers=[Path(name).stem for name in order]
@@ -302,11 +346,15 @@ def check_private(entries,order):
         need([n for n in layers if 'mod/'+n+'/'+path in entries]==['local_3610149307','sihai_local80'],
              'Review Stellar war file provider '+path)
     effective={}
+    assembled={}
     for layer in layers:
         prefix='mod/'+layer+'/'
         for path,data in entries.items():
             if path.startswith(prefix+'common/war_goals/') and path.endswith('.txt'):
                 effective[path[len(prefix):]]=data.decode('utf-8-sig')
+            elif path.startswith(prefix+BUDGET+'/') and path.endswith('.txt'):
+                assembled[path[len(prefix):]]=data.decode('utf-8-sig')
+    check_refit_budgets(route, assembled)
     need([n for n in layers if 'mod/'+n+'/'+GATE in entries]==['local_3610149307'],
          'Shared strength gate must stay with Stellar')
     check_war_files(effective)

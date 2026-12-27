@@ -2316,6 +2316,33 @@ def check_reports(base, local, events, links, ids, docs):
         pieces(bodies[280],'remove_country_flag = sh_refit64_lost_'+hull+' ')
     pieces(bodies[283],'sh_refit64_match = { COUNTRY = root.owner }',
            'has_country_flag = sh_refit28_build has_country_flag = sh_refit64_typed')
+    pieces(bodies[280], 'flag = sh_refit28_loss days = 720', 'sh_refit137_next = yes')
+    pieces(bodies[286], 'flag = sh_refit28_lock days = 560', 'flag = sh_refit28_due days = 405',
+           'id = sihaiwater.282 days = 389')
+    pieces(bodies[282], 'sh_refit137_tracked = yes', 'sh_refit137_serving = yes',
+           'sh_refit68_serving = no', 'has_country_flag = sh_refit39_completed')
+    pieces(bodies[283], 'sh_refit28_own = { COUNTRY = root.owner }', 'sh_refit68_new_hull = yes',
+           'limit = { has_country_flag = sh_refit28_loss } sh_refit137_mark = yes',
+           'limit = { has_country_flag = sh_refit28_due } sh_refit137_mark = yes')
+    pieces(triggers['sh_refit137_serving'],'any_owned_ship = {', 'sh_refit64_match = { COUNTRY = root }',
+           'sh_refit28_own = { COUNTRY = root }')
+    for slot,nxt in zip('abc','bca'):
+        cursor='sh_refit137_slot_'+slot
+        receipt='sh_refit137_receipt_'+slot
+        pieces(effects['sh_refit137_next'],'remove_country_flag = '+cursor+
+               ' set_timed_country_flag = { flag = sh_refit137_slot_'+nxt+' days = 2340 }')
+        pieces(effects['sh_refit137_mark'],'has_country_flag = '+cursor+
+               ' } root = { set_timed_ship_flag = { flag = '+receipt+'@root.owner days = 1120 }')
+        pieces(triggers['sh_refit137_serving'],'has_ship_flag = '+receipt+
+               '@root root = { has_country_flag = '+cursor+' }')
+    expect('sh_refit68_new_hull' not in triggers['sh_refit137_serving']
+           and 'sh_refit39_completed' not in bodies[283]
+           and all('sh_refit39_delivered' not in bodies[n] for n in (282,283,284)),
+           'Do not lose grown replacements or turn an unassigned launch into order history')
+    pieces(bodies[490], 'sh_refit68_new_hull = yes', 'has_war_flag = sh_front41_war@prev',
+           'limit = { has_country_flag = sh_front41_unfilled } remove_country_flag = sh_front41_unfilled')
+    pieces(triggers['sh_war39_decline_front'],
+           'AND = { has_country_flag = sh_front41_watch has_country_flag = sh_front41_unfilled }')
     pieces(bodies[115],'sh_screen64_line = yes')
     # A role snapshot lasts through delivery. It cannot renew a previous
     # commitment, including when a new request is refused.

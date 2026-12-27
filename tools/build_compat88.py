@@ -55,6 +55,10 @@ def build(game, ws, preset):
         print('接着启用同版四海本体和 Stellar 协作包，最后放生成项。不要叠加其他生成配置。')
         files = standalone_readiness(game,ws)
         need(set(files)=={GOALS,STOCK,'common/scripted_effects/111_stellarai_aid_effects.txt',
+                          'common/ai_budget/01_alloys_budget.txt',
+                          'common/ai_budget/00_minerals_budget.txt',
+                          'common/ai_budget/stellarai_strategy_budgets.txt',
+                          'common/ai_budget/~stellarai_food_budget.txt',
                           'common/scripted_variables/stellarai_vars_diplomacy.txt',
                           'common/scripted_variables/stellarai_vars_fleet.txt',
                           'common/scripted_triggers/stellarai_strategy_triggers.txt',
@@ -92,7 +96,8 @@ def package_files(preset,roots,names,files):
                   'dependencies={\n'+deps+'}\n')
     package = {}
     for rel, text in files.items():
-        need((preset=='stellar' and rel==GOALS) or re.fullmatch(r'(?:events|common)(?:/[A-Za-z0-9_]+)+\.txt',rel), '未审核路径 '+rel)
+        need((preset=='stellar' and rel in (GOALS,'common/ai_budget/~stellarai_food_budget.txt'))
+             or re.fullmatch(r'(?:events|common)(?:/[A-Za-z0-9_]+)+\.txt',rel), '未审核路径 '+rel)
         # The DPE recipe also supplies a VER input. If a provider already
         # supplies that exact script, keep it in its original location only.
         source = next((r for r in reversed(roots) if (r / rel).is_file()),None)

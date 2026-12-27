@@ -80,15 +80,79 @@ def shared_strategy(stellar):
     return files
 
 
+def refit_budgets(stellar):
+    # .282 issues a short-lived bid, never an order. Only adjust the
+    # existing spending weight. In particular, the routine food budget
+    # remains unavailable until Stellar's own readiness criteria hold.
+    changes={}
+    eligible='any_owned_fleet={controller={is_same_value=root}can_be_upgraded=yes}'
+    for leaf,size,key,resource,action,potential,base,length in (
+        ('01_alloys_budget',28274,'alloys_expenditure_ships','alloys','build',
+         'always=yes','1.0',2396),
+        ('01_alloys_budget',28274,'alloys_expenditure_ship_upgrades','alloys','upgrade',
+         'OR={AND={is_at_war=no'+eligible+'}AND={stellarai_long_war_refit=yesstellarai_alloy_refit_affordable=yes}}',
+         '@stellarai_refit_budget_weight',583),
+        ('stellarai_strategy_budgets',2034,'stellarai_food_routine_ships','food','build',
+         'stellarai_food_navy=yesNOT={stellarai_war_fleet_push=yes}stellarai_fleet_readiness_focus=yes',
+         '@stellarai_food_routine_ships_weight',52),
+        ('~stellarai_food_budget',1376,'food_expenditure_ship_upgrades','food','upgrade',
+         'country_uses_bio_ships=yesis_at_war=no'+eligible,'@stellarai_refit_budget_weight',99),
+    ):
+        path='common/ai_budget/'+leaf+'.txt'
+        src=changes[path] if path in changes else read(stellar,path,size)
+        entry=block(src,key)
+        weight=block(entry,'weight')
+        category='ships' if action=='build' else 'ship_upgrades'
+        prefix=(key+'={resource='+resource+'type=expenditurecategory='+category+
+                'potential={'+potential+'}weight={weight='+base)
+        need(compact(entry).startswith(prefix) and len(compact(weight))==length
+             and src.count(entry)==entry.count(weight)==1 and 'sh135_' not in entry,
+             'Review Stellar postwar budget '+key)
+        extra=f'\n        modifier = {{ factor = 1.25 sh135_{action}_{resource} = yes }}\n    '
+        changes[path]=src.replace(entry,entry.replace(weight,weight[:-1]+extra+'}'))
+    return changes
+
+
+def refit_triggers():
+    # Intel alert and routine bias both require sh_intel123_rearm. Keep
+    # the deeper dispatch, mask and bid checks directly below the entry
+    # trigger (8 levels including the bid), behind both cheap flag tests.
+    rules="""
+sh135_refit_clear = {
+    NOT = { has_country_flag = sh_w30_ship }
+    stellarai_managed_empire = yes
+    stellarai_mineral_navy = no
+    sh_mask80_route = yes
+    sh_intel123_rearm = no
+}
+"""
+    for action,other in (('build','upgrade'),('upgrade','build')):
+        for resource,bio in (('alloys','no'),('food','yes')):
+            # The existing upgrade predicate is resource-neutral despite
+            # its name. Select the actual resource here, also for bio fleets.
+            bid=action+'_'+resource if action=='build' else 'upgrade_alloys'
+            rules+=f"""sh135_{action}_{resource} = {{
+    has_country_flag = sh_refit28_{action}
+    NOT = {{ has_country_flag = sh_refit28_{other} }}
+    country_uses_bio_ships = {bio}
+    sh135_refit_clear = yes
+    sh132_dispatch = no
+    sh_mask80_stellar = no
+    sh_bid33_sh_refit28_{bid} = yes
+}}
+"""
+    return rules
+
+
 def intel_budgets(stellar):
     # Original eligibility, base weights and wartime path stay intact. One
     # modifier per independent axis, not per neighbour or per stacked civic.
-    changes={}
+    changes=refit_budgets(stellar)
     for leaf,key in [('01_alloys_budget','alloys_expenditure_ships'),
                      ('00_minerals_budget','minerals_expenditure_ships'),
                      ('stellarai_strategy_budgets','stellarai_food_routine_ships')]:
         path='common/ai_budget/'+leaf+'.txt'
-        src=read(stellar,path)
+        src=changes[path] if path in changes else read(stellar,path)
         ships=block(src,key)
         w=block(ships,'weight')
         need('category=ships' in compact(ships) and 'stellarai_fleet_readiness_focus=yes' in compact(ships)
@@ -207,7 +271,7 @@ sh_mask80_route = {
     OR = { stellarai_food_navy = no has_resource = { type = food amount > 650 } }
     OR = { stellarai_mineral_navy = no has_resource = { type = minerals amount > 650 } }
 }
-""",
+"""+refit_triggers(),
     }
 
 

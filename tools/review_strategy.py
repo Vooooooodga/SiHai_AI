@@ -468,6 +468,8 @@ def review(log, require_planner=False, required=(), require_readiness=False, req
                     if '] Log effect, file: events/sihai_refit.txt line:' in source:
                         kind=body.partition(' country=')[0]
                         if kind in ('REFIT same family launched during war','REFIT postwar replacement priority',
+                                    'REFIT same family launched during handoff','REFIT postwar upgrade priority',
+                                    'REFIT current launch still in service','REFIT no current launch in service',
                                     'REFIT same family launched in priority','REFIT hull launched before review',
                                     'REFIT same family launched after priority without order attribution',
                                     'REFIT no national hull remains after earlier launch'):

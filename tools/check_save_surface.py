@@ -786,6 +786,24 @@ def check(require_upgrade=False, candidate=None, baseline_version=None):
                     'sh_late_return = yes' in bodies['sihaiwater.192'], 'Review old route receipt')
             missing.remove(old_route)
         release = tuple(map(int, version.split('.')))
+        # A launch inside the 90-day budget window cannot identify who
+        # placed the order. Only retire that exact timed country memory.
+        # Require the old review handlers, legacy receipt path and verified
+        # upgrade outcome in the replacement. No event/scope exceptions.
+        receipt = ('country','sh_refit39_delivered')
+        if receipt in markers and receipt not in flags:
+            old_refit = code(scripts['events/sihai_refit.txt'])
+            require(len(re.findall(r'\bset_timed_country_flag\s*=\s*\{\s*flag\s*=\s*sh_refit39_delivered\s+days\s*=\s*4320\s*\}',old_refit))==1
+                    and not re.search(r'\bset_country_flag\s*=\s*sh_refit39_delivered\b',old_refit)
+                    and 'sh_refit39_delivered' not in text
+                    and ('country','sh_refit39_completed') in flags
+                    and 'sh_refit137_serving = yes' in bodies['sihaiwater.282']
+                    and 'sh_refit68_serving = no' in bodies['sihaiwater.282']
+                    and 'sh_refit137_mark = yes' in bodies['sihaiwater.283'],
+                    label+' unrecognized refit history migration')
+            markers.remove(receipt)
+            legacy_reads -= {('has',*receipt),('remove',*receipt)}
+            print('  Retired timed launch memory only. Live upgrades and pre-existing reviews retained.')
         if release == (0, 80, 15):
             # No new delayed callback exceptions. Only the unused fallback
             # and receipts retired after 0.80.15 may disappear.
@@ -1077,6 +1095,7 @@ def check(require_upgrade=False, candidate=None, baseline_version=None):
         ('0.80.16 candidate', 'cbd113e'),
         ('0.80.17 candidate', '127af65'),
         ('1.0.0 published', 'b1209c9'),
+        ('1.1.0 RC5', '8731078'),
     ]
     failed = []
     checked = 0

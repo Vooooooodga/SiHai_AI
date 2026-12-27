@@ -120,6 +120,7 @@ END {
     prep130=follow130=seen130=miss130=rest130=terms130=mail130=reply130=invite130=0
     war131=review131=locked131=expired131=grants131=0
     for (k132 in note132) delete note132[k132]
+    for (k137 in refit137) delete refit137[k137]
     for (key131 in checks131) delete checks131[key131]
     start=($0 ~ /\. SIHAI START 1\.1\.0 single player$/)
     registerAI=(start && day==regDay && segment==1)
@@ -152,6 +153,17 @@ END {
     note132[k132]++
   }
   if (/\. SIHAI134 WAR subject bound /) note132["subBound"]++
+  if (/\. SIHAI137 DEFER [a-z_]+ country=/) {
+    key137=$0
+    sub(/^.*\. SIHAI137 DEFER /,"",key137)
+    sub(/ country=.*/,"",key137)
+    checks131["战后暂缓首项 " key137]++
+  }
+  if (/\. SIHAI137 REFIT (build|upgrade) (food|alloys) (eligible|signal_closed|budget_closed)$/)
+    refit137[$(NF-2) " " $(NF-1) " " $NF]++
+  if (/\. SIHAI REFIT current launch still in service country=/) note132["serving137"]++
+  if (/\. SIHAI REFIT no current launch in service country=/) note132["missing137"]++
+  if (/\. SIHAI FRONT late launch cleared warning /) note132["late137"]++
   if (/\. SIHAI134 WAR subject won /) note132["subWon"]++
   if (/\. SIHAI134 WAR subject lost /) note132["subLost"]++
   if (/\. SIHAI130 RETRY cancelled_fleet /) note132["cancelFleet"]++
@@ -437,6 +449,13 @@ END {
   printf "调查到期仍缺资料且未匹配 %d，分项暂停 %d，结案后条约情报有效 %d。\n",miss130,rest130,terms130
   if (note132["cancelFleet"]+note132["cancelTreaties"]) printf "其中明确取消后暂缓军情 %d、条约 %d。\n",note132["cancelFleet"],note132["cancelTreaties"]
   if (note132["subBound"]+note132["subWon"]+note132["subLost"]) printf "附庸主攻绑定 %d，胜 %d、负 %d。胜负已计入计划进攻。\n",note132["subBound"],note132["subWon"],note132["subLost"]
+  for (i137=0;i137<4;i137++) {
+    k137=(i137<2 ? "build " : "upgrade ") (i137%2 ? "food " : "alloys ")
+    if (refit137[k137 "eligible"]+refit137[k137 "signal_closed"]+refit137[k137 "budget_closed"])
+      printf "战后%s（%s）四海条件未满足 %d、原预算未开放 %d、两项均满足 %d。仅在决定时检查，无法确认订单。\n",(i137<2?"补造":"升级"),(i137%2?"食物":"合金"),refit137[k137 "signal_closed"],refit137[k137 "budget_closed"],refit137[k137 "eligible"]
+  }
+  if (note132["serving137"]+note132["missing137"]+note132["late137"])
+    printf "复查仍有同类新舰 %d、未找到合格新舰 %d。新舰完工解除全国警告 %d。\n",note132["serving137"],note132["missing137"],note132["late137"]
   if (note132["MINE capital"]+note132["MINE colony"]+note132["MINE no_sample"]+note132["MINE improved"]) {
     printf "矿业取样首都 %d、其他星球 %d、无样本 %d。对象失效 %d、无需补给 %d、就业未增 %d、当地未改善 %d、全国未改善 %d。\n",note132["MINE capital"],note132["MINE colony"],note132["MINE no_sample"],note132["MINE missing"]+note132["MINE invalid"],note132["MINE no_shortage"],note132["MINE no_hire"],note132["MINE local_flat"],note132["MINE national_flat"]
     printf "矿业改善 %d，暂缓询价 %d、不因矿业暂缓 %d。后两项只统计进入选择的次数。\n",note132["MINE improved"],note132["MINE waited"],note132["MINE external"]

@@ -1,3 +1,40 @@
+# Rotate only on an accepted loss. A loss either expires after 720 days
+# or hands off to a 560-day lock at peace. Even a last-day wartime receipt
+# expires before the same slot is reviewed again after two intervening cases.
+# The cursor outlives the latest receipt (720 + 405 + 1120 < 2340).
+sh_refit137_next = {
+    if = {
+        limit = { has_country_flag = sh_refit137_slot_a }
+        remove_country_flag = sh_refit137_slot_a
+        set_timed_country_flag = { flag = sh_refit137_slot_b days = 2340 }
+    }
+    else_if = {
+        limit = { has_country_flag = sh_refit137_slot_b }
+        remove_country_flag = sh_refit137_slot_b
+        set_timed_country_flag = { flag = sh_refit137_slot_c days = 2340 }
+    }
+    else = {
+        remove_country_flag = sh_refit137_slot_c
+        set_timed_country_flag = { flag = sh_refit137_slot_a days = 2340 }
+    }
+}
+# Country scope in .283, ROOT is the just-built ship. A legacy case without
+# a cursor never labels a ship. A second launch cannot extend the first mark.
+sh_refit137_mark = {
+    if = {
+        limit = { has_country_flag = sh_refit137_slot_a }
+        root = { set_timed_ship_flag = { flag = sh_refit137_receipt_a@root.owner days = 1120 } }
+    }
+    else_if = {
+        limit = { has_country_flag = sh_refit137_slot_b }
+        root = { set_timed_ship_flag = { flag = sh_refit137_receipt_b@root.owner days = 1120 } }
+    }
+    else_if = {
+        limit = { has_country_flag = sh_refit137_slot_c }
+        root = { set_timed_ship_flag = { flag = sh_refit137_receipt_c@root.owner days = 1120 } }
+    }
+}
+
 # The stock construction time plus 180 days covers the 90-day bid and
 # a modest delay. A watch may outlive the lock. Refresh its two identity
 # markers with it. Stop watching on a new war or a new loss.

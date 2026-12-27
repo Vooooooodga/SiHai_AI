@@ -412,10 +412,32 @@ sh_refit68_new_hull = {
         is_ship_size = stinger_stage_1
     }
 }
+# Pre-137 pending reviews have no per-hull receipt.
 sh_refit68_serving = {
     any_owned_ship = {
         is_owned_by = root
         is_controlled_by = root
+        sh_refit64_match = { COUNTRY = root }
+        sh_refit28_own = { COUNTRY = root }
+    }
+}
+sh_refit137_tracked = {
+    OR = {
+        has_country_flag = sh_refit137_slot_a
+        has_country_flag = sh_refit137_slot_b
+        has_country_flag = sh_refit137_slot_c
+    }
+}
+# ROOT is the reviewing country. Check the hull that launched this round,
+# including its later growth stages, under the same national control.
+sh_refit137_serving = {
+    has_country_flag = sh_refit64_typed
+    any_owned_ship = {
+        OR = {
+            AND = { has_ship_flag = sh_refit137_receipt_a@root root = { has_country_flag = sh_refit137_slot_a } }
+            AND = { has_ship_flag = sh_refit137_receipt_b@root root = { has_country_flag = sh_refit137_slot_b } }
+            AND = { has_ship_flag = sh_refit137_receipt_c@root root = { has_country_flag = sh_refit137_slot_c } }
+        }
         sh_refit64_match = { COUNTRY = root }
         sh_refit28_own = { COUNTRY = root }
     }

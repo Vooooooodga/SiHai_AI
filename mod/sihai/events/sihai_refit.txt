@@ -20,6 +20,7 @@ country_event = {
     }
     immediate = {
         set_timed_country_flag = { flag = sh_refit28_loss days = 720 }
+        sh_refit137_next = yes
         # A long-build observation from an interrupted campaign must not
         # attach to a later loss even if the war-entry callback was missed.
         remove_country_flag = sh_refit28_watch
@@ -128,12 +129,23 @@ country_event = {
                 limit = { sh_refit28_available = yes }
                 set_timed_country_flag = { flag = sh_refit28_candidate days = 1 }
             }
-            # A fresh launch before peace can already have covered the gap.
-            # Conversely, a ship lost again, transferred or loaned out may
-            # have left no national hull in that family. Check only once.
+            # A surviving older hull cannot stand in for a launch lost again,
+            # transferred or leased out. Keep the family-only check for a
+            # review already pending when the player installed this version.
             if = {
                 limit = { has_country_flag = sh_refit28_launch has_country_flag = sh_refit64_typed }
                 if = {
+                    limit = { sh_refit137_tracked = yes }
+                    if = {
+                        limit = { sh_refit137_serving = yes }
+                        log = "SIHAI REFIT current launch still in service country=[Root.GetName]"
+                    }
+                    else = {
+                        remove_country_flag = sh_refit28_launch
+                        log = "SIHAI REFIT no current launch in service country=[Root.GetName]"
+                    }
+                }
+                else_if = {
                     limit = { sh_refit68_serving = no }
                     remove_country_flag = sh_refit28_launch
                     log = "SIHAI REFIT no national hull remains after earlier launch country=[Root.GetName]"
@@ -173,13 +185,6 @@ country_event = {
                         }
                     }
                     modifier = {
-                        factor = 1.2
-                        is_difficulty > 3
-                        has_country_flag = sh_refit39_delivered
-                        used_naval_capacity_percent < 0.65
-                        NOT = { has_country_flag = sh_front41_unfilled }
-                    }
-                    modifier = {
                         factor = 1.35
                         is_difficulty > 3
                         has_country_flag = sh_front41_unfilled
@@ -215,12 +220,20 @@ ship_event = {
                 AND = {
                     has_country_flag = sh_refit28_loss
                     has_country_flag = sh_refit64_typed
-                    NOT = { has_country_flag = sh_refit68_fielded }
-                    is_at_war = yes
+                    # .286 runs one day after peace. Until then the loss
+                    # still owns the receipt even if the war just ended.
+                    OR = {
+                        sh_refit137_tracked = yes
+                        AND = { is_at_war = yes NOT = { has_country_flag = sh_refit68_fielded } }
+                    }
+                }
+                AND = {
+                    has_country_flag = sh_refit28_due
+                    is_at_war = no
+                    OR = { sh_refit137_tracked = yes NOT = { has_country_flag = sh_refit28_launch } }
                 }
                 AND = {
                     OR = {
-                        has_country_flag = sh_refit28_due
                         has_country_flag = sh_refit28_build
                         has_country_flag = sh_refit28_watch
                     }
@@ -236,24 +249,34 @@ ship_event = {
     }
     immediate = {
         owner = {
+            # Mark every eligible completion but report just the first.
             if = {
-                limit = { is_at_war = yes }
-                set_timed_country_flag = { flag = sh_refit68_fielded days = 720 }
-                log = "SIHAI REFIT same family launched during war country=[This.GetName] hull=[Root.GetName]"
+                limit = { has_country_flag = sh_refit28_loss }
+                sh_refit137_mark = yes
+                if = {
+                    limit = { NOT = { has_country_flag = sh_refit68_fielded } }
+                    set_timed_country_flag = { flag = sh_refit68_fielded days = 720 }
+                    if = {
+                        limit = { is_at_war = yes }
+                        log = "SIHAI REFIT same family launched during war country=[This.GetName] hull=[Root.GetName]"
+                    }
+                    else = { log = "SIHAI REFIT same family launched during handoff country=[This.GetName] hull=[Root.GetName]" }
+                }
             }
             else_if = {
                 limit = { has_country_flag = sh_refit28_due }
-                set_timed_country_flag = { flag = sh_refit28_launch days = 410 }
-                log = "SIHAI REFIT hull launched before review country=[This.GetName] hull=[Root.GetName]"
+                sh_refit137_mark = yes
+                if = {
+                    limit = { NOT = { has_country_flag = sh_refit28_launch } }
+                    set_timed_country_flag = { flag = sh_refit28_launch days = 410 }
+                    log = "SIHAI REFIT hull launched before review country=[This.GetName] hull=[Root.GetName]"
+                }
             }
             else = {
-                # Only a launch during the priority window. A later launch
-                # neither proves failure nor earns supply-chain credit.
+                # A completion in this window can be from an earlier order.
+                # Record the timing only. Preserve verified upgrade history.
                 if = {
                     limit = { has_country_flag = sh_refit28_build has_country_flag = sh_refit64_typed }
-                    remove_country_flag = sh_refit39_completed
-                    remove_country_flag = sh_refit39_delivered
-                    set_timed_country_flag = { flag = sh_refit39_delivered days = 4320 }
                     log = "SIHAI REFIT same family launched in priority country=[This.GetName] hull=[Root.GetName]"
                 }
                 else_if = {
@@ -316,7 +339,6 @@ ship_event = {
             owner = {
                 remove_country_flag = sh_refit28_track
                 remove_country_flag = sh_refit28_other
-                remove_country_flag = sh_refit39_delivered
                 remove_country_flag = sh_refit39_completed
                 set_timed_country_flag = { flag = sh_refit39_completed days = 4320 }
                 log = "SIHAI REFIT ordered hull upgrade completed country=[This.GetName] hull=[Root.GetName]"

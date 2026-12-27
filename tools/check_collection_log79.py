@@ -46,6 +46,29 @@ def report_war_windows(records, start, last):
               '败方记录', count('SIHAI PEACE lost recorded'),
               '受限战损信号', count('SIHAI FRONT national hull lost '),
               '本土重复损失', count('SIHAI WAR repeated home loss '))
+        deferred=count('SIHAI REFIT postwar review deferred country=')
+        if deferred or count('SIHAI REFIT '):
+            reasons=Counter(s.split()[2] for s in segment if re.fullmatch(
+                r'SIHAI137 DEFER [a-z_]+ country=.*',s))
+            print('战后暂缓',deferred,'首个未满足条件',dict(reasons) if reasons else '无分项记录',
+                  '战时同类下水',count('SIHAI REFIT same family launched during war country='),
+                  '选择补造',count('SIHAI REFIT postwar replacement priority country='),
+                  '选择升级',count('SIHAI REFIT postwar upgrade priority country='))
+        samples=Counter(msg.split(' ',2)[2] for msg in segment if re.fullmatch(
+            r'SIHAI137 REFIT (build|upgrade) (food|alloys) (eligible|signal_closed|budget_closed)',msg))
+        if samples:
+            for action,label in (('build','补造'),('upgrade','升级')):
+                for resource,material in (('alloys','合金'),('food','食物')):
+                    key=action+' '+resource+' '
+                    if any(s.startswith(key) for s in samples):
+                        print('战后选择',label,material,'四海条件未满足',samples[key+'signal_closed'],
+                              '原预算未开放',samples[key+'budget_closed'],'两项均满足',samples[key+'eligible'])
+            print('仅记录作出选择时的条件。实际预算重算、下单、扣费和交付另计。')
+        still=count('SIHAI REFIT current launch still in service country=')
+        missing=count('SIHAI REFIT no current launch in service country=')
+        late=count('SIHAI FRONT late launch cleared warning ')
+        if still or missing or late:
+            print('同类新舰复查仍在役',still,'未找到合格新舰',missing,'新舰完工清除全国缺舰警告',late)
     print('参战回调按参与国记录，国名可能重名或改变。战损仅覆盖满足观察条件的舰船，有冷却和难度限制。不能换算成战争数、沉船总量或损失比例。')
 
 
@@ -476,6 +499,7 @@ def review_log(path):
         raise ValueError('同一段内日期倒退，停止配对')
     print('仅分析最近一段四海事件，不验收安装或退出。',marker,
           date_text(segment[0][0]),'至',date_text(segment[-1][0]))
+    report_war_windows(segment,segment[0][0],segment[-1][0])
     report_outcomes130(segment,segment[-1][0])
 
 
@@ -513,6 +537,7 @@ def last_campaign(game, version):
             first_master = first_master or date
             last_master = date
         if message.startswith(('SIHAI FRONT entered ', 'SIHAI FRONT national hull lost ',
+                               'SIHAI137 REFIT ', 'SIHAI137 DEFER ', 'SIHAI REFIT ', 'SIHAI FRONT late launch cleared warning ',
                                'SIHAI85 PEACE ', 'SIHAI PEACE ', 'SIHAI WAR repeated home loss ')):
             war_records.append((date, message))
         if MASTER.match(message) or message.startswith(('SIHAI117 ', 'SIHAI118 ', 'SIHAI119 ','SIHAI120 ','SIHAI121 ','SIHAI122 ', 'SIHAI85 COVERT candidate ', 'SIHAI92 CREATE ',
