@@ -24,6 +24,8 @@ sh_account28_spare = {
 # against a currently comparable, still legal neighbouring rival.
 sh_account28_rival = {
     exists = from
+    # on_claim_system supplies the system owner in FROM.
+    from = { NOT = { has_country_flag = renounced_claims@root } }
     OR = {
         NOT = { has_country_flag = sh_claim70_bound }
         AND = {

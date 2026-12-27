@@ -112,6 +112,7 @@ sh_forget_stakes = {
     remove_country_flag = sh_incoming_claim@$PEER$
     remove_country_flag = sh_claim70_named@$PEER$
     remove_country_flag = sh_claim70_peer@$PEER$
+    remove_country_flag = sh145_claim@$PEER$
     # A new contact has no pending target from the broken link. Leave
     # country pacing, the cooldown for retries and other peers untouched.
     remove_country_flag = sh_claim108_first@$PEER$

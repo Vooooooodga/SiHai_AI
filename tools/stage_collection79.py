@@ -259,6 +259,9 @@ def stage(game,ws,dest,political=False,dpe_fix=False,residence=None,trace_diplom
          'Review private CCO discredit cost')
     entries[gate]=entries[gate].replace(old,b'has_available_spy_power >= 50')
     mask=private_readiness(ws/WORKSHOP['Stellar'])
+    from prepare_war94 import viable
+    campaign='mod/sihai/common/scripted_triggers/sihai_plan.txt'
+    entries[campaign]=viable(entries[campaign].decode(),ws/WORKSHOP['Stellar']).encode()
     from prepare_market133 import MARKET, NAVAL, prepare as market, ship_market
     for path, generate in ((MARKET, market), (NAVAL, ship_market)):
         providers = [name for name in entries if name.endswith('/'+path)]

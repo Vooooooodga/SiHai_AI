@@ -1,5 +1,19 @@
 # Annual country ROOT. The anchor is never given an order.
 sh_rally48_try = {
+    # Both votes arrive after mode 4 and its peer are in place. Refresh
+    # once even if there is no second home fleet to observe. Never on
+    # monthly checks, during war or in the day-after fleet callback.
+    if = {
+        limit = {
+            is_at_war = no
+            has_country_flag = sh_w30_muster
+            NOT = { has_country_flag = sh_w30_hold }
+            sh_w30_still = yes
+            sh_posture42_hold = no
+        }
+        run_ai_strategic_data = yes
+        log = "SIHAI145 MUSTER refresh \\[This.GetName]"
+    }
     if = {
         # An incoming request waits six days for .443. A home observation
         # must not claim its slot and impose 720 days of rest meanwhile.

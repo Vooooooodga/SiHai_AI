@@ -15,7 +15,7 @@ from stage_collection79 import stage
 
 NAME = 'sihai_collection_462'
 LABEL = '四海 AI · 本地合集（单机）'
-EDITION = '1.1.0 RC13'
+EDITION = '1.1.0 RC14'
 
 
 def mark_collection(rel, raw, version):
@@ -261,6 +261,9 @@ def build(game, ws, out):
              '星海天罚定义缺失或重复')
         verify(game, (base/STOCK).read_text(encoding='utf-8-sig'))
         check_final_menus(game,dest,[key])
+        from prepare_war94 import check_viable, check_renunciation
+        check_renunciation(base)
+        check_viable(read(base,'common/scripted_triggers/sihai_plan.txt'))
         check_inquiry_budget(game,base,base)
         verify_hulls(game,base)
         need(audit(game,dest,mod_order=[key]), '中文或决议引用不一致，未生成启动器入口')

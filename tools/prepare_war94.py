@@ -11,6 +11,76 @@ GATE='common/inline_scripts/stellarai/war_goal_strength_gate.txt'
 REPLACED={'wg_'+name for name in ('conquest','subjugation','tribute','humiliation',
                                   'force_ideology','megacorp_subjugate','hostile_takeover')}
 
+
+def _economy(peer, combined, fresh):
+    """The conquest veto and the separate economy discount use different intel."""
+    tests=['is_at_war = no']
+    if combined:
+        tests.append('stellarai_knows_fleet_strength = { OTHER = '+peer+' }')
+    tests.append('has_intel_level = { who = '+peer+' category = economy level = 1 }')
+    if fresh:
+        tests.append('sh_trend_fresh = { PEER = '+peer+' INTEL = intel_economy_relative_power }')
+        if combined:
+            tests.append('sh_trend_fresh = { PEER = '+peer+' INTEL = relative_power }')
+    if combined:
+        tests.append('relative_power = { who = '+peer+' category = fleet value < superior }')
+    axis='all' if combined else 'economy'
+    tests.append('relative_power = { who = '+peer+' category = '+axis+' value <= inferior }')
+    return tests
+
+
+def _check_economy(text, fresh):
+    modifiers=[compact(body) for key,body in top(masked(text)) if key=='modifier']
+    for combined,factor in ((True,'0'), (False,'@stellarai_war_goal_bigger_economy_factor')):
+        wanted=compact('factor = '+factor+' '+' '.join(_economy('from',combined,fresh)))
+        need(modifiers.count(wanted)==1,'Review conquest economic comparison')
+    need(compact(text).count('has_intel_level={who=fromcategory=economylevel=1}')==2,
+         'Unexpected number of conquest economic comparisons')
+
+
+def _gate(stellar):
+    gate=read(stellar,GATE,2089)
+    _check_economy(gate,False)
+    return gate
+
+
+def _viable_rule():
+    # Use the very same country-side test as the zero modifier, not the
+    # discount. The collection also makes Stellar's fleet check current.
+    tests='\n        '.join(_economy('$PEER$',True,True))
+    return 'sh_w145_viable = {\n    NAND = {\n        '+tests+'\n    }\n}'
+
+
+def check_viable(text):
+    need(compact(block(text,'^sh_w145_viable'))==compact(_viable_rule()),
+         'Conquest veto not mirrored by target selection')
+
+
+def check_renunciation(base):
+    """The system owner records a per-claimant veto in the EED rule."""
+    deal=block(read(base,'common/tradable_actions/diplo_tradable_actions.txt'),'^trade_action_renounce_claims')
+    start=compact(block(deal,'on_traded_effect'))
+    end=compact(block(deal,'on_deal_ended_sender_effect'))
+    for side in ('from','prev'):
+        for action,body in (('set_timed_country_flag={flag=renounced_claims@'+side+'days=3600}',start),
+                            ('remove_country_flag=renounced_claims@'+side,end)):
+            expected=action if side=='from' else 'FROM={'+action+'}'
+            need(body.count(expected)==1,'Review EED renunciation lifetime and parties')
+    rule=block(read(base,'common/game_rules/expanded_undercoat_rules.txt'),'^can_add_claim')
+    need(compact(rule).count('exists=ownerowner={NOT={has_country_flag=renounced_claims@ROOT}}')==1,
+         'Review EED claim veto on system owner')
+
+
+def viable(source, stellar):
+    """Patch only the collection's country trigger. The core stays independent."""
+    _gate(stellar)
+    stub=block(source,'^sh_w145_viable')
+    need(compact(stub)=='sh_w145_viable={exists=$PEER$}', 'Unexpected standalone conquest gate')
+    result=source.replace(stub,_viable_rule(),1)
+    check_viable(result)
+    return result
+
+
 def preference():
     # The monthly check can lag a lapsed rivalry or a withdrawn grievance.
     # Copy the power, motive and cost tests into the score, never the recursive
@@ -87,10 +157,16 @@ def conquest(stellar):
          'casus_belli=cb_claim' in compact(action),'Review conquest score')
     # Expand only the conquest call in the local build. Keep the shared
     # provider and the six other callers byte-for-byte unchanged.
-    gate=read(stellar,GATE,2089)
+    gate=_gate(stellar)
     hard='factor = 0\n\tis_at_war = no\n\tstellarai_knows_fleet_strength = { OTHER = from }\n\tstellarai_allies_too_strong = { OTHER = from }'
     need(gate.count(hard)==1 and compact(gate).count('factor=0')==3,'Review strength modifiers')
     soft=gate.replace(hard,hard.replace('factor = 0','factor = 0.40'),1)
+    for combined in (True,False):
+        old='\n\t'.join(_economy('from',combined,False))
+        new='\n\t'.join(_economy('from',combined,True))
+        need(soft.count(old)==1,'Unexpected conquest economy layout')
+        soft=soft.replace(old,new,1)
+    _check_economy(soft,True)
     # Do not penalise or inspect an unobserved coalition. The solo
     # opportunity bonus must likewise not reveal classified treaty data.
     ally = 'factor = @stellarai_war_goal_allied_target_factor'
@@ -119,6 +195,8 @@ def check_war_files(files):
     need(all(names.count(k)==1 for k in REPLACED | {'wg_independence'}),
          'Ambiguous war goal providers')
     weight=block(block(files[GOALS],'wg_conquest'),'ai_weight')
+    (_,body),=top(masked(weight))
+    _check_economy(body,True)
     # Pact changes between the monthly muster check and scoring apply
     # immediately to SiHai's preference, without vetoing the base goal.
     extra=preference()

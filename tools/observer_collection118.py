@@ -177,22 +177,53 @@ def trace_market(mod):
 
 
 def trace_conquest(mod):
+    # Count actual failed calls only, before any selector or budget runs.
+    # A country has exactly one outcome per .125, including existing eligible.
+    event=mod/'events/sihai_plan.txt'
+    text=event.read_text()
+    call='            sh_w30_plan = yes\n        }'
+    need(text.count(call)==1 and 'sh_mode30_alarm = no sh_urgent_front = no' in text,
+         'Review annual war hearing')
+    outer=first_reason([
+        ('alarm','OR = { sh_mode30_alarm = yes sh_urgent_front = yes }'),
+        ('forecast','is_difficulty > 3 sh_risk46 = { MONTHS = 24 }'),
+    ],'SIHAI145 HEARING','other_outer')
+    event.write_text(text.replace(call,call+'\n        else = {\n'+outer+'\n        }'))
     # Record the real candidate pool at the original evaluation, with no draw.
     p=mod/'common/scripted_effects/sihai_plan.txt'
     s=p.read_text()
+    plan=block(s,'^sh_w30_plan')
+    need(plan.endswith('}') and plan.count('SIHAI89 MUSTER eligible')==1 and
+         plan.rstrip().endswith('remove_country_flag = sh_w130_drawn\n    }\n}'),
+         'Review annual selection outcomes')
+    inner=first_reason([
+        ('war','is_at_war = yes'),
+        ('civil','sh_mode30_civil = no'),
+        ('institution','OR = { sh_028_active = no is_difficulty < 3 is_nomadic = yes is_homicidal = yes is_pacifist = yes }'),
+        ('mandate','sh_w89_mandate = no'),
+        ('navy','used_naval_capacity_percent < 0.45'),
+        ('yard','OR = { sh_guard61_yard = no sh_yard_alternative = no }'),
+        ('finances','OR = { sh_treasury = no sh_rationing = yes sh_risk46 = { MONTHS = 12 } }'),
+        ('readiness','sh_w98_base = no'),
+        ('stock','sh_w98_consider = no'),
+        ('busy','OR = { sh_free = no sh_task290_busy = yes }'),
+        ('cooldown','OR = { has_country_flag = sh_w30_rest has_country_flag = sh_w98_wait has_country_flag = sh_strategy_rest }'),
+    ],'SIHAI145 HEARING','other_inner')
+    s=s.replace(plan,plan[:-1]+'    else = {\n'+inner.replace('[',chr(92)*2+'[')+'\n    }\n}')
     marker='        random_neighbor_country = {\n            limit = { sh_w30_contact = yes }'
     need(s.count(marker)==1,'Review conquest selector')
     checks={
         'no_claim':'root = { NOT = { has_claim = prev } }',
         'truce':'root = { has_truce = prev }',
-        'agreement':'root = { OR = { has_non_aggression_pact = prev has_research_agreement = prev has_commercial_pact = prev has_defensive_pact = prev is_in_federation_with = prev } }',
+        'agreement':'root = { OR = { has_country_flag = sh121_oath@prev is_guaranteeing = prev has_non_aggression_pact = prev has_research_agreement = prev has_commercial_pact = prev has_defensive_pact = prev is_in_federation_with = prev } }',
         'no_fleet_report':'root = { NOT = { sh_trend_fresh = { PEER = prev INTEL = relative_fleet } } }',
         'outgunned':'root = { relative_power = { who = prev category = fleet value < equivalent } }',
         'equal_nonfrontier':'root = { NOT = { has_country_flag = sh_aim31_edge } relative_power = { who = prev category = fleet value = equivalent } }',
+        'stellar_balance':'root = { NOT = { sh_w145_viable = { PEER = prev } } }',
         'illegal':'root = { NOT = { can_declare_war = { target = prev attacker_war_goal = wg_conquest } } }',
         'eligible':'sh_w30_contact = yes',
     }
-    probe='        every_neighbor_country = {\n            limit = { is_country_type = default has_communications = root }\n'
+    probe='        every_neighbor_country = {\n            limit = { is_country_type = default has_communications = root root = { has_communications = prev } }\n'
     for pos,(label,test) in enumerate(checks.items()):
         probe+='            '+('if' if pos==0 else 'else_if')+' = { limit = { '+test+' } log = "SIHAI129 POOL '+label+' [Root.GetName] / [This.GetName]" }\n'
     probe+='            else = { log = "SIHAI129 POOL motive_or_cost [Root.GetName] / [This.GetName]" }\n        }\n'

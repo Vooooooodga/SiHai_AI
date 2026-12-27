@@ -525,6 +525,18 @@ def report_outcomes130(records, last):
               '仅资格，不能确认拨款。跨读档可能含上段提名。')
     print('动员初筛',totals['SIHAI89 MUSTER eligible'],'选定',totals['SIHAI MUSTER objective'],
           '延后',totals['SIHAI98 MUSTER deferred'],'放弃',totals['SIHAI MUSTER declined'])
+    passed='SIHAI89 MUSTER eligible '
+    names=Counter(msg[len(passed):].strip() for _,msg in records
+                  if msg.startswith(passed) and msg[len(passed):].strip() and '[' not in msg)
+    if names:
+        print('初筛通过的不同显示名',len(names),'单一显示名最多通过',max(names.values()))
+    if groups('SIHAI145 HEARING '):
+        print('年度动员初筛未通过的首个原因',groups('SIHAI145 HEARING '))
+    if groups('SIHAI129 POOL '):
+        print('通过后按相邻国家逐对检查',groups('SIHAI129 POOL '))
+    if groups('SIHAI145 MUSTER ') or groups('SIHAI145 ARM '):
+        print('动员时近期宣称及战略重算',groups('SIHAI145 MUSTER '),
+              '新和约重启复核',totals['SIHAI145 ARM new'])
     print('优先方向',groups('SIHAI PRIORITY '),'参战回调',groups('SIHAI FRONT entered '))
     print('玩家互动入口记录', {k:n for k,n in totals.items() if k in
           ('SIHAI ROUTE human','SIHAI MINERALS human','SIHAI SUPPLY human','SIHAI APPEAL explanation',
@@ -606,7 +618,7 @@ def last_campaign(game, version, edition=None):
         if MASTER.match(message) or message.startswith(('SIHAI117 ', 'SIHAI118 ', 'SIHAI119 ','SIHAI120 ','SIHAI121 ','SIHAI122 ', 'SIHAI85 COVERT candidate ', 'SIHAI92 CREATE ',
                                'SIHAI123 ', 'SIHAI124 ', 'SIHAI128 ', 'SIHAI129 ', 'SIHAI ACCOUNT ', 'SIHAI CONTAINMENT ', 'SIHAI101 VERIFY ', 'SIHAI79 PARTNER ', 'SIHAI78 COVERT nominated')):
             intent_records.append((date,message))
-        elif message.startswith(EVIDENCE_PREFIXES+('SIHAI144 ', 'SIHAI130 ', 'SIHAI BORDER130 ', 'SIHAI89 MUSTER ', 'SIHAI98 MUSTER ',
+        elif message.startswith(EVIDENCE_PREFIXES+('SIHAI145 ', 'SIHAI144 ', 'SIHAI130 ', 'SIHAI BORDER130 ', 'SIHAI89 MUSTER ', 'SIHAI98 MUSTER ',
                                  'SIHAI MUSTER ', 'SIHAI PRIORITY ', 'SIHAI FRONT entered ', 'SIHAI ROUTE human ',
                                  'SIHAI MINERALS human ', 'SIHAI SUPPLY human ', 'SIHAI APPEAL explanation ',
                                  'SIHAI DISPATCH player ', 'SIHAI AID player ')):

@@ -410,6 +410,9 @@ sh_break_contact = {
         sh_mask45_clear = yes
     }
     sh_arm43_cancel = { PEER = $PEER$ }
+    remove_country_flag = sh_arm145_sampled@$PEER$
+    remove_country_flag = sh_arm145_ai@$PEER$
+    remove_country_flag = sh_arm145_human@$PEER$
     if = {
         limit = {
             OR = {

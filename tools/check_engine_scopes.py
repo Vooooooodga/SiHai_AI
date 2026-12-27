@@ -1082,7 +1082,11 @@ def check_scopes(mod, docs, base, profile=None, collection=None):
         # Verify actual consumers, never infer one from the generator.
         folder=collection/'common'
         plan=folder/'scripted_triggers/sihai_plan.txt'
-        if source(plan)!=source(mod/'common/scripted_triggers/sihai_plan.txt'):
+        from prepare_war94 import check_viable, _viable_rule
+        core_plan=source(mod/'common/scripted_triggers/sihai_plan.txt')
+        stub='sh_w145_viable = { exists = $PEER$ }'
+        check_viable(read(plan))
+        if core_plan.count(stub)!=1 or source(plan)!=core_plan.replace(stub,_viable_rule(),1):
             raise ValueError('Generated plan differs from the inspected core')
         merged=table(folder/'scripted_triggers')
         paths=literal_chains(table(base/'scripted_triggers'),merged)
@@ -1101,6 +1105,11 @@ def check_scopes(mod, docs, base, profile=None, collection=None):
         print('Monthly market literal effect depth:',len(market_path))
         changes.update(merged_effects)
         documented.update(conditions | changes)
+        viability=[body for name,body,_ in statements(folder/'scripted_triggers','sihai_plan.txt')
+                   if name=='sh_w145_viable']
+        if len(viability)!=1:
+            raise ValueError('Missing or duplicate Stellar conquest check')
+        check_role(viability[0],'condition')
         count_before=roles
         for name,body,_ in statements(folder/'scripted_effects','stellarai_market_effects.txt'):
             if name=='stellarai_market_cover_deficits':

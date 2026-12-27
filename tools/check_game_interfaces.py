@@ -1768,6 +1768,22 @@ def check_reports(base, local, events, links, ids, docs):
     expect('sh_mask80_hidden' not in triggers['sh_w89_mandate'], 'Concealment alone cannot block readiness')
     pieces(triggers['sh_w30_contact'],'OR = { has_country_flag = sh_aim31_edge relative_power = { who = prev category = fleet value > equivalent } }','has_country_flag = sh_hurt28_invaded@prev')
     pieces(effects['sh_w98_commit'],'sh_w30_target@prev days = 350','sh_w30_rest days = 730')
+    pieces(triggers['sh_w30_contact'], 'sh_w145_viable = { PEER = prev }',
+           'is_militarist = yes has_country_flag = sh_fleet_flip@prev has_country_flag = sh_parity@prev '
+           'relative_power = { who = prev category = fleet value > equivalent }')
+    expect('sh_worsening@prev' not in triggers['sh_w30_contact']
+           and triggers['sh_w145_viable'] == 'exists = $PEER$', 'No offensive use of a live defensive alarm')
+    pieces(effects['sh_mode30_tick'],'has_country_flag = sh_w30_hold NAND = { '
+           'has_country_flag = sh_aim31_edge sh_w98_stock = no sh_w98_consider = yes }')
+    pieces(bodies[135],'sh_account28_rival = yes } remove_country_flag = sh_w130_recent_observe@from '
+           'remove_country_flag = sh_w130_recent_contest@from set_timed_country_flag = { flag = sh145_claim@from days = 720 }')
+    pieces(effects['sh_forget_stakes'],'remove_country_flag = sh145_claim@$PEER$')
+    pieces(effects['sh_w30_plan'],'factor = 2 root = { has_country_flag = sh145_claim@prev }',
+           'has_country_flag = sh_hurt28_scar@prev has_country_flag = sh145_claim@prev')
+    pieces(effects['sh_rally48_try'],'is_at_war = no has_country_flag = sh_w30_muster '
+           'NOT = { has_country_flag = sh_w30_hold } sh_w30_still = yes sh_posture42_hold = no } '
+           'run_ai_strategic_data = yes')
+    expect(effects['sh_rally48_try'].count('run_ai_strategic_data')==1, 'Recompute once on admission')
     expect(triggers['sh_w30_ready']=='sh_w98_base = yes sh_w98_stock = yes','Only funded plans can execute')
     pieces(triggers['sh_w98_stock'],'type = alloys amount > 450','type = food amount > 650')
     pieces(triggers['sh_w98_base'],'sh_treasury = yes','sh_guard61_yard = yes','resource = alloys value > 4','resource = food value > 6')
@@ -2189,6 +2205,22 @@ def check_reports(base, local, events, links, ids, docs):
         pieces(triggers['sh_contact_memory'],'has_country_flag = '+flag+'@$PEER$')
         pieces(effects['sh_forget_stakes'],'remove_country_flag = '+flag+'@$PEER$')
     pieces(bodies[135],'flag = sh_claim70_served days = 375','sh_account28_rival = yes')
+    for key in ('sh_claim70_rival','sh_counterclaim'):
+        pieces(triggers[key],'NOT = { has_country_flag = renounced_claims@prev }')
+    pieces(triggers['sh_w140_claim_review'],'prev = { NOT = { has_country_flag = renounced_claims@root } }')
+    pieces(triggers['sh_account28_rival'],'from = { NOT = { has_country_flag = renounced_claims@root } }')
+    pieces(effects['sh_war28_record'],'has_country_flag = sh_arm145_sampled@$PEER$',
+           'sh_arm145_same = { PEER = $PEER$ }','remove_country_flag = sh_arm43_lock@$PEER$',
+           'flag = sh_arm145_flush@$PEER$ days = 1020','id = sihaiwater.497 days = 2880',
+           'remove_country_flag = sh_arm145_sampled@$PEER$')
+    pieces(triggers['sh_arm145_same'],'has_country_flag = sh_arm145_flush@$PEER$',
+           'has_country_flag = sh_arm145_ai@$PEER$ $PEER$ = { is_ai = no }',
+           'has_country_flag = sh_arm145_human@$PEER$ $PEER$ = { is_ai = yes }')
+    pieces(triggers['sh_arm43_pair'],'sh_arm145_same = { PEER = from }')
+    pieces(triggers['sh_arm43_budget'],'sh_arm145_same = { PEER = prev }')
+    pieces(bodies[497],'flag = sh_arm145_sampled@from days = 1020','id = sihaiwater.498 days = 810')
+    for event in (497,498,500):
+        pieces(bodies[event],'sh_arm43_pair = yes')
     pieces(read(local.parent/'events'/'sihai_plan.txt'),'SIHAI44 CLAIM same_rival','SIHAI44 CLAIM unverified')
     pieces(budget['sihai_plan_claims'],'sh_bill_safe = yes','NOT = { has_country_flag = sh_claim70_served }')
     pieces(effects['sh_review_bill'], 'sh_site63_bind = yes','sh_site63_authorised = no')

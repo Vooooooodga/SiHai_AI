@@ -181,6 +181,15 @@ country_event = {
     is_triggered_only = yes
     trigger = { has_global_flag = sh_runtime40_ready sh_arm43_pair = yes }
     immediate = {
+        # Timing proof only. An older save can finish its original case
+        # without a controller stamp, but cannot replace a live lock.
+        if = {
+            limit = {
+                has_country_flag = sh_arm43_lock@from
+                OR = { has_country_flag = sh_arm145_ai@from has_country_flag = sh_arm145_human@from }
+            }
+            set_timed_country_flag = { flag = sh_arm145_sampled@from days = 1020 }
+        }
         if = {
             limit = { from = { OR = { has_claim = root has_rival = root } } }
             set_timed_country_flag = { flag = sh_arm43_warn@from days = 980 }

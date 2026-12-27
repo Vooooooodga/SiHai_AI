@@ -361,6 +361,9 @@ country_event = {
                 # Leave every existing pair and country cooldown in force.
                 remove_country_flag = sh_w130_recent_observe@from
                 remove_country_flag = sh_w130_recent_contest@from
+                # on_claim_system names the actual owner. An offer or
+                # national claims allocation alone cannot leave this record.
+                set_timed_country_flag = { flag = sh145_claim@from days = 720 }
                 log = "SIHAI130 CLAIM observed [Root.GetName] / [From.GetName]"
                 if = {
                     limit = { has_country_flag = sh_claim108_first@from }

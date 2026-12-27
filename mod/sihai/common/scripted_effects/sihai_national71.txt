@@ -156,16 +156,29 @@ sh_mode30_tick = {
             limit = {
                 OR = {
                     sh_w30_target_valid = no
-                    has_country_flag = sh_w30_hold
                     has_country_flag = sh_mode30_sustained
+                    # On the second missed check only a frontier mandate
+                    # still within its original replenishment band may wait.
+                    # sh_w98_consider rechecks the entire non-stock gate.
+                    AND = {
+                        has_country_flag = sh_w30_hold
+                        NAND = {
+                            has_country_flag = sh_aim31_edge
+                            sh_w98_stock = no
+                            sh_w98_consider = yes
+                        }
+                    }
                 }
             }
             sh_w30_cancel = yes
             log = "SIHAI MUSTER eligibility lost \\[This.GetName]"
         }
         else = {
+            # Refresh only the spending hold. The target and its original
+            # expiry, ship bid, observation and cooldown are never renewed.
+            if = { limit = { has_country_flag = sh_w30_hold } remove_country_flag = sh_w30_hold }
+            else = { log = "SIHAI MUSTER pause \\[This.GetName]" }
             set_timed_country_flag = { flag = sh_w30_hold days = 45 }
-            log = "SIHAI MUSTER pause \\[This.GetName]"
         }
     }
     else_if = {

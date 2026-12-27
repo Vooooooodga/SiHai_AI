@@ -42,12 +42,40 @@ sh_war28_record = {
                     is_difficulty > 2
                     is_subject = no
                     is_nomadic = no
-                    NOT = { has_country_flag = sh_arm43_lock@$PEER$ }
+                    OR = {
+                        NOT = { has_country_flag = sh_arm43_lock@$PEER$ }
+                        # Only an actual first reading proves the old .497
+                        # is spent. A legacy lock alone cannot prove this.
+                        AND = {
+                            has_country_flag = sh_arm145_sampled@$PEER$
+                            OR = { has_country_flag = sh_arm145_ai@$PEER$ has_country_flag = sh_arm145_human@$PEER$ }
+                            sh_arm145_same = { PEER = $PEER$ }
+                        }
+                    }
                 }
+                if = {
+                    limit = { has_country_flag = sh_arm43_lock@$PEER$ }
+                    # Old .498 and .500 are due at most 810 and 930 days
+                    # after .497. Keep them out of the new case. The new
+                    # first reading retains its full 2880-day delay.
+                    remove_country_flag = sh_arm43_lock@$PEER$
+                    set_timed_country_flag = { flag = sh_arm145_flush@$PEER$ days = 1020 }
+                    log = "SIHAI145 ARM new settlement during prior review"
+                }
+                remove_country_flag = sh_arm145_ai@$PEER$
+                remove_country_flag = sh_arm145_human@$PEER$
+                if = {
+                    limit = { $PEER$ = { is_ai = yes } }
+                    set_timed_country_flag = { flag = sh_arm145_ai@$PEER$ days = 3900 }
+                }
+                else = { set_timed_country_flag = { flag = sh_arm145_human@$PEER$ days = 3900 } }
                 set_timed_country_flag = { flag = sh_arm43_lock@$PEER$ days = 3900 }
                 set_timed_country_flag = { flag = sh_arm43_case@$PEER$ days = 3850 }
                 country_event = { id = sihaiwater.497 days = 2880 scopes = { from = $PEER$ } }
             }
+            # Each receipt consumes the prior timing evidence even if the
+            # new settlement is ineligible. No second reuse of the proof.
+            remove_country_flag = sh_arm145_sampled@$PEER$
             if = {
                 # .236 already rebound the principals, including forced peace.
                 limit = { has_country_flag = sh_war28_settled@$PEER$ }
@@ -208,8 +236,8 @@ sh_writ28_reconsider = {
     }
 }
 
-# Repeated settlements invalidate the first observation. Keep the lock
-# longer than every pending event so an old review cannot reuse a new case.
+# Retire all actionable evidence. The timing receipt alone survives a
+# new war or completed review and cannot be spent on a diplomatic action.
 sh_arm43_cancel = {
     remove_country_flag = sh_arm43_case@$PEER$
     remove_country_flag = sh_arm43_warn@$PEER$

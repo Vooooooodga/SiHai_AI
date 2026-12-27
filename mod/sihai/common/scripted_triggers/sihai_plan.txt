@@ -325,6 +325,9 @@ sh_claim103_repeat = {
 sh_claim70_rival = {
     is_country_type = default
     has_communications = prev
+    # EED writes both directions. Its claim rule checks the system owner's
+    # flag against the claimant. A claimable system elsewhere cannot help.
+    NOT = { has_country_flag = renounced_claims@prev }
     prev = {
         has_communications = prev
         OR = { has_rival = prev sh_claim103_repeat = { PEER = prev } AND = { NOT = { has_country_flag = sh_incoming_claim@prev } sh_claim108_initiative = { PEER = prev } } }
@@ -419,6 +422,7 @@ sh_counterclaim = {
     any_neighbor_country = {
         is_country_type = default
         has_communications = prev
+        NOT = { has_country_flag = renounced_claims@prev }
         prev = {
             has_communications = prev
             OR = { has_rival = prev sh_claim103_repeat = { PEER = prev } AND = { NOT = { has_country_flag = sh_incoming_claim@prev } sh_claim108_initiative = { PEER = prev } } }
@@ -1548,6 +1552,7 @@ sh_w140_claim_review = {
         OR = {
             has_claim = prev
             AND = {
+                prev = { NOT = { has_country_flag = renounced_claims@root } }
                 NOT = { has_country_flag = sh_incoming_claim@prev }
                 sh_claim103_style = yes
                 has_policy_flag = unrestricted_wars
@@ -1624,6 +1629,9 @@ sh_w130_contest = {
         sh_claim70_response = yes
     }
 }
+# The collection replaces this with the matching Stellar conquest veto.
+# A standalone campaign has no Stellar goal provider to mirror.
+sh_w145_viable = { exists = $PEER$ }
 # THIS is a neighbour. ROOT is the decision maker. Only a claim that
 # ROOT itself holds may become an offensive objective. No enemy orders.
 sh_w30_contact = {
@@ -1644,6 +1652,7 @@ sh_w30_contact = {
         }
         sh_trend_fresh = { PEER = prev INTEL = relative_fleet }
         relative_power = { who = prev category = fleet value >= equivalent }
+        sh_w145_viable = { PEER = prev }
         # Free choice requires superiority. An existing frontier mandate
         # may still prepare against an equal in an actual dispute.
         OR = {
@@ -1653,10 +1662,18 @@ sh_w30_contact = {
         OR = {
             has_country_flag = sh_incoming_claim@prev
             has_rival = prev
-            has_country_flag = sh_worsening@prev
             AND = {
                 NOT = { has_country_flag = sh_hurt28_relief@prev }
                 OR = {
+                    # A live worsening is a defensive alarm, never an
+                    # offensive opening. Only a remembered reversal against
+                    # this particular neighbour and a current lead count.
+                    AND = {
+                        is_militarist = yes
+                        has_country_flag = sh_fleet_flip@prev
+                        has_country_flag = sh_parity@prev
+                        relative_power = { who = prev category = fleet value > equivalent }
+                    }
                     has_country_flag = sh_hurt28_invaded@prev
                     has_country_flag = sh_hurt28_humiliated@prev
                     # An existing claim can be a motive on its own for

@@ -262,6 +262,15 @@ sh_writ28_return = {
 }
 
 # Principal only. From is a real counterpart in the settlement.
+# Only the observed AI/human role is available. Old cases with neither
+# stamp keep their original checks. A quiet period is never a new permit.
+sh_arm145_same = {
+    NOR = {
+        has_country_flag = sh_arm145_flush@$PEER$
+        AND = { has_country_flag = sh_arm145_ai@$PEER$ $PEER$ = { is_ai = no } }
+        AND = { has_country_flag = sh_arm145_human@$PEER$ $PEER$ = { is_ai = yes } }
+    }
+}
 sh_arm43_pair = {
     sh_028_active = yes
     is_difficulty > 2
@@ -269,6 +278,7 @@ sh_arm43_pair = {
     is_nomadic = no
     exists = from
     has_country_flag = sh_arm43_case@from
+    sh_arm145_same = { PEER = from }
     has_communications = from
     is_neighbor_of = from
     NOT = { is_at_war_with = from }
@@ -433,6 +443,7 @@ sh_arm43_budget = {
         prev = {
             has_country_flag = sh_arm43_chosen@prev
             has_country_flag = sh_arm43_case@prev
+            sh_arm145_same = { PEER = prev }
             has_communications = prev
             NOR = {
                 has_truce = prev
