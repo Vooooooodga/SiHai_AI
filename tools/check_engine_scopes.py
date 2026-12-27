@@ -1107,6 +1107,11 @@ def check_scopes(mod, docs, base, profile=None, collection=None):
                 check_market_order(body)
             if name.startswith('sh133_market_') or name=='stellarai_market_cover_deficits':
                 check_role(body,'effect')
+        ship_market = [body for name,body,_ in statements(folder/'scripted_effects','stellarai_market_strategy_effects.txt')
+                       if name == 'stellarai_ship_resource_market_purchase']
+        if len(ship_market) != 1:
+            raise ValueError('Check generated ship reserve market entry')
+        check_role(ship_market[0], 'effect')
         if roles == count_before or side_issues:
             raise ValueError('Check generated market call roles: '+str(sorted(side_issues)))
         print('Additional market command roles examined:',roles-count_before)

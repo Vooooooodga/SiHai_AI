@@ -72,7 +72,7 @@ def prepare(game, source, dest):
 def trace_market(mod):
     # Count the live ticket at the actual purchase call. Exclude markers
     # from other months and separate normal priority from a missed request.
-    from prepare_market133 import MARKET, TICKETS
+    from prepare_market133 import MARKET, NAVAL, TICKETS
     f=mod/MARKET
     src=f.read_text(encoding='utf-8')
     gate='  if = {\n    limit = {\n      '+TICKETS+'\n'
@@ -124,6 +124,27 @@ def trace_market(mod):
         after+='        if = { limit = { is_variable_set = '+name+' } clear_variable = '+name+' }\n'
     src=src.replace(site+buy,site+before+buy+after+'      }\n')
     f.write_text(src,encoding='utf-8')
+    # Count attempts in the existing monthly slot. The player package
+    # does not log the identity of a participant's secret programme.
+    naval = mod/NAVAL
+    text = naval.read_text(encoding='utf-8')
+    tail = '  clear_variable = sh142_bid\n'
+    need(text.count(tail) == 1 and text.count('SIHAI142 NAVY reason ') == 6,
+         'Review single naval purchase decision')
+    for why in ('refit', 'muster', 'warning', 'secret', 'alarm', 'intel'):
+        key = 'SIHAI142 NAVY reason '+why
+        need(text.count(key+'"') == 1, 'Review naval motive '+why)
+        text = text.replace(key+'"', key+' country=[Root.GetName]"')
+    text = text.replace(tail, '''  if = {
+   limit = { NOT = { check_variable = { which = stellarai_market_strategic_done value = 1 } } }
+   if = {
+    limit = { is_variable_set = sh142_old_trade }
+    log = "SIHAI142 NAVY waiting no_deal country=[Root.GetName]"
+   }
+   else = { log = "SIHAI142 NAVY waiting no_snapshot country=[Root.GetName]" }
+  }
+'''+tail)
+    naval.write_text(text, encoding='utf-8')
 
 
 def trace_conquest(mod):

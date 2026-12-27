@@ -147,10 +147,22 @@ country_event = {
     trigger = { has_global_flag = sh_runtime40_ready sh_028_active = yes }
     immediate = {
         if = {
-            limit = { NOT = { has_country_flag = sh_w98_wait } }
+            # Old callbacks with no pair proof cannot bind a new contact.
+            limit = {
+                NAND = {
+                    has_country_flag = sh_w98_wait
+                    exists = from
+                    has_country_flag = sh_w142_review@from
+                }
+            }
+            if = {
+                limit = { exists = from has_country_flag = sh_w142_review@from }
+                remove_country_flag = sh_w142_review@from
+            }
             log = "SIHAI98 MUSTER interrupted [Root.GetName]"
         }
         else = {
+            remove_country_flag = sh_w142_review@from
             remove_country_flag = sh_w98_wait
             if = {
                 limit = {

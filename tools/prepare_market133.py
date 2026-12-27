@@ -5,6 +5,9 @@ import re
 from prepare_dpe46 import block, compact, masked, need, read
 
 MARKET = 'common/scripted_effects/stellarai_market_effects.txt'
+NAVAL = 'common/scripted_effects/stellarai_market_strategy_effects.txt'
+SHIP_BUY = 'stellarai_ship_resource_market_purchase'
+MATERIALS = ('alloys', 'food', 'minerals')
 GOODS = ('food', 'consumer_goods', 'energy', 'minerals')
 BUY = 'stellarai_market_cover_deficits'
 TICKETS = 'OR = { has_country_flag = sh_supplier_signal has_country_flag = sh_supplier_spot has_country_flag = sh_inquiry28_urgent has_country_flag = sh_quote_wait has_country_flag = sh_tight140_market }'
@@ -154,6 +157,118 @@ sh_mode30_supply = yes"""
     return src.replace(cover, routines+cover.replace(original, choice))
 
 
+def ship_market(root):
+    """Let an active fleet commitment use Stellar's own last purchase slot.
+
+    No new transaction routine. The original three reasons always take
+    precedence, so they never consume a Sihai cooldown or get credit here.
+    """
+    src = read(root, NAVAL)
+    original = block(src, SHIP_BUY)
+    limit = block(original.split('#', 1)[0], 'limit')
+    reasons = block(limit, 'OR')
+    need(compact(reasons) == 'OR={stellarai_opportunity_ready=yesstellarai_war_fleet_push=yesstellarai_long_war_refit=yes}'
+         and compact(limit.replace(reasons, '')) == 'limit={stellarai_foundation_ready=yes'
+         'stellarai_war_economy_sustainable=yesNOT={stellarai_basic_econ_recovery_needed=yes}'
+         'NOR={has_deficit=volatile_moteshas_deficit=exotic_gaseshas_deficit=rare_crystals}}'
+         and compact(src) == compact(original) and 'sh142_' not in src,
+         '请复核舰船材料采购资格')
+    for good in MATERIALS:
+        need(compact(original).count('script=stellarai/market_ship_resourceRESOURCE='+good+'BUFFER_MULT=') == 1,
+             '请复核舰船材料采购入口 '+good)
+    # Choose exactly one motive under the current country ROOT. A temporary
+    # variable never carries authorization across a monthly tick.
+    motives = (
+        ('refit', 'OR = { sh135_build_alloys = yes sh135_build_food = yes }'),
+        ('muster', 'has_country_flag = sh_w30_ship sh_mode30_muster = yes NOT = { has_country_flag = sh_w30_hold } '
+         'sh_posture42_hold = no sh_arm43_funds = yes sh_w30_ready = yes sh_w30_target_valid = yes'),
+        ('warning', 'sh132_dispatch = yes'),
+        ('secret', 'sh_mask80_stellar = yes'),
+        ('alarm', 'sh128_alarm = yes'),
+        ('intel', 'sh128_ship_bias = yes'),
+    )
+    select, report = [], []
+    for i, (why, check) in enumerate(motives, 1):
+        arm = 'if' if i == 1 else 'else_if'
+        select.append(f'  {arm} = {{ limit = {{ {check} }} set_variable = {{ which = sh142_bid value = {i} }} }}')
+        report.append(f'  {arm} = {{ limit = {{ check_variable = {{ which = sh142_bid value = {i} }} }} '
+                      f'log = "SIHAI142 NAVY reason {why}" }}')
+    original_gate = reasons.strip()
+    extra = ''' if = { limit = { is_variable_set = sh142_bid } clear_variable = sh142_bid }
+ if = {
+  limit = {
+   is_same_value = root
+   is_at_war = no
+   sh_028_active = yes
+   stellarai_managed_empire = yes
+   NOT = { has_country_flag = sh142_supply_rest }
+   OR = {
+    has_country_flag = sh_refit28_build
+    has_country_flag = sh_w30_ship
+    has_country_flag = sh_dispatch28_fund
+    has_country_flag = sh_mask80_cast
+    AND = { has_country_flag = sh_any_assessment is_militarist = yes }
+   }
+   NOT = { ''' + original_gate + ''' }
+   check_variable = { which = stellarai_market_purchase_count value < @stellarai_market_purchase_limit }
+   check_variable = { which = stellarai_market_strategic_done value = 0 }
+   used_naval_capacity_percent < 1
+   sh_mask80_route = yes
+  }
+''' + '\n'.join(select) + '''
+ }
+'''
+    # Record only this invocation. Never infer a ship order from a material
+    # purchase. For dual-input navies Stellar can buy at most one material.
+    snapshots = '\n'.join(
+        '   export_resource_stockpile_to_variable = { resource = '+good+' variable = sh142_old_'+good+' }'
+        for good in ('trade',) + MATERIALS)
+    start = '''  if = {
+   limit = { is_variable_set = sh142_bid }
+''' + snapshots + '''
+  }'''
+    finish = ''' if = {
+  limit = {
+   is_variable_set = sh142_bid
+   check_variable = { which = stellarai_market_strategic_done value = 1 }
+  }
+  set_timed_country_flag = { flag = sh142_supply_rest days = 180 }
+''' + '\n'.join(report) + '''
+  export_resource_stockpile_to_variable = { resource = trade variable = sh142_paid }
+'''
+    for i, good in enumerate(MATERIALS):
+        arm = 'if' if i == 0 else 'else_if'
+        finish += f'''  {arm} = {{
+   limit = {{ check_variable = {{ which = stellarai_market_bought_{good} value = 1 }} }}
+   export_resource_stockpile_to_variable = {{ resource = {good} variable = sh142_received }}
+   if = {{
+    limit = {{
+     is_variable_set = sh142_old_trade is_variable_set = sh142_paid
+     is_variable_set = sh142_old_{good} is_variable_set = sh142_received
+     check_variable = {{ which = sh142_paid value < sh142_old_trade }}
+     check_variable = {{ which = sh142_received value > sh142_old_{good} }}
+    }}
+    log = "SIHAI142 NAVY paid {good} country=[Root.GetName]"
+   }}
+   else = {{ log = "SIHAI142 NAVY unconfirmed {good} country=[Root.GetName]" }}
+  }}
+'''
+    finish += '''  else = { log = "SIHAI142 NAVY unconfirmed unknown country=[Root.GetName]" }
+ }
+ if = {
+  limit = { is_variable_set = sh142_bid }
+  clear_variable = sh142_bid
+'''
+    for key in ('paid','received','old_trade',*('old_'+x for x in MATERIALS)):
+        finish += '  if = { limit = { is_variable_set = sh142_'+key+' } clear_variable = sh142_'+key+' }\n'
+    finish += ' }\n'
+    # Search actual yards only after selecting a motive. Never broaden
+    # the normal Stellar path or let a lapsed Sihai task authorize a buy.
+    allowed = reasons[:-1] + ' AND = { is_variable_set = sh142_bid sh_refit141_yard = yes }\n   }'
+    body = original[original.index('{')+1:-1]
+    return SHIP_BUY+' = {\n'+extra+body.replace(limit, limit.replace(reasons, allowed)+'\n'+start, 1)+finish+'}\n'
+
+
 def verify(base, root):
     need(read(base, MARKET) == prepare(root), '合集内采购次序被覆盖')
     cover = compact(block(read(base, MARKET), BUY))
@@ -166,13 +281,38 @@ def verify(base, root):
          'stellarai_run_monthly_market=yes' in worker.split('id=stellarai_commitment.906',1)[1].split('country_event={',1)[0],
          '请复核月度市场调用')
     folder = 'common/inline_scripts/stellarai/market_'
-    for suffix in ('marks_reset', 'buy_need', 'buy_need_lot', 'buy_by_war_state', 'buy_shortage'):
+    need(read(base, NAVAL) == ship_market(root), '舰船材料采购被覆盖')
+    book = read(base, MARKET)
+    need(compact(book).count(SHIP_BUY+'=yes') == 1 and
+         compact(block(book, 'stellarai_market_refill_buffers')).endswith(
+             'check_variable={which=stellarai_market_purchase_countvalue<@stellarai_market_purchase_limit}}'
+             +SHIP_BUY+'=yes}}') and
+         'set_variable={which=stellarai_market_strategic_donevalue=0}' in compact(block(book, 'stellarai_market_begin')),
+         '请复核民需之后的舰船采购位置')
+    for suffix in ('marks_reset', 'buy_need', 'buy_need_lot', 'buy_by_war_state', 'buy_shortage',
+                   'ship_resource', 'buy_strategic'):
         name = folder+suffix+'.txt'
         need(read(base, name) == read(root, name), '合集改变了采购扣款或记录 '+name)
     need(all('which=stellarai_market_'+action+'_$RESOURCE$value=0' in
              compact(read(base, folder+'marks_reset.txt')) for action in ('bought','sold')),
          '请复核每月采购标志初始化')
     charge = compact(read(base, folder+'buy_shortage.txt'))
+    naval_charge = compact(read(base, folder+'buy_strategic.txt'))
+    need(all(key in naval_charge for key in (
+         'which=stellarai_market_purchase_countvalue<@stellarai_market_purchase_limit',
+         'NOT={check_variable={which=stellarai_market_strategic_donevalue=1}}',
+         'NOT={check_variable={which=stellarai_market_sold_$RESOURCE$value=1}}',
+         'NOT={check_variable={which=stellarai_market_bought_$RESOURCE$value=1}}',
+         'can_buy_on_market=$RESOURCE$', 'which=stellarai_market_gapvalue>=$AMOUNT$',
+         'which=stellarai_market_batch_capvalue>=$AMOUNT$',
+         'which=stellarai_market_trade_valuevalue<=stellarai_market_price_ceiling',
+         'which=stellarai_market_trade_valuevalue<=stellarai_market_spend_limit',
+         'subtract=stellarai_market_trade_valuevalue>=@stellarai_strategic_trade_floor',
+         'add_resource={trade=-1mult=stellarai_market_trade_value}add_resource={$RESOURCE$=$AMOUNT$}'
+         'change_variable={which=stellarai_market_purchase_countvalue=1}'
+         'set_variable={which=stellarai_market_bought_$RESOURCE$value=1}'
+         'set_variable={which=stellarai_market_strategic_donevalue=1}')),
+         '请复核舰船材料采购的限价、限额、扣款和入账')
     need('add_resource={trade=-1mult=stellarai_market_trade_value}'
          'add_resource={$RESOURCE$=$AMOUNT$}'
          'change_variable={which=stellarai_market_purchase_countvalue=1}'

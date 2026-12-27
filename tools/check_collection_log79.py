@@ -66,6 +66,18 @@ def report_war_windows(records, start, last):
             print('星堡配装，安全条件未满足',stations['blocked'],'无可核对星堡',stations['no_witness'],
                   '请求重选',stations['issued'],'同站首次读到该类部件',stations['new_part'],
                   '未确认',stations['unconfirmed'],'缺回读',stations['issued']-stations['new_part']-stations['unconfirmed'])
+        navy = Counter(m[1] for msg in segment if (m := re.fullmatch(
+            r'SIHAI142 NAVY (refresh requested|reason (?:refit|muster|warning|secret|alarm|intel)|'
+            r'waiting (?:no_deal|no_snapshot)|(?:paid|unconfirmed) (?:food|minerals|alloys|unknown))(?: country=.*)?', msg)))
+        if navy:
+            print('战后请求重算战略',navy['refresh requested'],'次。采购原因按优先级只记第一项，'
+                  '补舰、动员、玩家预警、潜伏者、警报、常规军情',
+                  *(navy['reason '+k] for k in ('refit','muster','warning','secret','alarm','intel')))
+            print('贸易减少且材料增加，合金、食物、矿物',
+                  *(navy['paid '+k] for k in ('alloys','food','minerals')),
+                  '成交标志未证实收支', sum(v for k,v in navy.items() if k.startswith('unconfirmed ')),
+                  '仅观察版，未取得采购前库存、进入采购但未成交',
+                  navy['waiting no_snapshot'],navy['waiting no_deal'],'均不能证明已下单造舰。')
         deferred=count('SIHAI REFIT postwar review deferred country=')
         if deferred or count('SIHAI REFIT '):
             reasons=Counter(s.split()[2] for s in segment if re.fullmatch(
@@ -573,7 +585,7 @@ def last_campaign(game, version):
         if MASTER.match(message):
             first_master = first_master or date
             last_master = date
-        if message.startswith(('SIHAI FRONT entered ', 'SIHAI FRONT national hull lost ',
+        if message.startswith(('SIHAI FRONT entered ', 'SIHAI FRONT national hull lost ', 'SIHAI142 NAVY ',
                                'SIHAI141 STATION ', 'SIHAI141 REFIT ', 'SIHAI139 FOOD ', 'SIHAI139 REFIT ', 'SIHAI137 REFIT ', 'SIHAI137 DEFER ', 'SIHAI REFIT ', 'SIHAI FRONT late launch cleared warning ',
                                'SIHAI85 PEACE ', 'SIHAI PEACE ', 'SIHAI WAR repeated home loss ')):
             war_records.append((date, message))

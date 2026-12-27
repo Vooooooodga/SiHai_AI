@@ -1767,6 +1767,11 @@ def check_reports(base, local, events, links, ids, docs):
            'exists = from is_neighbor_of = from from = { sh_w30_contact = yes }','sh_w30_ready = no',
            'sh_yard_alternative = no','sh_risk46 = { MONTHS = 24 }','from = { root = { sh_w98_commit = yes } } sh_mode30_enter = { CODE = 4 }')
     pieces(bodies[9801],'sh_mode30_enter = { CODE = 4 } if = { limit = { sh_mode30_muster = yes has_country_flag = sh_w30_muster } sh_rally48_try = yes }')
+    pieces(effects['sh_w30_plan'],'flag = sh_w142_review@prev days = 190')
+    pieces(bodies[9801], 'has_country_flag = sh_w98_wait exists = from has_country_flag = sh_w142_review@from',
+           'remove_country_flag = sh_w142_review@from remove_country_flag = sh_w98_wait')
+    pieces(effects['sh_forget_stakes'], 'remove_country_flag = sh_w142_review@$PEER$ remove_country_flag = sh_w98_wait')
+    pieces(triggers['sh_arm43_funds'], 'root = { has_country_flag = sh_w30_target@prev } sh_w30_contact = yes')
     expect(bodies[9801].count('sh_rally48_try')==1 and not any(k in bodies[9801] for k in ('random_', 'country_event =','sh_w30_plan')),
            'Do not redraw or reschedule the deferred pair')
     for key in ('sh_aim31_clear','sh_mode30_enter','sh_reopen','sh_role65_review','sh_retire28'):
@@ -2330,6 +2335,13 @@ def check_reports(base, local, events, links, ids, docs):
            'sh_yard68_operating = yes', 'sh_refit68_shared = { SIZE = 80 }')
     pieces(triggers['sh_refit28_replace'], 'sh_refit68_shared = { SIZE = 32 }', 'sh_refit68_capital_ready = yes')
     pieces(bodies[282], 'flag = sh_refit28_build days = 90', 'sh_refit68_open = yes')
+    pieces(bodies[282], 'sh139_refit_priority = yes OR = { sh_bid33_sh_refit28_build_alloys = yes '
+           'sh_bid33_sh_refit28_build_food = yes sh_bid33_sh_refit28_upgrade_alloys = yes } } run_ai_strategic_data = yes')
+    expect(bodies[282].count('run_ai_strategic_data = yes') == 1 and
+           bodies[282].index('remove_country_flag = sh_refit28_due') <
+           bodies[282].index('remove_country_flag = sh_refit28_candidate') <
+           bodies[282].index('run_ai_strategic_data = yes'),
+           'Refresh once after committing to a live postwar budget')
     limits=' '.join(folder(base/'country_limits'/'ship_of_size_limits').split())
     pieces(limits,'titan_ships_limit = { ship_types = { titan cosmo_crisis_titan bio_titan cosmo_crisis_stinger } '
            'base = 80 max = 1600 naval_cap_fraction = 0.10')

@@ -284,6 +284,10 @@ sh_claim103_style = {
     is_difficulty > 3
     OR = {
         is_fanatic_militarist = yes
+        # The same expansionists already considered in sh_w30_contact.
+        # Initiative still needs a rival or an observed overwhelming advantage.
+        AND = { is_authoritarian = yes is_militarist = yes }
+        AND = { is_xenophobe = yes has_valid_civic = civic_distinguished_admiralty }
         has_valid_civic = civic_nationalistic_zeal
         AND = {
             is_militarist = yes
@@ -1534,14 +1538,22 @@ sh_w130_open = {
         }
     }
 }
-# Neighbour scope. Our own claim can motivate a public comparison for
-# the same expansionist profiles as sh_w30_contact. It says nothing
-# about the neighbour's intentions. All callers also require sh_w130_open.
+# Neighbour scope. A claim, or a feasible first claim with missing military
+# evidence, can motivate a public comparison. Neither grants a spy mission
+# or establishes an advantage. All callers also require sh_w130_open.
 # Check for missing intel at nomination and selection, never on receipt.
 sh_w140_claim_review = {
     OR = { sh_active = yes sh_player28 = yes }
     root = {
-        has_claim = prev
+        OR = {
+            has_claim = prev
+            AND = {
+                NOT = { has_country_flag = sh_incoming_claim@prev }
+                sh_claim103_style = yes
+                has_policy_flag = unrestricted_wars
+                sh_w130_means = yes
+            }
+        }
         sh_028_active = yes
         is_difficulty > 2
         is_pacifist = no

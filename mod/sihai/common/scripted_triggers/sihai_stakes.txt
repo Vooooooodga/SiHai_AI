@@ -168,6 +168,7 @@ sh_contact_memory = {
         has_country_flag = sh_claim108_first@$PEER$
         has_country_flag = sh_w130_peer@$PEER$
         has_country_flag = sh_w130_follow@$PEER$
+        has_country_flag = sh_w142_review@$PEER$
         has_country_flag = sh_w30_target@$PEER$
         has_country_flag = sh_assurance@$PEER$
     }

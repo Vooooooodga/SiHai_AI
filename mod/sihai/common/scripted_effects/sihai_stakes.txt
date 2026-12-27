@@ -117,6 +117,11 @@ sh_forget_stakes = {
     remove_country_flag = sh_claim108_first@$PEER$
     remove_country_flag = sh_w130_peer@$PEER$
     remove_country_flag = sh_w130_follow@$PEER$
+    if = {
+        limit = { has_country_flag = sh_w142_review@$PEER$ }
+        remove_country_flag = sh_w142_review@$PEER$
+        remove_country_flag = sh_w98_wait
+    }
     remove_country_flag = sh_w30_target@$PEER$
     remove_country_flag = sh_claim_batch@$PEER$
     remove_country_flag = sh_repeated_claim@$PEER$

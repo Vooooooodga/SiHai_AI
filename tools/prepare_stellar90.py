@@ -144,6 +144,20 @@ sh135_refit_clear = {
     return rules
 
 
+def intel_factors(guard=''):
+    # Shared by Stellar's readiness entries and the complementary base
+    # food entry. Each dimension is counted at most once per budget.
+    conditions = (
+        ('1.10', 'sh128_ship_bias = yes'),
+        ('1.06', 'is_fanatic_militarist = yes sh128_ship_bias = yes'),
+        ('1.04', 'OR = { is_imperial_authority = yes is_dictatorial_authority = yes } sh128_ship_bias = yes'),
+        ('1.08', 'OR = { has_valid_civic = civic_distinguished_admiralty has_valid_civic = civic_nationalistic_zeal } sh128_ship_bias = yes'),
+        ('1.10', 'has_country_flag = sh_defend sh128_ship_bias = yes sh128_weaker = yes'),
+    )
+    return [f'modifier = {{ factor = {factor} {guard}{condition} }}'
+            for factor, condition in conditions]
+
+
 def intel_budgets(stellar):
     # Original eligibility, base weights and wartime path stay intact. One
     # modifier per independent axis, not per neighbour or per stacked civic.
@@ -157,13 +171,7 @@ def intel_budgets(stellar):
         w=block(ships,'weight')
         need('category=ships' in compact(ships) and 'stellarai_fleet_readiness_focus=yes' in compact(ships)
              and 'sh_intel123_rearm' not in src,'Review ship budget '+key)
-        extra="""
-        modifier = { factor = 1.10 sh128_ship_bias = yes }
-        modifier = { factor = 1.06 is_fanatic_militarist = yes sh128_ship_bias = yes }
-        modifier = { factor = 1.04 OR = { is_imperial_authority = yes is_dictatorial_authority = yes } sh128_ship_bias = yes }
-        modifier = { factor = 1.08 OR = { has_valid_civic = civic_distinguished_admiralty has_valid_civic = civic_nationalistic_zeal } sh128_ship_bias = yes }
-        modifier = { factor = 1.10 has_country_flag = sh_defend sh128_ship_bias = yes sh128_weaker = yes }
-    """
+        extra=''.join('\n        '+line for line in intel_factors())+'\n    '
         changes[path]=src.replace(ships,ships.replace(w,w[:-1]+extra+'}'))
     return changes
 

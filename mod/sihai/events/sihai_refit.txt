@@ -309,6 +309,24 @@ country_event = {
                 30 = { log = "SIHAI REFIT retain civilian priority country=[Root.GetName]" }
             }
             remove_country_flag = sh_refit28_candidate
+            # The due flag has already been consumed. Ask the national AI
+            # once, after the winning 90-day bid is visible to the budgets.
+            # The civilian choice and a deferred review never refresh it.
+            if = {
+                limit = {
+                    has_country_flag = sh_refit28_lock
+                    NOT = { has_country_flag = sh_refit28_due }
+                    sh139_refit_priority = yes
+                    OR = {
+                        sh_bid33_sh_refit28_build_alloys = yes
+                        sh_bid33_sh_refit28_build_food = yes
+                        # This bid is shared by food and alloy upgrades.
+                        sh_bid33_sh_refit28_upgrade_alloys = yes
+                    }
+                }
+                run_ai_strategic_data = yes
+                log = "SIHAI142 NAVY refresh requested country=[Root.GetName]"
+            }
         }
         else = {
             log = "SIHAI REFIT postwar review deferred country=[Root.GetName]"

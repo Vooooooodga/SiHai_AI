@@ -169,6 +169,14 @@ END {
   if (/\. SIHAI137 REFIT (build|upgrade) (food|alloys) (eligible|signal_closed|budget_closed)$/)
     refit137[$(NF-2) " " $(NF-1) " " $NF]++
   if (/\. SIHAI139 FOOD basic$/) note132["food139"]++
+  if (/\. SIHAI142 NAVY (refresh requested|reason (refit|muster|warning|secret|alarm|intel)|waiting (no_deal|no_snapshot)|(paid|unconfirmed) (food|minerals|alloys|unknown))( country=.*)?$/) {
+    n142=$0
+    sub(/^.*\. SIHAI142 NAVY /,"",n142)
+    sub(/ country=.*/,"",n142)
+    note132["navy142 " n142]++
+    if (n142 ~ /^unconfirmed /) note132["navy142 unknown"]++
+    note132["navy142"]++
+  }
   if (/\. SIHAI141 REFIT (interrupted before decision|new loss after interruption|two losses|one of two at review|two at review|pair priority|partial in priority|two in priority|alternate yard) country=/) {
     r141=$0
     sub(/^.*\. SIHAI141 REFIT /,"",r141)
@@ -486,6 +494,10 @@ END {
   if (note132["refit141"]) {
     printf "复战中断待审 %d，提前受理新战损 %d，仅凭轨道环或巨型船坞进入补造优先 %d。\n",note132["refit141 interrupted before decision"],note132["refit141 new loss after interruption"],note132["refit141 alternate yard"]
     printf "至少两次同型战损 %d，复查仅一艘在役 %d，至少两艘在役 %d，选择补造 %d。优先期部分交付 %d，凑齐两艘 %d，含先前订单。\n",note132["refit141 two losses"],note132["refit141 one of two at review"],note132["refit141 two at review"],note132["refit141 pair priority"],note132["refit141 partial in priority"],note132["refit141 two in priority"]
+  }
+  if (note132["navy142"]) {
+    printf "战后请求战略重算 %d 次。造舰材料采购按第一项原因计，补舰 %d，动员 %d，玩家预警 %d，潜伏者 %d，警报 %d，常规军情 %d。\n",note132["navy142 refresh requested"],note132["navy142 reason refit"],note132["navy142 reason muster"],note132["navy142 reason warning"],note132["navy142 reason secret"],note132["navy142 reason alarm"],note132["navy142 reason intel"]
+    printf "贸易减少且材料增加，合金 %d，食物 %d，矿物 %d。收支未证实 %d，观察版无采购前记录 %d，进入采购但未成交 %d。均非造舰订单。\n",note132["navy142 paid alloys"],note132["navy142 paid food"],note132["navy142 paid minerals"],note132["navy142 unknown"],note132["navy142 waiting no_snapshot"],note132["navy142 waiting no_deal"]
   }
   if (note132["station141"]) printf "星堡配装，安全条件未满足 %d，无可核对星堡 %d，请求重选 %d，同站首次读到该类部件 %d，未确认 %d，缺回读 %d。\n",note132["station141 blocked"],note132["station141 no_witness"],note132["station141 issued"],note132["station141 new_part"],note132["station141 unconfirmed"],note132["station141 issued"]-note132["station141 new_part"]-note132["station141 unconfirmed"]
   if (note132["retry_scheduled"]+note132["retry_admitted"]+note132["retry_exhausted"]+note132["retry_cancelled"])

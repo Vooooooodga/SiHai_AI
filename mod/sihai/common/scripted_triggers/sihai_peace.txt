@@ -391,6 +391,22 @@ sh_arm43_funds = {
     is_at_war = no
     is_difficulty > 2
     used_naval_capacity_percent < 0.8
+    # Between monthly reviews a claim, fresh report, or right to wage
+    # war can disappear. The two ship bids and Stellar already check
+    # sh_mode30_muster and sh_w30_ready (which excludes sh_arm43_ready).
+    # Recheck the target here, never in the conquest scoring predicate.
+    # Keep an unrelated warning eligible under its own rules.
+    OR = {
+        NOT = { has_country_flag = sh_w30_ship }
+        has_country_flag = sh_arm43_ready
+        AND = {
+            is_same_value = root
+            any_neighbor_country = {
+                root = { has_country_flag = sh_w30_target@prev }
+                sh_w30_contact = yes
+            }
+        }
+    }
     has_resource = { type = energy amount > 400 }
     resource_income_compare = { resource = energy value > 0 }
     NOR = {

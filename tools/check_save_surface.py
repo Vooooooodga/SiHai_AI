@@ -1121,6 +1121,7 @@ def check(require_upgrade=False, candidate=None, baseline_version=None):
         ('1.1.0 RC7', 'fec36b8'),
         ('1.1.0 RC8', '95b21bc'),
         ('1.1.0 RC9', 'c711884'),
+        ('1.1.0 RC10', 'd06c097'),
     ]
     failed = []
     checked = 0

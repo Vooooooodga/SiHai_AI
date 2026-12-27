@@ -127,10 +127,22 @@ def _refit_changes(game, base, final):
          'Review base food ship budget')
     extra = ('\n\t\tmodifier = { factor = 1.25 sh135_build_food = yes '
              'stellarai_war_fleet_push = no stellarai_fleet_readiness_focus = no }')
+    # Without Stellar readiness, an empire that needs food to build ships
+    # used to lose its peacetime assessment entirely on this input.
+    from prepare_stellar90 import intel_factors
+    guard = ('has_country_flag = sh_any_assessment stellarai_food_navy = yes '
+             'stellarai_war_fleet_push = no stellarai_fleet_readiness_focus = no ')
+    factors = intel_factors(guard)
+    upstream = compact(block(routine, 'weight'))
+    need(len(factors) == 5 and upstream.count('sh128_ship_bias=yes') == len(factors)
+         and all(upstream.count(compact(row.replace(guard, ''))) == 1 for row in factors),
+         'Review military assessment in Stellar food budget')
+    extra += ''.join('\n\t\t' + row for row in factors)
     changed = stock.replace(weight, weight[:-3]+extra+weight[-3:])
     food = read(base, FOOD)
     need(block(food, key) == (changed if final else stock)
-         and compact(food).count('sh135_build_food=') == int(final),
+         and compact(food).count('sh135_build_food=') == int(final)
+         and compact(food).count('sh128_ship_bias=') == len(factors) * int(final),
          'Unexpected base food ship spending override')
     return [(REFIT, currency+'\n'+core, supported+'\n'+admission), (ROUTE, clear, clear.replace(old, new)),
             (FOOD, stock, changed)]

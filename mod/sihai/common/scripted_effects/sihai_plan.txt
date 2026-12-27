@@ -1405,6 +1405,8 @@ sh_w30_plan = {
                         else = {
                             # The event retains the original neighbour. The 270-day
                             # cycle lock outlasts both this review and its permission.
+                            # Recontact voids this pair without assigning a war target.
+                            set_timed_country_flag = { flag = sh_w142_review@prev days = 190 }
                             set_timed_country_flag = { flag = sh_w98_wait days = 190 }
                             country_event = { id = sihaiwater.9801 days = 180 scopes = { from = prev } }
                             log = "SIHAI98 MUSTER deferred \\[This.GetName] / \\[Prev.GetName]"

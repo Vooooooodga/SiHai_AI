@@ -1,5 +1,5 @@
 """Share one live verification check between EED/CCO and the inquiry menu."""
-from check_espionage_stack import STRATEGIES, POLICIES, top, menu
+from check_espionage_stack import BID_SLOTS, STRATEGIES, POLICIES, top, menu
 from prepare_dpe46 import block, compact, masked, need
 from prepare_owners80 import PREFIX
 from prepare_operations92 import ADAPTER
@@ -9,6 +9,26 @@ PEACE = {
     '01_federation_members.txt': ('federation_empire', 'agro_federation_empire',
                                    'corp_federation_empire', 'diplo_federation_empire'),
 }
+
+
+def network_preference(strategy, probe, partner):
+    """Score one network once, before a peaceful menu chooses an operation."""
+    # Only count hostile bids with an actual operation slot in this menu.
+    # Checking a bid does not grant permission to run its operation.
+    bids = ['AND = { has_spynetwork_flag = sh86_bid_'+name+' sh78_'+name+' = yes }'
+            for name, (_, _, menus) in BID_SLOTS.items() if strategy in menus]
+    need(bids, 'Review peaceful espionage menu '+strategy)
+    return ('\n\t\tmodifier = {\n'
+            '\t\t\tOR = {\n'
+            '\t\t\t\tAND = { '+partner+' }\n'
+            '\t\t\t\tAND = { '+probe+' }\n'
+            '\t\t\t\tAND = { has_spynetwork_flag = sh78_nominated sh78_live = yes OR = { '+
+            ' '.join(bids)+' } }\n'
+            '\t\t\t}\n'
+            '\t\t\tfactor = 2\n'
+            '\t\t}\n\t')
+
+
 # These are spy-network weights. Do not zero a country's strategy, block
 # another target, touch a running operation or alter any action's cost.
 # Copy the policy conditions at generation time. Wrapping sh79_network
@@ -34,7 +54,15 @@ def prepare(entries, order):
     need(compact(conditions)+'weight=15}'==compact(check).split('{',1)[1],
          'Unexpected inquiry policy layout')
     # Short-circuit unrelated networks before the full funding checks.
-    ready='exists = owner exists = target owner = { has_country_flag = sh79_partner has_country_flag = sh79_peer@prev.target } '+conditions
+    pair='exists = owner exists = target owner = { has_country_flag = sh79_partner has_country_flag = sh79_peer@prev.target } '
+    ready=pair+conditions
+    # An operation score cannot help recruit the envoy it requires. Use the
+    # inquiry menu's existing staffing guard for network selection only.
+    posting=block(block(inquiry,'network_weight'),'modifier')
+    partner=('sh79_network = yes OR = { sh_probe28_station = yes AND = { NOT = { exists = leader } '
+             'owner = { has_country_flag = sh79_post sh79_post_spare = yes } } }')
+    need(compact(posting)=='modifier={'+compact(partner)+'weight=20}',
+         'Review partner posting and staffed network guards')
     # Only inspect the selected network, after the observer and subject
     # identities have been recorded. No new monthly scan or country flags.
     event=ADAPTER+'events/sihai_covert78.txt'
@@ -172,24 +200,30 @@ sh114_can_probe = {
                        '        modifier = { sh114_context = yes sh114_current = yes factor = 0.5 }\n    }\n}\n').encode()
     # Multipliers leave an upstream zero score at zero. No change to the
     # separate partner selector, budgets, operation costs or target_value.
-    adjustment = '\n\t\tmodifier = { '+live+' factor = 2 }\n\t'
-    adjustment += '\n\t\tmodifier = { exists = owner exists = target owner = { sh_mask121_invader = { PEER = prev.target } NOT = { sh_trend_fresh = { PEER = prev.target INTEL = relative_fleet } } } factor = 2 }\n\t'
+    invader = '\n\t\tmodifier = { exists = owner exists = target owner = { sh_mask121_invader = { PEER = prev.target } NOT = { sh_trend_fresh = { PEER = prev.target INTEL = relative_fleet } } } factor = 2 }\n\t'
     for filename,names in PEACE.items():
         path=PREFIX+STRATEGIES+'/'+filename
         before=after=entries[path].decode()
+        edits=[]
         for name in names:
             strategy=block(after,name)
             need('is_at_war=no' in compact(block(strategy,'strategy_weight')),
                  'Unexpected wartime strategy '+name)
             network=block(strategy,'network_weight')
+            adjustment=network_preference(name,live,pair+partner)+invader
             new=strategy.replace(network,network[:-1]+adjustment+'}',1)
             gather = block(strategy, 'operation_gather_information')
             need(compact(gather) == 'operation_gather_information={operation_policy=fix_chance_10target_value={min=1}}',
                  'Review existing gather slot: '+name)
             new = new.replace(gather, gather.replace('fix_chance_10',score), 1)
+            need(new.count(adjustment)==1 and new.replace(adjustment,'').replace(score,'fix_chance_10')==strategy,
+                 'Unexpected network or gather changes in '+name)
             after=after.replace(strategy,new,1)
-        need(after.count(adjustment)==len(names) and after.count(score)==len(names)
-             and after.replace(adjustment,'').replace(score,'fix_chance_10')==before,
+            edits.append((new,strategy))
+        restored=after
+        for new,strategy in edits:
+            restored=restored.replace(new,strategy,1)
+        need(after.count(invader)==len(names) and after.count(score)==len(names) and restored==before,
              'Only the specified network scores and gather policies may change')
         entries[path]=after.encode()
     live_upstream_bids(entries, order)
@@ -201,7 +235,6 @@ def live_upstream_bids(entries, order):
     # A separate strategy may not win before the 120-day mandate expires.
     # Clone only existing slots into private, per-operation policies. Reuse
     # the installed winner unchanged, including exclusions and zero scores.
-    from check_espionage_stack import BID_SLOTS
     winners={}
     for descriptor in order:
         folder=descriptor[:-4]+'/'+POLICIES+'/'
