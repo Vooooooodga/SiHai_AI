@@ -1,11 +1,16 @@
 # Current country, even inside a bridge scope. Only check our own stations. A recovered
 # relief site counts immediately. A functioning station says nothing about
 # open module slots, ship designs, queue length, or the safety of the route.
+# Beastmasters clone fauna at beastports. Ordinary bioships use shipyards.
+# PREV is the spending country here, including during a bridge assessment.
 sh_guard61_yard = {
     any_owned_starbase = {
         is_controlled_by = prev
         has_starbase_size >= starbase_starport
-        has_starbase_module = shipyard
+        OR = {
+            AND = { has_starbase_module = shipyard prev = { uses_fauna_ship_sizes = no } }
+            AND = { has_starbase_module = beastport prev = { uses_fauna_ship_sizes = yes } }
+        }
         exists = fleet
         fleet = { is_disabled = no is_in_combat = no }
     }
@@ -20,7 +25,9 @@ sh_guard61_site = {
 }
 # The caller checks posture and affordability. Never open a second guard
 # preference while launch or module evidence is still being reviewed.
+# This particular recovery tracks construction of a regular shipyard.
 sh_guard61_rebuild = {
+    uses_fauna_ship_sizes = no
     used_naval_capacity_percent < 0.75
     NOR = { has_country_flag = sh_launch50_seen has_country_flag = sh_port51_watch }
     sh_guard61_yard = no
@@ -80,6 +87,22 @@ sh_yard_destroyed = {
 # Count only self-controlled primary bases with the regular shipyard module.
 sh_yard_alternative = {
     any_owned_starbase = { sh_yard68_operating = yes }
+}
+# Country ROOT, general mobilization and truce watch only. The iterator
+# returns primary bases, so the system test checks the very same station's
+# controller, fleet, relief flag, sensors and visible threats. Keep the
+# existing regular yard test for all other navies, including bioships.
+sh150_muster_yard = {
+    if = {
+        limit = { uses_fauna_ship_sizes = yes }
+        any_owned_starbase = {
+            has_starbase_module = beastport
+            has_starbase_size >= starbase_starport
+            exists = solar_system
+            solar_system = { sh_refit141_system = yes }
+        }
+    }
+    else = { any_owned_starbase = { sh_yard68_operating = yes } }
 }
 # Starbase in ROOT's own list. Check the same yard as any hull-specific
 # requirements. A safe second station cannot clear a disabled capital yard.

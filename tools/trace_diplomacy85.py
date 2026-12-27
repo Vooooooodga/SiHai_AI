@@ -104,7 +104,7 @@ def prepare(entries, order):
             else_if = { limit = { sh_w98_consider = no } log = "SIHAI90 CHECK readiness" }
             else_if = { limit = { sh_free = no } log = "SIHAI90 CHECK diplomacy" }
             else_if = { limit = { sh_task290_busy = yes } log = "SIHAI90 CHECK task" }
-            else_if = { limit = { sh_yard_alternative = no } log = "SIHAI90 CHECK yard" }
+            else_if = { limit = { sh150_muster_yard = no } log = "SIHAI90 CHECK yard" }
             else_if = { limit = { OR = { has_country_flag = sh_w30_rest has_country_flag = sh_w98_wait has_country_flag = sh_strategy_rest } } log = "SIHAI90 CHECK cooldown" }
             else = {
                 log = "SIHAI90 CHECK search"

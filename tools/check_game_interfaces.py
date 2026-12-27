@@ -1768,6 +1768,19 @@ def check_reports(base, local, events, links, ids, docs):
     expect('sh_mask80_hidden' not in triggers['sh_w89_mandate'], 'Concealment alone cannot block readiness')
     pieces(triggers['sh_w30_contact'],'OR = { has_country_flag = sh_aim31_edge relative_power = { who = prev category = fleet value > equivalent } }','has_country_flag = sh_hurt28_invaded@prev')
     pieces(effects['sh_w98_commit'],'sh_w30_target@prev days = 350','sh_w30_rest days = 730')
+    pieces(effects['sh_assess_visible'],'flag = sh_parity@from days = 730')
+    pieces(triggers['sh150_frontier_interest'],
+           'has_country_flag = sh_aim31_edge has_country_flag = sh_parity@$PEER$ '
+           'NOR = { has_country_flag = sh_outmatched@$PEER$ has_country_flag = sh_lost_to@$PEER$ '
+           'has_country_flag = sh_w30_costly@$PEER$ has_country_flag = sh_worsening@$PEER$ } '
+           'OR = { is_militarist = yes AND = { OR = { is_authoritarian = yes '
+           'has_valid_civic = civic_nationalistic_zeal has_valid_civic = civic_barbaric_despoilers } '
+           'relative_power = { who = $PEER$ category = fleet value > equivalent } } }')
+    pieces(triggers['sh_w30_contact'],'has_communications = prev has_claim = prev',
+           'sh_trend_fresh = { PEER = prev INTEL = relative_fleet } relative_power = { who = prev category = fleet value >= equivalent }',
+           'NOT = { has_country_flag = sh_hurt28_relief@prev } OR = { AND = { is_militarist = yes',
+           'has_country_flag = sh_hurt28_humiliated@prev sh150_frontier_interest = { PEER = prev }',
+           'can_declare_war = { target = prev attacker_war_goal = wg_conquest }')
     pieces(triggers['sh_w30_contact'], 'sh_w145_viable = { PEER = prev }',
            'is_militarist = yes has_country_flag = sh_fleet_flip@prev has_country_flag = sh_parity@prev '
            'relative_power = { who = prev category = fleet value > equivalent }')
@@ -1791,9 +1804,12 @@ def check_reports(base, local, events, links, ids, docs):
     pieces(effects['sh_w30_plan'],'sh_w98_consider = yes','limit = { sh_w30_ready = yes } sh_w98_commit = yes sh_mode30_enter = { CODE = 4 }',
            'flag = sh_w98_wait days = 190 } country_event = { id = sihaiwater.9801 days = 180 scopes = { from = prev }')
     pieces(bodies[125],'flag = sh_cycle_lock days = 270')
-    pieces(bodies[9801],'remove_country_flag = sh_w98_wait','sh_mode30_civil = no','sh_task290_busy = yes',
+    pieces(triggers['sh150_review_preempted'],'NOT = { has_country_flag = sh_aim31_edge }',
+           'sh_mode30_civil = no sh_mode30_alarm = yes sh_urgent_front = yes sh_free = no sh_task290_busy = yes',
+           'has_country_flag = sh_w30_rest has_country_flag = sh_strategy_rest has_country_flag = sh_n71_hearing has_country_flag = sh_w30_committed')
+    pieces(bodies[9801],'remove_country_flag = sh_w98_wait','sh150_review_preempted = yes',
            'exists = from is_neighbor_of = from from = { sh_w30_contact = yes }','sh_w30_ready = no',
-           'sh_yard_alternative = no','sh_risk46 = { MONTHS = 24 }','from = { root = { sh_w98_commit = yes } } sh_mode30_enter = { CODE = 4 }')
+           'sh150_muster_yard = no','sh_risk46 = { MONTHS = 24 }','from = { root = { sh_w98_commit = yes } } sh_mode30_enter = { CODE = 4 }')
     pieces(bodies[9801],'sh_mode30_enter = { CODE = 4 } if = { limit = { sh_mode30_muster = yes has_country_flag = sh_w30_muster } sh_rally48_try = yes }')
     pieces(effects['sh_w30_plan'],'flag = sh_w142_review@prev days = 190')
     pieces(bodies[9801], 'has_country_flag = sh_w98_wait exists = from has_country_flag = sh_w142_review@from',
@@ -2572,8 +2588,14 @@ def check_reports(base, local, events, links, ids, docs):
     for k in ('yard','site'):
         pieces(triggers['sh_guard61_'+k],'any_owned_starbase','is_controlled_by = prev',
                'has_starbase_size >= starbase_starport','fleet = { is_disabled = no is_in_combat = no }')
-    pieces(triggers['sh_guard61_yard'],'has_starbase_module = shipyard')
-    pieces(triggers['sh_guard61_rebuild'],'used_naval_capacity_percent < 0.75',
+    pieces(triggers['sh_guard61_yard'],'has_starbase_module = shipyard prev = { uses_fauna_ship_sizes = no }',
+           'has_starbase_module = beastport prev = { uses_fauna_ship_sizes = yes }')
+    pieces(triggers['sh150_muster_yard'],'limit = { uses_fauna_ship_sizes = yes }',
+           'has_starbase_module = beastport','solar_system = { sh_refit141_system = yes }',
+           'else = { any_owned_starbase = { sh_yard68_operating = yes } }')
+    pieces(effects['sh_w30_plan'],'sh150_muster_yard = yes')
+    pieces(bodies[498],'sh_arm43_funds = yes sh150_muster_yard = yes')
+    pieces(triggers['sh_guard61_rebuild'],'uses_fauna_ship_sizes = no','used_naval_capacity_percent < 0.75',
            'NOR = { has_country_flag = sh_launch50_seen has_country_flag = sh_port51_watch }',
            'sh_guard61_yard = no sh_guard61_site = yes')
     pieces(triggers['sh_fortify'],'sh_posture42_eligible = yes','sh_guard61_rebuild = yes')

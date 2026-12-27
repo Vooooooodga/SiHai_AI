@@ -230,7 +230,7 @@ country_event = {
                 NOR = { has_country_flag = sh_arm43_busy has_country_flag = sh_strategy_rest has_country_flag = sh_reset }
             }
             if = {
-                limit = { sh_mode30_civil = yes sh_arm43_danger = yes sh_arm43_funds = yes sh_yard_alternative = yes }
+                limit = { sh_mode30_civil = yes sh_arm43_danger = yes sh_arm43_funds = yes sh150_muster_yard = yes }
                 # Without a current claim the only admissible danger is a
                 # current rival plus an earlier warning or unresolved harm.
                 if = {

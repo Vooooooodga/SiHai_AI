@@ -95,13 +95,25 @@ def report_war_windows(records, start, last):
                       '仅本项使战备成立',states['additional'],'选择器不一致',states['inconsistent'],
                       '另满足造舰权重 ×1.45 的国家条件',factor,'同期窗口内下水事件',count(receipt),
                       '。乘数还需匹配舰材，取样不证明预算重算或下单，完工可能来自旧订单。')
+        extra, existing = (count('SIHAI150 FRONTIER '+key+' ') for key in ('additional','existing'))
+        if extra or existing:
+            print('已选中的邻国依靠边疆利益才合格',extra,'次，原条件已合格',existing,'次。选中后仍需表决。')
+        advance = Counter(msg.split()[2] for msg in segment if msg.startswith('SIHAI150 PREFLIGHT ') and len(msg.split())>=3)
+        if advance:
+            print('推迟动员期间的付款记录，按材料及复查结果分别统计',dict(advance),'。同一笔交易只计入一次采购。')
+        for kind,label in (('muster','动员'),('truce','停战戒备')):
+            delivered = Counter(msg.split()[3] for msg in segment if msg.startswith('SIHAI150 DELIVERY '+kind+' ') and len(msg.split())>=4)
+            if delivered:
+                print(label,'期内同目标、付费采购后的首次交付',delivered['after_payment'],
+                      '未见对应付款',delivered['no_receipt'],'状态存疑',delivered['uncertain'],
+                      '不能绑定目标',delivered['unbound'],'。仍可能来自旧订单。')
         navy = Counter(m[1] for msg in segment if (m := re.fullmatch(
-            r'SIHAI142 NAVY (refresh requested|reason (?:refit|muster|warning|truce|secret|alarm|intel)|'
+            r'SIHAI142 NAVY (refresh requested|reason (?:refit|muster|warning|truce|secret|alarm|intel|preflight)|'
             r'waiting (?:no_deal|no_snapshot)|(?:paid|unconfirmed) (?:food|minerals|alloys|unknown))(?: country=.*)?', msg)))
         if navy:
             print('战后请求重算战略',navy['refresh requested'],'次。采购原因按优先级只记第一项，'
-                  '补舰、动员、玩家预警、战后戒备、潜伏者、警报、常规军情',
-                  *(navy['reason '+k] for k in ('refit','muster','warning','truce','secret','alarm','intel')))
+                  '补舰、动员、玩家预警、战后戒备、潜伏者、警报、常规军情、动员待审',
+                  *(navy['reason '+k] for k in ('refit','muster','warning','truce','secret','alarm','intel','preflight')))
             print('贸易减少且材料增加，合金、食物、矿物',
                   *(navy['paid '+k] for k in ('alloys','food','minerals')),
                   '成交标志未证实收支', sum(v for k,v in navy.items() if k.startswith('unconfirmed ')),
@@ -640,7 +652,7 @@ def last_campaign(game, version, edition=None):
             first_master = first_master or date
             last_master = date
         if message.startswith(('SIHAI FRONT entered ', 'SIHAI FRONT national hull lost ', 'SIHAI142 NAVY ', 'SIHAI143 NAVY ',
-                               'SIHAI149 NAVY ', 'SIHAI149 PURCHASE ', 'SIHAI ARM own launch during watch ', 'SIHAI MUSTER own launch observed ',
+                               'SIHAI149 NAVY ', 'SIHAI149 PURCHASE ', 'SIHAI150 DELIVERY ', 'SIHAI150 PREFLIGHT ', 'SIHAI150 FRONTIER ', 'SIHAI ARM own launch during watch ', 'SIHAI MUSTER own launch observed ',
                                'SIHAI141 STATION ', 'SIHAI141 REFIT ', 'SIHAI139 FOOD ', 'SIHAI139 REFIT ', 'SIHAI137 REFIT ', 'SIHAI137 DEFER ', 'SIHAI REFIT ', 'SIHAI FRONT late launch cleared warning ',
                                'SIHAI85 PEACE ', 'SIHAI PEACE ', 'SIHAI WAR repeated home loss ')):
             war_records.append((date, message))

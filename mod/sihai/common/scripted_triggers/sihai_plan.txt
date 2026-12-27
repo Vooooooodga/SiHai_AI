@@ -1629,6 +1629,29 @@ sh_w130_contest = {
         sh_claim70_response = yes
     }
 }
+# The claimant has both a dated report and a current comparison through
+# sh_w30_contact. Initiative only supplies a motive, never a second vote.
+sh150_frontier_interest = {
+    has_country_flag = sh_aim31_edge
+    has_country_flag = sh_parity@$PEER$
+    NOR = {
+        has_country_flag = sh_outmatched@$PEER$
+        has_country_flag = sh_lost_to@$PEER$
+        has_country_flag = sh_w30_costly@$PEER$
+        has_country_flag = sh_worsening@$PEER$
+    }
+    OR = {
+        is_militarist = yes
+        AND = {
+            OR = {
+                is_authoritarian = yes
+                has_valid_civic = civic_nationalistic_zeal
+                has_valid_civic = civic_barbaric_despoilers
+            }
+            relative_power = { who = $PEER$ category = fleet value > equivalent }
+        }
+    }
+}
 # The collection replaces this with the matching Stellar conquest veto.
 # A standalone campaign has no Stellar goal provider to mirror.
 sh_w145_viable = { exists = $PEER$ }
@@ -1676,6 +1699,7 @@ sh_w30_contact = {
                     }
                     has_country_flag = sh_hurt28_invaded@prev
                     has_country_flag = sh_hurt28_humiliated@prev
+                    sh150_frontier_interest = { PEER = prev }
                     # An existing claim can be a motive on its own for
                     # expansionists, but only against a clearly weaker fleet.
                     # Do not invent a grievance or bypass a settlement.
@@ -1773,8 +1797,8 @@ sh_w30_ready = {
     sh_w98_base = yes
     sh_w98_stock = yes
 }
-# Only an existing frontier mandate may consider waiting for a positive
-# shipbuilding surplus to replenish stores. This never opens a spending gate.
+# Only the existing frontier mandate can wait for more supplies. No
+# authority to mobilize until the scheduled review confirms full stocks.
 sh_w98_consider = {
     sh_w98_base = yes
     OR = {
@@ -1786,6 +1810,22 @@ sh_w98_consider = {
                 AND = { country_uses_bio_ships = yes has_resource = { type = food amount > 350 } }
             }
         }
+    }
+}
+# Shared by the one deferred vote and the intervening market check.
+# No payment or approval after losing the original mandate.
+sh150_review_preempted = {
+    OR = {
+        NOT = { has_country_flag = sh_aim31_edge }
+        sh_mode30_civil = no
+        sh_mode30_alarm = yes
+        sh_urgent_front = yes
+        sh_free = no
+        sh_task290_busy = yes
+        has_country_flag = sh_w30_rest
+        has_country_flag = sh_strategy_rest
+        has_country_flag = sh_n71_hearing
+        has_country_flag = sh_w30_committed
     }
 }
 # The objective can survive one missed financial check. No movement

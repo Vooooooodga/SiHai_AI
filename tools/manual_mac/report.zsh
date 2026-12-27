@@ -195,7 +195,23 @@ END {
     note132["purchase149 " r149[1]]++
     note132["purchase149"]++
   }
-  if (/\. SIHAI142 NAVY (refresh requested|reason (refit|muster|warning|truce|secret|alarm|intel)|waiting (no_deal|no_snapshot)|(paid|unconfirmed) (food|minerals|alloys|unknown))( country=.*)?$/) {
+  if (/\. SIHAI150 FRONTIER additional /) note132["frontier150 additional"]++
+  if (/\. SIHAI150 FRONTIER existing /) note132["frontier150 existing"]++
+  if (/\. SIHAI150 DELIVERY (muster|truce) (after_payment |no_receipt |uncertain |unbound$)/) {
+    receipt150=$0
+    sub(/^.*\. SIHAI150 DELIVERY /,"",receipt150)
+    split(receipt150,parts150," ")
+    note132["delivery150 " parts150[1]]++
+    note132["delivery150 " parts150[1] " " parts150[2]]++
+  }
+  if (/\. SIHAI150 PREFLIGHT (before |paid_(alloys|minerals|food) |resumed |preempted |unready |invalid |unbound_(before|paid)$)/) {
+    review150=$0
+    sub(/^.*\. SIHAI150 PREFLIGHT /,"",review150)
+    sub(/ .*/,"",review150)
+    note132["preflight150 " review150]++
+    note132["preflight150"]++
+  }
+  if (/\. SIHAI142 NAVY (refresh requested|reason (refit|muster|warning|truce|secret|alarm|intel|preflight)|waiting (no_deal|no_snapshot)|(paid|unconfirmed) (food|minerals|alloys|unknown))( country=.*)?$/) {
     n142=$0
     sub(/^.*\. SIHAI142 NAVY /,"",n142)
     sub(/ country=.*/,"",n142)
@@ -575,8 +591,19 @@ END {
   }
   if (note132["navy149 truce refresh"]) printf "战后戒备请求本国战略重算 %d 次，未确认造舰下单。\n", note132["navy149 truce refresh"]
   if (note132["purchase149"]) printf "付费采购时目标唯一，战前动员 %d，战后戒备 %d，目标未确认 %d。已计入下方成交，不能重复相加。\n",note132["purchase149 muster"],note132["purchase149 truce"],note132["purchase149 unbound"]
+  for (i150=0;i150<2;i150++) {
+    key150=i150?"delivery150 truce":"delivery150 muster"
+    if (note132[key150]) printf "%s首艘合格军舰交付，已确认同目标采购在先 %d，未见本次专项采购凭据 %d，状态或付款存疑 %d，无法绑定 %d。可能是旧订单，不推断下单或归队。\n",(i150?"战后戒备":"战前动员"),note132[key150 " after_payment"],note132[key150 " no_receipt"],note132[key150 " uncertain"],note132[key150 " unbound"]
+  }
+  if (note132["frontier150 additional"] + note132["frontier150 existing"]) {
+    printf "已抽中的邻国依靠边疆利益才合格 %d 次，原条件已合格 %d 次。选中不代表动员或开战。\n",note132["frontier150 additional"],note132["frontier150 existing"]
+  }
+  if (note132["preflight150"]) {
+    printf "动员复核前尝试采购 %d 次，同一目标已购合金 %d，食物 %d，矿物 %d，买前无法绑定 %d，购后无法绑定 %d。与正式动员分开统计。\n",note132["preflight150 before"],note132["preflight150 paid_alloys"],note132["preflight150 paid_food"],note132["preflight150 paid_minerals"],note132["preflight150 unbound_before"],note132["preflight150 unbound_paid"]
+    printf "复核前已购入材料的提议，复核通过 %d，被打断 %d，目标不再合格 %d，仍未准备好 %d。失联和未到期可能缺少结果。\n",note132["preflight150 resumed"],note132["preflight150 preempted"],note132["preflight150 invalid"],note132["preflight150 unready"]
+  }
   if (note132["navy142"]) {
-    printf "战后请求战略重算 %d 次。造舰材料采购按第一项原因计，补舰 %d，动员 %d，玩家预警 %d，战后戒备 %d，潜伏者 %d，警报 %d，常规军情 %d。\n",note132["navy142 refresh requested"],note132["navy142 reason refit"],note132["navy142 reason muster"],note132["navy142 reason warning"],note132["navy142 reason truce"],note132["navy142 reason secret"],note132["navy142 reason alarm"],note132["navy142 reason intel"]
+    printf "战后请求战略重算 %d 次。造舰材料采购按第一项原因计，补舰 %d，动员 %d，玩家预警 %d，战后戒备 %d，潜伏者 %d，警报 %d，常规军情 %d，动员复核前 %d。\n",note132["navy142 refresh requested"],note132["navy142 reason refit"],note132["navy142 reason muster"],note132["navy142 reason warning"],note132["navy142 reason truce"],note132["navy142 reason secret"],note132["navy142 reason alarm"],note132["navy142 reason intel"],note132["navy142 reason preflight"]
     printf "贸易减少且材料增加，合金 %d，食物 %d，矿物 %d。收支未证实 %d，观察版无采购前记录 %d，进入采购但未成交 %d。均非造舰订单。\n",note132["navy142 paid alloys"],note132["navy142 paid food"],note132["navy142 paid minerals"],note132["navy142 unknown"],note132["navy142 waiting no_snapshot"],note132["navy142 waiting no_deal"]
   }
   if (note132["station141"]) printf "星堡配装，安全条件未满足 %d，无可核对星堡 %d，请求重选 %d，同站首次读到该类部件 %d，未确认 %d，缺回读 %d。\n",note132["station141 blocked"],note132["station141 no_witness"],note132["station141 issued"],note132["station141 new_part"],note132["station141 unconfirmed"],note132["station141 issued"]-note132["station141 new_part"]-note132["station141 unconfirmed"]

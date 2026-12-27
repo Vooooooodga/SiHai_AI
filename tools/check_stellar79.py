@@ -249,11 +249,11 @@ def check_fleet_evidence(route, budgets):
     hold=compact(one(source(CORE,'common/scripted_triggers/sihai_plan.txt'),'sh_posture42_hold'))
     need(compact(one(route,'sh149_muster')) == 'has_country_flag = sh_w30_ship is_same_value = root '
          'NOT = { has_country_flag = sh_w30_hold } sh_mode30_muster = yes stellarai_managed_empire = yes '
-         'sh_mask80_route = yes NOT = { AND = { '+hold+' } } sh_w30_ready = yes sh_arm43_funds = yes '
+         'sh_mask80_route = yes sh150_muster_yard = yes NOT = { AND = { '+hold+' } } sh_w30_ready = yes sh_arm43_funds = yes '
          'sh_w30_target_valid = yes', 'Check current war target, receipts and fiscal pause')
     need(compact(one(route,'sh149_after_truce')) == 'has_country_flag = sh_arm43_ready is_same_value = root '
          'is_subject = no NOR = { has_country_flag = sh_refit28_build has_country_flag = sh_refit28_upgrade } '
-         'stellarai_managed_empire = yes sh_mask80_route = yes sh_yard_alternative = yes '
+         'stellarai_managed_empire = yes sh_mask80_route = yes sh150_muster_yard = yes '
          'sh_arm43_budget = yes', 'Check the named former enemy and current production capacity')
     need(compact(one(route,'sh149_commit')) == 'OR = { sh149_muster = yes sh149_after_truce = yes } '
          'sh128_alarm = no sh132_dispatch = no sh_mask80_stellar = no stellarai_war_fleet_push = no',
@@ -338,9 +338,54 @@ def check_refit_budgets(route, budgets):
          'Extra refit budget or misplaced refit trigger')
 
 
+def check_naval_inputs(entries, layers):
+    """Evidence from the staged providers, independent of the rewrite templates."""
+    def provider(leaf, expected):
+        names=['mod/'+layer+'/common/scripted_triggers/'+leaf+'.txt' for layer in layers]
+        hits=[n for n in names if n in entries]
+        need(hits and hits[-1].split('/')[1] == expected, 'Check staged provider of '+leaf)
+        return masked(entries[hits[-1]].decode('utf-8-sig'))
+
+    rules=provider('stellarai_strategy_triggers','sihai_local80')
+    crisis='has_ascension_perk = ap_become_the_crisis has_crisis_level = crisis_level_2'
+    need(compact(one(rules,'stellarai_alloy_navy')) ==
+         'country_uses_bio_ships = no uses_fauna_ship_sizes = no NOT = { AND = { '+crisis+' } }'
+         and compact(one(rules,'stellarai_food_navy')) ==
+         'OR = { country_uses_bio_ships = yes uses_fauna_ship_sizes = yes }'
+         and compact(one(rules,'stellarai_mineral_navy')) ==
+         'OR = { uses_fauna_ship_sizes = yes AND = { '+crisis+' } }',
+         'Review the three actual Stellar fleet currencies')
+    plan=provider('sihai_plan','sihai')
+    peace=provider('sihai_peace','sihai')
+    base=one(plan,'sh_w98_base')
+    reserve=one(plan,'sh_posture42_reserve')
+    funds=one(peace,'sh_arm43_funds')
+    for body in (base,reserve,funds):
+        contains(body,'NOT = { sh_due46 = { GOOD = alloys MONTHS = 12 } }')
+        need('country_uses_bio_ships' not in body, 'Unexpected binary construction gate')
+    ready=[]
+    waiting=[]
+    for kind,good,full,low,net in (('alloy','alloys',450,250,4), ('food','food',650,350,6),
+                                   ('mineral','minerals',650,350,6)):
+        start='OR = { stellarai_'+kind+'_navy = no '
+        stock=f'has_resource = {{ type = {good} amount > {full} }}'
+        income='resource_income_compare = { resource = '+good+' value '
+        ready.append(start+stock+' }')
+        waiting.append(start+f'has_resource = {{ type = {good} amount > {low} }} }}')
+        contains(base,start+income+'> '+str(net)+' } }')
+        contains(funds,start+'AND = { '+stock+' '+income+'> 0 } } }')
+        contains(reserve,start+income+'>= 0 } }',
+                 start+'AND = { '+stock+' has_monthly_income = { resource = '+good+' value > 0 } } }')
+    need(compact(one(plan,'sh_w98_stock'))==' '.join(ready)
+         and compact(one(plan,'sh_w98_consider')) ==
+         'sh_w98_base = yes OR = { sh_w98_stock = yes AND = { has_country_flag = sh_aim31_edge '
+         +' '.join(waiting)+' } }', 'Review independent navy floors and deferred eligibility')
+
+
 def check_private(entries,order):
     # Require real files in the assembled order, not just source templates.
     layers=[Path(name).stem for name in order]
+    check_naval_inputs(entries,layers)
     for path,data in entries.items():
         if path.startswith('mod/sihai') and path.endswith('.txt'):
             need(b'sh_stellar_owner89' not in data, 'Obsolete authority in '+path)

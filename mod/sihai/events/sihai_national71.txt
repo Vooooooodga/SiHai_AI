@@ -165,20 +165,7 @@ country_event = {
             remove_country_flag = sh_w142_review@from
             remove_country_flag = sh_w98_wait
             if = {
-                limit = {
-                    OR = {
-                        NOT = { has_country_flag = sh_aim31_edge }
-                        sh_mode30_civil = no
-                        sh_mode30_alarm = yes
-                        sh_urgent_front = yes
-                        sh_free = no
-                        sh_task290_busy = yes
-                        has_country_flag = sh_w30_rest
-                        has_country_flag = sh_strategy_rest
-                        has_country_flag = sh_n71_hearing
-                        has_country_flag = sh_w30_committed
-                    }
-                }
+                limit = { sh150_review_preempted = yes }
                 log = "SIHAI98 MUSTER preempted [Root.GetName]"
             }
             else_if = {
@@ -195,7 +182,7 @@ country_event = {
                 limit = {
                     OR = {
                         sh_w30_ready = no
-                        sh_yard_alternative = no
+                        sh150_muster_yard = no
                         AND = { is_difficulty > 3 sh_risk46 = { MONTHS = 24 } }
                     }
                 }

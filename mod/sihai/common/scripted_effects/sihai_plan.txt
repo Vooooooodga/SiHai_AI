@@ -1364,7 +1364,7 @@ sh_w30_plan = {
             sh_w98_consider = yes
             sh_free = yes
             sh_task290_busy = no
-            sh_yard_alternative = yes
+            sh150_muster_yard = yes
             NOR = { has_country_flag = sh_w30_rest has_country_flag = sh_w98_wait has_country_flag = sh_strategy_rest }
         }
         log = "SIHAI89 MUSTER eligible \\[This.GetName]"

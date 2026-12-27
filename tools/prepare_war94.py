@@ -97,7 +97,15 @@ def preference():
              'is_fanatic_militarist','is_militarist','is_authoritarian','is_xenophobe','has_valid_civic',
              'is_imperial_authority','is_dictatorial_authority','check_variable','which'}
     tests='\n'.join('        OR = {'+body+'}' for body in (power,motive,cost))
-    need(set(re.findall(r'\b(\w+)\s*=',tests)) <= allowed and
+    # Only this non-recursive, one-peer predicate can follow the scope
+    # translation into the war score. Check its body against the same list.
+    arm='sh150_frontier_interest = { PEER = prev }'
+    (_,frontier),=top(masked(block(plan,'^sh150_frontier_interest')))
+    need(motive.count(arm)==1 and tests.count(arm)==1 and
+         set(re.findall(r'\b(\w+)\s*=',frontier)) <= allowed | {'NOR'} and
+         not re.search(r'\b(root|from|prev|prevprev|this)\b',frontier),
+         'Review frontier motive dependency')
+    need(set(re.findall(r'\b(\w+)\s*=',tests.replace(arm,''))) <= allowed and
          not re.search(r'\b(root|from|prevprev|this)\b',tests),'Unexpected muster score dependency')
     current='\n'.join('    '+line.rstrip() for line in re.sub(r'\bprev\b','from',tests).splitlines() if line.strip())
     return """
@@ -206,7 +214,7 @@ def check_war_files(files):
          'has_defensive_pact=from','has_non_aggression_pact=from','is_in_federation_with=from',
          'has_commercial_pact=from','has_research_agreement=from')),
          'Missing current obligations in the target preference')
-    need(weight.count(extra)==1 and
+    need(weight.count(extra)==1 and compact(extra).count('sh150_frontier_interest={PEER=from}')==1 and
          weight.count('factor = 0.40')==1 and compact(weight).count('factor=0is_at_war=no')==2 and
          weight.index('stellarai_allies_too_strong')<weight.index(extra),'Review effective score and veto order')
     need(not any(word in weight for word in ('can_declare_war','sh_w30_still','sh_w30_contact',

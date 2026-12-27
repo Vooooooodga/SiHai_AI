@@ -181,6 +181,76 @@ def intel_budgets(stellar):
     return changes
 
 
+NAVAL_PLAN = 'common/scripted_triggers/sihai_plan.txt'
+NAVAL_PEACE = 'common/scripted_triggers/sihai_peace.txt'
+
+
+def naval_inputs(text, path):
+    """Use the budget's own navy classes in the staged Sihai triggers only.
+
+    A fauna navy needs BOTH food and minerals. A crisis navy may need
+    minerals alone. Keep the civilian alloy solvency test independently
+    of the currency used to build its ships.
+    """
+    def replace(rule, *, stock=None, net=None, monthly=False, indent=4, protect_alloys=False):
+        nonlocal text
+        section = block(text, '^'+rule)
+        pad = ' '*indent
+        # The two floors in each pair are alloy and bulk material. Test
+        # each actual input separately, including both legs of a hybrid.
+        checks = {}
+        for kind, good, i in (('alloy','alloys',0), ('food','food',1), ('mineral','minerals',1)):
+            terms = []
+            if stock:
+                terms.append(f'has_resource = {{ type = {good} amount > {stock[i]} }}')
+            if net:
+                terms.append(f'resource_income_compare = {{ resource = {good} value {net[i]} }}')
+            if monthly:
+                terms.append(f'has_monthly_income = {{ resource = {good} value > 0 }}')
+            checks[kind] = terms
+        if protect_alloys:
+            # The old non-bio lane guaranteed a nonnegative alloy income.
+            # Keep a separate 12-month solvency guard for either lane.
+            old = '''    OR = {
+        AND = { country_uses_bio_ships = no resource_income_compare = { resource = alloys value >= 0 } }
+        AND = {
+            country_uses_bio_ships = yes
+            resource_income_compare = { resource = food value >= 0 }
+            NOT = { sh_due46 = { GOOD = alloys MONTHS = 12 } }
+        }
+    }'''
+        else:
+            old = (pad+'OR = {\n'+pad+'    AND = { country_uses_bio_ships = no '+' '.join(checks['alloy'])+' }\n'
+                   +pad+'    AND = { country_uses_bio_ships = yes '+' '.join(checks['food'])+' }\n'+pad+'}')
+        need(section.count(old) == 1, 'Review original ship resource gate '+rule)
+        lines = []
+        if protect_alloys or rule == 'sh_arm43_funds':
+            lines.append('NOT = { sh_due46 = { GOOD = alloys MONTHS = 12 } }')
+        for kind, terms in checks.items():
+            tests = terms[0] if len(terms) == 1 else 'AND = { '+' '.join(terms)+' }'
+            lines.append('OR = { stellarai_'+kind+'_navy = no '+tests+' }')
+        changed = section.replace(old, pad+('\n'+pad).join(lines))
+        text = text.replace(section, changed, 1)
+
+    full = (450, 650)
+    if path == NAVAL_PLAN:
+        replace('sh_w98_base', net=('> 4', '> 6'))
+        replace('sh_w98_stock', stock=full)
+        replace('sh_w98_consider', stock=(250, 350), indent=12)
+        replace('sh_posture42_reserve', net=('>= 0', '>= 0'), protect_alloys=True)
+        replace('sh_posture42_reserve', stock=full, monthly=True)
+    else:
+        need(path == NAVAL_PEACE, 'Unrecognized ship resource gate '+str(path))
+        replace('sh_arm43_funds', stock=full, net=('> 0', '> 0'))
+    return text
+
+
+def apply_naval_inputs(entries):
+    for path in (NAVAL_PLAN, NAVAL_PEACE):
+        name = 'mod/sihai/'+path
+        entries[name] = naval_inputs(entries[name].decode('utf-8'), path).encode('utf-8')
+
+
 def private_readiness(stellar):
     # Only a local assembly can extend Stellar's real spending selector.
     # Keep the three original arms byte-for-byte. Its own sustainability
@@ -220,6 +290,7 @@ sh149_muster = {
     sh_mode30_muster = yes
     stellarai_managed_empire = yes
     sh_mask80_route = yes
+    sh150_muster_yard = yes
     NOT = { AND = {
         OR = {
             has_country_flag = sh_posture42_hold
@@ -241,7 +312,7 @@ sh149_after_truce = {
     NOR = { has_country_flag = sh_refit28_build has_country_flag = sh_refit28_upgrade }
     stellarai_managed_empire = yes
     sh_mask80_route = yes
-    sh_yard_alternative = yes
+    sh150_muster_yard = yes
     sh_arm43_budget = yes
 }
 sh149_commit = {

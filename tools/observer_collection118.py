@@ -55,6 +55,7 @@ def prepare(game, source, dest):
     trace_pending_inquiries(dest/mod)
     trace_refit(dest/mod)
     trace_market(dest/mod)
+    trace_delivery(dest/mod)
     trace_fleet136(dest/mod)
     # Scripted effect text is expanded twice. Use the same escaping as the
     # verified military draw traces, only inside this observer copy.
@@ -137,13 +138,34 @@ def trace_market(mod):
     naval = mod/NAVAL
     text = naval.read_text(encoding='utf-8')
     tail = '  clear_variable = sh142_bid\n'
-    reasons = ('refit', 'muster', 'warning', 'truce', 'secret', 'alarm', 'intel')
+    reasons = ('refit', 'muster', 'warning', 'truce', 'secret', 'alarm', 'intel', 'preflight')
     need(text.count(tail) == 1 and text.count('SIHAI142 NAVY reason ') == len(reasons),
          'Review single naval purchase decision')
     for why in reasons:
         key = 'SIHAI142 NAVY reason '+why
         need(text.count(key+'"') == 1, 'Review naval motive '+why)
-        text = text.replace(key+'"', key+' country=[Root.GetName]"')
+        # A successful market call without a verified receipt is inconclusive.
+        # Only the matching paid branch below can clear this marker.
+        pending = (' set_timed_country_flag = { flag = sh150_'+why+'_uncertain days = 150 }'
+                   if why in ('muster','truce') else '')
+        text = text.replace(key+'"', key+' country=[Root.GetName]"'+pending)
+    # The proposed target is still under review. Record it immediately before
+    # the existing market call and recheck it in that same invocation.
+    snapshot = 'export_resource_stockpile_to_variable = { resource = trade variable = sh142_old_trade }'
+    need(text.count(snapshot)==1,'Review preflight snapshot')
+    text = text.replace(snapshot, snapshot+r'''
+   if = {
+    limit = { check_variable = { which = sh142_bid value = 8 } }
+    if = {
+     limit = { count_neighbor_country = { count = 1 limit = { root = { has_country_flag = sh_w142_review@prev } } } }
+     every_neighbor_country = {
+      limit = { root = { has_country_flag = sh_w142_review@prev } }
+      root = { set_timed_country_flag = { flag = sh150_before@prev days = 1 } }
+      log = "SIHAI150 PREFLIGHT before \\[Root.GetName] / \\[This.GetName]"
+     }
+    }
+    else = { log = "SIHAI150 PREFLIGHT unbound_before" }
+   }''')
     # A paid purchase and a completed hull in the same active case are
     # stronger than a country-name join. Neither reveals the ordering date.
     for good in ('alloys', 'food'):
@@ -166,10 +188,20 @@ def trace_market(mod):
         receipt = 'log = "SIHAI142 NAVY paid '+good+' country=[Root.GetName]"'
         need(text.count(receipt)==1, 'Missing paid receipt for '+good)
         traces = []
-        for bid, kind, stamp in ((2,'muster','sh_w30_target'),(4,'truce','sh_arm43_chosen')):
+        for bid, kind, stamp, ttl in ((2,'muster','sh_w30_target',150), (4,'truce','sh_arm43_chosen',120),
+                                      (8,'preflight','sh_w142_review',190)):
             target = 'root = { has_country_flag = '+stamp+'@prev }'
             tag = 'SIHAI149 PURCHASE '+kind+' '+good
             names = r'\\[Root.GetName] / \\[This.GetName]'
+            uncertain = 'SIHAI149 PURCHASE unbound '+kind+' '+good
+            if kind=='preflight':
+                tag='SIHAI150 PREFLIGHT paid_'+good
+                uncertain='SIHAI150 PREFLIGHT unbound_paid'
+                receipt_check='has_country_flag = sh150_before@prev'
+                clear=''
+            else:
+                receipt_check='has_country_flag = sh150_'+kind+'_case@prev'
+                clear='remove_country_flag = sh150_'+kind+'_uncertain'
             traces.append(f'''
     if = {{
      limit = {{ check_variable = {{ which = sh142_bid value = {bid} }} }}
@@ -177,10 +209,18 @@ def trace_market(mod):
       limit = {{ count_neighbor_country = {{ count = 1 limit = {{ {target} }} }} }}
       every_neighbor_country = {{
        limit = {{ {target} }}
-       log = "{tag} {names}"
+       if = {{
+        limit = {{ root = {{ {receipt_check} }} }}
+        root = {{
+         set_timed_country_flag = {{ flag = sh150_{kind}_paid@prev days = {ttl} }}
+         {clear}
+        }}
+        log = "{tag} {names}"
+       }}
+       else = {{ log = "{uncertain}" }}
       }}
      }}
-     else = {{ log = "SIHAI149 PURCHASE unbound {kind} {good}" }}
+     else = {{ log = "{uncertain}" }}
     }}''')
         text=text.replace(receipt,receipt+''.join(traces))
     # The player mod never reads or writes this diagnostic flag. It can be
@@ -198,6 +238,13 @@ def trace_market(mod):
                 '''+marker)
     path.write_text(cases, encoding='utf-8')
     text = text.replace(tail, '''  if = {
+   limit = { check_variable = { which = sh142_bid value = 8 } }
+   every_neighbor_country = {
+    limit = { root = { has_country_flag = sh150_before@prev } }
+    root = { remove_country_flag = sh150_before@prev }
+   }
+  }
+  if = {
    limit = { NOT = { check_variable = { which = stellarai_market_strategic_done value = 1 } } }
    if = {
     limit = { is_variable_set = sh142_old_trade }
@@ -207,6 +254,93 @@ def trace_market(mod):
   }
 '''+tail)
     naval.write_text(text, encoding='utf-8')
+
+
+def trace_delivery(mod):
+    """Use the original decision's object, never a later name or a new order.
+
+    .499 has a ship ROOT. Country-root budget triggers would always fail in
+    owner scope here. Check only the still-live case, its peer and publicly
+    visible interruptions. A ship can have been queued before the purchase.
+    """
+    def insert(path, marker, code, *, after=False):
+        text = path.read_text(encoding='utf-8')
+        need(text.count(marker)==1 and code.count('{')==code.count('}'),
+             'Review delivery trace '+marker)
+        body = marker+'\n'+code if after else code+'\n'+marker
+        path.write_text(text.replace(marker,body),encoding='utf-8')
+
+    effects = mod/'common/scripted_effects'
+    peace = mod/'events/sihai_peace.txt'
+    plan = effects/'sihai_plan.txt'
+    for kind, file, stamp, peer, days in (
+        ('muster',plan,'sh_w30_target','prev',150),
+        ('truce',effects/'sihai_peace.txt','sh_arm43_chosen','from',120),
+    ):
+        grant = 'sh_w30_ship' if kind=='muster' else 'sh_arm43_ready'
+        prefix = 'sh150_'+kind
+        # A new grant must never inherit a prior grant's receipt, even if
+        # both grants concern the very same neighbour.
+        insert(file,f'set_timed_country_flag = {{ flag = {grant} days = {days} }}',f'''
+            remove_country_flag = {prefix}_paid@{peer}
+            remove_country_flag = {prefix}_uncertain
+            set_timed_country_flag = {{ flag = {prefix}_case@{peer} days = {days} }}
+        ''',after=True)
+        target = 'root.owner = { has_country_flag = '+stamp+'@prev }'
+        checks = ('sh_w81_authorized = yes NOT = { has_country_flag = sh_posture42_hold } '
+                  'has_claim = prev NOR = { has_truce = prev has_defensive_pact = prev '
+                  'has_non_aggression_pact = prev is_in_federation_with = prev '
+                  'has_commercial_pact = prev has_research_agreement = prev }'
+                  if kind=='muster' else 'is_subject = no sh_arm149_principal = yes')
+        key = 'SIHAI150 DELIVERY '+kind+' '
+        names = '[Root.Owner.GetName] / [This.GetName]'
+        # Evaluate in .499 immediately before the existing one-shot release.
+        # The first eligible delivery ends the bid regardless of its origin.
+        insert(peace,'                remove_country_flag = '+grant,f'''
+                if = {{
+                    limit = {{ count_neighbor_country = {{ count = 1 limit = {{ {target} }} }} }}
+                    every_neighbor_country = {{
+                        limit = {{ {target} }}
+                        if = {{
+                            limit = {{ root.owner = {{ NOT = {{ has_country_flag = {prefix}_case@prev }} }} }}
+                            log = "{key}unbound"
+                        }}
+                        else_if = {{
+                            limit = {{
+                                NOT = {{ root.owner = {{
+                                    is_at_war = no has_communications = prev
+                                    NOT = {{ has_country_flag = {prefix}_uncertain }}
+                                    {checks}
+                                }} }}
+                            }}
+                            log = "{key}uncertain {names}"
+                        }}
+                        else_if = {{
+                            limit = {{ root.owner = {{ has_country_flag = {prefix}_paid@prev }} }}
+                            log = "{key}after_payment {names}"
+                        }}
+                        else = {{ log = "{key}no_receipt {names}" }}
+                        root.owner = {{
+                            remove_country_flag = {prefix}_paid@prev
+                            remove_country_flag = {prefix}_case@prev
+                        }}
+                    }}
+                }}
+                else = {{ log = "{key}unbound" }}
+        ''')
+
+    # The 180-day reconsideration is not a muster grant. Inspect its own
+    # receipt separately, after .9801 verified the original pair and wait.
+    insert(plan,'set_timed_country_flag = { flag = sh_w142_review@prev days = 190 }',
+           '                            remove_country_flag = sh150_preflight_paid@prev',after=True)
+    for status, label in (('preempted','preempted'),('target invalid','invalid'),
+                          ('unready','unready'),('resumed','resumed')):
+        insert(mod/'events/sihai_national71.txt','                log = "SIHAI98 MUSTER '+status+' ',f'''
+                if = {{
+                    limit = {{ exists = from has_country_flag = sh150_preflight_paid@from }}
+                    remove_country_flag = sh150_preflight_paid@from
+                    log = "SIHAI150 PREFLIGHT {label} [Root.GetName] / [From.GetName]"
+                }}''')
 
 
 def trace_conquest(mod):
@@ -235,7 +369,7 @@ def trace_conquest(mod):
         ('institution','OR = { sh_028_active = no is_difficulty < 3 is_nomadic = yes is_homicidal = yes is_pacifist = yes }'),
         ('mandate','sh_w89_mandate = no'),
         ('navy','used_naval_capacity_percent < 0.45'),
-        ('yard','OR = { sh_guard61_yard = no sh_yard_alternative = no }'),
+        ('yard','sh150_muster_yard = no'),
         ('finances','OR = { sh_treasury = no sh_rationing = yes sh_risk46 = { MONTHS = 12 } }'),
         ('readiness','sh_w98_base = no'),
         ('stock','sh_w98_consider = no'),
@@ -260,6 +394,24 @@ def trace_conquest(mod):
     for pos,(label,test) in enumerate(checks.items()):
         probe+='            '+('if' if pos==0 else 'else_if')+' = { limit = { '+test+' } log = "SIHAI129 POOL '+label+' [Root.GetName] / [This.GetName]" }\n'
     probe+='            else = { log = "SIHAI129 POOL motive_or_cost [Root.GetName] / [This.GetName]" }\n        }\n'
+    # Recheck only the selected neighbour, with THIS and ROOT unchanged.
+    # Use the installed gate (including Stellar), minus just the new motive.
+    folder=mod/'common/scripted_triggers'
+    gate=block((folder/'sihai_plan.txt').read_text(encoding='utf-8-sig'),'^sh_w30_contact')
+    arm='sh150_frontier_interest = { PEER = prev }'
+    need(gate.count(arm)==1,'Review frontier interest in contact gate')
+    former=gate.replace('sh_w30_contact','sh_watch150_former_contact',1).replace(arm,'')
+    with (folder/'sihai_watch150.txt').open('x',encoding='utf-8') as f:
+        f.write(former+'\n')
+    choice='            root = {\n                random_list = {\n                    38 = {'
+    need(s.count(choice)==1 and s.index(choice)>s.index(marker),'Review frontier target scope')
+    trace=r'''            if = {
+                limit = { sh_watch150_former_contact = no }
+                log = "SIHAI150 FRONTIER additional \\[Root.GetName] / \\[This.GetName]"
+            }
+            else = { log = "SIHAI150 FRONTIER existing \\[Root.GetName] / \\[This.GetName]" }
+'''
+    s=s.replace(choice,trace+choice)
     p.write_text(s.replace(marker,probe.replace('[',chr(92)*2+'[')+marker))
 
 

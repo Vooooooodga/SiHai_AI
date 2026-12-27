@@ -32,6 +32,22 @@ _SINGLE = {
     'SIHAI FRONT entered defence': '防守方参战',
     'SIHAI FRONT unknown role': '参战角色不明',
 }
+_DELIVERY = {
+    'after_payment':'同一优先期内先确认购买材料，随后交付',
+    'no_receipt':'交付前未见本次专项采购凭据',
+    'uncertain':'有交付，优先状态或付款凭据存疑',
+}
+_PREFLIGHT = {
+    'before':'复核前尝试买入舰材',
+    'paid_alloys':'复核前已付费买入合金',
+    'paid_food':'复核前已付费买入食物',
+    'paid_minerals':'复核前已付费买入矿物',
+    'resumed':'该笔采购后原提议复核通过',
+    'preempted':'该笔采购后原提议被其他事项打断',
+    'invalid':'该笔采购后原提议目标不再合格',
+    'unready':'该笔采购后原提议仍未准备好',
+}
+_WINDOWS = {'muster':'战前动员','truce':'战后戒备'}
 # Do not include the undirected SIHAI108 notices, or the repeat-claim
 # subtype stamped alongside the .135 receipt. Neither is another claim.
 _PAIR = {
@@ -47,12 +63,17 @@ _PAIR = {
     'SIHAI130 CLAIM observed': '宣称通过四海核对',
     'SIHAI98 MUSTER deferred': '延后复核',
     'SIHAI98 MUSTER resumed': '复核通过',
+    'SIHAI150 FRONTIER additional': '依靠边疆利益新入选',
+    'SIHAI150 FRONTIER existing': '原有理由已足以入选',
     'SIHAI145 MUSTER recent_claim': '动员时有近期宣称记录',
     'SIHAI MUSTER objective': '选定动员目标',
     'SIHAI ARM ship priority': '战后选择戒备',
     **{f'SIHAI149 PURCHASE {case} {item}': f'{why}期间为应对该国付费买入{goods}'
-       for case, why in (('muster','战前动员'),('truce','战后戒备'))
+       for case, why in _WINDOWS.items()
        for item, goods in (('alloys','合金'),('food','食物'),('minerals','矿物'))},
+    **{f'SIHAI150 DELIVERY {case} {state}': why+'期间'+label
+       for case, why in _WINDOWS.items() for state,label in _DELIVERY.items()},
+    **{'SIHAI150 PREFLIGHT '+state:label for state,label in _PREFLIGHT.items()},
     'SIHAI147 PAIR conquest': '征服战开战',
     'SIHAI147 PAIR total': '全面战争开战',
     'SIHAI147 PAIR proxy': '代理战争开战',
@@ -193,6 +214,31 @@ def report(rows: list[tuple[int, str]]) -> list[str]:
     if unknown or any(tag.startswith('SIHAI149 PURCHASE ') for series in pairs.values() for _,tag in series):
         lines.append(f'采购按实际扣费、材料增加及同一时刻的目标记录。目标不唯一或已不可查 {unknown} 次。'
                      '目标是备战对象，不代表交易对手。买入材料不能证明已下单造舰。')
+    # The script supplies the binding at the moment of delivery. Do not
+    # reconstruct it from two names, nearby dates or a market purchase total.
+    confirmed=Counter(tag for series in pairs.values() for _,tag in series if tag.startswith('SIHAI150 '))
+    extra=confirmed['SIHAI150 FRONTIER additional']
+    existing=confirmed['SIHAI150 FRONTIER existing']
+    if extra or existing:
+        lines.append(f'已抽中的动员候选中，依靠边疆利益才合格 {extra} 次，原条件已合格 {existing} 次。'
+                     '同一时点核对目标资格，尚不能据此判断动员或开战。')
+    unbound=Counter(msg for _,msg in rows if msg.startswith('SIHAI150 ') and ' unbound' in msg)
+    for case, label in _WINDOWS.items():
+        prefix = 'SIHAI150 DELIVERY '+case+' '
+        tally = Counter({k:confirmed[prefix+k] for k in _DELIVERY})
+        lost = unbound[prefix+'unbound']
+        if sum(tally.values()) or lost:
+            lines.append(f'{label}期间首艘合格军舰交付　同目标采购后 {tally["after_payment"]}，'
+                         f'未见专项采购凭据 {tally["no_receipt"]}，状态或付款存疑 {tally["uncertain"]}，'
+                         f'原目标无法核实 {lost}。完工可能来自旧订单，不能推断新下单、船厂扣费或归队。')
+    pending = {k:confirmed['SIHAI150 PREFLIGHT '+k] for k in _PREFLIGHT}
+    unmatched = sum(unbound['SIHAI150 PREFLIGHT unbound_'+k] for k in ('before','paid'))
+    if sum(pending.values()) or unmatched:
+        purchases=sum(value for k,value in pending.items() if k.startswith('paid_'))
+        lines.append(f'推迟动员期间，复核前尝试采购 {pending["before"]} 次，确认支付且目标一致 {purchases} 次，'
+                     f'无法绑定的买前或成交记录 {unmatched} 条。付费后复核通过 {pending["resumed"]}，'
+                     f'被打断 {pending["preempted"]}，目标不再合格 {pending["invalid"]}，'
+                     f'仍未准备好 {pending["unready"]}。不计入正式动员付款，未到复核日或失联可能缺少结果。')
     if lines:
         lines.insert(0, '按发起国 → 目标国核对。单国参战记录不能用来推断对手。国名可能重复或变更。')
         if not pairs:

@@ -1083,11 +1083,14 @@ def check_scopes(mod, docs, base, profile=None, collection=None):
         folder=collection/'common'
         plan=folder/'scripted_triggers/sihai_plan.txt'
         from prepare_war94 import check_viable, _viable_rule
-        core_plan=source(mod/'common/scripted_triggers/sihai_plan.txt')
+        from prepare_stellar90 import naval_inputs, NAVAL_PLAN, NAVAL_PEACE
+        core_plan=read(mod/NAVAL_PLAN)
         stub='sh_w145_viable = { exists = $PEER$ }'
         check_viable(read(plan))
-        if core_plan.count(stub)!=1 or source(plan)!=core_plan.replace(stub,_viable_rule(),1):
+        if core_plan.count(stub)!=1 or read(plan)!=naval_inputs(core_plan.replace(stub,_viable_rule(),1),NAVAL_PLAN):
             raise ValueError('Generated plan differs from the inspected core')
+        if read(collection/NAVAL_PEACE)!=naval_inputs(read(mod/NAVAL_PEACE),NAVAL_PEACE):
+            raise ValueError('Review generated truce ship resources')
         merged=table(folder/'scripted_triggers')
         paths=literal_chains(table(base/'scripted_triggers'),merged)
         deep=[p for p in paths.values() if len(p)>MAX_DEPTH]
@@ -1236,12 +1239,40 @@ def check_scopes(mod, docs, base, profile=None, collection=None):
             raise ValueError('Muster lost its original hold, financing or opponent check')
         for route in ('sh149_muster','sh149_after_truce'):
             if (budget.count(route+'=yes')!=1 or market.count('limit={'+route+'=yes}')!=1 or
-                    'is_same_value=root' not in squash(merged[route])):
+                    'is_same_value=root' not in squash(merged[route]) or
+                    'sh150_muster_yard=yes' not in squash(merged[route])):
                 raise ValueError('Missing common readiness and ship purchase route '+route)
+        # Follow the actual generated market in country ROOT. Its flag
+        # writers are not in the core tree that initialized "absent".
+        walk(ship_market[0],('country',),('country',),{},'naval purchase','stellarai_ship_resource_market_purchase')
+        obs=(mod/'events/sihai_fleet136.txt').is_file()
+        markers=Counter((named(item,'flag'),named(item,'days')) for _,item,_ in
+                        selected(ship_market[0],'set_timed_country_flag') if named(item,'flag').startswith('sh150_'))
+        expected=Counter({('sh150_prefunded','190'):1})
+        if obs:
+            expected.update({('sh150_before@prev','1'):1, ('sh150_muster_uncertain','150'):1,
+                             ('sh150_truce_uncertain','150'):1, ('sh150_preflight_paid@prev','190'):3,
+                             ('sh150_muster_paid@prev','150'):3, ('sh150_truce_paid@prev','120'):3})
+        if markers!=expected:
+            raise ValueError('Review staged market payment records '+str(markers))
+        for marker,_ in expected:
+            item=('country',family(marker,{}))
+            if item not in written or item not in used_flags:
+                raise ValueError('No verified market write/read for '+marker)
+            absent.discard(item)
         for name,body,_ in statements(folder/'scripted_triggers','sihai_mask80_route.txt'):
             if name.startswith('sh149_'):
                 check_role(body,'condition')
                 walk(body,('country',),('country',),{},name,name)
+        inputs={'sh_w98_base','sh_w98_stock','sh_w98_consider','sh_posture42_reserve','sh_arm43_funds'}
+        for filename in ('sihai_plan.txt','sihai_peace.txt'):
+            for name,body,_ in statements(folder/'scripted_triggers',filename):
+                if name in inputs:
+                    check_role(body,'condition')
+                    walk(body,('country',),('country',),{},name,name)
+                    inputs.remove(name)
+        if inputs:
+            raise ValueError('Missing ship resource conditions '+str(sorted(inputs)))
         if problems or side_issues or untyped-before_unknown:
             raise ValueError('Check generated fleet financing scopes: '+str((problems, side_issues, untyped-before_unknown)))
         used_flags.add(('country','sh_posture42_hold'))

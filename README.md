@@ -9,4 +9,4 @@
 3. 生成成功后，打开 **`SihaiLocal/mod/`**，把 `sihai_collection_462.mod` 和 `sihai_collection_462/` 一起复制到用户文档的 `Paradox Interactive/Stellaris/mod/`。**不要复制 `SihaiKit/mod/`，那里只有本体。**
 4. 从 Steam 启动，新建播放集，**只启用「四海 AI · 本地合集（单机）」**。所有工坊原订阅和单独补丁都保持关闭，无需排序。
 
-**进局后点国旗，在国家修正里核对「1.1.0 RC17 合集」。** 本版已在 Mac 生成，尚待实机验证。[测试记录](research/CANDIDATE-110.zh.md)列出验收条件。生成结果仅供本机使用。
+**进局后点国旗，在国家修正里核对「1.1.0 RC18 合集」。** 本版已在 Mac 生成，尚待实机验证。[测试记录](research/CANDIDATE-110.zh.md)列出验收条件。生成结果仅供本机使用。
