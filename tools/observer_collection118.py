@@ -430,6 +430,40 @@ def trace_pending_inquiries(mod):
     existing=p.read_text()
     marker='country_event = { id = sihairetry130.1 days = 241 scopes = { from = prev.target } }'
     need(existing.count(marker)==1,'Review ordinary inquiry dispatch')
+    # At this point the owner has just recorded the missing intel on PREV,
+    # its own nominated network. Store one short-lived diagnostic marker on
+    # that network only. A passive sighting, partner request, other action
+    # or rebuilt network cannot establish a matched investigation.
+    routes=(
+        ('native','sh_grant28_native = { SELF = root }'),
+        ('paused','OR = { NOT = { has_global_flag = sh_runtime40_ready } sh_mode30_civil = no }'),
+        ('mature','prev = { is_spynetwork_level >= 20 } sh90_inquiry = yes'),
+        ('growing','sh90_inquiry = yes'),
+        ('reserve','NOR = { has_resource = { type = influence amount > 250 } sh_inquiry_payback = yes }'),
+        ('shared','any_spynetwork = { owner = { is_same_value = root } exists = leader sh90_case = no }'),
+        ('other','always = yes'),
+    )
+    stamps=[]
+    matched=[]
+    for route,check in routes:
+        flag='sh144_route_'+route
+        branch='else_if' if stamps else 'if'
+        stamps.append(branch+' = { limit = { '+check+' } '
+                      'prev = { set_timed_spynetwork_flag = { flag = '+flag+' days = 240 } } '
+                      'log = "SIHAI144 BID '+route+' [Root.GetName] / [Prev.Target.GetName]" }')
+        matched.append(branch+' = { limit = { spynetwork = { has_spynetwork_flag = '+flag+' } } '
+                       'spynetwork.target = { log = "SIHAI144 START '+route+' [Root.Owner.GetName] / [This.GetName]" } }')
+    op=events/'sihai_operation92.txt'
+    text=op.read_text()
+    receipt='spynetwork.target = { log = "SIHAI92 CREATE nominated [Root.Owner.GetName] / [This.GetName]" }'
+    need(text.count(receipt)==1 and text.index('sh86_observe = yes')<text.index(receipt)
+         and 'sh144_route_' not in text+existing,'Review matching probe receipt')
+    matched.append('else = { log = "SIHAI144 START untracked [Root.Owner.GetName]" }')
+    record=('if = { limit = { has_espionage_type = operation_gather_information OR = { '
+            'has_espionage_operation_flag = sh130_fleet@root.spynetwork.target '
+            'has_espionage_operation_flag = sh130_terms@root.spynetwork.target } }\n'
+            +'\n'.join(matched)+'\n}')
+    op.write_text(text.replace(receipt,receipt+'\n'+record))
     # FROM is the original target. A lost network and a replacement
     # network with no bid must not be counted as the same failure.
     pair=('exists = owner owner = { is_same_value = root } '
@@ -465,7 +499,7 @@ def trace_pending_inquiries(mod):
                       '\n'.join('        '+row for row in lines.splitlines())+'\n    }\n}')
     with (events/'sihai_observe131.txt').open('x',encoding='utf-8') as f:
         f.write('\n'.join(traces)+'\n')
-    p.write_text(existing.replace(marker,('\n'+' '*28).join([marker,*requests])))
+    p.write_text(existing.replace(marker,('\n'+' '*28).join([marker,*stamps,*requests])))
 
 
 def trace_refit(mod):

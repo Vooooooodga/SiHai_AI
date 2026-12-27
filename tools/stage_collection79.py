@@ -124,12 +124,36 @@ def subject_offer91(game, entries):
     need('sh_sensitive_link' in original[veto:after] and 'sh79_defer' in original[veto:after]
          and 'sh78_focus' in original[:start], 'Review common investigation safeguards')
     fleet=original[start:veto]+original[after:-1]
+    need('NOT = { has_country_flag = sh130_pause_fleet@$PEER$ }' in fleet,
+         'Fleet pause must stay inside the fleet inquiry')
     union=original[:start]+original[veto:after]+"""    OR = {
         sh103_verify_terms = { PEER = $PEER$ }
         AND = {
 """ + ''.join('        '+line+'\n' for line in fleet.splitlines() if line.strip()) + '        }\n    }\n}'
     terms=read(ROOT/'integrations/local_templates','sihai_subject_inquiry103.txt')
-    entries[key]=(src.replace(original,union,1)+'\n'+terms).encode()
+    # Use the same check when nominating, writing the question stamp and
+    # scoring a live request. A fleet pause cannot block a treaty inquiry.
+    header='sh103_verify_terms = {'
+    need(terms.count(header)==1 and 'sh130_pause_' not in terms,
+         'Review treaty inquiry pause')
+    terms=terms.replace(header,header+'\n    NOT = { has_country_flag = sh130_pause_treaties@$PEER$ }')
+    # The two branches of sh79_interest are disjoint on fresh fleet intel.
+    # Match that property to the original stamp before scoring a posting
+    # or a paid operation. Older untagged requests remain fleet inquiries.
+    standalone='NOT = { has_country_flag = sh103_terms@$PEER$ }'
+    need(src.count(standalone)==1 and standalone in block(src.split('sh79_staffed = {',1)[0],'sh79_same'),
+         'Review original partner inquiry guard')
+    frozen="""OR = {
+        AND = {
+            has_country_flag = sh103_terms@$PEER$
+            sh_trend_fresh = { PEER = $PEER$ INTEL = relative_fleet }
+        }
+        NOR = {
+            has_country_flag = sh103_terms@$PEER$
+            sh_trend_fresh = { PEER = $PEER$ INTEL = relative_fleet }
+        }
+    }"""
+    entries[key]=(src.replace(original,union,1).replace(standalone,frozen)+'\n'+terms).encode()
     event='mod/sihai_espionage/events/sihai_covert78.txt'
     text=entries[event].decode()
     for peer,days in [('prev.target',120),('prev',300)]:

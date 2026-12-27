@@ -79,6 +79,33 @@ espionage_operation_event = {
                 }
                 set_espionage_operation_flag = sh92_checked
             }
+            # Partner interest may have switched questions on the same
+            # network. Only a stale treaty report with current fleet intel
+            # qualified for sh103_terms. Untagged (including old) requests
+            # were fleet inquiries. Do not recheck a paid operation's cost.
+            if = {
+                limit = {
+                    sh86_partner = yes
+                    owner = {
+                        OR = {
+                            NOT = { sh_observer28_pair = { PEER = root.spynetwork.target } }
+                            AND = {
+                                has_country_flag = sh103_terms@root.spynetwork.target
+                                OR = {
+                                    NOT = { sh_trend_fresh = { PEER = root.spynetwork.target INTEL = relative_fleet } }
+                                    NOT = { has_stale_intel = { who = root.spynetwork.target intel = diplomatic_pacts } }
+                                }
+                            }
+                            AND = {
+                                NOT = { has_country_flag = sh103_terms@root.spynetwork.target }
+                                sh_trend_fresh = { PEER = root.spynetwork.target INTEL = relative_fleet }
+                            }
+                        }
+                    }
+                }
+                set_espionage_operation_flag = sh92_checked
+                spynetwork.target = { log = "SIHAI PARTNER question changed [Root.Owner.GetName] / [This.GetName]" }
+            }
             sh86_observe = yes
             # Record the exact pair, irrespective of who proposed the operation.
             if = {
@@ -356,6 +383,20 @@ country_event = {
         else_if = {
             limit = { NOT = { is_neighbor_of = from } }
             log = "SIHAI120 PROBE distant [Root.GetName] / [From.GetName]"
+        }
+        # ROOT conducted the operation, FROM was the target. A pact made
+        # before this review must not restore a withdrawn military warning.
+        # The operation receipt and the question reviews are independent.
+        else_if = {
+            limit = {
+                OR = {
+                    has_non_aggression_pact = from
+                    has_commercial_pact = from
+                    has_defensive_pact = from
+                    is_in_federation_with = from
+                }
+            }
+            log = "SIHAI120 PROBE protected [Root.GetName] / [From.GetName]"
         }
         else_if = {
             limit = {

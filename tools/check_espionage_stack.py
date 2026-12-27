@@ -185,6 +185,7 @@ def check_muster(core, adapter):
            'sh_mask80_ready = yes $PEER$ = { sh_mask88_public = yes }')
     expect(section(adapter,partner_path,'sh93_pact_question'),
            'OR = { has_country_flag = sh_watch79@$PEER$ $PEER$ = { sh_028_active = yes } }')
+    expect(interest,'NOT = { has_country_flag = sh130_pause_fleet@$PEER$ }')
     expect(section(adapter,partner_path,'sh79_same'),'sh79_interest = { PEER = $PEER$ }')
     expect(section(adapter,partner_path,'sh79_staffed'),
            'OR = { has_country_flag = sh_watch79@prev.target NOR = { has_country_flag = sh_incoming_claim@prev.target '
@@ -217,7 +218,7 @@ def check_inquiry_budget(game, core, adapter):
                 'owner = { is_same_value = $SELF$ } is_spynetwork_level >= 20 }'
             or 'potential = { '+native.replace('$SELF$','root')+' }' not in stock):
         raise ValueError('Review native influence and network allocation thresholds')
-    grants=[k for root in (core,adapter) for k,b in rows(read(root,'common/ai_budget'))
+    grants=[k for root in dict.fromkeys((core,adapter)) for k,b in rows(read(root,'common/ai_budget'))
             if re.search(r'\bcategory\s*=\s*operations\b',b)]
     grant=load(core,'common/ai_budget/sihai_funding.txt','sihai_inquiry_reserve')
     if (grants!=['sihai_inquiry_reserve'] or
@@ -226,16 +227,26 @@ def check_inquiry_budget(game, core, adapter):
             or 'desired_min = { base = 20 } desired_max = { base = 20 }' not in grant):
         raise ValueError('Review sole operations supplement')
     path='common/scripted_triggers/sihai_inquiry90.txt'
-    if load(core,path,'sh90_inquiry')!='always = no':
+    if core!=adapter and load(core,path,'sh90_inquiry')!='always = no':
         raise ValueError('Unexpected standalone optional funding')
     extra=load(adapter,path,'sh90_inquiry')
     case=load(adapter,path,'sh90_case')
+    finance='common/scripted_triggers/sihai_funding.txt'
+    if (load(core,finance,'sh_inquiry_payback') !=
+            'is_difficulty > 3 has_resource = { type = influence amount > 200 } '
+            'resource_income_compare = { resource = influence value >= 4 } '
+            'resource_income_compare = { resource = energy value > 9 } NOT = { has_country_flag = sh_hazard }'
+            or load(core,finance,'sh_inquiry_finance') !=
+            'OR = { has_resource = { type = influence amount > 250 } AND = { has_country_flag = sh_capacity '
+            'sh_inquiry_payback = yes } }' or 'sh_capacity' in extra or 'is_spynetwork_level <' in extra):
+        raise ValueError('Review independent inquiry mandates and shared repayment terms')
     for body,part in [
-        (extra,'sh_inquiry_finance = yes sh78_funded = yes has_monthly_income = { resource = influence value > 0 } '
+        (extra,'OR = { has_resource = { type = influence amount > 250 } sh_inquiry_payback = yes } '
+               'sh78_funded = yes has_monthly_income = { resource = influence value > 0 } '
                'NOT = { sh_grant28_native = { SELF = root } }'),
         (extra,'any_spynetwork = { owner = { is_same_value = root } exists = leader sh90_case = no } } '
                'any_spynetwork = { owner = { is_same_value = root } sh90_case = yes '
-               'is_spynetwork_level >= 10 is_spynetwork_level < 20 has_available_spy_power >= 10 }'),
+               'is_spynetwork_level >= 10 has_available_spy_power >= 10 }'),
         (case,'sh_probe28_station = yes is_running_espionage_operation = no OR = { '
               'AND = { has_spynetwork_flag = sh78_nominated has_spynetwork_flag = sh86_bid_probe '
               'owner = { has_country_flag = sh78_window has_country_flag = sh86_peer@prev.target } '
@@ -243,7 +254,7 @@ def check_inquiry_budget(game, core, adapter):
               'sh79_clear = yes sh79_same = { PEER = prev.target } } }')]:
         if part not in body:
             raise ValueError('Review optional investigation grant: '+part)
-    print('Single operations supplement: staffed inquiry at 10-19 only when native allocation unavailable.')
+    print('Single operations supplement: staffed inquiry at 10+ only when native allocation unavailable.')
 
 
 # Only the slots present in the merged peacetime menus can be biased.
@@ -328,19 +339,39 @@ def check_final_menus(game, root, order):
         raise ValueError('Unexpected live bid slot changes')
     for k,(_,policy,_) in BID_SLOTS.items():
         base=''.join(policies[policy].split())
+        if k=='envoy':
+            for condition,points in (('galactic_community_rank>=8','5'),
+                                     ('is_galactic_community_member=no','100'),('is_subject=yes','6')):
+                penalty='modifier={target={'+condition+'}factor=-'+points+'}'
+                if base.count(penalty)!=1:
+                    raise ValueError('Review CCO discredit target '+condition)
+                base=base.replace(penalty,penalty.replace('factor=-','add=-'))
         extra='modifier={has_spynetwork_flag=sh86_bid_'+k+'sh78_live=yessh78_'+k+'=yesfactor=2}'
         if ''.join(policies['sh118_'+k].split())!=base[:-1]+extra+'}':
             raise ValueError('Changed upstream policy or missing live bid guards '+k)
+    # A second nomination must neither veto gathering nor double-count a network.
+    probe = 'has_spynetwork_flag=sh86_bid_probesh78_live=yessh78_probe=yes'
+    partner = ('exists=ownerexists=targetowner={has_country_flag=sh79_partnerhas_country_flag=sh79_peer@prev.target}'
+               'sh79_network=yesOR={sh_probe28_station=yesAND={NOT={exists=leader}'
+               'owner={has_country_flag=sh79_postsh79_post_spare=yes}}}')
+    strategies = dict(rows(tables[STRATEGIES]))
+    for name in peace:
+        network, = [body for key,body in top(strategies[name]) if key == 'network_weight']
+        modifiers = [''.join(body.split()) for key,body in top(network)
+                     if key == 'modifier' and re.search(r'\b(?:sh86_bid_\w+|sh79_network|sh78_live)\b', body)]
+        bids = ''.join('AND={has_spynetwork_flag=sh86_bid_'+k+'sh78_'+k+'=yes}'
+                       for k,(_,_,names) in BID_SLOTS.items() if name in names)
+        if modifiers != ['OR={AND={'+partner+'}AND={'+probe+'}AND={has_spynetwork_flag=sh78_nominated'
+                         'sh78_live=yesOR={'+bids+'}}}factor=2']:
+            raise ValueError('Review single live network multiplier for '+name)
     gather = ''.join(policies['sh106_gather'].split())
-    if not (gather.startswith('weight={base=10modifier={has_spynetwork_flag=sh86_bid_probe')
-            and gather.count('modifier={') == 6 and gather.endswith(
-                'sh78_live=yessh78_probe=yesfactor=3}'
+    if gather != ('weight={base=10modifier={'+probe+'factor=3}'
                 'modifier={exists=ownerexists=targetowner={has_country_flag=sh79_partnerhas_country_flag=sh79_peer@prev.target}'
                 'sh79_network=yessh_probe28_station=yesis_spynetwork_level>=10has_available_spy_power>=10factor=3}'
                 'modifier={sh114_can_probe=yessh114_security=yesfactor=3}'
                 'modifier={sh114_can_probe=yessh114_security=nosh114_market=yesfactor=2}'
                 'modifier={sh114_can_probe=yessh124_gap=yesfactor=1.5}'
-                'modifier={sh114_context=yessh114_current=yesfactor=0.5}}')):
+                'modifier={sh114_context=yessh114_current=yesfactor=0.5}}'):
         raise ValueError('Review direct investigation factors and nomination priority')
     if ''.join(policies['fix_chance_10'].split()) != 'weight={base=10}':
         raise ValueError('Review upstream gather fallback score')
@@ -493,6 +524,19 @@ def check_receipts(adapter, creation=False, *, operation_root=None):
                     'owner = { NOT = { sh130_open = { PEER = root.spynetwork.target } } } } '
                     'set_espionage_operation_flag = sh92_checked }')
         expect(create, mismatch)
+        partner_guard=('if = { limit = { sh86_partner = yes owner = { OR = { '
+                       'NOT = { sh_observer28_pair = { PEER = root.spynetwork.target } } '
+                       'AND = { has_country_flag = sh103_terms@root.spynetwork.target OR = { '
+                       'NOT = { sh_trend_fresh = { PEER = root.spynetwork.target INTEL = relative_fleet } } '
+                       'NOT = { has_stale_intel = { who = root.spynetwork.target intel = diplomatic_pacts } } } } '
+                       'AND = { NOT = { has_country_flag = sh103_terms@root.spynetwork.target } '
+                       'sh_trend_fresh = { PEER = root.spynetwork.target INTEL = relative_fleet } } } } } '
+                       'set_espionage_operation_flag = sh92_checked')
+        expect(create.split('sh86_observe = yes')[0],partner_guard)
+        follow=event('sihai_operation92.txt','sihaioperation92.4',operation_root or adapter)
+        expect(follow.split('sh_assess_visible')[0],
+               'OR = { has_non_aggression_pact = from has_commercial_pact = from '
+               'has_defensive_pact = from is_in_federation_with = from }')
         if (create.count('sh86_observe = yes') != 1 or create.index(mismatch) > create.index('sh86_observe = yes')
                 or 'sh130_open' in gates['sh86_nomination']+observe+chapter+finish+cancel+running):
             raise ValueError('Review original question only at creation, before any chapter reward')

@@ -6,7 +6,7 @@ from pathlib import Path, PureWindowsPath
 
 from check_collection79 import WORKSHOP
 from check_collection_zh86 import audit
-from check_espionage_stack import check_final_menus, check_cast, check_receipts, read as definitions, rows
+from check_espionage_stack import check_final_menus, check_cast, check_receipts, check_inquiry_budget, read as definitions, rows
 from check_stellar79 import BUDGET, CORE, PLANS
 from package import ROOT, ordinary, sources
 from package_integrations import ADDONS
@@ -15,7 +15,7 @@ from stage_collection79 import stage
 
 NAME = 'sihai_collection_462'
 LABEL = '四海 AI · 本地合集（单机）'
-EDITION = '1.1.0 RC12'
+EDITION = '1.1.0 RC13'
 
 
 def mark_collection(rel, raw, version):
@@ -97,6 +97,12 @@ def check_owners(base):
          and 'relative_power={who=$PEER$category=fleetvalue>equivalent}' in unique('shv91_pair'),
          '附庸前置调查与正式提案的军力条件不匹配')
     terms = unique('sh103_verify_terms')
+    original=('has_country_flag=sh103_terms@$PEER$'
+              'sh_trend_fresh={PEER=$PEER$INTEL=relative_fleet}')
+    need('sh103_verify_terms={PEER=$PEER$}AND={NOT={has_country_flag=sh130_pause_fleet@$PEER$}' in interest
+         and 'NOT={has_country_flag=sh130_pause_treaties@$PEER$}' in terms
+         and ('OR={AND={'+original+'}NOR={'+original+'}}sh79_interest={PEER=$PEER$}') in unique('sh79_same'),
+         '伙伴调查须分别核对军力和条约的暂停期，并且沿用提名时的问题')
     need('sh_sensitive_link={PEER=$PEER$}}OR={sh103_verify_terms={PEER=$PEER$}AND={' in interest
          and 'sh_trend_fresh={PEER=$PEER$INTEL=relative_fleet}relative_power={who=$PEER$category=fleetvalue>equivalent}' in terms
          and 'trust=' not in terms and 'shv91_bid=' not in terms
@@ -255,6 +261,7 @@ def build(game, ws, out):
              '星海天罚定义缺失或重复')
         verify(game, (base/STOCK).read_text(encoding='utf-8-sig'))
         check_final_menus(game,dest,[key])
+        check_inquiry_budget(game,base,base)
         verify_hulls(game,base)
         need(audit(game,dest,mod_order=[key]), '中文或决议引用不一致，未生成启动器入口')
         desc = f'version="{version}"\nname="{LABEL}"\nsupported_version="v4.6.*"\n'

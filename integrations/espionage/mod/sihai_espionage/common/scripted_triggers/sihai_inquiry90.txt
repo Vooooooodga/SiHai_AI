@@ -3,8 +3,13 @@
 # The adapter's sh78_funded vetoes the core sh_watch / sh_field case.
 sh90_inquiry = {
     OR = { has_country_flag = sh78_window has_country_flag = sh79_partner }
-    # Supplement only under the core reserve and repayment rules.
-    sh_inquiry_finance = yes
+    # A confirmed staffed case below replaces the core field's sh_capacity.
+    # Keep the reserve, repayment and alert rules. At 20+ the native route
+    # still needs >250 influence, so use its exact eligibility, not a level cap.
+    OR = {
+        has_resource = { type = influence amount > 250 }
+        sh_inquiry_payback = yes
+    }
     sh78_funded = yes
     has_monthly_income = { resource = influence value > 0 }
     NOT = { sh_grant28_native = { SELF = root } }
@@ -24,7 +29,6 @@ sh90_inquiry = {
         owner = { is_same_value = root }
         sh90_case = yes
         is_spynetwork_level >= 10
-        is_spynetwork_level < 20
         has_available_spy_power >= 10
     }
 }

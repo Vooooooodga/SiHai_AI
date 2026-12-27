@@ -1,4 +1,5 @@
 """Share one live verification check between EED/CCO and the inquiry menu."""
+import re
 from check_espionage_stack import BID_SLOTS, STRATEGIES, POLICIES, top, menu
 from prepare_dpe46 import block, compact, masked, need
 from prepare_owners80 import PREFIX
@@ -71,18 +72,15 @@ def prepare(entries, order):
     need(source.count(staff)==1,'Review staffed nomination scope')
     note='\n                    if = { limit = { '+ready+' } log = "SIHAI95 VERIFY ready [Root.GetName] / [This.Target.GetName]" }'
     entries[event]=source.replace(staff,staff+note).encode()
-    # The upstream strategy may already be active when we nominate. Let a
-    # probe-only nomination also compete inside its gather slot. Keep the
-    # original base score everywhere else, including on expiry or recall.
-    # Use the same network scope and live guards as the six-action menu.
+    # A probe and a hostile operation can be nominated on the same network.
+    # The other slot may be absent, blocked or scored zero in this menu.
+    # Recheck the original question independently, as in the six-action menu.
+    # network_preference groups all live reasons under a single multiplier.
     probe = entries[ADAPTER+POLICIES+'/sihai_covert78.txt'].decode()
     gate = block(probe, 'sh78_policy_probe')
     need('modifier={sh78_live=yeshas_spynetwork_flag=sh86_bid_probesh78_probe=yesweight=20}' in compact(gate),
          'Review live probe selector')
-    live = ('has_spynetwork_flag = sh86_bid_probe '
-            'NOR = { has_spynetwork_flag = sh86_bid_tech has_spynetwork_flag = sh86_bid_muster '
-            'has_spynetwork_flag = sh86_bid_industry has_spynetwork_flag = sh86_bid_infiltrate '
-            'has_spynetwork_flag = sh86_bid_envoy } sh78_live = yes sh78_probe = yes')
+    live = 'has_spynetwork_flag = sh86_bid_probe sh78_live = yes sh78_probe = yes'
     score = 'sh106_gather'
     output = ADAPTER+POLICIES+'/sihai_gather106.txt'
     need(output not in entries, 'Duplicate investigation policy')
@@ -243,8 +241,8 @@ def live_upstream_bids(entries, order):
                 winners[path[len(folder):]]=path
     output=ADAPTER+POLICIES+'/sihai_bids118.txt'
     need(output not in entries, 'Duplicate live bid overlay')
-    # Locate the effective file using masked text, then copy the actual
-    # policy verbatim so quoted fields are never removed.
+    # Keep quoted fields and comments. Only the three reviewed CCO penalties
+    # below change in the clone. Never touch the upstream policy.
     sources={}
     for path in winners.values():
         source=entries[path].decode('utf-8')
@@ -256,6 +254,21 @@ def live_upstream_bids(entries, order):
         body=block(sources[policy][0],policy)
         original=block(body,'weight')
         need(compact(body)==policy+'={'+compact(original)+'}', 'Unexpected policy structure '+policy)
+        if name=='envoy':
+            # Two negative factors could compound into a bonus. Use point
+            # deductions, as CCO does for friendly targets and low resources.
+            for condition,points in (('galactic_community_rank >= 8',5),
+                                     ('is_galactic_community_member = no',100),
+                                     ('is_subject = yes',6)):
+                pattern=(r'(modifier\s*=\s*\{\s*target\s*=\s*\{\s*'
+                         +r'\s+'.join(map(re.escape,condition.split()))
+                         +r'\s*\}\s*)factor(\s*=\s*-'+str(points)+r'\s*\})')
+                hits=list(re.finditer(pattern,masked(original)))
+                need(len(hits)==1,'Review CCO penalty '+condition)
+                start=hits[0].end(1)
+                need(original[start:start+6]=='factor','Review CCO weight layout')
+                original=original[:start]+'add'+original[start+6:]
+            need(not re.search(r'\bfactor\s*=\s*-',masked(original)), 'Review CCO negative factors')
         clone='sh118_'+name
         extra='modifier = { has_spynetwork_flag = sh86_bid_'+name+' sh78_live = yes sh78_'+name+' = yes factor = 2 }'
         generated.append(clone+' = {\n'+original[:-1]+'    '+extra+'\n    }\n}\n')

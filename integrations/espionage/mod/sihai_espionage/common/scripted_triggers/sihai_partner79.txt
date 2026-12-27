@@ -167,6 +167,7 @@ sh79_interest = {
     has_communications = $PEER$
     is_neighbor_of = $PEER$
     # A stale report is a reason to verify, never proof of current weakness.
+    NOT = { has_country_flag = sh130_pause_fleet@$PEER$ }
     OR = {
         NOT = { has_intel = { who = $PEER$ intel = relative_fleet } }
         has_stale_intel = { who = $PEER$ intel = relative_fleet }
@@ -220,6 +221,9 @@ sh79_same = {
         AND = { has_country_flag = sh79_human@$PEER$ $PEER$ = { sh_player28 = yes } }
         AND = { NOT = { has_country_flag = sh79_human@$PEER$ } $PEER$ = { sh_028_active = yes } }
     }
+    # Standalone supports fleet inquiries only. Never repurpose a pending
+    # treaty inquiry from a campaign that previously used the collection.
+    NOT = { has_country_flag = sh103_terms@$PEER$ }
     sh79_interest = { PEER = $PEER$ }
 }
 

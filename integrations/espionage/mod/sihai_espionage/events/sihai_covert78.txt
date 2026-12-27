@@ -126,7 +126,7 @@ country_event = {
                     }
                     if = {
                         limit = { root = { NOT = { sh_grant28_native = { SELF = root } } } }
-                        log = "SIHAI85 COVERT no new allocation"
+                        log = "SIHAI85 COVERT native allocation unavailable"
                     }
                 }
             }

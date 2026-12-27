@@ -519,6 +519,10 @@ def report_outcomes130(records, last):
     print('行动创建时的游戏标记',groups('SIHAI92 CREATE '),'创建时提名状态',groups('SIHAI118 CREATE '),
           '匹配行动回执（含伙伴）',groups('SIHAI117 RESULT '))
     print('提名时缺项',groups('SIHAI129 NEED '),'缺少军情的独立调查',groups('SIHAI120 PROBE '))
+    if groups('SIHAI144 BID ') or groups('SIHAI144 START '):
+        print('普通调查提名时的预算条件', groups('SIHAI144 BID '),
+              '同网同题创建时回读提名标记', groups('SIHAI144 START '),
+              '仅资格，不能确认拨款。跨读档可能含上段提名。')
     print('动员初筛',totals['SIHAI89 MUSTER eligible'],'选定',totals['SIHAI MUSTER objective'],
           '延后',totals['SIHAI98 MUSTER deferred'],'放弃',totals['SIHAI MUSTER declined'])
     print('优先方向',groups('SIHAI PRIORITY '),'参战回调',groups('SIHAI FRONT entered '))
@@ -602,7 +606,7 @@ def last_campaign(game, version, edition=None):
         if MASTER.match(message) or message.startswith(('SIHAI117 ', 'SIHAI118 ', 'SIHAI119 ','SIHAI120 ','SIHAI121 ','SIHAI122 ', 'SIHAI85 COVERT candidate ', 'SIHAI92 CREATE ',
                                'SIHAI123 ', 'SIHAI124 ', 'SIHAI128 ', 'SIHAI129 ', 'SIHAI ACCOUNT ', 'SIHAI CONTAINMENT ', 'SIHAI101 VERIFY ', 'SIHAI79 PARTNER ', 'SIHAI78 COVERT nominated')):
             intent_records.append((date,message))
-        elif message.startswith(EVIDENCE_PREFIXES+('SIHAI130 ', 'SIHAI BORDER130 ', 'SIHAI89 MUSTER ', 'SIHAI98 MUSTER ',
+        elif message.startswith(EVIDENCE_PREFIXES+('SIHAI144 ', 'SIHAI130 ', 'SIHAI BORDER130 ', 'SIHAI89 MUSTER ', 'SIHAI98 MUSTER ',
                                  'SIHAI MUSTER ', 'SIHAI PRIORITY ', 'SIHAI FRONT entered ', 'SIHAI ROUTE human ',
                                  'SIHAI MINERALS human ', 'SIHAI SUPPLY human ', 'SIHAI APPEAL explanation ',
                                  'SIHAI DISPATCH player ', 'SIHAI AID player ')):

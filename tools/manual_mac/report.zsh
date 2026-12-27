@@ -340,6 +340,13 @@ END {
   if (/\. SIHAI95 VERIFY ready /) readyNow++
   if (/\. SIHAI79 PARTNER observed matching finished$/) partnerEnd++
   if (/\. SIHAI92 CREATE /) created++
+  if (/\. SIHAI144 (BID|START) (native|mature|growing|paused|reserve|shared|other|untracked) /) {
+    k144=$0
+    sub(/^.*\. SIHAI144 /,"",k144)
+    split(k144,part144," ")
+    note132[part144[1] " " part144[2]]++
+    note132["route144"]++
+  }
   if (/\. SIHAI92 CREATE nominated /) proposed++
   if (/\. SIHAI92 CREATE partner /) partnerStart++
   if (/\. SIHAI92 CREATE unresolved /) unclear++
@@ -495,6 +502,10 @@ END {
   printf "本版新局 %d，首个 AI 登记 %d，民主复议排队 %d、批准 %d。\n",start,registerAI,queue,vote
   printf "动员落空后的提名 %d，观察入选 %d，绑定宣称回读 %d（独立统计）。\n",prep130,follow130,seen130
   printf "调查到期仍缺资料且未匹配 %d，分项暂停 %d，结案后条约情报有效 %d。\n",miss130,rest130,terms130
+  if (note132["route144"]) {
+    printf "普通调查按提名时预算条件统计，依次为提名数和同网同题创建数。原版 %d/%d、补充预算 10 至 19 级 %d/%d、达到 20 级 %d/%d。\n", note132["BID native"],note132["START native"],note132["BID growing"],note132["START growing"],note132["BID mature"],note132["START mature"]
+    printf "补充预算暂停 %d/%d、余量或收入不足 %d/%d、其他派驻 %d/%d、其他限制 %d/%d、创建时无标记 %d。不能证明实际拨款，读档可能带入先前提名。\n", note132["BID paused"],note132["START paused"],note132["BID reserve"],note132["START reserve"],note132["BID shared"],note132["START shared"],note132["BID other"],note132["START other"],note132["START untracked"]
+  }
   if (note132["cancelFleet"]+note132["cancelTreaties"]) printf "其中明确取消后暂缓军情 %d、条约 %d。\n",note132["cancelFleet"],note132["cancelTreaties"]
   if (note132["subBound"]+note132["subWon"]+note132["subLost"]) printf "附庸主攻绑定 %d，胜 %d、负 %d。胜负已计入计划进攻。\n",note132["subBound"],note132["subWon"],note132["subLost"]
   for (i137=0;i137<4;i137++) {

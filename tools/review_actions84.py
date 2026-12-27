@@ -426,7 +426,7 @@ def inspect(log, version, observation, mid=None, end=None, bounded=False):
             print(message,n)
         if re.fullmatch(r'SIHAI(?:86 REPORT (?:update intended|closed (?:balance|need|cannot wait|direct intel|other))| REPORT update promised| REVIEW option [a-z_]+)',message):
             print(message,n)
-        if re.fullmatch(r'SIHAI85 (?:COVERT (?:candidate (?:probe|tech|muster|industry|infiltrate|envoy)|no new allocation|matching chapter|outside menu finished)|PACT reciprocal research passage observed)',message):
+        if re.fullmatch(r'SIHAI85 (?:COVERT (?:candidate (?:probe|tech|muster|industry|infiltrate|envoy)|no new allocation|native allocation unavailable|matching chapter|outside menu finished)|PACT reciprocal research passage observed)',message):
             print(message,n)
         if re.fullmatch(r'SIHAI(?:85 (?:EMPTY (?:lab|frontier|business|pact|contact eligible)|PEACE (?:war principals dispatched|country pair dispatched|unresolved principals skipped))| PEACE (?:settled|lost|won) recorded|78 COVERT observed finished (?:probe|tech|muster|industry|infiltrate|envoy))',message):
             print(message,n)
