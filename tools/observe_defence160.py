@@ -32,6 +32,7 @@ def _before_choice(text):
     gate = 'sh_trend_defence = {'
     need(text.count(assessment) == text.count(gate) == 1, 'Review annual defence gates')
     signal = _first_reason([
+        ('unknown', 'NOT = { sh_trend_fresh = { PEER = from INTEL = relative_fleet } }'),
         ('rest', 'has_country_flag = sh_trend_rest@from'),
         ('not_behind', 'relative_power = { who = from category = fleet value >= equivalent }'),
         ('lead', 'has_country_flag = sh_trend_fleet_lead@from'),

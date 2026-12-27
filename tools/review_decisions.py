@@ -8,6 +8,7 @@ from check_collection_log79 import EFFECT
 import evidence_diplomacy
 import evidence_inquiry
 import evidence_muster
+import evidence_personality
 
 
 def date(day):
@@ -338,6 +339,7 @@ def main():
         for title, group in [('主状态',stability(rows)), ('计划',plans(rows,withdrawals)),
                              ('外交与记忆',evidence_diplomacy.report(rows)),
                              ('调查与派遣',evidence_inquiry.report(rows, days)),
+                             ('性格与军情',evidence_personality.report(rows)),
                              ('动员与战争',evidence_muster.report(rows))]:
             print('\n'+title)
             if not group:

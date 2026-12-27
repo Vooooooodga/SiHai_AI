@@ -79,7 +79,9 @@ def prepare(game, source, dest):
     from observe_demand155 import instrument as observe_demand
     observe_demand(dest/mod)
     from observe_defence160 import instrument as observe_defence
+    from observe_personality162 import instrument as observe_personality
     observe_defence(dest/mod)
+    observe_personality(dest/mod)
     (dest/'dlc_load.json').write_text('{"disabled_dlcs":[],"enabled_mods":["mod/sihai_collection_462.mod"]}\n',encoding='utf-8')
     print('Observer setup only. Check actual roster on start. No event outcome forced.')
 
@@ -744,12 +746,14 @@ country_event = {
     text=text.replace(marker,marker+"""
                 if = {
                     limit = { has_country_flag = sh_any_assessment }
-                    if = { limit = { is_pacifist = yes } log = "SIHAI123 NAVY pacifist [This.GetName]" }
+                    if = { limit = { sh159_ports = yes } log = "SIHAI123 NAVY ports [This.GetName]" }
+                    else_if = { limit = { sh159_patrol = yes } log = "SIHAI123 NAVY patrol [This.GetName]" }
+                    else_if = { limit = { is_pacifist = yes } log = "SIHAI123 NAVY pacifist [This.GetName]" }
                     else_if = { limit = { is_militarist = yes }
                         if = { limit = { sh_intel123_rearm = no } log = "SIHAI123 NAVY gated [This.GetName]" }
                         else_if = { limit = { sh128_ship_bias = yes }
                             if = { limit = { sh128_weaker = yes } log = "SIHAI123 NAVY disadvantage [This.GetName]" }
-                            else = { log = "SIHAI123 NAVY parity_bias [This.GetName]" }
+                            else = { log = "SIHAI123 NAVY routine [This.GetName]" }
                         }
                         else_if = {
                             limit = {

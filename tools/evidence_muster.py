@@ -118,7 +118,7 @@ def _defence(rows):
            'at_cap':'已到或超过舰容，星堡预算条件通过',
            'port_only':'未过舰队财力要求，星堡预算条件通过',
            'hold':'财政暂缓', 'blocked':'当时其他条件未过', 'no_bid':'未申请预算'}
-    reasons = {'rest':'仍在复查间隔内','not_behind':'当前未落后','lead':'从领先转为落后',
+    reasons = {'unknown':'缺少当前军情','rest':'仍在复查间隔内','not_behind':'当前未落后','lead':'从领先转为落后',
                'even':'从持平转为落后','no_baseline':'落后但没有可用的领先或持平记录',
                'means':'财力或国家状态不符','busy':'有其他事务',
                'commitment':'主状态或既有承诺优先','no_site':'船坞和星堡都缺乏条件',
@@ -126,16 +126,20 @@ def _defence(rows):
                'peer':'未见同一邻国仍符合条件','eligible':'可选防御方案'}
     signals, hearings = Counter(), Counter()
     plans, results, built, reads = [], defaultdict(list), defaultdict(list), defaultdict(list)
+    overlaps = defaultdict(list)
+    review_counts = Counter()
     bad = 0
     for i,(day,msg) in enumerate(rows):
         if msg.startswith('SIHAI155 READ '):
-            m = re.fullmatch(r'SIHAI155 READ (patrol|ports)_([a-z_]+) country=(.+)',msg)
-            if m and _valid(m[3]):
-                reads[m[3],m[1]].append((day,i))
+            m = re.fullmatch(r'SIHAI155 READ (ports_alloys|patrol_(?:alloys|minerals|food|food_base)) country=(.+)',msg)
+            if m and _valid(m[2]):
+                reads[m[2],m[1].partition('_')[0]].append((day,i))
+            elif msg.startswith(('SIHAI155 READ ports_', 'SIHAI155 READ patrol_')):
+                bad += 1
             continue
         if not msg.startswith('SIHAI160 '):
             continue
-        m = re.fullmatch(r'SIHAI160 SIGNAL (rest|not_behind|lead|even|no_baseline) (.+?) / (.+)',msg)
+        m = re.fullmatch(r'SIHAI160 SIGNAL (unknown|rest|not_behind|lead|even|no_baseline) (.+?) / (.+)',msg)
         if m and _valid(m[2]) and _valid(m[3]):
             signals[reasons[m[1]]] += 1
             continue
@@ -154,19 +158,36 @@ def _defence(rows):
             plans.append((day,i,*m.groups()))
             continue
         m = re.fullmatch(r'SIHAI160 END (ports|patrol) (raised|delivered|lost|overlap|unseen) (.+?) / (.+)',msg)
-        if m and _valid(m[3]) and _valid(m[4]):
-            results[day,m[3],m[4],m[1]].append(m[2])
+        if (m and _valid(m[3]) and _valid(m[4])
+                and (m[2] in ('lost','overlap','unseen') or
+                     (m[1],m[2]) in (('ports','raised'),('patrol','delivered')))
+                and (m[4] != '<gone>' or m[2]=='lost')):
+            # A new PLAN may overlap on the exact date of the previous
+            # review. Only the immediate overlap belongs to today's PLAN.
+            key = day,m[3],m[4],m[1]
+            if m[2]=='overlap':
+                overlaps[key].append(i)
+            else:
+                results[key].append(m[2])
+                review_counts[day,m[3],m[1]] += 1
         else:
             bad += 1
-    if not (signals or hearings or plans or results or built or bad):
+    if not (signals or hearings or plans or results or overlaps or built or bad):
         return []
     lines = ['军情比较　'+(_counts(signals) or '未见记录'),
              '进入防御评估时仍有军力变化记录　'+(_counts(hearings) or '未见记录'),
              '年度防御选择按发起国和邻国核对。预算只观察前 32 天，同国重复读取合并。']
     windows = defaultdict(list)
-    for day,_,kind,_,_,actor,_ in plans:
+    patrols = defaultdict(list)
+    counts = Counter((d,actor,peer,kind) for d,_,kind,_,_,actor,peer in plans)
+    for day,i,kind,_,_,actor,peer in plans:
         if kind != 'keep':
             windows[actor].append(day)
+            if kind == 'patrol':
+                key = day,actor,peer,kind
+                duplicate = overlaps.get(key, ())
+                if counts[key]!=1 or len(duplicate)!=1 or duplicate[0] <= i:
+                    patrols[actor].append((day,i))
     linked = 0
     for day,i,kind,persona,gate,actor,peer in plans:
         trait = '军国' if persona == 'military' else '非军国'
@@ -174,10 +195,14 @@ def _defence(rows):
         if kind == 'keep':
             lines.append(line)
             continue
-        if sum(abs(d-day) < 55 for d in windows[actor]) != 1:
+        if actor == peer or sum(abs(d-day) < 55 for d in windows[actor]) != 1:
             lines.append(line+'。同名或时间窗重叠，不配对。')
             continue
-        if 'overlap' in results[day,actor,peer,kind]:
+        duplicate = overlaps.get((day,actor,peer,kind), ())
+        if len(duplicate)>1 or (duplicate and duplicate[0] <= i):
+            lines.append(line+'。重复追踪记录不唯一或早于选择，不配对。')
+            continue
+        if duplicate:
             lines.append(line+'。已有追踪，本次未另计。')
             linked += 1
             continue
@@ -185,7 +210,11 @@ def _defence(rows):
         # before PLAN belongs to an earlier decision.
         observed = [d for d,j in reads[actor,kind] if (d,j) > (day,i) and d < day+32]
         line += '。首次读到该预算 '+_date(observed[0]) if observed else '。未见对应预算读取'
-        end = results[day+300,actor,peer,kind]
+        end = results.get((day+300,actor,peer,kind), [])
+        if not end and review_counts[day+300,actor,kind] == 1:
+            # A disappeared peer cannot supply a name. Only assign the loss
+            # when this is the sole same-day plan and the only review.
+            end = results.get((day+300,actor,'<gone>',kind), [])
         if len(end) != 1:
             outcome = '未到复查日' if rows[-1][0] < day+300 else '缺少唯一的同对复查'
         elif end[0] == 'lost':
@@ -193,16 +222,22 @@ def _defence(rows):
         elif kind == 'ports':
             outcome = {'raised':'原候选星堡有升档','unseen':'未确认原星堡升档'}.get(end[0],'复查结果有冲突')
         else:
-            deliveries = [d for d,j in built[actor] if (d,j) > (day,i) and d < day+300]
-            if end == ['delivered'] and len(deliveries)==1:
-                outcome = '首艘合格军舰交付 '+_date(deliveries[0])
+            deliveries = [(d,j) for d,j in built[actor] if (d,j) > (day,i) and d < day+300]
+            # BUILT names only the owner. The 55-day preference window
+            # cannot disambiguate a callback in the 300-day follow-up.
+            ambiguous = any(sum(start < (d,j) and d < start[0]+300 for start in patrols[actor]) != 1
+                            for d,j in deliveries)
+            if ambiguous:
+                outcome = '军舰交付对应多个同名追踪窗口，不归因'
+            elif end == ['delivered'] and len(deliveries)==1:
+                outcome = '首艘合格军舰交付 '+_date(deliveries[0][0])
             elif end == ['unseen'] and not deliveries:
                 outcome = '未见合格军舰交付'
             else:
                 outcome = '交付与复查未能互证'
         linked += int(len(end)==1)
         lines.append(line+'。'+outcome+'。')
-    missing = sum(map(len,results.values()))-linked
+    missing = sum(map(len,results.values()))+sum(map(len,overlaps.values()))-linked
     if bad or missing:
         lines.append(f'格式或身份不明 {bad} 条，未能配对的复查或重叠记录 {missing} 条。')
     lines.append('星堡升档与军舰交付都可能来自旧订单。资格、读取、交付三者分别记录，无法确定下单动机。')

@@ -133,6 +133,9 @@ END {
     sub(/^.*\. SIHAI COLLECTION /,"",edition)
   }
   if (/\. SIHAI147 OBS ready$/) note132["obs147"]++
+  if (/\. SIHAI162 OBS ready$/) note132["obs162"]++
+  if (/\. SIHAI162 VIEW tier /) note132["view162"]++
+  if (/\. SIHAI162 YEAR baseline /) note132["year162"]++
   if (/\. SIHAI147 PAIR claim /) note132["claim147"]++
   if (/\. SIHAI147 PAIR (proxy|total|conquest|other) /) note132["war147"]++
   if (/\. SIHAI REGISTER 1\.1\.0 first eligible AI$/) { registerAI=1; regDay=day }
@@ -621,6 +624,8 @@ END {
   if (edition!="") print "本局合集标识",edition
   if (note132["obs147"]==1) printf "已启用逐项观察。双方通过核对的宣称回调 %d，主攻与主防确认 %d。未覆盖全部国家，不能据此认定由四海促成。\n",note132["claim147"],note132["war147"]
   else if (note132["obs147"]>1) print "逐项观察标记重复，本段需复核。"
+  if (note132["obs162"]==1) printf "已启用性格观察。新军情开头 %d 条，年度防御选择开头 %d 条。完整记录与缺项见决策报告。\n",note132["view162"],note132["year162"]
+  else if (note132["obs162"]>1) print "性格观察标记重复，不能比较本段。"
   if (note132["navy143"]) {
     printf "补舰已扣费并收到材料，合金 %d 笔，食物 %d 笔。同国优先期内随后收到同类新舰 %d 次。每笔最多记一次，可能来自更早的订单。\n",note132["navy143 funded alloys"],note132["navy143 funded food"],note132["navy143 received"]
   }

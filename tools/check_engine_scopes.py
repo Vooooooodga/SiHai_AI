@@ -1365,6 +1365,7 @@ def observer_sources(core, player, observer, dest):
         'common/scripted_triggers/sihai_vassals91.txt',
         'common/scripted_effects/sihai_assets146.txt',
         'common/scripted_effects/sihai_trend.txt',
+        'common/scripted_effects/sihai_military.txt', 'events/sihai_start.txt',
         'events/sihai_observe160.txt','common/on_actions/sihai_observe160.txt',
     }
     if any((player/p).exists() for p in required if '158.' in p or '136.' in p or '160.' in p):
@@ -1395,6 +1396,26 @@ def observer_sources(core, player, observer, dest):
     followups = re.findall(r'id\s*=\s*sihaiobserve160\.(\d+)\s+days\s*=\s*300\s+scopes\s*=\s*\{\s*from\s*=\s*prev\s*\}',hearing)
     if (followups != ['2','3'] or re.sub(r'\s+','',hook) != 'on_ship_built={events={sihaiobserve160.1}}'):
         raise ValueError('Review defence observation hooks and retained neighbours')
+    # Check the actual log strings against the report, including the order
+    # of fields. A previous observer remains readable without this marker.
+    from evidence_personality import _FIELDS
+    signals = [('events/sihai_start.txt',None),('common/scripted_effects/sihai_military.txt','VIEW'),
+               ('common/scripted_effects/sihai_trend.txt','YEAR')]
+    for path,site in signals:
+        if 'SIHAI162 ' in read(player/path):
+            raise ValueError('Isolated personality reader in player scripts')
+        raw = read(observer/path)
+        if site is None:
+            if raw.count('log = "SIHAI162 OBS ready"') != 2:
+                raise ValueError('Missing start or resume marker for personality evidence')
+            continue
+        peer = 'From' if site=='VIEW' else 'Prev'
+        suffix = r' \\[This.GetName] / \\['+peer+'.GetName]'
+        seen = re.findall(r'log\s*=\s*"SIHAI162 '+site+r' ([^"]+)"',raw)
+        expected = [key+' '+tag+suffix for key,options in _FIELDS[site].items() for tag in options]
+        if (Counter(seen) != Counter(expected) or
+                list(dict.fromkeys(s.split()[0] for s in seen)) != list(_FIELDS[site])):
+            raise ValueError('Review emitted observation fields for '+site)
 
 
 def main():
