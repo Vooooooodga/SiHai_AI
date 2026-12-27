@@ -79,12 +79,13 @@ END {
   if(!(core && stellar && cco)) { print "尚未确认三项注册，请先不要进局。"; exit 1 }
 }' "$logs/setup.log" || result=1
 /usr/bin/awk '
-/\[[0-9]+\.[0-9]+\.[0-9]+\] Log effect, .*\. SIHAI[0-9]* / {
+/\[[0-9]+\.[0-9]+\.[0-9]+\] Log effect, .*\. SIHAI[0-9]* / || /\[[0-9]+\.[0-9]+\.[0-9]+\] Log trigger, .*\. SIHAI155 READ / {
   sub(/\r$/, "")
-  match($0, /\[[0-9]+\.[0-9]+\.[0-9]+\] Log effect,/)
+  match($0, /\[[0-9]+\.[0-9]+\.[0-9]+\] Log (effect|trigger),/)
   day=substr($0,RSTART+1,RLENGTH-1); sub(/\].*/, "", day)
   if (/\. SIHAI (START |NATIVE RESUME )/) {
     intake81=clear81=regime81=eligible81=evidence81=links81=defer81=busy81=0
+    readBudget155=readRatio155=readMin155=paidPartial155=paidMissing155=0
     start=draw=cast=plan=expose=queue=vote=stellar=ver=dpe=veto=cancelled=reversed=fork=clash=0
     peer81=withdraw81=review81=running81=0
     waitEnd=released=resumed=closedCase=withdrawn=0
@@ -188,6 +189,11 @@ END {
   }
   if (/\. SIHAI ARM own launch during watch /) note132["navy149 truce launch"]++
   if (/\. SIHAI149 NAVY refresh truce country=./) note132["navy149 truce refresh"]++
+  if (/\. SIHAI155 READ (intel|commit|refit)_[a-z0-9_]+ country=./) readBudget155++
+  if (/\. SIHAI155 READ share_[a-z0-9_]+ country=./) readRatio155++
+  if (/\. SIHAI155 READ min_[a-z0-9_]+ country=./) readMin155++
+  if (/\. SIHAI152 REFIT paid_partial country=./) paidPartial155++
+  if (/\. SIHAI152 REFIT paid_missing country=./) paidMissing155++
   if (/\. SIHAI149 PURCHASE (muster|truce|unbound) /) {
     s149=$0
     sub(/^.*\. SIHAI149 PURCHASE /,"",s149)
@@ -630,6 +636,10 @@ END {
     printf "科研船考察立项 %d、首次抵达 %d、连续性失效 %d、半年中断 %d、年末中断 %d、未抵达 %d、完成 %d。\n",note132["field selected"],note132["field arrival"],note132["field continuity lost"],note132["field interrupted at half year"],note132["field interrupted at year end"],note132["field no arrival"],note132["field completed"]
   }
   printf "玩家边境来函 %d，答复记录 %d，欢迎后通行邀请送达 %d。纯观察者阶段不验收玩家收件。\n",mail130,reply130,invite130
+  if(readBudget155+readRatio155+readMin155)
+    printf "配置求值记录，预算 %d、舰种比例 %d、数量基数 %d。含重复求值或预览，无法据此确认造舰订单。\n",readBudget155,readRatio155,readMin155
+  if(paidPartial155+paidMissing155)
+    printf "付费补料中，损失两艘补回一艘 %d、已交付但不在役 %d。\n",paidPartial155,paidMissing155
   printf "战局重算请求 %d，配装复查排期 %d、复查未通过 %d、偏好与冷却回读 %d。无法由此推断舰队调动或造舰订单。\n",war131,review131,expired131,locked131
   printf "四海操作后确认开境 %d，含电脑间通行。此前已开放的记录另计。\n",grants131
   for (key131 in checks131) printf "隔离观察 %s 共 %d 次，只表示当日条件。\n",key131,checks131[key131]

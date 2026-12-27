@@ -6,7 +6,9 @@ import json
 import re
 
 
-EFFECT = re.compile(r'\[(\d+)\.(\d+)\.(\d+)\] Log effect, .*?\. (SIHAI(?:\d+)? .+)$')
+# A trigger is never evidence of a completed effect. Only accept the
+# dedicated read marker from a trigger, not a general event or receipt.
+EFFECT = re.compile(r'\[(\d+)\.(\d+)\.(\d+)\] Log (?:effect, .*?\. |trigger, .*?\. (?=SIHAI155 READ ))(SIHAI(?:\d+)? .+)$')
 WORKSHOP = re.compile(
     r'\[dlc\.cpp:1847\]: Could not find files for mod:\s+.*[/\\]steamapps[/\\]workshop'
     r'[/\\]content[/\\]281990[/\\]\d+[/\\]?\s*$', re.I)
@@ -26,11 +28,22 @@ def date_text(stamp):
 def ship_targets(messages):
     """Report observations independently. Sample windows can cross a reload."""
     seen = Counter()
+    reads = Counter()
     for msg in messages:
+        read = re.fullmatch(r'SIHAI155 READ (intel|commit|refit|share|min)_([a-z0-9_]+) country=.+', msg)
+        if read:
+            reads[read[1]] += 1
         m = re.fullmatch(r'SIHAI(?:152 (REFIT [a-z0-9_]+)|153 ((?:BUILT|TARGET) [a-z0-9_]+)) country=.+',msg)
         if m:
             seen[m[1] or m[2]] += 1
     lines = []
+    if reads:
+        lines.append('配置求值记录，军情预算 %d、动员或停战预算 %d、补舰预算 %d、舰种比例 %d、数量基数 %d。'
+                     '同一国家可以反复求值，可能包含预览，不计为下单。'
+                     % tuple(reads[k] for k in ('intel','commit','refit','share','min')))
+    if seen['REFIT paid_partial'] or seen['REFIT paid_missing']:
+        lines.append('已付费补料中，战损两艘只补回一艘 %d 次，之前交付的舰已不在役 %d 次。'
+                     % (seen['REFIT paid_partial'],seen['REFIT paid_missing']))
     if any(key.startswith('REFIT ') for key in seen):
         lines.append('后段再损，按一艘复查 %d，按两艘复查 %d。复查前付费补料，合金 %d，食物 %d。'
                      '后续选择补造 %d、升级 %d、未追加 %d、中断 %d。'
@@ -684,7 +697,7 @@ def last_campaign(game, version, edition=None):
             first_master = first_master or date
             last_master = date
         if message.startswith(('SIHAI FRONT entered ', 'SIHAI FRONT national hull lost ', 'SIHAI142 NAVY ', 'SIHAI143 NAVY ',
-                               'SIHAI152 REFIT ', 'SIHAI153 ', 'SIHAI151 RELIEF ', 'SIHAI149 NAVY ', 'SIHAI149 PURCHASE ', 'SIHAI150 DELIVERY ', 'SIHAI150 PREFLIGHT ', 'SIHAI150 FRONTIER ', 'SIHAI ARM own launch during watch ', 'SIHAI MUSTER own launch observed ',
+                               'SIHAI155 READ ', 'SIHAI152 REFIT ', 'SIHAI153 ', 'SIHAI151 RELIEF ', 'SIHAI149 NAVY ', 'SIHAI149 PURCHASE ', 'SIHAI150 DELIVERY ', 'SIHAI150 PREFLIGHT ', 'SIHAI150 FRONTIER ', 'SIHAI ARM own launch during watch ', 'SIHAI MUSTER own launch observed ',
                                'SIHAI141 STATION ', 'SIHAI141 REFIT ', 'SIHAI139 FOOD ', 'SIHAI139 REFIT ', 'SIHAI137 REFIT ', 'SIHAI137 DEFER ', 'SIHAI REFIT ', 'SIHAI FRONT late launch cleared warning ',
                                'SIHAI85 PEACE ', 'SIHAI PEACE ', 'SIHAI WAR repeated home loss ')):
             war_records.append((date, message))

@@ -237,25 +237,20 @@ country_event = {
                 if = {
                     limit = { sh_refit137_tracked = yes }
                     if = {
-                        limit = {
-                            has_country_flag = sh_refit141_pair
-                            sh_refit137_serving = yes
-                            sh_refit141_two_serving = no
-                        }
+                        limit = { sh155_receipts_cover = no }
                         remove_country_flag = sh_refit28_launch
-                        log = "SIHAI141 REFIT one of two at review country=[Root.GetName]"
+                        if = {
+                            limit = { has_country_flag = sh_refit141_pair sh_refit137_serving = yes }
+                            log = "SIHAI141 REFIT one of two at review country=[Root.GetName]"
+                        }
+                        else = { log = "SIHAI REFIT no current launch in service country=[Root.GetName]" }
                     }
-                    else_if = {
-                        limit = { sh_refit137_serving = yes }
+                    else = {
                         if = {
                             limit = { has_country_flag = sh_refit141_pair }
                             log = "SIHAI141 REFIT two at review country=[Root.GetName]"
                         }
                         log = "SIHAI REFIT current launch still in service country=[Root.GetName]"
-                    }
-                    else = {
-                        remove_country_flag = sh_refit28_launch
-                        log = "SIHAI REFIT no current launch in service country=[Root.GetName]"
                     }
                 }
                 else_if = {

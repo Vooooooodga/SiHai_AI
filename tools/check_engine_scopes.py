@@ -1279,7 +1279,15 @@ def check_scopes(mod, docs, base, profile=None, collection=None):
         # These predicates actually run under the engine's desired ship
         # counts. A walk starting only at events would miss their scopes.
         targets = {'sh153_colonizers','sh154_titan','sh154_bio_titan','sh154_cosmo_crisis_titan'}
-        for path in ('sihai_colonizer153.txt','sihai_capital154.txt'):
+        value_files=['sihai_colonizer153.txt','sihai_capital154.txt']
+        reader='sihai_demand155.txt'
+        if obs:
+            value_files.append(reader)
+            targets.update('sh155_read_'+name for name in
+                           ('colonizer','titan','bio_titan','cosmo_crisis_titan'))
+        elif (folder/'script_values'/reader).exists():
+            raise ValueError('Diagnostic ship demand in player collection')
+        for path in value_files:
             for key,body,_ in statements(folder/'script_values',path):
                 if key not in targets:
                     raise ValueError('Unexpected naval quantity formula '+key)
@@ -1290,6 +1298,15 @@ def check_scopes(mod, docs, base, profile=None, collection=None):
                 walk(conditions_only,('country',),('country',),{},key,key)
         if targets:
             raise ValueError('Missing quantity formulas '+str(sorted(targets)))
+        if obs:
+            # All diagnostic call sites are country conditions in the
+            # real budget, hull mix, or absolute minimum. No events should
+            # print these messages or call the instrumented copies.
+            from observe_demand155 import check_sites
+            check_sites(collection)
+            if 'log' not in triggers or 'all' not in triggers['log']:
+                raise ValueError('Missing diagnostic trigger in the game export')
+            print('Checked 29 distinct naval demand read sites, separate from the event samples.')
         if problems or side_issues or untyped-before_unknown:
             raise ValueError('Check generated fleet financing scopes: '+str((problems, side_issues, untyped-before_unknown)))
         used_flags.add(('country','sh_posture42_hold'))

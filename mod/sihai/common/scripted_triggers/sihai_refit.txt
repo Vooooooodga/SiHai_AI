@@ -249,7 +249,6 @@ sh152_refit_gap = {
     NOR = {
         has_country_flag = sh_refit28_build
         has_country_flag = sh_refit28_upgrade
-        has_country_flag = sh_refit28_launch
         has_country_flag = sh_access_lock
         has_country_flag = sh_w98_wait
     }
@@ -262,7 +261,13 @@ sh152_refit_gap = {
     sh_executive_room = yes
     sh_refit141_yard = yes
     sh_refit28_ordered = no
-    sh_refit28_replace = yes
+    # Don't erase a launch record to qualify for a purchase. Count only
+    # receipts belonging to this case, exactly as at the eventual review.
+    OR = {
+        NOT = { has_country_flag = sh_refit28_launch }
+        AND = { sh_refit137_tracked = yes sh155_receipts_cover = no }
+    }
+    sh155_refit_capacity = yes
 }
 # A 15% national margin may cover a corvette but still be smaller than a
 # battleship. Use the new hull's base size, not a grown bio-ship's size.
@@ -339,8 +344,11 @@ sh_refit68_capital_ready = {
     sh_refit68_shared = { SIZE = 80 }
 }
 sh_refit28_replace = {
-    used_naval_capacity_percent < 0.85
     NOT = { has_country_flag = sh_refit28_launch }
+    sh155_refit_capacity = yes
+}
+sh155_refit_capacity = {
+    used_naval_capacity_percent < 0.85
     # Untyped old campaigns may still use the previous generic fallback.
     # They cannot start a new capital proposal from a generic design.
     any_owned_design = {
@@ -504,6 +512,15 @@ sh_refit141_two_serving = {
     count_owned_ship = {
         limit = { sh_refit141_survivor = yes }
         count >= 2
+    }
+}
+
+# Before review a launch may have been lost, transferred, or may have
+# filled just one of two gaps. Only use with a typed, tracked case.
+sh155_receipts_cover = {
+    OR = {
+        AND = { has_country_flag = sh_refit141_pair sh_refit141_two_serving = yes }
+        AND = { NOT = { has_country_flag = sh_refit141_pair } sh_refit137_serving = yes }
     }
 }
 

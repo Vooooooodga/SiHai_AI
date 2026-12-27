@@ -1729,7 +1729,13 @@ def check_reports(base, local, events, links, ids, docs):
            'timed_flag_days_left = { flag = sh_refit28_due value <= 134 }',
            'timed_flag_days_left = { flag = sh_refit28_due value > 14 }',
            'sh152_refit_stock = no','type = alloys amount > 1100','type = food amount > 1400',
-           'sh_refit28_room = yes sh_executive_room = yes sh_refit141_yard = yes sh_refit28_ordered = no sh_refit28_replace = yes')
+           'sh_refit28_room = yes sh_executive_room = yes sh_refit141_yard = yes sh_refit28_ordered = no',
+           'OR = { NOT = { has_country_flag = sh_refit28_launch } AND = { sh_refit137_tracked = yes sh155_receipts_cover = no } } sh155_refit_capacity = yes')
+    expect(triggers['sh152_refit_gap'].count('sh_refit28_launch')==1,
+           'Do not discard partial deliveries before checking the remaining shortfall')
+    pieces(triggers['sh155_receipts_cover'],
+           'OR = { AND = { has_country_flag = sh_refit141_pair sh_refit141_two_serving = yes } AND = { NOT = { has_country_flag = sh_refit141_pair } sh_refit137_serving = yes } }')
+    pieces(triggers['sh_refit28_replace'],'NOT = { has_country_flag = sh_refit28_launch } sh155_refit_capacity = yes')
     for consumer in (bodies[282], *(triggers['sh_bid33_sh_refit28_'+k] for k in
                                        ('build_alloys','build_food','upgrade_alloys'))):
         pieces(consumer,'sh_refit28_room = yes sh152_refit_stock = yes')
@@ -2428,7 +2434,7 @@ def check_reports(base, local, events, links, ids, docs):
     hulls = re.findall(r'flag = sh_refit64_lost_(\w+) days = 1280',bodies[280])
     expect(len(hulls)==len(set(hulls))==18,'Review loss families and replacement receipts')
     watches=re.findall(r'sh_refit68_observe = \{ HULL = (\w+) DAYS = (\d+) \}',effects['sh_refit68_open'])
-    costs=re.findall(r'sh_refit68_design = \{ HULL = (\w+) SIZE = (\d+) \}',triggers['sh_refit28_replace'])
+    costs=re.findall(r'sh_refit68_design = \{ HULL = (\w+) SIZE = (\d+) \}',triggers['sh155_refit_capacity'])
     expect(len(watches)==len(costs)==18 and set(dict(watches))==set(hulls)
            and {k.replace('_stage_1','') for k,v in costs}==set(hulls),
            'Review replacement coverage for all recorded hulls')
@@ -2436,7 +2442,7 @@ def check_reports(base, local, events, links, ids, docs):
            'flag = sh_refit64_typed days = $DAYS$', 'flag = sh_refit28_watch days = $DAYS$')
     pieces(triggers['sh_refit68_capital_ready'],'has_starbase_building = capital_yards',
            'sh_yard68_operating = yes', 'sh_refit68_shared = { SIZE = 80 }')
-    pieces(triggers['sh_refit28_replace'], 'sh_refit68_shared = { SIZE = 32 }', 'sh_refit68_capital_ready = yes')
+    pieces(triggers['sh155_refit_capacity'], 'used_naval_capacity_percent < 0.85','sh_refit68_shared = { SIZE = 32 }', 'sh_refit68_capital_ready = yes')
     pieces(bodies[282], 'flag = sh_refit28_build days = 90', 'sh_refit68_open = yes')
     pieces(bodies[282], 'sh139_refit_priority = yes OR = { sh_bid33_sh_refit28_build_alloys = yes '
            'sh_bid33_sh_refit28_build_food = yes sh_bid33_sh_refit28_upgrade_alloys = yes } } run_ai_strategic_data = yes')
@@ -2486,7 +2492,7 @@ def check_reports(base, local, events, links, ids, docs):
     pieces(bodies[280],'sh_refit64_match = { COUNTRY = root } sh_refit141_current = no',
            'flag = sh_refit141_pair days = 1280', 'remove_country_flag = sh_refit141_pair',
            'flag = sh_refit28_lock value <= 520','flag = sh_refit141_cooldown days = 2340')
-    pieces(bodies[282],'sh_refit141_two_serving = no } remove_country_flag = sh_refit28_launch',
+    pieces(bodies[282],'sh155_receipts_cover = no } remove_country_flag = sh_refit28_launch',
            'NOT = { has_country_flag = sh_refit141_slot } timed_flag_days_left = { flag = sh_refit28_due value <= 45 }',
            'every_owned_ship = { limit = { sh_refit141_survivor = yes }',
            'flag = sh_refit141_active@root days = 94','sh_refit141_yard = yes')

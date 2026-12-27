@@ -76,6 +76,8 @@ def prepare(game, source, dest):
     trace_quantity_targets(dest/mod)
     trace_transfers(dest/mod)
     trace_transitions(dest/mod)
+    from observe_demand155 import instrument as observe_demand
+    observe_demand(dest/mod)
     (dest/'dlc_load.json').write_text('{"disabled_dlcs":[],"enabled_mods":["mod/sihai_collection_462.mod"]}\n',encoding='utf-8')
     print('Observer setup only. Check actual roster on start. No event outcome forced.')
 
@@ -98,6 +100,14 @@ def trace_quantity_targets(mod):
      limit = { check_variable = { which = sh142_bid value = 9 } }
      set_timed_country_flag = { flag = sh152_paid_obs days = 135 }
      log = "SIHAI152 REFIT paid_'''+good+''' country=[Root.GetName]"
+     if = {
+      limit = { has_country_flag = sh_refit28_launch }
+      if = {
+       limit = { has_country_flag = sh_refit141_pair sh_refit137_serving = yes }
+       log = "SIHAI152 REFIT paid_partial country=[Root.GetName]"
+      }
+      else = { log = "SIHAI152 REFIT paid_missing country=[Root.GetName]" }
+     }
     }''')
     # The market runs as a scripted effect. Protect the name across both
     # expansions after inserting all witnesses. Leave event text unchanged.

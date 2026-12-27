@@ -214,24 +214,30 @@ Id actual_design(Text ship) {
     return number(primary.empty()?secondary:primary);
 }
 
-void new_hull(Text country, Id origin, const Ids& owned, const Rows& ships, const Rows& fleets,
-              const Rows& designs) {
+struct Delivery {
+    Id ship, design, fleet;
+    Text size;
+};
+std::optional<Delivery> new_hull(Text country, Id origin, const Ids& owned, const Rows& ships,
+                                 const Rows& fleets, const Rows& designs) {
     auto built=sample(ships,"sh136_sample_hull");
     bool recorded=marked(country,"sh136_built"), lost=marked(country,"sh136_lost");
     if (!built) {
         check(recorded==lost,"国家完工和损失记录与舰体标记不一致");
         std::cout << (lost ? "国家已记入新舰再损，当前没有标记舰体。\n" :
                              "未观察到有效的新舰标记。\n");
-        return;
+        return std::nullopt;
     }
     check(recorded && !lost,"舰体标记与国家记录不一致");
     auto hull=live(ships,*built);
     auto current=number(field(hull,"fleet"));
     check(owned.count(current) && list(field(live(fleets,current),"ships")).count(*built),
           "无法确认新舰所属国或当前舰队名册");
-    const auto size=design_size(designs,actual_design(hull));
+    const auto design=actual_design(hull);
+    const auto size=design_size(designs,design);
     std::cout << "标记新舰 " << *built << "，舰型 " << size << "，当前舰队 " << current
               << (current==origin ? "，在原舰队名册中。\n" : "，本次记录中属于另一支本国舰队。\n");
+    return Delivery{*built,design,current,size};
 }
 
 void composition(Text tpl, const Rows& ships, const Ids& present, const Rows& designs) {
@@ -290,6 +296,7 @@ struct YardItem {
     Id design, payer;
     Text size, progress, needed;
     std::vector<std::pair<Text,Text>> amounts;
+    bool numbers_readable=true;
 };
 YardItem read_ship_item(Text item, Id queue, Id base, const Rows& designs) {
     check(number(field(item,"queue"))==queue,"项目未回指当前船坞队列");
@@ -307,15 +314,20 @@ YardItem read_ship_item(Text item, Id queue, Id base, const Rows& designs) {
     check(field(build,"ship_design").empty() || number(field(build,"ship_design"))==design,
           "项目存在另一设计编号");
     YardItem result{design,number(field(item,"paying_country")),design_size(designs,design),{},{},{}};
-    // Omitted numeric fields might be defaults. Never coerce them to 0.
-    auto progress=field(item,"progress"), needed=field(item,"progress_needed");
-    if (!progress.empty()) result.progress=decimal(progress);
-    if (!needed.empty()) result.needed=decimal(needed);
-    auto resources=field(item,"resources");
-    for (Text key : {"alloys","food","minerals","energy","trade","volatile_motes",
-                      "exotic_gases","rare_crystals","dark_matter","living_metal","zro"}) {
-        auto v=field(resources,key);
-        if (!v.empty()) result.amounts.emplace_back(key,decimal(v));
+    // Progress and cost are separate from order identity. Unknown formats
+    // must neither hide a recognized ship nor be compared as zero.
+    try {
+        auto progress=field(item,"progress"), needed=field(item,"progress_needed");
+        if (!progress.empty()) result.progress=decimal(progress);
+        if (!needed.empty()) result.needed=decimal(needed);
+        auto resources=field(item,"resources");
+        for (Text key : {"alloys","food","minerals","energy","trade","volatile_motes",
+                          "exotic_gases","rare_crystals","dark_matter","living_metal","zro"}) {
+            auto v=field(resources,key);
+            if (!v.empty()) result.amounts.emplace_back(key,decimal(v));
+        }
+    } catch (const Invalid&) {
+        result.numbers_readable=false;
     }
     return result;
 }
@@ -363,6 +375,10 @@ struct Frame {
     std::map<Id,std::array<Id,3>> yards;    // queue -> (base, station, station fleet)
     std::map<Id,Project> projects;
     Ids known;
+    Ids known_hulls;
+    std::optional<Delivery> delivery;
+    bool report_checked=false;
+    bool had_completion=false;
 };
 
 // A base's own build_queue can contain buildings and modules. Keep it out
@@ -482,10 +498,12 @@ bool shipyards(Text stations, Text construction, Id owner, const Ids& owned, con
                     ++foreign;
                     std::cout << "，付款国不同，不计入本国";
                 }
-                std::cout << "，进度 " << (item.progress.empty() ? Text("?") : item.progress)
-                          << "/" << (item.needed.empty() ? Text("?") : item.needed);
-                for (const auto& [key,value] : item.amounts) std::cout << "，" << key << "=" << value;
-                if (item.amounts.empty()) std::cout << "，资源项未知";
+                if (item.numbers_readable) {
+                    std::cout << "，进度 " << (item.progress.empty() ? Text("?") : item.progress)
+                              << "/" << (item.needed.empty() ? Text("?") : item.needed);
+                    for (const auto& [key,value] : item.amounts) std::cout << "，" << key << "=" << value;
+                    if (item.amounts.empty()) std::cout << "，资源项未知";
+                } else std::cout << "，进度或资源格式待核，不作数值比较";
                 std::cout << "。\n";
                 continue;
             } catch (const Invalid& e) {
@@ -587,9 +605,19 @@ bool audit(Text data, std::optional<std::pair<Id,Id>> pair, Frame* frame=nullptr
         complete=false;
         std::cout << "设计表不可核实。" << e.what() << "。\n";
     }
+    if (frame) {
+        // Include other fleets and tombstones. A transfer from another
+        // fleet or a reused id cannot be counted as a newly seen ship.
+        for (const auto& row: ships) frame->known_hulls.insert(row.first);
+    }
     if (!pair) {
         try {
-            new_hull(country,origin,owned,ships,fleets,designs);
+            auto delivery=new_hull(country,origin,owned,ships,fleets,designs);
+            if (frame) {
+                frame->delivery=delivery;
+                frame->had_completion=marked(country,"sh136_built");
+                frame->report_checked=true;
+            }
         } catch (const Invalid& e) {
             complete=false;
             std::cout << "新舰去向待核。" << e.what() << "。\n";
@@ -603,7 +631,6 @@ bool audit(Text data, std::optional<std::pair<Id,Id>> pair, Frame* frame=nullptr
               list(field(field(country,"fleet_template_manager"),"fleet_template")).count(tid),
               "舰队与国家的模板编号不一致");
         std::cout << "三方一致的模板编号 " << tid << "。\n";
-        composition(tpl,ships,present,designs);
         if (frame) {
             frame->day=day;
             frame->date=date;
@@ -615,6 +642,15 @@ bool audit(Text data, std::optional<std::pair<Id,Id>> pair, Frame* frame=nullptr
                 auto design=actual_design(live(ships,id));
                 frame->roster.emplace(id,std::make_pair(design,family_of(design_size(designs,design))));
             }
+        }
+        // Target counts are an unverified schema. A missing count prevents
+        // a deficit estimate, but does not invalidate a verified template
+        // link, roster or shipyard project identity.
+        try {
+            composition(tpl,ships,present,designs);
+        } catch (const Invalid& e) {
+            complete=false;
+            std::cout << "模板编制未知。" << e.what() << "。不推算缺额。\n";
         }
     } catch (const Invalid& e) {
         if (frame) throw;
@@ -651,6 +687,38 @@ bool progress_fell(Text before, Text after) {
     auto a=parts(before), b=parts(after);
     if (a.first.size()!=b.first.size()) return a.first.size()>b.first.size();
     return a>b;
+}
+
+// A finishing project and a matching new hull have no demonstrated shared
+// identifier. Report the intersection; never assign a project to the hull.
+void inspect_delivery(const Frame& a, const Frame& b, bool before_loss) {
+    if (!b.report_checked || !b.delivery) return;
+    const auto& hull=*b.delivery;
+    if (before_loss) {
+        std::cout << "前份早于战损，不能把既有项目归于战损后的补造。\n";
+        return;
+    }
+    if (!a.report_checked || a.had_completion || a.known_hulls.count(hull.ship)) {
+        std::cout << "前份首舰记录未核实、已有交付或舰体编号已出现，排除新交付对照。\n";
+        return;
+    }
+    if (family_of(hull.size)!=b.loss) {
+        std::cout << "新见首舰与损失舰种不同，不关联补舰项目。\n";
+        return;
+    }
+    std::size_t compatible=0;
+    for (const auto& [id,project]:a.projects) {
+        if (b.known.count(id) || !project.ship) continue;
+        const auto& order=*project.ship;
+        if (order.payer!=b.owner || order.design!=hull.design || order.size!=hull.size) continue;
+        const auto site=b.yards.find(project.queue);
+        if (site==b.yards.end() || site->second!=a.yards.at(project.queue)) continue;
+        ++compatible;
+    }
+    std::cout << "新见首舰 " << hull.ship << "，设计 " << hull.design
+              << (hull.fleet==b.origin ? "，已在原队名册。" : "，未在原队名册。")
+              << "此前存在、后份消失且船坞归属未变的本国同设计同舰型项目 " << compatible
+              << " 项。即使只有一项，也不能排除取消或期间另行建造。\n";
 }
 
 // Do not join by queue position, player-chosen text, estimated price or size.
@@ -729,6 +797,9 @@ bool compare(Text before, Text after, bool baseline) {
                     std::cout << "，同编号异项，设计 " << a.design << " → " << b.design
                               << "，舰型 " << a.size << " → " << b.size
                               << "，付款国 " << a.payer << " → " << b.payer << "，排除。\n";
+                } else if (!a.numbers_readable || !b.numbers_readable) {
+                    ++skipped;
+                    std::cout << "，前份已有此编号，进度或资源无法比较，排除新增。\n";
                 } else if (a.amounts!=b.amounts || a.needed!=b.needed || progress_fell(a.progress,b.progress)) {
                     ++skipped;
                     std::cout << "，同编号资源记录或所需进度改变，或当前进度下降，连续性待核。\n";
@@ -751,11 +822,12 @@ bool compare(Text before, Text after, bool baseline) {
                       << (match ? "，与战损同类。\n" : "，与战损不同类。\n");
         }
     }
+    inspect_delivery(first,last,baseline);
     std::cout << "两次记录相符 " << retained << "，同编号异项或换队列 " << changed
               << "，后份不见 " << left << "，跳过 " << skipped << "，新增候选 " << added
               << "，其中与战损同类 " << same << "。后份付款国不符共 " << foreign << "，不另加。\n"
               << "仅比较两个时刻。其间出现又消失的项目不可见。同类项目不一定补入原舰队。"
-              << "无法确认下单时间、下单者、实际扣费或归队。仍需核对 4.6.2 的队列字段。\n";
+              << "无法确认下单时间、下单者、实际扣费或某订单的交付去向。仍需核对 4.6.2 的队列字段。\n";
     return complete;
 }
 } // namespace
