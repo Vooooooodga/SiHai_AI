@@ -73,10 +73,133 @@ def prepare(game, source, dest):
     diplomacy(dest/mod)
     inquiry(dest/mod)
     decisions(dest/mod)
+    trace_quantity_targets(dest/mod)
     trace_transfers(dest/mod)
     trace_transitions(dest/mod)
     (dest/'dlc_load.json').write_text('{"disabled_dlcs":[],"enabled_mods":["mod/sihai_collection_462.mod"]}\n',encoding='utf-8')
     print('Observer setup only. Check actual roster on start. No event outcome forced.')
+
+def trace_quantity_targets(mod):
+    """Sample the very same script values used as min, never recalculate a queue."""
+    from prepare_hull138 import CAPITAL
+    from prepare_market133 import NAVAL
+    def after(path, anchor, extra):
+        file=mod/path
+        data=file.read_text(encoding='utf-8-sig')
+        need(data.count(anchor)==1, 'Review quantity witness '+path+' '+anchor)
+        file.write_text(data.replace(anchor, anchor+extra),encoding='utf-8')
+
+    # Starting a new case 560+ days later cannot inherit this witness.
+    # Both deltas have been checked already. Rejection, interruption and
+    # acceptance are distinct. Never credit a bid to an unproven payment.
+    for good in ('alloys','food'):
+        after(NAVAL, 'log = "SIHAI142 NAVY paid '+good+' country=[Root.GetName]"', '''
+    if = {
+     limit = { check_variable = { which = sh142_bid value = 9 } }
+     set_timed_country_flag = { flag = sh152_paid_obs days = 135 }
+     log = "SIHAI152 REFIT paid_'''+good+''' country=[Root.GetName]"
+    }''')
+    # The market runs as a scripted effect. Protect the name across both
+    # expansions after inserting all witnesses. Leave event text unchanged.
+    market=mod/NAVAL
+    rows=market.read_text(encoding='utf-8').splitlines(keepends=True)
+    for i,row in enumerate(rows):
+        if any('log = "SIHAI'+tag in row for tag in ('142 NAVY ', '143 NAVY ', '152 REFIT ')):
+            rows[i]=row.replace('country=[Root.GetName]', 'country='+chr(92)*2+'[Root.GetName]')
+    market.write_text(''.join(rows),encoding='utf-8')
+    after('common/scripted_effects/sihai_refit.txt','sh_refit139_interrupt = {', r'''
+    if = {
+        limit = { has_country_flag = sh152_paid_obs }
+        remove_country_flag = sh152_paid_obs
+        log = "SIHAI152 REFIT interrupted country=\\[This.GetName]"
+    }''')
+    review='events/sihai_refit.txt'
+    after(review,'remove_country_flag = sh_refit139_first', '''
+        if = {
+            limit = { has_country_flag = sh152_paid_obs NOT = { has_country_flag = sh_refit28_due } }
+            remove_country_flag = sh152_paid_obs
+            if = {
+                limit = { has_country_flag = sh_refit28_build }
+                log = "SIHAI152 REFIT replacement country=[Root.GetName]"
+            }
+            else_if = {
+                limit = { has_country_flag = sh_refit28_upgrade }
+                log = "SIHAI152 REFIT upgrade country=[Root.GetName]"
+            }
+            else = { log = "SIHAI152 REFIT no_bid country=[Root.GetName]" }
+        }''')
+    # The first completion can be an old order. Count a second colony
+    # ship only if two different national ships are actually present.
+    after('events/sihai_national71.txt','sh_basic34_tick = yes', '''
+        if = {
+            limit = {
+                has_country_flag = sh_aim31_edge
+                ai_colonize_plans >= 2
+                NOT = { has_country_flag = sh153_sample }
+                check_variable_arithmetic = { which = value:sh153_colonizers value = 2 }
+            }
+            set_timed_country_flag = { flag = sh153_sample days = 360 }
+            remove_country_flag = sh153_first
+            log = "SIHAI153 TARGET colonizer country=[Root.GetName]"
+        }''')
+    clauses=[]
+    for name,_,_ in CAPITAL.values():
+        after(review,'log = "SIHAI REFIT postwar replacement priority country=[Root.GetName]"', f'''
+                    if = {{
+                        limit = {{
+                            has_country_flag = sh_refit64_lost_{name}
+                            check_variable_arithmetic = {{ which = value:sh154_{name} value = 2 }}
+                        }}
+                        set_timed_country_flag = {{ flag = sh154_sample_{name} days = 2160 }}
+                        log = "SIHAI153 TARGET {name} country=[Root.GetName]"
+                    }}''')
+        clauses.append(f'''
+        else_if = {{
+            limit = {{ is_ship_size = {name} owner = {{ has_country_flag = sh154_sample_{name} }} }}
+            owner = {{
+                remove_country_flag = sh154_sample_{name}
+                log = "SIHAI153 BUILT {name} country=[This.GetName]"
+            }}
+        }}''')
+    after('common/on_actions/sihai_fleet136.txt','on_ship_built = { events = { sihaiobserve136.2',' sihaiobserve136.12')
+    event=mod/'events/sihai_fleet136.txt'
+    src=event.read_text(encoding='utf-8')
+    need('sihaiobserve136.12' not in src, 'Repeated observer delivery event')
+    event.write_text(src+'''
+ship_event = {
+    id = sihaiobserve136.12
+    hide_window = yes
+    is_triggered_only = yes
+    trigger = {
+        OR = { is_ship_size = colonizer is_ship_size = titan is_ship_size = bio_titan is_ship_size = cosmo_crisis_titan }
+        exists = owner
+        has_ship_owner_type = country
+        is_controlled_by = owner
+        owner = { sh_028_active = yes }
+    }
+    immediate = {
+        if = {
+            limit = { is_ship_size = colonizer owner = { has_country_flag = sh153_sample } }
+            owner = {
+                if = {
+                    limit = { NOT = { has_country_flag = sh153_first } }
+                    set_timed_country_flag = { flag = sh153_first days = 360 }
+                    log = "SIHAI153 BUILT colonizer country=[This.GetName]"
+                }
+                if = {
+                    limit = { count_owned_ship = {
+                        count >= 2
+                        limit = { is_ship_size = colonizer is_owned_by = prev is_controlled_by = prev }
+                    } }
+                    remove_country_flag = sh153_sample
+                    log = "SIHAI153 BUILT two_present country=[This.GetName]"
+                }
+            }
+        }'''+''.join(clauses)+'''
+    }
+}
+''',encoding='utf-8')
+
 
 def trace_market(mod):
     # Count the live ticket at the actual purchase call. Exclude markers
@@ -138,7 +261,7 @@ def trace_market(mod):
     naval = mod/NAVAL
     text = naval.read_text(encoding='utf-8')
     tail = '  clear_variable = sh142_bid\n'
-    reasons = ('refit', 'muster', 'warning', 'truce', 'secret', 'alarm', 'intel', 'preflight')
+    reasons = ('refit', 'muster', 'warning', 'truce', 'secret', 'alarm', 'intel', 'preflight','recovery')
     need(text.count(tail) == 1 and text.count('SIHAI142 NAVY reason ') == len(reasons),
          'Review single naval purchase decision')
     for why in reasons:
@@ -814,7 +937,8 @@ def trace_refit_budget(mod):
         part=body[begin:end].strip()
         need(part.count('{')==part.count('}') and 'random' not in part,'Review refit group '+reason)
         checks.append((reason,'NOT = { AND = { '+part+' } }'))
-    checks.extend((('executive','sh_executive_room = no'),
+    checks.extend((('ship_stock','sh152_refit_stock = no'),
+                   ('executive','sh_executive_room = no'),
                    ('access','has_country_flag = sh_access_lock'),
                    ('yard','sh_refit141_yard = no'),
                    ('order','sh_refit28_ordered = yes'),

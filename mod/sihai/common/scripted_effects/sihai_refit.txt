@@ -65,6 +65,12 @@ sh_refit137_mark = {
         root = { set_timed_ship_flag = { flag = sh_refit141_receipt@root.owner days = 1120 } }
     }
     else_if = {
+        # Late losses have a separate 2340-day cooldown. Do not reuse
+        # re-entry or ordinary receipts even if their ship flags survive.
+        limit = { has_country_flag = sh152_late_slot }
+        root = { set_timed_ship_flag = { flag = sh152_late_receipt@root.owner days = 1120 } }
+    }
+    else_if = {
         limit = { has_country_flag = sh_refit137_slot_a }
         root = { set_timed_ship_flag = { flag = sh_refit137_receipt_a@root.owner days = 1120 } }
     }

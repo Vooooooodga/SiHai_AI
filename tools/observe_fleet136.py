@@ -660,7 +660,8 @@ def _postwar(mod, families):
 
     Offer a separate sample, anchored to the actual choice and original fleet.
     Match the actual loss slot, never a name, another fleet or an earlier loss.
-    The independent re-entry slot masks the normal cursor until the next case.
+    A late loss uses the second casualty's fleet, not the first one's.
+    Both exceptional slots mask the normal cursor until the next case.
     """
     path=mod/'events/sihai_refit.txt'
     text=path.read_text(encoding='utf-8-sig')
@@ -672,10 +673,15 @@ def _postwar(mod, families):
          and 'id = sihaiwater.282 days = 30' in text, 'Review postwar sample lifetime')
     links=[]
     match=[]
-    for slot in ('a','b','c','reentry'):
+    for slot in ('a','b','c','reentry','late'):
         flag='sh138_source_'+slot
-        cursor=('has_country_flag = sh_refit141_slot' if slot=='reentry' else
-                'has_country_flag = sh_refit137_slot_'+slot+' NOT = { has_country_flag = sh_refit141_slot }')
+        if slot=='reentry':
+            cursor='has_country_flag = sh_refit141_slot'
+        elif slot=='late':
+            cursor='has_country_flag = sh152_late_slot NOT = { has_country_flag = sh_refit141_slot }'
+        else:
+            cursor=('has_country_flag = sh_refit137_slot_'+slot+
+                    ' NOR = { has_country_flag = sh_refit141_slot has_country_flag = sh152_late_slot }')
         links.append(f'''if = {{
             limit = {{ {cursor} exists = fromfrom.fleet fromfrom.fleet = {{ is_designable = yes }} }}
             set_timed_country_flag = {{ flag = {flag}@fromfrom.fleet days = 1120 }}

@@ -2,6 +2,8 @@
 from collections import Counter, defaultdict
 import re
 
+from check_collection_log79 import ship_targets
+
 
 # These are the first failures of two different probes. The candidate
 # census (129) and the empty draw (130) can describe the SAME attempt.
@@ -263,4 +265,5 @@ def report(rows: list[tuple[int, str]]) -> list[str]:
                      '开战只记已核实的电脑主攻国与已通信常规主防国。代理战争不推断出资方。')
     if evidence:
         lines.append('年度快照仅表示当时状态。逐邻国初检和复查各记首项障碍，同一次筛选可在两处出现。')
+    lines.extend(ship_targets(msg for _, msg in rows))
     return lines

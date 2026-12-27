@@ -31,6 +31,30 @@ SOURCES = {
     }),
 }
 BIO = ('mauler', 'weaver', 'harbinger', 'stinger')
+CAPITAL = {
+    '00_ship_sizes.txt': ('titan', 15, 'alloys'),
+    '00_biogenesis.txt': ('bio_titan', 15, 'food'),
+    '25_cosmogenesis.txt': ('cosmo_crisis_titan', 3, 'alloys'),
+}
+
+
+def _capital_minimum(base, leaf, source):
+    """Only the three signed-off absolute minima. Never zero a fraction."""
+    name, maximum, currency = CAPITAL[leaf]
+    hull = block(source, name)
+    ai = block(hull, 'ai_ship_data')
+    need(compact(ai) == 'ai_ship_data={min=1max='+str(maximum)+'planet_mult=0.1}'
+         and ai.count('min = 1') == hull.count(ai) == source.count(hull) == 1,
+         'Review capital ship target '+name)
+    formula = read(base, 'common/script_values/sihai_capital154.txt')
+    key = 'sh154_'+name
+    expected = (key+'={base=1modifier={add=1has_country_flag=sh_refit28_build'
+                'has_country_flag=sh_refit64_typedhas_country_flag=sh_refit64_lost_'+name+
+                'is_ai=yesis_same_value=rootNOT={has_country_flag=sh_refit28_upgrade}'
+                'sh_bid33_sh_refit28_build_'+currency+'=yessh139_refit_priority=yessh_refit68_serving=yes}}')
+    need(compact(block(formula,key)) == expected, 'Review capital minimum conditions '+name)
+    changed = ai.replace('min = 1','min = value:'+key)
+    return source.replace(hull,hull.replace(ai,changed))
 
 
 def _modifier(size):
@@ -65,6 +89,39 @@ def _patch(original, targets):
         changed = share[:-3] + _modifier(name) + '\t\t}'
         text = text.replace(hull, hull.replace(ai, ai.replace(share, changed)))
     return text
+
+
+def _colony_target(game, base, source):
+    """Change only the absolute target of the standard colony ship."""
+    key = 'common/script_values/00_script_values.txt'
+    original = read(game, key)
+    active = read(base, key) if (base/key).exists() else original
+    for name, expected in (
+        ('desired_colonizers', 'desired_colonizers={set=value:desired_colonizers_base'
+         'modifier={set=0OR={has_civic=civic_corporate_dominionhas_civic=civic_private_prospectors'
+         'has_origin=origin_lithoid}}}'),
+        ('desired_colonizers_base', 'desired_colonizers_base={modifier={set=1'
+         'OR={is_country_type=defaultis_country_type=awakened_fallen_empire}ai_colonize_plans>0}}'),
+    ):
+        need(compact(block(original, name)) == compact(block(active, name)) == expected,
+             'Review colony ship eligibility '+name)
+    extra = read(base, 'common/script_values/sihai_colonizer153.txt')
+    target = compact(block(extra, 'sh153_colonizers'))
+    need(target.startswith('sh153_colonizers={set=value:desired_colonizersmodifier={factor=2')
+         and target.count('factor=') == target.count('set=') == target.count('modifier=') == 1
+         and all(k in target for k in ('has_country_flag=sh_aim31_edge', 'is_at_war=no',
+             'ai_colonize_plans>=2', 'sh_mode30_build=yes', 'sh_settle_colony_cost=yes',
+             'sh_guard61_yard=yes', 'count_owned_starbase={count>=2',
+             'can_colonize={who=prevprevprevstatus=yes}')), 'Review second colony ship target')
+    hull = block(source, 'colonizer')
+    ai = block(hull, 'ai_ship_data')
+    need(compact(ai) == 'ai_ship_data={min=value:desired_colonizers}'
+         and hull.count(ai) == source.count(hull) == 1
+         and 'construction_type={starbase_shipyardstarbase_beastport}' in compact(hull),
+         'Review standard colony ship limits')
+    changed = ai.replace('value:desired_colonizers', 'value:sh153_colonizers')
+    need(changed != ai, 'Missing colony ship target')
+    return source.replace(hull, hull.replace(ai, changed))
 
 
 def _providers(root, generated):
@@ -167,7 +224,9 @@ def _expected(game, base, final):
         for name, _ in top(masked(source)):
             need(providers[name.casefold()] == [leaf] and name.casefold() not in extra,
                  'Conflicting ship size '+name)
-        result[leaf] = _patch(source, targets).encode('utf-8')
+        if leaf == '00_ship_sizes.txt':
+            source = _colony_target(game, base, source)
+        result[leaf] = _patch(_capital_minimum(base, leaf, source), targets).encode('utf-8')
     return result, changes
 
 
@@ -207,4 +266,4 @@ def verify_hulls(game: Path, base: Path) -> None:
         for name in targets:
             share = block(block(block(script, name), 'ai_ship_data'), 'fraction')
             need(share.count(_modifier(name)) == 1, 'Missing hull condition '+name)
-    print('Verified 15 postwar hull fractions, no change to titans or growth stages.')
+    print('Verified 15 postwar hull fractions, 3 capital ship targets and the ordinary colony ship target.')

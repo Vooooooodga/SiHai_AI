@@ -23,6 +23,30 @@ def date_text(stamp):
     return '%d.%02d.%02d' % stamp if stamp else '未记录'
 
 
+def ship_targets(messages):
+    """Report observations independently. Sample windows can cross a reload."""
+    seen = Counter()
+    for msg in messages:
+        m = re.fullmatch(r'SIHAI(?:152 (REFIT [a-z0-9_]+)|153 ((?:BUILT|TARGET) [a-z0-9_]+)) country=.+',msg)
+        if m:
+            seen[m[1] or m[2]] += 1
+    lines = []
+    if any(key.startswith('REFIT ') for key in seen):
+        lines.append('后段再损，按一艘复查 %d，按两艘复查 %d。复查前付费补料，合金 %d，食物 %d。'
+                     '后续选择补造 %d、升级 %d、未追加 %d、中断 %d。'
+                     % tuple(seen['REFIT '+k] for k in ('late_single','late_pair','paid_alloys','paid_food',
+                                                        'replacement','upgrade','no_bid','interrupted')))
+    for kind,label in (('colonizer','殖民舰'),('titan','泰坦'),('bio_titan','生体泰坦'),
+                       ('cosmo_crisis_titan','宇宙创生泰坦')):
+        samples, deliveries = seen['TARGET '+kind], seen['BUILT '+kind]
+        if samples or deliveries or (kind=='colonizer' and seen['BUILT two_present']):
+            detail = ('，完工时至少两艘在役 %d 次' % seen['BUILT two_present']) if kind=='colonizer' else ''
+            lines.append(f'{label}，读到目标基数为二 {samples} 次，在观察期内首次看到完工 {deliveries} 次{detail}。')
+    if lines:
+        lines.append('数量目标是当时的取值。观察可能跨读档或尚未结束，完工可能来自旧订单，无法据此断定由四海下单。')
+    return lines
+
+
 def report_war_windows(records, start, last):
     # Count callbacks, never infer distinct wars from a country's master mode.
     # Activity after the 100th anniversary does not enter either window.
@@ -34,6 +58,8 @@ def report_war_windows(records, start, last):
         print('观察期内补舰扣费与入账已确认，合金',evidence['funded alloys'],'食物',evidence['funded food'],
               '同一国家在本次优先期内随后收到同类新舰',evidence['received'],
               '次。每笔最多记一次，可能来自更早的订单。')
+    for line in ship_targets(msg for day,msg in records if day < (start[0]+100,*start[1:])):
+        print(line)
     for offset in (0, 50):
         lower = (start[0]+offset, *start[1:])
         upper = (lower[0]+50, *lower[1:])
@@ -114,12 +140,12 @@ def report_war_windows(records, start, last):
                       '未见对应付款',delivered['no_receipt'],'状态存疑',delivered['uncertain'],
                       '不能绑定目标',delivered['unbound'],'。仍可能来自旧订单。')
         navy = Counter(m[1] for msg in segment if (m := re.fullmatch(
-            r'SIHAI142 NAVY (refresh requested|reason (?:refit|muster|warning|truce|secret|alarm|intel|preflight)|'
+            r'SIHAI142 NAVY (refresh requested|reason (?:refit|muster|warning|truce|secret|alarm|intel|preflight|recovery)|'
             r'waiting (?:no_deal|no_snapshot)|(?:paid|unconfirmed) (?:food|minerals|alloys|unknown))(?: country=.*)?', msg)))
         if navy:
             print('战后请求重算战略',navy['refresh requested'],'次。采购原因按优先级只记第一项，'
-                  '补舰、动员、玩家预警、战后戒备、潜伏者、警报、常规军情、动员待审',
-                  *(navy['reason '+k] for k in ('refit','muster','warning','truce','secret','alarm','intel','preflight')))
+                  '补舰、动员、玩家预警、战后戒备、潜伏者、警报、常规军情、动员待审、战后复核前',
+                  *(navy['reason '+k] for k in ('refit','muster','warning','truce','secret','alarm','intel','preflight','recovery')))
             print('贸易减少且材料增加，合金、食物、矿物',
                   *(navy['paid '+k] for k in ('alloys','food','minerals')),
                   '成交标志未证实收支', sum(v for k,v in navy.items() if k.startswith('unconfirmed ')),
@@ -658,7 +684,7 @@ def last_campaign(game, version, edition=None):
             first_master = first_master or date
             last_master = date
         if message.startswith(('SIHAI FRONT entered ', 'SIHAI FRONT national hull lost ', 'SIHAI142 NAVY ', 'SIHAI143 NAVY ',
-                               'SIHAI151 RELIEF ', 'SIHAI149 NAVY ', 'SIHAI149 PURCHASE ', 'SIHAI150 DELIVERY ', 'SIHAI150 PREFLIGHT ', 'SIHAI150 FRONTIER ', 'SIHAI ARM own launch during watch ', 'SIHAI MUSTER own launch observed ',
+                               'SIHAI152 REFIT ', 'SIHAI153 ', 'SIHAI151 RELIEF ', 'SIHAI149 NAVY ', 'SIHAI149 PURCHASE ', 'SIHAI150 DELIVERY ', 'SIHAI150 PREFLIGHT ', 'SIHAI150 FRONTIER ', 'SIHAI ARM own launch during watch ', 'SIHAI MUSTER own launch observed ',
                                'SIHAI141 STATION ', 'SIHAI141 REFIT ', 'SIHAI139 FOOD ', 'SIHAI139 REFIT ', 'SIHAI137 REFIT ', 'SIHAI137 DEFER ', 'SIHAI REFIT ', 'SIHAI FRONT late launch cleared warning ',
                                'SIHAI85 PEACE ', 'SIHAI PEACE ', 'SIHAI WAR repeated home loss ')):
             war_records.append((date, message))

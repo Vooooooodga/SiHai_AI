@@ -1,7 +1,8 @@
 namespace = sihaiwater
 
 # Keep one family and distinguish one from at least two original losses.
-# The second callback never rolls the case, its clocks or the family.
+# A late second loss can open its own slot once. It cannot change the family,
+# consume the separate interruption exception or advance the ordinary cursor.
 country_event = {
     id = sihaiwater.280
     hide_window = yes
@@ -44,26 +45,41 @@ country_event = {
     immediate = {
         sh151_note_loss = yes
         if = {
-            limit = { has_country_flag = sh_refit28_loss }
+            limit = { has_country_flag = sh_refit28_loss sh152_late_loss = no }
             set_timed_country_flag = { flag = sh_refit141_pair days = 1280 }
             log = "SIHAI141 REFIT two losses country=[Root.GetName]"
         }
         else = {
             remove_country_flag = sh_refit141_pair
-            set_timed_country_flag = { flag = sh_refit28_loss days = 720 }
-            # Only a new qualifying loss can consume an interrupted review.
-            # Keep the ordinary receipt cursor in place during this exception.
             if = {
+                # Read the old case before changing the receipt slot. An
+                # existing replacement covers only the earlier casualty.
+                limit = { has_country_flag = sh_refit28_loss }
+                if = {
+                    limit = { sh_refit137_serving = no }
+                    set_timed_country_flag = { flag = sh_refit141_pair days = 1280 }
+                    log = "SIHAI152 REFIT late_pair country=[Root.GetName]"
+                }
+                else = { log = "SIHAI152 REFIT late_single country=[Root.GetName]" }
+                remove_country_flag = sh_refit28_loss
+                set_timed_country_flag = { flag = sh152_late_slot days = 1280 }
+                set_timed_country_flag = { flag = sh152_late_rest days = 2340 }
+            }
+            else_if = {
+                # Only a new qualifying loss can consume an interrupted review.
                 limit = { has_country_flag = sh_refit28_lock has_country_flag = sh_refit141_reopen }
+                remove_country_flag = sh152_late_slot
                 remove_country_flag = sh_refit28_lock
                 set_timed_country_flag = { flag = sh_refit141_slot days = 1280 }
                 set_timed_country_flag = { flag = sh_refit141_cooldown days = 2340 }
                 log = "SIHAI141 REFIT new loss after interruption country=[Root.GetName]"
             }
             else = {
+                remove_country_flag = sh152_late_slot
                 remove_country_flag = sh_refit141_slot
                 sh_refit137_next = yes
             }
+            set_timed_country_flag = { flag = sh_refit28_loss days = 720 }
             remove_country_flag = sh_refit141_reopen
             # A long-build observation from an interrupted campaign must not
             # attach to a later loss even if the war-entry callback was missed.
@@ -196,6 +212,7 @@ country_event = {
         if = {
             limit = {
                 sh_refit28_room = yes
+                sh152_refit_stock = yes
                 sh_executive_room = yes
                 NOT = { has_country_flag = sh_access_lock }
                 sh_refit141_yard = yes

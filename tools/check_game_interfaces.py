@@ -1723,6 +1723,16 @@ def check_reports(base, local, events, links, ids, docs):
     pieces(triggers['sh_refit_means'],'sh_posture42_reserve = yes')
     pieces(triggers['sh_refit28_room'],'sh_mode30_alarm = no','sh_posture42_reserve = yes',
            'sh_war71_preserve = no','sh_restore39_damage = yes')
+    pieces(triggers['sh152_refit_stock'],'country_uses_bio_ships = no has_resource = { type = alloys amount > 1200 }',
+           'country_uses_bio_ships = yes has_resource = { type = food amount > 1500 }')
+    pieces(triggers['sh152_refit_gap'],'has_country_flag = sh_refit28_due has_country_flag = sh_refit28_lock',
+           'timed_flag_days_left = { flag = sh_refit28_due value <= 134 }',
+           'timed_flag_days_left = { flag = sh_refit28_due value > 14 }',
+           'sh152_refit_stock = no','type = alloys amount > 1100','type = food amount > 1400',
+           'sh_refit28_room = yes sh_executive_room = yes sh_refit141_yard = yes sh_refit28_ordered = no sh_refit28_replace = yes')
+    for consumer in (bodies[282], *(triggers['sh_bid33_sh_refit28_'+k] for k in
+                                       ('build_alloys','build_food','upgrade_alloys'))):
+        pieces(consumer,'sh_refit28_room = yes sh152_refit_stock = yes')
     fit=effects['sh_adapt_ship']
     expect(fit.index('set_policy =') < fit.index('has_country_flag = $CURRENT$ NOT = { can_change_policy = $POLICY$ }') <
            fit.index('flag = sh_arsenal_rest days = 720'), 'Only a confirmed change starts the observation lock')
@@ -2490,6 +2500,25 @@ def check_reports(base, local, events, links, ids, docs):
                'A war-entry callback may discard the review before recording it')
     pieces(effects['sh_refit137_mark'],'has_country_flag = sh_refit141_slot } root = { set_timed_ship_flag = { flag = sh_refit141_receipt@root.owner days = 1120 }')
     pieces(triggers['sh_refit141_current'],'has_ship_flag = sh_refit141_receipt@root root = { has_country_flag = sh_refit141_slot }')
+    pieces(triggers['sh152_late_loss'],'timed_flag_days_left = { flag = sh_refit28_loss value <= 360 }',
+           'NOR = { has_country_flag = sh_refit28_lock has_country_flag = sh_refit28_due '
+           'has_country_flag = sh_refit141_slot has_country_flag = sh_refit141_reopen '
+           'has_country_flag = sh152_late_slot has_country_flag = sh152_late_rest }',
+           'sh_refit141_two_serving = no')
+    pieces(bodies[280],'has_country_flag = sh_refit28_loss sh152_late_loss = no',
+           'limit = { sh_refit137_serving = no } set_timed_country_flag = { flag = sh_refit141_pair days = 1280 }',
+           'remove_country_flag = sh_refit28_loss set_timed_country_flag = { flag = sh152_late_slot days = 1280 } '
+           'set_timed_country_flag = { flag = sh152_late_rest days = 2340 }',
+           'remove_country_flag = sh152_late_slot remove_country_flag = sh_refit28_lock',
+           'remove_country_flag = sh152_late_slot remove_country_flag = sh_refit141_slot sh_refit137_next = yes')
+    expect(bodies[280].count('sh_refit137_next = yes')==1
+           and bodies[280].count('flag = sh_refit28_loss days = 720')==1
+           and bodies[280].index('sh_refit137_serving = no') < bodies[280].index('flag = sh152_late_slot days')
+           < bodies[280].index('flag = sh_refit28_loss days = 720'),
+           'A late second loss must read prior deliveries before opening its own slot')
+    pieces(triggers['sh_refit137_tracked'],'has_country_flag = sh152_late_slot')
+    pieces(effects['sh_refit137_mark'],'has_country_flag = sh152_late_slot } root = { set_timed_ship_flag = { flag = sh152_late_receipt@root.owner days = 1120 }')
+    pieces(triggers['sh_refit141_current'],'has_ship_flag = sh152_late_receipt@root root = { has_country_flag = sh152_late_slot NOT = { has_country_flag = sh_refit141_slot } }')
     for slot,nxt in zip('abc','bca'):
         cursor='sh_refit137_slot_'+slot
         receipt='sh_refit137_receipt_'+slot
@@ -2498,7 +2527,8 @@ def check_reports(base, local, events, links, ids, docs):
         pieces(effects['sh_refit137_mark'],'has_country_flag = '+cursor+
                ' } root = { set_timed_ship_flag = { flag = '+receipt+'@root.owner days = 1120 }')
         pieces(triggers['sh_refit141_current'],'has_ship_flag = '+receipt+
-               '@root root = { has_country_flag = '+cursor+' NOT = { has_country_flag = sh_refit141_slot } }')
+               '@root root = { has_country_flag = '+cursor+
+               ' NOR = { has_country_flag = sh_refit141_slot has_country_flag = sh152_late_slot } }')
     expect('sh_refit68_new_hull' not in triggers['sh_refit141_survivor']
            and 'sh_refit39_completed' not in bodies[283]
            and all('sh_refit39_delivered' not in bodies[n] for n in (282,283,284)),

@@ -183,7 +183,9 @@ sh_refit28_available = {
 sh139_refit_currency = { always = no }
 sh139_refit_priority = { always = no }
 
-# Observe recovery without authorizing a ship budget.
+# Shared recovery conditions, including gross and net incomes. Spending
+# and the actual review ALSO require sh152_refit_stock. A market request
+# can close a one-lot gap without authorizing military spending.
 sh_refit28_room = {
     sh_mode30_supply = yes
     sh_028_active = yes
@@ -221,15 +223,46 @@ sh_refit28_room = {
     OR = {
         AND = {
             country_uses_bio_ships = no
-            has_resource = { type = alloys amount > 1200 }
             has_monthly_income = { resource = alloys value > 12 }
         }
         AND = {
             country_uses_bio_ships = yes
-            has_resource = { type = food amount > 1500 }
             has_monthly_income = { resource = food value > 15 }
         }
     }
+}
+sh152_refit_stock = {
+    OR = {
+        AND = { country_uses_bio_ships = no has_resource = { type = alloys amount > 1200 } }
+        AND = { country_uses_bio_ships = yes has_resource = { type = food amount > 1500 } }
+    }
+}
+# A single existing case, from day 271 through its last possible hearing.
+# Don't shop for an upgrade, a completed replacement, or a generic old loss.
+sh152_refit_gap = {
+    has_country_flag = sh_refit28_due
+    has_country_flag = sh_refit28_lock
+    has_country_flag = sh_refit64_typed
+    OR = { has_country_flag = sh_refit139_first has_country_flag = sh_refit139_wait }
+    timed_flag_days_left = { flag = sh_refit28_due value <= 134 }
+    timed_flag_days_left = { flag = sh_refit28_due value > 14 }
+    NOR = {
+        has_country_flag = sh_refit28_build
+        has_country_flag = sh_refit28_upgrade
+        has_country_flag = sh_refit28_launch
+        has_country_flag = sh_access_lock
+        has_country_flag = sh_w98_wait
+    }
+    sh152_refit_stock = no
+    OR = {
+        AND = { country_uses_bio_ships = no has_resource = { type = alloys amount > 1100 } }
+        AND = { country_uses_bio_ships = yes has_resource = { type = food amount > 1400 } }
+    }
+    sh_refit28_room = yes
+    sh_executive_room = yes
+    sh_refit141_yard = yes
+    sh_refit28_ordered = no
+    sh_refit28_replace = yes
 }
 # A 15% national margin may cover a corvette but still be smaller than a
 # battleship. Use the new hull's base size, not a grown bio-ship's size.
@@ -441,18 +474,20 @@ sh_refit68_serving = {
 sh_refit137_tracked = {
     OR = {
         has_country_flag = sh_refit141_slot
+        has_country_flag = sh152_late_slot
         has_country_flag = sh_refit137_slot_a
         has_country_flag = sh_refit137_slot_b
         has_country_flag = sh_refit137_slot_c
     }
 }
-# Ship scope, ROOT the country. An interrupted case hides the old cursor.
+# Ship scope, ROOT the country. Each exceptional slot hides the ordinary cursor.
 sh_refit141_current = {
     OR = {
         AND = { has_ship_flag = sh_refit141_receipt@root root = { has_country_flag = sh_refit141_slot } }
-        AND = { has_ship_flag = sh_refit137_receipt_a@root root = { has_country_flag = sh_refit137_slot_a NOT = { has_country_flag = sh_refit141_slot } } }
-        AND = { has_ship_flag = sh_refit137_receipt_b@root root = { has_country_flag = sh_refit137_slot_b NOT = { has_country_flag = sh_refit141_slot } } }
-        AND = { has_ship_flag = sh_refit137_receipt_c@root root = { has_country_flag = sh_refit137_slot_c NOT = { has_country_flag = sh_refit141_slot } } }
+        AND = { has_ship_flag = sh152_late_receipt@root root = { has_country_flag = sh152_late_slot NOT = { has_country_flag = sh_refit141_slot } } }
+        AND = { has_ship_flag = sh_refit137_receipt_a@root root = { has_country_flag = sh_refit137_slot_a NOR = { has_country_flag = sh_refit141_slot has_country_flag = sh152_late_slot } } }
+        AND = { has_ship_flag = sh_refit137_receipt_b@root root = { has_country_flag = sh_refit137_slot_b NOR = { has_country_flag = sh_refit141_slot has_country_flag = sh152_late_slot } } }
+        AND = { has_ship_flag = sh_refit137_receipt_c@root root = { has_country_flag = sh_refit137_slot_c NOR = { has_country_flag = sh_refit141_slot has_country_flag = sh152_late_slot } } }
     }
 }
 sh_refit141_survivor = {
@@ -470,4 +505,19 @@ sh_refit141_two_serving = {
         limit = { sh_refit141_survivor = yes }
         count >= 2
     }
+}
+
+# Country ROOT in .280, only after a second verified same-family loss.
+# Leave two already delivered hulls for the ordinary paired review.
+sh152_late_loss = {
+    timed_flag_days_left = { flag = sh_refit28_loss value <= 360 }
+    NOR = {
+        has_country_flag = sh_refit28_lock
+        has_country_flag = sh_refit28_due
+        has_country_flag = sh_refit141_slot
+        has_country_flag = sh_refit141_reopen
+        has_country_flag = sh152_late_slot
+        has_country_flag = sh152_late_rest
+    }
+    sh_refit141_two_serving = no
 }

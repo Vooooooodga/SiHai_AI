@@ -1248,9 +1248,10 @@ def check_scopes(mod, docs, base, profile=None, collection=None):
         walk(ship_market[0],('country',),('country',),{},'naval purchase','stellarai_ship_resource_market_purchase')
         obs=(mod/'events/sihai_fleet136.txt').is_file()
         markers=Counter((named(item,'flag'),named(item,'days')) for _,item,_ in
-                        selected(ship_market[0],'set_timed_country_flag') if named(item,'flag').startswith('sh150_'))
+                        selected(ship_market[0],'set_timed_country_flag') if named(item,'flag').startswith(('sh150_', 'sh152_')))
         expected=Counter({('sh150_prefunded','190'):1})
         if obs:
+            expected[('sh152_paid_obs','135')]=2
             expected.update({('sh150_before@prev','1'):1, ('sh150_muster_uncertain','150'):1,
                              ('sh150_truce_uncertain','150'):1, ('sh150_preflight_paid@prev','190'):3,
                              ('sh150_muster_paid@prev','150'):3, ('sh150_truce_paid@prev','120'):3})
@@ -1275,6 +1276,20 @@ def check_scopes(mod, docs, base, profile=None, collection=None):
                     inputs.remove(name)
         if inputs:
             raise ValueError('Missing ship resource conditions '+str(sorted(inputs)))
+        # These predicates actually run under the engine's desired ship
+        # counts. A walk starting only at events would miss their scopes.
+        targets = {'sh153_colonizers','sh154_titan','sh154_bio_titan','sh154_cosmo_crisis_titan'}
+        for path in ('sihai_colonizer153.txt','sihai_capital154.txt'):
+            for key,body,_ in statements(folder/'script_values',path):
+                if key not in targets:
+                    raise ValueError('Unexpected naval quantity formula '+key)
+                targets.remove(key)
+                modifier, = [v for k,v,_ in body if k=='modifier']
+                conditions_only = [x for x in modifier if x[0] not in ('add','factor')]
+                check_role(conditions_only,'condition')
+                walk(conditions_only,('country',),('country',),{},key,key)
+        if targets:
+            raise ValueError('Missing quantity formulas '+str(sorted(targets)))
         if problems or side_issues or untyped-before_unknown:
             raise ValueError('Check generated fleet financing scopes: '+str((problems, side_issues, untyped-before_unknown)))
         used_flags.add(('country','sh_posture42_hold'))

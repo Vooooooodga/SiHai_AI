@@ -217,6 +217,19 @@ def committed_lots(body, root):
    else = { set_variable = { which = stellarai_market_buffer value = 375 } }
   }
 '''
+    # One small lot *before* postwar review. At 1100/1400 exactly, a
+    # 100-unit lot could not clear the strict >1200/>1500 stock gate.
+    # Use Stellar's own lot selection: a partial fill is never a pass.
+    margin += '''  if = {
+   limit = { is_variable_set = sh142_bid check_variable = { which = sh142_bid value = 9 } }
+   set_variable = { which = stellarai_market_batch_cap value = @stellarai_market_small_batch }
+   if = {
+    limit = { stellarai_alloy_navy = yes }
+    set_variable = { which = stellarai_market_buffer value = 1300 }
+   }
+   else = { set_variable = { which = stellarai_market_buffer value = 800 } }
+  }
+'''
     body = body.replace(entry, margin+entry)
     for kind, good, threshold in (('alloy', 'alloys', 450), ('food', 'food', 650), ('mineral', 'minerals', 650)):
         # Don't spend the single purchase on a hybrid's already full
@@ -263,6 +276,17 @@ PREFLIGHT = '''NOT = { is_variable_set = sh142_bid }
    }'''
 
 
+RECOVERY = '''NOT = { is_variable_set = sh142_bid }
+   has_country_flag = sh_refit28_due
+   stellarai_mineral_navy = no
+   OR = {
+    AND = { country_uses_bio_ships = no stellarai_alloy_navy = yes stellarai_food_navy = no }
+    AND = { country_uses_bio_ships = yes stellarai_food_navy = yes stellarai_alloy_navy = no }
+   }
+   sh152_refit_gap = yes
+   sh139_refit_priority = yes'''
+
+
 def ship_market(root):
     """Let an active fleet commitment use Stellar's own last purchase slot.
 
@@ -293,11 +317,12 @@ def ship_market(root):
         ('alarm', 'sh128_alarm = yes'),
         ('intel', 'sh128_ship_bias = yes'),
         ('preflight', PREFLIGHT),
+        ('recovery', RECOVERY),
     )
     select, report = [], []
     for i, (why, check) in enumerate(motives, 1):
         arm = 'if' if i == 1 else 'else_if'
-        gate = 'if' if why == 'preflight' else arm
+        gate = 'if' if why in ('preflight','recovery') else arm
         select.append(f'  {gate} = {{ limit = {{ {check} }} set_variable = {{ which = sh142_bid value = {i} }} }}')
         report.append(f'  {arm} = {{ limit = {{ check_variable = {{ which = sh142_bid value = {i} }} }} '
                       f'log = "SIHAI142 NAVY reason {why}" }}')
@@ -312,6 +337,7 @@ def ship_market(root):
    NOT = { has_country_flag = sh142_supply_rest }
    OR = {
     has_country_flag = sh_refit28_build
+    has_country_flag = sh_refit28_due
     has_country_flag = sh_w30_ship
     has_country_flag = sh_dispatch28_fund
     has_country_flag = sh_arm43_ready
@@ -326,9 +352,9 @@ def ship_market(root):
   }
   if = {
    limit = { sh_mask80_route = yes }
-''' + indent('\n'.join(select[:-1]), ' ') + '''
+''' + indent('\n'.join(select[:-2]), ' ') + '''
   }
-''' + select[-1] + '''
+''' + '\n'.join(select[-2:]) + '''
  }
 '''
     # Record only this invocation. Never infer a ship order from a material
@@ -386,28 +412,25 @@ def ship_market(root):
     for key in ('paid','received','old_trade',*('old_'+x for x in MATERIALS)):
         finish += '  if = { limit = { is_variable_set = sh142_'+key+' } clear_variable = sh142_'+key+' }\n'
     finish += ' }\n'
-    # sh135_build_* already checks a yard for the lost hull. A separate
-    # muster or warning must not inherit eligibility from that loss.
+    # sh135_build_* and sh152_refit_gap check a yard for the lost hull. Other
+    # SiHai motives share the same navy-specific yard test. An ordinary
+    # shipyard cannot qualify a fauna navy, and a beastport can.
     allowed = reasons[:-1] + ''' AND = {
      is_variable_set = sh142_bid
      OR = {
       check_variable = { which = sh142_bid value = 1 }
+      check_variable = { which = sh142_bid value = 9 }
       AND = {
        OR = {
         check_variable = { which = sh142_bid value = 2 }
-        check_variable = { which = sh142_bid value = 4 }
-        check_variable = { which = sh142_bid value = 8 }
-       }
-       sh150_muster_yard = yes
-      }
-      AND = {
-       OR = {
         check_variable = { which = sh142_bid value = 3 }
+        check_variable = { which = sh142_bid value = 4 }
         check_variable = { which = sh142_bid value = 5 }
         check_variable = { which = sh142_bid value = 6 }
         check_variable = { which = sh142_bid value = 7 }
+        check_variable = { which = sh142_bid value = 8 }
        }
-       sh_yard_alternative = yes
+       sh150_muster_yard = yes
       }
      }
     }
@@ -431,13 +454,17 @@ def verify(base, root):
     naval = read(base, NAVAL)
     need(naval == ship_market(root), '舰船材料采购被覆盖')
     gates = compact(naval)
+    naval_bids = ''.join('check_variable={which=sh142_bidvalue='+str(i)+'}' for i in range(2,9))
+    need(gates.count('AND={OR={'+naval_bids+'}sh150_muster_yard=yes}') == 1
+         and 'sh_yard_alternative=' not in gates,
+         '请复核舰材采购使用的普通船坞或兽港')
     need('has_country_flag=sh_dispatch28_fundhas_country_flag=sh_arm43_ready' in gates
          and 'limit={sh149_muster=yes}set_variable={which=sh142_bidvalue=2}' in gates
          and 'limit={sh149_after_truce=yes}set_variable={which=sh142_bidvalue=4}' in gates
          and 'OR={check_variable={which=sh142_bidvalue=2}check_variable={which=sh142_bidvalue=4}}'
              'stellarai_alloy_navy=yesstellarai_food_navy=no}set_variable={which=stellarai_market_buffervalue=550}' in gates
          and re.findall(r'log = "SIHAI142 NAVY reason (\w+)"', naval) ==
-         ['refit', 'muster', 'warning', 'truce', 'secret', 'alarm', 'intel', 'preflight'],
+         ['refit', 'muster', 'warning', 'truce', 'secret', 'alarm', 'intel', 'preflight', 'recovery'],
          '请复核动员、盟友预警和战后警戒的舰材采购次序')
     need('limit={sh_mask80_route=yes}if={limit={OR={sh135_build_alloys=yes' in gates
          and 'which=sh142_bidvalue=7}}}if={limit={NOT={is_variable_set=sh142_bid}has_country_flag=sh_w98_wait' in gates
@@ -448,10 +475,17 @@ def verify(base, root):
              'sh_w30_contact=yes}}set_variable={which=sh142_bidvalue=8}' in gates
          and 'which=sh142_bidvalue=8}}sh150_muster_yard=yes' in gates
          and gates.count('flag=sh150_prefundeddays=190') == 1
-         and gates.count('which=stellarai_market_batch_capvalue=@stellarai_market_small_batch') == 2
+         and gates.count('which=stellarai_market_batch_capvalue=@stellarai_market_small_batch') == 3
          and 'which=stellarai_market_buffervalue=375' in gates
          and 'sh_w98_commit' not in gates and 'country_event=' not in gates and 'sh_mode30_enter' not in gates,
          '请复核待审动员的原对象、支付上限和独立复查')
+    need(gates.count('if={limit={'+compact(RECOVERY)+'}set_variable={which=sh142_bidvalue=9}}') == 1
+         and 'which=sh142_bidvalue=1}check_variable={which=sh142_bidvalue=9}AND={OR={'+naval_bids in gates
+         and 'which=sh142_bidvalue=9}}set_variable={which=stellarai_market_batch_capvalue=@stellarai_market_small_batch}'
+         'if={limit={stellarai_alloy_navy=yes}set_variable={which=stellarai_market_buffervalue=1300}}'
+         'else={set_variable={which=stellarai_market_buffervalue=800}}' in gates
+         and 'flag=sh142_supply_restdays=180' in gates,
+         '请复核战后复议前的单批舰材采购')
     for good,threshold in (('alloys',450),('food',650),('minerals',650)):
         need(gates.count(f'which=sh142_bidvalue=8}}has_resource={{type={good}amount>{threshold}}}') == 1,
              '请复核待审动员所缺的舰材 '+good)

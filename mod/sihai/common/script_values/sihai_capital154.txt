@@ -1,0 +1,50 @@
+# Country scope, evaluated as the absolute min for this hull. Leave the
+# per-colony term and the maximum to the original ship-size definition.
+# The basic minimum already covers the first hull. When other hulls of
+# this class survived, raise the base by one during a paid-for-materials
+# eligible replacement bid. Never ratchet the target off the live count.
+sh154_titan = {
+    base = 1
+    modifier = {
+        add = 1
+        has_country_flag = sh_refit28_build
+        has_country_flag = sh_refit64_typed
+        has_country_flag = sh_refit64_lost_titan
+        is_ai = yes
+        is_same_value = root
+        NOT = { has_country_flag = sh_refit28_upgrade }
+        sh_bid33_sh_refit28_build_alloys = yes
+        sh139_refit_priority = yes
+        sh_refit68_serving = yes
+    }
+}
+sh154_bio_titan = {
+    base = 1
+    modifier = {
+        add = 1
+        has_country_flag = sh_refit28_build
+        has_country_flag = sh_refit64_typed
+        has_country_flag = sh_refit64_lost_bio_titan
+        is_ai = yes
+        is_same_value = root
+        NOT = { has_country_flag = sh_refit28_upgrade }
+        sh_bid33_sh_refit28_build_food = yes
+        sh139_refit_priority = yes
+        sh_refit68_serving = yes
+    }
+}
+sh154_cosmo_crisis_titan = {
+    base = 1
+    modifier = {
+        add = 1
+        has_country_flag = sh_refit28_build
+        has_country_flag = sh_refit64_typed
+        has_country_flag = sh_refit64_lost_cosmo_crisis_titan
+        is_ai = yes
+        is_same_value = root
+        NOT = { has_country_flag = sh_refit28_upgrade }
+        sh_bid33_sh_refit28_build_alloys = yes
+        sh139_refit_priority = yes
+        sh_refit68_serving = yes
+    }
+}
