@@ -123,33 +123,43 @@ def prepare(game,entries,order):
             REVIEW
         }""".replace('PHASE',phase).replace('REVIEW',
             'owner = { country_event = { id = sihaioperation92.4 days = 2 scopes = { from = root.spynetwork.target } } }' if number==3 else '')
-        # An ordinary treaty question can accompany the fleet gap.
-        # Only this exact stamped operation may schedule its review.
-        callback+="""
-        if = {
-            limit = {
+        # The two questions can share an operation, never a receipt.
+        # Retain the original treaty flag names for pending reviews.
+        questions = (
+            ('sh130_terms', 'sh130_human', 'sh130_review', 'sihaioperation92.5', 'SIHAI130 TERMS'),
+            ('sh130_fleet', 'sh130_fleet_human', 'sh130_review_fleet', 'sihaioperation92.6', 'SIHAI92 GAP'),
+        )
+        for stamp, human, receipt, event_id, label in questions:
+            if number==3:
+                scheduled = '\n                log = "SIHAI92 GAP scheduled [This.GetName]"' if stamp=='sh130_fleet' else ''
+                review = f"""owner = {{
+                set_timed_country_flag = {{ flag = {receipt}@root.spynetwork.target days = 4 }}
+                if = {{
+                    limit = {{ root = {{ has_espionage_operation_flag = {human} }} }}
+                    set_timed_country_flag = {{ flag = {receipt}_human@root.spynetwork.target days = 4 }}
+                }}
+                country_event = {{ id = {event_id} days = 1 scopes = {{ from = root.spynetwork.target }} }}{scheduled}
+            }}"""
+            else:
+                review = 'spynetwork.target = { log = "'+label+' cancelled [Root.Owner.GetName] / [This.GetName]" }'
+            callback+=f"""
+        if = {{
+            limit = {{
                 has_espionage_type = operation_gather_information
                 has_espionage_operation_flag = sh92_checked
                 has_espionage_operation_flag = sh86_matched
                 sh86_link = yes
-                has_espionage_operation_flag = sh130_terms@root.spynetwork.target
-            }
-            remove_espionage_operation_flag = sh130_terms@root.spynetwork.target
-            REVIEW
-            remove_espionage_operation_flag = sh130_human
-        }""".replace('REVIEW', """owner = {
-                set_timed_country_flag = { flag = sh130_review@root.spynetwork.target days = 4 }
-                if = {
-                    limit = { root = { has_espionage_operation_flag = sh130_human } }
-                    set_timed_country_flag = { flag = sh130_review_human@root.spynetwork.target days = 4 }
-                }
-                country_event = { id = sihaioperation92.5 days = 1 scopes = { from = root.spynetwork.target } }
-            }""" if number==3 else
-            'spynetwork.target = { log = "SIHAI130 TERMS cancelled [Root.Owner.GetName] / [This.GetName]" }')
+                has_espionage_operation_flag = {stamp}@root.spynetwork.target
+            }}
+            remove_espionage_operation_flag = {stamp}@root.spynetwork.target
+            {review}
+            remove_espionage_operation_flag = {human}
+        }}"""
         terminal=segment.replace(tag,tag+callback)
-        need(terminal.count('remove_espionage_operation_flag = sh130_terms@root.spynetwork.target')==1
-             and terminal.count('id = sihaioperation92.5')==int(number==3),
-             'Review ordinary treaty receipt '+phase)
+        for stamp, _, _, event_id, _ in questions:
+            need(terminal.count('remove_espionage_operation_flag = '+stamp+'@root.spynetwork.target')==1
+                 and terminal.count('id = '+event_id)==int(number==3),
+                 'Review ordinary receipt '+stamp+' '+phase)
         after=after[:start]+terminal+after[end:]
     # Avoid collapsing identical same-day skip messages from different countries.
     after,count=re.subn(r'(log = "SIHAI(?:86 COVERT skipped|87 POST|87 BUDGET) \w+)"',

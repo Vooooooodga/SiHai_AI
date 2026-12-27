@@ -6,8 +6,10 @@
 
 |层次|已有项目及证据|能控制到哪一步|用于四海的限制|
 |---|---|---|---|
+|改引擎共用的判断参数|[Warmind](https://steamcommunity.com/sharedfiles/filedetails/?id=3759599225) 作者说明改了约 20 个交战与选目标常量|调整何时出击、对首都和瓶颈的重视程度|这是一套共用规则。与已有合集的同名项需要逐条比对，未叠加测试|
 |预算、人格和行动选择|[Stellar AI 工坊说明](https://steamcommunity.com/sharedfiles/filedetails/?id=3610149307)区分了造舰投入目标与实际舰队规模|在已知军情、经济和战备条件变化后调整军费优先级，也能在脚本中进行有限资源交易|造舰偏好不能证明订单、完工或参战|
-|关闭特定势力的默认 AI，接管行动|[Aggressive Crisis Engine](https://steamcommunity.com/sharedfiles/filedetails/?id=2268189539) 说明其接管主要天灾舰队。[舰队事件源码](https://github.com/OldEnt/stellaris-aggressive-crisis-engine/blob/master/events/acemod_fleet_events.txt)提供按国家、舰队排除的接口|作者自行负责搜寻目标、调动舰队和部分增援|对象是专用天灾。把同一开关用于普通国家可能连外交、建造都要自行接管。未验证该项目与本合集当前版本兼容|
+|关闭特定势力的默认 AI，接管行动|[Aggressive Crisis Engine](https://steamcommunity.com/sharedfiles/filedetails/?id=2268189539) 说明其接管主要天灾舰队。[舰队事件源码](https://github.com/OldEnt/stellaris-aggressive-crisis-engine/blob/master/events/acemod_fleet_events.txt)提供具体的轰炸目标选择和轨道命令|脚本筛选行星、用限时标记预留目标，再向舰队行动队列追加命令|对象是专用天灾。把同一开关用于普通国家可能连外交、建造都要自行接管。未验证该项目与本合集当前版本兼容|
+|由游戏外生成计划或命令|[Overmind 的 AI 模式](https://github.com/Dfintz/Stellaris_Overmind/blob/main/README.md)写明通过人格和修正引导，[另一种 MCP 桥接](https://github.com/megidragon/stellaris-mcp-interface)把指令放入文件|前者沿用引擎队列，后者要由玩家通过控制台执行|主程序在游戏外运行本身不会增加它的执行权限。四海不依赖这类后台工具|
 |在游戏进程内优化既有计算|[TrueMultiThreadingStellaris](https://github.com/tom63001/TrueMultiThreadingStellaris) 公开说明列出 4.6.2 的 Mac arm64 和 Windows x64 目标及不同模块|替换或并行计算特定工作，例如距离矩阵，目标是尽量保留原结果|不能据此推断已经提供了替普通国家下单的接口。四海没有把它设为安装前置|
 |调用游戏原生命令|[stellaris-mcp v0.8.3](https://github.com/Yidhar/stellaris-mcp/releases/tag/v0.8.3) 限定 Windows x64 4.6.2 特定构建。[同版接口表](https://github.com/Yidhar/stellaris-mcp/blob/v0.8.3/README.md)列出指派科研、按模板增援等命令|能把玩家的一些操作交给外部客户端发起|没有证据表明同一个命令可安全代表任意普通 AI 国家执行，或具有 macOS 支持。命令发起仍需和实际执行分开验收|
 
@@ -18,6 +20,23 @@
 - 原版 common/country_types/00_country_types.txt 的常规国家 AI 块包含 declare_war、construction、internal_policies 等开关和部长模块。它们属于国家类型定义。未证明可按单个帝国随时暂停其中一个模块，也未证明关闭模块后还能保留所有其他职责。
 - 本机导出的 effects.log 列有舰队范围的 queue_actions、set_fleet_stance，国家范围的 set_policy、set_closed_borders、declare_war。存在脚本命令不能证明调用后原生 AI 不会重排任务，或命令会替 Mod 检查全部前提。
 - 四海已有具体动作。[通行逻辑](../mod/sihai/common/scripted_effects/sihai_passage.txt)可开放本国边境并读回开闭状态，[防卫逻辑](../mod/sihai/events/sihai_line.txt)可切换部分政策并启用冷却。针对普通帝国，没有在本版里关闭原生 AI 或强行宣战。
+
+## 具体例子
+
+本机原版参数来自 `common/defines`，对照项来自本次生成的 `9999_stellarai_defines.txt`。表中是文件值，没有测量引擎运行时的最终取值。
+
+|判断|4.6.2 原版|四海合集中的 Stellar 配置|
+|---|---:|---:|
+|战前准备期上下限（游戏月）|12 至 30|8 至 24|
+|进攻战争中转入攻势的敌舰战力乘数|1.2|1.1|
+|无法和平扩张时的侵略性乘数|4|6|
+|收复敌占己方行星的优先级|5|10|
+
+进攻中的战力乘数适用于已经开战的国家。不能据此断定军力达到 1.1 倍就会宣战。继续降低全局门槛还可能使原本就冒进的国家承担更多损失。
+
+游戏导出的 `effects.log` 对 `run_ai_strategic_war_data` 的描述只涉及攻防数据重算。四海的[参战处理](../mod/sihai/events/sihai.txt)与[战损响应](../mod/sihai/common/scripted_effects/sihai_military.txt)共用 90 天冷却。重算后是否改变舰队任务仍需另查。
+
+同一份接口表列出了设置舰船角色、武器偏好与护盾比例的国家命令。原版舰队政策会调用其中一些。四海沿用政策资格与冷却，以免绕开舰船设计规则。谍报方面，`assign_leader` 支持的对象不包括间谍网，`espionage_operation_event` 要求已有行动。本次未在该表找到给常规帝国直接启动指定间谍行动的通用命令。
 
 ## 下一次实测怎么判断成效
 

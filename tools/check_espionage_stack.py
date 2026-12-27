@@ -347,6 +347,24 @@ def check_final_menus(game, root, order):
     print('Verified final operation and policy providers for',len(pairs),'menu entries.')
 
 
+def check_direct_pauses(source):
+    """Validate the generated gather boosts after ordinary nominations expire."""
+    rules = {name: ' '.join(body.split()) for name, body in top(source)}
+    guards = []
+    for name, question, intel in (('sh114_security', 'fleet', 'relative_fleet'),
+                                  ('sh114_market', 'treaties', 'diplomatic_pacts')):
+        guard = ('NOT = { has_country_flag = sh130_pause_'+question+'@prev.target } '
+                 'NOT = { sh_trend_fresh = { PEER = prev.target INTEL = '+intel+' } }')
+        if not rules[name].startswith('owner = { '+guard+' ') or rules[name].count('sh130_pause_') != 1:
+            raise ValueError('Review question-specific investigation guard '+name)
+        guards.append('AND = { '+guard+' }')
+    if rules['sh124_gap'] != ('sh114_security = no sh114_market = no owner = { OR = { '
+                              +' '.join(guards)+' } }'):
+        raise ValueError('Fallback must honor each pause independently')
+    if any('sh130_pause_' in rules[key] for key in ('sh114_context','sh114_can_probe','sh79_network')):
+        raise ValueError('Ordinary investigation pause applied to a shared gate')
+
+
 def check_receipts(adapter, creation=False, *, operation_root=None):
     # A matching observation cannot identify which selector paid for it.
     def read_blocks(folder):
@@ -447,6 +465,7 @@ def check_receipts(adapter, creation=False, *, operation_root=None):
         expect(gates['sh86_nomination'],
                f'AND = {{ has_espionage_type = operation_{op} spynetwork = {{ has_spynetwork_flag = {bid} }} }}')
     if creation:
+        check_direct_pauses(code((adapter/'common/scripted_triggers/sihai_partner79.txt').read_bytes()))
         # The source adapter alone cannot prove that the final build put
         # the question on the same operation and kept cancellation separate.
         def event(path, key, provider):
@@ -457,31 +476,55 @@ def check_receipts(adapter, creation=False, *, operation_root=None):
             return ' '.join(events[0].split())
 
         create = event('sihai_operation92.txt','sihaioperation92.1',operation_root or adapter)
-        review = event('sihai_operation92.txt','sihaioperation92.5',operation_root or adapter)
         expire = event('sihai_retry130.txt','sihairetry130.1',adapter)
-        terms = 'sh130_terms@root.spynetwork.target'
-        expect(annual, 'flag = sh130_need_treaties@prev.target days = 250',
-               'id = sihairetry130.1 days = 241 scopes = { from = prev.target }')
+        expect(annual, 'id = sihairetry130.1 days = 241 scopes = { from = prev.target }')
         expect(observe, 'owner = { remove_country_flag = sh130_pending }')
         expect(stop, 'remove_country_flag = sh130_pending')
         expect(expire,'has_country_flag = sh130_pending exists = from',
                'sh130_same = { PEER = from HUMAN = sh130_human }',
                'sh130_check_gap = { QUESTION = fleet INTEL = relative_fleet }',
                'sh130_check_gap = { QUESTION = treaties INTEL = diplomatic_pacts }')
-        expect(create, 'has_espionage_operation_flag = sh86_matched owner = { has_country_flag = sh130_need_treaties@root.spynetwork.target',
-               'sh130_same = { PEER = root.spynetwork.target HUMAN = sh130_human }',
-               'set_espionage_operation_flag = '+terms)
-        if create.index('sh86_observe = yes') > create.index('set_espionage_operation_flag = '+terms):
-            raise ValueError('Investigation stamped before matching')
-        for terminal in (finish,cancel):
-            expect(terminal, 'has_espionage_operation_flag = sh92_checked has_espionage_operation_flag = sh86_matched '
-                   'sh86_link = yes has_espionage_operation_flag = '+terms+' } remove_espionage_operation_flag = '+terms)
-        expect(finish,'id = sihaioperation92.5 days = 1 scopes = { from = root.spynetwork.target }')
-        if 'sihaioperation92.5' in chapter+cancel or finish.count('sihaioperation92.5')!=1:
-            raise ValueError('Treaty review requires a single completion')
-        expect(review,'sh130_same = { PEER = from HUMAN = sh130_review_human }',
-               'sh_trend_fresh = { PEER = from INTEL = diplomatic_pacts }',
-               'flag = sh130_pause_treaties@from days = 540')
+        expect(create, 'AND = { has_espionage_operation_flag = sh86_matched owner = { NOR = { '
+               'has_country_flag = sh130_need_fleet@root.spynetwork.target '
+               'has_country_flag = sh130_need_treaties@root.spynetwork.target '
+               'has_country_flag = sh130_pause_fleet@root.spynetwork.target } } } '
+               'has_espionage_operation_flag = sh79_observed')
+        for question, intel, stamp, human, receipt, event_id in (
+            ('treaties','diplomatic_pacts','sh130_terms','sh130_human','sh130_review','sihaioperation92.5'),
+            ('fleet','relative_fleet','sh130_fleet','sh130_fleet_human','sh130_review_fleet','sihaioperation92.6'),
+        ):
+            review = event('sihai_operation92.txt',event_id,operation_root or adapter)
+            flag = stamp+'@root.spynetwork.target'
+            pause = 'sh130_pause_'+question
+            expect(annual,'flag = sh130_need_'+question+'@prev.target days = 250')
+            # Independent if blocks allow both questions on one operation.
+            # The preceding closing brace rules out an else_if branch.
+            expect(create, '} if = { limit = { has_espionage_type = operation_gather_information '
+                   'has_espionage_operation_flag = sh86_matched owner = { has_country_flag = sh130_need_'+question+
+                   '@root.spynetwork.target sh130_same = { PEER = root.spynetwork.target HUMAN = sh130_human } '
+                   'NOT = { has_country_flag = '+pause+'@root.spynetwork.target } '
+                   'NOT = { sh_trend_fresh = { PEER = root.spynetwork.target INTEL = '+intel+' } } } } '
+                   'set_espionage_operation_flag = '+flag,
+                   'set_espionage_operation_flag = '+human+' }')
+            if create.index('sh86_observe = yes') > create.index('set_espionage_operation_flag = '+flag):
+                raise ValueError('Investigation stamped before matching')
+            for terminal in (finish,cancel):
+                expect(terminal, '} if = { limit = { has_espionage_type = operation_gather_information '
+                       'has_espionage_operation_flag = sh92_checked has_espionage_operation_flag = sh86_matched '
+                       'sh86_link = yes has_espionage_operation_flag = '+flag+' } remove_espionage_operation_flag = '+flag)
+            expect(finish, 'remove_espionage_operation_flag = '+flag+' owner = { '
+                   'set_timed_country_flag = { flag = '+receipt+'@root.spynetwork.target days = 4 } '
+                   'if = { limit = { root = { has_espionage_operation_flag = '+human+' } } '
+                   'set_timed_country_flag = { flag = '+receipt+'_human@root.spynetwork.target days = 4 } } '
+                   'country_event = { id = '+event_id+' days = 1 scopes = { from = root.spynetwork.target } }')
+            if event_id in chapter+cancel or finish.count(event_id)!=1:
+                raise ValueError('Investigation review requires a single completion: '+question)
+            expect(review,'has_country_flag = '+receipt+'@from',
+                   'sh130_same = { PEER = from HUMAN = '+receipt+'_human }',
+                   'sh_trend_fresh = { PEER = from INTEL = '+intel+' }',
+                   'flag = '+pause+'@from days = 540')
+            if review.count('set_timed_country_flag') != 1 or 'sh79_defer' in review or 'add_intel' in review:
+                raise ValueError('Unexpected investigation effect: '+question)
         marker='has_espionage_operation_flag = sh92_checked '
         expect(observe,'NOR = { has_espionage_operation_flag = sh78_seen '+marker)
         observe=observe.replace(marker,'',1)

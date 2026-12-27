@@ -51,6 +51,8 @@ def prepare(game, source, dest):
     trace_navy(dest/mod)
     trace_subject(dest/mod)
     trace_probe(dest/mod)
+    trace_pending_inquiries(dest/mod)
+    trace_refit(dest/mod)
     # Scripted effect text is expanded twice. Use the same escaping as the
     # verified military draw traces, only inside this observer copy.
     civil=dest/mod/'common/scripted_effects/sihai_civil71.txt'
@@ -270,6 +272,83 @@ def trace_probe(mod):
         text=text[:i]+part.replace(at,logs(phase)+'\n'+at)+text[j:]
     need(text.count('{')==text.count('}'),'Probe trace imbalance')
     p.write_text(text)
+
+
+def first_reason(checks, prefix, fallback):
+    """Exactly one observation. Do not run another random selector."""
+    rows=[]
+    for name,condition in checks:
+        branch='else_if' if rows else 'if'
+        rows.append(f'{branch} = {{ limit = {{ {condition} }} log = "{prefix} {name} country=[Root.GetName]" }}')
+    rows.append(f'else = {{ log = "{prefix} {fallback} country=[Root.GetName]" }}')
+    return '\n'.join(rows)
+
+
+def trace_pending_inquiries(mod):
+    """Check the original pair during its bid, never keep a network alive."""
+    events=mod/'events'
+    p=events/'sihai_covert78.txt'
+    existing=p.read_text()
+    marker='country_event = { id = sihairetry130.1 days = 241 scopes = { from = prev.target } }'
+    need(existing.count(marker)==1,'Review ordinary inquiry dispatch')
+    # FROM is the original target. A lost network and a replacement
+    # network with no bid must not be counted as the same failure.
+    pair=('exists = owner owner = { is_same_value = root } '
+          'exists = target target = { is_same_value = from }')
+    def absent(test):
+        return 'NOT = { any_spynetwork = { '+pair+' '+test+' } }'
+    bid='has_spynetwork_flag = sh78_nominated has_spynetwork_flag = sh86_bid_probe'
+    checks=(
+        ('closed','NOT = { has_country_flag = sh130_pending }'),
+        ('lost_target','NOT = { exists = from }'),
+        ('inactive','sh_028_active = no'),
+        ('changed','NOT = { sh130_same = { PEER = from HUMAN = sh130_human } }'),
+        ('war','is_at_war = yes'),
+        ('busy','is_running_espionage_operation = yes'),
+        ('lost_network',absent('')),
+        ('no_bid',absent(bid)),
+        ('no_envoy',absent(bid+' exists = leader')),
+        ('country_gate','sh78_funded = no'),
+        ('pair_gate',absent(bid+' sh78_live = yes')),
+        ('capacity',absent(bid+' is_spynetwork_level >= 10 has_available_spy_power >= 10')),
+        ('resolved','sh_trend_fresh = { PEER = from INTEL = relative_fleet } '
+                    'sh_trend_fresh = { PEER = from INTEL = diplomatic_pacts }'),
+        ('inquiry_gate',absent(bid+' sh78_live = yes sh78_probe = yes')),
+    )
+    traces=['namespace = sihaiobserve131']
+    requests=[]
+    for day in (30,120,225):
+        ident='sihaiobserve131.'+str(day)
+        requests.append(f'country_event = {{ id = {ident} days = {day} scopes = {{ from = prev.target }} }}')
+        lines=first_reason(checks,'SIHAI131 PROBE d'+str(day),'eligible')
+        traces.append('country_event = {\n    id = '+ident+
+                      '\n    is_triggered_only = yes\n    hide_window = yes\n    immediate = {\n'+
+                      '\n'.join('        '+row for row in lines.splitlines())+'\n    }\n}')
+    with (events/'sihai_observe131.txt').open('x',encoding='utf-8') as f:
+        f.write('\n'.join(traces)+'\n')
+    p.write_text(existing.replace(marker,('\n'+' '*28).join([marker,*requests])))
+
+
+def trace_refit(mod):
+    """Explain an existing day-45/57 refusal without changing the decision."""
+    p=mod/'events/sihai_arsenal.txt'
+    text=p.read_text()
+    marker='log = "SIHAI ARSENAL decision lapsed country=[Root.GetName]"'
+    need(text.count(marker)==1,'Review refit expiry trace')
+    checks=(
+        ('inactive','sh_028_active = no'),
+        ('lost_peer','NOT = { exists = from }'),
+        ('ticket','NOT = { has_country_flag = sh_arsenal_peer@from has_country_flag = sh_service28_read_peer@from }'),
+        ('pair','sh_service28_pair = no'),
+        ('war','NOT = { any_war = { has_war_flag = sh_service28_read@root sh_campaign_opposed = yes } }'),
+        ('mode','sh_mode30_defence = no'),
+        ('policy_slot','sh_policy36_forces = no'),
+        ('intel','OR = { NOT = { has_intel = { who = from intel = intel_military_fleet_details } } '
+                 'has_stale_intel = { who = from intel = intel_military_fleet_details } }'),
+        ('owner','sh_arsenal_owner = no'),
+        ('means','sh_refit_means = no'),
+    )
+    p.write_text(text.replace(marker,marker+'\n'+first_reason(checks,'SIHAI131 REFIT','other')))
 
 
 def trace_transfers(mod):

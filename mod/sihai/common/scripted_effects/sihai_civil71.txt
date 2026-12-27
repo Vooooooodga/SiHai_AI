@@ -316,18 +316,17 @@ sh_c71_sites = {
             sh_claim70_open = yes
             NOT = { has_country_flag = sh_c75_review_claim }
             sh_costly_contest = no
+            sh_claim130_slot = yes
             NOR = {
                 has_country_flag = sh_c71_fragile
                 has_country_flag = sh_claim70_cooldown
                 has_country_flag = sh_claim70_sample
-                has_country_flag = sh_plan_live
                 has_country_flag = sh_debate
                 has_country_flag = sh_bill_claim
-                has_country_flag = sh_bill_site
             }
         }
         random_neighbor_country = {
-            limit = { sh_claim70_response = yes }
+            limit = { sh_claim70_response = yes sh_claim130_pair = yes }
             # Keep the nominated neighbour in contention when several claims
             # are eligible. PREV is the AI, even when ROOT is the player.
             weights = {

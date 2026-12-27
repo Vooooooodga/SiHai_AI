@@ -49,6 +49,10 @@ sh_account28_rival = {
     sh_mandate28_peer_affordable = { PEER = from }
     NOR = {
         has_country_flag = sh_lost_to@from
+        has_country_flag = sh121_oath@from
+        has_truce = from
+        is_guaranteeing = from
+        has_research_agreement = from
         has_defensive_pact = from
         has_non_aggression_pact = from
         has_commercial_pact = from

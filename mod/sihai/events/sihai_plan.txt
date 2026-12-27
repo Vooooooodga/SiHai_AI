@@ -251,6 +251,26 @@ country_event = {
         if = {
             limit = { sh_task290_live = yes }
             log = "SIHAI TASK checkpoint [Root.GetName]"
+            # Only .243 records the outpost in the selected system during
+            # this account. It says nothing about subsequent ownership.
+            # Colony and mega receipts record starts only.
+            if = {
+                limit = {
+                    sh_bill71_single = yes
+                    has_country_flag = sh_bill44_bound
+                    has_country_flag = sh_bill44_enacted
+                    has_country_flag = sh_bill_site
+                    has_country_flag = sh_site63_post
+                    has_country_flag = sh_account28_terms
+                    has_country_flag = sh_account28_post
+                    has_country_flag = sh_progress_site
+                    NOR = {
+                        has_country_flag = sh_site63_mega has_country_flag = sh_site63_colony
+                        has_country_flag = sh_account28_mega has_country_flag = sh_account28_colony
+                    }
+                }
+                set_timed_country_flag = { flag = sh_claim130_reviewed days = 225 }
+            }
             sh_task290_release = yes
         }
         # A new proposal is a step, not a successful vote. Actual passage
@@ -336,6 +356,10 @@ country_event = {
             set_timed_country_flag = { flag = sh_claim70_served days = 375 }
             if = {
                 limit = { sh_account28_rival = yes }
+                # The named claim and fresh report resolve both questions.
+                # Leave every existing pair and country cooldown in force.
+                remove_country_flag = sh_w130_recent_observe@from
+                remove_country_flag = sh_w130_recent_contest@from
                 log = "SIHAI130 CLAIM observed [Root.GetName] / [From.GetName]"
                 if = {
                     limit = { has_country_flag = sh_claim108_first@from }
@@ -480,6 +504,7 @@ country_event = {
         sh_end_plan = yes
         # One annual bid before the next civilian term. Never renew it
         # during another commitment or reroll after choosing a frontier.
+        remove_country_flag = sh_w130_pending
         sh_temper31_init = yes
         # Reserve the forecast band before drawing a target. Otherwise
         # this same hearing can issue a supply call after spending the
@@ -492,6 +517,13 @@ country_event = {
             sh_w30_plan = yes
         }
         if = { limit = { sh_mode30_muster = no } sh_aim31_choose = yes }
+        # Only the empty draw above may nominate. Respect the newly chosen
+        # term and the existing frontier veto before spending a cooldown.
+        if = {
+            limit = { has_country_flag = sh_w130_pending }
+            remove_country_flag = sh_w130_pending
+            sh_w130_nominate = yes
+        }
         remove_country_flag = sh_skip32_edge
         remove_country_flag = sh_skip32_lab
         remove_country_flag = sh_skip32_exchange

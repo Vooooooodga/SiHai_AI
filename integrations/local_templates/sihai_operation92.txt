@@ -84,8 +84,26 @@ espionage_operation_event = {
             }
             # Preserve the selected question on the operation. Matching
             # a ticket does not identify the selector that gave the order.
-            # Ordinary probes can have two questions. Check just pacts here,
-            # independently of fleet review and the partner's stricter terms.
+            # Stamp each ordinary question independently. A fleet estimate
+            # lost after a treaty-only nomination belongs to sh120 above.
+            if = {
+                limit = {
+                    has_espionage_type = operation_gather_information
+                    has_espionage_operation_flag = sh86_matched
+                    owner = {
+                        has_country_flag = sh130_need_fleet@root.spynetwork.target
+                        sh130_same = { PEER = root.spynetwork.target HUMAN = sh130_human }
+                        NOT = { has_country_flag = sh130_pause_fleet@root.spynetwork.target }
+                        NOT = { sh_trend_fresh = { PEER = root.spynetwork.target INTEL = relative_fleet } }
+                    }
+                }
+                set_espionage_operation_flag = sh130_fleet@root.spynetwork.target
+                if = {
+                    limit = { root.spynetwork.target = { sh_player28 = yes } }
+                    set_espionage_operation_flag = sh130_fleet_human
+                }
+                log = "SIHAI92 GAP recorded [Root.Owner.GetName]"
+            }
             if = {
                 limit = {
                     has_espionage_type = operation_gather_information
@@ -93,6 +111,7 @@ espionage_operation_event = {
                     owner = {
                         has_country_flag = sh130_need_treaties@root.spynetwork.target
                         sh130_same = { PEER = root.spynetwork.target HUMAN = sh130_human }
+                        NOT = { has_country_flag = sh130_pause_treaties@root.spynetwork.target }
                         NOT = { sh_trend_fresh = { PEER = root.spynetwork.target INTEL = diplomatic_pacts } }
                     }
                 }
@@ -117,9 +136,17 @@ espionage_operation_event = {
                 limit = {
                     has_espionage_type = operation_gather_information
                     OR = {
+                        # Older nominations had neither question stamp.
+                        # Never fall back if a new question became ineligible.
                         AND = {
                             has_espionage_operation_flag = sh86_matched
-                            owner = { NOT = { has_country_flag = sh130_pause_fleet@root.spynetwork.target } }
+                            owner = {
+                                NOR = {
+                                    has_country_flag = sh130_need_fleet@root.spynetwork.target
+                                    has_country_flag = sh130_need_treaties@root.spynetwork.target
+                                    has_country_flag = sh130_pause_fleet@root.spynetwork.target
+                                }
+                            }
                         }
                         has_espionage_operation_flag = sh79_observed
                     }
@@ -161,8 +188,7 @@ espionage_operation_event = {
     }
 }
 
-# A later current report may come from a different source. Do not credit
-# the operation, infer deception, or alter the target's trust.
+# Preserve partner and legacy fleet receipts already in flight.
 country_event = {
     id = sihaioperation92.2
     hide_window = yes
@@ -261,6 +287,39 @@ country_event = {
             }
         }
         remove_country_flag = sh130_review_human@from
+    }
+}
+
+# A modern fleet receipt cannot defer a partner or a treaty question.
+# Keep its controller stamp separate when both reviews run on the same day.
+country_event = {
+    id = sihaioperation92.6
+    hide_window = yes
+    is_triggered_only = yes
+    trigger = {
+        sh_028_active = yes
+        exists = from
+        has_country_flag = sh130_review_fleet@from
+    }
+    immediate = {
+        remove_country_flag = sh130_review_fleet@from
+        if = {
+            limit = { NOT = { sh130_same = { PEER = from HUMAN = sh130_review_fleet_human } } }
+            log = "SIHAI92 GAP ineligible [Root.GetName] / [From.GetName]"
+        }
+        else_if = {
+            limit = { sh_trend_fresh = { PEER = from INTEL = relative_fleet } }
+            log = "SIHAI92 GAP current [Root.GetName] / [From.GetName]"
+        }
+        else = {
+            log = "SIHAI92 GAP still_unknown [Root.GetName] / [From.GetName]"
+            if = {
+                limit = { is_at_war = no NOT = { has_country_flag = sh130_pause_fleet@from } }
+                set_timed_country_flag = { flag = sh130_pause_fleet@from days = 540 }
+                log = "SIHAI92 GAP deferred [Root.GetName] / [From.GetName]"
+            }
+        }
+        remove_country_flag = sh130_review_fleet_human@from
     }
 }
 

@@ -72,7 +72,12 @@ sh_access_candidate = {
     root = { NOT = { sh_transit83_veto = { PEER = prev } } }
     has_communications = root
     root = { NOT = { sh_hurt28_hard_line = { PEER = prev } } }
-    OR = { sh_access_public = yes sh_player28_gate = yes }
+    # Check delivery eligibility in both .142's shortlist and the final
+    # relation draw. Mail preferences never change trust or AI eligibility.
+    OR = {
+        sh_access_public = yes
+        AND = { sh_player28_gate = yes sh_journal59_mail_free = yes can_control_access_for = root }
+    }
     # AI inbox .143 needs a closed recipient. A human may already allow
     # transit when the sponsor alone is closed. Keep the first-move tests
     # below and require the same explicit reply in .303 and .390.
@@ -80,7 +85,6 @@ sh_access_candidate = {
         has_closed_borders = root
         AND = {
             sh_player28 = yes
-            can_control_access_for = root
             root = {
                 has_closed_borders = prev
                 sh_special_danger = no

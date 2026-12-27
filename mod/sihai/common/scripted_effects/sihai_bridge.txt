@@ -138,14 +138,16 @@ sh_bridge39_accept = {
                         AND = {
                             has_country_flag = sh_claim70_sample
                             sh_claim70_open = yes sh_costly_contest = no
+                            sh_claim130_slot = yes
                             NOT = { sh_risk46 = { MONTHS = 24 } }
                             NOR = {
-                                has_country_flag = sh_claim70_cooldown has_country_flag = sh_plan_live
-                                has_country_flag = sh_debate has_country_flag = sh_bill_claim has_country_flag = sh_bill_site
+                                has_country_flag = sh_claim70_cooldown
+                                has_country_flag = sh_debate has_country_flag = sh_bill_claim
                             }
                             any_neighbor_country = {
                                 prev = { has_country_flag = sh_claim70_named@prev }
                                 sh_claim70_response = yes
+                                sh_claim130_pair = yes
                             }
                         }
                     }
@@ -209,7 +211,7 @@ sh_bridge39_accept = {
             # Outlast the latest possible hearing (359) and bill (375).
             # No re-use of the previous peer even if the plan ends early.
             random_neighbor_country = {
-                limit = { prev = { has_country_flag = sh_claim70_named@prev } sh_claim70_response = yes }
+                limit = { prev = { has_country_flag = sh_claim70_named@prev } sh_claim70_response = yes sh_claim130_pair = yes }
                 prev = {
                     set_timed_country_flag = { flag = sh_claim70_peer@prev days = 750 }
                     if = {

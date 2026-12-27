@@ -118,6 +118,8 @@ END {
     scheduled=small=commodore=normal=roster=shadow=crime=subj=fed=hive=machine=probe=blocked=baseline=review=pacts=empty=0
     segment++
     prep130=follow130=seen130=miss130=rest130=terms130=mail130=reply130=invite130=0
+    war131=review131=locked131=expired131=grants131=0
+    for (key131 in checks131) delete checks131[key131]
     start=($0 ~ /\. SIHAI START 1\.1\.0 single player$/)
     registerAI=(start && day==regDay && segment==1)
   }
@@ -131,6 +133,17 @@ END {
   if (/\. SIHAI BORDER130 delivered /) mail130++
   if (/\. SIHAI BORDER130 reply /) reply130++
   if (/\. SIHAI BORDER130 invitation delivered/) invite130++
+  if (/\. SIHAI WAR (strategic review requested|local change reviewed) /) war131++
+  if (/\. SIHAI ARSENAL evidence review queued /) review131++
+  if (/\. SIHAI ARSENAL decision lapsed /) expired131++
+  if (/\. SIHAI ARSENAL policy [a-z_]+ locked /) locked131++
+  if (/\. SIHAI (PASS opened|ACCORD own border open)$/) grants131++
+  if (/\. SIHAI131 (PROBE d(30|120|225)|REFIT) [a-z_]+ country=/) {
+    key131 = $0
+    sub(/ country=.*/, "", key131)
+    sub(/^.*\. SIHAI131 /, "", key131)
+    checks131[key131]++
+  }
   if (!segment) next
   last=day
   if (/\. SIHAI109 AID war invalidated$/) aidInvalid++
@@ -407,6 +420,9 @@ END {
   printf "动员落空后的提名 %d，观察入选 %d，绑定宣称回读 %d（独立统计）。\n",prep130,follow130,seen130
   printf "调查到期仍缺资料且未匹配 %d，分项暂停 %d，结案后条约情报有效 %d。\n",miss130,rest130,terms130
   printf "玩家边境来函 %d，答复记录 %d，欢迎后通行邀请送达 %d。纯观察者阶段不验收玩家收件。\n",mail130,reply130,invite130
+  printf "战局重算请求 %d，配装复查排期 %d、复查未通过 %d、偏好与冷却回读 %d。无法由此推断舰队调动或造舰订单。\n",war131,review131,expired131,locked131
+  printf "四海操作后确认开境 %d，含电脑间通行。此前已开放的记录另计。\n",grants131
+  for (key131 in checks131) printf "隔离观察 %s 共 %d 次，只表示当日条件。\n",key131,checks131[key131]
   printf "Stellar 启用或恢复 %d，政治冲击 %d，附庸改约后 90 天核验 %d。\n",stellar,dpe,ver
   printf "拒绝新通行承诺 %d，关联伙伴调查取消 %d，附庸复核撤销 %d。\n",veto,cancelled,reversed
   printf "附庸政局自主评估 %d，严重族群冲突 %d。\n",fork,clash

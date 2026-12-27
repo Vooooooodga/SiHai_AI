@@ -344,6 +344,58 @@ sh_claim70_response = {
     }
     sh_claim70_rival = yes
 }
+# The regular hearing precedes .125 by a day. Permit advice during the
+# tail of a reviewed post only. .125 still closes it before a new vote.
+sh_claim130_slot = {
+    OR = {
+        NOR = { has_country_flag = sh_plan_live has_country_flag = sh_bill_site }
+        AND = {
+            has_country_flag = sh_claim130_reviewed
+            has_country_flag = sh_bill_site
+            has_country_flag = sh_site63_post
+            has_country_flag = sh_progress_site
+            sh_bill71_single = yes
+            has_country_flag = sh_aim31_edge
+            has_country_flag = sh_w130_live
+            sh_028_active = yes
+            is_nomadic = no
+            is_homicidal = no
+            sh_mode30_civil = yes
+            sh_free_plan = yes
+            sh_treasury = yes
+            sh_w89_mandate = yes
+            sh_w130_means = yes
+            sh_task290_busy = no
+            NOR = {
+                has_country_flag = sh_plan_midpoint has_country_flag = sh_account28_terms
+                has_country_flag = sh_n71_committed has_country_flag = sh_n71_callback
+                has_country_flag = sh_bill44_bound has_country_flag = sh_bill44_enacted
+                has_country_flag = sh_task290_active has_country_flag = sh_input74_wait
+                has_country_flag = sh_vote_open has_country_flag = sh_counting
+                has_country_flag = sh_review47_pending has_country_flag = sh_review28_active
+                has_country_flag = sh_hold has_country_flag = sh_invested
+                has_country_flag = sh_home_queue has_country_flag = sh_site_queue
+                has_country_flag = sh_settle_funding has_country_flag = sh_orbit_funding
+                has_country_flag = sh_settle_outpost has_country_flag = sh_settle_colony
+                has_country_flag = sh_settle_nexus has_country_flag = sh_settle_habitat
+                has_country_flag = sh_site63_mega has_country_flag = sh_site63_colony
+            }
+        }
+    }
+}
+# Called beside sh_claim70_response. PREV is the actor even when ROOT
+# belongs to a human. No other neighbour can use this exception.
+sh_claim130_pair = {
+    prev = {
+        OR = {
+            NOT = { has_country_flag = sh_bill_site }
+            AND = {
+                has_country_flag = sh_w130_peer@prev
+                NOR = { has_claim = prev has_country_flag = sh_w30_costly@prev }
+            }
+        }
+    }
+}
 sh_claim70_open = {
     sh_diplomatic_capacity = yes
     is_pacifist = no

@@ -1073,6 +1073,63 @@ def check_trade_review(base, links, events, effects, triggers):
     print('Trade: base conversion ratios, provenance, two monthly readings, 75-day revenue and local factory conditions checked statically')
 
 
+def check_player_border(bodies, triggers, effects, links):
+    """Track both dispatch paths, the addressed reply and the delivery lock."""
+    def section(number, key):
+        rows = [b.strip() for k,b,d in blocks(bodies[number]) if not d and k == key]
+        expect(len(rows) == 1, f'Review border event {number} {key}')
+        return rows[0]
+
+    # .142 calls the same candidate predicate before and during selection.
+    # THIS is the recipient, ROOT is the sponsor. The AI branch has no inbox.
+    expect('any_relation = { sh_access_candidate = yes }' in bodies[142]
+           and 'sh_request_access = yes' in bodies[142]
+           and effects['sh_request_access'].startswith('random_relation = { limit = { sh_access_candidate = yes } ')
+           and effects['sh_request_access'].endswith('sh_route28_send = yes }')
+           and 'OR = { sh_access_public = yes AND = { sh_player28_gate = yes sh_journal59_mail_free = yes '
+               'can_control_access_for = root } }' in triggers['sh_access_candidate'],
+           'Check both annual draws against the human inbox')
+    expect('exists = from from = { sh_player28_link = yes can_control_access_for = root }'
+           in triggers['sh_player28_invite']
+           and 'sh_player28_invite = yes from = { sh_journal59_mail_free = yes }' in section(7420,'trigger')
+           and 'from = { sh_route28_send = yes }' in bodies[7420],
+           'Check bilateral invitation permission and recipient inbox before dispatch')
+    # The five-day transit can race another letter. Keep the original AI
+    # cooldown and do not restart one already running in an earlier save.
+    send = effects['sh_route28_send']
+    expect(send.count('sh_access_backoff') == 1
+           and 'if = { limit = { prev = { sh_player28 = yes } } set_timed_country_flag = { flag = sh_route28_human@prev days = 295 } } '
+               'else = { set_timed_country_flag = { flag = sh_access_backoff@prev days = 1080 } }' in send
+           and 'if = { limit = { sh_player28 = yes } country_event = { id = sihaiwater.303 days = 5 scopes = { from = root } } }' in send
+           and 'sh_player28_letter = yes' in section(303,'trigger')
+           and section(303,'trigger').endswith(triggers['sh_journal59_mail_free'])
+           and 'from = { if = { limit = { NOT = { has_country_flag = sh_access_backoff@root } } '
+               'set_timed_country_flag = { flag = sh_access_backoff@root days = 1075 } } }' in section(303,'immediate'),
+           'Review sender/recipient binding and day-1080 invitation cooldown')
+    # A recent signature only excludes initial dispatch. While the UI is
+    # open, keep the address, safety and mute checks on every response.
+    sender, live = triggers['sh_border130_sender'], triggers['sh_border130_live']
+    expect(('on_yearly_pulse_country','sihaiwater.13000') in links
+           and 'id = sihaiwater.13001 days = 130 scopes = { from = root }' in bodies[13000]
+           and 'exists = from from = { sh_player28_gate = yes sh_border130_free = yes' in section(13001,'trigger')
+           and 'sh_border130_sender = { PEER = from } NOT = { has_country_flag = sh_route74_signed@from }' in section(13001,'trigger')
+           and bodies[13001].count('from = { country_event = { id = sihaiwater.13002 scopes = { from = root } } }') == 2
+           and 'sh_route74_signed' not in sender + live + bodies[13002],
+           'Review pact priority and scope of the new border letter')
+    expect(sender.startswith('sh_028_active = yes sh_gate_actor = yes is_at_war = no is_neighbor_of = $PEER$ '
+                             'has_communications = $PEER$ can_control_access_for = $PEER$ NOR = { is_hostile = $PEER$ has_rival = $PEER$ ')
+           and live.startswith('sh_player28_peer = yes is_at_war = no exists = from has_communications = from ')
+           and 'has_country_flag = sh_route28_quiet has_rival = from is_hostile = from } from = { sh_border130_sender = { PEER = root }' in live
+           and 'sh_border130_live = no' in section(13002,'abort_trigger')
+           and bodies[13002].count('limit = { sh_border130_live = yes has_country_flag = sh_border130_letter@from } '
+                                  'remove_country_flag = sh_border130_letter@from') == 4
+           and 'id = sihaiwater.13003 days = 390 scopes = { from = root }' in bodies[13002]
+           and 'sh_player28_invite = yes NOT = { has_country_flag = sh_journal59_offer@from } '
+               'from = { sh_journal59_mail_free = yes }' in bodies[13003]
+           and 'id = sihaiwater.7420 scopes = { from = from }' in bodies[13003],
+           'Review border answer, current ownership, withdrawal or follow-up')
+
+
 def check_reports(base, local, events, links, ids, docs):
     """Selected scope, route, time-window and privacy declarations, not runtime tests."""
     def compact(value):
@@ -1229,6 +1286,7 @@ def check_reports(base, local, events, links, ids, docs):
     for key in ('sh_route28_quiet','sh_route28_mail','sh_kin28_mail_recent','sh_trade28_mail','sh_dispatch28_mail','sh_aid28_mail'):
         for block in (triggers['sh_journal59_mail_free'],bodies[303]):
             pieces(block,'has_country_flag = '+key)
+    check_player_border(bodies, triggers, effects, links)
     pieces(triggers['sh_journal59_opt_in'],'sh_journal59_mail_free = yes','sh_player28_peer = yes')
     pieces(bodies[301], 'id = sihaiwater.302 days = 100 scopes = { from = from }',
            'id = sihaiwater.302 days = 100 scopes = { from = root }')
@@ -1982,6 +2040,33 @@ def check_reports(base, local, events, links, ids, docs):
     pieces(effects['sh_site63_accept'], 'sh_bridge39_accept = { AXIS = edge }',
            'remove_country_flag = sh_site63_offer_$PROJECT$', 'remove_country_flag = sh_question62_offer')
     pieces(effects['sh_c71_sites'],'sh_claim70_response = yes','flag = sh_claim70_named@prev days = 18')
+    # An old plan may occupy the last day before the annual vote. Only a
+    # reviewed, matched outpost permits a nomination (not a second order).
+    pieces(bodies[127], 'sh_task290_live = yes', 'has_country_flag = sh_bill44_enacted',
+           'has_country_flag = sh_site63_post', 'has_country_flag = sh_account28_post',
+           'has_country_flag = sh_progress_site', 'flag = sh_claim130_reviewed days = 225')
+    pieces(effects['sh_end_plan'],'remove_country_flag = sh_claim130_reviewed')
+    pieces(triggers['sh_claim130_slot'],
+           'NOR = { has_country_flag = sh_plan_live has_country_flag = sh_bill_site }',
+           'has_country_flag = sh_claim130_reviewed','sh_bill71_single = yes',
+           'has_country_flag = sh_w130_live','sh_task290_busy = no','sh_w89_mandate = yes')
+    pieces(triggers['sh_claim130_pair'],'has_country_flag = sh_w130_peer@prev',
+           'NOR = { has_claim = prev has_country_flag = sh_w30_costly@prev }')
+    for name,n in (('sh_c71_sites',1),('sh_bridge39_accept',2)):
+        pieces(effects[name],'sh_claim130_slot = yes')
+        expect(effects[name].count('sh_claim70_response = yes sh_claim130_pair = yes') == n,
+               'Check same-neighbour advice in '+name)
+    pending='set_country_flag = sh_w130_pending'
+    pieces(effects['sh_w130_prepare'],pending)
+    pieces(effects['sh_w130_nominate'],'sh_w89_mandate = yes','sh_w130_cooldown = { KIND = observe }',
+           'sh_w130_cooldown = { KIND = contest }')
+    pieces(effects['sh_w130_cooldown'],'has_country_flag = sh_w130_recent_$KIND$@prev')
+    hearing=bodies[125]
+    dispatch='limit = { has_country_flag = sh_w130_pending } remove_country_flag = sh_w130_pending sh_w130_nominate = yes'
+    pieces(hearing,dispatch)
+    expect(hearing.index('sh_w30_plan = yes') < hearing.index('sh_aim31_choose = yes') < hearing.index(dispatch)
+           and hearing.count('sh_w130_nominate = yes') == 1,
+           'Only a failed draw may nominate a target after choosing the national direction')
     for route in ('post','colony','mega','claim'):
         for verify in ('yes','no'):
             pieces(bodies[7110],'sh_site63_accept = { PROJECT = '+route+' VERIFY = '+verify+' }')
@@ -2017,6 +2102,12 @@ def check_reports(base, local, events, links, ids, docs):
            'has_country_flag = sh_claim70_peer@prev','has_country_flag = sh_incoming_claim@prev')
     pieces(triggers['sh_account28_rival'],'has_country_flag = sh_claim70_peer@from',
            'NOT = { has_stale_intel = { who = from intel = relative_fleet } }')
+    pieces(triggers['sh_account28_rival'], 'NOR = { has_country_flag = sh_lost_to@from '
+           'has_country_flag = sh121_oath@from has_truce = from is_guaranteeing = from '
+           'has_research_agreement = from has_defensive_pact = from')
+    for flag in ('sh_claim108_first','sh_w130_peer','sh_w130_follow','sh_w30_target'):
+        pieces(triggers['sh_contact_memory'],'has_country_flag = '+flag+'@$PEER$')
+        pieces(effects['sh_forget_stakes'],'remove_country_flag = '+flag+'@$PEER$')
     pieces(bodies[135],'flag = sh_claim70_served days = 375','sh_account28_rival = yes')
     pieces(read(local.parent/'events'/'sihai_plan.txt'),'SIHAI44 CLAIM same_rival','SIHAI44 CLAIM unverified')
     pieces(budget['sihai_plan_claims'],'sh_bill_safe = yes','NOT = { has_country_flag = sh_claim70_served }')

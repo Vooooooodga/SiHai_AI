@@ -26,6 +26,8 @@ PREFERENCE="""
             has_claim = from
             from = { is_country_type = default }
             NOR = {
+                has_country_flag = sh121_oath@from
+                is_guaranteeing = from
                 has_truce = from
                 has_defensive_pact = from
                 has_non_aggression_pact = from
@@ -100,6 +102,14 @@ def check_war_files(files):
     need(all(names.count(k)==1 for k in REPLACED | {'wg_independence'}),
          'Ambiguous war goal providers')
     weight=block(block(files[GOALS],'wg_conquest'),'ai_weight')
+    # Pact changes between the monthly muster check and scoring apply
+    # immediately to SiHai's preference, without vetoing the base goal.
+    obligations=compact(block(PREFERENCE,'NOR'))
+    need(all(check in obligations for check in (
+         'has_country_flag=sh121_oath@from','is_guaranteeing=from','has_truce=from',
+         'has_defensive_pact=from','has_non_aggression_pact=from','is_in_federation_with=from',
+         'has_commercial_pact=from','has_research_agreement=from')),
+         'Missing current obligations in the target preference')
     need(weight.count(PREFERENCE)==1 and
          weight.count('factor = 0.40')==1 and compact(weight).count('factor=0is_at_war=no')==2 and
          weight.index('stellarai_allies_too_strong')<weight.index(PREFERENCE),'Review effective score and veto order')

@@ -73,6 +73,7 @@ sh_cancel_session = {
 
 sh_end_plan = {
     remove_country_flag = sh_input74_wait
+    remove_country_flag = sh_claim130_reviewed
     sh_civic73_clear = yes
     remove_country_flag = sh_claim70_bound
     remove_country_flag = sh_claim70_served
@@ -1281,51 +1282,63 @@ sh_w130_prepare = {
         log = "SIHAI130 PREP cooldown \\[This.GetName]"
     }
     else = {
-        # A question competes for the next regular border or guard slot.
-        # It never launches a second event, operation, vote or ship order.
-        random_neighbor_country = {
-            limit = {
-                root = { NOT = { has_country_flag = sh_w130_rest@prev } }
-                sh_w130_open = yes
-                OR = {
-                    AND = {
-                        sh_pressure = yes
-                        root = { NOT = { sh_trend_fresh = { PEER = prev INTEL = relative_fleet } } }
-                    }
-                    AND = {
-                        root = { NOT = { has_claim = prev } sh_w130_means = yes }
-                        sh_claim70_response = yes
-                    }
-                }
-            }
-            weights = {
-                base = 1
-                modifier = { factor = 2 root = { has_rival = prev } }
-                modifier = { factor = 2 root = { has_country_flag = sh_repeated_claim@prev } }
-                modifier = { factor = 1.5 root = { has_claim = prev } }
-            }
-            root = {
-                set_timed_country_flag = { flag = sh_w130_live days = 375 }
-                set_timed_country_flag = { flag = sh_w130_peer@prev days = 375 }
-                set_timed_country_flag = { flag = sh_w130_lock days = 390 }
-                if = {
-                    limit = { sh_trend_fresh = { PEER = prev INTEL = relative_fleet } }
-                    log = "SIHAI130 PREP contest \\[This.GetName] / \\[Prev.GetName]"
-                }
-                else = { log = "SIHAI130 PREP observe \\[This.GetName] / \\[Prev.GetName]" }
-                # A repeat of this unresolved case buys no extension.
-                if = {
-                    limit = { has_country_flag = sh_w130_recent@prev }
-                    set_timed_country_flag = { flag = sh_w130_rest@prev days = 1440 }
-                    log = "SIHAI130 PREP backoff \\[This.GetName] / \\[Prev.GetName]"
-                }
-                else = { set_timed_country_flag = { flag = sh_w130_rest@prev days = 730 } }
-                set_timed_country_flag = { flag = sh_w130_recent@prev days = 1800 }
-            }
-        }
-        if = { limit = { NOT = { has_country_flag = sh_w130_live } } log = "SIHAI130 PREP no_case \\[This.GetName]" }
+        # Defer the nomination to the end of this direction choice in .125.
+        set_country_flag = sh_w130_pending
     }
     remove_country_flag = sh_w130_known
+}
+# Keep the original pair-wide rest, including an existing one from RC1.
+# Escalate only a repeated question. An untyped old record is ambiguous.
+sh_w130_cooldown = {
+    if = {
+        limit = { has_country_flag = sh_w130_recent_$KIND$@prev }
+        set_timed_country_flag = { flag = sh_w130_rest@prev days = 1440 }
+        log = "SIHAI130 PREP backoff \\[This.GetName] / \\[Prev.GetName]"
+    }
+    else = { set_timed_country_flag = { flag = sh_w130_rest@prev days = 730 } }
+    set_timed_country_flag = { flag = sh_w130_recent_$KIND$@prev days = 1800 }
+}
+sh_w130_nominate = {
+    # A question competes for the next regular border or guard slot.
+    # It never launches a second event, operation, vote or ship order.
+    random_neighbor_country = {
+        limit = {
+            root = { NOT = { has_country_flag = sh_w130_rest@prev } }
+            sh_w130_open = yes
+            OR = {
+                AND = {
+                    sh_pressure = yes
+                    root = { NOT = { sh_trend_fresh = { PEER = prev INTEL = relative_fleet } } }
+                }
+                AND = {
+                    root = { NOT = { has_claim = prev } sh_w89_mandate = yes sh_w130_means = yes }
+                    sh_claim70_response = yes
+                }
+            }
+        }
+        weights = {
+            base = 1
+            modifier = { factor = 2 root = { has_rival = prev } }
+            modifier = { factor = 2 root = { has_country_flag = sh_repeated_claim@prev } }
+            modifier = { factor = 1.5 root = { has_claim = prev } }
+        }
+        root = {
+            set_timed_country_flag = { flag = sh_w130_live days = 375 }
+            set_timed_country_flag = { flag = sh_w130_peer@prev days = 375 }
+            set_timed_country_flag = { flag = sh_w130_lock days = 390 }
+            if = {
+                limit = { sh_trend_fresh = { PEER = prev INTEL = relative_fleet } }
+                remove_country_flag = sh_w130_recent_observe@prev
+                log = "SIHAI130 PREP contest \\[This.GetName] / \\[Prev.GetName]"
+                sh_w130_cooldown = { KIND = contest }
+            }
+            else = {
+                log = "SIHAI130 PREP observe \\[This.GetName] / \\[Prev.GetName]"
+                sh_w130_cooldown = { KIND = observe }
+            }
+        }
+    }
+    if = { limit = { NOT = { has_country_flag = sh_w130_live } } log = "SIHAI130 PREP no_case \\[This.GetName]" }
 }
 sh_w30_plan = {
     if = {
@@ -1393,6 +1406,8 @@ sh_w30_plan = {
                 set_country_flag = sh_w130_drawn
                 remove_country_flag = sh_w130_live
                 remove_country_flag = sh_w130_recent@prev
+                remove_country_flag = sh_w130_recent_observe@prev
+                remove_country_flag = sh_w130_recent_contest@prev
             }
         }
         if = { limit = { NOT = { has_country_flag = sh_w130_drawn } } sh_w130_prepare = yes }

@@ -290,6 +290,50 @@ def coverage118(records):
           '同日同名仅供定位，不能推断特定权重改变了随机结果。')
 
 
+EVIDENCE_PREFIXES=('SIHAI WAR ', 'SIHAI CAMPAIGN ', 'SIHAI PORT ', 'SIHAI ARSENAL ',
+                   'SIHAI PASS ', 'SIHAI ACCORD ', 'SIHAI RECIPROCITY ', 'SIHAI131 ')
+
+
+def report_execution(records):
+    """Count observations, not inferred causation or completed fleet orders."""
+    observations=Counter()
+    snapshots=Counter()
+    for _,msg in records:
+        if not msg.startswith(EVIDENCE_PREFIXES):
+            continue
+        if msg.startswith('SIHAI131 '):
+            sample=re.fullmatch(r'SIHAI131 (PROBE d(?:30|120|225)|REFIT) ([a-z_]+) country=.*',msg)
+            if sample:
+                snapshots[sample[1],sample[2]]+=1
+            continue
+        # Some script parameters in old logs are joined to the preceding
+        # fixed label. Only match the known policy suffix or a separate word.
+        if re.fullmatch(r'SIHAI ACCORD stance immediate\s*diplo_stance_\w+\$?',msg):
+            observations['stance']+=1
+        if re.match(r'SIHAI ARSENAL policy \w+ locked(?: |$)',msg):
+            observations['refit']+=1
+        if re.match(r'SIHAI ARSENAL \w+ recognized component(?: |$)',msg):
+            observations['component']+=1
+        observations[msg.split(' country=',1)[0]]+=1
+    def n(label):
+        return observations['SIHAI '+label]
+    def prefix(label):
+        return sum(v for k,v in observations.items() if k.startswith('SIHAI '+label+' '))
+    print('战局重算请求，参战',prefix('WAR strategic review requested'),
+          '局部变化',prefix('WAR local change reviewed'),'已绑定进攻对象',prefix('WAR planned offensive bound'))
+    print('防御平台加强回读',n('PORT reinforced'),'战后配装复查排期',n('ARSENAL evidence review queued'),
+          '复查未通过',n('ARSENAL decision lapsed'),'偏好与冷却回读',observations['refit'],
+          '识别到相应部件',observations['component'])
+    print('外交姿态即时回读',observations['stance'],'复查仍相同',n('ACCORD same stance at review'),
+          '开境后确认',n('ACCORD own border open')+n('PASS opened'),
+          '此前已开境',n('ACCORD already open, no new grant'),'撤回后确认',n('RECIPROCITY ended own grant'))
+    print('重算请求不证明舰队调动，配装偏好不证明下单。原已开放与复查不计作新开境。')
+    if snapshots:
+        for group in ('PROBE d30','PROBE d120','PROBE d225','REFIT'):
+            print(group,{reason:v for (stage,reason),v in sorted(snapshots.items()) if stage==group})
+        print('隔离诊断只列当日首项条件。closed 指跟踪已结束，eligible 仅表示四海条件满足，均不证明引擎选了行动。')
+
+
 def report_outcomes130(records, last):
     """Aggregate one timeline. Never expose names or treat a same-pair sighting as a match."""
     def day(stamp):
@@ -359,6 +403,7 @@ def report_outcomes130(records, last):
             print(namespace,groups('SIHAI130 '+namespace+' '))
         print('玩家边境来函',groups('SIHAI BORDER130 '))
     print('按日志条数统计。国名可重复或变更，未满期单列。行动匹配不能证明由四海促成。动员障碍按邻国记录，参战回调不等于战争数。')
+    report_execution(records)
 
 
 def review_log(path):
@@ -426,7 +471,7 @@ def last_campaign(game, version):
         if MASTER.match(message) or message.startswith(('SIHAI117 ', 'SIHAI118 ', 'SIHAI119 ','SIHAI120 ','SIHAI121 ','SIHAI122 ', 'SIHAI85 COVERT candidate ', 'SIHAI92 CREATE ',
                                'SIHAI123 ', 'SIHAI124 ', 'SIHAI128 ', 'SIHAI129 ', 'SIHAI ACCOUNT ', 'SIHAI CONTAINMENT ', 'SIHAI101 VERIFY ', 'SIHAI79 PARTNER ', 'SIHAI78 COVERT nominated')):
             intent_records.append((date,message))
-        elif message.startswith(('SIHAI130 ', 'SIHAI BORDER130 ', 'SIHAI89 MUSTER ', 'SIHAI98 MUSTER ',
+        elif message.startswith(EVIDENCE_PREFIXES+('SIHAI130 ', 'SIHAI BORDER130 ', 'SIHAI89 MUSTER ', 'SIHAI98 MUSTER ',
                                  'SIHAI MUSTER ', 'SIHAI PRIORITY ', 'SIHAI FRONT entered ', 'SIHAI ROUTE human ',
                                  'SIHAI MINERALS human ', 'SIHAI SUPPLY human ', 'SIHAI APPEAL explanation ',
                                  'SIHAI DISPATCH player ', 'SIHAI AID player ')):

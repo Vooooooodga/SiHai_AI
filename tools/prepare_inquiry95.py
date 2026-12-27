@@ -88,8 +88,11 @@ sh114_context = {
         }
     }
 }
+# These boosts can outlive a nomination. Respect the owner's pause for
+# this question only, including in the lower-priority fallback below.
 sh114_security = {
     owner = {
+        NOT = { has_country_flag = sh130_pause_fleet@prev.target }
         NOT = { sh_trend_fresh = { PEER = prev.target INTEL = relative_fleet } }
         OR = {
             has_country_flag = sh_incoming_claim@prev.target
@@ -109,13 +112,14 @@ sh114_security = {
 }
 sh114_market = {
     owner = {
+        NOT = { has_country_flag = sh130_pause_treaties@prev.target }
+        NOT = { sh_trend_fresh = { PEER = prev.target INTEL = diplomatic_pacts } }
         OR = { has_authority = auth_corporate has_valid_civic = civic_merchant_guilds }
         OR = {
             has_commercial_pact = prev.target
             has_country_flag = sh_quote_counted@prev.target
             has_country_flag = sh_aim31_exchange
         }
-        NOT = { sh_trend_fresh = { PEER = prev.target INTEL = diplomatic_pacts } }
     }
 }
 # A known neighbour need not already be a rival to merit basic reconnaissance.
@@ -124,8 +128,14 @@ sh124_gap = {
     sh114_market = no
     owner = {
         OR = {
-            NOT = { sh_trend_fresh = { PEER = prev.target INTEL = relative_fleet } }
-            NOT = { sh_trend_fresh = { PEER = prev.target INTEL = diplomatic_pacts } }
+            AND = {
+                NOT = { has_country_flag = sh130_pause_fleet@prev.target }
+                NOT = { sh_trend_fresh = { PEER = prev.target INTEL = relative_fleet } }
+            }
+            AND = {
+                NOT = { has_country_flag = sh130_pause_treaties@prev.target }
+                NOT = { sh_trend_fresh = { PEER = prev.target INTEL = diplomatic_pacts } }
+            }
         }
     }
 }

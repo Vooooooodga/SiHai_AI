@@ -47,6 +47,9 @@ country_event = {
             NOR = { has_rival = root is_hostile = root has_country_flag = sh_border130_recent@root }
         }
         sh_border130_sender = { PEER = from }
+        # Give a fresh pact appointment priority before sending only.
+        # Signing during the reply window does not cancel a delivered letter.
+        NOT = { has_country_flag = sh_route74_signed@from }
         sh_free = yes
         sh_mode30_alarm = no
         NOR = {
