@@ -180,6 +180,7 @@ for output, suffixes in {
             ITER[prefix+'_'+suffix]=output
 ITER['pop_amount_percentage']='pop_group'
 ITER['every_playable_country']='country'
+ITER['ordered_owned_colony']='colony'
 
 # FROM scopes described by common/on_actions/00_on_actions.txt. No guesses
 # for optional resolution targets, multiple alternative types, or omitted data.

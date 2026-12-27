@@ -72,6 +72,7 @@ sh_watch_shortfall = {
         if = {
             limit = { sh_028_active = yes is_difficulty > 2 is_gestalt = no }
             remove_country_flag = sh_ore55_deferred
+            sh_mine134_begin = yes
             set_timed_country_flag = { flag = sh_ore28_watch days = 170 }
             country_event = { id = sihaiwater.330 days = 64 }
         }

@@ -508,6 +508,7 @@ def check_receipts(adapter, creation=False, *, operation_root=None):
                'has_country_flag = sh130_need_treaties@root.spynetwork.target '
                'has_country_flag = sh130_pause_fleet@root.spynetwork.target } } } '
                'has_espionage_operation_flag = sh79_observed')
+        cancelled = [body.strip() for key,body in top(dict(top(cancel))['immediate']) if key == 'if']
         for question, intel, stamp, human, receipt, event_id in (
             ('treaties','diplomatic_pacts','sh130_terms','sh130_human','sh130_review','sihaioperation92.5'),
             ('fleet','relative_fleet','sh130_fleet','sh130_fleet_human','sh130_review_fleet','sihaioperation92.6'),
@@ -538,6 +539,21 @@ def check_receipts(adapter, creation=False, *, operation_root=None):
                    'country_event = { id = '+event_id+' days = 1 scopes = { from = root.spynetwork.target } }')
             if event_id in chapter+cancel or finish.count(event_id)!=1:
                 raise ValueError('Investigation review requires a single completion: '+question)
+            # A cancelled operation consumes only its own stamp, without a
+            # completion event or a refresh of the owner's existing cooldown.
+            branch, = [body for body in cancelled if 'remove_espionage_operation_flag = '+flag in body]
+            expect(branch, 'if = { limit = { sh_matched_finish = no OR = { '
+                   'AND = { has_espionage_operation_flag = '+human+' root.spynetwork.target = { sh_player28 = yes } } '
+                   'AND = { NOT = { has_espionage_operation_flag = '+human+' } root.spynetwork.target = { sh_active = yes } } } '
+                   'owner = { is_at_war = no sh_observer28_pair = { PEER = root.spynetwork.target } NOR = { '
+                   'has_country_flag = sh_cancel@root.spynetwork.target has_country_flag = '+pause+'@root.spynetwork.target '
+                   'sh_trend_fresh = { PEER = root.spynetwork.target INTEL = '+intel+' } } } } '
+                   'owner = { set_timed_country_flag = { flag = '+pause+'@root.spynetwork.target days = 540 } }')
+            if (branch.count('set_timed_country_flag') != 1 or branch.count('remove_espionage_operation_flag') != 2
+                    or not branch.endswith('remove_espionage_operation_flag = '+human)
+                    or any(action in branch for action in ('remove_country_flag', 'country_event', 'add_intel'))
+                    or cancel.count('set_timed_country_flag = { flag = '+pause+'@') != 1 or pause in chapter+finish):
+                raise ValueError('Review original question cancellation: '+question)
             expect(review,'has_country_flag = '+receipt+'@from',
                    'sh130_same = { PEER = from HUMAN = '+receipt+'_human }',
                    'sh_trend_fresh = { PEER = from INTEL = '+intel+' }',

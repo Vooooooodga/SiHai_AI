@@ -114,6 +114,30 @@ country_event = {
             }
         }
     }
+    option = {
+        name = SIHAI_JOURNAL_FIELD
+        trigger = { sh_journal134_start = yes }
+        hidden_effect = {
+            if = {
+                limit = { has_global_flag = sh_runtime40_ready sh_journal134_start = yes }
+                random_relation = {
+                    limit = { sh_journal134_candidate = yes }
+                    root = {
+                        # Discard old evidence even if a prior callback was missed.
+                        sh_journal134_clear = yes
+                        set_timed_country_flag = { flag = sh_journal134_field days = 390 }
+                        set_timed_country_flag = { flag = sh_journal59_partner@prev days = 390 }
+                        create_message = {
+                            type = SIHAI_START localization = SIHAI_JOURNAL_FIELD_RULES target = prev days = 90
+                            variable = { type = name localization = SIHAI_PEER scope = prev }
+                        }
+                        log = "SIHAI JOURNAL field selected"
+                        country_event = { id = sihaiwater.564 }
+                    }
+                }
+            }
+        }
+    }
 }
 # ROOT is now the AI partner. Only consider a normal offer.
 country_event = {
@@ -153,7 +177,7 @@ country_event = {
         has_global_flag = sh_runtime40_ready
         sh_player28 = yes is_at_war = no
         NOT = { has_country_flag = sh_journal39_cooldown }
-        OR = { has_country_flag = sh_journal39_energy has_country_flag = sh_journal39_science has_country_flag = sh_journal59_visit has_country_flag = sh_journal69_pact }
+        OR = { has_country_flag = sh_journal39_energy has_country_flag = sh_journal39_science has_country_flag = sh_journal59_visit has_country_flag = sh_journal69_pact has_country_flag = sh_journal134_field }
     }
     immediate = {
         # Keep the cooldown even on early cancellation. Old delayed events
@@ -173,6 +197,26 @@ country_event = {
     trigger = { has_global_flag = sh_runtime40_ready sh_player28 = yes has_country_flag = sh_journal39_term }
     immediate = {
         if = { limit = { is_at_war = yes } country_event = { id = sihaiwater.563 } }
+        else_if = {
+            limit = { has_country_flag = sh_journal134_field }
+            if = {
+                # The half-year check attests to the partnership. The
+                # expedition may still arrive during the second half.
+                limit = { sh_journal134_current = yes }
+                set_timed_country_flag = { flag = sh_journal39_half days = 205 }
+                if = {
+                    limit = { has_country_flag = sh_journal134_arrived }
+                    sh_journal134_report = { TEXT = SIHAI_JOURNAL_FIELD_SEEN DAYS = 60 }
+                }
+                else = { sh_journal134_report = { TEXT = SIHAI_JOURNAL_FIELD_WAIT DAYS = 60 } }
+            }
+            else = {
+                create_message = { type = SIHAI_START localization = SIHAI_JOURNAL_FIELD_STOP days = 60 target = root }
+                remove_country_flag = sh_journal39_term
+                sh_journal134_clear = yes
+                log = "SIHAI JOURNAL field interrupted at half year"
+            }
+        }
         else_if = {
             limit = {
                 OR = {
@@ -217,6 +261,25 @@ country_event = {
                 log = "SIHAI JOURNAL inconclusive"
             }
             else_if = {
+                limit = { has_country_flag = sh_journal134_field }
+                if = {
+                    limit = { has_country_flag = sh_journal39_half sh_journal134_current = yes }
+                    if = {
+                        limit = { has_country_flag = sh_journal134_arrived }
+                        sh_journal134_report = { TEXT = SIHAI_JOURNAL_FIELD_DONE DAYS = 90 }
+                        log = "SIHAI JOURNAL field completed"
+                    }
+                    else = {
+                        sh_journal134_report = { TEXT = SIHAI_JOURNAL_FIELD_MISS DAYS = 90 }
+                        log = "SIHAI JOURNAL field no arrival"
+                    }
+                }
+                else = {
+                    create_message = { type = SIHAI_START localization = SIHAI_JOURNAL_FIELD_STOP days = 90 target = root }
+                    log = "SIHAI JOURNAL field interrupted at year end"
+                }
+            }
+            else_if = {
                 limit = { sh_journal39_met = yes has_country_flag = sh_journal39_half }
                 if = {
                     limit = { has_country_flag = sh_journal69_pact has_country_flag = sh_journal69_signed }
@@ -251,6 +314,7 @@ country_event = {
             remove_country_flag = sh_journal59_low
             remove_country_flag = sh_journal69_pact
             remove_country_flag = sh_journal69_signed
+            sh_journal134_clear = yes
         }
     }
 }
@@ -281,6 +345,7 @@ country_event = {
         remove_country_flag = sh_journal59_low
         remove_country_flag = sh_journal69_pact
         remove_country_flag = sh_journal69_signed
+        sh_journal134_clear = yes
     }
 }
 # Vanilla non-aggression signature only. ROOT accepted and FROM proposed.
@@ -333,5 +398,98 @@ country_event = {
         remove_country_flag = sh_journal59_low
         remove_country_flag = sh_journal69_pact
         remove_country_flag = sh_journal69_signed
+        sh_journal134_clear = yes
+    }
+}
+
+# ROOT = arriving fleet, FROM = system. Check the owner's active term
+# before any ship details. No relation, fleet or system search on entry.
+fleet_event = {
+    id = sihaiwater.13400
+    hide_window = yes
+    is_triggered_only = yes
+    trigger = {
+        has_global_flag = sh_runtime40_ready
+        exists = owner
+        owner = { sh_journal134_recording = yes }
+        is_controlled_by = owner
+        is_ship_class = shipclass_science_ship
+        is_leased = no
+        is_alliance_fleet = no
+        is_disabled = no
+        is_cloaked = no
+        is_upgrading = no
+        is_in_combat = no
+        exists = leader
+        leader = { leader_class = scientist is_owned_by = root.owner }
+        exists = from
+        from = { exists = owner is_in_sensor_range_of_country = root.owner }
+        owner = { has_country_flag = sh_journal59_partner@from.owner }
+    }
+    immediate = {
+        owner = { country_event = { id = sihaiwater.13401 scopes = { from = from.owner fromfrom = root } } }
+    }
+}
+# ROOT = player, FROM = destination owner, FROMFROM = the actual fleet.
+# No ship has to remain abroad once this arrival has been recorded.
+country_event = {
+    id = sihaiwater.13401
+    hide_window = yes
+    is_triggered_only = yes
+    trigger = {
+        has_global_flag = sh_runtime40_ready
+        sh_journal134_recording = yes
+        exists = from
+        exists = fromfrom
+        from = { sh_journal134_partner = yes }
+        fromfrom = {
+            is_owned_by = root
+            is_controlled_by = root
+            exists = solar_system
+            solar_system = { is_owned_by = from }
+        }
+    }
+    immediate = {
+        set_timed_country_flag = { flag = sh_journal134_arrived days = 390 }
+        log = "SIHAI JOURNAL field arrival"
+    }
+}
+
+# Restoring contact or signing a fresh non-aggression pact does not restore
+# the original witness. Both hooks identify the two parties in ROOT/FROM.
+country_event = {
+    id = sihaiwater.13402
+    hide_window = yes
+    is_triggered_only = yes
+    trigger = {
+        has_global_flag = sh_runtime40_ready
+        exists = from
+        OR = {
+            sh_journal134_history = { PEER = from }
+            from = { sh_journal134_history = { PEER = root } }
+        }
+    }
+    immediate = {
+        if = { limit = { sh_player28 = yes } sh_journal134_invalidate = yes }
+        else = { from = { sh_journal134_invalidate = yes } }
+    }
+}
+# A first research pact may enable the choice. A new signature after
+# choosing fieldwork cannot carry evidence from an earlier agreement.
+country_event = {
+    id = sihaiwater.13403
+    hide_window = yes
+    is_triggered_only = yes
+    trigger = {
+        has_global_flag = sh_runtime40_ready
+        exists = from
+        OR = {
+            sh_journal134_contract = { PEER = from }
+            from = { sh_journal134_contract = { PEER = root } }
+        }
+    }
+    immediate = {
+        if = { limit = { sh_player28 = yes } sh_journal134_invalidate = yes }
+        else = { from = { sh_journal134_invalidate = yes } }
     }
 }

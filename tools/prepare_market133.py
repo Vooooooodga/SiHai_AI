@@ -7,19 +7,34 @@ from prepare_dpe46 import block, compact, masked, need, read
 MARKET = 'common/scripted_effects/stellarai_market_effects.txt'
 GOODS = ('food', 'consumer_goods', 'energy', 'minerals')
 BUY = 'stellarai_market_cover_deficits'
-TICKETS = 'OR = { has_country_flag = sh_supplier_signal has_country_flag = sh_supplier_spot has_country_flag = sh_inquiry28_urgent }'
+TICKETS = 'OR = { has_country_flag = sh_supplier_signal has_country_flag = sh_supplier_spot has_country_flag = sh_inquiry28_urgent has_country_flag = sh_quote_wait }'
 
 
 def priority(good):
     # Read the original buyer's evidence in country ROOT. Treat contradictory
     # tickets as no instruction. No partner is charged or credited here.
     if good == 'minerals':
-        return """has_country_flag = sh_inquiry28_urgent
-NOR = { has_country_flag = sh_supplier_signal has_country_flag = sh_supplier_spot }
-sh_inquiry28_liquid = yes"""
+        return """NOR = { has_country_flag = sh_supplier_signal has_country_flag = sh_supplier_spot }
+OR = {
+  AND = {
+    has_country_flag = sh_inquiry28_urgent
+    NOT = { has_country_flag = sh_quote_wait }
+    sh_inquiry28_liquid = yes
+  }
+  AND = {
+    NOT = { has_country_flag = sh_inquiry28_urgent }
+    has_country_flag = sh_quote_wait
+    sh_spot_open = yes
+    NOR = {
+      AND = { country_uses_food = yes sh_due46 = { GOOD = food MONTHS = 6 } }
+      AND = { country_uses_consumer_goods = yes sh_due46 = { GOOD = consumer_goods MONTHS = 6 } }
+      sh_due46 = { GOOD = energy MONTHS = 6 }
+    }
+  }
+}"""
     topic = {'consumer_goods': 'goods', 'energy': 'power'}[good]
     return f"""has_country_flag = sh_seek_{topic}
-NOT = {{ has_country_flag = sh_inquiry28_urgent }}
+NOR = {{ has_country_flag = sh_inquiry28_urgent has_country_flag = sh_quote_wait }}
 OR = {{
   AND = {{ has_country_flag = sh_supplier_signal NOT = {{ has_country_flag = sh_supplier_spot }} }}
   AND = {{ has_country_flag = sh_supplier_spot NOT = {{ has_country_flag = sh_supplier_signal }} }}
@@ -61,7 +76,11 @@ def first(good):
     # The flag is explicitly zero at entry and checked immediately after
     # this one purchase routine, before other goods or buffer refills.
     if good == 'minerals':
-        source = 'log = "SIHAI133 MARKET urgent minerals"'
+        source = """if = {
+  limit = { has_country_flag = sh_inquiry28_urgent }
+  log = "SIHAI133 MARKET urgent minerals"
+}
+else = { log = "SIHAI133 MARKET quote minerals" }"""
     else:
         source = f"""if = {{
   limit = {{ has_country_flag = sh_supplier_signal }}

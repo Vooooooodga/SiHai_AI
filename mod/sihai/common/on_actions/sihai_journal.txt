@@ -1,4 +1,7 @@
 on_war_entered = { events = { sihaiwater.563 } }
 on_war_beginning = { events = { sihaiwater.563 } }
-on_sign_non_aggression_pact = { events = { sihaiwater.6900 } }
+on_sign_non_aggression_pact = { events = { sihaiwater.6900 sihaiwater.13402 } }
 on_new_country_selected = { events = { sihaiwater.6901 } }
+on_entering_system_fleet = { events = { sihaiwater.13400 } }
+on_post_communications_established_always_fire = { events = { sihaiwater.13402 } }
+on_sign_research_pact = { events = { sihaiwater.13403 } }

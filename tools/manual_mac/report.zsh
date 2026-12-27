@@ -146,6 +146,16 @@ END {
     checks131[key131]++
   }
   if (!segment) next
+  if (/\. SIHAI134 MINE / || /\. SIHAI JOURNAL field /) {
+    k132=$0
+    sub(/^.*\. SIHAI(134| JOURNAL) /,"",k132)
+    note132[k132]++
+  }
+  if (/\. SIHAI134 WAR subject bound /) note132["subBound"]++
+  if (/\. SIHAI134 WAR subject won /) note132["subWon"]++
+  if (/\. SIHAI134 WAR subject lost /) note132["subLost"]++
+  if (/\. SIHAI130 RETRY cancelled_fleet /) note132["cancelFleet"]++
+  if (/\. SIHAI130 RETRY cancelled_treaties /) note132["cancelTreaties"]++
   if (/\. SIHAI(130 WAR |132 (DISPATCH|OP) |133 MARKET )/) {
     k132=$0
     sub(/^.*\. SIHAI(130|132|133) /,"",k132)
@@ -425,6 +435,15 @@ END {
   printf "本版新局 %d，首个 AI 登记 %d，民主复议排队 %d、批准 %d。\n",start,registerAI,queue,vote
   printf "动员落空后的提名 %d，观察入选 %d，绑定宣称回读 %d（独立统计）。\n",prep130,follow130,seen130
   printf "调查到期仍缺资料且未匹配 %d，分项暂停 %d，结案后条约情报有效 %d。\n",miss130,rest130,terms130
+  if (note132["cancelFleet"]+note132["cancelTreaties"]) printf "其中明确取消后暂缓军情 %d、条约 %d。\n",note132["cancelFleet"],note132["cancelTreaties"]
+  if (note132["subBound"]+note132["subWon"]+note132["subLost"]) printf "附庸主攻绑定 %d，胜 %d、负 %d。胜负已计入计划进攻。\n",note132["subBound"],note132["subWon"],note132["subLost"]
+  if (note132["MINE capital"]+note132["MINE colony"]+note132["MINE no_sample"]+note132["MINE improved"]) {
+    printf "矿业取样首都 %d、其他星球 %d、无样本 %d。对象失效 %d、无需补给 %d、就业未增 %d、当地未改善 %d、全国未改善 %d。\n",note132["MINE capital"],note132["MINE colony"],note132["MINE no_sample"],note132["MINE missing"]+note132["MINE invalid"],note132["MINE no_shortage"],note132["MINE no_hire"],note132["MINE local_flat"],note132["MINE national_flat"]
+    printf "矿业改善 %d，暂缓询价 %d、不因矿业暂缓 %d。后两项只统计进入选择的次数。\n",note132["MINE improved"],note132["MINE waited"],note132["MINE external"]
+  }
+  if (note132["field selected"]+note132["field arrival"]+note132["field completed"]+note132["field no arrival"]+note132["field interrupted at half year"]+note132["field interrupted at year end"]) {
+    printf "科研船考察立项 %d、首次抵达 %d、连续性失效 %d、半年中断 %d、年末中断 %d、未抵达 %d、完成 %d。\n",note132["field selected"],note132["field arrival"],note132["field continuity lost"],note132["field interrupted at half year"],note132["field interrupted at year end"],note132["field no arrival"],note132["field completed"]
+  }
   printf "玩家边境来函 %d，答复记录 %d，欢迎后通行邀请送达 %d。纯观察者阶段不验收玩家收件。\n",mail130,reply130,invite130
   printf "战局重算请求 %d，配装复查排期 %d、复查未通过 %d、偏好与冷却回读 %d。无法由此推断舰队调动或造舰订单。\n",war131,review131,expired131,locked131
   printf "四海操作后确认开境 %d，含电脑间通行。此前已开放的记录另计。\n",grants131

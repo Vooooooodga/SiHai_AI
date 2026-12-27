@@ -69,6 +69,71 @@ sh_journal78_start = {
     }
     count_relation = { limit = { sh_journal78_peer = yes } count = 1 }
 }
+# When both sides already allow passage, offer fieldwork with that same
+# pact partner. No embassy request, access change or fleet order is needed.
+sh_journal134_open = {
+    sh_journal59_link = yes
+    has_non_aggression_pact = root
+    NOT = { has_closed_borders = root }
+    root = { NOT = { has_closed_borders = prev } }
+}
+sh_journal134_candidate = {
+    root = { has_country_flag = sh_journal78_witness@prev }
+    is_neighbor_of = root
+    sh_journal134_open = yes
+}
+sh_journal134_start = {
+    has_country_flag = sh_journal78_window
+    sh_player28_peer = yes
+    is_at_war = no
+    sh_journal59_mail_free = yes
+    NOR = {
+        has_country_flag = sh_journal39_term
+        has_country_flag = sh_journal39_cooldown
+        has_country_flag = sh_journal39_cancelled
+    }
+    count_relation = { limit = { sh_journal134_candidate = yes } count = 1 }
+}
+# The original witness expires before year end. Only the new term's
+# address is valid at arrival and at both subsequent checks.
+sh_journal134_partner = {
+    root = { has_country_flag = sh_journal59_partner@prev }
+    sh_journal134_open = yes
+}
+sh_journal134_current = {
+    sh_player28_peer = yes
+    NOT = { has_country_flag = sh_journal134_broken }
+    count_relation = { limit = { sh_journal134_partner = yes } count = 1 }
+}
+sh_journal134_recording = {
+    has_country_flag = sh_journal134_field
+    has_country_flag = sh_journal39_term
+    NOR = {
+        has_country_flag = sh_journal134_arrived
+        has_country_flag = sh_journal134_broken
+        has_country_flag = sh_journal39_cancelled
+    }
+    sh_player28_peer = yes
+    is_at_war = no
+}
+# THIS is the player in either direction of a bilateral callback.
+sh_journal134_contract = {
+    has_country_flag = sh_journal134_field
+    has_country_flag = sh_journal39_term
+    has_country_flag = sh_journal59_partner@$PEER$
+    NOT = { has_country_flag = sh_journal134_broken }
+    sh_player28 = yes
+}
+sh_journal134_history = {
+    OR = {
+        sh_journal134_contract = { PEER = $PEER$ }
+        AND = {
+            has_country_flag = sh_journal78_window
+            has_country_flag = sh_journal78_witness@$PEER$
+            sh_player28 = yes
+        }
+    }
+}
 # Keep bilateral identity separate from today's agreement. Losing the
 # agreement is a missed goal when the original partner is still known.
 sh_journal78_identified = {

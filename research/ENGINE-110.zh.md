@@ -15,6 +15,8 @@
 
 编译后的程序通常不能直接解出作者原本的 C++ 工程。了解某个功能的数据、能提交一次操作、可以排他地负责它的后续执行，是三项独立的能力。
 
+要注意 [stellaris-mcp 的启动说明](https://github.com/Yidhar/stellaris-mcp/blob/v0.8.3/README.md#getting-started)中所说的插件接口来自第三方 [Stellaris Launcher](https://github.com/Yidhar/stellaris-launcher)。作者明确指出直接从 Steam 或 Paradox 启动器启动不会加载这个桥接。第三方启动器的项目介绍写的是 Windows 4.5，而桥接的这个发布包注明 4.6.2 的特定构建。本次没有将两者搭配运行，不能据此主张官方支持跨平台 C++ 插件。
+
 ### 直接控制舰队有什么前提
 
 ACE 作者说明已关闭主要天灾的原版 AI。其公开代码在[舰队事件的第 2428 至 2436 行](https://github.com/OldEnt/stellaris-aggressive-crisis-engine/blob/master/events/acemod_fleet_events.txt#L2428-L2436)先清除已有任务，再排入攻击命令。[第 6016 至 6021 行](https://github.com/OldEnt/stellaris-aggressive-crisis-engine/blob/master/events/acemod_fleet_events.txt#L6016-L6021)也有合并舰队的命令。它证明脚本能给特定舰队安排任务。若普通帝国仍由原版管理，清空任务可能撤掉它正在执行的防御或增援。四海没有给普通帝国套用这套做法。
@@ -32,6 +34,12 @@ ACE 作者说明已关闭主要天灾的原版 AI。其公开代码在[舰队事
 |[Expanded Espionage and Diplomacy](https://steamcommunity.com/sharedfiles/filedetails/?id=2574175110) 的 `events/diplo_events.txt` 第 1233 至 1265 行|事件创建采矿无人机舰队并指定所有者|设置战斗姿态、活动范围和重复等待任务。它控制的是事件自己的特定舰队，不能据此推断可接管普通帝国的全部舰队|
 
 最容易误判的是只统计关键词。比如本机 Stellar 的 `common/country_types/05_country_types_astral_planes.txt` 第 115 行出现了 `declare_war`，它在国家类型中关闭一项能力。上表中前两项才是在事件选项中发出命令。验收时还要查实际开战事件和参战双方。
+
+### 选择行动和交付结果可以分开验证
+
+[CCO](https://steamcommunity.com/workshop/filedetails/?id=3496262792) 的秘密援军提供了更直接的例子。对照订阅的 `events/covert_support_events.txt` 以及本机生成的同名文件，`cco_support.3` 有支付能力、参战关系和资助档次检查。付款时从资助方扣资源，给受援方限时后勤修正，并在受援方首都星系调用 `create_military_fleet`。新舰队属于受援方，初始姿态为被动。这里调用的是创建舰队的效果，没有经过正常船坞排队。用于普通帝国扩军会改变成本和工期。
+
+在 RC5 的本地合集中，扣费分支记录、三档后勤修正和创建命令分别位于该文件约第 268 至 302、320 至 330、342 至 382 行。日志 `SIHAI109 AID fleet` 在创建效果内部。即使看到它，也还需要单独核对舰队有没有参战。不能把提名、行动创建、付款、舰队出现和赢得战斗合成一个成功数字。
 
 ## 本机 4.6.2 能验证的部分
 

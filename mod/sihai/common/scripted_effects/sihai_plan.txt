@@ -50,6 +50,8 @@ sh_cancel_session = {
     remove_country_flag = sh_watch_ore
     remove_country_flag = sh_ore55_deferred
     remove_country_flag = sh_ore28_watch
+    remove_country_flag = sh_mine134_recovering
+    sh_mine134_close = yes
     remove_country_flag = sh_focus28_goods
     remove_country_flag = sh_focus28_food
     remove_country_flag = sh_focus28_power
@@ -1234,6 +1236,12 @@ sh_w98_commit = {
     set_timed_country_flag = { flag = sh_w30_target@prev days = 350 }
     set_timed_country_flag = { flag = sh_w30_window days = 350 }
     set_timed_country_flag = { flag = sh_w30_committed days = 350 }
+    # Both callers checked can_declare_war against PREV before committing.
+    # Remember the overlord for attribution only, within that same window.
+    if = {
+        limit = { is_subject = yes exists = overlord }
+        set_timed_country_flag = { flag = sh_w134_liege@root.overlord days = 350 }
+    }
     # Observation only. Survives the window for one monthly sample, never grants orders.
     set_timed_country_flag = { flag = sh_w81_pending days = 400 }
     set_timed_country_flag = { flag = sh_w30_muster days = 5 }

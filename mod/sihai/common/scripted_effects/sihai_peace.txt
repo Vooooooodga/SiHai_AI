@@ -331,7 +331,6 @@ sh_w30_bind = {
             exists = from
             exists = from.attacker
             exists = from.defender
-            is_subject = no
             from = {
                 is_from_proxy_war = no
                 is_total_war = no
@@ -346,12 +345,21 @@ sh_w30_bind = {
                 is_country_type = default
                 root = { has_country_flag = sh_w30_target@prev }
             }
+            OR = { is_subject = no sh_w134_subject_principal = yes }
         }
         remove_country_flag = sh_w81_pending
-        from = { set_timed_war_flag = { flag = sh_w30_offensive@root days = 5400 } }
         from.defender = {
             from = { set_timed_war_flag = { flag = sh_w30_opponent@prev days = 5400 } }
-            log = "SIHAI WAR planned offensive bound \\[Root.GetName] / \\[This.GetName]"
+        }
+        if = {
+            limit = { is_subject = no }
+            from = { set_timed_war_flag = { flag = sh_w30_offensive@root days = 5400 } }
+            from.defender = { log = "SIHAI WAR planned offensive bound \\[Root.GetName] / \\[This.GetName]" }
+        }
+        else = {
+            # Memory only. Never issue the flag used by sh_front30_chosen.
+            from = { set_timed_war_flag = { flag = sh_w134_subject@root days = 5400 } }
+            from.defender = { log = "SIHAI134 WAR subject bound \\[Root.GetName] / \\[This.GetName]" }
         }
     }
 }
@@ -362,12 +370,8 @@ sh_w30_resolve = {
     if = {
         limit = {
             sh_028_active = yes
-            exists = from
-            exists = fromfrom
-            exists = fromfrom.attacker
-            exists = fromfrom.defender
-            is_same_value = fromfrom.attacker
-            from = { is_same_value = fromfrom.defender is_country_type = default }
+            sh_war130_roles = { ATTACKER = root DEFENDER = from }
+            from = { is_country_type = default }
             has_communications = from
             has_country_flag = sh_war28_receipt@from
             has_country_flag = sh_war28_$RESULT$@from
@@ -375,9 +379,13 @@ sh_w30_resolve = {
                 is_from_proxy_war = no
                 is_total_war = no
                 using_war_goal = { owner = root type = wg_conquest }
-                has_war_flag = sh_w30_offensive@root
+                OR = { has_war_flag = sh_w30_offensive@root has_war_flag = sh_w134_subject@root }
                 has_war_flag = sh_w30_opponent@from
             }
+        }
+        if = {
+            limit = { fromfrom = { has_war_flag = sh_w134_subject@root } }
+            log = "SIHAI134 WAR subject $RESULT$ \\[Root.GetName] / \\[From.GetName]"
         }
         remove_country_flag = sh_w30_won@from
         remove_country_flag = sh_w30_costly@from

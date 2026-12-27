@@ -680,10 +680,29 @@ def check_inquiry(events, effects, triggers):
     expect(has(effects['sh_inquiry28_screen'],'export_resource_stockpile_to_variable',
                'trigger = resource_income_compare','sh_inquiry28_liquid = yes',
                'clear_variable = sh_inquiry28_stock','clear_variable = sh_inquiry28_flow')
-           and has(triggers['sh_inquiry28_local'],'sh_ore28_room = yes','sh_ore28_case = yes',
-                   'sh_ore28_urban = yes','sh_ore28_existing = yes')
+           and has(triggers['sh_inquiry28_local'],'has_country_flag = sh_mine134_recovering',
+                   'sh_mode30_supply = yes','sh_due46 = { GOOD = minerals MONTHS = 6 }',
+                   'sh_mine134_same = yes','num_assigned_jobs = { job = miner value > 0 }',
+                   'planet_resource_compare = { resource = minerals type = balance value > 0 }')
            and 'sh_inquiry28_end = yes' in effects['sh_reopen'],
            'Review home evaluation')
+    begin,review=effects['sh_mine134_begin'],effects['sh_mine134_review']
+    expect('sh_ore28_case' not in triggers['sh_inquiry28_local']
+           and 'sh_mine134_begin = yes' in effects['sh_watch_shortfall']
+           and delays(effects['sh_watch_shortfall'],330)==[64]
+           and duration(begin,'sh_mine134_rest') > duration(begin,'sh_mine134_other@root')
+           == duration(begin,'sh_mine134_home@root') > 64+duration(review,'sh_mine134_recovering')
+           and 'sh_mine134_review = yes' in events[330]
+           and has(begin, 'ordered_owned_colony = {','sh_mine134_site = yes','position = 0',
+                   'order_by = value:count_owned_pop_job_type|JOB_TYPE|miner|',
+                   'free_jobs_of_type = { job = miner include_deprioritized_jobs = no value >= 50 }')
+           and has(review,'sh_mine134_same = yes','which = sh_mine134_workers value >= prev.sh_mine134_employed',
+                   'which = sh_mine134_local value >= prev.sh_mine134_balance','which = sh_mine134_after value <= sh_mine134_flow',
+                   'sh_mine134_clear = yes','sh_mine134_close = yes')
+           and has(effects['sh_inquiry28_compare'],'remove_country_flag = sh_mine134_recovering',
+                   'flag = sh_inquiry28_pause days = 28')
+           and not re.search(r'\b(?:add_resource|set_colony_type|check_planet_employment|random_\w+) =',begin+review),
+           'Review local mineral evidence, expiry or ownership')
     print('Mineral reply declarations: explicit AI commitments, one +12 retry, source deadline',remaining,
           'days left, delayed reviews',waits)
 
@@ -1323,6 +1342,38 @@ def check_reports(base, local, events, links, ids, docs):
     pieces(bodies[5900],'NOT = { has_country_flag = sh_journal78_return } has_non_aggression_pact = root')
     pieces(triggers['sh_journal39_met'],'root = { NOT = { has_country_flag = sh_journal78_return } } has_non_aggression_pact = root')
     pieces(bodies[562],'flag = sh_journal78_window days = 360','flag = sh_journal78_witness@prev days = 360')
+    # A field visit follows a verified pact. The scope of an actual fleet
+    # entry matters, as does the direction of both bilateral callbacks.
+    for n, hooks in ((13400, {'on_entering_system_fleet'}),
+                     (13402, {'on_post_communications_established_always_fire','on_sign_non_aggression_pact'}),
+                     (13403, {'on_sign_research_pact'})):
+        ref='sihaiwater.'+str(n)
+        expect({k for k,v in links if v==ref}==hooks and ids[ref]==('fleet_event' if n==13400 else 'country_event'),
+               'Check fieldwork hook and scope '+ref)
+    pieces(triggers['sh_journal134_start'],'has_country_flag = sh_journal78_window',
+           'count_relation = { limit = { sh_journal134_candidate = yes } count = 1 }')
+    pieces(triggers['sh_journal134_candidate'],'has_country_flag = sh_journal78_witness@prev',
+           'is_neighbor_of = root','sh_journal134_open = yes')
+    pieces(triggers['sh_journal134_open'],'sh_journal59_link = yes','has_non_aggression_pact = root',
+           'NOT = { has_closed_borders = root }','root = { NOT = { has_closed_borders = prev } }')
+    pieces(bodies[560],'flag = sh_journal134_field days = 390','sh_journal134_start = yes')
+    pieces(bodies[13400],'owner = { sh_journal134_recording = yes }','is_leased = no',
+           'is_ship_class = shipclass_science_ship','is_cloaked = no','is_controlled_by = owner',
+           'leader = { leader_class = scientist is_owned_by = root.owner }',
+           'owner = { has_country_flag = sh_journal59_partner@from.owner }',
+           'id = sihaiwater.13401 scopes = { from = from.owner fromfrom = root }')
+    pieces(bodies[13401],'from = { sh_journal134_partner = yes }','solar_system = { is_owned_by = from }',
+           'is_owned_by = root','is_controlled_by = root','flag = sh_journal134_arrived days = 390')
+    for n,gate in ((13402,'history'),(13403,'contract')):
+        key='sh_journal134_'+gate
+        pieces(bodies[n],key+' = { PEER = from }','from = { '+key+' = { PEER = root } }',
+               'sh_journal134_invalidate = yes')
+    for n in (561,562):
+        pieces(bodies[n],'sh_journal134_current = yes','has_country_flag = sh_journal134_arrived')
+    pieces(bodies[562],'has_country_flag = sh_journal39_half sh_journal134_current = yes',
+           'SIHAI_JOURNAL_FIELD_DONE','SIHAI_JOURNAL_FIELD_MISS')
+    for n in (562,563,6901):
+        pieces(bodies[n],'sh_journal134_clear = yes')
     for n in (563,6901):
         pieces(bodies[n],'remove_country_flag = sh_journal78_return','remove_country_flag = sh_journal78_window')
     pieces(bodies[560],'sh_journal69_start = yes','flag = sh_journal69_neighbor@prev days = 390')
@@ -3427,7 +3478,7 @@ def check_extraction(base, local, docs):
     for fn,n in [('sihai_extraction.txt',2),('sihai_minerals.txt',1)]:
         text=compact(TEXT.sub(' ',read(evt/fn)))
         expect(text.count(step)==n==text.count('sh_ore28_develop = yes'), 'Mining budget must be rechecked')
-    require(defs(read(path/'sihai_market.txt'))['sh_inquiry28_local'],'sh_staff28_site = { JOB = miner MIN = 1 }')
+    require(defs(read(path/'sihai_market.txt'))['sh_inquiry28_local'],'sh_mine134_same = yes')
     require(read(evt/'sihai_strategy.txt'),'sh_staff28_room = yes } sh_staff28_civil = yes')
     for resource,watch in [('energy','power'),('food','food'),('consumer_goods','goods')]:
         require(employ['sh_staff28_civil'],'has_country_flag = sh_make_'+resource,
@@ -3823,7 +3874,15 @@ def check_agreement_clauses(base, docs, definitions, commands):
         cases = [body for body in branches if re.search(r'\bhas_agreement_flag\s*=\s*shv80_ask_'+name+r'\b',body)]
         expect(len(cases) == 1 and sorted(clause.findall(cases[0])) == sorted(pairs),
                'Review agreement evidence for petition: ' + name)
-    expected = defence + [pair for pairs in requests.values() for pair in pairs]
+    principal=definitions['sh_w134_subject_principal']
+    current=[body for key,body,_ in blocks(principal) if key=='any_agreement']
+    expect(len(current)==1 and 'owner = { is_same_value = root.overlord }' in current[0]
+           and 'target = { is_same_value = root }' in current[0]
+           and 'has_country_flag = sh_w134_liege@root.overlord' in principal
+           and 'has_claim = from.defender' in principal
+           and sorted(clause.findall(current[0]))==sorted(requests['market']),
+           'Review proven attacking subject and current diplomacy terms')
+    expected = defence + [pair for pairs in requests.values() for pair in pairs] + requests['market']
     expect(sorted(clause.findall(commands)) == sorted(expected)
            and len(re.findall(r'\bhas_term_value\s*=', commands)) == len(expected),
            'Unreviewed or malformed agreement clause')
@@ -3990,6 +4049,23 @@ def check(game, docs):
     commands = assigned.sub(r'num_pops_assigned_to_job = { value \1 }',commands)
     commands = check_claim_war(base, docs, finance, commands)
     commands = check_agreement_clauses(base, docs, finance, commands)
+    # These are fields of one validated trigger and one ordered iterator.
+    # Never whitelist them as free-standing engine commands.
+    side = re.compile(r'\bis_war_participant\s*=\s*\{\s*war\s*=\s*from\s+side\s*=\s*defenders\s*\}')
+    expect('war = <target> side = attackers/defenders/<target>' in read(docs/'triggers.log')
+           and side.search(finance['sh_w134_subject_principal']) and len(side.findall(commands))==1,
+           'Review original war identity on the defending side')
+    commands = side.sub('is_war_participant = { }',commands)
+    ranking = re.compile(r'\bposition\s*=\s*0\s+order_by\s*=\s*value:count_owned_pop_job_type\|JOB_TYPE\|miner\|')
+    expect('ordered_owned_colony - ' in read(docs/'effects.log')
+           and 'order_by = value:count_owned_pop_job_type|JOB_TYPE|$JOB$|' in
+               read(base/'scripted_effects'/'forceofwill_scripted_effects.txt')
+           and re.search(r'\bcount_owned_pop_job_type\s*=\s*\{[^}]*trigger\s*=\s*num_assigned_jobs',
+                         read(base/'script_values'/'09_script_values_forceofwill.txt'))
+           and len(ranking.findall(commands))==1 and
+           ranking.search(read(local/'scripted_effects'/'sihai_mine134.txt')),
+           'Review one ranked mine, job and population source')
+    commands = ranking.sub('',commands)
     # Only the narrowly scoped, vanilla single-treaty form is used.
     migration = re.compile(r'clear_relations\s*=\s*\{\s*target\s*=\s*from\s+relations\s*=\s*\{\s*migration_access\s*\}\s*\}')
     stock = read(base/'scripted_effects'/'first_contact_dlc_effects.txt')

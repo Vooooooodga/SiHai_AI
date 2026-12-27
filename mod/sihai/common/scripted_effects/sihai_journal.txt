@@ -1,0 +1,28 @@
+# Only after the public agreement and the single original address match.
+sh_journal134_report = {
+    random_relation = {
+        limit = { sh_journal134_partner = yes }
+        root = {
+            create_message = {
+                type = SIHAI_START localization = $TEXT$ target = prev days = $DAYS$
+                variable = { type = name localization = SIHAI_PEER scope = prev }
+            }
+        }
+    }
+}
+
+# No extra reminder. The next scheduled check will report the interruption.
+sh_journal134_invalidate = {
+    if = {
+        limit = { has_country_flag = sh_journal134_field }
+        remove_country_flag = sh_journal134_arrived
+        set_timed_country_flag = { flag = sh_journal134_broken days = 390 }
+        log = "SIHAI JOURNAL field continuity lost"
+    }
+    else = { remove_country_flag = sh_journal78_window }
+}
+sh_journal134_clear = {
+    remove_country_flag = sh_journal134_field
+    remove_country_flag = sh_journal134_arrived
+    remove_country_flag = sh_journal134_broken
+}

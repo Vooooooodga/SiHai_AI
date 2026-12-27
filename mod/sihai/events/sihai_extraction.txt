@@ -8,8 +8,15 @@ country_event = {
     trigger = { has_global_flag = sh_runtime40_ready sh_028_active = yes has_country_flag = sh_ore28_watch }
     immediate = {
         if = {
+            limit = {
+                has_country_flag = sh_mine134_due
+                timed_flag_days_left = { flag = sh_mine134_due value <= 13 }
+            }
+            sh_mine134_review = yes
+        }
+        else_if = {
             limit = { sh_ore28_case = no }
-            log = "SIHAI EXTRACTION day 64 case closed [Root.GetName]"
+            log = "SIHAI134 MINE no_sample"
         }
         else_if = {
             limit = { sh_mode30_supply = yes sh_ore28_room = yes }

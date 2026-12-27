@@ -439,8 +439,8 @@ country_event = {
             limit = { exists = from NOT = { has_country_flag = sh_war28_receipt@from } }
             sh_war28_record = { PEER = from RESULT = lost ATTACKER = fromfrom.attacker DEFENDER = fromfrom.defender }
             sh_war130_remember = { RESULT = lost }
+            sh_w30_resolve = { RESULT = lost }
         }
-        sh_w30_resolve = { RESULT = lost }
         if = {
             limit = { sh_writ28_campaign = yes }
             log = "SIHAI WAR attacker / defender [Root.GetName] / [From.GetName]"
@@ -464,8 +464,8 @@ country_event = {
             limit = { exists = from NOT = { has_country_flag = sh_war28_receipt@from } }
             sh_war28_record = { PEER = from RESULT = won ATTACKER = fromfrom.attacker DEFENDER = fromfrom.defender }
             sh_war130_remember = { RESULT = won }
+            sh_w30_resolve = { RESULT = won }
         }
-        sh_w30_resolve = { RESULT = won }
         set_timed_country_flag = { flag = sh_recent_win days = 540 }
         if = {
             limit = { exists = from has_communications = from }

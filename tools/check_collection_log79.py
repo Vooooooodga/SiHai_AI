@@ -292,7 +292,8 @@ def coverage118(records):
 
 EVIDENCE_PREFIXES=('SIHAI WAR ', 'SIHAI CAMPAIGN ', 'SIHAI PORT ', 'SIHAI ARSENAL ',
                    'SIHAI PASS ', 'SIHAI ACCORD ', 'SIHAI RECIPROCITY ', 'SIHAI131 ',
-                   'SIHAI130 WAR ', 'SIHAI132 ', 'SIHAI133 MARKET ', 'SIHAI MEMORY ')
+                   'SIHAI130 WAR ', 'SIHAI132 ', 'SIHAI133 MARKET ', 'SIHAI MEMORY ',
+                   'SIHAI134 MINE ', 'SIHAI134 WAR subject ', 'SIHAI JOURNAL field ')
 
 
 def report_execution(records):
@@ -301,6 +302,11 @@ def report_execution(records):
     snapshots=Counter()
     for _,msg in records:
         if not msg.startswith(EVIDENCE_PREFIXES):
+            continue
+        if msg.startswith('SIHAI134 WAR subject '):
+            result=re.match(r'SIHAI134 WAR subject (bound|won|lost)(?: |$)', msg)
+            if result:
+                observations['subject '+result[1]]+=1
             continue
         if msg.startswith('SIHAI131 '):
             sample=re.fullmatch(r'SIHAI131 (PROBE d(?:30|120|225)|REFIT) ([a-z_]+) country=.*',msg)
@@ -329,6 +335,19 @@ def report_execution(records):
           '开境后确认',n('ACCORD own border open')+n('PASS opened'),
           '此前已开境',n('ACCORD already open, no new grant'),'撤回后确认',n('RECIPROCITY ended own grant'))
     print('重算请求不证明舰队调动，配装偏好不证明下单。原已开放与复查不计作新开境。')
+    if any(k.startswith('subject ') for k in observations):
+        print('附庸主攻绑定',observations['subject bound'],'胜',observations['subject won'],
+              '负',observations['subject lost'],'胜负已计入计划进攻，绑定不代表战果。')
+    for label, heading, keys in (
+        ('SIHAI134 MINE ', '本国矿业复查',
+         ('capital','colony','no_sample','missing','invalid','no_hire','local_flat',
+          'national_flat','no_shortage','improved','waited','external')),
+        ('SIHAI JOURNAL field ', '玩家科研船考察',
+         ('selected','arrival','continuity lost','interrupted at half year',
+          'completed','no arrival','interrupted at year end'))):
+        counts={k:observations[label+k] for k in keys if observations[label+k]}
+        if counts:
+            print(heading,counts)
     if observations['SIHAI133 MARKET ticket']:
         print('月度采购看到提议', observations['SIHAI133 MARKET ticket'],
               '本国状态允许', observations['SIHAI133 MARKET permitted'],

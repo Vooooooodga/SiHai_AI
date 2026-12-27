@@ -126,10 +126,12 @@ def prepare(game,entries,order):
         # The two questions can share an operation, never a receipt.
         # Retain the original treaty flag names for pending reviews.
         questions = (
-            ('sh130_terms', 'sh130_human', 'sh130_review', 'sihaioperation92.5', 'SIHAI130 TERMS'),
-            ('sh130_fleet', 'sh130_fleet_human', 'sh130_review_fleet', 'sihaioperation92.6', 'SIHAI92 GAP'),
+            ('sh130_terms', 'sh130_human', 'sh130_review', 'sihaioperation92.5', 'SIHAI130 TERMS',
+             'treaties', 'diplomatic_pacts'),
+            ('sh130_fleet', 'sh130_fleet_human', 'sh130_review_fleet', 'sihaioperation92.6', 'SIHAI92 GAP',
+             'fleet', 'relative_fleet'),
         )
-        for stamp, human, receipt, event_id, label in questions:
+        for stamp, human, receipt, event_id, label, question, intel in questions:
             if number==3:
                 scheduled = '\n                log = "SIHAI92 GAP scheduled [This.GetName]"' if stamp=='sh130_fleet' else ''
                 review = f"""owner = {{
@@ -141,7 +143,30 @@ def prepare(game,entries,order):
                 country_event = {{ id = {event_id} days = 1 scopes = {{ from = root.spynetwork.target }} }}{scheduled}
             }}"""
             else:
-                review = 'spynetwork.target = { log = "'+label+' cancelled [Root.Owner.GetName] / [This.GetName]" }'
+                # A late cancellation may outlive the original window and
+                # country cooldown. Use the operation's own controller stamp.
+                # Leave core cancellations to sihaiwater.13 in either hook order.
+                review = f"""spynetwork.target = {{ log = "{label} cancelled [Root.Owner.GetName] / [This.GetName]" }}
+            if = {{
+                limit = {{
+                    sh_matched_finish = no
+                    OR = {{
+                        AND = {{ has_espionage_operation_flag = {human} root.spynetwork.target = {{ sh_player28 = yes }} }}
+                        AND = {{ NOT = {{ has_espionage_operation_flag = {human} }} root.spynetwork.target = {{ sh_active = yes }} }}
+                    }}
+                    owner = {{
+                        is_at_war = no
+                        sh_observer28_pair = {{ PEER = root.spynetwork.target }}
+                        NOR = {{
+                            has_country_flag = sh_cancel@root.spynetwork.target
+                            has_country_flag = sh130_pause_{question}@root.spynetwork.target
+                            sh_trend_fresh = {{ PEER = root.spynetwork.target INTEL = {intel} }}
+                        }}
+                    }}
+                }}
+                owner = {{ set_timed_country_flag = {{ flag = sh130_pause_{question}@root.spynetwork.target days = 540 }} }}
+                spynetwork.target = {{ log = "SIHAI130 RETRY cancelled_{question} [Root.Owner.GetName] / [This.GetName]" }}
+            }}"""
             callback+=f"""
         if = {{
             limit = {{
@@ -156,9 +181,10 @@ def prepare(game,entries,order):
             remove_espionage_operation_flag = {human}
         }}"""
         terminal=segment.replace(tag,tag+callback)
-        for stamp, _, _, event_id, _ in questions:
+        for stamp, _, _, event_id, _, question, _ in questions:
             need(terminal.count('remove_espionage_operation_flag = '+stamp+'@root.spynetwork.target')==1
-                 and terminal.count('id = '+event_id)==int(number==3),
+                 and terminal.count('id = '+event_id)==int(number==3)
+                 and terminal.count('SIHAI130 RETRY cancelled_'+question+' ')==int(number==4),
                  'Review ordinary receipt '+stamp+' '+phase)
         after=after[:start]+terminal+after[end:]
     # Avoid collapsing identical same-day skip messages from different countries.

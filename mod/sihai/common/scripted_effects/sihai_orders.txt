@@ -491,6 +491,8 @@ sh_jobs60_lost = {
     if = {
         limit = { exists = planet }
         planet = {
+            remove_planet_flag = sh_mine134_home@$WHO$
+            remove_planet_flag = sh_mine134_other@$WHO$
             remove_planet_flag = sh_product58_gain@$WHO$
             remove_planet_flag = sh_product78_flat@$WHO$
             remove_planet_flag = sh_jobs60_due@$WHO$
