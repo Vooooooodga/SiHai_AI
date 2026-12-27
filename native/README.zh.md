@@ -51,12 +51,12 @@ clang++ -std=c++17 -O2 -Wall -Wextra -Wpedantic -Werror -arch arm64 \
 |---|---|
 |原舰队与编制|先核对[国家持有的舰队](https://github.com/IanHeinrich/stellaris-galaxy-forge/blob/main/docs/format-notes.md#L2422-L2427)，再核对[模板反向引用和国家的模板列表](https://github.com/IanHeinrich/stellaris-galaxy-forge/blob/main/docs/format-notes.md#L356-L360)。|
 |设计与实舰|逐舰核对所在舰队编号。设计编号参考 [Companion 的读取顺序](https://github.com/gitmaan/stellaris-companion/blob/main/stellaris_save_extractor/military.py#L893-L929)。目标数量的候选字段来自[社区解析工具示例](https://github.com/pjmagee/paradox-clausewitz-save#readme)。尚未证实本机 AI 模板包含同样的字段。|
-|船坞|按[基地的独立船坞引用](https://github.com/IanHeinrich/stellaris-galaxy-forge/blob/main/docs/format-notes.md#L374-L380)查队列，核对基地所属舰队和队列所有者。根据[项目表](https://github.com/IanHeinrich/stellaris-galaxy-forge/blob/main/docs/format-notes.md#L567-L569)回查条目，按原顺序列项目编号、已知字段名和结构计数，检查重复引用。公开示例涉及前哨站和行星，尚未确认非空船坞的具体字段。|
+|船坞|按[基地的独立船坞引用](https://github.com/IanHeinrich/stellaris-galaxy-forge/blob/main/docs/format-notes.md#L374-L380)查队列，核对基地所属舰队和队列所有者。根据[项目表](https://github.com/IanHeinrich/stellaris-galaxy-forge/blob/main/docs/format-notes.md#L567-L569)回查条目，检查重复引用。非空队列按[社区记录的造舰字段](https://github.com/MattMills/stellarstellaris-win/blob/master/docs/shipbuilding.md#L37-L49)逐项核对队列、建造地点、项目类型、设计和付款国。付款方不同、项目无法识别和符合候选结构的本国军舰分别列出。4.6.2 尚待核实。|
 
-模板与名册分别按设计编号汇总缺额和超编，逐条查设计表和舰体类型。模板目标为零、条目失效或存在未识别的设计时不能推算采购量。手工选取、非空队列中无法确认用途的项目最多只能作为部分证据。返回 0 仅说明自动观察记录的指定关联与数字可读、所查队列明确为空，3 表示仅有部分信息，2 表示输入或身份核对失败，64 表示参数错误。某时刻的船坞条目不能证明增援目的、来源、下单、扣费或完成。无法得知已在路上的军舰数时，不把编制差额当成采购量。
+模板与名册分别按设计编号汇总缺额和超编，逐条查设计表和舰体类型。模板目标为零、条目失效或存在未识别的设计时不能推算采购量。手工选取或任何非空队列都只算部分证据。进度和资源字段缺省不当成零，资源条目不当成实际支出。返回 0 仅说明自动观察记录的指定关联与数字可读、所查队列明确为空，3 表示仅有部分信息，2 表示输入或身份核对失败，64 表示参数错误。某时刻的船坞条目不能证明增援目的、来源、下单、扣费或完成。无法得知已在路上的军舰数时，不把编制差额当成采购量。
 
 ## 已核对
 
-在 Apple Silicon 上编译通过。用两段 1.0.0 实机日志按事件原文独立复核，首段有 4 条战线损舰和 8 条战时同类舰完工，续局有 3 条和 2 条。两次均返回 3，旧日志没有同舰体追踪。RC8 玩家合集与隔离副本已经生成并通过脚本静态检查。尚无新版观察事件的实机数据。
+在 Apple Silicon 上编译通过。用两段 1.0.0 实机日志按事件原文独立复核，首段有 4 条战线损舰和 8 条战时同类舰完工，续局有 3 条和 2 条。两次均返回 3，旧日志没有同舰体追踪。RC9 玩家合集与隔离副本已经生成并通过脚本静态检查。尚无新版观察事件的实机数据。
 
 两份工具通过 Mac arm64 编译、Clang 静态分析和 Mac x86_64 语法检查。未用真实游戏状态验证任何字段关联，未进行 Windows 验证。输出的标记只代表取样当时的筛选结果，不证明当前身份或控制权。

@@ -84,6 +84,45 @@ def trace_market(mod):
     src=src.replace(gate,note+gate)
     src=src.replace(checked,checked+'    log = "SIHAI133 MARKET permitted"\n')
     src=src.replace(fallback,'    else = {\n      log = "SIHAI133 MARKET original"\n      sh133_market_food = yes\n')
+    # In the observer only, read the buyer's own stocks around the single
+    # priority call. The routine remains unconditional and unchanged.
+    site='      else = { log = "SIHAI133 MARKET quote minerals" }\n'
+    buy='      sh133_market_minerals = yes\n'
+    need(src.count(site+buy)==1 and 'sh140_obs_' not in src, 'Review priority mineral observation')
+    before='''      if = {
+        limit = { has_country_flag = sh_tight140_market }
+        export_resource_stockpile_to_variable = { resource = trade variable = sh140_obs_trade }
+        export_resource_stockpile_to_variable = { resource = minerals variable = sh140_obs_ore }
+      }
+'''
+    after='''      if = {
+        limit = { has_country_flag = sh_tight140_market }
+        export_resource_stockpile_to_variable = { resource = trade variable = sh140_obs_paid }
+        export_resource_stockpile_to_variable = { resource = minerals variable = sh140_obs_received }
+        if = {
+          limit = {
+            is_variable_set = sh140_obs_trade
+            is_variable_set = sh140_obs_paid
+            is_variable_set = sh140_obs_ore
+            is_variable_set = sh140_obs_received
+          }
+          if = {
+            limit = {
+              check_variable = { which = stellarai_market_bought_minerals value = 1 }
+              check_variable = { which = stellarai_market_purchase_count value > 0 }
+              check_variable = { which = sh140_obs_paid value < sh140_obs_trade }
+              check_variable = { which = sh140_obs_received value > sh140_obs_ore }
+            }
+            log = "SIHAI133 MARKET exchanged minerals"
+          }
+          else = { log = "SIHAI133 MARKET unproven minerals" }
+        }
+        else = { log = "SIHAI133 MARKET unreadable minerals" }
+'''
+    for key in ('trade','paid','ore','received'):
+        name='sh140_obs_'+key
+        after+='        if = { limit = { is_variable_set = '+name+' } clear_variable = '+name+' }\n'
+    src=src.replace(site+buy,site+before+buy+after+'      }\n')
     f.write_text(src,encoding='utf-8')
 
 

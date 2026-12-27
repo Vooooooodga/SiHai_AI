@@ -7,13 +7,20 @@ country_event = {
     trigger = { has_global_flag = sh_runtime40_ready sh_discretionary = yes }
     immediate = {
         random_relation = {
-            limit = { sh_pressure = yes }
+            # A claim-only review competes in this same annual slot. Only
+            # the live nomination can admit an otherwise neutral neighbour.
+            limit = {
+                OR = {
+                    sh_pressure = yes
+                    AND = { sh_w130_observe = yes sh_w140_claim_review = yes }
+                }
+            }
             weights = {
                 base = 1
                 modifier = { factor = 4 sh_w130_observe = yes }
                 modifier = { factor = 2 root = { has_rival = prev } }
                 modifier = { factor = 1.6 root = { sh_question62_case = { PEER = prev } } }
-                # Same annual slot. A missing reading is not a threat by itself.
+                # A missing reading is not a threat by itself.
                 modifier = {
                     factor = 1.55
                     root = { sh_fog45_doubt = { PEER = prev } }
@@ -94,15 +101,26 @@ country_event = {
         exists = from
         has_country_flag = sh_observing
         has_country_flag = sh_observe@from
-        from = { sh_pressure = yes }
+        # The 375-day nomination can expire during the 60-day wait. Only
+        # the 75-day receipt for this selected neighbour can carry it over.
+        OR = {
+            from = { sh_pressure = yes }
+            AND = {
+                has_country_flag = sh_w130_follow@from
+                from = { sh_w130_open = yes sh_w140_claim_review = yes }
+            }
+        }
         sh_deficit = no
         is_at_war = no
     }
     immediate = {
         remove_country_flag = sh_observing
         remove_country_flag = sh_observe@from
-        sh_border_review = yes
-        sh_read_position = yes
+        if = {
+            limit = { from = { sh_pressure = yes } }
+            sh_border_review = yes
+            sh_read_position = yes
+        }
         if = {
             limit = { has_country_flag = sh_w130_follow@from }
             remove_country_flag = sh_w130_follow@from
@@ -113,7 +131,7 @@ country_event = {
             else = { log = "SIHAI130 FOLLOW unresolved [Root.GetName] / [From.GetName]" }
         }
         if = {
-            limit = { sh_fog45_doubt = { PEER = from } }
+            limit = { from = { sh_pressure = yes } sh_fog45_doubt = { PEER = from } }
             log = "SIHAI FOG contrary signal under uncertainty [Root.GetName] / [From.GetName]"
         }
         if = {
@@ -125,13 +143,14 @@ country_event = {
             }
             # Retain the old impression, withdraw current claims on the budget.
             sh_view28_fleet_end = { PEER = from }
-            if = { limit = { sh_hedge28_case = yes } sh_hedge28_choice = yes }
+            if = { limit = { from = { sh_pressure = yes } sh_hedge28_case = yes } sh_hedge28_choice = yes }
         }
         set_timed_country_flag = { flag = sh_pace days = 90 }
         # Only an alternative to an otherwise feasible investigation.
         # A cooperative signal never waives our own consent or cost tests.
         if = {
             limit = {
+                from = { sh_pressure = yes }
                 sh_consult70_window = yes
                 sh_inquest28_can_ask = yes
             }
@@ -143,6 +162,12 @@ country_event = {
                 NOT = { has_stale_intel = { who = from intel = relative_fleet } }
             }
             sh_assess_visible = yes
+        }
+        # Our claim alone cannot trigger consultation, hedging, an
+        # investigation or a new reading from stale information.
+        else_if = {
+            limit = { from = { sh_pressure = no } }
+            log = "SIHAI130 FOLLOW public_only [Root.GetName] / [From.GetName]"
         }
         else_if = {
             limit = { has_country_flag = sh_edge_gap }

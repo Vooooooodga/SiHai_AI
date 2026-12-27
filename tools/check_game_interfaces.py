@@ -590,17 +590,27 @@ def check_inquiry(events, effects, triggers):
                    'from = { has_source_for_sihai = yes }','id = sihaiwater.440 days = 1 scopes = { from = from }')
            and events[5].index('sihaiwater.440') < events[5].index('sh_forget = yes')
            and has(events[440],'sh_028_active = yes exists = from has_country_flag = sh_pivot28_due has_country_flag = sh_pivot28_peer@from',
-                   'sh_pivot28_ready = yes','sh_ore28_choose = yes','sh_staff28_try = { JOB = miner MIN = 50 }',
-                   'factor = 0 sh_inquiry28_liquid = no','factor = 0 has_country_flag = sh_quote_lock',
-                   'flag = sh_quote_lock days = 360','flag = sh_inquiry28_urgent days = 28',
+                   'sh_pivot28_ready = yes','flag = sh_tight140_market days = 32',
+                   'flag = sh_tight140_peer@from days = 32','flag = sh_tight140_human days = 32',
+                   'flag = sh_quote_lock days = 360',
                    'flag = sh_pace days = 90','sh_pivot28_cancel = { PEER = from }')
-           and not delays(events[440],440) and 'sh_debit' not in events[440]
-           and has(triggers['sh_pivot28_ready'],'sh_staff28_room = yes','sh_wait_possible = yes',
-                   'has_country_flag = sh_funds28_local','has_country_flag = sh_source@from',
+           and not delays(events[440],440)
+           and not any(k in events[440] for k in ('sh_debit','sh_staff28','sh_ore28','add_resource','sh_inquiry28_urgent'))
+           and has(triggers['sh_tight140_available'],'sh_mode30_supply = yes','sh_wait_possible = yes',
+                   'sh_inquiry28_liquid = yes','sh_urgent_front = no','has_country_flag = sh_funds28_local',
+                   'has_country_flag = sh_confirmed_short','sh_due46 = { GOOD = minerals MONTHS = 12 }')
+           and has(triggers['sh_pivot28_ready'],'sh_executive_room = yes','sh_tight140_available = yes',
+                   'has_country_flag = sh_quote_lock','has_country_flag = sh_source@from',
                    'has_country_flag = sh_pivot28_human from = { sh_player28_supplier = yes }',
                    'NOT = { has_country_flag = sh_pivot28_human } from = { sh_contact = yes }')
+           and has(triggers['sh_tight140_ticket'],'sh_tight140_available = yes','any_relation = {',
+                   'flag = sh_tight140_peer@prev value > 1','has_country_flag = sh_source@prev',
+                   'sh_player28_supplier = yes','sh_contact = yes','flag = sh_tight140_market value > 1')
+           and all('sh_tight140_cancel = { PEER = $PEER$ }' in effects[k] for k in ('sh_mineral28_cancel','sh_break_contact'))
+           and all('sh_tight140_end = yes' in effects[k] for k in ('sh_inquiry28_end','sh_funds28_end','sh_tight140_cancel','sh_tight140_consume'))
+           and has(effects['sh_tight140_end'],'remove_country_flag = sh_tight140_market','remove_country_flag = sh_tight140_human')
            and 'remove_country_flag = sh_pivot28_due' in effects['sh_funds28_end'],
-           'Review tight reply, domestic decision, identity and interruption')
+           'Review tight reply, one market decision, identity and interruption')
     # Walk local trigger calls from the address declarations, not merely
     # the files containing their names. This is not a full information-flow proof.
     def reachable(body):
@@ -1756,7 +1766,8 @@ def check_reports(base, local, events, links, ids, docs):
     pieces(bodies[9801],'remove_country_flag = sh_w98_wait','sh_mode30_civil = no','sh_task290_busy = yes',
            'exists = from is_neighbor_of = from from = { sh_w30_contact = yes }','sh_w30_ready = no',
            'sh_yard_alternative = no','sh_risk46 = { MONTHS = 24 }','from = { root = { sh_w98_commit = yes } } sh_mode30_enter = { CODE = 4 }')
-    expect(not any(k in bodies[9801] for k in ('random_', 'country_event =', 'sh_rally48_try','sh_w30_plan')),
+    pieces(bodies[9801],'sh_mode30_enter = { CODE = 4 } if = { limit = { sh_mode30_muster = yes has_country_flag = sh_w30_muster } sh_rally48_try = yes }')
+    expect(bodies[9801].count('sh_rally48_try')==1 and not any(k in bodies[9801] for k in ('random_', 'country_event =','sh_w30_plan')),
            'Do not redraw or reschedule the deferred pair')
     for key in ('sh_aim31_clear','sh_mode30_enter','sh_reopen','sh_role65_review','sh_retire28'):
         pieces(effects[key],'remove_country_flag = sh_w98_wait')
@@ -2254,7 +2265,18 @@ def check_reports(base, local, events, links, ids, docs):
     pieces(triggers['sh_question62_case'], 'sh_mode30_civil = yes', 'has_country_flag = sh_question62_due',
            'has_country_flag = sh_trace44_live','has_truce = $PEER$','has_communications = $PEER$',
            'has_stale_intel = { who = $PEER$ intel = relative_fleet }','sh_risk46 = { MONTHS = 24 }')
-    pieces(bodies[10], 'limit = { sh_pressure = yes }', 'sh_question62_case = { PEER = prev }')
+    pieces(bodies[10], 'limit = { OR = { sh_pressure = yes AND = { sh_w130_observe = yes sh_w140_claim_review = yes } } }',
+           'sh_question62_case = { PEER = prev }')
+    pieces(triggers['sh_w140_claim_review'], 'has_claim = prev', 'is_pacifist = no',
+           'sh_w89_mandate = yes', 'sh_mode30_civil = yes', 'sh_urgent_front = no')
+    pieces(effects['sh_w130_nominate'],'sh_w130_open = yes',
+           'OR = { sh_pressure = yes sh_w140_claim_review = yes } root = { NOT = { sh_trend_fresh = { PEER = prev INTEL = relative_fleet } } }')
+    pieces(bodies[11], 'has_country_flag = sh_w130_follow@from from = { sh_w130_open = yes sh_w140_claim_review = yes }',
+           'limit = { from = { sh_pressure = yes } } sh_border_review = yes sh_read_position = yes',
+           'limit = { from = { sh_pressure = yes } sh_hedge28_case = yes }',
+           'from = { sh_pressure = yes } sh_consult70_window = yes',
+           'NOT = { has_stale_intel = { who = from intel = relative_fleet } } } sh_assess_visible = yes',
+           'else_if = { limit = { from = { sh_pressure = no } }')
     pieces(effects['sh_focus28_border'], 'flag = sh_question62_seen@prev days = 165')
     pieces(effects['sh_inquest28_decide'], 'has_country_flag = sh_question62_seen@from',
            'sh_question62_case = { PEER = from }','sh_last_envoy = no','remove_country_flag = sh_question62_due',
@@ -3500,14 +3522,14 @@ def check_extraction(base, local, docs):
         require(sources, 'sh_staff31_industry = { SITE = sh_staff31_'+job+' JOB = '+job+' TYPE = '+designation+' }')
         require(read(path/'sihai_employment.txt'), 'sh_staff28_site = { JOB = '+job+' MIN = 50 }')
     require(employ['sh_staff31_industry'],'$SITE$ = yes','sh_staff31_apply = { JOB = $JOB$ }')
-    expect(sorted(calls)==sorted(list(expected.items())+[('miner','50')]*4+[('technician','50'),('farmer','50')]*2) and set(expected)<=jobs,
+    expect(sorted(calls)==sorted(list(expected.items())+[('miner','50')]*3+[('technician','50'),('farmer','50')]*2) and set(expected)<=jobs,
            'Review vacancy thresholds and stock job names')
     expect(len(re.findall(r'\bcheck_planet_employment\s*=',sources))==1
            and len(re.findall(r'\bsh_staff28_evaluate\s*=',sources))==5,
            'Review extra job evaluation or caller')
     require(action['sh_ore28_choose'],'sh_staff28_try = { JOB = miner MIN = 50 }')
     step='sh_ore28_choose = yes if = { limit = { sh_free = yes NOT = { has_country_flag = sh_local_lock } } sh_ore28_develop = yes }'
-    for fn,n in [('sihai_extraction.txt',2),('sihai_minerals.txt',1)]:
+    for fn,n in [('sihai_extraction.txt',2),('sihai_minerals.txt',0)]:
         text=compact(TEXT.sub(' ',read(evt/fn)))
         expect(text.count(step)==n==text.count('sh_ore28_develop = yes'), 'Mining budget must be rechecked')
     require(defs(read(path/'sihai_market.txt'))['sh_inquiry28_local'],'sh_mine134_same = yes')

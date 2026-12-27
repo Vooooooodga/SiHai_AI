@@ -265,6 +265,57 @@ void composition(Text tpl, const Rows& ships, const Ids& present, const Rows& de
               << "。不同设计不抵消，尚未核减在建、在途或改装。\n";
 }
 
+// Cross-check a candidate item independently of the roster and template.
+// The public 4.5.2 examples are hypotheses for 4.6.2. Even a full match
+// here has no information about who submitted an order, or its destination.
+Text decimal(Text t) {
+    t=unquote(t);
+    check(!t.empty() && t.size()<=28 && t.front()!='.' && t.back()!='.',"数值长度或格式未知");
+    bool dot=false;
+    for (char c : t) {
+        if (c=='.' && !dot) dot=true;
+        else check(c>='0' && c<='9',"未知的非负数字格式");
+    }
+    return t;
+}
+Text family_of(Text size) {
+    // design_size validated the exact family and any growth suffix.
+    return size.substr(0,size.find("_stage_"));
+}
+struct YardItem {
+    Id design, payer;
+    Text size, progress, needed;
+    std::vector<std::pair<Text,Text>> amounts;
+};
+YardItem read_ship_item(Text item, Id queue, Id base, const Rows& designs) {
+    check(number(field(item,"queue"))==queue,"项目未回指当前船坞队列");
+    std::size_t kinds=0;
+    each(contents(item),[&](Text k, Text) {
+        if (k.substr(0,10)=="buildable_") ++kinds;
+    });
+    const auto build=field(item,"buildable_ship");
+    check(kinds==1 && !build.empty(),"没有唯一造舰项目类型");
+    check(number(field(field(build,"orbitable"),"starbase"))==base,"项目建造地点与所属基地不符");
+    const auto impl=field(build,"ship_design_implementation");
+    const auto design=number(field(impl,"design"));
+    auto upgrade=field(impl,"upgrade");
+    check(upgrade.empty() || number(upgrade,true)==null_id,"项目可能为升级，跳过新造统计");
+    check(field(build,"ship_design").empty() || number(field(build,"ship_design"))==design,
+          "项目存在另一设计编号");
+    YardItem result{design,number(field(item,"paying_country")),design_size(designs,design),{},{},{}};
+    // Omitted numeric fields might be defaults. Never coerce them to 0.
+    auto progress=field(item,"progress"), needed=field(item,"progress_needed");
+    if (!progress.empty()) result.progress=decimal(progress);
+    if (!needed.empty()) result.needed=decimal(needed);
+    auto resources=field(item,"resources");
+    for (Text key : {"alloys","food","minerals","energy","trade","volatile_motes",
+                      "exotic_gases","rare_crystals","dark_matter","living_metal","zro"}) {
+        auto v=field(resources,key);
+        if (!v.empty()) result.amounts.emplace_back(key,decimal(v));
+    }
+    return result;
+}
+
 // Count the shape of the direct fields, never echo arbitrary keys or values.
 // A populated block is not yet evidence of a ship order or its destination.
 // Familiar field names from other tables are only hints for a future
@@ -296,7 +347,7 @@ Shape item_shape(Text item) {
 // A base's own build_queue can contain buildings and modules. Keep it out
 // of the results but reject any alias of a selected shipyard queue.
 bool shipyards(Text stations, Text construction, Id owner, const Ids& owned, const Rows& ships,
-               const Rows& fleets) {
+               const Rows& fleets, const Rows& designs, Text loss) {
     auto bases=rows(field(stations,"starbases"));
     auto queues=rows(field(field(construction,"queue_mgr"),"queues"));
     auto items=rows(field(field(construction,"item_mgr"),"items"));
@@ -341,6 +392,7 @@ bool shipyards(Text stations, Text construction, Id owner, const Ids& owned, con
         check(list(field(live(fleets,sf),"ships")).count(station),"基地舰队名册不一致");
         auto queue=live(queues,qid);
         check(number(field(queue,"owner"))==owner,"本国基地与船坞队列所有者不一致");
+        check(unquote(field(queue,"type"))=="ships","未能核对造舰队列类型");
         check(queue_refs.at(qid)==1,"船坞队列被其他基地或建设队列引用");
         ++found;
         auto entries=field(queue,"items");
@@ -368,20 +420,57 @@ bool shipyards(Text stations, Text construction, Id owner, const Ids& owned, con
             });
         }
     }
+    std::size_t eligible=0, same=0, foreign=0, unclear=0;
     for (const auto& [qid,order] : pending) {
+        const auto queue=live(queues,qid);
+        auto disabled=unquote(field(queue,"disabled"));
         std::cout << "基地 " << selected.at(qid) << "，船坞队列 " << qid
-                  << "，原列表项目数 " << order.size() << "。\n";
+                  << "，原列表项目数 " << order.size()
+                  << (disabled=="yes" ? "，停用" : disabled=="no" ? "，未停用" : "，启用情况未知")
+                  << "。\n";
         std::size_t position=0;
         for (Id id : order) {
             check(item_refs.at(id)==1,"项目在队列中的位置不唯一");
-            auto shape=item_shape(live(items,id));
-            std::cout << "  序位 " << ++position << "，项目 " << id << "，标量字段 " << shape.scalars
+            const auto raw=live(items,id);
+            std::cout << "  序位 " << ++position << "，项目 " << id;
+            try {
+                const auto item=read_ship_item(raw,qid,selected.at(qid),designs);
+                std::cout << "，候选设计 " << item.design << "，舰型 " << item.size
+                          << "，记录付款国 " << item.payer;
+                if (item.payer==owner) {
+                    ++eligible;
+                    if (!loss.empty() && family_of(item.size)==loss) {
+                        ++same;
+                        std::cout << "，与战损同类";
+                    }
+                } else {
+                    ++foreign;
+                    std::cout << "，付款国不同，不计入本国";
+                }
+                std::cout << "，进度 " << (item.progress.empty() ? Text("?") : item.progress)
+                          << "/" << (item.needed.empty() ? Text("?") : item.needed);
+                for (const auto& [key,value] : item.amounts) std::cout << "，" << key << "=" << value;
+                if (item.amounts.empty()) std::cout << "，资源项未知";
+                std::cout << "。\n";
+                continue;
+            } catch (const Invalid& e) {
+                ++unclear;
+                std::cout << "，" << e.what();
+            }
+            auto shape=item_shape(raw);
+            std::cout << "，标量字段 " << shape.scalars
                       << "，子块 " << shape.blocks << "，匿名项 " << shape.anonymous;
             for (std::size_t i=0; i<familiar.size(); ++i) {
                 if (!shape.kinds[i].empty()) std::cout << "，" << familiar[i] << "（" << shape.kinds[i] << "）";
             }
             std::cout << "。类型和目标未核实。\n";
         }
+    }
+    if (!item_refs.empty()) {
+        std::cout << "已列队列中，符合旧版结构且本国付款的候选军舰 " << eligible;
+        if (!loss.empty()) std::cout << "，其中与战损同类 " << same;
+        std::cout << "，其他付款国 " << foreign << "，未分类 " << unclear
+                  << "。项目可早于战损，资源记录不证明扣款，未确认目标舰队。\n";
     }
     // Other incomplete queues must not hide any readable entries above.
     check(!unassigned, "存在无法确认归属的基地，已排除");
@@ -405,6 +494,7 @@ bool audit(Text data, std::optional<std::pair<Id,Id>> pair) {
     validate_date(date);
     auto countries=rows(sections["country"]), fleets=rows(sections["fleet"]), ships=rows(sections["ships"]);
     Id owner, origin;
+    Text lost;
     if (pair) {
         owner=pair->first;
         origin=pair->second;
@@ -421,7 +511,7 @@ bool audit(Text data, std::optional<std::pair<Id,Id>> pair) {
         check(marked(source,"sh_start") && marked(source,"sh_campaign_028") &&
               !marked(source,"sihai_l3_initial_ai") && !marked(source,"sihai_l4_initial") &&
               !marked(source,"sh_retired"),"无法核对观察国四海登记");
-        const auto lost=loss_family(source);
+        lost=loss_family(source);
         std::cout << (marked(source,"sh138_sample_replacement") ? "战后选择补造时取样。" : "战损时取样。")
                   << "取样时符合四海常规 AI 战损标记，损失舰型 " << lost
                   << "。当前 AI 身份、控制权及实际观察时长未知。\n";
@@ -473,9 +563,9 @@ bool audit(Text data, std::optional<std::pair<Id,Id>> pair) {
         std::cout << "模板编制未知。" << e.what() << "。\n";
     }
     try {
-        if (!shipyards(sections["starbase_mgr"],sections["construction"],owner,owned,ships,fleets)) {
+        if (!shipyards(sections["starbase_mgr"],sections["construction"],owner,owned,ships,fleets,designs,lost)) {
             complete=false;
-            std::cout << "船坞项目非空，尚不能确认其中的军舰数量。\n";
+            std::cout << "非空队列使用 4.5.2 的字段假设，4.6.2 实际含义待验证。\n";
         }
     } catch (const Invalid& e) {
         complete=false;

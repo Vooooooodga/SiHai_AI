@@ -7,7 +7,7 @@ from prepare_dpe46 import block, compact, masked, need, read
 MARKET = 'common/scripted_effects/stellarai_market_effects.txt'
 GOODS = ('food', 'consumer_goods', 'energy', 'minerals')
 BUY = 'stellarai_market_cover_deficits'
-TICKETS = 'OR = { has_country_flag = sh_supplier_signal has_country_flag = sh_supplier_spot has_country_flag = sh_inquiry28_urgent has_country_flag = sh_quote_wait }'
+TICKETS = 'OR = { has_country_flag = sh_supplier_signal has_country_flag = sh_supplier_spot has_country_flag = sh_inquiry28_urgent has_country_flag = sh_quote_wait has_country_flag = sh_tight140_market }'
 
 
 def priority(good):
@@ -16,13 +16,14 @@ def priority(good):
     if good == 'minerals':
         return """NOR = { has_country_flag = sh_supplier_signal has_country_flag = sh_supplier_spot }
 OR = {
+  sh_tight140_ticket = yes
   AND = {
     has_country_flag = sh_inquiry28_urgent
-    NOT = { has_country_flag = sh_quote_wait }
+    NOR = { has_country_flag = sh_quote_wait has_country_flag = sh_tight140_market }
     sh_inquiry28_liquid = yes
   }
   AND = {
-    NOT = { has_country_flag = sh_inquiry28_urgent }
+    NOR = { has_country_flag = sh_inquiry28_urgent has_country_flag = sh_tight140_market }
     has_country_flag = sh_quote_wait
     sh_spot_open = yes
     NOR = {
@@ -34,7 +35,7 @@ OR = {
 }"""
     topic = {'consumer_goods': 'goods', 'energy': 'power'}[good]
     return f"""has_country_flag = sh_seek_{topic}
-NOR = {{ has_country_flag = sh_inquiry28_urgent has_country_flag = sh_quote_wait }}
+NOR = {{ has_country_flag = sh_inquiry28_urgent has_country_flag = sh_quote_wait has_country_flag = sh_tight140_market }}
 OR = {{
   AND = {{ has_country_flag = sh_supplier_signal NOT = {{ has_country_flag = sh_supplier_spot }} }}
   AND = {{ has_country_flag = sh_supplier_spot NOT = {{ has_country_flag = sh_supplier_signal }} }}
@@ -80,6 +81,10 @@ def first(good):
   limit = { has_country_flag = sh_inquiry28_urgent }
   log = "SIHAI133 MARKET urgent minerals"
 }
+else_if = {
+  limit = { has_country_flag = sh_tight140_market }
+  log = "SIHAI133 MARKET tight minerals"
+}
 else = { log = "SIHAI133 MARKET quote minerals" }"""
     else:
         source = f"""if = {{
@@ -124,7 +129,7 @@ def prepare(root):
              '请复核 Stellar 采购条件 '+good)
         chunks[good] = part
     # Keep one eligible path per call. Untouched emergency, war and rare
-    # resource sections stay outside the choice. No new timer or state.
+    # resource sections stay outside the choice.
     original = cover[starts[1]:starts[-1]]
     gate = """is_same_value = root
 is_at_war = no
@@ -143,6 +148,7 @@ sh_mode30_supply = yes"""
     # The ticket precheck keeps all extra buyer work off the normal path.
     choice = ('  if = {\n    limit = {\n      '+TICKETS+'\n'
               +indent(gate, '      ')+'\n    }\n'+indent(''.join(arms)+normal, '  ')+'  }\n'+normal)
+    choice += '  sh_tight140_consume = yes\n'
     need(src.count(original) == 1 and 'sh133_market_' not in src and 'SIHAI133' not in src,
          '采购补丁重复')
     return src.replace(cover, routines+cover.replace(original, choice))
@@ -150,6 +156,10 @@ sh_mode30_supply = yes"""
 
 def verify(base, root):
     need(read(base, MARKET) == prepare(root), '合集内采购次序被覆盖')
+    cover = compact(block(read(base, MARKET), BUY))
+    need(cover.count('sh_tight140_ticket=yes') == cover.count('sh_tight140_consume=yes') == 1
+         and cover.index('sh_tight140_consume=yes') > cover.rindex('sh133_market_minerals=yes'),
+         '矿物答复只能用于本次市场复核')
     worker = compact(read(base, 'events/111_stellarai_commitment_events.txt'))
     need(worker.count('stellarai_run_monthly_market=yes') == 1 and
          'id=stellarai_commitment.906' in worker and

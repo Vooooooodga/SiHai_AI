@@ -192,6 +192,9 @@ country_event = {
             else = {
                 from = { root = { sh_w98_commit = yes } }
                 sh_mode30_enter = { CODE = 4 }
+                # This five-day observation window expires before the next
+                # annual hearing. Reuse its single check after admission.
+                if = { limit = { sh_mode30_muster = yes has_country_flag = sh_w30_muster } sh_rally48_try = yes }
                 log = "SIHAI98 MUSTER resumed [Root.GetName] / [From.GetName]"
             }
         }

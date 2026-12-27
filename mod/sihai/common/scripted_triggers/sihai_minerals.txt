@@ -72,21 +72,47 @@ sh_funds28_need = {
     resource_income_compare = { resource = minerals value < 0 }
 }
 
-# Buyer ROOT, original respondent FROM. The address survives the previous
-# day's normal cleanup. Do not infer local need from a foreign statement.
-sh_pivot28_ready = {
-    sh_staff28_room = yes
+# Buyer ROOT. The same local and market conditions must hold both when the
+# buyer decides and at the monthly market. Never rely on a planet/job gate.
+sh_tight140_available = {
+    sh_mode30_supply = yes
     sh_wait_possible = yes
+    sh_inquiry28_liquid = yes
+    sh_urgent_front = no
     has_country_flag = sh_funds28_local
     has_country_flag = sh_confirmed_short
-    has_country_flag = sh_source@from
+    sh_due46 = { GOOD = minerals MONTHS = 12 }
     NOR = {
         sh_tight_energy = yes
         sh_tight_food = yes
         sh_tight_consumer_goods = yes
+        sh_due46 = { GOOD = energy MONTHS = 3 }
+        AND = { country_uses_food = yes sh_due46 = { GOOD = food MONTHS = 3 } }
+        AND = { country_uses_consumer_goods = yes sh_due46 = { GOOD = consumer_goods MONTHS = 3 } }
+        has_country_flag = sh_home_breached
+        has_country_flag = sh_ground_alert
+        has_country_flag = sh_military_call
+        has_country_flag = sh_supplier_signal
+        has_country_flag = sh_supplier_spot
         has_country_flag = sh_quote_case
+        has_country_flag = sh_quote_wait
         has_country_flag = sh_inquiry28_urgent
         has_country_flag = sh_report
+    }
+}
+
+# Buyer ROOT, original respondent FROM. The address survives the previous
+# day's normal cleanup. Check the buyer's action slot before spending it.
+sh_pivot28_ready = {
+    sh_executive_room = yes
+    sh_tight140_available = yes
+    has_country_flag = sh_source@from
+    NOR = {
+        has_country_flag = sh_decline@from
+        has_country_flag = sh_quote_lock
+        has_country_flag = sh_tight140_market
+        has_country_flag = sh_tight140_human
+        has_country_flag = sh_tight140_peer@from
     }
     OR = {
         AND = {
@@ -96,6 +122,34 @@ sh_pivot28_ready = {
         AND = {
             NOT = { has_country_flag = sh_pivot28_human }
             from = { sh_contact = yes }
+        }
+    }
+}
+
+# Monthly market, buyer ROOT. A new partner cannot replace the respondent.
+# Human and AI channels have different eligibility. No supplier ledger read.
+# The issuing decision has already spent sh_pace and sh_quote_lock.
+sh_tight140_ticket = {
+    is_same_value = root
+    has_country_flag = sh_tight140_market
+    timed_flag_days_left = { flag = sh_tight140_market value > 1 }
+    sh_tight140_available = yes
+    any_relation = {
+        root = {
+            has_country_flag = sh_tight140_peer@prev
+            timed_flag_days_left = { flag = sh_tight140_peer@prev value > 1 }
+            has_country_flag = sh_source@prev
+            NOT = { has_country_flag = sh_decline@prev }
+        }
+        OR = {
+            AND = {
+                root = { has_country_flag = sh_tight140_human }
+                sh_player28_supplier = yes
+            }
+            AND = {
+                root = { NOT = { has_country_flag = sh_tight140_human } }
+                sh_contact = yes
+            }
         }
     }
 }

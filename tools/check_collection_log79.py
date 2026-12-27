@@ -322,7 +322,8 @@ def coverage118(records):
 EVIDENCE_PREFIXES=('SIHAI WAR ', 'SIHAI CAMPAIGN ', 'SIHAI PORT ', 'SIHAI ARSENAL ',
                    'SIHAI PASS ', 'SIHAI ACCORD ', 'SIHAI RECIPROCITY ', 'SIHAI131 ',
                    'SIHAI130 WAR ', 'SIHAI132 ', 'SIHAI133 MARKET ', 'SIHAI MEMORY ',
-                   'SIHAI134 MINE ', 'SIHAI134 WAR subject ', 'SIHAI JOURNAL field ')
+                   'SIHAI134 MINE ', 'SIHAI134 WAR subject ', 'SIHAI JOURNAL field ',
+                   'SIHAI140 TIGHT ', 'SIHAI130 FOLLOW public_only ')
 
 
 def report_execution(records):
@@ -336,6 +337,14 @@ def report_execution(records):
             result=re.match(r'SIHAI134 WAR subject (bound|won|lost)(?: |$)', msg)
             if result:
                 observations['subject '+result[1]]+=1
+            continue
+        if msg.startswith('SIHAI140 TIGHT '):
+            result=re.match(r'SIHAI140 TIGHT (market|wait|ineligible|consumed)(?: |$)', msg)
+            if result:
+                observations['tight '+result[1]]+=1
+            continue
+        if msg.startswith('SIHAI130 FOLLOW public_only '):
+            observations['public_only']+=1
             continue
         if msg.startswith('SIHAI131 '):
             sample=re.fullmatch(r'SIHAI131 (PROBE d(?:30|120|225)|REFIT) ([a-z_]+) country=.*',msg)
@@ -377,18 +386,25 @@ def report_execution(records):
         counts={k:observations[label+k] for k in keys if observations[label+k]}
         if counts:
             print(heading,counts)
+    if observations['public_only']:
+        print('同一邻国仅复查可见军情，未取得新判断',observations['public_only'])
+    if any(k.startswith('tight ') or k.startswith('SIHAI133 MARKET tight ') for k in observations):
+        print('矿物答复后，申请提序、等待、条件不足、已复核',
+              *(observations['tight '+key] for key in ('market','wait','ineligible','consumed')))
+        print('答复引起提序后，隔离观察贸易减少且矿物增加、未证实、读取不全',
+              *(observations['SIHAI133 MARKET '+key+' minerals'] for key in ('exchanged','unproven','unreadable')))
     if observations['SIHAI133 MARKET ticket']:
         print('月度采购看到提议', observations['SIHAI133 MARKET ticket'],
               '本国状态允许', observations['SIHAI133 MARKET permitted'],
               '允许后沿用原顺序', observations['SIHAI133 MARKET original'])
     for good in ('consumer_goods', 'energy', 'minerals'):
-        signal, quote, urgent, marked, unconfirmed = (
+        signal, quote, urgent, tight, marked, unconfirmed = (
             observations['SIHAI133 MARKET '+kind+' '+good]
-            for kind in ('signal', 'quote', 'urgent', 'marked', 'unconfirmed'))
-        if signal+quote+urgent+marked+unconfirmed:
-            print('采购提前',good,'伙伴消息',signal,'本地报价',quote,'矿物告急',urgent,
+            for kind in ('signal', 'quote', 'urgent', 'tight', 'marked', 'unconfirmed'))
+        if signal+quote+urgent+tight+marked+unconfirmed:
+            print('采购提前',good,'伙伴消息',signal,'本地报价',quote,'矿物告急',urgent,'供应紧张答复',tight,
                   '读到购买标志',marked,'未确认',unconfirmed,
-                  '提序数减回读数',signal+quote+urgent-marked-unconfirmed)
+                  '提序数减回读数',signal+quote+urgent+tight-marked-unconfirmed)
     if any(k.startswith(('SIHAI130 WAR ', 'SIHAI132 ')) for k in observations):
         def cases(prefix, values):
             return [observations[prefix+key] for key in values.split()]

@@ -34,6 +34,7 @@ sh_mineral28_retract = {
 # counterpart loses its pending messages, even on a single callback.
 sh_mineral28_cancel = {
     sh_pivot28_cancel = { PEER = $PEER$ }
+    sh_tight140_cancel = { PEER = $PEER$ }
     sh_quote28_cancel = { PEER = $PEER$ }
     sh_clear_quote_memory = { PEER = $PEER$ }
     remove_country_flag = sh_helped@$PEER$
@@ -64,10 +65,34 @@ sh_mineral28_cancel = {
 
 # Stopping a domestic response never shortens the outbound cooldown.
 sh_funds28_end = {
+    sh_tight140_end = yes
     remove_country_flag = sh_pivot28_due
     remove_country_flag = sh_pivot28_human
     remove_country_flag = sh_funds28_local
     remove_country_flag = sh_ore28_retry
+}
+
+# A request lasts until the first market review, including a decision
+# to keep the original order. Never reset the inquiry or action cooldown.
+sh_tight140_end = {
+    remove_country_flag = sh_tight140_market
+    remove_country_flag = sh_tight140_human
+}
+
+sh_tight140_cancel = {
+    if = {
+        limit = { has_country_flag = sh_tight140_peer@$PEER$ }
+        remove_country_flag = sh_tight140_peer@$PEER$
+        sh_tight140_end = yes
+    }
+}
+
+sh_tight140_consume = {
+    if = {
+        limit = { has_country_flag = sh_tight140_market }
+        sh_tight140_end = yes
+        log = "SIHAI140 TIGHT consumed"
+    }
 }
 
 # A broken channel cannot be reused after a rapid renewal. The inquiry's

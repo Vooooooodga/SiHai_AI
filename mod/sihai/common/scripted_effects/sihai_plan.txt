@@ -1316,7 +1316,7 @@ sh_w130_nominate = {
             sh_w130_open = yes
             OR = {
                 AND = {
-                    sh_pressure = yes
+                    OR = { sh_pressure = yes sh_w140_claim_review = yes }
                     root = { NOT = { sh_trend_fresh = { PEER = prev INTEL = relative_fleet } } }
                 }
                 AND = {

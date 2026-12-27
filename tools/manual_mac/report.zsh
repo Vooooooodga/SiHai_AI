@@ -128,6 +128,13 @@ END {
   if (/\. SIHAI REGISTER 1\.1\.0 first eligible AI$/) { registerAI=1; regDay=day }
   if (/\. SIHAI130 PREP (observe|contest) /) prep130++
   if (/\. SIHAI130 FOLLOW selected /) follow130++
+  if (/\. SIHAI130 FOLLOW public_only /) note132["public_only"]++
+  if (/\. SIHAI140 TIGHT (market|wait|ineligible|consumed)( |$)/) {
+    k140=$0
+    sub(/^.*\. SIHAI140 TIGHT /,"",k140)
+    sub(/ .*/,"",k140)
+    note132["tight " k140]++
+  }
   if (/\. SIHAI130 CLAIM observed /) seen130++
   if (/\. SIHAI130 WINDOW unmatched /) miss130++
   if (/\. SIHAI130 RETRY /) rest130++
@@ -478,10 +485,15 @@ END {
   printf "四海操作后确认开境 %d，含电脑间通行。此前已开放的记录另计。\n",grants131
   for (key131 in checks131) printf "隔离观察 %s 共 %d 次，只表示当日条件。\n",key131,checks131[key131]
   if (note132["MARKET ticket"]) printf "月度采购看到提议 %d，本国状态允许 %d，允许后沿用原顺序 %d。\n",note132["MARKET ticket"],note132["MARKET permitted"],note132["MARKET original"]
+  if (note132["public_only"]) printf "同一邻国仅复查可见军情，未取得新判断 %d。\n",note132["public_only"]
+  if (note132["tight market"]+note132["tight wait"]+note132["tight ineligible"]+note132["tight consumed"]+note132["MARKET tight minerals"]) {
+    printf "矿物答复后，申请提序 %d，等待 %d，条件不足 %d，已复核 %d，实际提前 %d。\n",note132["tight market"],note132["tight wait"],note132["tight ineligible"],note132["tight consumed"],note132["MARKET tight minerals"]
+    printf "答复引起提序后，隔离观察贸易减少且矿物增加 %d，未证实 %d，读取不全 %d。\n",note132["MARKET exchanged minerals"],note132["MARKET unproven minerals"],note132["MARKET unreadable minerals"]
+  }
   split("consumer_goods energy minerals",goods133," ")
   for (i133=1;i133<=3;i133++) {
     good133=goods133[i133]
-    seen133=note132["MARKET signal " good133]+note132["MARKET quote " good133]+note132["MARKET urgent " good133]
+    seen133=note132["MARKET signal " good133]+note132["MARKET quote " good133]+note132["MARKET urgent " good133]+note132["MARKET tight " good133]
     done133=note132["MARKET marked " good133]
     missing133=note132["MARKET unconfirmed " good133]
     if (seen133+done133+missing133) printf "采购提前 %s 共 %d，读到购买标志 %d、未确认 %d，提序数减回读数 %d。\n",good133,seen133,done133,missing133,seen133-done133-missing133
