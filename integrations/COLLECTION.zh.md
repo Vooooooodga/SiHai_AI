@@ -1,11 +1,11 @@
-# 四海 AI 1.0.0 安装教程
+# 四海 AI 1.1.0 候选版安装教程
 
 适用于《群星》4.6.2（9281），单机非铁人。**唯一安装方式是用生成器在本机合并。Steam 负责下载素材，启动器只启用一个本地 Mod。** 已经生成成功的玩家直接看第 3 步。
 
 ## 1. 下载素材和工具
 
 1. 在 [四海 AI 独立合集](https://steamcommunity.com/sharedfiles/filedetails/?id=3861432576) 点「订阅全部」。等 Steam 下载完成，再退出游戏和 Paradox 启动器。保留订阅，不把这些条目加入播放集。
-2. 安装 [Python 3.9 或更高版本](https://www.python.org/downloads/)。[下载 Sihai-collection-kit.zip](https://github.com/Vooooooodga/SiHai_AI/releases/download/v1.0.0/Sihai-collection-kit.zip)，完整解压到 Steam 游戏目录之外。不要下载 Source code 或旧版单独本体。
+2. 安装 [Python 3.9 或更高版本](https://www.python.org/downloads/)。将随本说明提供的候选版生成器 ZIP 完整解压到 Steam 游戏目录之外。公开发布页的 1.0.0 生成器只会生成旧版。
 3. 用 Python 打开解压后的 `SihaiKit/SihaiSetup.py`。Windows 可双击已关联 Python 的文件，Mac 可用 Python Launcher 打开。窗口打不开时请看文末。
 
 ## 2. 生成合集

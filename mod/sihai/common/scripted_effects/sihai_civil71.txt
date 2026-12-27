@@ -328,6 +328,12 @@ sh_c71_sites = {
         }
         random_neighbor_country = {
             limit = { sh_claim70_response = yes }
+            # Keep the nominated neighbour in contention when several claims
+            # are eligible. PREV is the AI, even when ROOT is the player.
+            weights = {
+                base = 1
+                modifier = { factor = 4 prev = { has_country_flag = sh_w130_live has_country_flag = sh_w130_peer@prev } }
+            }
             prev = {
                 set_variable = { which = sh_c71_cost value = 101 }
                 subtract_variable = { which = sh_c71_cost value = sh_c71_caution }
@@ -345,6 +351,10 @@ sh_c71_sites = {
                     if = {
                         limit = { check_variable = { which = sh_c71_pick value = 4 } }
                         set_timed_country_flag = { flag = sh_claim70_named@prev days = 18 }
+                        if = {
+                            limit = { has_country_flag = sh_w130_live has_country_flag = sh_w130_peer@prev }
+                            log = "SIHAI130 FOLLOW claim_bid \\[This.GetName] / \\[Prev.GetName]"
+                        }
                         if = {
                             limit = { NOT = { has_country_flag = sh_incoming_claim@prev } }
                             log = "SIHAI108 CLAIM first candidate"

@@ -158,12 +158,14 @@ country_event = {
                     set_timed_country_flag = { flag = sh_bridge days = 375 }
                 }
                 15 = {
-                    modifier = { factor = 0 num_rivals < 1 NOT = { has_country_flag = sh_border_risk } }
+                    modifier = { factor = 0 num_rivals < 1 NOT = { has_country_flag = sh_border_risk } sh_w130_contest = no }
+                    modifier = { factor = 4 sh_w130_contest = yes }
                     modifier = { factor = 1.25 is_dictatorial_authority = yes }
                     modifier = { factor = 1.25 is_militarist = yes }
                     modifier = { factor = 1.18 is_fanatic_militarist = yes }
                     modifier = { factor = 1.5 sh_late = yes }
                     modifier = { factor = 0.65 sh_cover = yes }
+                    if = { limit = { sh_w130_contest = yes } log = "SIHAI130 FOLLOW guard [This.GetName]" }
                     set_timed_country_flag = { flag = sh_guard days = 375 }
                 }
                 15 = { set_timed_country_flag = { flag = sh_hold days = 375 } }

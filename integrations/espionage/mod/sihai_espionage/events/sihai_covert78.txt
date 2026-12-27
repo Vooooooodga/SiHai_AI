@@ -70,8 +70,33 @@ country_event = {
                         set_timed_spynetwork_flag = { flag = sh86_bid_probe days = 240 }
                         log = "SIHAI85 COVERT candidate probe"
                         owner = {
-                            if = { limit = { NOT = { sh_trend_fresh = { PEER = prev.target INTEL = relative_fleet } } } log = "SIHAI129 NEED fleet [Root.GetName] / [Prev.Target.GetName]" }
-                            if = { limit = { NOT = { sh_trend_fresh = { PEER = prev.target INTEL = diplomatic_pacts } } } log = "SIHAI129 NEED treaties [Root.GetName] / [Prev.Target.GetName]" }
+                            # Outlive the offer but expire before any new draw.
+                            set_timed_country_flag = { flag = sh130_pending days = 250 }
+                            if = {
+                                limit = { prev.target = { sh_player28 = yes } }
+                                set_timed_country_flag = { flag = sh130_human@prev.target days = 250 }
+                            }
+                            if = {
+                                limit = {
+                                    NOR = {
+                                        has_country_flag = sh130_pause_fleet@prev.target
+                                        sh_trend_fresh = { PEER = prev.target INTEL = relative_fleet }
+                                    }
+                                }
+                                set_timed_country_flag = { flag = sh130_need_fleet@prev.target days = 250 }
+                                log = "SIHAI129 NEED fleet [Root.GetName] / [Prev.Target.GetName]"
+                            }
+                            if = {
+                                limit = {
+                                    NOR = {
+                                        has_country_flag = sh130_pause_treaties@prev.target
+                                        sh_trend_fresh = { PEER = prev.target INTEL = diplomatic_pacts }
+                                    }
+                                }
+                                set_timed_country_flag = { flag = sh130_need_treaties@prev.target days = 250 }
+                                log = "SIHAI129 NEED treaties [Root.GetName] / [Prev.Target.GetName]"
+                            }
+                            country_event = { id = sihairetry130.1 days = 241 scopes = { from = prev.target } }
                         }
                     }
                     if = {
@@ -460,6 +485,7 @@ country_event = {
             has_country_flag = sh79_partner
             has_country_flag = sh96_wait_end
             has_country_flag = sh81_review
+            has_country_flag = sh130_pending
         }
     }
     immediate = {
@@ -486,6 +512,7 @@ country_event = {
         remove_country_flag = sh79_post
         remove_country_flag = sh96_wait_end
         remove_country_flag = sh81_review
+        remove_country_flag = sh130_pending
     }
 }
 

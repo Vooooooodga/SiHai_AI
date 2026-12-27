@@ -14,3 +14,9 @@ sihai_opinion_aid_seen = {
     opinion = { base = 5 }
     decay = { base = 1 }
 }
+
+# A courteous answer is weaker evidence than an observed mutual opening.
+sihai_opinion_border130 = {
+    opinion = { base = 3 }
+    decay = { base = 1 }
+}

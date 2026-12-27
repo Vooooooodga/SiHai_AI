@@ -3633,12 +3633,16 @@ def check_inbox(game, local, events, callbacks):
                    'is_planet_class = pc_shattered_ring_habitable' in relevant[0],
                    'Review vanilla ringworld timeline entry')
     triggers = dict(top(folder(local/'scripted_triggers')))
+    excluded = (238,303,304,305,311,313,408,420,560,442,451,514,13002)
+    expect(any(k == 'country_event' and b.startswith('id = sihaiwater.13002 ')
+               and 'sh_border130_free = yes sh_border130_live = yes' in b
+               for k,b in top(events)), 'Review new border letter and inbox gate')
     expect(triggers['sh_player28']=='has_global_flag = sh_runtime40_ready is_multiplayer = no is_country_type = default is_ai = no'
            and triggers['sh_inbox28_capital'] == (
                'is_scope_type = planet exists = from exists = owner is_capital = yes is_controlled_by = owner '
                'owner = { is_same_value = from sh_player28 = yes NOR = { ' +
                ' '.join('has_active_event = { sihaiwater.'+str(n)+' }'
-                        for n in (238,303,304,305,311,313,408,420,560,442,451,514)) + ' } }')
+                        for n in excluded) + ' } }')
            and triggers['sh_inbox28_safe'] == (
                'exists = owner owner = { has_country_flag = planetary_decision_enacted } '
                'NOT = { AND = { is_planet_class = pc_shattered_ring_habitable owner = { '
@@ -3657,7 +3661,7 @@ def check_inbox(game, local, events, callbacks):
                    ' } hidden_effect = { if = { limit = { has_global_flag = sh_runtime40_ready } if = { limit = { sh_player28 = yes has_country_flag = '+flag+
                    ' } remove_country_flag = '+flag+' } } } }')
     expect(panels == [prefix], 'Review settings options and side effects')
-    print('Player inbox: owner, two stock decision callbacks, twelve exclusions, neutral close, five opt-ins checked')
+    print(f'Player inbox: owner, two stock decision callbacks, {len(excluded)} exclusions, neutral close, five opt-ins checked')
 
 
 def check_agreement_clauses(base, docs, definitions, commands):
@@ -3697,6 +3701,38 @@ def check_agreement_clauses(base, docs, definitions, commands):
                and re.search(r'\bterm\s*=\s*'+term+r'\b', values.get(value,'')),
                'Missing or mismatched vanilla agreement term: ' + term + ' / ' + value)
     return clause.sub('has_term_value = { }', commands)
+
+
+def check_claim_war(base, docs, rules, commands):
+    """One mandatory conquest gate and its log-only negative diagnostic."""
+    signature = re.search(
+        r'(?m)^can_declare_war\s*=\s*\{\s*target = <target country>\s+'
+        r'attacker_war_goal = <war goal>\s*\}\s*^Supported Scopes: ([^\r\n]+)',
+        read(docs/'triggers.log'))
+    expect(signature and 'country' in signature[1].split()
+           and 'wg_conquest' in HEADER.findall(folder(base/'war_goals')),
+           'Check claim war eligibility signature')
+    goal = 'target = prev attacker_war_goal = wg_conquest'
+    test = 'can_declare_war = { '+goal+' }'
+    expect(commands.count(test) == 2 and len(re.findall(r'\bcan_declare_war\s*=', commands)) == 2
+           and not re.search(r'\bdeclare_war\s*=', commands),
+           'Unexpected war declaration or conquest eligibility check')
+
+    def children(body, key):
+        return [' '.join(b.split()) for k,b,d in blocks(body) if not d and k == key]
+
+    # A nested OR or NOT must not turn the mandatory rights check into an option.
+    gates = [g for actor in children(rules['sh_w30_contact'], 'root')
+             if 'has_claim = prev' in actor for g in children(actor, 'can_declare_war')]
+    expect(gates == [goal], 'Require conquest rights in the claimant country')
+    # TEXT strips the quoted log string. No action may share the denial branch.
+    reports = [branch for pool in children(rules['sh_w130_prepare'], 'every_neighbor_country')
+               for actor in children(pool, 'root') for branch in children(actor, 'else_if')
+               if 'can_declare_war' in branch]
+    expect(reports == ['limit = { NOT = { '+test+' } } log =']
+           and 'if = { limit = { NOT = { has_country_flag = sh_w130_drawn } } sh_w130_prepare = yes }'
+           in rules['sh_w30_plan'], 'Keep the empty muster diagnostic separate from authorization')
+    return commands.replace(test, 'can_declare_war = { target = prev }')
 
 
 def check(game, docs):
@@ -3819,10 +3855,7 @@ def check(game, docs):
     expect(assigned.search(commands) and 'pop_group = <target> (if not specified, check total number)' in read(docs/'triggers.log'),
            'Review per-group workforce assignment')
     commands = assigned.sub(r'num_pops_assigned_to_job = { value \1 }',commands)
-    goal_test = 'can_declare_war = { target = prev attacker_war_goal = wg_conquest }'
-    expect(commands.count(goal_test)==1 and 'attacker_war_goal = <war goal>' in read(docs/'triggers.log')
-           and 'wg_conquest' in HEADER.findall(folder(base/'war_goals')), 'Check claim war eligibility signature')
-    commands = commands.replace(goal_test,'can_declare_war = { target = prev }')
+    commands = check_claim_war(base, docs, finance, commands)
     commands = check_agreement_clauses(base, docs, finance, commands)
     # Only the narrowly scoped, vanilla single-treaty form is used.
     migration = re.compile(r'clear_relations\s*=\s*\{\s*target\s*=\s*from\s+relations\s*=\s*\{\s*migration_access\s*\}\s*\}')

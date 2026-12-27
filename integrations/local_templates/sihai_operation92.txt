@@ -84,6 +84,25 @@ espionage_operation_event = {
             }
             # Preserve the selected question on the operation. Matching
             # a ticket does not identify the selector that gave the order.
+            # Ordinary probes can have two questions. Check just pacts here,
+            # independently of fleet review and the partner's stricter terms.
+            if = {
+                limit = {
+                    has_espionage_type = operation_gather_information
+                    has_espionage_operation_flag = sh86_matched
+                    owner = {
+                        has_country_flag = sh130_need_treaties@root.spynetwork.target
+                        sh130_same = { PEER = root.spynetwork.target HUMAN = sh130_human }
+                        NOT = { sh_trend_fresh = { PEER = root.spynetwork.target INTEL = diplomatic_pacts } }
+                    }
+                }
+                set_espionage_operation_flag = sh130_terms@root.spynetwork.target
+                if = {
+                    limit = { root.spynetwork.target = { sh_player28 = yes } }
+                    set_espionage_operation_flag = sh130_human
+                }
+                spynetwork.target = { log = "SIHAI130 TERMS opened [Root.Owner.GetName] / [This.GetName]" }
+            }
             if = {
                 limit = {
                     has_espionage_type = operation_gather_information
@@ -98,7 +117,10 @@ espionage_operation_event = {
                 limit = {
                     has_espionage_type = operation_gather_information
                     OR = {
-                        has_espionage_operation_flag = sh86_matched
+                        AND = {
+                            has_espionage_operation_flag = sh86_matched
+                            owner = { NOT = { has_country_flag = sh130_pause_fleet@root.spynetwork.target } }
+                        }
                         has_espionage_operation_flag = sh79_observed
                     }
                     owner = {
@@ -206,6 +228,39 @@ country_event = {
                 log = "SIHAI103 TERMS deferred [Root.GetName] / [From.GetName]"
             }
         }
+    }
+}
+
+# A new report can have come from anywhere. Only the observer's own
+# question gets a rest. A different inquiry remains independently eligible.
+country_event = {
+    id = sihaioperation92.5
+    hide_window = yes
+    is_triggered_only = yes
+    trigger = {
+        sh_028_active = yes
+        exists = from
+        has_country_flag = sh130_review@from
+    }
+    immediate = {
+        remove_country_flag = sh130_review@from
+        if = {
+            limit = { NOT = { sh130_same = { PEER = from HUMAN = sh130_review_human } } }
+            log = "SIHAI130 TERMS ineligible [Root.GetName] / [From.GetName]"
+        }
+        else_if = {
+            limit = { sh_trend_fresh = { PEER = from INTEL = diplomatic_pacts } }
+            log = "SIHAI130 TERMS current [Root.GetName] / [From.GetName]"
+        }
+        else = {
+            log = "SIHAI130 TERMS still_unknown [Root.GetName] / [From.GetName]"
+            if = {
+                limit = { is_at_war = no NOT = { has_country_flag = sh130_pause_treaties@from } }
+                set_timed_country_flag = { flag = sh130_pause_treaties@from days = 540 }
+                log = "SIHAI130 TERMS deferred [Root.GetName] / [From.GetName]"
+            }
+        }
+        remove_country_flag = sh130_review_human@from
     }
 }
 

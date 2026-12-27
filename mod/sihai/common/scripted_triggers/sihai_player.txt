@@ -178,7 +178,7 @@ sh_trade28_review = {
 }
 
 # ROOT = capital planet. Check FROM even for an owner-only decision.
-# Avoid overlapping the nine timed requests or opening two settings windows.
+# Avoid overlapping timed requests or opening two settings windows.
 sh_inbox28_capital = {
     is_scope_type = planet
     exists = from
@@ -201,6 +201,7 @@ sh_inbox28_capital = {
             has_active_event = { sihaiwater.442 }
             has_active_event = { sihaiwater.451 }
             has_active_event = { sihaiwater.514 }
+            has_active_event = { sihaiwater.13002 }
         }
     }
 }
@@ -405,6 +406,70 @@ sh_route39_endorse = {
                     NOT = { has_country_flag = sh_route39_repair@from }
                 }
             }
+        }
+    }
+}
+
+# The human inbox limits attention across all senders. No AI scores a mute,
+# a full inbox or an unanswered invitation as a diplomatic observation.
+sh_border130_free = {
+    sh_player28_peer = yes
+    is_at_war = no
+    sh_journal59_mail_free = yes
+    NOR = {
+        has_country_flag = sh_border130_rest
+        has_active_event = { sihaiwater.420 }
+        has_active_event = { sihaiwater.560 }
+    }
+}
+
+# THIS = sender, PEER = the human. Check again on delivery and reply.
+# No pact is needed to ask about a shared border. No actual transit here.
+sh_border130_sender = {
+    sh_028_active = yes
+    sh_gate_actor = yes
+    is_at_war = no
+    is_neighbor_of = $PEER$
+    has_communications = $PEER$
+    can_control_access_for = $PEER$
+    NOR = {
+        is_hostile = $PEER$
+        has_rival = $PEER$
+        has_truce = $PEER$
+        is_in_federation_with = $PEER$
+        is_harming_relations_with = $PEER$
+        sh_sensitive_link = { PEER = $PEER$ }
+        sh_disputed = { PEER = $PEER$ }
+        sh_hurt28_hard_line = { PEER = $PEER$ }
+        has_country_flag = sh_former@$PEER$
+        has_country_flag = sh_raid32_harm@$PEER$
+        has_country_flag = sh_access_backoff@$PEER$
+        has_country_flag = sh_access_to@$PEER$
+        has_country_flag = sh_route74_signed@$PEER$
+    }
+}
+
+# ROOT human, FROM sender. Address and public position expire independently
+# of the longer delivery cooldown. Never infer a position from missing data.
+sh_border130_live = {
+    sh_player28_peer = yes
+    is_at_war = no
+    exists = from
+    has_communications = from
+    has_borders_trigger = yes
+    can_control_access_for = from
+    is_genocidal_infernal = no
+    NOR = {
+        has_civic = civic_machine_terminator
+        has_country_flag = sh_route28_quiet
+        has_rival = from
+        is_hostile = from
+    }
+    from = {
+        sh_border130_sender = { PEER = root }
+        OR = {
+            has_country_flag = sh_border130_outreach@root
+            has_country_flag = sh_border130_caution@root
         }
     }
 }

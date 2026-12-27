@@ -62,6 +62,9 @@ country_event = {
     trigger = {
         has_global_flag = sh_runtime40_ready
         sh_player28_invite = yes
+        # Avoid spending the sender's three-year retry window on a
+        # proposal that the recipient's inbox is already unable to display.
+        from = { sh_journal59_mail_free = yes }
         NOT = { has_country_flag = sh_journal59_offer@from }
     }
     immediate = {
@@ -72,6 +75,9 @@ country_event = {
                 modifier = { factor = 1.5 is_xenophile = yes }
                 modifier = { factor = 0 sh_transit83_veto = { PEER = from } }
                 modifier = { factor = 1.35 sh_anchor79_interest = { PEER = from } }
+                # A welcome is only a preference among already legal offers.
+                modifier = { factor = 1.5 has_country_flag = sh_border130_talk@from }
+                modifier = { factor = 1.2 has_country_flag = sh_border130_consult@from }
                 # Another pact or supply update cannot substitute for repairing
                 # the same peer's outstanding transit commitment.
                 modifier = { factor = 1.15 OR = { sh_assured = { PEER = from } sh_rep28_reliable = { PEER = from } } NOT = { sh_credit35 = { PEER = from } } NOT = { sh_gap35_live = { PEER = from } } }
@@ -135,6 +141,10 @@ country_event = {
         # Delivered on day 5. The sponsor acts on day 110.
         set_timed_country_flag = { flag = sh_route28_letter@from days = 105 }
         log = "SIHAI ROUTE human invitation"
+        if = {
+            limit = { from = { OR = { has_country_flag = sh_border130_talk@root has_country_flag = sh_border130_consult@root } } }
+            log = "SIHAI BORDER130 invitation delivered"
+        }
     }
     abort_trigger = {
         OR = {

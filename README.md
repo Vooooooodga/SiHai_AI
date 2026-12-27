@@ -5,8 +5,8 @@
 **仅支持本地生成器安装。** [Windows 和 Mac 完整教程](https://github.com/Vooooooodga/SiHai_AI/blob/main/integrations/COLLECTION.zh.md)
 
 1. 在 [Steam 四海合集](https://steamcommunity.com/sharedfiles/filedetails/?id=3861432576) 点「订阅全部」，下载完成后退出游戏和启动器。
-2. [下载 Sihai-collection-kit.zip](https://github.com/Vooooooodga/SiHai_AI/releases/download/v1.0.0/Sihai-collection-kit.zip)，完整解压，用 Python 3.9+ 打开 `SihaiKit/SihaiSetup.py`。选择游戏、订阅和输出目录，点「生成合集」。
+2. [下载 1.1.0 候选版生成器](https://github.com/Vooooooodga/SiHai_AI/raw/refs/heads/main/playtest/Sihai-collection-kit.zip)，完整解压，用 Python 3.9+ 打开 `SihaiKit/SihaiSetup.py`。选择游戏、订阅和输出目录，点「生成合集」。
 3. 生成成功后，打开 **`SihaiLocal/mod/`**，把 `sihai_collection_462.mod` 和 `sihai_collection_462/` 一起复制到用户文档的 `Paradox Interactive/Stellaris/mod/`。**不要复制 `SihaiKit/mod/`，那里只有本体。**
 4. 从 Steam 启动，新建播放集，**只启用「四海 AI · 本地合集（单机）」**。所有工坊原订阅和单独补丁都保持关闭，无需排序。
 
-此前 Mac 合并候选完成过 50 年观察，仍有报错。发布前修订、Windows 和旧档尚待实机验证。建议先开测试新局。生成结果仅供本机使用。
+**1.1.0 正在测试。** 旧版生成器可能因 Expanded Mods Base 更新而中止。新版已在 Mac 生成合集，[实机和旧档验证进度](research/CANDIDATE-110.zh.md)单独记录。生成结果仅供本机使用。

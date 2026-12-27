@@ -1,4 +1,4 @@
-version="1.0.0"
+version="1.1.0"
 name="四海 AI • 快速议会与制裁"
 supported_version="v4.6.*"
 tags={ "Diplomacy" }

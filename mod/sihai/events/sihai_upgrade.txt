@@ -47,7 +47,7 @@ country_event = {
                 }
             }
         }
-        log = "SIHAI UPGRADE 1.0.0 [Root.GetName] resumed"
+        log = "SIHAI UPGRADE 1.1.0 [Root.GetName] resumed"
         if = {
             limit = { NOT = { has_global_flag = sh_upgrade28_notice } }
             set_global_flag = sh_upgrade28_notice
@@ -93,6 +93,9 @@ country_event = {
     immediate = {
         if = {
             limit = { has_country_flag = sh_start }
+            # The new owner is human, so only the inactive reserve cleanup
+            # can run. Retirement removes sh_start and prevents monthly .6.
+            if = { limit = { has_country_flag = sh_mask80_cast } sh_fund121_tick = yes }
             sh_retire28 = yes
             sh_reopen = yes
         }

@@ -176,6 +176,48 @@ def delay_forms(scripts, events):
     return forms
 
 
+def check_monthly_handoff(monthly, actions, local):
+    """Check the monthly fallback and pre-retirement cleanup shared with .389."""
+    require(re.search(r'\bon_monthly_pulse_country\s*=\s*\{\s*events\s*=\s*\{\s*sihaiwater\.6\b', actions)
+            and len(re.findall(r'\bsihaiwater\.6\b', actions)) == 1,
+            'Review monthly handoff hook')
+    machine = ('is_multiplayer = no is_ai = yes is_country_type = default NOR = { '
+               'has_country_flag = sihai_l3_initial_ai has_country_flag = sihai_l4_initial '
+               'has_country_flag = sh_retired }')
+    require(local['sh_machine'] == machine
+            and local['sh_active'] == 'has_global_flag = sh_runtime40_ready has_country_flag = sh_start ' + machine
+            and local['sh_028_active'] == 'has_country_flag = sh_campaign_028 sh_active = yes'
+            and local['sh_mask121_actor'] == 'has_country_flag = sh_mask80_cast sh_028_active = yes '
+            'is_subject = no is_nomadic = no is_gestalt = no is_homicidal = no',
+            'Review monthly AI and reserve eligibility')
+    require(' '.join(monthly.split()).startswith(
+            'id = sihaiwater.6 hide_window = yes is_triggered_only = yes '
+            'trigger = { is_multiplayer = no has_country_flag = sh_start OR = { has_global_flag = sh_runtime40_ready '
+            'sh_machine = no } } immediate = { if = { limit = { has_country_flag = sh_mask80_cast } '
+            'if = { limit = { sh_active = yes } sh_mask121_tick = yes } else = { sh_fund121_tick = yes } } '
+            'if = { limit = { sh_machine = no } sh_retire28 = yes sh_reopen = yes } '
+            'else_if = { limit = { sh_active = yes } '), 'Lost monthly fallback')
+    # For an inactive country sh_mask121_actor is false. Match all reachable
+    # operations, including both helpers. Only the guarded AI branch may vary.
+    fund = local['sh_fund121_tick']
+    growth = [body for key,body,depth in blocks(fund) if not depth and key == 'else_if']
+    require(len(growth) == 1 and growth[0].startswith(' limit = { sh_mask80_hidden = yes has_country_flag = sh_fund121_open } ')
+            and fund == 'sh_secret129_capacity_sync = yes if = { limit = { sh_mask121_actor = no } '
+            'if = { limit = { has_country_flag = sh_fund121_open } sh_fund121_close = yes } '
+            'if = { limit = { has_modifier = sh_secret121_active } remove_modifier = sh_secret121_active } '
+            'if = { limit = { has_modifier = sh_secret121_forced } remove_modifier = sh_secret121_forced } } '
+            'else_if = {' + growth[0] + '}', 'Review inactive reserve cleanup before handoff')
+    require(local['sh_fund121_close'] ==
+            'set_country_flag = sh_fund121_closed remove_country_flag = sh_fund121_open '
+            'remove_country_flag = sh_fund121_wait clear_variable = sh_fund121_pool remove_modifier = sh_secret121_growth'
+            and local['sh_secret129_capacity_sync'] ==
+            'if = { limit = { sh_mask121_actor = yes } if = { limit = { NOT = { has_modifier = sh_secret129_capacity } } '
+            'add_modifier = { modifier = sh_secret129_capacity days = -1 } '
+            'if = { limit = { has_modifier = sh_secret129_capacity } log = } } } '
+            'else_if = { limit = { has_modifier = sh_secret129_capacity } remove_modifier = sh_secret129_capacity log = }',
+            'Review reserve or capacity cleanup helpers')
+
+
 def check_owners(bodies, actions, text):
     callback = 'sihaiwater.389'
     require(re.search(r'\bon_new_country_selected\s*=\s*\{\s*events\s*=\s*\{\s*sihaiwater\.389\s*\}',actions),
@@ -183,14 +225,14 @@ def check_owners(bodies, actions, text):
     require(' '.join(bodies[callback].split()).endswith(
         'trigger = { is_multiplayer = no is_ai = no OR = { has_country_flag = sh_start '
         'has_country_flag = sh_entry65_pending has_country_flag = sh_orbit39_transition } } '
-        'immediate = { if = { limit = { has_country_flag = sh_start } sh_retire28 = yes sh_reopen = yes } '
+        'immediate = { if = { limit = { has_country_flag = sh_start } '
+        'if = { limit = { has_country_flag = sh_mask80_cast } sh_fund121_tick = yes } '
+        'sh_retire28 = yes sh_reopen = yes } '
         'else = { set_country_flag = sh_retired } remove_country_flag = sh_entry65_pending '
         'remove_country_flag = sh_orbit39_transition }'),
         'Review control change guard')
-    require('trigger = { is_multiplayer = no has_country_flag = sh_start OR = { has_global_flag = sh_runtime40_ready '
-            'sh_machine = no } } immediate = { if = { limit = { sh_machine = no } sh_retire28 = yes sh_reopen = yes } '
-            'else_if = { limit = { sh_active = yes }' in ' '.join(bodies['sihaiwater.6'].split()),
-            'Lost monthly fallback')
+    local = {k:' '.join(b.split()) for k,b,d in blocks(text) if not d and k.startswith('sh_')}
+    check_monthly_handoff(bodies['sihaiwater.6'], actions, local)
     retire = [' '.join(b.split()) for k,b,d in blocks(text) if not d and k == 'sh_retire28']
     require(retire == ['remove_country_flag = sh_n71_pending remove_country_flag = sh_n71_quarter '
                        'remove_country_flag = sh_n71_hearing remove_country_flag = sh_i72_wait remove_country_flag = sh_w98_wait '
@@ -205,7 +247,6 @@ def check_owners(bodies, actions, text):
                        'remove_country_flag = sh_temper31_outward sh_cancel_campaign = yes'],
             'Review retirement cleanup')
     # Traverse literal local cleanup calls. Any additional operation needs review.
-    local = {k:b for k,b,d in blocks(text) if not d and k.startswith('sh_')}
     port_ops = {'sh_bridge39_forget': 'every_owned_starbase',
                 'sh_port51_sample': 'has_starbase_flag', 'sh_port51_drop': 'remove_starbase_flag'}
     require(' '.join(local['sh_port51_sample'].split()) ==
@@ -261,6 +302,7 @@ def check_owners(bodies, actions, text):
         (408,'dispatch28_letter',24,'dispatch28_offer','DISPATCH_SKIP'),
         (238,'kin28_letter',90,'kin28_letter','KIN_DECLINE'),
         (303,'route28_letter',105,'player28_letter','ROUTE_DECLINE'),
+        (13002,'border130_letter',90,'border130_live','BORDER130_SILENT'),
         (304,'trade28_letter',36,'trade28_inquiry','TRADE_SILENT'),
         (305,'trade28_check',46,'trade28_review','TRADE_SKIP'),
         (311,'mineral28_letter',15,'mineral28_pending','TRADE_SILENT'),
@@ -273,13 +315,13 @@ def check_owners(bodies, actions, text):
                 'Review lifetime ' + stamp)
         require(len(options) >= 3 and options[0].startswith('name = SIHAI_' + neutral + ' default_hide_option = yes')
                 and msg.count('default_hide_option') == 1, 'Review default for ' + stamp)
-        for opt in options[0 if number == 303 else 1:]:
+        for opt in options[0 if number in (303,13002) else 1:]:
             guard = 'limit = { sh_' + check + ' = yes has_country_flag = ' + token + ' }'
             require(guard + ' remove_country_flag = ' + token in opt, 'Review option for ' + stamp)
         guards = [' '.join(b.split()) for k,b,d in blocks(msg) if not d and k == 'abort_trigger']
         cancels = [' '.join(b.split()) for k,b,d in blocks(msg) if not d and k == 'abort_effect']
         shown = {451:'aid28_mail',442:'aid28_mail',408:'dispatch28_mail',238:'kin28_mail_recent',303:'route28_mail',
-                 304:'trade28_mail',311:'trade28_mail'}.get(number,'review28_shown@from')
+                 13002:'route28_mail',304:'trade28_mail',311:'trade28_mail'}.get(number,'review28_shown@from')
         gone = 'AND = { has_country_flag = sh_' + shown + ' NOT = { has_country_flag = ' + token + ' } }'
         require(len(guards)==1 and gone in guards[0] and 'NOT = { exists = from }' in guards[0]
                 and 'NOT = { has_communications = from }' in guards[0], 'Review abort conditions '+stamp)
@@ -366,6 +408,30 @@ def reviewed_retirements(version, scripts, markers, local, bodies, actions, text
                 and 'has_country_flag = sh_reform49_seen' in local['sh_learn_plan']
                 and 'remove_country_flag = sh_reform49_seen' in local['sh_end_plan'],
                 'Review civic replacement and retired leader callback')
+    if ('country', 'sh_mask80_scan') in markers:
+        # Only .8020's old yearly sampling lock was retired. It was neither
+        # evidence of exposure nor an address for a pending callback.
+        timed('sh_mask80_scan', 350, (0, 80, 17), ('has',))
+        common = ('id = sihaiwater.8020 is_triggered_only = yes hide_window = yes '
+                  'trigger = { has_global_flag = sh_mask80_drawn OR = { sh_player28 = yes sh_028_active = yes } '
+                  'has_spynetwork = yes ')
+        contact = ('sh_probe28_station = yes owner = { is_same_value = root has_communications = prev.target } '
+                   'target = { is_country_type = default has_communications = root NOT = { is_same_value = root } } ')
+        previous = ' '.join(event_bodies(scripts)['sihaiwater.8020'].split())
+        require(old.count('sh_mask80_scan') == 2 and old.count('sihaiwater.8020') == 2
+                and 'on_yearly_pulse_country = { events = { sihaiwater.8020 } }' in old
+                and previous == common + 'NOT = { has_country_flag = sh_mask80_scan } } immediate = { '
+                'set_timed_country_flag = { flag = sh_mask80_scan days = 350 } random_spynetwork = { limit = { '
+                + contact + 'is_spynetwork_level >= 60 } target = { sh_mask80_reveal = yes } log = } }',
+                'Review retired yearly network sampling lock')
+        require(text.count('sihaiwater.8020') == 2
+                and 'on_monthly_pulse_country = { events = { sihaiwater.8020 } }' in ' '.join(actions.split())
+                and ' '.join(bodies['sihaiwater.8020'].split()) == common + '} immediate = { every_spynetwork = { '
+                'limit = { is_spynetwork_level >= 50 ' + contact + 'OR = { is_spynetwork_level >= 80 '
+                'target = { is_variable_set = sh_mask121_finished check_variable = { which = sh_mask121_finished '
+                'value >= 5 } } } } target = { if = { limit = { sh_mask80_hidden = yes } '
+                'set_timed_country_flag = { flag = sh_mask121_detected days = 1 } sh_mask80_reveal = yes } } } }',
+                'Review replacement monthly network checks')
     if ('country', 'sh_call42_recent') in markers:
         timed('sh_call42_recent', 110, (0, 47, 0), ('has',))
         if ('country', 'sh_call44_source@from') in markers:
@@ -1010,6 +1076,7 @@ def check(require_upgrade=False, candidate=None, baseline_version=None):
         ('0.80.15 candidate', '3428908'),
         ('0.80.16 candidate', 'cbd113e'),
         ('0.80.17 candidate', '127af65'),
+        ('1.0.0 published', 'b1209c9'),
     ]
     failed = []
     checked = 0

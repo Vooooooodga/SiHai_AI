@@ -10,6 +10,7 @@ country_event = {
             limit = { sh_pressure = yes }
             weights = {
                 base = 1
+                modifier = { factor = 4 sh_w130_observe = yes }
                 modifier = { factor = 2 root = { has_rival = prev } }
                 modifier = { factor = 1.6 root = { sh_question62_case = { PEER = prev } } }
                 # Same annual slot. A missing reading is not a threat by itself.
@@ -69,6 +70,15 @@ country_event = {
                 modifier = { factor = 2 root = { sh_attribution = { PEER = prev } } }
             }
             root = { sh_focus28_select = yes }
+            if = {
+                limit = { sh_w130_observe = yes }
+                if = {
+                    limit = { root = { has_country_flag = sh_observing has_country_flag = sh_observe@prev } }
+                    root = { set_timed_country_flag = { flag = sh_w130_follow@prev days = 75 } }
+                    log = "SIHAI130 FOLLOW selected [Root.GetName] / [This.GetName]"
+                }
+                else = { log = "SIHAI130 FOLLOW yielded [Root.GetName] / [This.GetName]" }
+            }
         }
     }
 }
@@ -93,6 +103,15 @@ country_event = {
         remove_country_flag = sh_observe@from
         sh_border_review = yes
         sh_read_position = yes
+        if = {
+            limit = { has_country_flag = sh_w130_follow@from }
+            remove_country_flag = sh_w130_follow@from
+            if = {
+                limit = { sh_trend_fresh = { PEER = from INTEL = relative_fleet } }
+                log = "SIHAI130 FOLLOW fresh [Root.GetName] / [From.GetName]"
+            }
+            else = { log = "SIHAI130 FOLLOW unresolved [Root.GetName] / [From.GetName]" }
+        }
         if = {
             limit = { sh_fog45_doubt = { PEER = from } }
             log = "SIHAI FOG contrary signal under uncertainty [Root.GetName] / [From.GetName]"

@@ -33,6 +33,7 @@ sh_cancel_session = {
     remove_country_flag = sh_sol_window
     remove_country_flag = sh_sol_pending
     sh_cancel_bulletin = yes
+    remove_country_flag = sh_w130_live
     remove_country_flag = sh_succession
     remove_country_flag = sh_offer_power
     remove_country_flag = sh_offer_food
@@ -300,6 +301,10 @@ sh_aim31_choose = {
             }
             else = { set_timed_country_flag = { flag = sh_aim31_edge days = 900 } }
             log = "SIHAI PRIORITY frontier \\[This.GetName]"
+            if = { limit = { has_country_flag = sh_site63_guide_claim } log = "SIHAI130 EDGE claim \\[This.GetName]" }
+            else_if = { limit = { has_country_flag = sh_site63_guide_colony } log = "SIHAI130 EDGE colony \\[This.GetName]" }
+            else_if = { limit = { has_country_flag = sh_site63_guide_post } log = "SIHAI130 EDGE post \\[This.GetName]" }
+            else_if = { limit = { has_country_flag = sh_site63_guide_mega } log = "SIHAI130 EDGE mega \\[This.GetName]" }
             if = { limit = { has_country_flag = sh_trace44_live } set_country_flag = sh_selected44_now log = "SIHAI44 SELECT edge \\[This.sh_trace44_a] \\[This.sh_trace44_b] \\[This.sh_trace44_c] \\[This.sh_trace44_d]" }
         }
         else_if = {
@@ -328,6 +333,13 @@ sh_aim31_choose = {
             else = { set_timed_country_flag = { flag = sh_aim31_exchange days = 900 } }
             log = "SIHAI PRIORITY exchange \\[This.GetName]"
             if = { limit = { has_country_flag = sh_trace44_live } set_country_flag = sh_selected44_now log = "SIHAI44 SELECT exchange \\[This.sh_trace44_a] \\[This.sh_trace44_b] \\[This.sh_trace44_c] \\[This.sh_trace44_d]" }
+        }
+        if = {
+            limit = { has_country_flag = sh_advice39_edge NOT = { has_country_flag = sh_aim31_edge } }
+            if = { limit = { sh_admission39_edge = no } log = "SIHAI130 EDGE admission_lost \\[This.GetName]" }
+            else_if = { limit = { has_country_flag = sh_site63_guide_claim sh_counterclaim = no } log = "SIHAI130 EDGE dispute_lost \\[This.GetName]" }
+            else_if = { limit = { NOT = { has_country_flag = sh_site63_guide_claim } sh_site70_build = no } log = "SIHAI130 EDGE site_lost \\[This.GetName]" }
+            else = { log = "SIHAI130 EDGE other_gate \\[This.GetName]" }
         }
         # Retain exactly one expiring reason for the next review. Never grants a bill.
         remove_country_flag = sh_path34_home
@@ -1240,6 +1252,81 @@ sh_w98_commit = {
     }
     log = "SIHAI MUSTER objective \\[This.GetName] / \\[Prev.GetName]"
 }
+# Only on an empty annual draw. Emit one first obstruction per contact.
+# No comparison without a current fleet report, no foreign stock or orders.
+sh_w130_prepare = {
+    remove_country_flag = sh_w130_known
+    every_neighbor_country = {
+        limit = { is_country_type = default has_communications = root root = { has_communications = prev } }
+        root = {
+            set_country_flag = sh_w130_known
+            if = {
+                limit = { OR = { has_country_flag = sh121_oath@prev has_truce = prev is_guaranteeing = prev has_non_aggression_pact = prev has_defensive_pact = prev is_in_federation_with = prev has_commercial_pact = prev has_research_agreement = prev } }
+                log = "SIHAI130 MUSTER blocked agreement \\[This.GetName] / \\[Prev.GetName]"
+            }
+            else_if = { limit = { NOT = { has_claim = prev } } log = "SIHAI130 MUSTER blocked no_claim \\[This.GetName] / \\[Prev.GetName]" }
+            else_if = { limit = { NOT = { sh_trend_fresh = { PEER = prev INTEL = relative_fleet } } } log = "SIHAI130 MUSTER blocked no_fleet_report \\[This.GetName] / \\[Prev.GetName]" }
+            else_if = { limit = { relative_power = { who = prev category = fleet value < equivalent } } log = "SIHAI130 MUSTER blocked outgunned \\[This.GetName] / \\[Prev.GetName]" }
+            else_if = { limit = { NOT = { has_country_flag = sh_aim31_edge } relative_power = { who = prev category = fleet value = equivalent } } log = "SIHAI130 MUSTER blocked equal_nonfrontier \\[This.GetName] / \\[Prev.GetName]" }
+            else_if = { limit = { NOT = { can_declare_war = { target = prev attacker_war_goal = wg_conquest } } } log = "SIHAI130 MUSTER blocked illegal \\[This.GetName] / \\[Prev.GetName]" }
+            else = { log = "SIHAI130 MUSTER blocked motive_or_cost \\[This.GetName] / \\[Prev.GetName]" }
+        }
+    }
+    if = {
+        limit = { NOT = { has_country_flag = sh_w130_known } }
+        log = "SIHAI130 MUSTER blocked no_contact \\[This.GetName]"
+    }
+    else_if = {
+        limit = { has_country_flag = sh_w130_lock }
+        log = "SIHAI130 PREP cooldown \\[This.GetName]"
+    }
+    else = {
+        # A question competes for the next regular border or guard slot.
+        # It never launches a second event, operation, vote or ship order.
+        random_neighbor_country = {
+            limit = {
+                root = { NOT = { has_country_flag = sh_w130_rest@prev } }
+                sh_w130_open = yes
+                OR = {
+                    AND = {
+                        sh_pressure = yes
+                        root = { NOT = { sh_trend_fresh = { PEER = prev INTEL = relative_fleet } } }
+                    }
+                    AND = {
+                        root = { NOT = { has_claim = prev } sh_w130_means = yes }
+                        sh_claim70_response = yes
+                    }
+                }
+            }
+            weights = {
+                base = 1
+                modifier = { factor = 2 root = { has_rival = prev } }
+                modifier = { factor = 2 root = { has_country_flag = sh_repeated_claim@prev } }
+                modifier = { factor = 1.5 root = { has_claim = prev } }
+            }
+            root = {
+                set_timed_country_flag = { flag = sh_w130_live days = 375 }
+                set_timed_country_flag = { flag = sh_w130_peer@prev days = 375 }
+                set_timed_country_flag = { flag = sh_w130_lock days = 390 }
+                if = {
+                    limit = { sh_trend_fresh = { PEER = prev INTEL = relative_fleet } }
+                    log = "SIHAI130 PREP contest \\[This.GetName] / \\[Prev.GetName]"
+                }
+                else = { log = "SIHAI130 PREP observe \\[This.GetName] / \\[Prev.GetName]" }
+                # A repeat of this unresolved case buys no extension.
+                if = {
+                    limit = { has_country_flag = sh_w130_recent@prev }
+                    set_timed_country_flag = { flag = sh_w130_rest@prev days = 1440 }
+                    log = "SIHAI130 PREP backoff \\[This.GetName] / \\[Prev.GetName]"
+                }
+                else = { set_timed_country_flag = { flag = sh_w130_rest@prev days = 730 } }
+                set_timed_country_flag = { flag = sh_w130_recent@prev days = 1800 }
+            }
+        }
+        if = { limit = { NOT = { has_country_flag = sh_w130_live } } log = "SIHAI130 PREP no_case \\[This.GetName]" }
+    }
+    remove_country_flag = sh_w130_known
+}
 sh_w30_plan = {
     if = {
         limit = {
@@ -1251,6 +1338,7 @@ sh_w30_plan = {
             NOR = { has_country_flag = sh_w30_rest has_country_flag = sh_w98_wait has_country_flag = sh_strategy_rest }
         }
         log = "SIHAI89 MUSTER eligible \\[This.GetName]"
+        remove_country_flag = sh_w130_drawn
         random_neighbor_country = {
             limit = { sh_w30_contact = yes }
             weights = {
@@ -1302,8 +1390,13 @@ sh_w30_plan = {
                     }
                     62 = { log = "SIHAI MUSTER declined \\[This.GetName]" }
                 }
+                set_country_flag = sh_w130_drawn
+                remove_country_flag = sh_w130_live
+                remove_country_flag = sh_w130_recent@prev
             }
         }
+        if = { limit = { NOT = { has_country_flag = sh_w130_drawn } } sh_w130_prepare = yes }
+        remove_country_flag = sh_w130_drawn
     }
 }
 

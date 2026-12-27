@@ -14,7 +14,8 @@ MASTER = re.compile(r'^SIHAI MASTER (?:develop|mobilize|war|recover|emergency)\b
 
 
 # Keep descriptor recognition and the casting requirement in sync.
-CAST_VERSIONS = tuple(f'0.80.{patch}' for patch in range(2, 18)) + ('1.0.0',)
+CURRENT_VERSIONS = ('1.0.0', '1.1.0')
+CAST_VERSIONS = tuple(f'0.80.{patch}' for patch in range(2, 18)) + CURRENT_VERSIONS
 VERSIONS = ('0.79.0','0.80.0','0.80.1') + CAST_VERSIONS
 
 
@@ -289,6 +290,103 @@ def coverage118(records):
           '同日同名仅供定位，不能推断特定权重改变了随机结果。')
 
 
+def report_outcomes130(records, last):
+    """Aggregate one timeline. Never expose names or treat a same-pair sighting as a match."""
+    def day(stamp):
+        y,m,d=stamp
+        return y*360+(m-1)*30+d-1
+
+    totals=Counter()
+    bids=Counter()
+    pending={}
+    ambiguity=0
+    expired=0
+    confirmed=0
+    carry=0
+    wait=0
+    for stamp,msg in records:
+        parts=msg.split()
+        if len(parts)<3:
+            continue
+        depth=4 if msg.startswith(('SIHAI130 MUSTER blocked ', 'SIHAI BORDER130 ', 'SIHAI FRONT entered ')) else 3
+        totals[' '.join(parts[:depth])]+=1
+        if not msg.startswith(('SIHAI117 BID operation ', 'SIHAI92 CREATE nominated ')):
+            continue
+        pair=msg.split(' ',3)[3]
+        names=pair.split(' / ')
+        if len(names)!=2 or not all(n.strip() for n in names) or names[0]==names[1] or '[' in pair:
+            ambiguity+=1
+            continue
+        today=day(stamp)
+        if parts[1]=='BID':
+            bids[pair]+=1
+            pending.setdefault(pair,[]).append(today)
+        else:
+            # The CREATE stamp already carries a game-verified match. Only
+            # attribute it to a specific dated BID if the window is unique.
+            dates=pending.pop(pair,[])
+            relevant=[t for t in dates if 0<=today-t<240]
+            expired+=len(dates)-len(relevant)
+            if len(relevant)==1:
+                confirmed+=1
+            elif relevant:
+                ambiguity+=len(relevant)
+            else:
+                carry+=1
+    for dates in pending.values():
+        for t in dates:
+            if day(last)-t>=240:
+                expired+=1
+            else:
+                wait+=1
+
+    def groups(prefix):
+        return {k[len(prefix):]:v for k,v in sorted(totals.items()) if k.startswith(prefix)}
+    print('普通行动提名', totals['SIHAI117 BID operation'], '不同有向国名组合', len(bids),
+          '单组最多', max(bids.values(),default=0), '窗口内唯一同名匹配', confirmed,
+          '满240天未见匹配', expired, '未满期',wait,'名称或配对歧义',ambiguity,'未见同期提名的匹配',carry)
+    print('行动创建时的游戏标记',groups('SIHAI92 CREATE '),'创建时提名状态',groups('SIHAI118 CREATE '),
+          '匹配行动回执（含伙伴）',groups('SIHAI117 RESULT '))
+    print('提名时缺项',groups('SIHAI129 NEED '),'缺少军情的独立调查',groups('SIHAI120 PROBE '))
+    print('动员初筛',totals['SIHAI89 MUSTER eligible'],'选定',totals['SIHAI MUSTER objective'],
+          '延后',totals['SIHAI98 MUSTER deferred'],'放弃',totals['SIHAI MUSTER declined'])
+    print('优先方向',groups('SIHAI PRIORITY '),'参战回调',groups('SIHAI FRONT entered '))
+    print('玩家互动入口记录', {k:n for k,n in totals.items() if k in
+          ('SIHAI ROUTE human','SIHAI MINERALS human','SIHAI SUPPLY human','SIHAI APPEAL explanation',
+           'SIHAI DISPATCH player','SIHAI AID player')})
+    if any(k.startswith(('SIHAI130 ','SIHAI BORDER130 ')) for k in totals):
+        for namespace in ('WINDOW','RETRY','TERMS','MUSTER blocked','PREP','FOLLOW','EDGE','CLAIM'):
+            print(namespace,groups('SIHAI130 '+namespace+' '))
+        print('玩家边境来函',groups('SIHAI BORDER130 '))
+    print('按日志条数统计。国名可重复或变更，未满期单列。行动匹配不能证明由四海促成。动员障碍按邻国记录，参战回调不等于战争数。')
+
+
+def review_log(path):
+    """An explicit game.log is enough for investigation, never for release acceptance."""
+    if path.name!='game.log' or path.is_symlink() or not path.is_file():
+        raise ValueError('请指定本轮普通文件 game.log')
+    segment=[]
+    marker=''
+    with path.open(encoding='utf-8-sig', errors='replace') as source:
+        for line in source:
+            m=EFFECT.search(line)
+            if not m:
+                continue
+            date=tuple(map(int,m.groups()[:3]))
+            if m[4].startswith(('SIHAI START ','SIHAI NATIVE RESUME ')):
+                segment=[]
+                marker=m[4]
+            if marker:
+                segment.append((date,m[4].strip()))
+    if not segment or not re.fullmatch(r'SIHAI (START [0-9.]+ single player|NATIVE RESUME [0-9.]+)',marker):
+        raise ValueError('无有效启动或读档标记')
+    if any(a[0]>b[0] for a,b in zip(segment,segment[1:])):
+        raise ValueError('同一段内日期倒退，停止配对')
+    print('仅分析最近一段四海事件，不验收安装或退出。',marker,
+          date_text(segment[0][0]),'至',date_text(segment[-1][0]))
+    report_outcomes130(segment,segment[-1][0])
+
+
 def last_campaign(game, version):
     # The game process may host several campaigns. A reload, even into
     # the same date, discards all earlier evidence for this assessment.
@@ -328,6 +426,11 @@ def last_campaign(game, version):
         if MASTER.match(message) or message.startswith(('SIHAI117 ', 'SIHAI118 ', 'SIHAI119 ','SIHAI120 ','SIHAI121 ','SIHAI122 ', 'SIHAI85 COVERT candidate ', 'SIHAI92 CREATE ',
                                'SIHAI123 ', 'SIHAI124 ', 'SIHAI128 ', 'SIHAI129 ', 'SIHAI ACCOUNT ', 'SIHAI CONTAINMENT ', 'SIHAI101 VERIFY ', 'SIHAI79 PARTNER ', 'SIHAI78 COVERT nominated')):
             intent_records.append((date,message))
+        elif message.startswith(('SIHAI130 ', 'SIHAI BORDER130 ', 'SIHAI89 MUSTER ', 'SIHAI98 MUSTER ',
+                                 'SIHAI MUSTER ', 'SIHAI PRIORITY ', 'SIHAI FRONT entered ', 'SIHAI ROUTE human ',
+                                 'SIHAI MINERALS human ', 'SIHAI SUPPLY human ', 'SIHAI APPEAL explanation ',
+                                 'SIHAI DISPATCH player ', 'SIHAI AID player ')):
+            intent_records.append((date,message))
         counts[message] += 1
 
     aid=Counter()
@@ -360,8 +463,8 @@ def last_campaign(game, version):
     print('秘密身份抽签完成', draws, '选中', assigned, '（读档不重抽）')
     draw_ok = True
     if fresh and version in CAST_VERSIONS:
-        draw_ok = draws == 1 and (assigned == 1 if version in ('0.80.11','0.80.12','0.80.13','0.80.14','0.80.15','0.80.16','0.80.17','1.0.0') else assigned in (1, 2))
-        if version == '1.0.0':
+        draw_ok = draws == 1 and (assigned == 1 if version in ('0.80.11','0.80.12','0.80.13','0.80.14','0.80.15','0.80.16','0.80.17',*CURRENT_VERSIONS) else assigned in (1, 2))
+        if version in CURRENT_VERSIONS:
             route = [counts['SIHAI113 CAST '+key] for key in ('preferred','reserve','no eligible empire')]
             compatible = counts['SIHAI121 CAST compatible']
             draw_ok = draw_ok and sum(route[:2])+compatible == 1 and route[2] == 0 and counts['SIHAI86 CAST scheduled once'] == 1
@@ -387,7 +490,7 @@ def last_campaign(game, version):
         print(tag, total(tag))
     # Never infer an outcome from another stage or assign an observed
     # third-party operation to us without a matching acknowledgement.
-    if version in ('0.80.6','0.80.7','0.80.8','0.80.9','0.80.10','0.80.11','0.80.12','0.80.13','0.80.14','0.80.15','0.80.16','0.80.17','1.0.0'):
+    if version in ('0.80.6','0.80.7','0.80.8','0.80.9','0.80.10','0.80.11','0.80.12','0.80.13','0.80.14','0.80.15','0.80.16','0.80.17',*CURRENT_VERSIONS):
         stages = {
             '边疆': ('86 EDGE admitted','86 EDGE scored',' PRIORITY frontier'),
             '谍报': ('78 COVERT nominated','86 COVERT matched chapter','86 COVERT matched finished'),
@@ -399,11 +502,11 @@ def last_campaign(game, version):
                          '99 MASK standby conditions changed','99 MASK standby interrupted'),
             '复议': ('80 RATIFY democracy queued 75d','80 RATIFY democracy approved after review'),
         }
-        if version in ('0.80.13','0.80.14','0.80.15','0.80.16','0.80.17','1.0.0'):
+        if version in ('0.80.13','0.80.14','0.80.15','0.80.16','0.80.17',*CURRENT_VERSIONS):
             stages['调查受阻，可重叠'] = ('93 BLOCK state','105 BLOCK hold','105 BLOCK inputs','105 BLOCK deficit','105 BLOCK runway')
             stages['项目期间通过初筛、宿敌获核实提名'] = ('105 CHECK project','105 CHECK rival')
         print('阶段分别计数，缺记录不能判定执行失败，非同一对象的因果追踪。')
-        if version in ('0.80.14','0.80.15','0.80.16','0.80.17','1.0.0'):
+        if version in ('0.80.14','0.80.15','0.80.16','0.80.17',*CURRENT_VERSIONS):
             stages['双向通行初见、商业复核、科研复核、中断、协议失效'] = tuple('106 ASSEMBLY '+x for x in ('mutual access observed','retained trade and access','retained research and access','interrupted','treaty lost'))
             stages['仅动用现役舰队'] = ('106 MASK existing fleet only',)
             stages['邻国首个限制或合格，按次统计'] = tuple('107 FRONTIER '+x for x in ('unclaimed','treaty','missing_intel','insufficient_power','motive_cost_or_law','eligible'))
@@ -411,11 +514,11 @@ def last_campaign(game, version):
             values=[total('SIHAI'+tag) for tag in tags]
             absent=[tag.strip() for tag,n in zip(tags,values) if not n]
             print(label,values,'缺少记录',absent or '无')
-        if version in ('0.80.11','0.80.12','0.80.13','0.80.14','0.80.15','0.80.16','0.80.17','1.0.0'):
+        if version in ('0.80.11','0.80.12','0.80.13','0.80.14','0.80.15','0.80.16','0.80.17',*CURRENT_VERSIONS):
             print('谍报定向复核、公开曝光、AI 收到警戒、玩家通知记录',
                   [total(k) for k in ('SIHAI81 MASK targeted review','SIHAI MASK80 preparations exposed',
                                      'SIHAI81 MASK caution received','SIHAI MASK80 player report')])
-        if version == '1.0.0' or total('SIHAI85 MASK stock') or total('SIHAI81 MASK'):
+        if version in CURRENT_VERSIONS or total('SIHAI85 MASK stock') or total('SIHAI81 MASK'):
             if total('SIHAI115 PREP'):
                 print('秘密备战首项不满足条件', {key:total('SIHAI115 PREP '+key) for key in
                       ('status','reserves','busy','commitment','direction','neighbour','economy','shipyard')})
@@ -464,9 +567,9 @@ def last_campaign(game, version):
             print('军情缺口、安排复核、复核时有效、仍未知、新增暂缓',
                   [total('SIHAI92 GAP '+key) for key in ('recorded','scheduled','current','still_unknown','deferred')])
             print('相符只代表同一行动创建时符合提名。无法确认由哪个模组选中，结案也不保证取得情报。')
-        elif version in ('0.80.11','0.80.12','0.80.13','0.80.14','0.80.15','0.80.16','0.80.17','1.0.0'):
+        elif version in ('0.80.11','0.80.12','0.80.13','0.80.14','0.80.15','0.80.16','0.80.17',*CURRENT_VERSIONS):
             print('未见行动创建记录，不能确认创建时匹配或该补丁已加载。')
-        if version in ('0.80.11','0.80.12','0.80.13','0.80.14','0.80.15','0.80.16','0.80.17','1.0.0'):
+        if version in ('0.80.11','0.80.12','0.80.13','0.80.14','0.80.15','0.80.16','0.80.17',*CURRENT_VERSIONS):
             print('候选邻国变化撤销附庸偏好',total('SIHAI81 SUBJECT peer interrupted'))
             print('谍报撤回、中断复查、撤回前匹配进行中行动',
                   [total('SIHAI81 COVERT '+key) for key in ('withdrawn','review interrupted','running match')])
@@ -477,7 +580,7 @@ def last_campaign(game, version):
                   [total('SIHAI101 VERIFY '+key) for key in ('superseded','posted ready','posted blocked')]
                   + [total('SIHAI79 PARTNER no posting observed deferred')])
             print('已派驻提名时符合调查条件，未核实引擎选择',total('SIHAI95 VERIFY ready'))
-            if version == '1.0.0':
+            if version in CURRENT_VERSIONS:
                 print('要求臣服的接受与拒绝', [total('SIHAI91 SUBJECT demand '+k+' scopes') for k in ('accept','decline')])
                 print('实际成立的附庸关系，含战争等其他成因',total('SIHAI91 SUBJECT established '))
             else:
@@ -486,16 +589,16 @@ def last_campaign(game, version):
                 print('提议国失去独立、期后已有关系、仍符合条件未成约、无法继续评估',
                       [total('SIHAI100 SUBJECT '+key) for key in ('independence lost','relation at review','still eligible','unavailable')])
                 print('附庸意向、原版应答与同一对成立分别计数。未接受可能是超时，成立也可能来自战争。')
-        if version in ('0.80.10','0.80.11','0.80.12','0.80.13','0.80.14','0.80.15','0.80.16','0.80.17','1.0.0'):
+        if version in ('0.80.10','0.80.11','0.80.12','0.80.13','0.80.14','0.80.15','0.80.16','0.80.17',*CURRENT_VERSIONS):
             print('年度经济管理范围，按次统计', {k:total('SIHAI90 OWNER '+k) for k in ('stellar','local')})
             reasons='alarm defence forecast busy restricted mandate readiness diplomacy task yard cooldown search'.split()
             print('年度备战首个阻断原因，search 表示进入目标筛选', {k:total('SIHAI90 CHECK '+k) for k in reasons})
             print('提名时符合调查补充预算条件，未核实拨款',total('SIHAI90 INQUIRY eligible at nomination'))
             print('年度仅动员',total('SIHAI90 MUSTER annual exclusive'))
-        if version in ('0.80.9','0.80.10','0.80.11','0.80.12','0.80.13','0.80.14','0.80.15','0.80.16','0.80.17','1.0.0'):
+        if version in ('0.80.9','0.80.10','0.80.11','0.80.12','0.80.13','0.80.14','0.80.15','0.80.16','0.80.17',*CURRENT_VERSIONS):
             for name in ('98 MUSTER deferred','98 MUSTER interrupted','98 MUSTER preempted','98 MUSTER target invalid','98 MUSTER unready','98 MUSTER resumed','89 SUBJECT established','89 MUSTER eligible','89 MUSTER independent',' MUSTER objective',' MUSTER declined',' MUSTER pause','81 MUSTER paused launch','81 MUSTER resumed','81 MUSTER interrupted','81 MUSTER expired',' MUSTER eligibility lost',' MUSTER own launch observed',' WAR planned offensive bound',' WAR planned offensive won',' WAR planned offensive lost'):
                 print('SIHAI'+name,total('SIHAI'+name))
-        if version in ('0.80.8','0.80.9','0.80.10','0.80.11','0.80.12','0.80.13','0.80.14','0.80.15','0.80.16','0.80.17','1.0.0'):
+        if version in ('0.80.8','0.80.9','0.80.10','0.80.11','0.80.12','0.80.13','0.80.14','0.80.15','0.80.16','0.80.17',*CURRENT_VERSIONS):
             for name in ('MASK public pact intent','MASK deferred domestic approved','COVERT inquiry budget only',
                          'RATIFY reciprocal passage submitted','RATIFY outbound use unconfirmed'):
                 print(name, total('SIHAI88 '+name))
@@ -504,6 +607,7 @@ def last_campaign(game, version):
         report_war_windows(war_records, start, last)
         report_intents(intent_records, last)
     if not reversal:
+        report_outcomes130(intent_records,last)
         coverage118(intent_records)
         report_probes122(intent_records)
         report_windows122(intent_records)
@@ -648,9 +752,15 @@ def report(user):
 
 if __name__=='__main__':
     ap=ArgumentParser(description=__doc__)
-    ap.add_argument('isolated_user',type=Path)
+    mode=ap.add_mutually_exclusive_group(required=True)
+    mode.add_argument('isolated_user',type=Path,nargs='?')
+    mode.add_argument('--game-log',type=Path,help='只读最近一段四海记录，汇总不含国名，不作实机验收')
     try:
-        raise SystemExit(report(ap.parse_args().isolated_user.resolve(strict=True)))
+        opt=ap.parse_args()
+        if opt.game_log:
+            review_log(opt.game_log)
+        else:
+            raise SystemExit(report(opt.isolated_user.resolve(strict=True)))
     except (ValueError,OSError,RuntimeError) as exc:
         print('未通过。无法核实本轮隔离记录。',exc)
         raise SystemExit(1)

@@ -1,0 +1,241 @@
+namespace = sihaiwater
+
+# One shortlist slot per year for the whole inbox. Use only the player's
+# own delivery history and known bilateral facts. No reroll after a pass.
+country_event = {
+    id = sihaiwater.13000
+    hide_window = yes
+    is_triggered_only = yes
+    trigger = {
+        has_global_flag = sh_runtime40_ready
+        is_ai = no
+        sh_border130_free = yes
+    }
+    immediate = {
+        random_neighbor_country = {
+            limit = {
+                is_ai = yes
+                is_country_type = default
+                has_communications = root
+                can_control_access_for = root
+                NOR = { has_truce = root is_in_federation_with = root has_rival = root is_hostile = root }
+                root = {
+                    has_communications = prev
+                    can_control_access_for = prev
+                    NOR = { has_rival = prev is_hostile = prev has_country_flag = sh_border130_recent@prev }
+                }
+            }
+            # Let routine annual actions finish before competing for attention.
+            country_event = { id = sihaiwater.13001 days = 130 scopes = { from = root } }
+        }
+    }
+}
+
+# ROOT AI. Choose the position here, independently of the recipient's
+# private state. The only cost of a letter is one normal attention slot.
+country_event = {
+    id = sihaiwater.13001
+    hide_window = yes
+    is_triggered_only = yes
+    trigger = {
+        has_global_flag = sh_runtime40_ready
+        exists = from
+        from = {
+            sh_player28_gate = yes
+            sh_border130_free = yes
+            can_control_access_for = root
+            NOR = { has_rival = root is_hostile = root has_country_flag = sh_border130_recent@root }
+        }
+        sh_border130_sender = { PEER = from }
+        sh_free = yes
+        sh_mode30_alarm = no
+        NOR = {
+            has_country_flag = sh_access_lock
+            has_country_flag = sh_access_window
+            has_country_flag = sh_gate_due
+            has_country_flag = sh_diplomatic_review
+            has_country_flag = sh_commit
+            has_country_flag = sh_w30_committed
+        }
+    }
+    immediate = {
+        random_list = {
+            40 = {
+                modifier = { factor = 0 OR = { opinion = { who = from value < 0 } sh_style79_closed = yes } }
+                modifier = { factor = 1.6 OR = { sh_style79_friend = yes sh_style79_bloc = yes sh_style79_trade = yes } }
+                modifier = { factor = 1.5 OR = { is_xenophile = yes sh_role44_outreach = yes } }
+                modifier = { factor = 1.6 sh_role44_stake = { PEER = from } }
+                modifier = { factor = 0.5 sh_pass37_security = yes }
+                set_timed_country_flag = { flag = sh_border130_outreach@from days = 95 }
+                from = { country_event = { id = sihaiwater.13002 scopes = { from = root } } }
+            }
+            32 = {
+                modifier = { factor = 1.8 OR = { sh_role44_restrict = yes sh_pass37_security = yes } }
+                modifier = { factor = 1.6 sh_access_needs_opening = yes }
+                modifier = { factor = 1.4 opinion = { who = from value < 0 } }
+                modifier = { factor = 0.4 OR = { has_defensive_pact = from has_non_aggression_pact = from } }
+                set_timed_country_flag = { flag = sh_border130_caution@from days = 95 }
+                from = { country_event = { id = sihaiwater.13002 scopes = { from = root } } }
+            }
+            28 = {
+                modifier = { factor = 2 sh_style79_closed = yes }
+                modifier = { factor = 2 has_country_flag = sh_strategy_rest }
+                modifier = { factor = 2 opinion = { who = from value < -50 } }
+                log = "SIHAI BORDER130 considered wait"
+            }
+        }
+    }
+}
+
+country_event = {
+    id = sihaiwater.13002
+    title = SIHAI_BORDER130_TITLE
+    desc = { text = SIHAI_BORDER130_OUTREACH trigger = { from = { has_country_flag = sh_border130_outreach@root } } }
+    desc = { text = SIHAI_BORDER130_CAUTION trigger = { from = { has_country_flag = sh_border130_caution@root } } }
+    picture = GFX_evt_diplomatic_visit
+    is_triggered_only = yes
+    trigger = {
+        has_global_flag = sh_runtime40_ready
+        sh_border130_free = yes
+        sh_border130_live = yes
+        NOT = { has_country_flag = sh_border130_recent@from }
+    }
+    immediate = {
+        set_timed_country_flag = { flag = sh_route28_mail days = 360 }
+        set_timed_country_flag = { flag = sh_border130_rest days = 1800 }
+        set_timed_country_flag = { flag = sh_border130_recent@from days = 3600 }
+        set_timed_country_flag = { flag = sh_border130_letter@from days = 90 }
+        from = { set_timed_country_flag = { flag = sh_pace days = 90 } }
+        if = {
+            limit = { from = { has_country_flag = sh_border130_outreach@root } }
+            log = "SIHAI BORDER130 delivered outreach"
+        }
+        else = { log = "SIHAI BORDER130 delivered caution" }
+    }
+    abort_trigger = {
+        OR = {
+            NOT = { has_global_flag = sh_runtime40_ready }
+            NOT = { exists = from }
+            NOT = { has_communications = from }
+            AND = { has_country_flag = sh_route28_mail NOT = { has_country_flag = sh_border130_letter@from } }
+            sh_border130_live = no
+        }
+    }
+    abort_effect = {
+        if = { limit = { exists = from } remove_country_flag = sh_border130_letter@from }
+        log = "SIHAI BORDER130 expired or withdrawn"
+    }
+    option = {
+        name = SIHAI_BORDER130_SILENT
+        default_hide_option = yes
+        hidden_effect = {
+            if = {
+                limit = { has_global_flag = sh_runtime40_ready }
+                if = {
+                    limit = { sh_border130_live = yes has_country_flag = sh_border130_letter@from }
+                    remove_country_flag = sh_border130_letter@from
+                    log = "SIHAI BORDER130 reply silent"
+                }
+            }
+        }
+    }
+    option = {
+        name = SIHAI_BORDER130_WELCOME
+        hidden_effect = {
+            if = {
+                limit = { has_global_flag = sh_runtime40_ready }
+                if = {
+                    limit = { sh_border130_live = yes has_country_flag = sh_border130_letter@from }
+                    remove_country_flag = sh_border130_letter@from
+                    from = {
+                        # A patrol consultation is weaker encouragement than
+                        # an answer to a direct overture about future transit.
+                        if = {
+                            limit = { has_country_flag = sh_border130_outreach@root }
+                            set_timed_country_flag = { flag = sh_border130_talk@root days = 1080 }
+                        }
+                        else = { set_timed_country_flag = { flag = sh_border130_consult@root days = 1080 } }
+                        if = {
+                            limit = { NOT = { has_opinion_modifier = { who = root modifier = sihai_opinion_border130 } } }
+                            add_opinion_modifier = { who = root modifier = sihai_opinion_border130 }
+                        }
+                        # After the shared one-year mail cooldown, the sender
+                        # can follow up once even if no new pact was signed.
+                        country_event = { id = sihaiwater.13003 days = 390 scopes = { from = root } }
+                    }
+                    log = "SIHAI BORDER130 reply accepted"
+                }
+            }
+        }
+    }
+    option = {
+        name = SIHAI_BORDER130_DECLINE
+        hidden_effect = {
+            if = {
+                limit = { has_global_flag = sh_runtime40_ready }
+                if = {
+                    limit = { sh_border130_live = yes has_country_flag = sh_border130_letter@from }
+                    remove_country_flag = sh_border130_letter@from
+                    from = { set_timed_country_flag = { flag = sh_access_backoff@root days = 1800 } }
+                    log = "SIHAI BORDER130 reply declined"
+                }
+            }
+        }
+    }
+    option = {
+        name = SIHAI_BORDER130_MUTE
+        hidden_effect = {
+            if = {
+                limit = { has_global_flag = sh_runtime40_ready }
+                if = {
+                    limit = { sh_border130_live = yes has_country_flag = sh_border130_letter@from }
+                    remove_country_flag = sh_border130_letter@from
+                    set_country_flag = sh_route28_quiet
+                    log = "SIHAI BORDER130 reply muted"
+                }
+            }
+        }
+    }
+}
+
+# A conversation is not transit permission. Reuse the existing agreement,
+# consent, danger and budget gates. No retries or new diplomatic rights.
+country_event = {
+    id = sihaiwater.13003
+    hide_window = yes
+    is_triggered_only = yes
+    trigger = {
+        sh_028_active = yes
+        exists = from
+        from = { sh_player28_peer = yes }
+        OR = { has_country_flag = sh_border130_talk@from has_country_flag = sh_border130_consult@from }
+    }
+    immediate = {
+        if = {
+            limit = { NOT = { has_communications = from } }
+            log = "SIHAI BORDER130 review lost_contact"
+        }
+        else_if = {
+            limit = { NOT = { is_neighbor_of = from } }
+            log = "SIHAI BORDER130 review distant"
+        }
+        else_if = {
+            limit = { sh_access_needs_opening = no }
+            log = "SIHAI BORDER130 review already_open"
+        }
+        else_if = {
+            limit = { NOR = { has_research_agreement = from has_commercial_pact = from } }
+            log = "SIHAI BORDER130 review no_agreement"
+        }
+        else_if = {
+            limit = {
+                sh_player28_invite = yes
+                NOT = { has_country_flag = sh_journal59_offer@from }
+                from = { sh_journal59_mail_free = yes }
+            }
+            log = "SIHAI BORDER130 review eligible"
+            country_event = { id = sihaiwater.7420 scopes = { from = from } }
+        }
+        else = { log = "SIHAI BORDER130 review unavailable" }
+    }
+}

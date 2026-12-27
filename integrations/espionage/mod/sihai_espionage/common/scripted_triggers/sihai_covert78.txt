@@ -128,6 +128,20 @@ sh78_probe = {
             NOT = { sh_trend_fresh = { PEER = prev.target INTEL = relative_fleet } }
             NOT = { sh_trend_fresh = { PEER = prev.target INTEL = diplomatic_pacts } }
         }
+        # An unrelated gap on the same network may still warrant a probe.
+        NOR = {
+            AND = {
+                has_country_flag = sh130_pause_fleet@prev.target
+                OR = {
+                    has_country_flag = sh130_pause_treaties@prev.target
+                    sh_trend_fresh = { PEER = prev.target INTEL = diplomatic_pacts }
+                }
+            }
+            AND = {
+                has_country_flag = sh130_pause_treaties@prev.target
+                sh_trend_fresh = { PEER = prev.target INTEL = relative_fleet }
+            }
+        }
         OR = {
             # A blank file on a non-allied neighbour already matters. A
             # lapsed estimate or an explicit dispute still ranks higher.
@@ -157,6 +171,14 @@ sh78_probe = {
                 }
             }
         }
+    }
+}
+# Observer country. A change of controller invalidates a delayed review.
+sh130_same = {
+    sh_observer28_pair = { PEER = $PEER$ }
+    OR = {
+        AND = { has_country_flag = $HUMAN$@$PEER$ $PEER$ = { sh_player28 = yes } }
+        AND = { NOT = { has_country_flag = $HUMAN$@$PEER$ } $PEER$ = { sh_active = yes } }
     }
 }
 # Owner of the current spy network. PREV is the network, never a

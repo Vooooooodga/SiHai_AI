@@ -1,0 +1,26 @@
+# 《群星》能把哪些决定交给 Mod
+
+研究基准为《群星》4.6.2（9281）。四海仍使用游戏内脚本和本地生成器。下列外部项目仅查阅公开资料，未安装或运行。
+
+## 其他作者的做法
+
+|层次|已有项目及证据|能控制到哪一步|用于四海的限制|
+|---|---|---|---|
+|预算、人格和行动选择|[Stellar AI 工坊说明](https://steamcommunity.com/sharedfiles/filedetails/?id=3610149307)区分了造舰投入目标与实际舰队规模|在已知军情、经济和战备条件变化后调整军费优先级，也能在脚本中进行有限资源交易|造舰偏好不能证明订单、完工或参战|
+|关闭特定势力的默认 AI，接管行动|[Aggressive Crisis Engine](https://steamcommunity.com/sharedfiles/filedetails/?id=2268189539) 说明其接管主要天灾舰队。[舰队事件源码](https://github.com/OldEnt/stellaris-aggressive-crisis-engine/blob/master/events/acemod_fleet_events.txt)提供按国家、舰队排除的接口|作者自行负责搜寻目标、调动舰队和部分增援|对象是专用天灾。把同一开关用于普通国家可能连外交、建造都要自行接管。未验证该项目与本合集当前版本兼容|
+|在游戏进程内优化既有计算|[TrueMultiThreadingStellaris](https://github.com/tom63001/TrueMultiThreadingStellaris) 公开说明列出 4.6.2 的 Mac arm64 和 Windows x64 目标及不同模块|替换或并行计算特定工作，例如距离矩阵，目标是尽量保留原结果|不能据此推断已经提供了替普通国家下单的接口。四海没有把它设为安装前置|
+|调用游戏原生命令|[stellaris-mcp v0.8.3](https://github.com/Yidhar/stellaris-mcp/releases/tag/v0.8.3) 限定 Windows x64 4.6.2 特定构建。[同版接口表](https://github.com/Yidhar/stellaris-mcp/blob/v0.8.3/README.md)列出指派科研、按模板增援等命令|能把玩家的一些操作交给外部客户端发起|没有证据表明同一个命令可安全代表任意普通 AI 国家执行，或具有 macOS 支持。命令发起仍需和实际执行分开验收|
+
+编译后的程序通常不能直接解出作者原本的 C++ 工程。了解某个功能的数据、能提交一次操作、可以排他地负责它的后续执行，是三项独立的能力。
+
+## 本机 4.6.2 能验证的部分
+
+- 原版 common/country_types/00_country_types.txt 的常规国家 AI 块包含 declare_war、construction、internal_policies 等开关和部长模块。它们属于国家类型定义。未证明可按单个帝国随时暂停其中一个模块，也未证明关闭模块后还能保留所有其他职责。
+- 本机导出的 effects.log 列有舰队范围的 queue_actions、set_fleet_stance，国家范围的 set_policy、set_closed_borders、declare_war。存在脚本命令不能证明调用后原生 AI 不会重排任务，或命令会替 Mod 检查全部前提。
+- 四海已有具体动作。[通行逻辑](../mod/sihai/common/scripted_effects/sihai_passage.txt)可开放本国边境并读回开闭状态，[防卫逻辑](../mod/sihai/events/sihai_line.txt)可切换部分政策并启用冷却。针对普通帝国，没有在本版里关闭原生 AI 或强行宣战。
+
+## 下一次实测怎么判断成效
+
+以一次对接壤邻国的决策为单位，分别看军情取得、目标入选、正式议案、引擎事件和结果。每个环节都可能失败。没有有效目标时应当知道是停战、无宣称、情报不足、力量不够，还是缺少其他条件。若看到同一议案反复被自己的冷却拦截，先修四海。若看到引擎接单后频繁取消，才有依据调查该动作的控制权。
+
+目前没有实际数据证明普通国家舰队被两个 AI 同时指挥。也没有证据表明每次提名落空都源于引擎否决。参见[两段旧局记录与新候选检查](CANDIDATE-110.zh.md)。

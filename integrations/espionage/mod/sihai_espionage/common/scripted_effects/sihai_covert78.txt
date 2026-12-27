@@ -16,6 +16,22 @@ sh86_observe = {
             limit = { sh86_nomination = yes }
             set_espionage_operation_flag = sh86_matched
             owner = { remove_country_flag = sh78_window }
+            # Any matching menu choice closes the window. Only actual
+            # gathering breaks a run of unmatched probe nominations.
+            owner = { remove_country_flag = sh130_pending }
+            if = {
+                limit = { has_espionage_type = operation_gather_information }
+                owner = {
+                    if = {
+                        limit = { has_country_flag = sh130_need_fleet@root.spynetwork.target }
+                        remove_country_flag = sh130_miss_fleet@root.spynetwork.target
+                    }
+                    if = {
+                        limit = { has_country_flag = sh130_need_treaties@root.spynetwork.target }
+                        remove_country_flag = sh130_miss_treaties@root.spynetwork.target
+                    }
+                }
+            }
         }
         else_if = {
             limit = { sh86_partner = yes }
@@ -37,5 +53,24 @@ sh86_observe = {
                 set_timed_country_flag = { flag = sh78_rest days = 540 }
             }
         }
+    }
+}
+
+# Country scope, FROM = original target. A second unresolved window in
+# three years rests only this question. Nothing here renews the offer.
+sh130_check_gap = {
+    if = {
+        limit = { has_country_flag = sh130_need_$QUESTION$@from }
+        if = {
+            limit = { sh_trend_fresh = { PEER = from INTEL = $INTEL$ } }
+            remove_country_flag = sh130_miss_$QUESTION$@from
+        }
+        else_if = {
+            limit = { has_country_flag = sh130_miss_$QUESTION$@from }
+            remove_country_flag = sh130_miss_$QUESTION$@from
+            set_timed_country_flag = { flag = sh130_pause_$QUESTION$@from days = 900 }
+            log = "SIHAI130 RETRY $QUESTION$ \\[Root.GetName] / \\[From.GetName]"
+        }
+        else = { set_timed_country_flag = { flag = sh130_miss_$QUESTION$@from days = 1080 } }
     }
 }

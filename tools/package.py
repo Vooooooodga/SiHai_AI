@@ -80,6 +80,7 @@ def release_version(entries):
 def check_messages(entries, version):
     windows = {}
     for script, stamp, names in (
+        ("border130", "border130_letter", "BORDER130_OUTREACH BORDER130_CAUTION"),
         ("dispatch", "dispatch28_letter", "DISPATCH_TEXT"),
         ("grievance", "kin28_letter", "KIN_TEXT"),
         ("player", "route28_letter", "ROUTE_TEXT"),

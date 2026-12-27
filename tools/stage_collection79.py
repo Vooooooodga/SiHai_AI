@@ -343,7 +343,7 @@ country_event = {
     from check_espionage_stack import check_cast, check_receipts, check_final_menus
     check_final_menus(game,dest,order)
     check_cast(dest/"mod/sihai_espionage")
-    check_receipts(dest/"mod/sihai_espionage",creation=True)
+    check_receipts(dest/"mod/sihai_espionage",creation=True,operation_root=dest/"mod/sihai_local80")
     effective(roots)
     manifest={'disabled_dlcs':[],'enabled_mods':order}
     for name in order:

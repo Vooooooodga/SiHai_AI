@@ -1,0 +1,51 @@
+namespace = sihairetry130
+
+# A missing match says nothing about who chose an operation or its cost.
+# Only the original target is checked. No network survives as an event scope.
+country_event = {
+    id = sihairetry130.1
+    is_triggered_only = yes
+    hide_window = yes
+    trigger = {
+        sh_028_active = yes
+        has_country_flag = sh130_pending
+        exists = from
+        OR = {
+            has_country_flag = sh130_need_fleet@from
+            has_country_flag = sh130_need_treaties@from
+        }
+    }
+    immediate = {
+        remove_country_flag = sh130_pending
+        if = {
+            limit = {
+                OR = {
+                    is_at_war = yes
+                    NOT = { sh130_same = { PEER = from HUMAN = sh130_human } }
+                }
+            }
+            log = "SIHAI130 WINDOW ineligible [Root.GetName] / [From.GetName]"
+        }
+        else_if = {
+            limit = { is_running_espionage_operation = yes }
+            log = "SIHAI130 WINDOW busy [Root.GetName] / [From.GetName]"
+        }
+        else = {
+            if = {
+                limit = {
+                    OR = {
+                        AND = { has_country_flag = sh130_need_fleet@from NOT = { sh_trend_fresh = { PEER = from INTEL = relative_fleet } } }
+                        AND = { has_country_flag = sh130_need_treaties@from NOT = { sh_trend_fresh = { PEER = from INTEL = diplomatic_pacts } } }
+                    }
+                }
+                log = "SIHAI130 WINDOW unmatched [Root.GetName] / [From.GetName]"
+            }
+            else = { log = "SIHAI130 WINDOW current [Root.GetName] / [From.GetName]" }
+            sh130_check_gap = { QUESTION = fleet INTEL = relative_fleet }
+            sh130_check_gap = { QUESTION = treaties INTEL = diplomatic_pacts }
+        }
+        remove_country_flag = sh130_need_fleet@from
+        remove_country_flag = sh130_need_treaties@from
+        remove_country_flag = sh130_human@from
+    }
+}

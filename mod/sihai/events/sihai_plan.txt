@@ -336,13 +336,14 @@ country_event = {
             set_timed_country_flag = { flag = sh_claim70_served days = 375 }
             if = {
                 limit = { sh_account28_rival = yes }
+                log = "SIHAI130 CLAIM observed [Root.GetName] / [From.GetName]"
                 if = {
                     limit = { has_country_flag = sh_claim108_first@from }
                     log = "SIHAI108 CLAIM first observed"
                 }
                 else_if = {
                     limit = { NOT = { has_rival = from } }
-                    log = "SIHAI103 CLAIM repeat observed \\[This.GetName] / \\[From.GetName]"
+                    log = "SIHAI103 CLAIM repeat observed [Root.GetName] / [From.GetName]"
                 }
                 if = {
                     limit = { has_country_flag = sh_bill44_bound has_country_flag = sh_bill44_enacted }

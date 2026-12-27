@@ -2,7 +2,7 @@
 # Only inspect the selected local test. No game or Steam commands.
 set -eu
 base="${0:A:h}"
-runs="${base:h}/SihaiAI_100_Runs"
+runs="${base:h}/SihaiAI_110_Runs"
 [[ ! -L "$runs" ]] || { print '未读取链接目录。'; exit 1; }
 trials=("$runs"/Test.????????(/Nom))
 # Original path used before separating the userdir from the Finder folder.
@@ -117,10 +117,20 @@ END {
     nominate=matchFirst=matchFinish=otherFinish=matchedPeace=entered=urgent=edgeScored=0
     scheduled=small=commodore=normal=roster=shadow=crime=subj=fed=hive=machine=probe=blocked=baseline=review=pacts=empty=0
     segment++
-    start=($0 ~ /\. SIHAI START 1\.0\.0 single player$/)
+    prep130=follow130=seen130=miss130=rest130=terms130=mail130=reply130=invite130=0
+    start=($0 ~ /\. SIHAI START 1\.1\.0 single player$/)
     registerAI=(start && day==regDay && segment==1)
   }
-  if (/\. SIHAI REGISTER 1\.0\.0 first eligible AI$/) { registerAI=1; regDay=day }
+  if (/\. SIHAI REGISTER 1\.1\.0 first eligible AI$/) { registerAI=1; regDay=day }
+  if (/\. SIHAI130 PREP (observe|contest) /) prep130++
+  if (/\. SIHAI130 FOLLOW selected /) follow130++
+  if (/\. SIHAI130 CLAIM observed /) seen130++
+  if (/\. SIHAI130 WINDOW unmatched /) miss130++
+  if (/\. SIHAI130 RETRY /) rest130++
+  if (/\. SIHAI130 TERMS current /) terms130++
+  if (/\. SIHAI BORDER130 delivered /) mail130++
+  if (/\. SIHAI BORDER130 reply /) reply130++
+  if (/\. SIHAI BORDER130 invitation delivered/) invite130++
   if (!segment) next
   last=day
   if (/\. SIHAI109 AID war invalidated$/) aidInvalid++
@@ -394,6 +404,9 @@ END {
   printf "民主制收到履约记录 %d，通过资格和证据检查 %d。重复提交不一定重新排队。\n",intake81,clear81
   printf "民主复议因选举延期 %d，再遇选举结束 %d，政体变化 %d，资格失效 %d，履约证据失效 %d，缺少旁证 %d。\n",defer81,busy81,regime81,eligible81,evidence81,links81
   printf "本版新局 %d，首个 AI 登记 %d，民主复议排队 %d、批准 %d。\n",start,registerAI,queue,vote
+  printf "动员落空后的提名 %d，观察入选 %d，绑定宣称回读 %d（独立统计）。\n",prep130,follow130,seen130
+  printf "调查到期仍缺资料且未匹配 %d，分项暂停 %d，结案后条约情报有效 %d。\n",miss130,rest130,terms130
+  printf "玩家边境来函 %d，答复记录 %d，欢迎后通行邀请送达 %d。纯观察者阶段不验收玩家收件。\n",mail130,reply130,invite130
   printf "Stellar 启用或恢复 %d，政治冲击 %d，附庸改约后 90 天核验 %d。\n",stellar,dpe,ver
   printf "拒绝新通行承诺 %d，关联伙伴调查取消 %d，附庸复核撤销 %d。\n",veto,cancelled,reversed
   printf "附庸政局自主评估 %d，严重族群冲突 %d。\n",fork,clash

@@ -1,4 +1,8 @@
-# 四海 AI 1.0.0
+# 四海 AI 1.1.0 候选版
+
+[当前证据与待测项目](research/CANDIDATE-110.zh.md) · [可操作的游戏接口和其他作者的做法](research/ENGINE-110.zh.md)
+
+## 此前的 1.0.0 记录
 
 **[1.0.0 首轮 Mac 观察](research/MAC-100-candidate.zh.md)** 到 2214 年，出现一次建筑添加失败。[第二局](research/MAC-100-intel.zh.md)已验证潜伏舰队待命和复查。新加入的星海天罚偏好仅通过静态检查。
 

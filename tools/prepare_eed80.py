@@ -240,13 +240,52 @@ def optional_mem(roots,outputs):
     outputs[path]=replace(read(eed,path,13323),r'^[ \t]*add_deposit = d_lost_colony[ \t]*$', '',1)
 
 
+def optional_contact(text):
+    """Drop only the absent Expanded Events branch of Base's first contact."""
+    plain = masked(text)
+    calls = list(re.finditer(r'\bcountryexpanded\.(\d+)\b', plain))
+    need(len(calls) == 1 and calls[0][1] in ('42', '90'),
+         'Review Expanded Mods Base contact event ID')
+    call = calls[0]
+    events = [(i, j) for key, kind, i, j in event_spans(text)
+              if key == 'action.1' and kind == 'country_event']
+    marker = '\n\t\t\t\tif = {'
+    start = plain.rfind(marker, 0, call.start())
+    end = plain.find(marker, call.end())
+    need(len(events) == 1 and events[0][0] < start < call.start() < end < events[0][1],
+         'Review first-contact event boundaries')
+    branch = text[start:end]
+    # The entire slice must be a single guarded if, with no other effects
+    # at its level. The following native contact reward must stay in place.
+    body = compact(branch)
+    depth = 0
+    for i, char in enumerate(body):
+        depth += (char == '{') - (char == '}')
+        if char == '}' and depth == 0:
+            need(i == len(body)-1, 'Extra effect after optional contact branch')
+    need(body.startswith('if={limit={has_global_flag=expanded_events_active')
+         and depth == 0
+         and body.count('country_event=') == 1
+         and 'country_event={id='+call[0] in body,
+         'Review optional contact event')
+    if call[1] == '90':
+        need(len(text) == 105762 and len(branch) == 861
+             and 'event_target:contact_empire={has_origin=origin_lost_colony' in body
+             and 'has_country_flag=human_1}set_country_flag=found_com' in body
+             and 'country_event={id=countryexpanded.90days=5}' in body
+             and body.endswith('set_country_flag=une_alien_president}}')
+             and 'set_country_flag=contact_with_earth' in compact(text[end:events[0][1]]),
+             'Review updated Base lost-colony contact branch')
+    return text[:start]+text[end:]
+
+
 def optional_events(roots, outputs):
     game,base,_,eed=roots[:4]
     for root in roots:
         for f in (root/'events').glob('*.txt'):
             if root==eed and f.name=='!mem_starfighter.txt':
                 continue
-            need(not re.search(r'(?m)^\s*id\s*=\s*(?:mem_starfighter\.\d+|mem_primitives\.(?:406|600|602|700)|countryexpanded\.42|popspyexpanded\.[123])\b',
+            need(not re.search(r'(?m)^\s*id\s*=\s*(?:mem_starfighter\.\d+|mem_primitives\.(?:406|600|602|700)|countryexpanded\.(?:42|90)|popspyexpanded\.[123])\b',
                                masked(read(root,f.relative_to(root)))), 'Optional event pack detected')
 
     # Do not offer the patrol choice when none of its three outcomes exist.
@@ -258,14 +297,7 @@ def optional_events(roots, outputs):
     outputs[path]=s[:m.start()]+s[m.end():]
 
     path='events/!_000_on_action_events_undercoat.txt'
-    s=read(base,path)
-    anchor=s.index('id = countryexpanded.42')
-    start=s.rindex('\n\t\t\t\tif = {',0,anchor)
-    end=s.index('\n\t\t\t\tif = {',anchor)
-    branch=masked(s[start:end])
-    need('has_global_flag = expanded_events_active' in branch and branch.count('{')==branch.count('}'),
-         'Review optional contact event')
-    outputs[path]=s[:start]+s[end:]
+    outputs[path]=optional_contact(read(base,path))
 
     # One pass per eligible group. A failed relocation cannot cause an
     # unbounded repeat on the same group or repeat its influence grant.
