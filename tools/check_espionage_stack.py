@@ -345,6 +345,11 @@ def check_final_menus(game, root, order):
         if not positive:
             raise ValueError('Missing conditional positive weight for '+key)
     expected_bids={(s,a,'sh118_'+k) for k,(a,_,names) in BID_SLOTS.items() for s in names}
+    special={'crisis_empire','emperor_empire','insurrectionist_empire'}
+    expected_bids.update((s,'operation_steal_technology','sh118_tech') for s in special)
+    if {(s,a) for s,a,p in selected if p=='sh_special_probe'} != {
+            (s,'operation_gather_information') for s in special}:
+        raise ValueError('Review three special inquiry slots')
     if {row for row in selected if row[2].startswith('sh118_')}!=expected_bids:
         raise ValueError('Unexpected live bid slot changes')
     for k,(_,policy,_) in BID_SLOTS.items():
@@ -361,6 +366,8 @@ def check_final_menus(game, root, order):
             raise ValueError('Changed upstream policy or missing live bid guards '+k)
     # A second nomination must neither veto gathering nor double-count a network.
     probe = 'has_spynetwork_flag=sh86_bid_probesh78_live=yessh78_probe=yes'
+    if ''.join(policies['sh_special_probe'].split()) != 'weight={base=10modifier={'+probe+'factor=3}}':
+        raise ValueError('Review special inquiry live nomination and unchanged fallback')
     partner = ('exists=ownerexists=targetowner={has_country_flag=sh79_partnerhas_country_flag=sh79_peer@prev.target}'
                'sh79_network=yesOR={sh_probe28_station=yesAND={NOT={exists=leader}'
                'owner={has_country_flag=sh79_postsh79_post_spare=yes}}}')

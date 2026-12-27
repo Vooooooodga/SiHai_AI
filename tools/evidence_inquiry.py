@@ -113,16 +113,16 @@ def _review(events, finish, delay, last, issues):
     return f'，{_date(due)} {verdict}'
 
 
-def _bids(pair, data, created, last, issues):
-    # The 240-day offer may close early. Only the game's nominated
+def _bids(pair, data, created, last, issues, days):
+    # The offer may close early. Only the game's nominated
     # stamp identifies an actual match, never a name or date alone.
     bids = [t for t,p in data['SIHAI117 BID'] if p == 'operation']
     results = Counter()
     for start in bids:
-        limit = start[0] + 240
+        limit = start[0] + days
         hits = [(t,peer,p) for t,peer,p in created[pair[0]] if start < t and t[0] < limit]
         matches = [t for t,peer,p in hits if peer == pair[1] and p == 'nominated']
-        if len(matches) > 1 or (matches and sum(t < matches[0] and matches[0][0]-t[0] < 240 for t in bids) != 1):
+        if len(matches) > 1 or (matches and sum(t < matches[0] and matches[0][0]-t[0] < days for t in bids) != 1):
             issues['提名窗口有歧义'] += 1
         elif matches:
             results['同对获提名标记'] += 1
@@ -272,7 +272,7 @@ def _inquiries(data, last, issues):
                 yield f'{_date(stamp[0])} {label}复查{REVIEWS[p]}，未见前一天的同对结案'
 
 
-def report(rows) -> list[str]:
+def report(rows, bid_days=None) -> list[str]:
     """Developer diagnostics for already filtered, chronological game-day messages."""
     if not rows:
         return []
@@ -313,12 +313,18 @@ def report(rows) -> list[str]:
             if key == 'SIHAI92 CREATE':
                 created[pair[0]].append(((day,i),pair[1],phase))
     last = rows[-1][0]
+    # Before and after build 129 both logs could identify as 1.0.0.
+    # Without a verified period, describe a search interval only.
+    days = bid_days or 240
+    title_days = f'提名后 {days} 天内' if bid_days else '向后查 240 天（未核对提名期限）'
+    if bid_days == 240:
+        output.append('按普通提名最长 240 天查找。收集情报可保持 240 天，另外五类的专项偏好只保持 120 天。')
     output = []
     for pair,data in groups.items():
         title = ' → '.join(pair)+'　'
-        bids = _bids(pair,data,created,last,issues)
+        bids = _bids(pair,data,created,last,issues,days)
         if bids:
-            output.append(title+'提名后 240 天内，'+bids)
+            output.append(title+title_days+'，'+bids)
         output.extend(title+line for line in _appointments(data,last,issues))
         output.extend(title+line for line in _dispatch(data,issues))
         output.extend(title+line for line in _inquiries(data,last,issues))

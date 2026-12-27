@@ -2376,6 +2376,37 @@ sh_port51_sample = {
     OR = { has_starbase_flag = sh_port51_shipyard has_starbase_flag = sh_port51_anchorage has_starbase_flag = sh_port61_empty }
 }
 
+# The 353-day consultation clock starts before any intelligence inquiry.
+# The 280-day materials clock starts after it. Take the earliest deadline,
+# leaving room for one debate before an incumbent objective expires.
+sh_input148_last_month = {
+    has_country_flag = sh_d35_review_wait
+    has_country_flag = sh_input74_wait
+    has_country_flag = sh_consult39_rest
+    has_country_flag = sh_course48_term
+    timed_flag_days_left = { flag = sh_consult39_rest value > 70 }
+    timed_flag_days_left = { flag = sh_course48_term value > 65 }
+    OR = {
+        timed_flag_days_left = { flag = sh_input74_wait value < 31 }
+        timed_flag_days_left = { flag = sh_consult39_rest value < 101 }
+        timed_flag_days_left = { flag = sh_course48_term value < 96 }
+    }
+}
+sh_input148_due = {
+    sh_input148_last_month = yes
+    has_country_flag = sh_stage48_prepare
+    exists = ruler
+    sh_input74_mandate = yes
+    has_country_flag = sh_input74_ruler@ruler
+    sh_bill_ready = yes
+    sh_task290_live = no
+    sh_mode30_defence = no
+    sh_mode30_alarm = no
+    NAND = { is_difficulty > 3 sh_risk46 = { MONTHS = 24 } }
+    sh_course48_short = no
+    sh_course48_feasible = yes
+}
+
 # A single annual direction and its still-current advice. Reserve at least
 # the full 65-day debate window before the next consultation can start.
 # The actual bill, policy and project gates remain in .554 and sh_review_bill.

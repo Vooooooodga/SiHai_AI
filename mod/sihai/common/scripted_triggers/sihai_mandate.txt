@@ -1,3 +1,18 @@
+sh_vote148_current = {
+    has_country_flag = sh_vote148_review
+    has_country_flag = sh_trace44_live
+    exists = ruler
+    has_country_flag = sh_vote148_elected@ruler
+}
+
+# Only the bill under consideration can use the earlier observation.
+sh_vote148_changed = {
+    OR = {
+        has_country_flag = sh_bloc_changed
+        AND = { has_country_flag = sh_vote148_bloc sh_vote148_current = yes }
+    }
+}
+
 # This review does not change the vanilla election result.
 # Check only the current ruler's known faction. Its approval is not a vote count.
 sh_mandate28_scrutiny = {
@@ -15,7 +30,7 @@ sh_mandate28_scrutiny = {
         AND = {
             OR = { has_ethic = ethic_fanatic_egalitarian has_valid_civic = civic_parliamentary_system }
             OR = { has_country_flag = sh_bill_lab has_country_flag = sh_bill_civic has_country_flag = sh_bill_firm }
-            OR = { has_country_flag = sh_bloc_changed has_country_flag = sh_previous_shortfall }
+            OR = { sh_vote148_changed = yes has_country_flag = sh_previous_shortfall }
         }
     }
     OR = {

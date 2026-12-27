@@ -52,7 +52,7 @@ def instrument(mod):
         prefix = 'last_' if final else ''
         limit = 'has_country_flag = sh_input74_wait has_country_flag = sh_trace44_live'
         if final:
-            limit += ' has_country_flag = sh_d35_review_wait timed_flag_days_left = { flag = sh_input74_wait value < 31 }'
+            limit += ' sh_input148_last_month = yes'
         indent = ' ' * (16 if final else 20)
         body = ['if = {', '    limit = { '+limit+' }']
         for i,(tag,check) in enumerate(conditions):

@@ -10,6 +10,9 @@ country_event = {
         remove_country_flag = sh_new_mandate
         remove_country_flag = sh_bloc_changed
         if = { limit = { has_country_flag = sh_debate } sh_end_plan = yes }
+        remove_country_flag = sh_review47_pending
+        remove_country_flag = sh_vote148_review
+        remove_country_flag = sh_vote148_bloc
         remove_country_flag = sh_input74_wait
         if = {
             limit = { has_country_flag = sh_n71_hearing }
@@ -75,6 +78,9 @@ country_event = {
             sh_outlook62_clear = yes
             remove_country_flag = sh_question62_due
             set_timed_country_flag = { flag = sh_new_mandate days = 390 }
+            # A deferred first vote may outlive the annual hearing. Keep
+            # the original ruler and original deadline, never renew them.
+            set_timed_country_flag = { flag = sh_vote148_elected@ruler days = 390 }
             if = {
                 limit = { has_country_flag = sh_named_bloc exists = ruler.pop_faction NOT = { has_country_flag = sh_bloc@ruler.pop_faction } }
                 set_timed_country_flag = { flag = sh_bloc_changed days = 390 }
@@ -350,11 +356,11 @@ country_event = {
         OR = { has_country_flag = sh_claim70_bound NOT = { has_country_flag = sh_account28_terms } sh_account28_rival = yes }
     }
     immediate = {
+        # Stop both kinds of supplement on their first qualifying response.
+        # Only a verified named opponent earns pair-specific credit.
+        set_timed_country_flag = { flag = sh_claim70_served days = 375 }
         if = {
             limit = { has_country_flag = sh_claim70_bound }
-            # The engine chooses its actual claim. Stop our additional
-            # spending even if the result had a different or unknown owner.
-            set_timed_country_flag = { flag = sh_claim70_served days = 375 }
             if = {
                 limit = { sh_account28_rival = yes }
                 # The named claim and fresh report resolve both questions.
@@ -478,9 +484,12 @@ country_event = {
     id = sihaiwater.141
     hide_window = yes
     is_triggered_only = yes
-    trigger = { has_global_flag = sh_runtime40_ready sh_active = yes OR = { has_country_flag = sh_new_mandate has_country_flag = sh_debate has_country_flag = sh_input74_wait } }
+    trigger = { has_global_flag = sh_runtime40_ready sh_active = yes OR = { has_country_flag = sh_new_mandate has_country_flag = sh_debate has_country_flag = sh_input74_wait has_country_flag = sh_review47_pending } }
     immediate = {
         # A successor cannot inherit an unspent vote or a pending bill.
+        remove_country_flag = sh_review47_pending
+        remove_country_flag = sh_vote148_review
+        remove_country_flag = sh_vote148_bloc
         remove_country_flag = sh_input74_wait
         remove_country_flag = sh_new_mandate
         remove_country_flag = sh_bloc_changed
@@ -722,6 +731,21 @@ country_event = {
             else = { log = "SIHAI FRAME focus_free [Root.GetName]" }
             log = "SIHAI FRAME end34 [Root.GetName]"
         }
+        # Carry election scrutiny only into the first vote on this exact
+        # proposal. Keep the ordinary annual reset for unrelated decisions.
+        if = {
+            limit = {
+                has_country_flag = sh_new_mandate has_country_flag = sh_trace44_live
+                exists = ruler has_country_flag = sh_vote148_elected@ruler
+                OR = { has_country_flag = sh_input74_wait has_country_flag = sh_review47_pending }
+            }
+            set_timed_country_flag = { flag = sh_vote148_review days = 280 }
+            if = {
+                limit = { has_country_flag = sh_bloc_changed }
+                set_timed_country_flag = { flag = sh_vote148_bloc days = 280 }
+            }
+            log = "SIHAI44 STEP election_held [This.sh_trace44_a] [This.sh_trace44_b] [This.sh_trace44_c] [This.sh_trace44_d]"
+        }
         remove_country_flag = sh_new_mandate
         remove_country_flag = sh_bloc_changed
     }
@@ -944,5 +968,7 @@ country_event = {
         # started. Either way, sh_bill_ready forbids a second commitment.
         else_if = { limit = { has_country_flag = sh_invested } log = "SIHAI44 STEP investment_busy [This.sh_trace44_a] [This.sh_trace44_b] [This.sh_trace44_c] [This.sh_trace44_d]" }
         else = { log = "SIHAI44 STEP expired [This.sh_trace44_a] [This.sh_trace44_b] [This.sh_trace44_c] [This.sh_trace44_d]" }
+        remove_country_flag = sh_vote148_review
+        remove_country_flag = sh_vote148_bloc
     }
 }

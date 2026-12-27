@@ -515,7 +515,7 @@ def report_outcomes130(records, last):
         return {k[len(prefix):]:v for k,v in sorted(totals.items()) if k.startswith(prefix)}
     print('普通行动提名', totals['SIHAI117 BID operation'], '不同有向国名组合', len(bids),
           '单组最多', max(bids.values(),default=0), '窗口内唯一同名匹配', confirmed,
-          '满240天未见匹配', expired, '未满期',wait,'名称或配对歧义',ambiguity,'未见同期提名的匹配',carry)
+          '查满240天未见匹配', expired, '观察不足240天',wait,'名称或配对歧义',ambiguity,'未见同期提名的匹配',carry)
     print('行动创建时的游戏标记',groups('SIHAI92 CREATE '),'创建时提名状态',groups('SIHAI118 CREATE '),
           '匹配行动回执（含伙伴）',groups('SIHAI117 RESULT '))
     print('提名时缺项',groups('SIHAI129 NEED '),'缺少军情的独立调查',groups('SIHAI120 PROBE '))

@@ -15,7 +15,7 @@ from stage_collection79 import stage
 
 NAME = 'sihai_collection_462'
 LABEL = '四海 AI · 本地合集（单机）'
-EDITION = '1.1.0 RC15'
+EDITION = '1.1.0 RC16'
 
 
 def mark_collection(rel, raw, version):

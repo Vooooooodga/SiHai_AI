@@ -76,6 +76,8 @@ sh_cancel_session = {
 
 sh_end_plan = {
     remove_country_flag = sh_input74_wait
+    remove_country_flag = sh_vote148_review
+    remove_country_flag = sh_vote148_bloc
     remove_country_flag = sh_claim130_reviewed
     sh_civic73_clear = yes
     remove_country_flag = sh_claim70_bound
@@ -854,6 +856,7 @@ sh_civic44_observe = {
 }
 
 sh_review_bill = {
+    if = { limit = { sh_vote148_current = yes } log = "SIHAI44 STEP election_review \\[This.sh_trace44_a] \\[This.sh_trace44_b] \\[This.sh_trace44_c] \\[This.sh_trace44_d]" }
     if = { limit = { has_country_flag = sh_trace44_live } log = "SIHAI44 STEP submitted \\[This.sh_trace44_a] \\[This.sh_trace44_b] \\[This.sh_trace44_c] \\[This.sh_trace44_d]" }
     sh_bill44_bind = yes
     if = { limit = { has_country_flag = sh_bill_site } sh_site63_bind = yes }
@@ -863,7 +866,7 @@ sh_review_bill = {
     else_if = { limit = { sh_needs_signoff = yes } sh_signoff = yes }
     else_if = {
         limit = {
-            has_country_flag = sh_new_mandate
+            OR = { has_country_flag = sh_new_mandate sh_vote148_current = yes }
             exists = ruler
             sh_electorate = yes
             NOT = { has_valid_civic = civic_shadow_council }
@@ -871,7 +874,7 @@ sh_review_bill = {
         if = {
             limit = {
                 is_democratic_authority = yes
-                OR = { has_valid_civic = civic_parliamentary_system AND = { is_egalitarian = yes has_country_flag = sh_bloc_changed } }
+                OR = { has_valid_civic = civic_parliamentary_system AND = { is_egalitarian = yes sh_vote148_changed = yes } }
             }
             # Parliamentary sponsors need a second observation, not a second roll.
             if = {
@@ -888,7 +891,7 @@ sh_review_bill = {
             random_list = {
                 60 = { sh_enact = yes }
                 40 = {
-                    modifier = { factor = 1.8 has_country_flag = sh_bloc_changed }
+                    modifier = { factor = 1.8 sh_vote148_changed = yes }
                     modifier = { factor = 0.5 sh_quorum = yes }
                     set_timed_country_flag = { flag = sh_debate days = 65 } set_timed_country_flag = { flag = sh_sponsor@ruler days = 68 }
                     country_event = { id = sihaiwater.126 days = 45 }
@@ -1238,7 +1241,7 @@ sh_w98_commit = {
     set_timed_country_flag = { flag = sh_w30_window days = 350 }
     set_timed_country_flag = { flag = sh_w30_committed days = 350 }
     # Both callers checked can_declare_war against PREV before committing.
-    # Remember the overlord for attribution only, within that same window.
+    # Keep the original overlord for subject funding and attribution.
     if = {
         limit = { is_subject = yes exists = overlord }
         set_timed_country_flag = { flag = sh_w134_liege@root.overlord days = 350 }
@@ -1997,30 +2000,7 @@ sh_d35_arbitrate = {
         # soon as supply has recovered, without holding another annual vote.
         if = {
             limit = { has_country_flag = sh_stage48_prepare sh_course48_short = no sh_course48_feasible = yes sh_urgent_front = no }
-            sh_stage48_clear = yes
-            remove_country_flag = sh_course48_stalled
-            set_timed_country_flag = { flag = sh_stage48_execute days = 375 }
-            log = "SIHAI DECIDE resume \\[This.GetName]"
-            # Consume before entering the existing first-vote handler. No
-            # second annual draw, no new calendar and no forced approval.
-            if = {
-                limit = { has_country_flag = sh_input74_wait }
-                remove_country_flag = sh_input74_wait
-                if = {
-                    limit = {
-                        sh_input74_mandate = yes
-                        has_country_flag = sh_input74_ruler@ruler
-                        has_country_flag = sh_stage48_execute
-                    }
-                    set_timed_country_flag = { flag = sh_review47_pending days = 1 }
-                    log = "SIHAI44 STEP input_ready \\[This.sh_trace44_a] \\[This.sh_trace44_b] \\[This.sh_trace44_c] \\[This.sh_trace44_d]"
-                    country_event = { id = sihaiwater.554 }
-                }
-                else_if = {
-                    limit = { has_country_flag = sh_trace44_live }
-                    log = "SIHAI44 STEP input_lapsed \\[This.sh_trace44_a] \\[This.sh_trace44_b] \\[This.sh_trace44_c] \\[This.sh_trace44_d]"
-                }
-            }
+            sh_input148_resume = yes
         }
         else_if = {
             limit = { has_country_flag = sh_stage48_execute sh_course48_short = yes sh_urgent_front = no }
@@ -2033,6 +2013,33 @@ sh_d35_arbitrate = {
     else_if = { limit = { has_country_flag = sh_make_minerals sh_target_minerals = yes } log = "SIHAI ACCOUNT observe minerals \\[This.GetName]" sh_d35_observe = { GOOD = minerals } }
     else_if = { limit = { has_country_flag = sh_make_food sh_target_food = yes } log = "SIHAI ACCOUNT observe food \\[This.GetName]" sh_d35_observe = { GOOD = food } }
     else_if = { limit = { has_country_flag = sh_make_consumer_goods sh_target_consumer_goods = yes } log = "SIHAI ACCOUNT observe consumer_goods \\[This.GetName]" sh_d35_observe = { GOOD = consumer_goods } }
+}
+
+# Both callers have checked the same objective and recovered inputs.
+# Consume before calling .554, which owns admission, voting and vetoes.
+sh_input148_resume = {
+    sh_stage48_clear = yes
+    remove_country_flag = sh_course48_stalled
+    set_timed_country_flag = { flag = sh_stage48_execute days = 375 }
+    log = "SIHAI DECIDE resume \\[This.GetName]"
+    if = {
+        limit = { has_country_flag = sh_input74_wait }
+        remove_country_flag = sh_input74_wait
+        if = {
+            limit = {
+                sh_input74_mandate = yes
+                has_country_flag = sh_input74_ruler@ruler
+                has_country_flag = sh_stage48_execute
+            }
+            set_timed_country_flag = { flag = sh_review47_pending days = 1 }
+            log = "SIHAI44 STEP input_ready \\[This.sh_trace44_a] \\[This.sh_trace44_b] \\[This.sh_trace44_c] \\[This.sh_trace44_d]"
+            country_event = { id = sihaiwater.554 }
+        }
+        else_if = {
+            limit = { has_country_flag = sh_trace44_live }
+            log = "SIHAI44 STEP input_lapsed \\[This.sh_trace44_a] \\[This.sh_trace44_b] \\[This.sh_trace44_c] \\[This.sh_trace44_d]"
+        }
+    }
 }
 
 # The annual sample is separate from the execution cadence.

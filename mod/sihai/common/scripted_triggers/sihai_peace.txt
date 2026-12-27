@@ -396,11 +396,37 @@ sh_arm43_danger = {
 # Shared with the separate muster envelope. Each caller checks its own mode.
 sh_arm43_funds = {
     sh_028_active = yes
-    is_subject = no
     is_nomadic = no
     is_at_war = no
     is_difficulty > 2
     used_naval_capacity_percent < 0.8
+    # Ordinary warnings remain independent-only. A subject can fund its own
+    # existing muster under the same agreement rights required at war entry.
+    # Keep the mode check shallow here. Ship callers also check the complete
+    # sh_mode30_muster, posture and financial readiness.
+    OR = {
+        is_subject = no
+        AND = {
+            is_subject = yes
+            is_same_value = root
+            has_country_flag = sh_w30_ship
+            has_country_flag = sh_mode30_valid
+            check_variable = { which = sh_mode30 value = 4 }
+            has_country_flag = sh_w30_window
+            has_country_flag = sh_w30_committed
+            NOR = { has_country_flag = sh_w30_hold has_country_flag = sh_arm43_ready }
+            exists = overlord
+            has_country_flag = sh_w134_liege@root.overlord
+            any_agreement = {
+                owner = { is_same_value = root.overlord }
+                target = { is_same_value = root }
+                OR = {
+                    has_term_value = { term = subject_diplomacy value = subject_can_do_diplomacy }
+                    has_term_value = { term = subject_diplomacy value = subject_can_do_diplomacy_but_not_vote }
+                }
+            }
+        }
+    }
     # Between monthly reviews a claim, fresh report, or right to wage
     # war can disappear. The two ship bids and Stellar already check
     # sh_mode30_muster and sh_w30_ready (which excludes sh_arm43_ready).
@@ -414,6 +440,13 @@ sh_arm43_funds = {
             any_neighbor_country = {
                 root = { has_country_flag = sh_w30_target@prev }
                 sh_w30_contact = yes
+                OR = {
+                    root = { is_subject = no }
+                    AND = {
+                        exists = root.overlord
+                        NOR = { is_same_value = root.overlord has_overlord = root has_overlord = root.overlord }
+                    }
+                }
             }
         }
     }

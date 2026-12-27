@@ -155,6 +155,7 @@ def plans(rows, withdrawals):
     result = [f'撤回建议记录 {len(withdrawals)} 条，其中 {calls["sh_mode30_enter"]} 条来自进入或重建主状态的代码。']
     stages, causes, missing = Counter(), Counter(), Counter()
     pending, last_month, declined = Counter(), Counter(), Counter()
+    deadlines, elections = Counter(), Counter()
     enacted = 0
     for records in by_key.values():
         tags = [s for _,s,_ in records]
@@ -191,6 +192,18 @@ def plans(rows, withdrawals):
                     stages['已提交未见通过'] += 1
                 else:
                     stages['撤回前未见提交'] += 1
+        if '44 STEP election_held' in tags:
+            held = tags.index('44 STEP election_held')
+            if '44 STEP election_review' in tags[held+1:]:
+                considered = tags.index('44 STEP election_review', held+1)
+                if '44 STEP submitted' in tags[considered+1:]:
+                    elections['同一议案提交时仍有换届审查依据'] += 1
+                else:
+                    elections['未见对应提交'] += 1
+            else:
+                elections['尚未见同案换届审查'] += 1
+        elif '44 STEP election_review' in tags:
+            missing['未见换届来源'] += 1
         if '44 STEP input_wait' not in tags:
             continue
         pos = tags.index('44 STEP input_wait')
@@ -199,6 +212,24 @@ def plans(rows, withdrawals):
             missing['等待记录有歧义'] += 1
             continue
         signals = [s for day,s,_ in records[pos+1:] if day-start < 280]
+        if '44 STEP input_final' in signals:
+            at = pos+1+signals.index('44 STEP input_final')
+            same_day = [s for d,s,_ in records[at+1:] if d == records[at][0]]
+            if signals.count('44 STEP input_final') > 1 or tags.count('44 STEP submitted') > 1:
+                missing['重复末次复查或提交'] += 1
+                continue
+            path = ['44 STEP input_ready','44 STEP reopened','44 STEP submitted']
+            steps = [s for s in same_day if s in path]
+            if steps == path:
+                deadlines['同日提交'] += 1
+                if votes and votes[0] > at+1+same_day.index('44 STEP submitted'):
+                    deadlines['提交后内部通过'] += 1
+            elif steps == path[:2]:
+                deadlines['重审但未见提交'] += 1
+            elif steps == path[:1]:
+                deadlines['恢复后未见重审'] += 1
+            else:
+                missing['末次复查次序不明'] += 1
         checks = [s.split()[-1] for s in signals if s.startswith('147 WINDOW ')]
         if '44 STEP input_ready' in signals and '44 STEP input_lapsed' in signals:
             pending['恢复与失效记录冲突'] += 1
@@ -236,10 +267,14 @@ def plans(rows, withdrawals):
     result.append(f'等候物资的议案 {sum(pending.values())} 项　'+_counts(pending))
     if pending['恢复并提交']:
         result.append(f'其中提交后见同一提案内部通过 {enacted} 项。不能据此认定建造完成或协议已签。')
+    if deadlines:
+        result.append('常规复查间隔内的到期补查（各阶段可重叠）　'+_counts(deadlines))
+    if elections:
+        result.append('换届时延后首次表决　'+_counts(elections)+'。审查依据仍在不代表改变了投票结果。')
     if causes:
         result.append('满期未见处理时最后一次复查所见　'+_counts(causes)+'。不能据此断定到期原因。')
     if last_month:
-        result.append('其中最后 30 天仍在复查冷却期，月初首项条件　'+_counts(last_month)+'。未定位也不代表合格。')
+        result.append('其中最后可补查月仍在常规复查间隔内，月初首项条件　'+_counts(last_month)+'。未定位也不代表合格。')
     if missing:
         result.append('排除的记录组　'+_counts(missing))
     return result
@@ -248,13 +283,19 @@ def plans(rows, withdrawals):
 def main():
     parser = ArgumentParser(description=__doc__)
     parser.add_argument('log',type=Path)
+    parser.add_argument('--bid-days',type=int,choices=(120,240),help='按该局实际脚本指定普通谍报提名天数')
     args = parser.parse_args()
     try:
         header,rows,withdrawals = read_campaign(args.log)
+        days = args.bid_days
+        if any(s == 'SIHAI COLLECTION 1.1.0 RC16' for _,s in rows):
+            if days not in (None,240):
+                raise ValueError('RC16 的普通提名期限为 240 天')
+            days = 240
         print(*header,sep='\n')
         for title, group in [('主状态',stability(rows)), ('计划',plans(rows,withdrawals)),
                              ('外交与记忆',evidence_diplomacy.report(rows)),
-                             ('调查与派遣',evidence_inquiry.report(rows)),
+                             ('调查与派遣',evidence_inquiry.report(rows, days)),
                              ('动员与战争',evidence_muster.report(rows))]:
             print('\n'+title)
             if not group:

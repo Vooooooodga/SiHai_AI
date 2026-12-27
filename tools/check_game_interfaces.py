@@ -2204,7 +2204,11 @@ def check_reports(base, local, events, links, ids, docs):
     for flag in ('sh_claim108_first','sh_w130_peer','sh_w130_follow','sh_w30_target'):
         pieces(triggers['sh_contact_memory'],'has_country_flag = '+flag+'@$PEER$')
         pieces(effects['sh_forget_stakes'],'remove_country_flag = '+flag+'@$PEER$')
-    pieces(bodies[135],'flag = sh_claim70_served days = 375','sh_account28_rival = yes')
+    pieces(bodies[135],'immediate = { set_timed_country_flag = { flag = sh_claim70_served days = 375 } '
+           'if = { limit = { has_country_flag = sh_claim70_bound } if = { limit = { sh_account28_rival = yes }')
+    pieces(budget['sihai_plan_claims'],'NOT = { has_country_flag = sh_claim70_served } has_country_flag = sh_plan_midpoint')
+    expect('sh_claim70_bound' not in budget['sihai_plan_claims'] and
+           bodies[135].count('flag = sh_claim70_served days =') == 1, 'Claim receipt and subsidy windows drifted')
     for key in ('sh_claim70_rival','sh_counterclaim'):
         pieces(triggers[key],'NOT = { has_country_flag = renounced_claims@prev }')
     pieces(triggers['sh_w140_claim_review'],'prev = { NOT = { has_country_flag = renounced_claims@root } }')
@@ -2923,13 +2927,38 @@ def check_reports(base, local, events, links, ids, docs):
         pieces(triggers['sh_input74_mandate'], 'has_country_flag = sh_aim31_'+key+' has_country_flag = sh_advice39_'+key)
     for source in (effects['sh_trace44_clear'],effects['sh_end_plan'],bodies[122],bodies[141]):
         pieces(source, 'remove_country_flag = sh_input74_wait')
-    recovery=effects['sh_d35_arbitrate']
+    review=effects['sh_d35_arbitrate']
+    pieces(review,'sh_stage48_prepare sh_course48_short = no sh_course48_feasible = yes sh_urgent_front = no } sh_input148_resume = yes')
+    pieces(bodies[6],'} else_if = { limit = { has_country_flag = sh_input74_wait sh_input148_due = yes } log = sh_input148_resume = yes }')
+    pieces(triggers['sh_input148_last_month'],'has_country_flag = sh_d35_review_wait',
+           'flag = sh_consult39_rest value > 70','flag = sh_course48_term value > 65',
+           'flag = sh_input74_wait value < 31','flag = sh_consult39_rest value < 101','flag = sh_course48_term value < 96')
+    pieces(triggers['sh_input148_due'],'sh_input148_last_month = yes has_country_flag = sh_stage48_prepare',
+           'sh_input74_mandate = yes has_country_flag = sh_input74_ruler@ruler sh_bill_ready = yes',
+           'sh_task290_live = no sh_mode30_defence = no sh_mode30_alarm = no',
+           'NAND = { is_difficulty > 3 sh_risk46 = { MONTHS = 24 } } sh_course48_short = no sh_course48_feasible = yes')
+    recovery=effects['sh_input148_resume']
     pieces(recovery,'has_country_flag = sh_input74_ruler@ruler', 'sh_input74_mandate = yes',
            'flag = sh_review47_pending days = 1','country_event = { id = sihaiwater.554 }')
-    expect(recovery.index('sh_stage48_prepare sh_course48_short = no') <
+    expect(recovery.index('flag = sh_stage48_execute days = 375') <
            recovery.index('remove_country_flag = sh_input74_wait') < recovery.index('id = sihaiwater.554')
-           and recovery.count('id = sihaiwater.554') == 1 and 'sh_enact = yes' not in recovery,
+           and recovery.count('id = sihaiwater.554') == 1 and review.count('sh_input148_resume = yes') == 1
+           and bodies[6].count('sh_input148_resume = yes') == 1
+           and not any(t in recovery for t in ('sh_enact = yes','sh_d35_review_spent','sh_propose = yes','sh_d35_arbitrate')),
            'Recovered supplies must consume the waiting vote before consideration')
+    pieces(bodies[124],'flag = sh_vote148_elected@ruler days = 390')
+    pieces(bodies[125],'has_country_flag = sh_new_mandate has_country_flag = sh_trace44_live',
+           'OR = { has_country_flag = sh_input74_wait has_country_flag = sh_review47_pending }',
+           'flag = sh_vote148_review days = 280','flag = sh_vote148_bloc days = 280')
+    pieces(triggers['sh_vote148_current'],'has_country_flag = sh_vote148_review has_country_flag = sh_trace44_live exists = ruler has_country_flag = sh_vote148_elected@ruler')
+    pieces(triggers['sh_vote148_changed'],'has_country_flag = sh_vote148_bloc sh_vote148_current = yes')
+    pieces(effects['sh_review_bill'],'OR = { has_country_flag = sh_new_mandate sh_vote148_current = yes }',
+           'factor = 1.8 sh_vote148_changed = yes')
+    pieces(triggers['sh_mandate28_scrutiny'],'sh_vote148_changed = yes')
+    for source in (effects['sh_trace44_clear'],effects['sh_end_plan'],bodies[122],bodies[141],bodies[554]):
+        pieces(source,'remove_country_flag = sh_vote148_review','remove_country_flag = sh_vote148_bloc')
+    for n in (122,141):
+        pieces(bodies[n],'remove_country_flag = sh_review47_pending')
     pieces(bodies[554], 'sh_adopt65_changed = no','sh_risk46 = { MONTHS = 12 }')
     # No cross-colony comparison of different professions, partial openings
     # or idle workers needed for another urgent vacancy.
@@ -4080,7 +4109,18 @@ def check_agreement_clauses(base, docs, definitions, commands):
            and 'has_claim = from.defender' in principal
            and sorted(clause.findall(current[0]))==sorted(requests['market']),
            'Review proven attacking subject and current diplomacy terms')
-    expected = defence + [pair for pairs in requests.values() for pair in pairs] + requests['market']
+    muster = definitions['sh_arm43_funds']
+    agreements = [body for key,body,_ in blocks(muster) if key=='any_agreement']
+    expect(len(agreements)==1 and 'owner = { is_same_value = root.overlord }' in agreements[0]
+           and 'target = { is_same_value = root }' in agreements[0]
+           and sorted(clause.findall(agreements[0]))==sorted(requests['market'])
+           and 'has_country_flag = sh_w134_liege@root.overlord' in muster
+           and 'NOR = { has_country_flag = sh_w30_hold has_country_flag = sh_arm43_ready }' in muster
+           and 'has_country_flag = sh_w30_ship' in muster
+           and 'has_country_flag = sh_w30_committed' in muster
+           and 'has_overlord = root.overlord' in muster,
+           'Review subject-only muster, rights, target exclusions and original overlord')
+    expected = defence + [pair for pairs in requests.values() for pair in pairs] + requests['market'] * 2
     expect(sorted(clause.findall(commands)) == sorted(expected)
            and len(re.findall(r'\bhas_term_value\s*=', commands)) == len(expected),
            'Unreviewed or malformed agreement clause')

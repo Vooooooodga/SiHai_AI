@@ -11,6 +11,30 @@ PEACE = {
                                    'corp_federation_empire', 'diplo_federation_empire'),
 }
 
+SPECIAL_INQUIRY = {
+    '00_base_strategies.txt': ('crisis_empire',),
+    '00_empire_strategies.txt': ('emperor_empire', 'insurrectionist_empire'),
+}
+
+
+def special_inquiry_slots(text, names):
+    """Reuse only the two existing slots. No recruitment, posting or new target."""
+    for name in names:
+        original = revised = block(text, name)
+        for action, old, new in (
+            ('operation_gather_information', 'fix_chance_10', 'sh_special_probe'),
+            ('operation_steal_technology', 'spy_policy_steal_technology', 'sh118_tech'),
+        ):
+            slot = block(block(revised, 'operations'), action)
+            need(compact(slot) == action+'={operation_policy='+old+'target_value={min=1}}'
+                 and slot.count(old) == 1, 'Review existing '+name+' slot '+action)
+            revised = revised.replace(slot, slot.replace(old, new), 1)
+        need(revised.replace('sh_special_probe', 'fix_chance_10')
+             .replace('sh118_tech', 'spy_policy_steal_technology') == original,
+             'Unexpected changes outside special inquiry slots '+name)
+        text = text.replace(original, revised, 1)
+    return text
+
 
 def network_preference(strategy, probe, partner):
     """Score one network once, before a peaceful menu chooses an operation."""
@@ -227,6 +251,16 @@ sh114_can_probe = {
     paid_recruitment(entries)
     live_upstream_bids(entries, order)
     indirect_pressure(entries)
+    # Crisis and imperial menus don't inherit the regular eight menus.
+    # sh78_live requires a peacetime owner even in the insurrectionist
+    # strategy (which may also run during war). No unrequested bonuses.
+    entries[output] += ('\nsh_special_probe = {\n    weight = {\n        base = 10\n'
+                        '        modifier = { '+live+' factor = 3 }\n    }\n}\n').encode()
+    for filename, names in SPECIAL_INQUIRY.items():
+        paths = [descriptor[:-4]+'/'+STRATEGIES+'/'+filename for descriptor in order]
+        provider = next((path for path in reversed(paths) if path in entries), None)
+        need(provider is not None, 'Missing special inquiry strategy provider '+filename)
+        entries[provider] = special_inquiry_slots(entries[provider].decode(), names).encode()
     print('Eight peaceful menus retain partner networks and prefer live bids in existing slots.')
 
 
