@@ -130,6 +130,9 @@ END {
     edition=$0
     sub(/^.*\. SIHAI COLLECTION /,"",edition)
   }
+  if (/\. SIHAI147 OBS ready$/) note132["obs147"]++
+  if (/\. SIHAI147 PAIR claim /) note132["claim147"]++
+  if (/\. SIHAI147 PAIR (proxy|total|conquest|other) /) note132["war147"]++
   if (/\. SIHAI REGISTER 1\.1\.0 first eligible AI$/) { registerAI=1; regDay=day }
   if (/\. SIHAI130 PREP (observe|contest) /) prep130++
   if (/\. SIHAI130 FOLLOW selected /) follow130++
@@ -542,6 +545,8 @@ END {
     printf "至少两次同型战损 %d，复查仅一艘在役 %d，至少两艘在役 %d，选择补造 %d。优先期部分交付 %d，凑齐两艘 %d，含先前订单。\n",note132["refit141 two losses"],note132["refit141 one of two at review"],note132["refit141 two at review"],note132["refit141 pair priority"],note132["refit141 partial in priority"],note132["refit141 two in priority"]
   }
   if (edition!="") print "本局合集标识",edition
+  if (note132["obs147"]==1) printf "已启用逐项观察。双方通过核对的宣称回调 %d，主攻与主防确认 %d。未覆盖全部国家，不能据此认定由四海促成。\n",note132["claim147"],note132["war147"]
+  else if (note132["obs147"]>1) print "逐项观察标记重复，本段需复核。"
   if (note132["navy143"]) {
     printf "补舰已扣费并收到材料，合金 %d 笔，食物 %d 笔。同国优先期内随后收到同类新舰 %d 次。每笔最多记一次，可能来自更早的订单。\n",note132["navy143 funded alloys"],note132["navy143 funded food"],note132["navy143 received"]
   }
@@ -606,5 +611,12 @@ if [[ "${2:-}" == --fleet ]]; then
     exit 1
   fi
   "$reader" < "$logs/game.log" || result=1
+elif [[ "${2:-}" == --decisions ]]; then
+  reader="$base/inspect/review_decisions.py"
+  if [[ ! -f "$reader" || -L "$reader" || -L "$base/inspect" || -L "$logs/game.log" ]]; then
+    print '未找到隔离测试专用决策报告工具或常规日志。'
+    exit 1
+  fi
+  python3 -B -E -s "$reader" "$logs/game.log" || result=1
 fi
 exit "$result"

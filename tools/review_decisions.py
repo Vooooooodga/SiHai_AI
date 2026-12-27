@@ -1,0 +1,268 @@
+"""Read one explicitly selected isolated game.log, without opening saves or starting the game."""
+from argparse import ArgumentParser
+from collections import Counter, defaultdict
+from pathlib import Path
+import re
+
+from check_collection_log79 import EFFECT
+import evidence_diplomacy
+import evidence_inquiry
+import evidence_muster
+
+
+def date(day):
+    year, offset = divmod(day, 360)
+    month, d = divmod(offset, 30)
+    return f'{year}.{month+1:02}.{d+1:02}'
+
+
+def read_campaign(log):
+    if log.name != 'game.log' or log.is_symlink() or not log.is_file():
+        raise ValueError('需要指定本次隔离测试的 game.log 普通文件')
+    segments = 0
+    records, withdrawals = [], {}
+    invalid = partial = False
+    with log.open('rb') as stream:
+        for raw in stream:
+            if not raw.endswith(b'\n'):
+                partial = True
+                break
+            if b'. SIHAI' not in raw:
+                continue
+            line = raw.decode('utf-8').rstrip('\r\n')
+            match = EFFECT.search(line)
+            if not match:
+                continue
+            msg = match[4].strip()
+            if msg.startswith(('SIHAI START ', 'SIHAI NATIVE RESUME ')):
+                segments += 1
+                records.clear()
+                withdrawals.clear()
+                invalid = False
+            if not segments:
+                continue
+            y, m, d = map(int, match.groups()[:3])
+            day = y*360+(m-1)*30+d-1
+            if not 1 <= m <= 12 or not 1 <= d <= 30 or (records and day < records[-1][0]):
+                invalid = True
+            if msg.startswith('SIHAI44 STEP withdrawn '):
+                # Use the immediate caller in the engine trace. Other actors
+                # can change state on the same day as this withdrawal.
+                caller = re.search(r'@ scripted effect sh_bridge42_withdraw at \S+ @ scripted effect (\w+) at ', line[:match.start(4)])
+                withdrawals[len(records)] = caller[1] if caller else ''
+            records.append((day, msg))
+    if invalid:
+        raise ValueError('最近一段日志日期倒退或不合法，不能跨时间线串联事件')
+    if not records:
+        raise ValueError('没有可定位的开局或读档记录')
+    marker = records[0][1]
+    identity = re.fullmatch(r'SIHAI (?:START (\d+\.\d+\.\d+) single player|NATIVE RESUME (\d+\.\d+\.\d+))',marker)
+    if not identity:
+        raise ValueError('无法识别战局起点')
+    version = identity[1] or identity[2]
+    editions = [msg.removeprefix('SIHAI COLLECTION ') for _,msg in records if msg.startswith('SIHAI COLLECTION ')]
+    if editions and (len(editions)!=1 or not re.fullmatch(re.escape(version)+r'(?: RC\d+)?',editions[0])):
+        raise ValueError('合集标识重复或与开局版本不同')
+    if version == '1.1.0' and not editions:
+        raise ValueError('尚未读到 1.1.0 的合集候选编号')
+    origin = '新局' if identity[1] else '读档'
+    heading = [f'四海 {editions[0] if editions else version}　{origin}　{date(records[0][0])} 至 {date(records[-1][0])}']
+    if segments > 1 or identity[2]:
+        heading.append(f'日志有 {segments} 段。仅核对最后一段，先前未完成的行动可能缺少起点。')
+    if partial:
+        heading.append('末行还没写完，本次未计。')
+    ready = sum(s == 'SIHAI147 OBS ready' for _,s in records)
+    if ready != 1:
+        heading.append('缺少唯一的逐项观察标记。新版专用观察点缺记录时，不能推断游戏里没有发生。')
+    heading.append('仅供本地排查。报告含显示名，重名或改名会影响匹配。结束日期取自最后一条完整的四海记录。')
+    return heading, records, withdrawals
+
+
+_MODES = dict(develop='发展', mobilize='动员', recover='休整', emergency='应急', war='作战')
+_REASONS = dict(minerals='缺矿', energy='缺电', consumer_goods='缺消费品', food='缺粮',
+                breach='本土遇袭', ground='地面警报', crisis='危机', relapse='重建期再度短缺')
+
+
+def _counts(counts):
+    return '、'.join(f'{k} {v}' for k,v in counts.most_common()) or '无记录'
+
+
+def stability(rows):
+    # Count returns to a previously recorded state. Exclude ambiguous days.
+    modes = defaultdict(list)
+    reasons, bands = defaultdict(list), defaultdict(list)
+    for day, msg in rows:
+        if not msg.startswith(('SIHAI MASTER ', 'SIHAI118 FSM ', 'SIHAI147 BAND ')):
+            continue
+        parts = msg.split(' ',3)
+        if len(parts) != 4 or not parts[3] or '[' in parts[3]:
+            continue
+        tag, actor = parts[2:]
+        if msg.startswith('SIHAI MASTER ') and tag in _MODES:
+            modes[actor].append((day,tag))
+        elif msg.startswith('SIHAI118 FSM '):
+            reasons[actor,day].append(_REASONS.get(tag,'未识别警报'))
+        elif msg.startswith('SIHAI147 BAND '):
+            bands[actor,day].append(tag)
+    changes, returns, uncertain = Counter(), [], 0
+    alarms, margin, initial = Counter(), Counter(), Counter()
+    for actor, entries in modes.items():
+        per_day = Counter(day for day,_ in entries)
+        for (start,first),(mid,second),(end,last) in zip(entries,entries[1:],entries[2:]):
+            if first != last or first == second or end-mid > 90:
+                continue
+            if any(per_day[t] != 1 for t in (start, mid, end)):
+                uncertain += 1
+                continue
+            changes[_MODES[first]+'→'+_MODES[second]+'→'+_MODES[last]] += 1
+            if (first,second) == ('emergency','war'):
+                cause = '、'.join(reasons[actor,end]) or '未见警报原因'
+                alarms[actor, cause] += 1
+                band = bands[actor,mid]
+                margin[{('exit_thin',):'三个月内有耗尽风险',('exit_clear',):'未见三个月风险'}.get(tuple(band),'无法确认')] += 1
+                prior = tuple(bands[actor,mid-30])
+                initial[{('first_thin',):'三个月内有耗尽风险',('first_clear',):'未见三个月风险'}.get(prior,'无法确认')] += 1
+                returns.append((actor,cause,mid,end))
+    output = ['90 天内回到前一状态，按中间状态的持续天数统计　'+_counts(changes)]
+    if uncertain:
+        output.append(f'另有 {uncertain} 段同日多次写入，排除。')
+    if alarms:
+        focus = alarms.most_common(1)[0][0]
+        days = [f'{date(mid)} 至 {date(end)}' for a,c,mid,end in returns if (a,c)==focus]
+        output.append('解除应急前一个月的战时资源情况　'+_counts(initial))
+        output.append(f'应急转常规作战后再次应急共 {sum(alarms.values())} 次。解除应急时的资源情况　'+_counts(margin))
+        output.append(f'同国同类警报最多的一组为 {focus[0]}，{focus[1]}，'+ '、'.join(days)+'。')
+    return output+['两种战时状态都能进行防御。切换次数不能证明舰队掉头或订单被取消。']
+
+
+_KEY = re.compile(r'SIHAI(71 PROPOSAL|39 ADVICE \w+|44 (?:STEP|ENACT|REVIEW) \w+|147 WINDOW \w+) (\d+ \d+ \d+ \d+)')
+_CHECK = dict(election='选举', succession='换届', project='项目在办', supply='供给优先',
+              energy='能量币不高于 350', minerals='矿物不高于 250',
+              defence='防御优先', stage='筹备阶段已结束', treasury='储备或收入不符',
+              short='仍有投入缺口', civil='内政状态不符', term='任期结束', front='前线紧急',
+              opportunity='现有方向缺少机会', unknown='未定位')
+
+
+def plans(rows, withdrawals):
+    # The game generates four proposal fields. Do not merge a reused key,
+    # invent a recipient for an anonymous line or pair different playthroughs.
+    by_key = defaultdict(list)
+    for index,(day,msg) in enumerate(rows):
+        match = _KEY.fullmatch(msg)
+        if match:
+            by_key[match[2]].append((day, match[1], index))
+    calls = Counter(withdrawals.values())
+    result = [f'撤回建议记录 {len(withdrawals)} 条，其中 {calls["sh_mode30_enter"]} 条来自进入或重建主状态的代码。']
+    stages, causes, missing = Counter(), Counter(), Counter()
+    pending, last_month, declined = Counter(), Counter(), Counter()
+    enacted = 0
+    for records in by_key.values():
+        tags = [s for _,s,_ in records]
+        if '44 STEP annual' not in tags and '44 STEP withdrawn' not in tags:
+            continue
+        if tags.count('71 PROPOSAL') != 1 or tags[0] != '71 PROPOSAL' or tags.count('44 STEP annual') != 1:
+            missing['提案或年度记录不唯一'] += 1
+            continue
+        annual = tags.index('44 STEP annual')
+        if sum(t.startswith('39 ADVICE ') for t in tags[:annual]) != 1:
+            missing['未核实同一建议'] += 1
+            continue
+        votes = [i for i,s in enumerate(tags) if s.startswith('44 ENACT ')]
+        if len(votes)>1 or (votes and votes[0]<annual) or tags.count('44 STEP withdrawn')>1:
+            missing['表决或撤回有歧义'] += 1
+            continue
+        if '44 REVIEW no_enactment' in tags:
+            history = tags[annual:tags.index('44 REVIEW no_enactment')]
+            for marker,label in (('hold','已有暂缓标记'), ('reserve_choice','选择保留储备'),
+                                 ('defence','防御优先'), ('submitted','已提交未立即通过')):
+                if '44 STEP '+marker in history:
+                    declined[label] += 1
+                    break
+            else:
+                declined['其他'] += 1
+        if '44 STEP withdrawn' in tags:
+            at = tags.index('44 STEP withdrawn')
+            if withdrawals.get(records[at][2]) == 'sh_mode30_enter':
+                if votes and votes[0]<at:
+                    stages['撤回前已通过'] += 1
+                elif votes:
+                    stages['撤回后才见通过'] += 1
+                elif '44 STEP submitted' in tags[:at]:
+                    stages['已提交未见通过'] += 1
+                else:
+                    stages['撤回前未见提交'] += 1
+        if '44 STEP input_wait' not in tags:
+            continue
+        pos = tags.index('44 STEP input_wait')
+        start = records[pos][0]
+        if tags.count('44 STEP input_wait') > 1 or pos < annual:
+            missing['等待记录有歧义'] += 1
+            continue
+        signals = [s for day,s,_ in records[pos+1:] if day-start < 280]
+        checks = [s.split()[-1] for s in signals if s.startswith('147 WINDOW ')]
+        if '44 STEP input_ready' in signals and '44 STEP input_lapsed' in signals:
+            pending['恢复与失效记录冲突'] += 1
+        elif '44 STEP input_ready' in signals:
+            ready = signals.index('44 STEP input_ready')
+            if '44 STEP reopened' not in signals[ready+1:]:
+                pending['恢复后未见重审'] += 1
+            else:
+                reopened = signals.index('44 STEP reopened', ready+1)
+                if '44 STEP submitted' in signals[reopened+1:]:
+                    pending['恢复并提交'] += 1
+                    submitted = pos + 1 + signals.index('44 STEP submitted', reopened+1)
+                    if votes and votes[0] > submitted:
+                        enacted += 1
+                else:
+                    pending['重审未见提交'] += 1
+        elif '44 STEP input_lapsed' in signals:
+            pending['复查已失效'] += 1
+        elif '44 STEP withdrawn' in signals or '44 STEP direction_ended' in signals:
+            pending['等待时撤回或换方向'] += 1
+        elif {'election','succession'}.intersection(checks):
+            pending['选举或继任中止'] += 1
+        elif rows[-1][0]-start < 280:
+            pending['尚未到期'] += 1
+        else:
+            pending['满期未见处理'] += 1
+            final = [s[5:] for s in checks if s.startswith('last_')]
+            scheduled = [s for s in checks if not s.startswith('last_')]
+            causes[_CHECK.get(scheduled[-1], '未定位') if scheduled else '缺少可定位的复查'] += 1
+            if final:
+                last_month[_CHECK.get(final[0], '未定位') if len(final)==1 else '多条读数'] += 1
+    result.append('按同一提案编号核对主状态撤回　'+_counts(stages))
+    if declined:
+        result.append(f'年度复核时尚未通过 {sum(declined.values())} 项　'+_counts(declined)+'。后续仍可能通过。')
+    result.append(f'等候物资的议案 {sum(pending.values())} 项　'+_counts(pending))
+    if pending['恢复并提交']:
+        result.append(f'其中提交后见同一提案内部通过 {enacted} 项。不能据此认定建造完成或协议已签。')
+    if causes:
+        result.append('满期未见处理时最后一次复查所见　'+_counts(causes)+'。不能据此断定到期原因。')
+    if last_month:
+        result.append('其中最后 30 天仍在复查冷却期，月初首项条件　'+_counts(last_month)+'。未定位也不代表合格。')
+    if missing:
+        result.append('排除的记录组　'+_counts(missing))
+    return result
+
+
+def main():
+    parser = ArgumentParser(description=__doc__)
+    parser.add_argument('log',type=Path)
+    args = parser.parse_args()
+    try:
+        header,rows,withdrawals = read_campaign(args.log)
+        print(*header,sep='\n')
+        for title, group in [('主状态',stability(rows)), ('计划',plans(rows,withdrawals)),
+                             ('外交与记忆',evidence_diplomacy.report(rows)),
+                             ('调查与派遣',evidence_inquiry.report(rows)),
+                             ('动员与战争',evidence_muster.report(rows))]:
+            print('\n'+title)
+            if not group:
+                print('未见可配对的具名记录。')
+            print(*(s.replace('\x1b','').replace('\r','') for s in group), sep='\n')
+    except (ValueError,OSError) as exc:
+        parser.error(str(exc))
+
+
+if __name__ == '__main__':
+    main()

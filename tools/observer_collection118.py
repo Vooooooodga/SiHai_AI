@@ -64,6 +64,14 @@ def prepare(game, source, dest):
     need(body.count(marker)==1,'Review subject score trace')
     civil.write_text(body.replace(marker,marker.replace('[',chr(92)*2+'[')))
     trace_conquest(dest/mod)
+    from observe_pairs import instrument as pairs
+    from evidence_diplomacy import instrument as diplomacy
+    from evidence_inquiry import instrument as inquiry
+    from observe_decisions import instrument as decisions
+    pairs(dest/mod)
+    diplomacy(dest/mod)
+    inquiry(dest/mod)
+    decisions(dest/mod)
     trace_transfers(dest/mod)
     trace_transitions(dest/mod)
     (dest/'dlc_load.json').write_text('{"disabled_dlcs":[],"enabled_mods":["mod/sihai_collection_462.mod"]}\n',encoding='utf-8')
