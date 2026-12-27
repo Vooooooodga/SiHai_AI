@@ -329,7 +329,7 @@ def policy84(entries,order):
             }
             change_variable = { which = sh_c71_home value = 2 }
             log = "SIHAI84 VER domestic priority considered"
-            overlord = { log = "SIHAI117 VER score [Root.GetName] / [This.GetName]" }
+            overlord = { log = "SIHAI117 VER score \\\\[Root.GetName] / \\\\[This.GetName]" }
         }
         else_"""+score
     updates={prefix+'events/veru_misc_events.txt':observe_direct_policy(misc).encode()}

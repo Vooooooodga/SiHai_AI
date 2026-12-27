@@ -43,6 +43,22 @@ sh151_nomad_contact = {
     root = {
         opinion_level = { who = prev level >= neutral }
         NOT = { is_hostile = prev }
+        # The issuer can rule out a known conflict before spending its
+        # one offer. PREV is the nomad, PREVPREV inside our own relations.
+        # Leave unknown pacts, truces and later changes to native pickup.
+        if = {
+            limit = { sh_trend_fresh = { PEER = prev INTEL = diplomatic_pacts } }
+            NOT = {
+                any_relation = {
+                    has_communications = root
+                    is_at_war_with = root
+                    OR = {
+                        has_non_aggression_pact = prevprev
+                        has_defensive_pact = prevprev
+                    }
+                }
+            }
+        }
     }
 }
 

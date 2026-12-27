@@ -712,7 +712,7 @@ def check_scopes(mod, docs, base, profile=None, collection=None):
     for file in sorted((common/'on_actions').glob('*.txt')):
         for hook,b,d in blocks(source(file)):
             if not d:
-                for name in re.findall(r'\b(?:sihaiwater|sihaiobs|sihaicovert|sihaicouncil|sihaistellar|sihaivassals|sihaimask|sihaipolitics|sihailoss|sihaisubject89|sihaidpe80|sihainetwork112|sihaiindirect109|sihaiobserve136|sihaiobserve158)\.\d+',b):
+                for name in re.findall(r'\b(?:sihaiwater|sihaiobs|sihaicovert|sihaicouncil|sihaistellar|sihaivassals|sihaimask|sihaipolitics|sihailoss|sihaisubject89|sihaidpe80|sihainetwork112|sihaiindirect109|sihaiobserve136|sihaiobserve158|sihaiobserve160)\.\d+',b):
                     # 4.6.2 actually delivered a ship in the 0.28.32 live run.
                     # Check that contract as well as the fleet in the vanilla comment.
                     if hook == 'on_system_survey':
@@ -1100,6 +1100,11 @@ def check_scopes(mod, docs, base, profile=None, collection=None):
             raise ValueError('Review generated truce ship resources')
         if read(collection/NAVAL_TREND)!=naval_inputs(read(mod/NAVAL_TREND),NAVAL_TREND):
             raise ValueError('Review generated mobile defence resources')
+        # The player and observer profiles both expand scripted effects.
+        # Test the delivered files as well as the unmerged first-party core.
+        for path in (folder/'scripted_effects').glob('*.txt'):
+            if re.search(r'\blog\s*=\s*"SIHAI[^"\n]*(?<!\\\\)\[\w+\.GetName\]', read(path)):
+                raise ValueError('Unescaped country name in SiHai effect '+path.name)
         merged=table(folder/'scripted_triggers')
         paths=literal_chains(table(base/'scripted_triggers'),merged)
         deep=[p for p in paths.values() if len(p)>MAX_DEPTH]
@@ -1164,6 +1169,11 @@ def check_scopes(mod, docs, base, profile=None, collection=None):
         staff = list(statements(effects_dir,'sihai_assets146.txt'))
         if [key for key,_,_ in staff]!=['sh146_select','sh146_assign','sh146_receipt','sh146_report']:
             raise ValueError('Missing asset selection or receipt')
+        # In the observer pass the event walk has already seen these calls.
+        # Traverse the assembled effects again so all three delayed receivers
+        # must be registered by this independent, ordered check.
+        staff_keys = {key for key,_,_ in staff}
+        calls.difference_update({tag for tag in calls if tag[0] in staff_keys})
         for key,body,_ in staff:
             defs[key]=body
             check_role(body,'effect')
@@ -1198,7 +1208,10 @@ def check_scopes(mod, docs, base, profile=None, collection=None):
             for key in keys:
                 site,=selected(body,key)
                 origins.append(([site],suffix))
-        before_sites=set(sites)
+        # A command inspected in both passes has the same file and line.
+        # Collect this traversal's sites separately instead of subtracting
+        # all earlier sites, which would erase the shared confirmations.
+        before_sites, sites = sites, set()
         before_unknown=set(untyped)
         hire,=[rows for key,rows,_ in statements(folder/'ai_espionage/operations','sihai_gather106.txt')
                if key=='sh146_hire']
@@ -1214,7 +1227,7 @@ def check_scopes(mod, docs, base, profile=None, collection=None):
             check_role(rows,'effect')
             walk(rows,types,types,{},'assets.'+origin,origin)
         if list(work)!=[(task,()),('sihaioperation92.6',('country',)),('sihaioperation92.5',('country',))]:
-            raise ValueError('Review delayed operation registration')
+            raise ValueError('Review delayed operation registration '+repr(list(work)))
         work.popleft()
         # sh130_same is defined by the assembled adapter. The controller
         # stamps are per question, so one may expire independently.
@@ -1224,7 +1237,8 @@ def check_scopes(mod, docs, base, profile=None, collection=None):
             walk(events[receiver][1],('country',),('country',)+env,{},receiver,receiver)
         check_role(events[task][1],None)
         walk(events[task][1],types,types,{},task,task)
-        direct={key for key,_,typ in sites-before_sites if typ==types[0]}
+        direct={key for key,_,typ in sites if typ==types[0]}
+        sites.update(before_sites)
         choices={dict(params)['TYPE'] for key,_,_,params in calls if key=='sh146_assign'}
         if (work or problems or side_issues or untyped-before_unknown or len(choices)!=15 or
                 not {'assign_espionage_asset','has_espionage_asset','num_espionage_assets'} <= direct):
@@ -1347,8 +1361,13 @@ def observer_sources(core, player, observer, dest):
         'common/scripted_effects/sihai_covert78.txt',
         'common/scripted_triggers/sihai_covert78.txt',
         'common/scripted_triggers/sihai_partner79.txt',
+        'common/scripted_triggers/sihai_inquiry90.txt',
+        'common/scripted_triggers/sihai_vassals91.txt',
+        'common/scripted_effects/sihai_assets146.txt',
+        'common/scripted_effects/sihai_trend.txt',
+        'events/sihai_observe160.txt','common/on_actions/sihai_observe160.txt',
     }
-    if any((player/p).exists() for p in required if '158.' in p or '136.' in p):
+    if any((player/p).exists() for p in required if '158.' in p or '136.' in p or '160.' in p):
         raise ValueError('Diagnostic event in player profile')
     shutil.copytree(core, dest)
     for f in observer.rglob('*.txt'):
@@ -1363,11 +1382,19 @@ def observer_sources(core, player, observer, dest):
         raise ValueError('Missing observer sources '+repr(sorted(required)))
     event = source(dest/'events/sihai_covert78.txt')
     calls = re.findall(r'id\s*=\s*sihaiobserve158\.1\s+days\s*=\s*(\d+)\s+scopes\s*=\s*\{\s*from\s*=\s*prev\s*\}',event)
-    if calls != ['30','90','144'] or read(dest/'events/sihai_covert78.txt').count('SIHAI158 POST planned') != 1:
+    late = re.findall(r'id\s*=\s*sihaiobserve158\.3\s+days\s*=\s*(\d+)\s+scopes\s*=\s*\{\s*from\s*=\s*prev\s*\}',event)
+    if (calls != ['30','90','144'] or late != ['240','299']
+            or read(dest/'events/sihai_covert78.txt').count('SIHAI158 POST planned300 ') != 1
+            or len(re.findall(r'flag\s*=\s*sh79_(?:partner|peer@prev)\s+days\s*=\s*300\b',event)) != 2):
         raise ValueError('Review partner posting days or delayed target')
     hook = source(dest/'common/on_actions/sihai_observe158.txt')
     if re.sub(r'\s+','',hook) != 'on_spynetwork_formed={events={sihaiobserve158.2}}':
         raise ValueError('Review network creation observer')
+    hook = source(dest/'common/on_actions/sihai_observe160.txt')
+    hearing = source(dest/'common/scripted_effects/sihai_trend.txt')
+    followups = re.findall(r'id\s*=\s*sihaiobserve160\.(\d+)\s+days\s*=\s*300\s+scopes\s*=\s*\{\s*from\s*=\s*prev\s*\}',hearing)
+    if (followups != ['2','3'] or re.sub(r'\s+','',hook) != 'on_ship_built={events={sihaiobserve160.1}}'):
+        raise ValueError('Review defence observation hooks and retained neighbours')
 
 
 def main():

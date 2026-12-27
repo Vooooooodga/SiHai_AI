@@ -412,6 +412,8 @@ def ship_market(root):
     for key in ('paid','received','old_trade',*('old_'+x for x in MATERIALS)):
         finish += '  if = { limit = { is_variable_set = sh142_'+key+' } clear_variable = sh142_'+key+' }\n'
     finish += ' }\n'
+    # Protect the country name through both expansions of the market effect.
+    finish = finish.replace('country=[Root.GetName]', r'country=\\[Root.GetName]')
     # sh135_build_* and sh152_refit_gap check a yard for the lost hull. Other
     # SiHai motives share the same navy-specific yard test. An ordinary
     # shipyard cannot qualify a fauna navy, and a beastport can.

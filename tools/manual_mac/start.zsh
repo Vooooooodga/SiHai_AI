@@ -48,7 +48,9 @@ if [[ -e "$base/mt-entry.txt" || -L "$base/mt-entry.txt" ]]; then
   print '请求现有多线程启动器的保守模式。具体以本轮加载记录为准。'
 fi
 if [[ -f "$base/profile/mod/sihai_collection_462/common/prescripted_flags/sihai_test85.txt" ]]; then
-  print '本轮预设只供新局。选择地球联合国、小型 400 星、准将、高侵略、非铁人，中期 2225、末期 2250。'
+  rank=准将
+  if [[ -f "$base/profile/mod/sihai_collection_462/events/sihai_observe160.txt" ]]; then rank=上将; fi
+  print "本轮预设只供新局。选择地球联合国、小型 400 星、${rank}、高侵略、非铁人，中期 2225、末期 2250。"
   print '请核对 12 个 AI、0 个高级、1 个失落帝国、1 个掠夺者和前太空文明 2 倍。开局暂停输入 observe，运行到第 5 天左右再暂停。'
 elif [[ -f "$base/profile/mod/sihai_local80/common/prescripted_flags/sihai_test85.txt" ]]; then
   print '本轮预设只供新局。选择地球联合国、小型 400 星、准将、高侵略、非铁人，中期 2225、末期 2250。请核对 12 个 AI、2 个高级、前太空文明 2 倍。'

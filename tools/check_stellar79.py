@@ -205,13 +205,16 @@ def check_trend_budgets(route, budgets):
              'has_country_flag = sh_arm43_ready has_country_flag = sh_dispatch28_fund '
              'has_country_flag = sh_refit28_upgrade }',
              'stellarai_managed_empire = yes sh_mode30_civil = yes sh_mask80_route = yes '
-             'stellarai_war_fleet_push = no sh_intel123_rearm = no',
+             'stellarai_war_fleet_push = no',
              'any_neighbor_country = { root = { has_country_flag = sh_trend_posture@prev } '
              'sh159_front = { DAYS = 0 } }')
+    need('sh_intel123_rearm' not in one(route,'sh159_clear')
+         and 'sh128_ship_bias' not in one(route,'sh159_clear'),
+         'Routine rearm must not veto or recurse into a defensive choice')
     for mode, other, site in (('ports','patrol','sh159_port_room'),('patrol','ports','sh150_muster_yard')):
         need(compact(one(route,'sh159_'+mode)) ==
              f'sh_trend_{mode} = yes NOT = {{ has_country_flag = sh_trend_{other} }} '
-             f'sh159_clear = yes sh_mask80_stellar = no {site} = yes',
+             f'sh159_clear = yes sh_posture42_hold = no sh128_alarm = no sh_mask80_stellar = no {site} = yes',
              'Check exclusive trend route '+mode)
         contains(choice, 'flag = sh_trend_'+mode+' days = 55')
     scripts=masked('\n'.join(budgets.values()))
@@ -220,9 +223,10 @@ def check_trend_budgets(route, budgets):
                       ('minerals_expenditure_ships','stellarai_mineral_navy = yes sh159_patrol'),
                       ('stellarai_food_routine_ships','stellarai_food_navy = yes sh159_patrol')]:
         budget=one(scripts,key)
-        weights=[compact(b) for name,b in top(one(budget,'weight')) if name=='modifier' and 'sh159_' in b]
+        weights=[compact(b) for name,b in top(one(budget,'weight'))
+                 if name=='modifier' and re.search(r'\bsh159_\w+\s*=\s*yes\b', b)]
         need(weights == ['factor = 1.15 '+rule+' = yes'], 'Check one defensive preference in '+key)
-    need(scripts.count('sh159_') == 4, 'Unexpected extra defensive budget')
+    need(len(re.findall(r'\bsh159_\w+\s*=\s*yes\b',scripts)) == 4, 'Unexpected extra defensive budget')
 
 
 def check_fleet_evidence(route, budgets):
@@ -333,8 +337,11 @@ def check_fleet_evidence(route, budgets):
         need(body.count('sh128_ship_bias') == 5
              and [b.split()[:3] for b in factors] == [['factor', '=', value]
                   for value in ('1.10', '1.06', '1.04', '1.08', '1.10')]
-             and all('sh128_ship_bias = yes' in b for b in factors)
-             and factors[-1] == 'factor = 1.10 has_country_flag = sh_defend sh128_ship_bias = yes sh128_weaker = yes',
+             and all('sh128_ship_bias = yes' in b and b.endswith(' sh159_ports = no')
+                     and b.startswith('factor = '+b.split()[2]+' stellarai_'+currency+'_navy = yes ') for b in factors)
+             and factors[0].endswith('sh128_ship_bias = yes sh159_patrol = no sh159_ports = no')
+             and all('sh159_patrol' not in b for b in factors[1:])
+             and factors[-1].endswith('has_country_flag = sh_defend sh128_ship_bias = yes sh128_weaker = yes sh159_ports = no'),
              'Review military assessment modifiers in '+key)
         if key == 'stellarai_food_routine_ships':
             contains(one(ships,'potential'), 'stellarai_food_navy = yes NOT = { stellarai_war_fleet_push = yes } '

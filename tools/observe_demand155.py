@@ -9,7 +9,7 @@ import re
 
 from prepare_dpe46 import block, need
 from prepare_hull138 import SOURCES, CAPITAL, _modifier
-from prepare_stellar90 import patrol_factor
+from prepare_stellar90 import intel_factors, patrol_factor
 
 
 def witness(label, windows):
@@ -76,8 +76,8 @@ def instrument(mod):
         path=common/'ai_budget'/(leaf+'.txt')
         text=path.read_text(encoding='utf-8')
         base='stellarai_war_fleet_push = no stellarai_fleet_readiness_focus = no'
-        condition='' if navy else 'has_country_flag = sh_any_assessment stellarai_food_navy = yes '+base+' '
-        text=insert(text,'modifier = { factor = 1.10 '+condition+'sh128_ship_bias = yes }',
+        condition='' if navy else 'has_country_flag = sh_any_assessment '+base+' '
+        text=insert(text,intel_factors(navy or 'food',condition)[0],
                     'intel_'+material,intel)
         text=insert(text,patrol_factor(navy or 'food','' if navy else base+' '),
                     'patrol_'+material,(('sh_trend_patrol',55),))

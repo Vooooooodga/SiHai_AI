@@ -116,7 +116,8 @@ END {
     master=""
     created=proposed=partnerStart=unclear=gapCheck=freshReport=stillUnknown=deferred=matchEnd=legacyEnd=0
     nominate=matchFirst=matchFinish=otherFinish=matchedPeace=entered=urgent=edgeScored=0
-    scheduled=small=commodore=normal=roster=shadow=crime=subj=fed=hive=machine=probe=blocked=baseline=review=pacts=empty=0
+    scheduled=small=commodore=admiral=grandAdmiral=normal=roster=shadow=crime=subj=fed=hive=machine=probe=blocked=baseline=review=pacts=empty=0
+    ports160=patrol160=keep160=delivered160=raised160=0
     segment++
     edition=""
     prep130=follow130=seen130=miss130=rest130=terms130=mail130=reply130=invite130=0
@@ -442,6 +443,13 @@ END {
   if (/\. SIHAI86 EDGE scored$/) edgeScored++
   if (/\. SIHAI85 SETUP small$/) small++
   if (/\. SIHAI85 SETUP commodore$/) commodore++
+  if (/\. SIHAI85 SETUP admiral$/) admiral++
+  if (/\. SIHAI85 SETUP grand_admiral$/) grandAdmiral++
+  if (/\. SIHAI160 PLAN ports /) ports160++
+  if (/\. SIHAI160 PLAN patrol /) patrol160++
+  if (/\. SIHAI160 PLAN keep /) keep160++
+  if (/\. SIHAI160 END patrol delivered /) delivered160++
+  if (/\. SIHAI160 END ports raised /) raised160++
   if (/\. SIHAI85 SETUP normal$/) normal++
   if (/\. SIHAI85 ROSTER /) roster++
   if (/\. SIHAI85 SETUP shadow$/) shadow++
@@ -532,9 +540,12 @@ END {
     printf "五类协议签订回调 %d，民主复议批准 %d，潜伏者援军因战况失效记录 %s。各项独立，不能据此判断签约原因。\n",earlySigned,earlyApproved,(start ? earlyInvalid : "版本不匹配，未统计")
   }
   if (draw) {
-    printf "小型星图 %d，准将 %d，常规 AI %d，预设标识命中 %d。\n",small,commodore,normal,roster
+    printf "小型星图 %d，准将 %d，上将 %d，元帅 %d，常规 AI %d，预设标识命中 %d。\n",small,commodore,admiral,grandAdmiral,normal,roster
     printf "影子内阁 %d，犯罪企业 %d，附庸起源且已从属 %d，共同起源且已入联邦 %d，蜂群 %d，智械 %d。\n",shadow,crime,subj,fed,hive,machine
-    if (!(small && commodore && normal && roster)) print "预设条件未全部确认，请先暂停核对。"
+    if (!(small && commodore+admiral+grandAdmiral==1 && normal && roster)) print "预设条件未全部确认，请先暂停核对。"
+    if (admiral+grandAdmiral!=1) print "未确认上将或元帅，不能验收年度防御选择。"
+    if (ports160+patrol160+keep160)
+      printf "年度防御选择，星堡 %d，机动 %d，保持原安排 %d。300 天复查见原候选星堡升档 %d、合格新舰交付 %d，可能源于旧订单。\n",ports160,patrol160,keep160,raised160,delivered160
   }
   printf "民主制双向通行初见 %d，贸易复核 %d，科研复核 %d，中断 %d，协议失效 %d。仅动用现役舰队 %d。\n",first106,trade106,science106,abort106,lost106,fleet106
   printf "主动宣称，候选 %d，获选 %d，随后对同一宿敌提出宣称 %d。\n",obs0x0,obs0x1,obs0x2

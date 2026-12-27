@@ -144,17 +144,20 @@ sh135_refit_clear = {
     return rules
 
 
-def intel_factors(guard=''):
+def intel_factors(navy, guard=''):
     # Shared by Stellar's readiness entries and the complementary base
     # food entry. Each dimension is counted at most once per budget.
     conditions = (
-        ('1.10', 'sh128_ship_bias = yes'),
+        ('1.10', 'sh128_ship_bias = yes sh159_patrol = no'),
         ('1.06', 'is_fanatic_militarist = yes sh128_ship_bias = yes'),
         ('1.04', 'OR = { is_imperial_authority = yes is_dictatorial_authority = yes } sh128_ship_bias = yes'),
         ('1.08', 'OR = { has_valid_civic = civic_distinguished_admiralty has_valid_civic = civic_nationalistic_zeal } sh128_ship_bias = yes'),
         ('1.10', 'has_country_flag = sh_defend sh128_ship_bias = yes sh128_weaker = yes'),
     )
-    return [f'modifier = {{ factor = {factor} {guard}{condition} }}'
+    # A patrol replaces only the general military preference. Keep the
+    # response to a disadvantage and the empire's independent personality.
+    # A funded base instead displaces this entire set of ship preferences.
+    return [f'modifier = {{ factor = {factor} {guard}stellarai_{navy}_navy = yes {condition} sh159_ports = no }}'
             for factor, condition in conditions]
 
 
@@ -217,7 +220,7 @@ def intel_budgets(stellar):
         currency = {'alloys_expenditure_ships':'alloy','minerals_expenditure_ships':'mineral',
                     'stellarai_food_routine_ships':'food'}[key]
         bonus = 'modifier = { factor = 1.45 stellarai_'+currency+'_navy = yes sh149_commit = yes }'
-        extra=''.join('\n        '+line for line in [bonus, *intel_factors(), patrol_factor(currency)])+'\n    '
+        extra=''.join('\n        '+line for line in [bonus, *intel_factors(currency), patrol_factor(currency)])+'\n    '
         adjusted = muster_expansion(w) if currency == 'alloy' else w
         changes[path]=src.replace(ships,ships.replace(w,adjusted[:-1]+extra+'}'))
         if currency == 'alloy':
@@ -486,9 +489,9 @@ sh128_ship_bias = {
     NOT = { has_country_flag = sh_w30_hold }
     sh_posture42_hold = no
 }
-# A trend is a low-priority, 55-day tie-breaker. It cannot activate the
-# readiness selector, stack with ordinary intel, displace a commitment or
-# claim simultaneous fleet and base funding. Check the selected peer now.
+# An ordinary military assessment and a trend can come from the same
+# neighbour. Only an actual alarm, fiscal hold or prior commitment takes
+# precedence. The budget entries resolve ordinary overlaps independently.
 sh159_clear = {
     is_same_value = root
     NOR = {
@@ -502,7 +505,6 @@ sh159_clear = {
     sh_mode30_civil = yes
     sh_mask80_route = yes
     stellarai_war_fleet_push = no
-    sh_intel123_rearm = no
     any_neighbor_country = {
         root = { has_country_flag = sh_trend_posture@prev }
         sh159_front = { DAYS = 0 }
@@ -512,6 +514,8 @@ sh159_patrol = {
     sh_trend_patrol = yes
     NOT = { has_country_flag = sh_trend_ports }
     sh159_clear = yes
+    sh_posture42_hold = no
+    sh128_alarm = no
     sh_mask80_stellar = no
     sh150_muster_yard = yes
 }
@@ -519,6 +523,8 @@ sh159_ports = {
     sh_trend_ports = yes
     NOT = { has_country_flag = sh_trend_patrol }
     sh159_clear = yes
+    sh_posture42_hold = no
+    sh128_alarm = no
     sh_mask80_stellar = no
     sh159_port_room = yes
 }

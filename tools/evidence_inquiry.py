@@ -147,29 +147,36 @@ def _bids(pair, data, created, last, issues, days, mode='operation'):
 def _posting_history(data, start, last, issues):
     """Names are labels. Don't merge observations across two plausible mandates."""
     starts = [s for s, p in data['SIHAI117 BID'] if p == 'post']
-    planned = [s for s, p in data['SIHAI158 POST'] if s[0] == start[0] and p == 'planned']
+    planned = [(s,p) for s,p in data['SIHAI158 POST']
+               if s[0] == start[0] and p in ('planned','planned300')]
     if not planned:
         return ''
-    if (len(planned) != 1 or planned[0] <= start or
-            sum(abs(s[0] - start[0]) < 145 for s in starts) != 1):
+    extended = planned[0][1] == 'planned300'
+    if (len(planned) != 1 or planned[0][0] <= start or
+            sum(abs(s[0] - start[0]) < (300 if extended else 145) for s in starts) != 1):
         issues['派驻观察对象或日期重复'] += 1
         return '，派驻观察无法唯一配对'
-    presence = dict(ready='驻员在岗且有10点可用渗透力和等级', staffed='驻员在岗但未过10点条件',
+    presence = dict(ready='驻员在岗，等级和可用渗透力均达到10', staffed='驻员在岗但未过10点条件',
+                    low_level='驻员在岗，网络等级不足10', low_power='驻员在岗，等级达标但可用渗透力不足10',
                     assigned='有同目标任务，未确认驻网', leader_only='有领袖，未确认任务',
                     missing='未见同向网络', reserve='未见驻员且人手受限', vacant='未见驻员，仍有人可派')
-    conditions = dict(closed='派驻偏好已结束', withdrawn='伙伴提名已撤', changed='目标不符',
+    conditions = dict(closed='派驻偏好已结束', withdrawn='伙伴提名已撤', inactive='伙伴提名已失效或已使用', changed='目标不符',
                       war='战争', busy='有行动在办', deficit='赤字或储备风险', influence='影响力不足',
                       energy='能源不足', state='其他国家条件不符', conflict='有事务冲突',
-                      resolved_or_changed='问题已解决或前提改变', clear='通过国家和目标检查')
+                      resolved_or_changed='问题已解决或前提改变', clear='通过国家和目标检查',
+                      not_ready='国家与目标条件满足，网络尚未就绪',
+                      native='符合原版预算条件', supplement='符合四海补充预算条件',
+                      no_allocation='原版和四海的预算申请条件均未满足')
     timeline = []
-    for delay in (30, 90, 144):
+    for delay in ((30, 90, 144, 240, 299) if extended else (30, 90, 144)):
         due = start[0]+delay
         if due > last:
             break
-        here = [p for s,p in data['SIHAI158 POST'] if s[0] == due]
-        gate = [p for s,p in data['SIHAI158 POSTCHECK'] if s[0] == due]
-        if len(here) == len(gate) == 1 and here[0] in presence and gate[0] in conditions:
-            status = presence[here[0]]+'，'+conditions[gate[0]]
+        here = [(s,p) for s,p in data['SIHAI158 POST'] if s[0] == due]
+        gate = [(s,p) for s,p in data['SIHAI158 POSTCHECK'] if s[0] == due]
+        if (len(here) == len(gate) == 1 and here[0][0] < gate[0][0]
+                and here[0][1] in presence and gate[0][1] in conditions):
+            status = presence[here[0][1]]+'，'+conditions[gate[0][1]]
         else:
             issues['派驻期内取样缺失或重复'] += 1
             status = '无唯一完整记录'
@@ -197,12 +204,22 @@ def _partner_bids(data, windows, last, issues):
     receipts = {start:(end,status) for start,end,status in windows}
     for start,kind,limit in bids:
         text = _date(start[0]) + (' 申请派驻特使' if kind == 'post' else ' 提名已驻员伙伴调查')
+        hits = [s for s,p in data['SIHAI92 CREATE'] if p=='partner' and start<s and s[0]<limit]
+        unique = len(hits)==1 and sum(s<hits[0] and hits[0][0]<end for s,_,end in bids)==1
         if kind == 'post':
             text += _posting_history(data, start, last, issues)
             due = start[0]+150
             check = reviews[due]
             text += '，'+_date(due)+' '
-            if not check:
+            # Creation consumes sh79_partner. The day-150 hearing requires
+            # that same flag. Same-day callbacks cannot prove their order.
+            if unique and hits[0][0] < due:
+                if check:
+                    issues['派驻提前创建与复查记录冲突'] += 1
+                    text += '提前创建后仍见复查，无法确认是否同一次申请'
+                else:
+                    text += '已在复查日前创建，按规则不再复查'
+            elif not check:
                 text += '未到复查日' if due > last else '未见同对复查'
             elif (len(check) != 2 or check[0] != 'pair' or check[1] not in states or
                   sum(s[0]==start[0] and p=='post' for s,p,_ in bids) != 1):
@@ -210,11 +227,10 @@ def _partner_bids(data, windows, last, issues):
                 text += '缺少唯一复查结果'
             else:
                 text += states[check[1]]
-        hits = [s for s,p in data['SIHAI92 CREATE'] if p=='partner' and start<s and s[0]<limit]
         if not hits:
             yield text+'，未见匹配的伙伴调查创建'+('，未满最长观察期' if last<limit else '')
             continue
-        if len(hits)!=1 or sum(s<hits[0] and hits[0][0]<end for s,_,end in bids)!=1:
+        if not unique:
             issues['伙伴调查提名有歧义'] += 1
             yield text+'，创建无法唯一对应'
             continue
@@ -434,6 +450,8 @@ def report(rows, bid_days=None) -> list[str]:
         if counts:
             output.append(heading+'　'+'，'.join(f'{k} {v}' for k,v in counts.items()))
     if output:
+        if any(p=='planned300' for data in groups.values() for _,p in data['SIHAI158 POST']):
+            output.insert(0,'派驻偏好持续 145 天。第 240、299 天仍核对原对象。符合预算条件不证明拨款或行动。')
         if any(p in ('post','staffed') for data in groups.values() for _,p in data['SIHAI117 BID']):
             output.insert(0,'伙伴调查按派驻申请后 300 天、已有驻员提名后 120 天查找。第 150 天未见驻员不能证明先前从未派出。')
         if bid_days == 240 and any(p=='operation' for data in groups.values() for _,p in data['SIHAI117 BID']):

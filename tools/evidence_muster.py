@@ -110,6 +110,100 @@ def _valid(name):
     return name and not any(c in name for c in '[]\r\n') and ' / ' not in name
 
 
+def _defence(rows):
+    """Pair decisions only within this campaign. Reads identify the country,
+    not the neighbour. They cannot be assigned when its windows overlap."""
+    mode = {'ports':'星堡', 'patrol':'机动', 'keep':'维持原安排'}
+    why = {'eligible':'当时预算条件通过', 'alarm':'紧急军情优先',
+           'hold':'财政暂缓', 'blocked':'当时其他条件未过', 'no_bid':'未申请预算'}
+    reasons = {'rest':'仍在复查间隔内','not_behind':'当前未落后','lead':'从领先转为落后',
+               'even':'从持平转为落后','no_baseline':'落后但没有可用的领先或持平记录',
+               'means':'财力、舰容或国家状态不符','busy':'有其他事务',
+               'peer':'未见同一邻国仍符合条件','eligible':'可选防御方案'}
+    signals, hearings = Counter(), Counter()
+    plans, results, built, reads = [], defaultdict(list), defaultdict(list), defaultdict(list)
+    bad = 0
+    for i,(day,msg) in enumerate(rows):
+        if msg.startswith('SIHAI155 READ '):
+            m = re.fullmatch(r'SIHAI155 READ (patrol|ports)_([a-z_]+) country=(.+)',msg)
+            if m and _valid(m[3]):
+                reads[m[3],m[1]].append((day,i))
+            continue
+        if not msg.startswith('SIHAI160 '):
+            continue
+        m = re.fullmatch(r'SIHAI160 SIGNAL (rest|not_behind|lead|even|no_baseline) (.+?) / (.+)',msg)
+        if m and _valid(m[2]) and _valid(m[3]):
+            signals[reasons[m[1]]] += 1
+            continue
+        m = re.fullmatch(r'SIHAI160 HEARING (means|busy|peer|eligible) (.+)',msg)
+        if m and _valid(m[2]):
+            hearings[reasons[m[1]]] += 1
+            continue
+        m = re.fullmatch(r'SIHAI160 BUILT patrol country=(.+)',msg)
+        if m and _valid(m[1]):
+            built[m[1]].append((day,i))
+            continue
+        m = re.fullmatch(r'SIHAI160 PLAN (ports|patrol|keep) (military|other) '
+                         r'(eligible|alarm|hold|blocked|no_bid) (.+?) / (.+)',msg)
+        if m and _valid(m[4]) and _valid(m[5]) and (m[1]=='keep') == (m[3]=='no_bid'):
+            plans.append((day,i,*m.groups()))
+            continue
+        m = re.fullmatch(r'SIHAI160 END (ports|patrol) (raised|delivered|lost|overlap|unseen) (.+?) / (.+)',msg)
+        if m and _valid(m[3]) and _valid(m[4]):
+            results[day,m[3],m[4],m[1]].append(m[2])
+        else:
+            bad += 1
+    if not (signals or hearings or plans or results or built or bad):
+        return []
+    lines = ['军情比较　'+(_counts(signals) or '未见记录'),
+             '进入防御评估时仍有军力变化记录　'+(_counts(hearings) or '未见记录'),
+             '年度防御选择按发起国和邻国核对。预算只观察前 32 天，同国重复读取合并。']
+    windows = defaultdict(list)
+    for day,_,kind,_,_,actor,_ in plans:
+        if kind != 'keep':
+            windows[actor].append(day)
+    linked = 0
+    for day,i,kind,persona,gate,actor,peer in plans:
+        trait = '军国' if persona == 'military' else '非军国'
+        line = f'{_date(day)} {actor} → {peer}　{trait}，{mode[kind]}，{why[gate]}'
+        if kind == 'keep':
+            lines.append(line)
+            continue
+        if sum(abs(d-day) < 55 for d in windows[actor]) != 1:
+            lines.append(line+'。同名或时间窗重叠，不配对。')
+            continue
+        if 'overlap' in results[day,actor,peer,kind]:
+            lines.append(line+'。已有追踪，本次未另计。')
+            linked += 1
+            continue
+        # The clock is in game days, not line numbers. A same-day callback
+        # before PLAN belongs to an earlier decision.
+        observed = [d for d,j in reads[actor,kind] if (d,j) > (day,i) and d < day+32]
+        line += '。首次读到该预算 '+_date(observed[0]) if observed else '。未见对应预算读取'
+        end = results[day+300,actor,peer,kind]
+        if len(end) != 1:
+            outcome = '未到复查日' if rows[-1][0] < day+300 else '缺少唯一的同对复查'
+        elif end[0] == 'lost':
+            outcome = '复查对象或追踪已失效'
+        elif kind == 'ports':
+            outcome = {'raised':'原候选星堡有升档','unseen':'未确认原星堡升档'}.get(end[0],'复查结果有冲突')
+        else:
+            deliveries = [d for d,j in built[actor] if (d,j) > (day,i) and d < day+300]
+            if end == ['delivered'] and len(deliveries)==1:
+                outcome = '首艘合格军舰交付 '+_date(deliveries[0])
+            elif end == ['unseen'] and not deliveries:
+                outcome = '未见合格军舰交付'
+            else:
+                outcome = '交付与复查未能互证'
+        linked += int(len(end)==1)
+        lines.append(line+'。'+outcome+'。')
+    missing = sum(map(len,results.values()))-linked
+    if bad or missing:
+        lines.append(f'格式或身份不明 {bad} 条，未能配对的复查或重叠记录 {missing} 条。')
+    lines.append('星堡升档与军舰交付都可能来自旧订单。资格、读取、交付三者分别记录，无法确定下单动机。')
+    return lines
+
+
 def _relief_stage(msg):
     # The engine checks identity. Require complete roles, but do not infer
     # contracts from matching names, or echo any of these names in the report.
@@ -293,4 +387,5 @@ def report(rows: list[tuple[int, str]]) -> list[str]:
     if evidence:
         lines.append('年度快照仅表示当时状态。逐邻国初检和复查各记首项障碍，同一次筛选可在两处出现。')
     lines.extend(ship_targets(msg for _, msg in rows))
+    lines.extend(_defence(rows))
     return lines

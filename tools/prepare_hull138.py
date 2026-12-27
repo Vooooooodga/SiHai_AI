@@ -187,13 +187,14 @@ def _refit_changes(game, base, final):
     # Without Stellar readiness, an empire that needs food to build ships
     # used to lose its peacetime assessment entirely on this input.
     from prepare_stellar90 import intel_factors, patrol_factor
-    guard = ('has_country_flag = sh_any_assessment stellarai_food_navy = yes '
+    guard = ('has_country_flag = sh_any_assessment '
              'stellarai_war_fleet_push = no stellarai_fleet_readiness_focus = no ')
-    factors = intel_factors(guard)
+    factors = intel_factors('food', guard)
     patrol = patrol_factor('food', 'stellarai_war_fleet_push = no stellarai_fleet_readiness_focus = no ')
     upstream = compact(block(routine, 'weight'))
     need(len(factors) == 5 and upstream.count('sh128_ship_bias=yes') == len(factors)
          and upstream.count('sh159_patrol=yes') == upstream.count(compact(patrol_factor('food'))) == 1
+         and upstream.count('sh159_patrol=no') == 1 and upstream.count('sh159_ports=no') == 5
          and all(upstream.count(compact(row.replace(guard, ''))) == 1 for row in factors),
          'Review military assessment in Stellar food budget')
     extra += ''.join('\n\t\t' + row for row in [*factors, patrol])
@@ -201,7 +202,9 @@ def _refit_changes(game, base, final):
     food = read(base, FOOD)
     need(block(food, key) == (changed if final else stock)
          and compact(food).count('sh135_build_food=') == int(final)
-         and compact(food).count('sh159_patrol=') == int(final)
+         and compact(food).count('sh159_patrol=yes') == int(final)
+         and compact(food).count('sh159_patrol=no') == int(final)
+         and compact(food).count('sh159_ports=no') == 5 * int(final)
          and compact(food).count('sh128_ship_bias=') == len(factors) * int(final),
          'Unexpected base food ship spending override')
     return [(REFIT, currency+'\n'+core, supported+'\n'+admission), (ROUTE, clear, clear.replace(old, new)),

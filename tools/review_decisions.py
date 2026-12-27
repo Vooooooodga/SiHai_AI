@@ -290,9 +290,9 @@ def main():
     try:
         header,rows,withdrawals = read_campaign(args.log)
         days = args.bid_days
-        if any(re.fullmatch(r'SIHAI COLLECTION 1\.1\.0 RC(?:1[6789]|2[01234])',s) for _,s in rows):
+        if any(re.fullmatch(r'SIHAI COLLECTION 1\.1\.0 RC(?:1[6789]|2[012345])',s) for _,s in rows):
             if days not in (None,240):
-                raise ValueError('RC16 至 RC24 的普通调查提名期限为 240 天')
+                raise ValueError('RC16 至 RC25 的普通调查提名期限为 240 天')
             days = 240
         print(*header,sep='\n')
         for title, group in [('主状态',stability(rows)), ('计划',plans(rows,withdrawals)),

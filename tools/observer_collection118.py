@@ -59,13 +59,11 @@ def prepare(game, source, dest):
     trace_market(dest/mod)
     trace_delivery(dest/mod)
     trace_fleet136(dest/mod)
-    # Scripted effect text is expanded twice. Use the same escaping as the
-    # verified military draw traces, only inside this observer copy.
+    # This receipt belongs to the generated player package too.
     civil=dest/mod/'common/scripted_effects/sihai_civil71.txt'
-    marker='SIHAI117 VER score [Root.GetName] / [This.GetName]'
+    marker=r'SIHAI117 VER score \\[Root.GetName] / \\[This.GetName]'
     body=civil.read_text()
     need(body.count(marker)==1,'Review subject score trace')
-    civil.write_text(body.replace(marker,marker.replace('[',chr(92)*2+'[')))
     trace_conquest(dest/mod)
     from observe_pairs import instrument as pairs
     from evidence_diplomacy import instrument as diplomacy
@@ -80,6 +78,8 @@ def prepare(game, source, dest):
     trace_transitions(dest/mod)
     from observe_demand155 import instrument as observe_demand
     observe_demand(dest/mod)
+    from observe_defence160 import instrument as observe_defence
+    observe_defence(dest/mod)
     (dest/'dlc_load.json').write_text('{"disabled_dlcs":[],"enabled_mods":["mod/sihai_collection_462.mod"]}\n',encoding='utf-8')
     print('Observer setup only. Check actual roster on start. No event outcome forced.')
 
@@ -97,7 +97,7 @@ def trace_quantity_targets(mod):
     # Both deltas have been checked already. Rejection, interruption and
     # acceptance are distinct. Never credit a bid to an unproven payment.
     for good in ('alloys','food'):
-        after(NAVAL, 'log = "SIHAI142 NAVY paid '+good+' country=[Root.GetName]"', '''
+        after(NAVAL, 'log = "SIHAI142 NAVY paid '+good+r' country=\\[Root.GetName]"', '''
     if = {
      limit = { check_variable = { which = sh142_bid value = 9 } }
      set_timed_country_flag = { flag = sh152_paid_obs days = 135 }
@@ -308,7 +308,7 @@ def trace_market(mod):
     # A paid purchase and a completed hull in the same active case are
     # stronger than a country-name join. Neither reveals the ordering date.
     for good in ('alloys', 'food'):
-        paid = 'log = "SIHAI142 NAVY paid '+good+' country=[Root.GetName]"'
+        paid = 'log = "SIHAI142 NAVY paid '+good+r' country=\\[Root.GetName]"'
         need(text.count(paid) == 1, 'Review naval receipt '+good)
         text = text.replace(paid, paid+'''
     if = {
@@ -324,7 +324,7 @@ def trace_market(mod):
     # stock deltas. No inference from names/dates or from a ship launch.
     # Keep an unbound receipt if stamps are absent or no longer unique.
     for good in ('alloys','food','minerals'):
-        receipt = 'log = "SIHAI142 NAVY paid '+good+' country=[Root.GetName]"'
+        receipt = 'log = "SIHAI142 NAVY paid '+good+r' country=\\[Root.GetName]"'
         need(text.count(receipt)==1, 'Missing paid receipt for '+good)
         traces = []
         for bid, kind, stamp, ttl in ((2,'muster','sh_w30_target',150), (4,'truce','sh_arm43_chosen',120),

@@ -2481,8 +2481,13 @@ def check_reports(base, local, events, links, ids, docs):
            'is_subject = no','count_war = { count = 1 limit = { always = yes } }',
            'has_country_flag = sh151_unverified_cost','has_resource = { type = trade amount >= 12000 }',
            'count_issued_contracts = 0','can_issue_contracts_trigger = yes')
-    pieces(triggers['sh151_nomad_contact'], 'NOR = { has_event_chain = contract_join_war_chain is_at_war_with = root')
+    pieces(triggers['sh151_nomad_contact'], 'NOR = { has_event_chain = contract_join_war_chain is_at_war_with = root',
+           'root = { opinion_level = { who = prev level >= neutral } NOT = { is_hostile = prev } '
+           'if = { limit = { sh_trend_fresh = { PEER = prev INTEL = diplomatic_pacts } } '
+           'NOT = { any_relation = { has_communications = root is_at_war_with = root '
+           'OR = { has_non_aggression_pact = prevprev has_defensive_pact = prevprev } } } } }')
     pieces(effects['sh151_seek_relief'],'sh151_needs_relief = yes sh151_may_request = yes',
+           'random_relation = { limit = { sh151_nomad_contact = yes } weights = {',
            'factor = 2 root = { has_country_flag = sh157_fought@prev }',
            'factor = 1.25 root = { has_country_flag = sh151_prior_service@prev NOT = { has_country_flag = sh157_fought@prev }',
            'flag = sh151_relief_rest days = 2160',
@@ -4283,6 +4288,9 @@ def check_relief_contract(base, docs, commands):
     matches = [b for k,b,d in blocks(stock) if not d and k=='contract_join_war']
     expect(len(matches)==1, 'Missing or repeated Join Wars contract')
     contract = ' '.join(matches[0].split())
+    expect('NOT = { any_country = { is_at_war_with = fromfrom OR = { has_non_aggression_pact = root '
+           'has_defensive_pact = root' in contract,
+           'Review which known pacts with an enemy prevent acceptance of Join Wars')
     expect(re.search(r'\bcost = 10000\b',contract) and all(s in contract for s in (
         'time_to_accept = @contract_time_base',
         'on_issue = { set_timed_country_flag = { flag = join_war_contract_active days = @contract_time_base }',

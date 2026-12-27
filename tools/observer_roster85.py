@@ -68,6 +68,7 @@ def instrument_cast(cast, flags):
     start='log = "SIHAI80 CAST new game draw completed"'
     need(cast.count(start)==1, 'Review cast completion')
     lines=[start, trace('galaxy_size = small','SETUP small'), trace('is_difficulty = 4','SETUP commodore'),
+           trace('is_difficulty = 5','SETUP admiral'), trace('is_difficulty = 6','SETUP grand_admiral'),
            'every_country = {', 'limit = { is_ai = yes is_country_type = default }',
            'log = "SIHAI85 SETUP normal"']
     lines.extend(trace('has_country_flag = '+flag,'ROSTER '+n) for n,flag in flags.items())
