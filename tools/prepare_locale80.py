@@ -221,6 +221,13 @@ def reviewed_chinese():
     No foreign event bodies, translated source files or versioned job numbers.
     """
     rows={
+        # GetCustodianOrEmperorShort uses a distinct key for the republic.
+        # The English providers disagree about the imperial branch.
+        'gal_emperor_short':'皇帝',
+        'tr_subterfuge_shadow_recruits_effects':'解锁“$policy_espionage_focus$”政策选项§Y$espionage_balanced_subterfuge$§!。',
+        'spe_energy_thrall':'$job_spe_energy_thrall$',
+        'subject_ver_blood':'人口贡赋',
+        'civic_adoptive_dynasties':'收养继承制',
         'effect_random_war_participant':'随机参战国',
         'opinion_changed_vassal':'变更了附庸关系',
         'opinion_released_vassal':'解除了附庸关系',

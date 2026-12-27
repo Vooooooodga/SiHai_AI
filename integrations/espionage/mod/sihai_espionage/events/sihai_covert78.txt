@@ -50,23 +50,18 @@ country_event = {
                     }
                 }
                 else = {
-                    set_timed_spynetwork_flag = { flag = sh78_nominated days = 240 }
-                    owner = {
-                        set_timed_country_flag = { flag = sh78_window days = 240 }
-                        set_timed_country_flag = { flag = sh86_peer@prev.target days = 240 }
-                        log = "SIHAI117 BID operation [Root.GetName] / [Prev.Target.GetName]"
-                        if = { limit = { has_country_flag = sh_watch79@prev.target } log = "SIHAI117 BASIS watch" }
-                        if = { limit = { has_stale_intel = { who = prev.target intel = relative_fleet } } log = "SIHAI117 BASIS stale_fleet" }
-                    }
-                    log = "SIHAI78 COVERT nominated"
-                    # Snapshot this network's policy gates before the engine chooses.
-                    # Several may pass. New allocation eligibility says nothing about
-                    # an existing balance, so it cannot veto an otherwise valid bid.
+                    # Only an inquiry can keep a mixed menu open after day 120.
+                    # Release the network and the owner's other inquiries together
+                    # when every nominated operation has expired.
                     if = {
                         limit = { sh78_probe = yes }
                         set_timed_spynetwork_flag = { flag = sh86_bid_probe days = 240 }
-                        log = "SIHAI85 COVERT candidate probe"
+                        set_timed_spynetwork_flag = { flag = sh78_nominated days = 240 }
                         owner = {
+                            set_timed_country_flag = { flag = sh78_window days = 240 }
+                            set_timed_country_flag = { flag = sh86_peer@prev.target days = 240 }
+                            log = "SIHAI117 BID operation [Root.GetName] / [Prev.Target.GetName]"
+                            log = "SIHAI85 COVERT candidate probe"
                             # Outlive the offer but expire before any new draw.
                             set_timed_country_flag = { flag = sh130_pending days = 250 }
                             if = {
@@ -96,6 +91,19 @@ country_event = {
                             country_event = { id = sihairetry130.1 days = 241 scopes = { from = prev.target } }
                         }
                     }
+                    else = {
+                        set_timed_spynetwork_flag = { flag = sh78_nominated days = 120 }
+                        owner = {
+                            set_timed_country_flag = { flag = sh78_window days = 120 }
+                            set_timed_country_flag = { flag = sh86_peer@prev.target days = 120 }
+                            log = "SIHAI117 BID hostile [Root.GetName] / [Prev.Target.GetName]"
+                        }
+                    }
+                    owner = {
+                        if = { limit = { has_country_flag = sh_watch79@prev.target } log = "SIHAI117 BASIS watch" }
+                        if = { limit = { has_stale_intel = { who = prev.target intel = relative_fleet } } log = "SIHAI117 BASIS stale_fleet" }
+                    }
+                    log = "SIHAI78 COVERT nominated"
                     if = {
                         limit = { sh78_tech = yes }
                         set_timed_spynetwork_flag = { flag = sh86_bid_tech days = 120 }
@@ -389,11 +397,35 @@ country_event = {
             }
             else = { log = "SIHAI101 VERIFY posted blocked [Root.GetName] / [From.GetName]" }
         }
+        # A task and the matching network's leader may not be readable
+        # together yet. Never grant operation eligibility on either alone.
+        # Keep the original 300-day limit, without reissuing the posting.
+        else_if = {
+            limit = { any_envoy = { has_envoy_task = { task = spy_network target = from } } }
+            log = "SIHAI117 REVIEW assigned [Root.GetName] / [From.GetName]"
+        }
+        else_if = {
+            limit = {
+                any_spynetwork = {
+                    exists = owner
+                    owner = { is_same_value = root }
+                    exists = target
+                    target = { is_same_value = from }
+                    exists = leader
+                }
+            }
+            log = "SIHAI117 REVIEW leader_only [Root.GetName] / [From.GetName]"
+        }
+        else_if = {
+            limit = { sh79_post_spare = no }
+            log = "SIHAI117 REVIEW reserve [Root.GetName] / [From.GetName]"
+            log = "SIHAI118 REVIEW no_spare"
+            remove_country_flag = sh79_partner
+        }
         else = {
             log = "SIHAI117 REVIEW absent [Root.GetName] / [From.GetName]"
             # Snapshot only. Current capacity cannot prove the reason on day zero.
             if = { limit = { sh78_funded = no } log = "SIHAI118 REVIEW blocked" }
-            else_if = { limit = { sh79_post_spare = no } log = "SIHAI118 REVIEW no_spare" }
             else_if = { limit = { sh79_same = { PEER = from } } log = "SIHAI118 REVIEW waiting" }
             else = { log = "SIHAI118 REVIEW no_interest" }
             if = {

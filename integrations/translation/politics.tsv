@@ -112,3 +112,9 @@ dpe_deceitful_diplomacy	其他国家会因我们的欺骗行为而疏远我们�
 job_dpe_missionaries	传教士
 job_dpe_missionaries_plural	传教士
 job_dpe_missionaries_desc	这些$job_dpe_missionaries_plural$向愿意聆听的人传播源自外星文明的信仰。
+dpe_egalitarian_missions.1.A	把请求发过去，听听他们的答复。
+dpe_egalitarian_missions.20.pos	又到了举行“选举”的时候。上次与[from.GetSpeciesNamePlural]的安排让我们获益颇丰。这次还照旧吗？
+dpe_egalitarian_missions.20.half_pos	又到了举行“选举”的时候。我们曾与[from.GetSpeciesNamePlural]约定，几个次要行政职位由选民投票产生，结果则由双方事先商定。上次的结果对我们十分有利，但这次[from.GetSpeciesNamePlural]是否肯照办，谁也说不准。我们还要冒这个险吗？
+dpe_egalitarian_missions.20.neg	几个次要行政职位又该“选举”了。我们曾和[from.GetSpeciesNamePlural]约好控制选举结果，谁知他们上次公布的结果却对我们不利。许多官员主张就此取消选举，民众却已习惯手中的选票。我们还要冒险再选一次吗？
+dpe_egalitarian_missions.20.no_friends	我们曾请实行民主制度的[from.GetSpeciesNamePlural]协助安排国内选举，让结果尽在掌握。自上次选举以来，我国与[from.GetName]交恶，已很难再称彼此为“朋友”。我们无法信任他们派来的观察员，但若没有外部监督，连本国民众也不会承认选举结果。选举只得停办。
+dpe_egalitarian_missions.206.desc	[from.GetSpeciesNamePlural]公布了选举结果。按事先约定，我方候选人胜出。部分反对派坚称他们的实际票数远高于公布的数字。不幸的是，他们说得没错。抗议声此起彼伏，让[from.GetSpeciesNamePlural]十分难堪。

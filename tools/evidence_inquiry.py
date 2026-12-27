@@ -113,16 +113,20 @@ def _review(events, finish, delay, last, issues):
     return f'，{_date(due)} {verdict}'
 
 
-def _bids(pair, data, created, last, issues, days):
+def _bids(pair, data, created, last, issues, days, mode='operation'):
     # The offer may close early. Only the game's nominated
     # stamp identifies an actual match, never a name or date alone.
-    bids = [t for t,p in data['SIHAI117 BID'] if p == 'operation']
+    # RC24 separates hostile-only bids from menus containing a probe.
+    # Older "operation" records keep the campaign's original search period.
+    bids = [(t,p,t[0]+(120 if p == 'hostile' else days))
+            for t,p in data['SIHAI117 BID'] if p in ('operation','hostile')]
     results = Counter()
-    for start in bids:
-        limit = start[0] + days
+    for start,kind,limit in bids:
+        if kind != mode:
+            continue
         hits = [(t,peer,p) for t,peer,p in created[pair[0]] if start < t and t[0] < limit]
         matches = [t for t,peer,p in hits if peer == pair[1] and p == 'nominated']
-        if len(matches) > 1 or (matches and sum(t < matches[0] and matches[0][0]-t[0] < days for t in bids) != 1):
+        if len(matches) > 1 or (matches and sum(t < matches[0] and matches[0][0] < end for t,_,end in bids) != 1):
             issues['提名窗口有歧义'] += 1
         elif matches:
             results['同对获提名标记'] += 1
@@ -183,6 +187,9 @@ def _partner_bids(data, windows, last, issues):
     bids = [(s, p, s[0] + (300 if p == 'post' else 120))
             for s,p in data['SIHAI117 BID'] if p in ('post','staffed')]
     states = {'absent':'当日未见合格驻员', 'superseded':'原调查问题已失效',
+              'assigned':'特使有同目标任务，驻网未确认',
+              'leader_only':'同一网络有领袖，派驻任务未确认',
+              'reserve':'无可调派特使，未追加调查冷却',
               'ready':'有人驻网且符合调查条件', 'blocked':'有人驻网但未过调查条件'}
     reviews = defaultdict(list)
     for stamp,phase in data['SIHAI117 REVIEW']:
@@ -417,6 +424,9 @@ def report(rows, bid_days=None) -> list[str]:
         bids = _bids(pair,data,created,last,issues,days)
         if bids:
             output.append(title+title_days+'，'+bids)
+        hostile = _bids(pair,data,created,last,issues,days,'hostile')
+        if hostile:
+            output.append(title+'只含敌对行动，提名后 120 天内，'+hostile)
         output.extend(title+line for line in _appointments(data,last,issues))
         output.extend(title+line for line in _dispatch(data,issues))
         output.extend(title+line for line in _inquiries(data,last,issues))

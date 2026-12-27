@@ -193,6 +193,38 @@ ROUTE='common/scripted_triggers/sihai_mask80_route.txt'
 FOCUS='common/scripted_triggers/stellarai_reactive_triggers.txt'
 
 
+def check_trend_budgets(route, budgets):
+    """Trace the annual defensive choice into one existing category per input."""
+    choice=one(source(CORE,'common/scripted_effects/sihai_trend.txt'),'sh_trend_defence')
+    contains(choice, 'limit = { sh159_front = { DAYS = 55 } }',
+             'factor = 0 sh159_port_room = no', 'sh150_muster_yard = no')
+    need(compact(choice).count('flag = sh_trend_posture@prev days = 55') == 2,
+         'Review the source of both defensive preferences')
+    contains(one(route,'sh159_clear'), 'is_same_value = root',
+             'NOR = { has_country_flag = sh_w30_ship has_country_flag = sh_w30_hold '
+             'has_country_flag = sh_arm43_ready has_country_flag = sh_dispatch28_fund '
+             'has_country_flag = sh_refit28_upgrade }',
+             'stellarai_managed_empire = yes sh_mode30_civil = yes sh_mask80_route = yes '
+             'stellarai_war_fleet_push = no sh_intel123_rearm = no',
+             'any_neighbor_country = { root = { has_country_flag = sh_trend_posture@prev } '
+             'sh159_front = { DAYS = 0 } }')
+    for mode, other, site in (('ports','patrol','sh159_port_room'),('patrol','ports','sh150_muster_yard')):
+        need(compact(one(route,'sh159_'+mode)) ==
+             f'sh_trend_{mode} = yes NOT = {{ has_country_flag = sh_trend_{other} }} '
+             f'sh159_clear = yes sh_mask80_stellar = no {site} = yes',
+             'Check exclusive trend route '+mode)
+        contains(choice, 'flag = sh_trend_'+mode+' days = 55')
+    scripts=masked('\n'.join(budgets.values()))
+    for key, rule in [('alloys_expenditure_starbases','sh159_ports'),
+                      ('alloys_expenditure_ships','stellarai_alloy_navy = yes sh159_patrol'),
+                      ('minerals_expenditure_ships','stellarai_mineral_navy = yes sh159_patrol'),
+                      ('stellarai_food_routine_ships','stellarai_food_navy = yes sh159_patrol')]:
+        budget=one(scripts,key)
+        weights=[compact(b) for name,b in top(one(budget,'weight')) if name=='modifier' and 'sh159_' in b]
+        need(weights == ['factor = 1.15 '+rule+' = yes'], 'Check one defensive preference in '+key)
+    need(scripts.count('sh159_') == 4, 'Unexpected extra defensive budget')
+
+
 def check_fleet_evidence(route, budgets):
     """Follow an observer's dated assessment through the three spending paths."""
     military = source(CORE, 'common/scripted_effects/sihai_military.txt')
@@ -227,6 +259,7 @@ def check_fleet_evidence(route, budgets):
     need(follow.count('sh_read_short@from') == 1 and follow.count('sh_assess_visible') == 1,
          'Review early exits and repeated fleet assessments')
     route = masked(route)
+    check_trend_budgets(route, budgets)
     contains(one(route,'sh_intel123_rearm'), 'has_country_flag = sh_any_assessment',
              'sh_mask80_route = yes', 'any_neighbor_country = { sh128_pair = yes }')
     contains(one(route,'sh128_pair'), 'has_country_flag = sh143_navy@prev',
@@ -374,6 +407,18 @@ def check_naval_inputs(entries, layers):
          'Review the three actual Stellar fleet currencies')
     plan=provider('sihai_plan','sihai')
     peace=provider('sihai_peace','sihai')
+    trend=provider('sihai_trend','sihai')
+    means=one(trend,'sh_trend_means')
+    contains(means, 'is_difficulty > 4 is_subject = no', 'has_country_flag = sh_refit28_build',
+             'has_country_flag = sh_w30_committed')
+    contains(one(trend,'sh159_front'),
+             'root = { has_country_flag = sh_defend@prev has_country_flag = sh143_navy@prev '
+             'sh_trend69_remaining = { PEER = prev DAYS = $DAYS$ }',
+             'sh_trend_fresh = { PEER = prev INTEL = relative_fleet } '
+             'relative_power = { who = prev category = fleet value < equivalent } } sh_pressure = yes')
+    contains(one(trend,'sh159_port_room'), 'has_resource = { type = alloys amount > 550 } '
+             'resource_income_compare = { resource = alloys value > 6 }',
+             'any_owned_starbase = { can_be_upgraded = yes', 'solar_system = { sh_refit141_system = yes }')
     base=one(plan,'sh_w98_base')
     reserve=one(plan,'sh_posture42_reserve')
     funds=one(peace,'sh_arm43_funds')
@@ -388,6 +433,9 @@ def check_naval_inputs(entries, layers):
         start='OR = { stellarai_'+kind+'_navy = no '
         stock=f'has_resource = {{ type = {good} amount > {full} }}'
         income='resource_income_compare = { resource = '+good+' value '
+        floor, balance = (550,6) if kind == 'alloy' else (750,8)
+        contains(means,start+f'AND = {{ has_resource = {{ type = {good} amount > {floor} }} '
+                 +income+f'> {balance} }} }} }}')
         ready.append(start+stock+' }')
         waiting.append(start+f'has_resource = {{ type = {good} amount > {low} }} }}')
         overdue.append('AND = { stellarai_'+kind+'_navy = yes sh_due46 = { GOOD = '+good+' MONTHS = 12 } }')

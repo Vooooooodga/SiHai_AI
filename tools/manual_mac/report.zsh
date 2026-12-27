@@ -85,7 +85,7 @@ END {
   day=substr($0,RSTART+1,RLENGTH-1); sub(/\].*/, "", day)
   if (/\. SIHAI (START |NATIVE RESUME )/) {
     intake81=clear81=regime81=eligible81=evidence81=links81=defer81=busy81=0
-    readBudget155=readRatio155=readMin155=paidPartial155=paidMissing155=0
+    readBudget155=readPatrol159=readPorts159=readRatio155=readMin155=paidPartial155=paidMissing155=0
     start=draw=cast=plan=expose=queue=vote=stellar=ver=dpe=veto=cancelled=reversed=fork=clash=0
     peer81=withdraw81=review81=running81=0
     waitEnd=released=resumed=closedCase=withdrawn=0
@@ -191,6 +191,8 @@ END {
   if (/\. SIHAI149 NAVY refresh truce country=./) note132["navy149 truce refresh"]++
   if (/\. SIHAI157 MUSTER (ordinary|machine|militant) country=./) note132["muster157"]++
   if (/\. SIHAI155 READ (intel|commit|refit)_[a-z0-9_]+ country=./) readBudget155++
+  if (/\. SIHAI155 READ patrol_(alloys|minerals|food|food_base) country=./) readPatrol159++
+  if (/\. SIHAI155 READ ports_alloys country=./) readPorts159++
   if (/\. SIHAI155 READ share_[a-z0-9_]+ country=./) readRatio155++
   if (/\. SIHAI155 READ min_[a-z0-9_]+ country=./) readMin155++
   if (/\. SIHAI156 REFIT concurrent priority country=./) note132["parallel156"]++
@@ -624,7 +626,7 @@ END {
     if (note132[key150]) printf "%s首艘合格军舰交付，已确认同目标采购在先 %d，未见本次专项采购凭据 %d，状态或付款存疑 %d，无法绑定 %d。可能是旧订单，不推断下单或归队。\n",(i150?"战后戒备":"战前动员"),note132[key150 " after_payment"],note132[key150 " no_receipt"],note132[key150 " uncertain"],note132[key150 " unbound"]
   }
   if (note132["relief151"]) {
-    printf "游牧援军申请 %d，确认发布 %d，发布未确认 %d，即时贸易库存减少一万 %d，费用未确认 %d。受雇并加入原防守方 %d，结束未确认 %d。本土目击受雇舰队对原战敌方接战 %d，未目击不等于未出兵。\n",note132["relief151 request"],note132["relief151 issued"],note132["relief151 issue_unknown"],note132["relief151 trade_delta_minus_10000"],note132["relief151 cost_unknown"],note132["relief151 hired_and_joined"],note132["relief151 ended_unconfirmed"],note132["relief151 home_battle"]
+    printf "游牧援军申请 %d，确认发布 %d，发布未确认 %d，即时贸易库存减少一万 %d，费用未确认 %d。受雇并加入原防守方 %d，结束未确认 %d。本土目击受雇舰队对原战敌方接战 %d，接战可同时确认参战，两项不可相加。\n",note132["relief151 request"],note132["relief151 issued"],note132["relief151 issue_unknown"],note132["relief151 trade_delta_minus_10000"],note132["relief151 cost_unknown"],note132["relief151 hired_and_joined"],note132["relief151 ended_unconfirmed"],note132["relief151 home_battle"]
   }
   if (note132["frontier150 additional"] + note132["frontier150 existing"]) {
     printf "已抽中的邻国依靠边疆利益才合格 %d 次，原条件已合格 %d 次。选中不代表动员或开战。\n",note132["frontier150 additional"],note132["frontier150 existing"]
@@ -651,8 +653,8 @@ END {
     printf "科研船考察立项 %d、首次抵达 %d、连续性失效 %d、半年中断 %d、年末中断 %d、未抵达 %d、完成 %d。\n",note132["field selected"],note132["field arrival"],note132["field continuity lost"],note132["field interrupted at half year"],note132["field interrupted at year end"],note132["field no arrival"],note132["field completed"]
   }
   printf "玩家边境来函 %d，答复记录 %d，欢迎后通行邀请送达 %d。纯观察者阶段不验收玩家收件。\n",mail130,reply130,invite130
-  if(readBudget155+readRatio155+readMin155)
-    printf "配置求值记录，预算 %d、舰种比例 %d、数量基数 %d。含重复求值或预览，无法据此确认造舰订单。\n",readBudget155,readRatio155,readMin155
+  if(readBudget155+readPatrol159+readPorts159+readRatio155+readMin155)
+    printf "配置求值记录，常规舰船预算 %d、机动防御 %d、星堡防御 %d、舰种比例 %d、数量基数 %d。含重复求值或预览，无法据此确认订单。\n",readBudget155,readPatrol159,readPorts159,readRatio155,readMin155
   if(paidPartial155+paidMissing155)
     printf "付费补料中，损失两艘补回一艘 %d、已交付但不在役 %d。\n",paidPartial155,paidMissing155
   printf "战局重算请求 %d，配装复查排期 %d、复查未通过 %d、偏好与冷却回读 %d。无法由此推断舰队调动或造舰订单。\n",war131,review131,expired131,locked131

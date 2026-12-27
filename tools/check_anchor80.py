@@ -27,6 +27,15 @@ def check_reconnect(stock, actions, country, gates, effects):
         'from = { if = { limit = { sh_active = yes }',
         'sh_forget_stakes = { PEER = root }')
     reset = effects['sh_forget_stakes']
+    for flag in ('sh151_operator', 'sh151_prior_service', 'sh157_fought', 'sh157_watch'):
+        has(gates['sh_contact_memory'], 'has_country_flag = '+flag+'@$PEER$')
+        has(reset, 'remove_country_flag = '+flag+'@$PEER$')
+    has(reset, 'if = { limit = { has_country_flag = sh151_operator@$PEER$ } '
+        'remove_country_flag = sh151_operator@$PEER$ if = { limit = { has_country_flag = sh151_followup } '
+        'sh159_close_relief = yes')
+    expect(reset.count('sh159_close_relief') == 1 and not any(flag in reset for flag in (
+        'sh151_relief_rest', 'sh151_unverified_cost', 'join_war_contract_active', 'hired_nomad_merc')),
+        'Reconnecting to an old operator must not release another hire or bypass payment checks')
     peer_flags = {'sh_ratify79_'+name for name in ('hearing','vote','contract','partner','record')}
     peer_flags.update(('sh_ratify81_deferred','sh_ratify88_passage','sh_ratify88_rest','sh_ratify89_trade','sh_ratify89_science','sh_ratify80_archive','sh_read79','sh_watch79','sh_pause80'))
     for flag in peer_flags:

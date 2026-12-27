@@ -30,7 +30,7 @@ def ship_targets(messages):
     seen = Counter()
     reads = Counter()
     for msg in messages:
-        read = re.fullmatch(r'SIHAI155 READ (intel|commit|refit|share|min)_([a-z0-9_]+) country=.+', msg)
+        read = re.fullmatch(r'SIHAI155 READ (intel|commit|refit|share|min|patrol|ports)_([a-z0-9_]+) country=.+', msg)
         if read:
             reads[read[1]] += 1
         m = re.fullmatch(r'SIHAI(?:152 (REFIT [a-z0-9_]+)|153 ((?:BUILT|TARGET) [a-z0-9_]+)) country=.+',msg)
@@ -38,9 +38,11 @@ def ship_targets(messages):
             seen[m[1] or m[2]] += 1
     lines = []
     if reads:
-        lines.append('配置求值记录，军情预算 %d、动员或停战预算 %d、补舰预算 %d、舰种比例 %d、数量基数 %d。'
-                     '同一国家可以反复求值，可能包含预览，不计为下单。'
-                     % tuple(reads[k] for k in ('intel','commit','refit','share','min')))
+        detail = ('配置求值记录，军情预算 %d、动员或停战预算 %d、补舰预算 %d、舰种比例 %d、数量基数 %d'
+                  % tuple(reads[k] for k in ('intel','commit','refit','share','min')))
+        if reads['patrol'] or reads['ports']:
+            detail += '、机动防御 %d、星堡防御 %d' % (reads['patrol'],reads['ports'])
+        lines.append(detail+'。同一国家可以反复求值，可能包含预览，不计为下单。')
     if seen['REFIT paid_partial'] or seen['REFIT paid_missing']:
         lines.append('已付费补料中，战损两艘只补回一艘 %d 次，之前交付的舰已不在役 %d 次。'
                      % (seen['REFIT paid_partial'],seen['REFIT paid_missing']))
@@ -240,9 +242,10 @@ def report_intents(records, last):
                 if pair!=b['pair'] or ' / ' not in pair or '[' in pair:
                     continue
                 delta=day(stamp)-day(b['stamp'])
-                window={'post':300,'operation':240}.get(b['mode'],120)
+                window={'post':300,'operation':240,'hostile':120,'staffed':120}.get(b['mode'],120)
                 if 0<=delta<=window+360:
-                    b['events'].append(f'+{delta}天 {label}')
+                    after='（超过提名期限）' if b['mode']=='hostile' and delta>=window else ''
+                    b['events'].append(f'+{delta}天 {label}'+after)
                 break
         elif msg.startswith(('SIHAI79 PARTNER proposed','SIHAI79 PARTNER watched player proposed',
                              'SIHAI78 COVERT nominated')):
@@ -250,7 +253,10 @@ def report_intents(records, last):
     if anonymous!=len(bids):
         print('提名记录',anonymous,'带配对字段的记录',len(bids),'缺少配对信息时不推定对象。')
     if bids:
-        print('按国名列举最近提名及同名后续，检索范围按建网300天、行动240天、驻员120天，另观察360天。这不延长旧局提名。'
+        scope='建网300天、行动240天、驻员120天'
+        if any(b['mode']=='hostile' for b in bids):
+            scope='建网300天、含调查240天、仅敌对与已有驻员120天'
+        print('按国名列举最近提名及同名后续，检索范围按'+scope+'，另观察360天。这不延长旧局提名。'
               '同名、改名、提前撤回或后续提名都可能影响关联，只有游戏标记认定匹配，均不能证明因果。')
         for b in bids:
             print(date_text(b['stamp']),b['mode'],b['pair'],','.join(b['evidence']),
@@ -574,7 +580,7 @@ def report_outcomes130(records, last):
             continue
         depth=4 if msg.startswith(('SIHAI130 MUSTER blocked ', 'SIHAI BORDER130 ', 'SIHAI FRONT entered ')) else 3
         totals[' '.join(parts[:depth])]+=1
-        if not msg.startswith(('SIHAI117 BID operation ', 'SIHAI92 CREATE nominated ')):
+        if not msg.startswith(('SIHAI117 BID operation ', 'SIHAI117 BID hostile ', 'SIHAI92 CREATE nominated ')):
             continue
         pair=msg.split(' ',3)[3]
         names=pair.split(' / ')
@@ -584,12 +590,12 @@ def report_outcomes130(records, last):
         today=day(stamp)
         if parts[1]=='BID':
             bids[pair]+=1
-            pending.setdefault(pair,[]).append(today)
+            pending.setdefault(pair,[]).append((today,120 if parts[2]=='hostile' else 240))
         else:
             # The CREATE stamp already carries a game-verified match. Only
             # attribute it to a specific dated BID if the window is unique.
             dates=pending.pop(pair,[])
-            relevant=[t for t in dates if 0<=today-t<240]
+            relevant=[t for t,window in dates if 0<=today-t<window]
             expired+=len(dates)-len(relevant)
             if len(relevant)==1:
                 confirmed+=1
@@ -598,17 +604,21 @@ def report_outcomes130(records, last):
             else:
                 carry+=1
     for dates in pending.values():
-        for t in dates:
-            if day(last)-t>=240:
+        for t,window in dates:
+            if day(last)-t>=window:
                 expired+=1
             else:
                 wait+=1
 
     def groups(prefix):
         return {k[len(prefix):]:v for k,v in sorted(totals.items()) if k.startswith(prefix)}
-    print('普通行动提名', totals['SIHAI117 BID operation'], '不同有向国名组合', len(bids),
+    hostile=totals['SIHAI117 BID hostile']
+    if hostile:
+        print('仅敌对行动提名',hostile,'次，按120天查找。含调查的提名仍按240天查找。')
+    print('普通行动提名', totals['SIHAI117 BID operation']+hostile, '不同有向国名组合', len(bids),
           '单组最多', max(bids.values(),default=0), '窗口内唯一同名匹配', confirmed,
-          '查满240天未见匹配', expired, '观察不足240天',wait,'名称或配对歧义',ambiguity,'未见同期提名的匹配',carry)
+          '到期未见匹配' if hostile else '查满240天未见匹配', expired,
+          '未到期' if hostile else '观察不足240天',wait,'名称或配对歧义',ambiguity,'未见同期提名的匹配',carry)
     print('行动创建时的游戏标记',groups('SIHAI92 CREATE '),'创建时提名状态',groups('SIHAI118 CREATE '),
           '匹配行动回执（含伙伴）',groups('SIHAI117 RESULT '))
     print('提名时缺项',groups('SIHAI129 NEED '),'缺少军情的独立调查',groups('SIHAI120 PROBE '))

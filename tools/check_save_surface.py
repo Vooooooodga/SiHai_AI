@@ -50,6 +50,43 @@ def surface(scripts):
     return writes, reads, variables, bindings, delayed
 
 
+def bound_flag_uses(scripts, writes, reads):
+    """Follow the specific direct calls which replaced inline @prev accesses.
+
+    Keep all historical requirements. A different actual argument, absent
+    call site, or missing operation in the callee must still fail comparison.
+    """
+    def body(file, name):
+        matches = [b for k,b,d in blocks(code(scripts.get('common/'+file+'.txt', b'')))
+                   if d == 0 and k == name]
+        return matches[0] if len(matches) == 1 else ''
+
+    def bind(caller, callee, template, arg):
+        calls = [v for k,v,_ in blocks(caller) if k == callee]
+        if not any(re.findall(r'\b'+arg+r'\s*=\s*([\w@$.]+)',v)==['prev'] for v in calls):
+            return
+        for op,scope,key in FLAGS.findall(template):
+            suffix = '@$'+arg+'$'
+            if not key.endswith(suffix):
+                continue
+            actual = key[:-len(suffix)]+'@prev'
+            if op == 'set':
+                writes.add((scope,actual))
+            else:
+                reads.add((op,scope,actual))
+
+    trend='scripted_triggers/sihai_trend'
+    choice=body('scripted_effects/sihai_trend','sh_trend_defence')
+    if re.search(r'\bsh159_front\s*=\s*\{\s*DAYS\s*=\s*55\s*\}',choice):
+        bind(body(trend,'sh159_front'),'sh_trend69_remaining',
+             body(trend,'sh_trend69_remaining'),'PEER')
+    relief='scripted_effects/sihai_war71'
+    if re.search(r'\bsh151_review_relief\s*=\s*yes\b',
+                 code(scripts.get('events/sihai_national71.txt',b''))):
+        bind(body(relief,'sh151_review_relief'),'sh159_confirm_relief',
+             body(relief,'sh159_confirm_relief'),'OPERATOR')
+
+
 def event_bodies(scripts):
     return {re.search(r'\bid\s*=\s*(sihaiwater\.\d+)', body)[1]: body
             for path, raw in scripts.items() if path.startswith('events/')
@@ -752,6 +789,7 @@ def check(require_upgrade=False, candidate=None, baseline_version=None):
     forms = delay_forms(current,events)
     print('current delayed forms',len(forms),'unique IDs including template targets',len({x[1] for x in forms}))
     check_owners(bodies,actions,text)
+    bound_flag_uses(current,flags,reads)
     # In 0.80 one inline read moved to a country trigger with a bound PEER.
     # Resolve that call only if both pieces exist in the candidate itself.
     evidence = {key: body for key,body,depth in blocks(code(current.get('common/scripted_triggers/sihai_ratify79.txt', ''))) if not depth}
@@ -1134,6 +1172,7 @@ def check(require_upgrade=False, candidate=None, baseline_version=None):
         ('1.1.0 RC20', 'bb6527a'),
         ('1.1.0 RC21', '801c6a0'),
         ('1.1.0 RC22', '34d1f08'),
+        ('1.1.0 RC23', '5c12fa3'),
     ]
     failed = []
     checked = 0

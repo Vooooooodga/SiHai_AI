@@ -2485,7 +2485,10 @@ def check_reports(base, local, events, links, ids, docs):
     pieces(effects['sh151_seek_relief'],'sh151_needs_relief = yes sh151_may_request = yes',
            'factor = 2 root = { has_country_flag = sh157_fought@prev }',
            'factor = 1.25 root = { has_country_flag = sh151_prior_service@prev NOT = { has_country_flag = sh157_fought@prev }',
-           'flag = sh157_watch@prev days = 1800',
+           'flag = sh151_relief_rest days = 2160',
+           'flag = sh151_operator@prev days = 1980',
+           'flag = sh157_watch@prev days = 1800 } remove_country_flag = sh151_second_front '
+           'set_timed_country_flag = { flag = sh151_followup days = 1980 }',
            'has_country_flag = join_war_contract_active any_issued_mission = { is_mission_type = contract_join_war }')
     pieces(triggers['sh157_relief_seen'],
            'has_country_flag = sh157_watch@$OPERATOR$ has_country_flag = sh151_operator@$OPERATOR$ has_country_flag = hired_nomad_merc@$OPERATOR$',
@@ -2501,10 +2504,27 @@ def check_reports(base, local, events, links, ids, docs):
            'OPERATOR = root ENEMY = from FLEET = fromfrom OPPOSING = fromfromfrom } } remove_country_flag = sh157_watch@root',
            'OPERATOR = from ENEMY = root FLEET = fromfromfrom OPPOSING = fromfrom } } remove_country_flag = sh157_watch@from',
            'flag = sh157_fought@root days = 3600', 'flag = sh157_fought@from days = 3600')
-    expect('sh157_fought' not in effects['sh151_review_relief'], 'Joining a war cannot certify a fleet encounter')
-    pieces(effects['sh151_review_relief'],'has_war_flag = sh151_relief_war@root } every_defender =',
-           'has_country_flag = sh151_operator@prev has_country_flag = hired_nomad_merc@prev',
-           'flag = sh151_prior_service@prev days = 3600')
+    for operator in ('root', 'from'):
+        pieces(bodies[7104], f'remove_country_flag = sh157_watch@{operator} '
+               'if = { limit = { has_country_flag = sh151_followup } '
+               'sh159_confirm_relief = { OPERATOR = '+operator+' }',
+               f'remove_country_flag = sh151_operator@{operator} remove_country_flag = sh157_fought@{operator}')
+    expect(effects['sh159_close_relief'] ==
+           'remove_country_flag = sh151_followup remove_country_flag = sh151_relief_live '
+           'remove_country_flag = sh151_second_front', 'Do not remove the operator watch or the contract rest')
+    expect(effects['sh159_confirm_relief'] ==
+           'sh159_close_relief = yes remove_country_flag = sh151_prior_service@$OPERATOR$ '
+           'set_timed_country_flag = { flag = sh151_prior_service@$OPERATOR$ days = 3600 }',
+           'The first confirmed join closes exactly one pending review')
+    review = effects['sh151_review_relief']
+    expect('sh157_fought' not in review, 'Joining a war cannot certify a fleet encounter')
+    pieces(review, 'has_war_flag = sh151_relief_war@root sh151_main_defence = yes } every_defender = { '
+           'limit = { root = { has_country_flag = sh151_followup has_country_flag = sh151_operator@prev '
+           'has_country_flag = hired_nomad_merc@prev } } root = { sh159_confirm_relief = { OPERATOR = prev } }',
+           'if = { limit = { has_country_flag = sh151_followup OR = { NOT = { has_country_flag = sh151_relief_live } '
+           'NOT = { any_war = { has_war_flag = sh151_relief_war@root sh151_main_defence = yes } }',
+           'every_relation = { limit = { root = { has_country_flag = sh151_operator@prev } } root = { '
+           'remove_country_flag = sh157_watch@prev remove_country_flag = sh151_operator@prev } } sh159_close_relief = yes')
     pieces(bodies[286], 'flag = sh_refit28_lock days = 560', 'flag = sh_refit28_due days = 405',
            'flag = sh_refit139_first days = 380', 'id = sihaiwater.282 days = 361')
     pieces(bodies[282], 'sh156_review_open = yes sh139_refit_priority = yes',

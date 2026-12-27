@@ -146,3 +146,5 @@ job_dpe_entourage	皇室随从
 job_dpe_entourage_plural	皇室随从
 job_dpe_entourage_desc	这些£pop£人口是一位外国公主的皇室随从。公主为了家族利益远嫁到这颗星球。即便远离故土许多光年，随从们也会竭尽所能，让她在这里过得如同在家乡一样。
 mod_job_dpe_entourage_add	$job_dpe_entourage$岗位
+dpe_royal_marriages_events.6.desc.hostile	婚礼筹备已近尾声，[From.GetAdj]民众对这门婚事的敌意却让人忧心。[royal_marriage_princess.GetName]公主在[From.Capital.GetName]即使有拥护者，也没人敢公开发声。[From.GetAdj]的激进分子甚至扬言，“趁那个[Root.GetAdj]的[Root.GetSpeciesNameInsult]还没把[Root.GetSpeciesHandName]伸向王子，赶紧把她送回老家。”[From.GetAdj]当局保证已采取一切措施保障典礼，并相信等民众习惯了王室与异族通婚，敌意就会消退。
+dpe_royal_marriages_events.7.desc.hostile	婚礼筹备已近尾声，国内的反对声却盖过了喜庆的气氛。[royal_marriage_princess.GetName]公主在[Root.Capital.GetName]即使有拥护者，也没人敢公开发声。[Root.GetAdj]的激进分子扬言，“趁那个[From.GetAdj]的[From.GetSpeciesNameInsult]还没把[From.GetSpeciesHandName]伸向王子，赶紧把她送回老家。”在[From.GetSpeciesNamePlural]的协助下，我们已尽力保障典礼。只盼民众习惯了与异族通婚，敌意便会消退。

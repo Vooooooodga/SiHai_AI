@@ -158,6 +158,23 @@ def intel_factors(guard=''):
             for factor, condition in conditions]
 
 
+def patrol_factor(navy, guard=''):
+    # A second food provider handles exactly the complementary base case.
+    return f'modifier = {{ factor = 1.15 {guard}stellarai_{navy}_navy = yes sh159_patrol = yes }}'
+
+
+def trend_ports(source):
+    """Add one preference to the existing base budget, preserving all its rules."""
+    entry = block(source, 'alloys_expenditure_starbases')
+    weight = block(entry, 'weight')
+    need(compact(entry).startswith('alloys_expenditure_starbases={resource=alloystype=expenditure'
+         'category=starbasespotential={NOT={is_country_type=fallen_empire}}weight={weight=0.4')
+         and len(compact(weight)) == 805 and source.count(entry) == entry.count(weight) == 1,
+         'Review Stellar primary base funding')
+    extra = '\n        modifier = { factor = 1.15 sh159_ports = yes }\n    '
+    return source.replace(entry, entry.replace(weight, weight[:-1]+extra+'}'))
+
+
 def muster_expansion(weight):
     """Suspend only the colony discount on an active alloy fleet muster."""
     phase = 'stellarai_expansion_phase=yes'
@@ -200,14 +217,17 @@ def intel_budgets(stellar):
         currency = {'alloys_expenditure_ships':'alloy','minerals_expenditure_ships':'mineral',
                     'stellarai_food_routine_ships':'food'}[key]
         bonus = 'modifier = { factor = 1.45 stellarai_'+currency+'_navy = yes sh149_commit = yes }'
-        extra=''.join('\n        '+line for line in [bonus, *intel_factors()])+'\n    '
+        extra=''.join('\n        '+line for line in [bonus, *intel_factors(), patrol_factor(currency)])+'\n    '
         adjusted = muster_expansion(w) if currency == 'alloy' else w
         changes[path]=src.replace(ships,ships.replace(w,adjusted[:-1]+extra+'}'))
+        if currency == 'alloy':
+            changes[path] = trend_ports(changes[path])
     return changes
 
 
 NAVAL_PLAN = 'common/scripted_triggers/sihai_plan.txt'
 NAVAL_PEACE = 'common/scripted_triggers/sihai_peace.txt'
+NAVAL_TREND = 'common/scripted_triggers/sihai_trend.txt'
 
 
 def frontier_inputs(text):
@@ -307,6 +327,8 @@ def naval_inputs(text, path):
         text = frontier_inputs(text)
         replace('sh_posture42_reserve', net=('>= 0', '>= 0'), protect_alloys=True)
         replace('sh_posture42_reserve', stock=full, monthly=True)
+    elif path == NAVAL_TREND:
+        replace('sh_trend_means', stock=(550, 750), net=('> 6', '> 8'))
     else:
         need(path == NAVAL_PEACE, 'Unrecognized ship resource gate '+str(path))
         replace('sh_arm43_funds', stock=full, net=('> 0', '> 0'))
@@ -314,7 +336,7 @@ def naval_inputs(text, path):
 
 
 def apply_naval_inputs(entries):
-    for path in (NAVAL_PLAN, NAVAL_PEACE):
+    for path in (NAVAL_PLAN, NAVAL_PEACE, NAVAL_TREND):
         name = 'mod/sihai/'+path
         entries[name] = naval_inputs(entries[name].decode('utf-8'), path).encode('utf-8')
 
@@ -463,6 +485,42 @@ sh128_ship_bias = {
     # same-neighbour alarm and an authenticated allied dispatch stay intact.
     NOT = { has_country_flag = sh_w30_hold }
     sh_posture42_hold = no
+}
+# A trend is a low-priority, 55-day tie-breaker. It cannot activate the
+# readiness selector, stack with ordinary intel, displace a commitment or
+# claim simultaneous fleet and base funding. Check the selected peer now.
+sh159_clear = {
+    is_same_value = root
+    NOR = {
+        has_country_flag = sh_w30_ship
+        has_country_flag = sh_w30_hold
+        has_country_flag = sh_arm43_ready
+        has_country_flag = sh_dispatch28_fund
+        has_country_flag = sh_refit28_upgrade
+    }
+    stellarai_managed_empire = yes
+    sh_mode30_civil = yes
+    sh_mask80_route = yes
+    stellarai_war_fleet_push = no
+    sh_intel123_rearm = no
+    any_neighbor_country = {
+        root = { has_country_flag = sh_trend_posture@prev }
+        sh159_front = { DAYS = 0 }
+    }
+}
+sh159_patrol = {
+    sh_trend_patrol = yes
+    NOT = { has_country_flag = sh_trend_ports }
+    sh159_clear = yes
+    sh_mask80_stellar = no
+    sh150_muster_yard = yes
+}
+sh159_ports = {
+    sh_trend_ports = yes
+    NOT = { has_country_flag = sh_trend_patrol }
+    sh159_clear = yes
+    sh_mask80_stellar = no
+    sh159_port_room = yes
 }
 sh_mask80_route = {
     has_country_flag = sh_stellar79

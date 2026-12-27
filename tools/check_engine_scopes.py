@@ -1090,7 +1090,7 @@ def check_scopes(mod, docs, base, profile=None, collection=None):
         folder=collection/'common'
         plan=folder/'scripted_triggers/sihai_plan.txt'
         from prepare_war94 import check_viable, _viable_rule
-        from prepare_stellar90 import naval_inputs, NAVAL_PLAN, NAVAL_PEACE
+        from prepare_stellar90 import naval_inputs, NAVAL_PLAN, NAVAL_PEACE, NAVAL_TREND
         core_plan=read(mod/NAVAL_PLAN)
         stub='sh_w145_viable = { exists = $PEER$ }'
         check_viable(read(plan))
@@ -1098,6 +1098,8 @@ def check_scopes(mod, docs, base, profile=None, collection=None):
             raise ValueError('Generated plan differs from the inspected core')
         if read(collection/NAVAL_PEACE)!=naval_inputs(read(mod/NAVAL_PEACE),NAVAL_PEACE):
             raise ValueError('Review generated truce ship resources')
+        if read(collection/NAVAL_TREND)!=naval_inputs(read(mod/NAVAL_TREND),NAVAL_TREND):
+            raise ValueError('Review generated mobile defence resources')
         merged=table(folder/'scripted_triggers')
         paths=literal_chains(table(base/'scripted_triggers'),merged)
         deep=[p for p in paths.values() if len(p)>MAX_DEPTH]
@@ -1268,13 +1270,17 @@ def check_scopes(mod, docs, base, profile=None, collection=None):
             if item not in written or item not in used_flags:
                 raise ValueError('No verified market write/read for '+marker)
             absent.discard(item)
+        trend_checks={'sh159_clear','sh159_ports','sh159_patrol'}
         for name,body,_ in statements(folder/'scripted_triggers','sihai_mask80_route.txt'):
-            if name.startswith('sh149_'):
+            if name.startswith('sh149_') or name in trend_checks:
+                trend_checks.discard(name)
                 check_role(body,'condition')
                 walk(body,('country',),('country',),{},name,name)
+        if trend_checks:
+            raise ValueError('Missing defence budget guards '+str(sorted(trend_checks)))
         inputs={'sh_w98_base','sh_w98_stock','sh_w98_consider','sh_posture42_reserve','sh_arm43_funds',
-                'sh_course48_short','sh_route50_pause'}
-        for filename in ('sihai_plan.txt','sihai_peace.txt'):
+                'sh_course48_short','sh_route50_pause','sh_trend_means'}
+        for filename in ('sihai_plan.txt','sihai_peace.txt','sihai_trend.txt'):
             for name,body,_ in statements(folder/'scripted_triggers',filename):
                 if name in inputs:
                     check_role(body,'condition')
@@ -1309,10 +1315,10 @@ def check_scopes(mod, docs, base, profile=None, collection=None):
             # real budget, hull mix, or absolute minimum. No events should
             # print these messages or call the instrumented copies.
             from observe_demand155 import check_sites
-            check_sites(collection)
+            n_sites=check_sites(collection)
             if 'log' not in triggers or 'all' not in triggers['log']:
                 raise ValueError('Missing diagnostic trigger in the game export')
-            print('Checked 29 distinct naval demand read sites, separate from the event samples.')
+            print('Checked',n_sites,'distinct naval demand read sites, separate from the event samples.')
         if problems or side_issues or untyped-before_unknown:
             raise ValueError('Check generated fleet financing scopes: '+str((problems, side_issues, untyped-before_unknown)))
         used_flags.add(('country','sh_posture42_hold'))

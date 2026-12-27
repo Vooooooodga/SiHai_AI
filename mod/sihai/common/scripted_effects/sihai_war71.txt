@@ -58,6 +58,8 @@ sh151_seek_relief = {
                     set_timed_country_flag = { flag = sh151_relief_live days = 1800 }
                     set_timed_country_flag = { flag = sh151_operator@prev days = 1980 }
                     set_timed_country_flag = { flag = sh157_watch@prev days = 1800 }
+                    # A late second front can outlast a previous contract's rest.
+                    remove_country_flag = sh151_second_front
                     set_timed_country_flag = { flag = sh151_followup days = 1980 }
                     every_war = { set_timed_war_flag = { flag = sh151_relief_war@root days = 1800 } }
                     log = "SIHAI151 RELIEF issued issuer=\\[Root.GetName] operator=\\[event_target:sh151_nomad.GetName]"
@@ -82,6 +84,23 @@ sh151_seek_relief = {
     }
 }
 
+# Issuer scope. Close only SiHai's pending review, never the game contract.
+# The six-year rest and any unverified debit still prohibit another offer.
+sh159_close_relief = {
+    remove_country_flag = sh151_followup
+    remove_country_flag = sh151_relief_live
+    remove_country_flag = sh151_second_front
+}
+
+# Callers prove that this operator joined this issuer's original defence.
+# The first witness consumes the follow-up. Keep the operator and watch
+# until the first observed home battle, even when the quarter came first.
+sh159_confirm_relief = {
+    sh159_close_relief = yes
+    remove_country_flag = sh151_prior_service@$OPERATOR$
+    set_timed_country_flag = { flag = sh151_prior_service@$OPERATOR$ days = 3600 }
+}
+
 # Quarterly, even after peace. Only the named operator joining the original
 # defence with the issuer's vanilla hiring flag counts. No claim about fleet
 # travel, engagement or victory. Do not cancel native contracts on war changes.
@@ -97,7 +116,7 @@ sh151_review_relief = {
             log = "SIHAI151 RELIEF additional_war issuer=\\[Root.GetName]"
         }
         every_war = {
-            limit = { has_war_flag = sh151_relief_war@root }
+            limit = { has_war_flag = sh151_relief_war@root sh151_main_defence = yes }
             every_defender = {
                 limit = {
                     root = {
@@ -106,12 +125,7 @@ sh151_review_relief = {
                         has_country_flag = hired_nomad_merc@prev
                     }
                 }
-                root = {
-                    remove_country_flag = sh151_followup
-                    remove_country_flag = sh151_relief_live
-                    remove_country_flag = sh151_prior_service@prev
-                    set_timed_country_flag = { flag = sh151_prior_service@prev days = 3600 }
-                }
+                root = { sh159_confirm_relief = { OPERATOR = prev } }
                 log = "SIHAI151 RELIEF hired_and_joined issuer=\\[Root.GetName] operator=\\[This.GetName]"
             }
         }
@@ -120,12 +134,20 @@ sh151_review_relief = {
                 has_country_flag = sh151_followup
                 OR = {
                     NOT = { has_country_flag = sh151_relief_live }
-                    NOT = { any_war = { has_war_flag = sh151_relief_war@root } }
+                    NOT = { any_war = { has_war_flag = sh151_relief_war@root sh151_main_defence = yes } }
                     NOT = { any_issued_mission = { is_mission_type = contract_join_war } }
                 }
             }
-            remove_country_flag = sh151_followup
-            remove_country_flag = sh151_relief_live
+            # A later vanilla hire cannot revive this unconfirmed offer.
+            # Missing relations are invalidated on reconnection or expire.
+            every_relation = {
+                limit = { root = { has_country_flag = sh151_operator@prev } }
+                root = {
+                    remove_country_flag = sh157_watch@prev
+                    remove_country_flag = sh151_operator@prev
+                }
+            }
+            sh159_close_relief = yes
             log = "SIHAI151 RELIEF ended_unconfirmed issuer=\\[Root.GetName]"
         }
     }

@@ -472,14 +472,27 @@ def check_receipts(adapter, creation=False, *, operation_root=None):
     expect(posting,'id = sihaicovert.5','exists = from has_country_flag = sh79_peer@from',
            'is_running_espionage_operation = no NOT = { sh79_same = { PEER = from } } } remove_country_flag = sh79_partner',
            'owner = { is_same_value = root } target = { is_same_value = from } sh79_network = yes '
-           'sh_probe28_station = yes is_spynetwork_level >= 10 has_available_spy_power >= 10')
+           'sh_probe28_station = yes is_spynetwork_level >= 10 has_available_spy_power >= 10',
+           'else_if = { limit = { any_envoy = { has_envoy_task = { task = spy_network target = from } } } log = } '
+           'else_if = { limit = { any_spynetwork = { exists = owner owner = { is_same_value = root } '
+           'exists = target target = { is_same_value = from } exists = leader } } log = } '
+           'else_if = { limit = { sh79_post_spare = no } log = log = remove_country_flag = sh79_partner } else = {',
+           'limit = { sh78_funded = yes sh79_clear = yes sh79_same = { PEER = from } } '
+           'set_timed_country_flag = { flag = sh79_defer@from days = 540 }')
+    if posting.count('set_timed_country_flag =') != 1 or posting.index('sh79_defer@from') < posting.index('sh79_post_spare = no'):
+        raise ValueError('Only an unstaffed pair with spare capacity can be deferred')
     if any(k in posting for k in ('assign_leader','country_event =','sh78_rest','flag = sh79_partner days')):
         raise ValueError('Posting review must not dispatch or renew')
     expect(annual,'id = sihaicovert.1','trigger = { sh_028_active = yes NOR = { has_country_flag = sh78_window')
+    def mandate(days):
+        return ('set_timed_spynetwork_flag = { flag = sh78_nominated days = %d } owner = { '
+                'set_timed_country_flag = { flag = sh78_window days = %d } '
+                'set_timed_country_flag = { flag = sh86_peer@prev.target days = %d }' % (days,days,days))
     expect(annual, 'limit = { sh78_funded = yes }', 'limit = { OR = { has_country_flag = sh78_window has_country_flag = sh79_partner } } set_timed_country_flag = { flag = sh79_annual days = 350 }',
-           'flag = sh86_peer@prev.target days = 240', 'flag = sh78_window days = 240',
-           'flag = sh78_nominated days = 240', 'flag = sh86_bid_probe days = 240',
-           'flag = sh86_bid_muster days = 120')
+           'if = { limit = { sh78_probe = yes } set_timed_spynetwork_flag = { flag = sh86_bid_probe days = 240 } '+mandate(240),
+           'else = { '+mandate(120)+' log = } }')
+    if any(annual.count('flag = '+key+' days =') != 2 for key in ('sh78_nominated','sh78_window','sh86_peer@prev.target')):
+        raise ValueError('Expected one ordinary and one hostile-only mandate path')
     expect(annual, 'limit = { sh88_hostile_reserve = no }',
            'has_resource = { type = influence amount < 20 } has_resource = { type = energy amount < 400 } '
            'has_monthly_income = { resource = energy value < 4 }')

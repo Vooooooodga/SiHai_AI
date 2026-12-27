@@ -110,6 +110,24 @@ def _valid(name):
     return name and not any(c in name for c in '[]\r\n') and ' / ' not in name
 
 
+def _relief_stage(msg):
+    # The engine checks identity. Require complete roles, but do not infer
+    # contracts from matching names, or echo any of these names in the report.
+    fields = re.split(r' (issuer|operator|enemy)=', msg.removeprefix('SIHAI151 RELIEF '))
+    stage = fields[0]
+    roles = ['issuer']
+    if stage in ('request', 'issued', 'hired_and_joined', 'home_battle'):
+        roles.append('operator')
+        if stage == 'home_battle':
+            roles.append('enemy')
+    elif stage not in ('loss', 'issue_unknown', 'cost_unknown', 'trade_delta_minus_10000',
+                       'additional_war', 'ended_unconfirmed'):
+        return 'invalid'
+    if fields[1::2] != roles or not all(_valid(value.strip()) for value in fields[2::2]):
+        return 'invalid'
+    return stage
+
+
 def _history(events, last):
     # A binding is itself a game-side target check. A join to a dated
     # objective is weaker and must be unique, ordered and inside 350 days.
@@ -249,9 +267,8 @@ def report(rows: list[tuple[int, str]]) -> list[str]:
         sampled = re.fullmatch(r'SIHAI157 MUSTER (ordinary|machine|militant) country=(.+)',msg)
         if sampled and _valid(sampled[2]):
             exemptions[sampled[2]][sampled[1]] += 1
-        match = re.fullmatch(r'SIHAI151 RELIEF ([a-z0-9_]+) issuer=.+',msg)
-        if match:
-            relief[match[1]] += 1
+        if msg.startswith('SIHAI151 RELIEF '):
+            relief[_relief_stage(msg)] += 1
     for country, kinds in sorted(exemptions.items()):
         lines.append(f'{country} 动员时符合取消扩张降权的条件，普通 {kinds["ordinary"]}、'
                      f'智械 {kinds["machine"]}、强硬 {kinds["militant"]} 次。未由此确认重算、花费或订单。')
@@ -261,7 +278,9 @@ def report(rows: list[tuple[int, str]]) -> list[str]:
                      f'同次贸易库存减少一万 {relief["trade_delta_minus_10000"]}，扣费未确认 {relief["cost_unknown"]}。'
                      f'确认受雇并加入原防守方 {relief["hired_and_joined"]}，结束未确认 {relief["ended_unconfirmed"]}，'
                      f'观察到多场战争并存 {relief["additional_war"]}，本土目击受雇舰队对原战敌方接战 {relief["home_battle"]}。'
-                     '接战和季度参战记录分别计数，未目击不等于未出兵。')
+                     '本土接战可能同时确认参战，两项不可相加。未目击不等于未出兵。')
+        if relief['invalid']:
+            lines.append(f'另有 {relief["invalid"]} 条援军记录缺少角色或格式无法核实，未计入上述统计。')
     if lines:
         lines.insert(0, '按发起国 → 目标国核对。单国参战记录不能用来推断对手。国名可能重复或变更。')
         if not pairs:

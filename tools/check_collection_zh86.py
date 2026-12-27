@@ -11,7 +11,7 @@ from pathlib import Path
 import re
 
 from prepare_dpe46 import need
-from prepare_locale80 import HEADER, ROW, SUB
+from prepare_locale80 import HEADER, KEY, ROW, SUB
 from translate86 import is_english, translations
 
 
@@ -25,10 +25,17 @@ def audit(game, profile, mod_order=None):
     sources={}
     labels=defaultdict(set)
     candidates=Counter()
+    grammar=Counter()
+    skipped=set()
+    operations=set()
     for i,layer in enumerate(layers):
         need(layer.is_dir() and not layer.is_symlink(),'Missing layer '+str(layer))
         for path in layer.glob('common/resolution*/*.txt'):
             sources[path.relative_to(layer)]=path
+        if i:
+            for path in layer.glob('common/espionage_operation_types/*.txt'):
+                operations.update(re.findall(r'(?m)^([ \t]*operation_\w+)[ \t]*=[ \t]*\{',
+                                             path.read_text(encoding='utf-8-sig')))
         for path in (layer/'localisation').rglob('*.yml'):
             if not i and 'simp_chinese' not in path.parts and 'simp_chinese' not in path.name:
                 continue
@@ -39,7 +46,13 @@ def audit(game, profile, mod_order=None):
                 if row:=ROW.fullmatch(line):
                     labels[row[1]].add(row[2][1:-1])
                     if i and is_english(row[2]):
-                        candidates[layer.name]+=1
+                        if row[1].startswith(('ENGLOC_', 'FRLOC_', 'DELOC_', 'PORLOC_')):
+                            grammar[row[1].split('_')[0]]+=1
+                        else:
+                            candidates[layer.name]+=1
+                elif i and (key:=KEY.match(line)) and key[1]!='l_simp_chinese':
+                    if not re.fullmatch(r'[ \t]*[\w.-]+:[ \t]*\d*[ \t]*""[ \t]*(?:#.*)?',line):
+                        skipped.add(key[1])
     defs=set()
     for f in sources.values():
         defs.update(re.findall(r'(?m)^(resolution_[A-Za-z0-9_]+)\s*=\s*\{',f.read_text(encoding='utf-8-sig')))
@@ -51,6 +64,12 @@ def audit(game, profile, mod_order=None):
     print('Resolution files',len(sources),'definitions',len(defs),'direct checks',len(focus))
     print('Translation matches',len(hits),'of',len(words),'absent or changed (first 10)',sorted(words.keys()-hits)[:10])
     print('Possible remaining English lines (not unique or necessarily reachable)',dict(candidates))
+    print('Separate non-Chinese grammar fragments',dict(grammar))
+    print('Unparsed nonempty Chinese rows',len(skipped),sorted(skipped)[:12])
+    # The panel generates all three keys even without literal references.
+    # Do not infer activity from obsolete English keys for removed operations.
+    action_keys={k.strip()+suffix for k in operations for suffix in ('','_desc','_on_success')}
+    print('Collection operation panel keys',len(action_keys),'missing',len(action_keys-labels.keys()))
     seen=set()
     def visit(key, route):
         if key in route:
@@ -84,10 +103,18 @@ def audit(game, profile, mod_order=None):
     # job or event. Follow slots against all staged providers as above.
     for k in sorted(hits):
         visit(k,())
+    for k in sorted(action_keys):
+        visit(k,())
+    for k in ('gal_emperor_short','tr_subterfuge_shadow_recruits_effects','spe_energy_thrall',
+              'cc_cleanup_events.37.tooltip','subject_ver_blood_effect','veru_misc.4005.title',
+              'oppressive_terms_desc','balanced_terms_desc'):
+        if k in labels:
+            visit(k,())
     print('Combined resolution and translation keys checked',len(seen))
     for label,keys in sorted(problems.items()):
         print(label,len(keys),sorted(keys)[:30])
-    return len(hits)==len(words) and not any(problems[k] for k in ('cycle','missing','possible English'))
+    return (len(hits)==len(words) and not skipped and
+            not any(problems[k] for k in ('cycle','missing','possible English')))
 
 
 if __name__=='__main__':

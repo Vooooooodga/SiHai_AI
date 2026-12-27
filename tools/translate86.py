@@ -72,7 +72,83 @@ def election_source(entries, name, old):
     return old.removesuffix(r'\n$MOD_COUNTRY_UNREST_UNHAPPY_POP_EFFECT_MULT$: §G-25%§!')
 
 
+def repair_lines(name, body):
+    """Repair only known Chinese providers, before counting duplicate keys."""
+    dpe = 'mod/local_1227620643/localisation/l_simp_chinese_'
+    if name == 'mod/local_2183551683/localisation/replace/ver_l_simp_chinese.yml':
+        # The first tooltip swallows the balanced contract in this release.
+        if 'balanced_terms_desc' not in KEY.findall(body):
+            for line in body.splitlines():
+                if line.startswith('oppressive_terms_desc:') and line.count('"balanced_terms_desc: "') == 1:
+                    split = line.replace('"balanced_terms_desc: "', '"\nbalanced_terms_desc: "')
+                    if all(ROW.fullmatch(row) for row in split.splitlines()):
+                        return body.replace(line, split.replace('\n', '\r\n' if '\r\n' in body else '\n'), 1)
+        return body
+    if not name.startswith(dpe):
+        return body
+    lines = body.splitlines(keepends=True)
+    for i, raw in enumerate(lines):
+        line = raw.rstrip(' \t\r\n')
+        suffix = raw[len(line):]
+        key = KEY.match(line)
+        if not key or not key[1].startswith(('cc_', 'dpe_')):
+            continue
+        if key[1] == 'dpe_egalitarian_missions.1.A' and line.endswith('" (chain continues)'):
+            line = line.removesuffix(' (chain continues)')
+        if key[1] == 'dpe_egalitarian_missions.206.desc' and line.endswith('Plural].""'):
+            line = line[:-1]
+        # Do not relax ROW for general YML. Only paired, unescaped internal
+        # quotes in a single string, never another definition or comment.
+        start = line.find('"')
+        if (start >= 0 and line.endswith('"') and line.count('"') > 2
+                and not line.count('"') % 2 and '\\"' not in line and '#' not in line
+                and not re.search(r'"\s*[\w.-]+:\s*\d*\s*"',line)):
+            old = line[start+1:-1]
+            quoted = re.sub(r'"([^"]+)"', r'“\1”',old)
+            if '"' not in quoted and compatible(key[1],old,quoted):
+                line = line[:start+1]+quoted+'"'
+        if ROW.fullmatch(line):
+            lines[i] = line + suffix
+    return ''.join(lines)
+
+
+def colony_tooltip(entries):
+    """DPE's culture centre currently points to the elder's tomb tooltip."""
+    base='mod/local_1227620643/'
+    event='events/cc_cleanup_colony_events.txt'
+    name=base+event
+    if name not in entries:
+        return
+    key='cc_cleanup_events.37.tooltip'
+    label=base+'localisation/l_simp_chinese_cc_colony_events.yml'
+    source=entries[name].decode('utf-8-sig')
+    old='custom_tooltip = cc_cleanup_events.3.tooltip'
+    start=re.search(r'(?m)^carrier_event\s*=\s*\{\s*id\s*=\s*cc_cleanup_events\.37\b',masked(source))
+    if not start:
+        return
+    target=block(source[start.start():].split('\ncarrier_event',1)[0], 'carrier_event')
+    if old not in target:
+        return
+    modifiers=base+'common/static_modifiers/cc_colony_events_static_modifiers.txt'
+    effect=compact(block(entries[modifiers].decode('utf-8-sig'),'cc_xenophile_institute'))
+    need(label in entries and target.count(old)==1 and 'has_modifier=cc_building_xenophile_institute' in compact(target)
+         and 'remove_modifier=cc_building_xenophile_institute' in compact(target)
+         and effect.startswith('cc_xenophile_institute={planet_jobs_unity_produces_mult=0.25'
+                               'planet_resettlement_unemployed_destination_mult=0.5pop_happiness=0.05'
+                               'pop_ethic_xenophile_attraction_mult=2.0icon_frame='), 'Review DPE culture centre')
+    text=entries[label].decode('utf-8-sig')
+    rows=[row for row in text.splitlines() if (m:=ROW.fullmatch(row)) and m[1]==key]
+    need(len(rows)==1 and '$cc_xenophile_institute$' in rows[0] and '$MOD_PLANET_MIGRATION_XENO_PULL$' in rows[0],
+         'Review DPE culture centre tooltip')
+    desc=(r'文化交流中心完工后，行星获得§Y$cc_xenophile_institute$§!。'
+          r'\n$MOD_POP_HAPPINESS$：§G+5%§!\n$MOD_PLANET_RESETTLEMENT_UNEMPLOYED_DESTINATION_MULT$：§G+50%§!'
+          r'\n$mod_planet_jobs_unity_produces_mult$：§G+25%§!\n$mod_pop_ethic_xenophile_attraction_mult$：§Y+200%§!')
+    entries[label]=text.replace(rows[0],key+': "'+desc+'"',1).encode('utf-8-sig')
+    entries[name]=entries[name].replace(target.encode(),target.replace(old,'custom_tooltip = '+key).encode(),1)
+
+
 def prepare(entries, protected):
+    colony_tooltip(entries)
     words = translations()
     providers = Counter()
     files = {}
@@ -82,6 +158,7 @@ def prepare(entries, protected):
         body = data.decode('utf-8-sig')
         if 'simp_chinese' not in HEADER.findall(body):
             continue
+        body = repair_lines(name, body)
         providers.update(KEY.findall(body))
         if name == OUTPUT or name.startswith('mod/local_'):
             files[name] = body
@@ -105,7 +182,7 @@ def prepare(entries, protected):
     done = Counter()
     untouched = defaultdict(list)
     for name, body in files.items():
-        original = body
+        original = entries[name].decode('utf-8-sig')
         if name in (base+'dpe_scandals.yml',base+'dpe_conspiracies.yml'):
             body = INFLECTION.sub('', body).replace('"相信魔法的傻瓜"', '“相信魔法的傻瓜”')
         lines = body.splitlines(keepends=True)
@@ -137,8 +214,15 @@ def prepare(entries, protected):
                     value = old.replace('Debate over Xenophile Marriages', '')
                 elif key == 'dpe_contraband_event.900.desc':
                     value = old.replace('The closure of our border to the ', '')
+                elif key in ('cc_xeno_clashes.34.desc', 'dpe_fe.12.desc'):
+                    value = old.removeprefix('The ')
+                if HAN.search(value) and key.startswith(('cc_', 'edict_cc_', 'policy_cc_', 'dpe_',
+                                                        'allow_im_', 'ban_im_')):
+                    # Legacy £pops / £pop without a closing symbol.
+                    value = re.sub(r'£pops?(?=[ \t])', '£pop£',value)
                 if value != old:
-                    need(compatible(key, old, value), 'Review DPE placeholders '+key)
+                    need(compatible(key, re.sub(r'£pops?(?=[ \t])', '£pop£',old), value),
+                         'Review DPE placeholders '+key)
                     lines[i] = line[:row.start(2)+1]+value+line[row.end(2)-1:]
                     done[name.split('/')[1]] += 1
                     continue

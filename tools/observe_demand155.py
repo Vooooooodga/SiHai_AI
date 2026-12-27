@@ -9,6 +9,7 @@ import re
 
 from prepare_dpe46 import block, need
 from prepare_hull138 import SOURCES, CAPITAL, _modifier
+from prepare_stellar90 import patrol_factor
 
 
 def witness(label, windows):
@@ -34,6 +35,7 @@ def check_sites(mod):
     expected={'share_'+name for _,hulls in SOURCES.values() for name in hulls}
     expected.update('min_'+name for name in ('colonizer',*(item[0] for item in CAPITAL.values())))
     for tag,materials in (('commit','alloys minerals food'),('intel','alloys minerals food food_base'),
+                          ('patrol','alloys minerals food food_base'),('ports','alloys'),
                           ('refit','alloys food food_base')):
         expected.update(tag+'_'+item for item in materials.split())
     seen=Counter()
@@ -55,6 +57,7 @@ def check_sites(mod):
     need(seen==Counter(expected),'Missing or duplicate naval read sites')
     need(refs==Counter((section,key[4:]) for section in ('script_values','ship_sizes')
                        for key in expected if key.startswith('min_')), 'Repeated or missing ship target reader')
+    return len(expected)
 
 
 def instrument(mod):
@@ -76,6 +79,11 @@ def instrument(mod):
         condition='' if navy else 'has_country_flag = sh_any_assessment stellarai_food_navy = yes '+base+' '
         text=insert(text,'modifier = { factor = 1.10 '+condition+'sh128_ship_bias = yes }',
                     'intel_'+material,intel)
+        text=insert(text,patrol_factor(navy or 'food','' if navy else base+' '),
+                    'patrol_'+material,(('sh_trend_patrol',55),))
+        if material=='alloys':
+            text=insert(text,'modifier = { factor = 1.15 sh159_ports = yes }',
+                        'ports_alloys',(('sh_trend_ports',55),))
         if navy:
             text=insert(text,'modifier = { factor = 1.45 stellarai_'+navy+'_navy = yes sh149_commit = yes }',
                         'commit_'+material,commit)

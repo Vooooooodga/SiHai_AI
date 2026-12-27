@@ -7,6 +7,16 @@ sh_register_assurance = {
     }
 }
 sh_forget_stakes = {
+    # Old service by another nomad must not end the current observation.
+    if = {
+        limit = { has_country_flag = sh151_operator@$PEER$ }
+        remove_country_flag = sh151_operator@$PEER$
+        if = {
+            limit = { has_country_flag = sh151_followup }
+            sh159_close_relief = yes
+            log = "SIHAI151 RELIEF ended_unconfirmed issuer=\\[This.GetName]"
+        }
+    }
     remove_country_flag = sh151_prior_service@$PEER$
     remove_country_flag = sh157_fought@$PEER$
     remove_country_flag = sh157_watch@$PEER$

@@ -66,8 +66,9 @@ country_event = {
                             NOT = { sh_trend69_remaining = { PEER = from DAYS = 30 } }
                             AND = {
                                 has_country_flag = sh_trend_patrol
-                                OR = { used_naval_capacity_percent >= 0.85 sh_yard_alternative = no }
+                                OR = { used_naval_capacity_percent >= 0.85 sh150_muster_yard = no }
                             }
+                            AND = { has_country_flag = sh_trend_ports sh159_port_room = no }
                         }
                     }
                     sh_view28_posture_end = { PARTY = from }

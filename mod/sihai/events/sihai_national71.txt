@@ -46,6 +46,13 @@ country_event = {
             if = {
                 limit = { sh157_relief_seen = { OPERATOR = root ENEMY = from FLEET = fromfrom OPPOSING = fromfromfrom } }
                 remove_country_flag = sh157_watch@root
+                # The war can end before the next quarterly review.
+                if = {
+                    limit = { has_country_flag = sh151_followup }
+                    sh159_confirm_relief = { OPERATOR = root }
+                    log = "SIHAI151 RELIEF hired_and_joined issuer=[This.GetName] operator=[Root.GetName]"
+                }
+                remove_country_flag = sh151_operator@root
                 remove_country_flag = sh157_fought@root
                 set_timed_country_flag = { flag = sh157_fought@root days = 3600 }
                 log = "SIHAI151 RELIEF home_battle issuer=[This.GetName] operator=[Root.GetName] enemy=[From.GetName]"
@@ -53,6 +60,12 @@ country_event = {
             else_if = {
                 limit = { sh157_relief_seen = { OPERATOR = from ENEMY = root FLEET = fromfromfrom OPPOSING = fromfrom } }
                 remove_country_flag = sh157_watch@from
+                if = {
+                    limit = { has_country_flag = sh151_followup }
+                    sh159_confirm_relief = { OPERATOR = from }
+                    log = "SIHAI151 RELIEF hired_and_joined issuer=[This.GetName] operator=[From.GetName]"
+                }
+                remove_country_flag = sh151_operator@from
                 remove_country_flag = sh157_fought@from
                 set_timed_country_flag = { flag = sh157_fought@from days = 3600 }
                 log = "SIHAI151 RELIEF home_battle issuer=[This.GetName] operator=[From.GetName] enemy=[Root.GetName]"
