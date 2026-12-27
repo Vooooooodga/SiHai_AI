@@ -46,6 +46,11 @@ def report_war_windows(records, start, last):
               '败方记录', count('SIHAI PEACE lost recorded'),
               '受限战损信号', count('SIHAI FRONT national hull lost '),
               '本土重复损失', count('SIHAI WAR repeated home loss '))
+        retry = Counter(m[1] for msg in segment if (m := re.fullmatch(
+            r'SIHAI139 REFIT (scheduled|admitted|exhausted|cancelled) country=.*',msg)))
+        if retry:
+            print('战后复核暂缓 30 天',retry['scheduled'],'再查通过',retry['admitted'],
+                  '仍未通过',retry['exhausted'],'中断',retry['cancelled'],'按发生日期计，跨期可有差额')
         deferred=count('SIHAI REFIT postwar review deferred country=')
         if deferred or count('SIHAI REFIT '):
             reasons=Counter(s.split()[2] for s in segment if re.fullmatch(
@@ -57,6 +62,7 @@ def report_war_windows(records, start, last):
         samples=Counter(msg.split(' ',2)[2] for msg in segment if re.fullmatch(
             r'SIHAI137 REFIT (build|upgrade) (food|alloys) (eligible|signal_closed|budget_closed)',msg))
         if samples:
+            print('生物舰补造使用基础食物预算的候选', count('SIHAI139 FOOD basic'))
             for action,label in (('build','补造'),('upgrade','升级')):
                 for resource,material in (('alloys','合金'),('food','食物')):
                     key=action+' '+resource+' '
@@ -537,7 +543,7 @@ def last_campaign(game, version):
             first_master = first_master or date
             last_master = date
         if message.startswith(('SIHAI FRONT entered ', 'SIHAI FRONT national hull lost ',
-                               'SIHAI137 REFIT ', 'SIHAI137 DEFER ', 'SIHAI REFIT ', 'SIHAI FRONT late launch cleared warning ',
+                               'SIHAI139 FOOD ', 'SIHAI139 REFIT ', 'SIHAI137 REFIT ', 'SIHAI137 DEFER ', 'SIHAI REFIT ', 'SIHAI FRONT late launch cleared warning ',
                                'SIHAI85 PEACE ', 'SIHAI PEACE ', 'SIHAI WAR repeated home loss ')):
             war_records.append((date, message))
         if MASTER.match(message) or message.startswith(('SIHAI117 ', 'SIHAI118 ', 'SIHAI119 ','SIHAI120 ','SIHAI121 ','SIHAI122 ', 'SIHAI85 COVERT candidate ', 'SIHAI92 CREATE ',

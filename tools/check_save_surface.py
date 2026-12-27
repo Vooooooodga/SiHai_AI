@@ -786,6 +786,28 @@ def check(require_upgrade=False, candidate=None, baseline_version=None):
                     'sh_late_return = yes' in bodies['sihaiwater.192'], 'Review old route receipt')
             missing.remove(old_route)
         release = tuple(map(int, version.split('.')))
+        # A queued legacy review keeps its 389-day date and country. Only
+        # a new .286 may arm the single follow-up. Both calls fit the
+        # unchanged receipt and lock; cancellations leave no live ticket.
+        old_refit = ('country_event', 'sihaiwater.282', 389, 'implicit')
+        if old_refit in missing:
+            review = ' '.join(bodies['sihaiwater.282'].split())
+            handoff = ' '.join(bodies['sihaiwater.286'].split())
+            require({('country_event','sihaiwater.282',day,'implicit') for day in (361,30)} <= forms
+                    and 'flag = sh_refit28_due days = 405' in handoff
+                    and 'flag = sh_refit139_first days = 380' in handoff
+                    and 'id = sihaiwater.282 days = 361' in handoff
+                    and len(re.findall(r'\bflag\s*=\s*sh_refit139_first\b', text)) == 1
+                    and 'has_country_flag = sh_refit28_due sh_028_active = yes' in review
+                    and 'limit = { has_country_flag = sh_refit139_first ' in review
+                    and review.count('id = sihaiwater.282 days = 30') == 1
+                    and review.index('has_country_flag = sh_refit139_first') <
+                        review.index('id = sihaiwater.282 days = 30') <
+                        review.index('remove_country_flag = sh_refit139_first')
+                    and 'sh_refit139_interrupt = yes' in bodies['sihaiwater.285']
+                    and 'sh_refit139_interrupt = yes' in code(current['common/scripted_effects/sihai_plan.txt']),
+                    'Review legacy refit callback or repeated retry')
+            missing.remove(old_refit)
         # A launch inside the 90-day budget window cannot identify who
         # placed the order. Only retire that exact timed country memory.
         # Require the old review handlers, legacy receipt path and verified
@@ -1096,6 +1118,7 @@ def check(require_upgrade=False, candidate=None, baseline_version=None):
         ('0.80.17 candidate', '127af65'),
         ('1.0.0 published', 'b1209c9'),
         ('1.1.0 RC5', '8731078'),
+        ('1.1.0 RC7', 'fec36b8'),
     ]
     failed = []
     checked = 0

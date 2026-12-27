@@ -1,4 +1,4 @@
-"""Patch only the local, flattened collection's postwar AI hull fractions.
+"""Align postwar eligibility, spending and hull fractions in the local collection.
 
 The engine normalizes eligible fractions over naval capacity. This neither
 creates a ship nor requests a particular fleet, yard or order.
@@ -9,6 +9,10 @@ from check_espionage_stack import top
 from prepare_dpe46 import block, compact, masked, need, read
 
 FOLDER = Path('common/ship_sizes')
+ROUTE = 'common/scripted_triggers/sihai_mask80_route.txt'
+REFIT = 'common/scripted_triggers/sihai_refit.txt'
+FOOD = 'common/ai_budget/00_food_budget.txt'
+ROUTINE = 'common/ai_budget/stellarai_strategy_budgets.txt'
 # Normalized file lengths and compact fraction lengths for 4.6.2 (9281).
 # The three titans use absolute limits. Later growth stages aren't new orders.
 SOURCES = {
@@ -84,14 +88,61 @@ def _providers(root, generated):
     return providers
 
 
-def _expected(game, base):
+def _refit_changes(game, base, final):
+    """Bind the core decision to the same currencies as its four budget paths."""
+    route = read(base, ROUTE)
+    refit = read(base, REFIT)
+    currency = 'sh139_refit_currency = { always = no }'
+    supported = 'sh139_refit_currency = { stellarai_mineral_navy = no }'
+    need(block(refit, 'sh139_refit_currency') == (supported if final else currency),
+         'Review postwar currency selector')
+    core = 'sh139_refit_priority = { always = no }'
+    eligible = 'sh135_refit_clear = yes sh132_dispatch = no sh_mask80_stellar = no'
+    admission = 'sh139_refit_priority = { '+eligible+' }'
+    need(block(refit, 'sh139_refit_priority') == (admission if final else core)
+         and all(compact(eligible) in compact(block(route, 'sh135_'+action+'_'+material))
+                 for action in ('build', 'upgrade') for material in ('food', 'alloys')),
+         'Review common refit admission before locking the next decision')
+    clear = block(route, 'sh135_refit_clear')
+    old, new = 'stellarai_mineral_navy = no', 'sh139_refit_currency = yes'
+    need(clear.count(new if final else old) == 1 and (old if final else new) not in clear,
+         'Review postwar currency gate')
+
+    # The additional Stellar budget requires readiness. On the complementary
+    # peacetime path, apply the same bid to the existing base food entry only.
+    # Leave every potential and the wartime and upkeep budgets unchanged.
+    routine = block(read(base, ROUTINE), 'stellarai_food_routine_ships')
+    need(compact(block(routine, 'potential')) ==
+         'potential={stellarai_food_navy=yesNOT={stellarai_war_fleet_push=yes}'
+         'stellarai_fleet_readiness_focus=yes}'
+         and compact(block(routine, 'weight')).count(
+             'modifier={factor=1.25sh135_build_food=yes}') == 1,
+         'Review Stellar routine food eligibility')
+    key = 'food_expenditure_ships'
+    stock = block(read(game, FOOD, 12180), key)
+    weight = block(stock, 'weight')
+    need(compact(stock).startswith(key+'={resource=foodtype=expenditurecategory=ships'
+         'potential={OR={uses_fauna_ship_sizes=yescountry_uses_bio_ships=yes}}'
+         'weight={weight=0.6') and len(compact(weight)) == 283 and weight.endswith('\n\t}'),
+         'Review base food ship budget')
+    extra = ('\n\t\tmodifier = { factor = 1.25 sh135_build_food = yes '
+             'stellarai_war_fleet_push = no stellarai_fleet_readiness_focus = no }')
+    changed = stock.replace(weight, weight[:-3]+extra+weight[-3:])
+    food = read(base, FOOD)
+    need(block(food, key) == (changed if final else stock)
+         and compact(food).count('sh135_build_food=') == int(final),
+         'Unexpected base food ship spending override')
+    return [(REFIT, currency+'\n'+core, supported+'\n'+admission), (ROUTE, clear, clear.replace(old, new)),
+            (FOOD, stock, changed)]
+
+
+def _expected(game, base, final):
     need(not base.is_symlink() and not base.resolve().is_relative_to(game.resolve()),
          'Do not write into the game')
     providers = _providers(game, False)
     extra = _providers(base, True)
-    route = read(base, 'common/scripted_triggers/sihai_mask80_route.txt')
-    need('stellarai_mineral_navy=no' in compact(block(route, 'sh135_refit_clear')),
-         'Review mineral fleet eligibility')
+    changes = _refit_changes(game, base, final)
+    route = read(base, ROUTE)
     for material in ('alloys', 'food'):
         guard = compact(block(route, 'sh135_build_'+material))
         need('sh135_refit_clear=yes' in guard
@@ -105,22 +156,36 @@ def _expected(game, base):
             need(providers[name.casefold()] == [leaf] and name.casefold() not in extra,
                  'Conflicting ship size '+name)
         result[leaf] = _patch(source, targets).encode('utf-8')
-    return result
+    return result, changes
 
 
 def apply_hulls(game: Path, base: Path) -> None:
-    """Only create the three new files after every input has been checked."""
+    """Check all inputs before writing the newly flattened profile."""
     folder = base/FOLDER
     need(not any((folder/name).exists() or (folder/name).is_symlink() for name in SOURCES),
          'A ship size file already overrides stock')
-    for name, data in _expected(game, base).items():
+    hulls, changes = _expected(game, base, False)
+    updates = {}
+    for name, old, new in changes:
+        path = base/name
+        raw = path.read_bytes()
+        newline = b'\r\n' if b'\r\n' in raw else b'\n'
+        before, after = (s.encode('utf-8').replace(b'\n', newline) for s in (old, new))
+        need(raw.count(before) == 1 and path.stat().st_nlink == 1,
+             'Review generated postwar input '+name)
+        updates[path] = raw.replace(before, after, 1)
+    for name, data in hulls.items():
         with (folder/name).open('xb') as stream:
             stream.write(data)
+    for path, data in updates.items():
+        path.write_bytes(data)
+        need(path.read_bytes() == data, 'Unexpected postwar output '+path.name)
 
 
 def verify_hulls(game: Path, base: Path) -> None:
     """Re-derive from the installed originals and verify each target and guard."""
-    for leaf, data in _expected(game, base).items():
+    hulls, _ = _expected(game, base, True)
+    for leaf, data in hulls.items():
         path = base/FOLDER/leaf
         need(not path.is_symlink() and path.is_file() and path.read_bytes() == data,
              'Unexpected final ship size file '+leaf)

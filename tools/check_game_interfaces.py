@@ -2318,7 +2318,12 @@ def check_reports(base, local, events, links, ids, docs):
            'has_country_flag = sh_refit28_build has_country_flag = sh_refit64_typed')
     pieces(bodies[280], 'flag = sh_refit28_loss days = 720', 'sh_refit137_next = yes')
     pieces(bodies[286], 'flag = sh_refit28_lock days = 560', 'flag = sh_refit28_due days = 405',
-           'id = sihaiwater.282 days = 389')
+           'flag = sh_refit139_first days = 380', 'id = sihaiwater.282 days = 361')
+    pieces(bodies[282], 'sh_refit28_ordered = no sh139_refit_priority = yes',
+           'sh139_refit_currency = yes', 'has_country_flag = sh_refit139_first',
+           'flag = sh_refit139_wait days = 40', 'id = sihaiwater.282 days = 30',
+           'remove_country_flag = sh_refit139_first', 'remove_country_flag = sh_refit139_wait')
+    pieces(bodies[285], 'sh_refit139_interrupt = yes', 'remove_country_flag = sh_refit28_due')
     pieces(bodies[282], 'sh_refit137_tracked = yes', 'sh_refit137_serving = yes',
            'sh_refit68_serving = no', 'has_country_flag = sh_refit39_completed')
     pieces(bodies[283], 'sh_refit28_own = { COUNTRY = root.owner }', 'sh_refit68_new_hull = yes',

@@ -161,6 +161,13 @@ END {
   }
   if (/\. SIHAI137 REFIT (build|upgrade) (food|alloys) (eligible|signal_closed|budget_closed)$/)
     refit137[$(NF-2) " " $(NF-1) " " $NF]++
+  if (/\. SIHAI139 FOOD basic$/) note132["food139"]++
+  if (/\. SIHAI139 REFIT (scheduled|admitted|exhausted|cancelled) country=/) {
+    r139=$0
+    sub(/^.*\. SIHAI139 REFIT /,"",r139)
+    sub(/ country=.*/,"",r139)
+    note132["retry_" r139]++
+  }
   if (/\. SIHAI REFIT current launch still in service country=/) note132["serving137"]++
   if (/\. SIHAI REFIT no current launch in service country=/) note132["missing137"]++
   if (/\. SIHAI FRONT late launch cleared warning /) note132["late137"]++
@@ -454,6 +461,9 @@ END {
     if (refit137[k137 "eligible"]+refit137[k137 "signal_closed"]+refit137[k137 "budget_closed"])
       printf "战后%s（%s）四海条件未满足 %d、原预算未开放 %d、两项均满足 %d。仅在决定时检查，无法确认订单。\n",(i137<2?"补造":"升级"),(i137%2?"食物":"合金"),refit137[k137 "signal_closed"],refit137[k137 "budget_closed"],refit137[k137 "eligible"]
   }
+  if (note132["food139"]) printf "生物舰补造可用基础食物预算 %d 次，已计入可用预算。\n",note132["food139"]
+  if (note132["retry_scheduled"]+note132["retry_admitted"]+note132["retry_exhausted"]+note132["retry_cancelled"])
+    printf "战后延后 30 天 %d，再查通过 %d，仍未通过 %d，中断 %d。通过后仍可保留民用优先。\n",note132["retry_scheduled"],note132["retry_admitted"],note132["retry_exhausted"],note132["retry_cancelled"]
   if (note132["serving137"]+note132["missing137"]+note132["late137"])
     printf "复查仍有同类新舰 %d、未找到合格新舰 %d。新舰完工解除全国警告 %d。\n",note132["serving137"],note132["missing137"],note132["late137"]
   if (note132["MINE capital"]+note132["MINE colony"]+note132["MINE no_sample"]+note132["MINE improved"]) {

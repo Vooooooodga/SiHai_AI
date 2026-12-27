@@ -176,6 +176,11 @@ sh_refit28_available = {
         }
     }
 }
+# Only the generated collection can authorize a budget. It installs the
+# same shared eligibility checks used by the live build and upgrade bids.
+sh139_refit_currency = { always = no }
+sh139_refit_priority = { always = no }
+
 # Observe recovery without authorizing a ship budget.
 sh_refit28_room = {
     sh_mode30_supply = yes

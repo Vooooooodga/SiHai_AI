@@ -418,7 +418,9 @@ def trace_refit_budget(mod):
     checks.extend((('executive','sh_executive_room = no'),
                    ('access','has_country_flag = sh_access_lock'),
                    ('yard','sh_yard_alternative = no'),
-                   ('order','sh_refit28_ordered = yes')))
+                   ('order','sh_refit28_ordered = yes'),
+                   ('navy_currency','sh139_refit_currency = no'),
+                   ('navy_budget','sh139_refit_priority = no')))
     deferred='log = "SIHAI REFIT postwar review deferred country=[Root.GetName]"'
     need(text.count(deferred)==1,'Review postwar deferral')
     text=text.replace(deferred,deferred+'\n'+first_reason(checks,'SIHAI137 DEFER','other'))
@@ -433,6 +435,27 @@ def trace_refit_budget(mod):
         need(clause and not any(word in clause.lower() for word in ('@','$','random','prev','from')),
              'Review refit potential '+key)
         mark='SIHAI137 REFIT '+action+' '+resource+' '
+        alternate=''
+        if action=='build' and resource=='food':
+            food=masked(block((mod/'common/ai_budget/00_food_budget.txt').read_text(
+                encoding='utf-8-sig'),'food_expenditure_ships'))
+            need(compact(block(food, 'weight')).count(
+                'modifier={factor=1.25sh135_build_food=yesstellarai_war_fleet_push=no'
+                'stellarai_fleet_readiness_focus=no}')==1 and
+                compact(block(food,'potential'))==
+                'potential={OR={uses_fauna_ship_sizes=yescountry_uses_bio_ships=yes}}'
+                and 'stellarai_fleet_readiness_focus=yes' in compact(clause),
+                'Review mutually exclusive food budget paths')
+            alternate=f'''
+            else_if = {{
+                limit = {{
+                    {block(food,'potential').partition('{')[2].rsplit('}',1)[0]}
+                    stellarai_war_fleet_push = no
+                    stellarai_fleet_readiness_focus = no
+                }}
+                log = "{mark}eligible"
+                log = "SIHAI139 FOOD basic"
+            }}'''
         return f'''
             if = {{
                 limit = {{ {trigger} = no }}
@@ -442,6 +465,7 @@ def trace_refit_budget(mod):
                 limit = {{ {clause} }}
                 log = "{mark}eligible"
             }}
+            {alternate}
             else = {{ log = "{mark}budget_closed" }}
         '''
     for action,label,alloy_key,food_leaf,food_key in (

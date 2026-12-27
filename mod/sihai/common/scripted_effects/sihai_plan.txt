@@ -17,6 +17,7 @@ sh_cancel_session = {
         remove_country_flag = sh_settle_outpost
         remove_country_flag = sh_settle_habitat
         remove_country_flag = sh_settle_nexus
+        sh_refit139_interrupt = yes
         remove_country_flag = sh_refit28_due
         remove_country_flag = sh_refit28_watch
         remove_country_flag = sh_refit28_track

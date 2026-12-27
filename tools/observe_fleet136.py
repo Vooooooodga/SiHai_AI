@@ -36,10 +36,10 @@ def _family_tests(triggers: Path):
     return tests
 
 
-_HOOKS = """on_ship_destroyed_victim = { events = { sihaiobserve136.1 sihaiobserve136.7 } }
+_HOOKS = """on_ship_destroyed_victim = { events = { sihaiobserve136.1 sihaiobserve136.7 sihaiobserve136.11 } }
 on_ship_built = { events = { sihaiobserve136.2 } }
 on_ship_order = { events = { sihaiobserve136.8 } }
-on_ship_enter_fleet = { events = { sihaiobserve136.3 } }
+on_ship_enter_fleet = { events = { sihaiobserve136.3 sihaiobserve136.10 } }
 on_fleet_combat_joined_attacker = { events = { sihaiobserve136.4 } }
 on_fleet_combat_joined_defender = { events = { sihaiobserve136.4 } }
 on_country_destroyed = { events = { sihaiobserve136.6 } }
@@ -166,6 +166,39 @@ _MERGING = """if = {
             }"""
 
 
+def _end_record():
+    """Read back country flags independently of which callback lines were logged."""
+    marks = dict(built='sh136_built', same='sh139_same', joined='sh136_joined',
+                 fought='sh136_fought', together='sh136_fought_origin', lost='sh136_lost',
+                 later='sh139_later', returned='sh139_returned', sunk='sh139_sunk')
+    checks = ' '.join(f'is_variable_set = sh139_end_{k}' for k in marks)
+    readback = '\n            '.join(
+        f'if = {{ limit = {{ has_country_flag = {flag} }} '
+        f'set_variable = {{ which = sh139_end_{k} value = 1 }} }} '
+        f'else = {{ set_variable = {{ which = sh139_end_{k} value = 0 }} }}'
+        for k,flag in marks.items())
+    row = ' '.join(f'{k}=[This.sh139_end_{k}]' for k in marks)
+    cleanup = '\n            '.join(
+        f'if = {{ limit = {{ is_variable_set = sh139_end_{k} }} clear_variable = sh139_end_{k} }}'
+        for k in marks)
+    return f"""if = {{
+            limit = {{
+                sh_028_active = yes
+                has_country_flag = sh136_sample_owner
+                has_global_flag = sh136_for@root
+                NOR = {{ {checks} }}
+            }}
+            {readback}
+            if = {{
+                limit = {{ {checks} }}
+                log = "SIHAI139 TRACK end {row}"
+            }}
+            else = {{ log = "SIHAI139 TRACK end unavailable" }}
+            {cleanup}
+        }}
+        else = {{ log = "SIHAI139 TRACK end unavailable" }}"""
+
+
 _EVENTS = """namespace = sihaiobserve136
 
 # As in sihaiwater.280, ROOT is the victim and FROMFROM the lost ship.
@@ -224,7 +257,22 @@ ship_event = {
         NOT = { has_global_flag = sh136_done }
         exists = owner
         has_global_flag = sh136_for@root.owner
-        owner = { NOT = { has_country_flag = sh136_built } sh_028_active = yes }
+        owner = {
+            sh_028_active = yes
+            has_country_flag = sh136_sample_owner
+            OR = {
+                NOT = { has_country_flag = sh136_built }
+                AND = {
+                    NOR = {
+                        has_country_flag = sh139_same
+                        has_country_flag = sh139_later
+                        has_country_flag = sh136_hull@root
+                    }
+                    OR = { # match later
+                    }
+                }
+            }
+        }
         sh_refit28_own = { COUNTRY = root.owner }
         sh_refit68_new_hull = yes
     }
@@ -254,6 +302,43 @@ ship_event = {
                 }
             }
             # observe merge
+        }
+        # Keep the original first delivery. Only sample a second hull if the
+        # first was a different family, even if it was lost or joined already.
+        else_if = {
+            limit = {
+                exists = owner
+                exists = fleet
+                NOT = { has_ship_flag = sh136_sample_hull }
+                owner = {
+                    has_country_flag = sh136_built
+                    NOR = {
+                        has_country_flag = sh139_same
+                        has_country_flag = sh139_later
+                        has_country_flag = sh136_hull@root
+                    }
+                    OR = { # match later
+                    }
+                }
+            }
+            set_timed_ship_flag = { flag = sh139_sample_hull days = 190 }
+            set_timed_ship_flag = { flag = sh139_hull@root.owner days = 190 }
+            owner = {
+                set_timed_country_flag = { flag = sh139_hull@root days = 190 }
+                set_timed_country_flag = { flag = sh139_later days = 190 }
+                log = "SIHAI139 TRACK later"
+                if = {
+                    limit = {
+                        has_country_flag = sh136_origin@root.fleet
+                        root.fleet = {
+                            has_fleet_flag = sh136_sample_origin
+                            has_fleet_flag = sh136_origin@root.owner
+                        }
+                    }
+                    set_timed_country_flag = { flag = sh139_returned days = 190 }
+                    log = "SIHAI139 TRACK returned"
+                }
+            }
         }
     }
 }
@@ -382,6 +467,16 @@ country_event = {
                         sh_refit28_own = { COUNTRY = root }
                     }
                 }
+                OR = {
+                    NOT = { has_country_flag = sh139_later }
+                    has_country_flag = sh139_sunk
+                    any_owned_ship = {
+                        has_ship_flag = sh139_sample_hull
+                        has_ship_flag = sh139_hull@root
+                        root = { has_country_flag = sh139_hull@prev }
+                        sh_refit28_own = { COUNTRY = root }
+                    }
+                }
             }
             # navy close
             if = {
@@ -403,6 +498,27 @@ country_event = {
                 }
                 set_timed_country_flag = { flag = sh136_joined days = 190 }
                 log = "SIHAI136 FLEET joined"
+            }
+            if = {
+                limit = {
+                    has_country_flag = sh139_later
+                    NOR = { has_country_flag = sh139_sunk has_country_flag = sh139_returned }
+                    any_owned_fleet = {
+                        has_fleet_flag = sh136_origin@root
+                        has_fleet_flag = sh136_sample_origin
+                        root = { has_country_flag = sh136_origin@prev }
+                        sh_refit28_national = { COUNTRY = root }
+                        any_owned_ship = {
+                            has_ship_flag = sh139_sample_hull
+                            has_ship_flag = sh139_hull@root
+                            root = { has_country_flag = sh139_hull@prev }
+                            sh_refit28_own = { COUNTRY = root }
+                            fleet = { has_fleet_flag = sh136_sample_origin has_fleet_flag = sh136_origin@root }
+                        }
+                    }
+                }
+                set_timed_country_flag = { flag = sh139_returned days = 190 }
+                log = "SIHAI139 TRACK returned"
             }
         }
         else = { log = "SIHAI136 FLEET invalid" }
@@ -472,11 +588,75 @@ ship_event = {
         # observe merge
     }
 }
+
+# The later same-family hull enters the specific fleet tagged at open.
+fleet_event = {
+    id = sihaiobserve136.10
+    hide_window = yes
+    is_triggered_only = yes
+    trigger = {
+        has_global_flag = sh136_live
+        NOT = { has_global_flag = sh136_done }
+        has_fleet_flag = sh136_sample_origin
+        exists = owner
+        has_global_flag = sh136_for@root.owner
+        has_fleet_flag = sh136_origin@root.owner
+        exists = from
+        owner = {
+            sh_028_active = yes
+            has_country_flag = sh136_sample_owner
+            has_country_flag = sh139_later
+            has_country_flag = sh136_origin@root
+            has_country_flag = sh139_hull@from
+            NOR = { has_country_flag = sh139_returned has_country_flag = sh139_sunk }
+        }
+        sh_refit28_national = { COUNTRY = root.owner }
+        from = {
+            has_ship_flag = sh139_sample_hull
+            has_ship_flag = sh139_hull@root.owner
+            sh_refit28_own = { COUNTRY = root.owner }
+            fleet = { is_same_value = root }
+        }
+    }
+    immediate = {
+        owner = {
+            set_timed_country_flag = { flag = sh139_returned days = 190 }
+            log = "SIHAI139 TRACK returned"
+        }
+    }
+}
+
+# Independently confirm the later ship's destruction, never infer it from absence.
+country_event = {
+    id = sihaiobserve136.11
+    hide_window = yes
+    is_triggered_only = yes
+    trigger = {
+        has_global_flag = sh136_live
+        NOT = { has_global_flag = sh136_done }
+        has_global_flag = sh136_for@root
+        has_country_flag = sh136_sample_owner
+        has_country_flag = sh139_later
+        NOT = { has_country_flag = sh139_sunk }
+        sh_028_active = yes
+        exists = fromfrom
+        has_country_flag = sh139_hull@fromfrom
+        fromfrom = {
+            has_ship_flag = sh139_sample_hull
+            has_ship_flag = sh139_hull@root
+            sh_refit28_own = { COUNTRY = root }
+        }
+    }
+    immediate = {
+        set_timed_country_flag = { flag = sh139_sunk days = 190 }
+        log = "SIHAI139 TRACK sunk"
+    }
+}
 """
 
 
 def _postwar(mod, families):
-    """A 180-day loss sample can never see a bid made 389 days after peace.
+    """A 180-day loss sample cannot see a bid made 361 or 391 days after peace.
 
     Offer a separate sample, anchored to the actual choice and original fleet.
     Match the exact RC6 loss slot, never a name, another fleet or an earlier loss.
@@ -488,7 +668,8 @@ def _postwar(mod, families):
     selected='log = "SIHAI REFIT postwar replacement priority country=[Root.GetName]"'
     need(text.count(mark)==text.count(selected)==1 and 'sihaiobserve136.9' not in text
          and 'flag = sh_refit28_lock days = 560' in text and 'flag = sh_refit28_loss days = 720' in text
-         and 'id = sihaiwater.282 days = 389' in text, 'Review postwar sample lifetime')
+         and 'id = sihaiwater.282 days = 361' in text
+         and 'id = sihaiwater.282 days = 30' in text, 'Review postwar sample lifetime')
     links=[]
     match=[]
     for slot in 'abc':
@@ -562,9 +743,10 @@ def trace_fleet136(mod: Path):
     need(b'SIHAI136 FLEET' not in data, 'Fleet observation already present')
     for marker in (b'log = "SIHAI START 1.1.0 single player"', b'log = "SIHAI NATIVE RESUME 1.1.0"'):
         need(data.count(marker) == 1, 'Review start and resume observations')
-        data = data.replace(marker, marker + b'\n        log = "SIHAI136 FLEET ready"\n        log = "SIHAI138 NAVY ready"')
+        data = data.replace(marker, marker + b'\n        log = "SIHAI136 FLEET ready"\n        log = "SIHAI138 NAVY ready"\n        log = "SIHAI139 TRACK ready"')
     # Track the first delivery regardless of class. Waiting for the right
-    # class would bias the measurement toward apparently successful cases.
+    # class alone would bias the measurement toward apparently successful cases.
+    # Record the first later match separately when the first delivery differed.
     remember = '\n            '.join(
         f'if = {{ limit = {{ fromfrom = {{ {test} }} }} '
         f'set_timed_country_flag = {{ flag = sh136_size_{family} days = 190 }} }}'
@@ -573,8 +755,11 @@ def trace_fleet136(mod: Path):
         f'AND = {{ has_country_flag = sh136_size_{family} root = {{ {test} }} }}'
         for family, test in families.items())
     compare = ('if = { limit = { OR = {\n                    '+matches+
-               '\n                } } log = "SIHAI136 FLEET sameclass" }')
+               '\n                } } set_timed_country_flag = { flag = sh139_same days = 190 } '
+               'log = "SIHAI136 FLEET sameclass" }')
     script = _EVENTS.replace('# remember class',remember).replace('# compare class',compare)
+    need(script.count('# match later') == 2, 'Review second sample guards')
+    script = script.replace('# match later','\n                    '+matches)
     for stage in ('loss', 'build', 'close'):
         marker = '# navy '+stage
         need(script.count(marker) == 1, 'Review navy sample placement '+stage)
@@ -586,7 +771,8 @@ def trace_fleet136(mod: Path):
     # A missing replacement marker must not pass as a loss-window result.
     end='log = "SIHAI136 FLEET close"'
     need(script.count(end)==2,'Review both fleet observation exits')
-    script=script.replace(end,'''if = {
+    script=script.replace(end,_end_record()+'''
+        if = {
             limit = { has_country_flag = sh138_sample_replacement }
             log = "SIHAI136 FLEET refit_close"
         }

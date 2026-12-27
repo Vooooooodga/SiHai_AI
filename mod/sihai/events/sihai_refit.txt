@@ -27,7 +27,7 @@ country_event = {
         remove_country_flag = sh_refit68_fielded
         # A recent earlier review may have ended early. Replace its entire
         # single-hull record. Never aggregate casualties into an enemy score.
-        # 720 days to peace + 1 + 389 to review + 160 for old watches.
+        # 720 days to peace + 1 + 391 to last review + 160 for old watches.
         # A new typed replacement choice renews only its own family.
         remove_country_flag = sh_refit64_typed
         remove_country_flag = sh_refit64_lost_corvette
@@ -107,7 +107,10 @@ country_event = {
         remove_country_flag = sh_refit68_fielded
         set_timed_country_flag = { flag = sh_refit28_lock days = 560 }
         set_timed_country_flag = { flag = sh_refit28_due days = 405 }
-        country_event = { id = sihaiwater.282 days = 389 }
+        # Wait a full game year. Only new cases have permission for one
+        # extra review. The original 405-day deadline never moves.
+        set_timed_country_flag = { flag = sh_refit139_first days = 380 }
+        country_event = { id = sihaiwater.282 days = 361 }
     }
 }
 country_event = {
@@ -116,7 +119,6 @@ country_event = {
     is_triggered_only = yes
     trigger = { has_global_flag = sh_runtime40_ready has_country_flag = sh_refit28_due sh_028_active = yes }
     immediate = {
-        remove_country_flag = sh_refit28_due
         if = {
             limit = {
                 sh_refit28_room = yes
@@ -124,6 +126,13 @@ country_event = {
                 NOT = { has_country_flag = sh_access_lock }
                 sh_yard_alternative = yes
                 sh_refit28_ordered = no
+                sh139_refit_priority = yes
+            }
+            remove_country_flag = sh_refit28_due
+            if = {
+                limit = { has_country_flag = sh_refit139_wait }
+                log = "SIHAI139 REFIT admitted country=[Root.GetName]"
+                remove_country_flag = sh_refit139_wait
             }
             if = {
                 limit = { sh_refit28_available = yes }
@@ -205,7 +214,35 @@ country_event = {
             }
             remove_country_flag = sh_refit28_candidate
         }
-        else = { log = "SIHAI REFIT postwar review deferred country=[Root.GetName]" }
+        else = {
+            log = "SIHAI REFIT postwar review deferred country=[Root.GetName]"
+            # Leave due live for same-family deliveries during the wait.
+            # No spending, no new roll and no replacement of an active order.
+            if = {
+                limit = {
+                    has_country_flag = sh_refit139_first
+                    has_country_flag = sh_refit28_lock
+                    has_country_flag = sh_after_war
+                    is_at_war = no
+                    is_subject = no
+                    is_nomadic = no
+                    is_difficulty > 2
+                    sh139_refit_currency = yes
+                }
+                set_timed_country_flag = { flag = sh_refit139_wait days = 40 }
+                log = "SIHAI139 REFIT scheduled country=[Root.GetName]"
+                country_event = { id = sihaiwater.282 days = 30 }
+            }
+            else = {
+                if = {
+                    limit = { has_country_flag = sh_refit139_wait }
+                    log = "SIHAI139 REFIT exhausted country=[Root.GetName]"
+                    remove_country_flag = sh_refit139_wait
+                }
+                remove_country_flag = sh_refit28_due
+            }
+        }
+        remove_country_flag = sh_refit139_first
     }
 }
 ship_event = {
@@ -374,6 +411,7 @@ country_event = {
         # per-opponent history, including a pending report from that war.
         remove_country_flag = sh_service28_keep
         remove_country_flag = sh_service28_replace
+        sh_refit139_interrupt = yes
         remove_country_flag = sh_refit28_due
         remove_country_flag = sh_refit28_build
         remove_country_flag = sh_refit28_upgrade

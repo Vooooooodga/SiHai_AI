@@ -48,10 +48,19 @@ bool parse(Text s, Record& r) {
         || year < 1 || year > 999999 || month < 1 || month > 12 || day < 1 || day > 30
         || !take(s," Log effect, ")) return false;
     r.serial = year*360 + (month-1)*30 + day-1;
+    // Direct events and the one documented nested cleanup callback have
+    // different source envelopes. Ignore unrelated scripted effects.
+    const bool cleanup=take(s,"common/scripted_effects/sihai_refit.txt:");
+    if (cleanup) {
+        if (!number(s,' ',line) || !take(s,"@ scripted effect sh_refit139_interrupt at ")) return true;
+        auto outer=s.find("file: events/");
+        if (outer==Text::npos || s.find(". ")<outer) return false;
+        s.remove_prefix(outer);
+    }
     if (!take(s,"file: events/")) return true; // date only, no evidence of delivery
     end = s.find(" line: ");
     if (end == Text::npos) return false;
-    r.file = s.substr(0,end);
+    r.file = cleanup ? Text("sh_refit139_interrupt") : s.substr(0,end);
     s.remove_prefix(end+7);
     if (!number(s,'.',line) || !take(s," ")) return false;
     r.message = s;
@@ -91,13 +100,37 @@ struct Case {
     bool joined = false, fought = false, lost = false;
     bool same_class = false, together = false;
     bool merging = false, replacement = false;
+    bool later = false, returned = false, sunk = false;
+    bool end_seen = false, verified = false;
     unsigned readings = 0, usable = 0;
 };
+
+// The game formats flag readbacks as numbers. Only exact booleans, with
+// optional zero fractional digits, can corroborate the event stream.
+using Flags = std::array<bool,9>;
+bool flags(Text row, Flags& out) {
+    constexpr std::array<Text,9> keys={"built=","same=","joined=","fought=","together=",
+                                       "lost=","later=","returned=","sunk="};
+    for (std::size_t i=0;i<keys.size();++i) {
+        if (!take(row,keys[i]) || row.empty() || (row.front()!='0' && row.front()!='1')) return false;
+        out[i]=row.front()=='1';
+        row.remove_prefix(1);
+        if (take(row,".") || take(row,",")) {
+            if (!take(row,"0")) return false;
+            while (take(row,"0")) {}
+        }
+        if (i+1<keys.size() && !take(row," ")) return false;
+    }
+    return row.empty();
+}
 
 struct Run {
     int started = 0, last = 0, ready = 0, previous_open = 0;
     bool resumed = false, broken = false;
     Count losses = 0, wartime = 0, before = 0, priority = 0, upgrades = 0;
+    Count handoff = 0, late = 0, choices = 0;
+    Count cancelled = 0, scheduled = 0, admitted = 0, exhausted = 0, interrupted = 0;
+    Count day_choices = 0, day_replies = 0, unanswered = 0, unmatched = 0;
     Count opened = 0, closed = 0, invalid = 0, stale = 0, incomplete = 0;
     Count built = 0, same_class = 0, joined = 0, fought = 0, together = 0;
     Count first90 = 0, first90_same = 0, lost = 0, lost_after_join = 0;
@@ -106,8 +139,61 @@ struct Run {
     Count refits = 0, busy = 0, no_origin = 0, refit_built = 0, refit_same = 0;
     Count refit_joined = 0, refit_together = 0, refit_within = 0, refit_lost = 0;
     Count partial = 0, paired = 0, triples = 0, unknowns = 0, missing_origin = 0;
-    bool navy = false;
+    Count later = 0, returned = 0, sunk = 0, refit_later = 0, refit_returned = 0, refit_sunk = 0;
+    Count verified = 0, absent = 0, unreadable = 0, conflicts = 0;
+    bool navy = false, tracking = false;
     Case active;
+
+    // .9 runs immediately after a replacement choice. A reply on another
+    // date cannot fill a missing one. Equal totals don't prove identity.
+    void finish_day() {
+        if (navy) {
+            if (day_choices>day_replies) unanswered+=day_choices-day_replies;
+            else unmatched+=day_replies-day_choices;
+        }
+        day_choices=day_replies=0;
+    }
+
+    void track(const Record& r, Text s, bool stream) {
+        if (r.file=="sihai_start.txt" && s=="ready") {
+            if (!navy || tracking || r.serial!=started || opened) broken=true;
+            tracking=true;
+            return;
+        }
+        if (r.file!="sihai_fleet136.txt") return;
+        if (!tracking) { broken=true; return; }
+        if (resumed && !opened && r.serial-started<=180) { ++stale; return; }
+        if (!active.opened || r.serial-active.opened>180 || active.end_seen) { broken=true; return; }
+        if (take(s,"end ")) {
+            if (active.invalid ? r.serial!=active.invalid : r.serial-active.opened!=180) broken=true;
+            active.end_seen=true;
+            Flags observed{};
+            const Flags expected={active.built!=0,active.same_class,active.joined,active.fought,
+                                  active.together,active.lost,active.later,active.returned,active.sunk};
+            if (active.invalid && s=="unavailable") return;
+            if (!flags(s,observed)) ++unreadable;
+            else if (observed!=expected) ++conflicts;
+            else active.verified=true;
+            return;
+        }
+        // A different first hull can be lost before the first matching one
+        // arrives. Neither its loss nor its joining the fleet closes this path.
+        if (active.invalid || !active.built || active.same_class || active.sunk) broken=true;
+        else if (s=="later" && !active.later) {
+            active.later=true;
+            ++later;
+            if (active.replacement) ++refit_later;
+        } else if (s=="returned" && active.later && !active.returned) {
+            active.returned=true;
+            ++returned;
+            if (active.replacement) ++refit_returned;
+        } else if (s=="sunk" && active.later) {
+            active.sunk=true;
+            ++sunk;
+            if (active.replacement) ++refit_sunk;
+        } else broken=true;
+        if (stream && !broken) std::cout << r.day << " #" << opened << " " << s << std::endl;
+    }
 
     void sample(const Record& r, Text row, bool stream) {
         if (r.file=="sihai_start.txt" && row=="ready") {
@@ -122,7 +208,7 @@ struct Run {
         if (take(row,active.replacement?"choice ":"loss ") && active.opened==r.serial && !active.built) stage=1;
         else if (take(row,"build ") && active.built==r.serial) stage=2;
         else if (take(row,"close ") && r.serial==active.opened+180) stage=4;
-        if (!active.opened || active.invalid || !stage || (active.readings&stage) ||
+        if (!active.opened || active.invalid || active.end_seen || !stage || (active.readings&stage) ||
             (active.readings&4)) { broken=true; return; }
         active.readings|=stage;
         Snapshot values{};
@@ -140,20 +226,37 @@ struct Run {
     void observe(const Record& r, bool stream) {
         auto s = r.message;
         if (r.serial < last) broken = true;
+        if (r.serial != last) finish_day();
         last = r.serial;
         if (r.file=="sihai_campaign.txt" && take(s,"SIHAI FRONT national hull lost ")) ++losses;
+        if (r.file=="sh_refit139_interrupt") {
+            if (take(s,"SIHAI REFIT replacement priority cancelled country=")) ++cancelled;
+            else if (take(s,"SIHAI139 REFIT cancelled country=")) ++interrupted;
+            return;
+        }
+        if (r.file=="sihai_refit.txt" && take(s,"SIHAI139 REFIT ")) {
+            if (take(s,"scheduled country=")) ++scheduled;
+            else if (take(s,"admitted country=")) ++admitted;
+            else if (take(s,"exhausted country=")) ++exhausted;
+            else broken=true;
+            return;
+        }
         if (r.file=="sihai_refit.txt" && take(s,"SIHAI REFIT ")) {
             if (take(s,"same family launched during war country=")) ++wartime;
+            else if (take(s,"same family launched during handoff country=")) ++handoff;
             else if (take(s,"hull launched before review country=")) ++before;
             else if (take(s,"same family launched in priority country=")) ++priority;
+            else if (take(s,"same family launched after priority without order attribution country=")) ++late;
+            else if (take(s,"postwar replacement priority country=")) { ++choices; ++day_choices; }
             else if (take(s,"upgrade order observed country=")) ++upgrades;
             return;
         }
         if (take(s,"SIHAI138 NAVY ")) { sample(r,s,stream); return; }
+        if (take(s,"SIHAI139 TRACK ")) { track(r,s,stream); return; }
         if (r.file=="sihai_fleet136.txt" && take(s,"SIHAI138 REFIT ")) {
             if (!navy) broken=true;
-            else if (s=="busy") ++busy;
-            else if (s=="no_origin") ++no_origin;
+            else if (s=="busy") { ++busy; ++day_replies; }
+            else if (s=="no_origin") { ++no_origin; ++day_replies; }
             else broken=true;
             return;
         }
@@ -165,6 +268,7 @@ struct Run {
         }
         if (r.file!="sihai_fleet136.txt") return;
         if (!ready) { broken = true; return; }
+        if (active.end_seen && s!="close" && s!="refit_close") { broken=true; return; }
         // A load starts a new timeline. A pending pre-load sample is excluded
         // until a fresh open, even when the new date is identical to the old.
         if (resumed && !opened && s!="open" && s!="refit") {
@@ -186,19 +290,22 @@ struct Run {
                 if (!navy) broken=true;
                 active.replacement=true;
                 ++refits;
+                ++day_replies;
             }
             ++opened;
         } else if (!active.opened || r.serial-active.opened > 180) {
             broken = true;
         } else if (s=="close" || s=="refit_close") {
             if (active.replacement != (s=="refit_close")) broken=true;
+            if (tracking && !active.end_seen) ++absent;
             if (active.invalid) {
                 if (active.invalid != r.serial) broken = true;
                 ++invalid;
             }
             else if (r.serial-active.opened != 180) broken = true;
-            else {
+            else if (!tracking || active.verified) {
                 ++closed;
+                if (tracking) ++verified;
                 if (navy) {
                     unsigned expected = active.built ? 7 : 5;
                     if (active.usable!=expected) ++partial;
@@ -217,8 +324,8 @@ struct Run {
             active.built = r.serial;
             ++built;
             if (active.replacement) ++refit_built;
-            if (r.serial-active.opened <= 90) ++first90;
-        } else if (s=="sameclass" && active.built==r.serial && !active.same_class
+            if (r.serial-active.opened < 90) ++first90;
+        } else if (s=="sameclass" && active.built==r.serial && !active.same_class && !active.later
                    && !active.joined && !active.fought) {
             active.same_class = true;
             ++same_class;
@@ -226,7 +333,7 @@ struct Run {
                 ++refit_same;
                 if (r.serial-active.opened<90) ++refit_within;
             }
-            if (r.serial-active.opened <= 90) ++first90_same;
+            if (r.serial-active.opened < 90) ++first90_same;
         } else if (s=="merging" && active.built && !active.joined && !active.merging) {
             active.merging=true;
             ++merging;
@@ -259,9 +366,15 @@ struct Run {
         std::cout << "仅统计最近的第 " << segments << " 个游戏时间段。"
                   << (resumed ? "读档前记录不参与配对。\n" : "\n")
                   << "原有记录　战线损舰 " << losses << "，战时同类舰完工 " << wartime
-                  << "，复议前完工 " << before << "，优先期完工 " << priority
+                  << "，交接期同类完工 " << handoff << "，复议前完工 " << before
+                  << "，战后选择补造 " << choices << "，优先期同类完工 " << priority
+                  << "，优先期后仍在追踪的同类完工 " << late
                   << "，现役舰升级命令 " << upgrades << "。各项独立计数。\n";
-        if (broken || active.invalid) {
+        if (tracking || cancelled || scheduled || admitted || exhausted || interrupted)
+            std::cout << "战后另约复查 " << scheduled << "，复查通过 " << admitted << "，复查仍不允许 "
+                      << exhausted << "，复查前中断 " << interrupted << "。补造优先期提前终止 "
+                      << cancelled << "，不表示船坞撤单。\n";
+        if (broken || active.invalid || active.end_seen) {
             std::cerr << "日期、对象观察期或事件顺序不完整，停止归因。\n";
             return 2;
         }
@@ -278,13 +391,15 @@ struct Run {
                   << "，在任意本国舰队参战 " << fought << "，随原舰队参战 " << together << "。\n"
                   << "其中与损失舰种相同　交付 " << same_class << "，进入原舰队 " << same_joined
                   << "，随原舰队参战 " << same_together << "。\n"
-                  << "取样后 0 至 90 天完工 " << first90 << "，其中同类 " << first90_same
-                  << "。91 至 180 天完工 " << built-first90 << "，其中同类 " << same_class-first90_same << "。\n"
+                  << "取样后不足 90 天完工 " << first90 << "，其中同类 " << first90_same
+                  << "。90 至 180 天完工 " << built-first90 << "，其中同类 " << same_class-first90_same << "。\n"
                   << "确认新舰再损 " << lost << "，其中曾归队 " << lost_after_join << "。\n"
                   << "同一舰体的已发生事件保留，即使之后对象失效。未观察到不等于没有发生。\n";
         if (navy) {
             std::cout << "按损舰时取样 " << opened-refits << "，另按战后选择补造时取样 " << refits
                       << "。选择后因冷却跳过 " << busy << "，原舰队或舰型未核清 " << no_origin << "。\n"
+                      << "按日汇总补造选择与取样结果，少记结果 " << unanswered << "，多记结果 " << unmatched
+                      << "。同日数量相等不能确认同一国家。\n"
                       << "补造选择样本中首艘完工 " << refit_built << "，其中同类 " << refit_same
                       << "。同类中不足 90 天完工 " << refit_within << "，进入原舰队 " << refit_joined
                       << "，随原队参战 " << refit_together << "，再次损失 " << refit_lost << "。\n"
@@ -295,8 +410,16 @@ struct Run {
                       << "。各期数值不可读 " << unknowns << "，原舰队数量未知 " << missing_origin << "。\n"
                       << "分类支出可能包含维护或其他舰船。不能用库存变化推断单笔造舰扣费。\n";
         }
-        if (incomplete || expired) return 2;
-        return partial || unknowns || missing_origin ? 3 : 0;
+        if (tracking) {
+            std::cout << "首舰异类后另见首艘同类 " << later << "，其中归原队 " << returned
+                      << "，再损 " << sunk << "。两类样本均只跟踪至起点后 180 天。\n"
+                      << "其中战后补造样本后续同类 " << refit_later << "，归原队 " << refit_returned
+                      << "，再损 " << refit_sunk << "。\n"
+                      << "有效满期与结案标记吻合 " << verified << "。含失效案件的结案回读缺失 " << absent
+                      << "，不可读 " << unreadable << "，与逐条记录冲突 " << conflicts << "。\n";
+        } else std::cout << "旧观察版本没有独立结案回读，不统计异类首舰之后的同类舰。\n";
+        if (incomplete || expired || conflicts) return 2;
+        return partial || unknowns || missing_origin || unanswered || unmatched || absent || unreadable ? 3 : 0;
     }
 };
 } // namespace
@@ -317,10 +440,15 @@ int main(int argc, char** argv) {
         if (!parse(line, r)) {
             // A damaged marker must not silently erase a delivery or a timeline boundary.
             if ((line.find("events/sihai_fleet136.txt") != Text::npos ||
-                 line.find("events/sihai_start.txt") != Text::npos)
+                 line.find("events/sihai_start.txt") != Text::npos ||
+                 line.find("common/scripted_effects/sihai_refit.txt") != Text::npos ||
+                 line.find("events/sihai_refit.txt") != Text::npos)
                 && (line.find(". SIHAI136 FLEET") != Text::npos ||
                     line.find(". SIHAI138 NAVY") != Text::npos ||
                     line.find(". SIHAI138 REFIT") != Text::npos ||
+                    line.find(". SIHAI139 TRACK") != Text::npos ||
+                    line.find(". SIHAI139 REFIT") != Text::npos ||
+                    line.find(". SIHAI REFIT ") != Text::npos ||
                     line.find(". SIHAI NATIVE RESUME") != Text::npos ||
                     line.find(". SIHAI START ") != Text::npos)) run.broken = true;
             continue;
@@ -341,5 +469,6 @@ int main(int argc, char** argv) {
         return 2;
     }
     if (!segments) { std::cerr << "未找到四海开局或读档记录。\n"; return 4; }
+    run.finish_day();
     return run.report(segments);
 }

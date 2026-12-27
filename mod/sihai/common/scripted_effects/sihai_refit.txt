@@ -1,3 +1,16 @@
+sh_refit139_interrupt = {
+    if = {
+        limit = { has_country_flag = sh_refit139_wait }
+        log = "SIHAI139 REFIT cancelled country=\\[This.GetName]"
+    }
+    if = {
+        limit = { has_country_flag = sh_refit28_build }
+        log = "SIHAI REFIT replacement priority cancelled country=\\[This.GetName]"
+    }
+    remove_country_flag = sh_refit139_first
+    remove_country_flag = sh_refit139_wait
+}
+
 # Rotate only on an accepted loss. A loss either expires after 720 days
 # or hands off to a 560-day lock at peace. Even a last-day wartime receipt
 # expires before the same slot is reviewed again after two intervening cases.
