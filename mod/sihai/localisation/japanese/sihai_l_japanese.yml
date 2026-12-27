@@ -28,7 +28,7 @@
  SIHAI_ENVOY_TEXT:0 "$SIHAI_PEER$は関係改善のために派遣していた使節を召還した。わが国の使節の任務に変更はない。"
  SIHAI_SECURITY_TITLE:0 "四海 AI · 国境審査"
  SIHAI_ROUTE_REVOKED:0 "$SIHAI_PEER$は安全保障上の審査を経て、わが国の通行許可を取り消した。わが国の国境政策に変更はない。"
- SIHAI_ROUTE_LAPSED:0 "$SIHAI_PEER$は通行状況を確認できず、判断を保留した。"
+ SIHAI_ROUTE_LAPSED:0 "$SIHAI_PEER$はわが国の約束違反とは判断せず、今回の通行協議を終えた。現在の国境の開放状況は外交画面で確認できる。"
  sihai_opinion_route_kept:0 "四海 · 双方向の通行"
  sihai_opinion_route_gap:0 "四海 · 相互通行は未確認"
  SIHAI_TRADE_TITLE:0 "四海 AI · 物資の問い合わせ"

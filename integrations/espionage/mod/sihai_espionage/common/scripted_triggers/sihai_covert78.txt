@@ -117,6 +117,12 @@ sh88_hostile_reserve = {
 sh78_probe = {
     is_spynetwork_level >= 10
     has_available_spy_power >= 10
+    # The initial draw precedes the snapshot. Every later menu and
+    # allocation must still serve at least one of its original questions.
+    OR = {
+        NOT = { has_spynetwork_flag = sh86_bid_probe }
+        owner = { sh130_open = { PEER = prev.target } }
+    }
     owner = {
         # The alternative inquiry menu must also respect a pair's deferral.
         NOR = {
@@ -179,6 +185,37 @@ sh130_same = {
     OR = {
         AND = { has_country_flag = $HUMAN$@$PEER$ $PEER$ = { sh_player28 = yes } }
         AND = { NOT = { has_country_flag = $HUMAN$@$PEER$ } $PEER$ = { sh_active = yes } }
+    }
+}
+# Observer country. The network and the newly created operation pass the
+# same country target. Do not test a paid operation's pre-spend balance here.
+sh130_open = {
+    OR = {
+        # Older nominations predate both the pending marker and questions.
+        NOR = {
+            has_country_flag = sh130_pending
+            has_country_flag = sh130_need_fleet@$PEER$
+            has_country_flag = sh130_need_treaties@$PEER$
+        }
+        AND = {
+            sh130_same = { PEER = $PEER$ HUMAN = sh130_human }
+            OR = {
+                AND = {
+                    has_country_flag = sh130_need_fleet@$PEER$
+                    NOR = {
+                        has_country_flag = sh130_pause_fleet@$PEER$
+                        sh_trend_fresh = { PEER = $PEER$ INTEL = relative_fleet }
+                    }
+                }
+                AND = {
+                    has_country_flag = sh130_need_treaties@$PEER$
+                    NOR = {
+                        has_country_flag = sh130_pause_treaties@$PEER$
+                        sh_trend_fresh = { PEER = $PEER$ INTEL = diplomatic_pacts }
+                    }
+                }
+            }
+        }
     }
 }
 # Owner of the current spy network. PREV is the network, never a

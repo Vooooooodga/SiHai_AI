@@ -28,7 +28,7 @@
  SIHAI_ENVOY_TEXT:0 "$SIHAI_PEER$已召回派来改善双方关系的特使。这次召回不影响你方的特使。"
  SIHAI_SECURITY_TITLE:0 "四海 AI · 边境审查"
  SIHAI_ROUTE_REVOKED:0 "$SIHAI_PEER$在安全审查后撤回了对你方的通行许可。你方的边境设置未因此改变。"
- SIHAI_ROUTE_LAPSED:0 "$SIHAI_PEER$未能确认通行情况，暂不作判断。"
+ SIHAI_ROUTE_LAPSED:0 "$SIHAI_PEER$已结束本轮通行协商，未将你方视为失约。当前边境状态可在外交界面查看。"
  sihai_opinion_route_kept:0 "四海 · 双向通行"
  sihai_opinion_route_gap:0 "四海 · 未见对等通行"
  SIHAI_TRADE_TITLE:0 "四海 AI · 物资问询"

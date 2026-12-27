@@ -146,9 +146,9 @@ END {
     checks131[key131]++
   }
   if (!segment) next
-  if (/\. SIHAI(130 WAR |132 (DISPATCH|OP) )/) {
+  if (/\. SIHAI(130 WAR |132 (DISPATCH|OP) |133 MARKET )/) {
     k132=$0
-    sub(/^.*\. SIHAI(130|132) /,"",k132)
+    sub(/^.*\. SIHAI(130|132|133) /,"",k132)
     note132[k132]++
   }
   last=day
@@ -429,6 +429,15 @@ END {
   printf "战局重算请求 %d，配装复查排期 %d、复查未通过 %d、偏好与冷却回读 %d。无法由此推断舰队调动或造舰订单。\n",war131,review131,expired131,locked131
   printf "四海操作后确认开境 %d，含电脑间通行。此前已开放的记录另计。\n",grants131
   for (key131 in checks131) printf "隔离观察 %s 共 %d 次，只表示当日条件。\n",key131,checks131[key131]
+  if (note132["MARKET ticket"]) printf "月度采购看到提议 %d，本国状态允许 %d，允许后沿用原顺序 %d。\n",note132["MARKET ticket"],note132["MARKET permitted"],note132["MARKET original"]
+  split("consumer_goods energy minerals",goods133," ")
+  for (i133=1;i133<=3;i133++) {
+    good133=goods133[i133]
+    seen133=note132["MARKET signal " good133]+note132["MARKET quote " good133]+note132["MARKET urgent " good133]
+    done133=note132["MARKET marked " good133]
+    missing133=note132["MARKET unconfirmed " good133]
+    if (seen133+done133+missing133) printf "采购提前 %s 共 %d，读到购买标志 %d、未确认 %d，提序数减回读数 %d。\n",good133,seen133,done133,missing133,seen133-done133-missing133
+  }
   printf "胜败结算确认防守方 %d、进攻方 %d，身份不明 %d，战争对象不可用 %d。按双方分别记录。\n",note132["WAR defender"],note132["WAR attacker"],note132["WAR unresolved"],note132["WAR no_war"]
   printf "战后评价确认戒备 %d、抵抗 %d、多次遇袭 %d、进攻受挫 %d。沿用原版 %d、保留原反应 %d、缓和 %d，未确认写入或撤销 %d。含议和。\n",note132["OP applied wary"],note132["OP applied resolve"],note132["OP applied again"],note132["OP applied pride"],note132["OP stock"],note132["OP retained"],note132["OP reconciled"],note132["OP missing"]+note132["OP clear_failed"]
   printf "采纳玩家预警 %d，未过条件 %d、已有战备 %d、单独触发 %d、结果矛盾 %d。准将及以上首次交舰在决定前 %d、授权期内 %d，可能来自旧订单。\n",note132["DISPATCH granted"],note132["DISPATCH gated"],note132["DISPATCH overlap"],note132["DISPATCH additional"],note132["DISPATCH inconsistent"],note132["DISPATCH first_before"],note132["DISPATCH first_during"]

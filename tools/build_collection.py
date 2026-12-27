@@ -216,6 +216,8 @@ def build(game, ws, out):
                 need(sound.read_text()==content, '语音引用读回失败')
                 files['sound/sihai_humanoid.asset']=sound
         check_owners(base)
+        from prepare_market133 import verify as verify_market
+        verify_market(base, ws/WORKSHOP['Stellar'])
         check_player_fixes(base)
         from prepare_nemesis115 import PERK, STOCK, verify
         need(sum(key == PERK for key,_ in rows(definitions(base, 'common/ascension_perks'))) == 1,

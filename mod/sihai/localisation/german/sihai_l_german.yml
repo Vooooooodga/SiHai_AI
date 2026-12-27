@@ -28,7 +28,7 @@
  SIHAI_ENVOY_TEXT:0 "$SIHAI_PEER$ hat den Gesandten zur Verbesserung unserer Beziehungen zurückgerufen. Die Aufträge unserer Gesandten bleiben unverändert."
  SIHAI_SECURITY_TITLE:0 "Sihai AI · Grenzüberprüfung"
  SIHAI_ROUTE_REVOKED:0 "$SIHAI_PEER$ hat euch nach einer Sicherheitsprüfung das Durchreiserecht entzogen. Eure eigene Grenzpolitik bleibt unverändert."
- SIHAI_ROUTE_LAPSED:0 "$SIHAI_PEER$ konnte den Zugang nicht prüfen und enthält sich eines Urteils."
+ SIHAI_ROUTE_LAPSED:0 "$SIHAI_PEER$ hat die Grenzgespräche beendet und wirft uns keinen Wortbruch vor. Den aktuellen Grenzstatus seht Ihr in der Diplomatieansicht."
  sihai_opinion_route_kept:0 "Sihai · Beiderseitiger Zugang"
  sihai_opinion_route_gap:0 "Sihai · Gegenseitiger Zugang nicht festgestellt"
  SIHAI_TRADE_TITLE:0 "Sihai AI · Versorgungsanfrage"

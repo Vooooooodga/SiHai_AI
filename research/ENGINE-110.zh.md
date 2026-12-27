@@ -1,6 +1,6 @@
 # 《群星》能把哪些决定交给 Mod
 
-研究基准为《群星》4.6.2（9281）。四海仍使用游戏内脚本和本地生成器。下列外部项目仅查阅公开资料，未安装或运行。
+研究基准为《群星》4.6.2（9281）。四海仍使用游戏内脚本和本地生成器。本次对照查阅了公开资料和本机已有订阅脚本，未为此安装或运行外部项目。
 
 ## 其他作者的做法
 
@@ -14,6 +14,12 @@
 |调用游戏原生命令|[stellaris-mcp v0.8.3](https://github.com/Yidhar/stellaris-mcp/releases/tag/v0.8.3) 限定 Windows x64 4.6.2 特定构建。[同版接口表](https://github.com/Yidhar/stellaris-mcp/blob/v0.8.3/README.md)列出指派科研、按模板增援等命令|能把玩家的一些操作交给外部客户端发起|没有证据表明同一个命令可安全代表任意普通 AI 国家执行，或具有 macOS 支持。命令发起仍需和实际执行分开验收|
 
 编译后的程序通常不能直接解出作者原本的 C++ 工程。了解某个功能的数据、能提交一次操作、可以排他地负责它的后续执行，是三项独立的能力。
+
+### 直接控制舰队有什么前提
+
+ACE 作者说明已关闭主要天灾的原版 AI。其公开代码在[舰队事件的第 2428 至 2436 行](https://github.com/OldEnt/stellaris-aggressive-crisis-engine/blob/master/events/acemod_fleet_events.txt#L2428-L2436)先清除已有任务，再排入攻击命令。[第 6016 至 6021 行](https://github.com/OldEnt/stellaris-aggressive-crisis-engine/blob/master/events/acemod_fleet_events.txt#L6016-L6021)也有合并舰队的命令。它证明脚本能给特定舰队安排任务。若普通帝国仍由原版管理，清空任务可能撤掉它正在执行的防御或增援。四海没有给普通帝国套用这套做法。
+
+多线程项目还说明了[非严格距离模式的差异](https://github.com/tom63001/TrueMultiThreadingStellaris#readme)。两点间距离相同，经过的星系数仍可能不同。计算方式改变可能间接影响扩张与宣称，不能用性能测试替代战略效果验证。
 
 ## 已订阅的三个实例
 
@@ -49,6 +55,10 @@
 游戏导出的 `effects.log` 对 `run_ai_strategic_war_data` 的描述只涉及攻防数据重算。四海的[参战处理](../mod/sihai/events/sihai.txt)与[战损响应](../mod/sihai/common/scripted_effects/sihai_military.txt)共用 90 天冷却。重算后是否改变舰队任务仍需另查。
 
 同一份接口表列出了设置舰船角色、武器偏好与护盾比例的国家命令。原版舰队政策会调用其中一些。四海沿用政策资格与冷却，以免绕开舰船设计规则。谍报方面，`assign_leader` 支持的对象不包括间谍网，`espionage_operation_event` 要求已有行动。本次未在该表找到给常规帝国直接启动指定间谍行动的通用命令。
+
+### 四海如何接入一次实际购买
+
+本机 Stellar 的月度国家事件在轮到该国处理且仍满足管理条件时调用市场流程。生成器对照该流程，只改普通短缺时四种商品的处理顺序。四海给出尚有效的供应消息，Stellar 仍负责检查能否买、买多少、扣多少贸易资源以及给哪种库存入账。可分别查[生成时的次序和扣费核对](../tools/prepare_market133.py)与[观察记录](CANDIDATE-110.zh.md)。即使优先次序变了，买方财力充裕时最后买到的东西仍可能完全相同。
 
 ## 下一次实测怎么判断成效
 

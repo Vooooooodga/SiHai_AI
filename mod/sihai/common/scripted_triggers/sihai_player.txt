@@ -104,6 +104,16 @@ sh_player28_letter = {
     }
 }
 
+# A withdrawn offer may finish only at its already scheduled peer callback.
+# The 295-day address covers days 110, 220 and 265, inside the 320-day lock.
+# Re-establishing contact clears the address. This never restores consent.
+sh_route28_interrupted = {
+    NOT = { has_country_flag = sh_access_out }
+    exists = from
+    has_country_flag = sh_access_to@from
+    has_country_flag = sh_route28_human@from
+}
+
 # THIS is a potential commercial partner. Only reciprocal public facts and
 # the buyer's own knowledge. No check of a human supplier's actual stockpile.
 sh_player28_supplier = {

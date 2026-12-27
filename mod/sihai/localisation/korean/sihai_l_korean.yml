@@ -28,7 +28,7 @@
  SIHAI_ENVOY_TEXT:0 "$SIHAI_PEER$ 측에서 관계 개선을 위해 파견했던 사절을 소환했습니다. 우리 사절의 임무는 그대로입니다."
  SIHAI_SECURITY_TITLE:0 "사해 AI · 국경 심사"
  SIHAI_ROUTE_REVOKED:0 "$SIHAI_PEER$ 측이 안보 심사 후 우리 제국의 통행 허가를 철회했습니다. 우리 제국의 국경 정책은 그대로입니다."
- SIHAI_ROUTE_LAPSED:0 "$SIHAI_PEER$ 측이 통행 여부를 확인하지 못해 판단을 보류했습니다."
+ SIHAI_ROUTE_LAPSED:0 "$SIHAI_PEER$ 측은 우리가 약속을 어겼다고 판단하지 않고 이번 통행 협상을 마쳤습니다. 현재 국경 개방 상태는 외교 화면에서 확인할 수 있습니다."
  sihai_opinion_route_kept:0 "Sihai · 양방향 통행"
  sihai_opinion_route_gap:0 "Sihai · 상호 통행 미확인"
  SIHAI_TRADE_TITLE:0 "Sihai AI · 물자 문의"

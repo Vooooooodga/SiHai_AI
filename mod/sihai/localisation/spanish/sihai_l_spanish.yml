@@ -28,7 +28,7 @@
  SIHAI_ENVOY_TEXT:0 "$SIHAI_PEER$ ha retirado al enviado que trabajaba para mejorar las relaciones con nosotros. Las misiones de nuestros enviados siguen igual."
  SIHAI_SECURITY_TITLE:0 "Sihai AI · Revisión de fronteras"
  SIHAI_ROUTE_REVOKED:0 "$SIHAI_PEER$ ha revocado tu permiso de paso tras una revisión de seguridad. Tu política de fronteras no ha cambiado."
- SIHAI_ROUTE_LAPSED:0 "$SIHAI_PEER$ no pudo verificar el paso y se reserva su juicio."
+ SIHAI_ROUTE_LAPSED:0 "$SIHAI_PEER$ ha dado por concluidas las negociaciones de paso sin acusarte de faltar a tu palabra. Consulta el estado actual de las fronteras en la pantalla de diplomacia."
  sihai_opinion_route_kept:0 "Sihai · Paso en ambos sentidos"
  sihai_opinion_route_gap:0 "Sihai · No se observó paso recíproco"
  SIHAI_TRADE_TITLE:0 "Sihai AI · Consulta de suministros"

@@ -1669,7 +1669,8 @@ def check_reports(base, local, events, links, ids, docs):
     pieces(effects['sh_jobs47_check'],'sh_j31_retry_$JOB$@from days = 1800')
     frame = read(local.parent/'events'/'sihai_plan.txt').split('id = sihaiwater.125',1)[1].split('\n}',1)[0]
     pieces(frame,'SIHAI FRAME open [Root.GetName]', 'SIHAI FRAME end34 [Root.GetName]')
-    pieces(triggers['sh_mode30_civil'],'sh_task290_live = no','sh_mode30_inputs = no')
+    pieces(triggers['sh_mode30_civil'],'sh_task290_live = no',
+           'NOT = { AND = { '+triggers['sh_mode30_inputs'].strip()+' } }')
     pieces(effects['sh_mode30_tick'],'sh_mode30_low days = 45','sh_mode30_sustained days = 45',
            'check_variable = { which = sh_mode30 value = 3 } has_country_flag = sh_mode30_low',
            'has_country_flag = sh_mode30_calm has_country_flag = sh_mode30_low')

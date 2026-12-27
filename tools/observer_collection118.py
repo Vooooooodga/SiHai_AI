@@ -53,6 +53,7 @@ def prepare(game, source, dest):
     trace_probe(dest/mod)
     trace_pending_inquiries(dest/mod)
     trace_refit(dest/mod)
+    trace_market(dest/mod)
     # Scripted effect text is expanded twice. Use the same escaping as the
     # verified military draw traces, only inside this observer copy.
     civil=dest/mod/'common/scripted_effects/sihai_civil71.txt'
@@ -65,6 +66,24 @@ def prepare(game, source, dest):
     trace_transitions(dest/mod)
     (dest/'dlc_load.json').write_text('{"disabled_dlcs":[],"enabled_mods":["mod/sihai_collection_462.mod"]}\n',encoding='utf-8')
     print('Observer setup only. Check actual roster on start. No event outcome forced.')
+
+def trace_market(mod):
+    # Count the live ticket at the actual purchase call. Exclude markers
+    # from other months and separate normal priority from a missed request.
+    from prepare_market133 import MARKET, TICKETS
+    f=mod/MARKET
+    src=f.read_text(encoding='utf-8')
+    gate='  if = {\n    limit = {\n      '+TICKETS+'\n'
+    checked='      sh_mode30_supply = yes\n    }\n'
+    fallback='    else = {\n      sh133_market_food = yes\n'
+    need(all(src.count(m)==1 for m in (gate,checked,fallback)), 'Review purchase observation sites')
+    note=('  if = {\n    limit = { '+TICKETS+' }\n'
+          '    log = "SIHAI133 MARKET ticket"\n  }\n')
+    src=src.replace(gate,note+gate)
+    src=src.replace(checked,checked+'    log = "SIHAI133 MARKET permitted"\n')
+    src=src.replace(fallback,'    else = {\n      log = "SIHAI133 MARKET original"\n      sh133_market_food = yes\n')
+    f.write_text(src,encoding='utf-8')
+
 
 def trace_conquest(mod):
     # Record the real candidate pool at the original evaluation, with no draw.

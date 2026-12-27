@@ -292,7 +292,7 @@ def coverage118(records):
 
 EVIDENCE_PREFIXES=('SIHAI WAR ', 'SIHAI CAMPAIGN ', 'SIHAI PORT ', 'SIHAI ARSENAL ',
                    'SIHAI PASS ', 'SIHAI ACCORD ', 'SIHAI RECIPROCITY ', 'SIHAI131 ',
-                   'SIHAI130 WAR ', 'SIHAI132 ', 'SIHAI MEMORY ')
+                   'SIHAI130 WAR ', 'SIHAI132 ', 'SIHAI133 MARKET ', 'SIHAI MEMORY ')
 
 
 def report_execution(records):
@@ -329,6 +329,18 @@ def report_execution(records):
           '开境后确认',n('ACCORD own border open')+n('PASS opened'),
           '此前已开境',n('ACCORD already open, no new grant'),'撤回后确认',n('RECIPROCITY ended own grant'))
     print('重算请求不证明舰队调动，配装偏好不证明下单。原已开放与复查不计作新开境。')
+    if observations['SIHAI133 MARKET ticket']:
+        print('月度采购看到提议', observations['SIHAI133 MARKET ticket'],
+              '本国状态允许', observations['SIHAI133 MARKET permitted'],
+              '允许后沿用原顺序', observations['SIHAI133 MARKET original'])
+    for good in ('consumer_goods', 'energy', 'minerals'):
+        signal, quote, urgent, marked, unconfirmed = (
+            observations['SIHAI133 MARKET '+kind+' '+good]
+            for kind in ('signal', 'quote', 'urgent', 'marked', 'unconfirmed'))
+        if signal+quote+urgent+marked+unconfirmed:
+            print('采购提前',good,'伙伴消息',signal,'本地报价',quote,'矿物告急',urgent,
+                  '读到购买标志',marked,'未确认',unconfirmed,
+                  '提序数减回读数',signal+quote+urgent-marked-unconfirmed)
     if any(k.startswith(('SIHAI130 WAR ', 'SIHAI132 ')) for k in observations):
         def cases(prefix, values):
             return [observations[prefix+key] for key in values.split()]

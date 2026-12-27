@@ -1,0 +1,151 @@
+"""Order existing Stellar purchases from current supply evidence, in the private kit only."""
+from textwrap import indent
+import re
+
+from prepare_dpe46 import block, compact, masked, need, read
+
+MARKET = 'common/scripted_effects/stellarai_market_effects.txt'
+GOODS = ('food', 'consumer_goods', 'energy', 'minerals')
+BUY = 'stellarai_market_cover_deficits'
+TICKETS = 'OR = { has_country_flag = sh_supplier_signal has_country_flag = sh_supplier_spot has_country_flag = sh_inquiry28_urgent }'
+
+
+def priority(good):
+    # Read the original buyer's evidence in country ROOT. Treat contradictory
+    # tickets as no instruction. No partner is charged or credited here.
+    if good == 'minerals':
+        return """has_country_flag = sh_inquiry28_urgent
+NOR = { has_country_flag = sh_supplier_signal has_country_flag = sh_supplier_spot }
+sh_inquiry28_liquid = yes"""
+    topic = {'consumer_goods': 'goods', 'energy': 'power'}[good]
+    return f"""has_country_flag = sh_seek_{topic}
+NOT = {{ has_country_flag = sh_inquiry28_urgent }}
+OR = {{
+  AND = {{ has_country_flag = sh_supplier_signal NOT = {{ has_country_flag = sh_supplier_spot }} }}
+  AND = {{ has_country_flag = sh_supplier_spot NOT = {{ has_country_flag = sh_supplier_signal }} }}
+}}
+sh_quote28_budget = yes"""
+
+
+def available(good):
+    return f"""check_variable = {{ which = stellarai_market_purchase_count value < @stellarai_market_purchase_limit }}
+stellarai_market_need_{good} = yes
+stellarai_market_buy_now = {{ RESOURCE = {good} }}"""
+
+
+def eligible(good):
+    return available(good) + f"""
+can_buy_on_market = {good}
+check_variable = {{ which = stellarai_market_bought_{good} value = 0 }}
+check_variable = {{ which = stellarai_market_sold_{good} value = 0 }}"""
+
+
+def guard(good):
+    earlier = GOODS[:GOODS.index(good)]
+    # Keep the original order if any earlier stock would run out this
+    # quarter, and let Stellar retain its own critical rescue pathways.
+    protects = [f'sh_due46 = {{ GOOD = {item} MONTHS = 3 }}' for item in earlier]
+    protects.extend(f'stellarai_{item}_critical = yes' for item in GOODS[:3])
+    others = ['AND = {\n' + indent(eligible(item), '  ') + '\n}' for item in earlier]
+    return '\n'.join((
+        priority(good), 'sh_due46 = { GOOD = '+good+' MONTHS = 12 }',
+        eligible(good), 'NOR = {', indent('\n'.join(protects), '  '), '}',
+        'OR = {', indent('\n'.join(others), '  '), '}'))
+
+
+def purchase(good):
+    return 'sh133_market_'+good+' = yes'
+
+
+def first(good):
+    # The flag is explicitly zero at entry and checked immediately after
+    # this one purchase routine, before other goods or buffer refills.
+    if good == 'minerals':
+        source = 'log = "SIHAI133 MARKET urgent minerals"'
+    else:
+        source = f"""if = {{
+  limit = {{ has_country_flag = sh_supplier_signal }}
+  log = "SIHAI133 MARKET signal {good}"
+}}
+else = {{ log = "SIHAI133 MARKET quote {good}" }}"""
+    check = f"""if = {{
+  limit = {{
+    check_variable = {{ which = stellarai_market_bought_{good} value = 1 }}
+    check_variable = {{ which = stellarai_market_purchase_count value > 0 }}
+  }}
+  log = "SIHAI133 MARKET marked {good}"
+}}
+else = {{ log = "SIHAI133 MARKET unconfirmed {good}" }}"""
+    order = (good,) + tuple(item for item in GOODS if item != good)
+    parts = [source, purchase(good), check] + [purchase(item) for item in order[1:]]
+    body = '\n'.join(parts)
+    need(tuple(re.findall(r'sh133_market_(\w+)\s*=\s*yes', masked(body))) == order,
+         '采购次序或次数异常')
+    return 'limit = {\n' + indent(guard(good), '  ') + '\n}\n' + body
+
+
+def prepare(root):
+    src = read(root, MARKET)
+    entry = compact(block(src, 'stellarai_run_monthly_market'))
+    need('stellarai_market_begin=yes' in entry and
+         entry.endswith(BUY+'=yesstellarai_market_refill_buffers=yesstellarai_market_finish=yes}')
+         and compact(src).count(BUY+'=yes') == 1, '请复核 Stellar 每月采购入口')
+    cover = block(src, BUY)
+    starts = [m.start() for m in re.finditer(r'(?m)^  if = \{', masked(cover))]
+    need(len(starts) == 6 and 'stellarai_energy_critical=yes' in compact(cover[:starts[1]])
+         and 'has_deficit=alloys' in compact(cover[starts[-1]:]), '请复核紧急救援和战时采购')
+    chunks = {}
+    for good, start, end in zip(GOODS, starts[1:], starts[2:]):
+        part = cover[start:end].rstrip()
+        limit = block(part.split('inline_script', 1)[0], 'limit')
+        need(compact(limit) == compact('limit = {' + available(good) + '}')
+             and compact(part).count('script=stellarai/market_buy_needRESOURCE='+good+'B1=') == 1
+             and compact(block(src, 'stellarai_market_begin')).count(
+                 'script=stellarai/market_marks_resetRESOURCE='+good+'}') == 1,
+             '请复核 Stellar 采购条件 '+good)
+        chunks[good] = part
+    # Keep one eligible path per call. Untouched emergency, war and rare
+    # resource sections stay outside the choice. No new timer or state.
+    original = cover[starts[1]:starts[-1]]
+    gate = """is_same_value = root
+is_at_war = no
+stellarai_managed_empire = yes
+sh_028_active = yes
+sh_mode30_supply = yes"""
+    # Keep each upstream inline purchase tree in one place. No extra
+    # expansion of the large nested scripts for the alternate orders.
+    routines = ''.join('sh133_market_'+g+' = {\n'+chunks[g]+'\n}\n' for g in GOODS)
+    default = '\n'.join(purchase(g) for g in GOODS)
+    normal = '  else = {\n'+indent(default, '    ')+'\n  }\n'
+    arms = []
+    for good in GOODS[1:]:
+        keyword = 'else_if' if arms else 'if'
+        arms.append('  '+keyword+' = {\n'+indent(first(good), '    ')+'\n  }\n')
+    # The ticket precheck keeps all extra buyer work off the normal path.
+    choice = ('  if = {\n    limit = {\n      '+TICKETS+'\n'
+              +indent(gate, '      ')+'\n    }\n'+indent(''.join(arms)+normal, '  ')+'  }\n'+normal)
+    need(src.count(original) == 1 and 'sh133_market_' not in src and 'SIHAI133' not in src,
+         '采购补丁重复')
+    return src.replace(cover, routines+cover.replace(original, choice))
+
+
+def verify(base, root):
+    need(read(base, MARKET) == prepare(root), '合集内采购次序被覆盖')
+    worker = compact(read(base, 'events/111_stellarai_commitment_events.txt'))
+    need(worker.count('stellarai_run_monthly_market=yes') == 1 and
+         'id=stellarai_commitment.906' in worker and
+         'stellarai_run_monthly_market=yes' in worker.split('id=stellarai_commitment.906',1)[1].split('country_event={',1)[0],
+         '请复核月度市场调用')
+    folder = 'common/inline_scripts/stellarai/market_'
+    for suffix in ('marks_reset', 'buy_need', 'buy_need_lot', 'buy_by_war_state', 'buy_shortage'):
+        name = folder+suffix+'.txt'
+        need(read(base, name) == read(root, name), '合集改变了采购扣款或记录 '+name)
+    need(all('which=stellarai_market_'+action+'_$RESOURCE$value=0' in
+             compact(read(base, folder+'marks_reset.txt')) for action in ('bought','sold')),
+         '请复核每月采购标志初始化')
+    charge = compact(read(base, folder+'buy_shortage.txt'))
+    need('add_resource={trade=-1mult=stellarai_market_trade_value}'
+         'add_resource={$RESOURCE$=$AMOUNT$}'
+         'change_variable={which=stellarai_market_purchase_countvalue=1}'
+         'set_variable={which=stellarai_market_bought_$RESOURCE$value=1}' in charge,
+         '请复核采购支出与买入标志')

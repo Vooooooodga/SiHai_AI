@@ -1400,7 +1400,14 @@ sh_mode30_civil = {
     sh_peace39_clear = yes
     OR = {
         AND = { sh_unmanaged36 = yes NOT = { has_country_flag = sh_mode30_valid } }
-        AND = { has_country_flag = sh_mode30_valid check_variable = { which = sh_mode30 value = 0 } sh_task290_live = no sh_mode30_inputs = no }
+        AND = {
+            has_country_flag = sh_mode30_valid
+            check_variable = { which = sh_mode30 value = 0 }
+            sh_task290_live = no
+            # Inline the negative sh_mode30_inputs check. The outer Stellar
+            # budget selector also counts toward the trigger nesting margin.
+            NOT = { AND = { has_country_flag = sh_stage48_prepare sh_course48_short = yes } }
+        }
     }
 }
 sh_mode30_build = {

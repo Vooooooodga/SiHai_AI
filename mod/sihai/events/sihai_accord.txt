@@ -357,7 +357,7 @@ country_event = {
     hide_window = yes
     is_triggered_only = yes
     trigger = { has_global_flag = sh_runtime40_ready sh_access_sponsor = yes NOT = { has_country_flag = sh_access_reply } }
-    immediate = { sh_recall_access = yes log = "SIHAI ACCORD declined no blame" }
+    immediate = { sh_route28_finish = yes log = "SIHAI ACCORD declined no blame" }
 }
 
 # A takes the first risk. If the opening fails, no acknowledgement goes out.
@@ -365,7 +365,11 @@ country_event = {
     id = sihaiwater.146
     hide_window = yes
     is_triggered_only = yes
-    trigger = { has_global_flag = sh_runtime40_ready has_country_flag = sh_access_out sh_active = yes }
+    trigger = {
+        has_global_flag = sh_runtime40_ready
+        sh_active = yes
+        OR = { has_country_flag = sh_access_out sh_route28_interrupted = yes }
+    }
     immediate = {
         if = {
             limit = {
@@ -409,9 +413,9 @@ country_event = {
                 }
                 else = { from = { country_event = { id = sihaiwater.152 days = 2 scopes = { from = root } } } }
             }
-            else = { sh_player28_notice = { OUTCOME = LAPSED } sh_recall_access = yes }
+            else = { sh_player28_notice = { OUTCOME = LAPSED } sh_route28_finish = yes }
         }
-        else = { sh_player28_notice = { OUTCOME = LAPSED } sh_recall_access = yes log = "SIHAI ACCORD proposal expired" }
+        else = { sh_player28_notice = { OUTCOME = LAPSED } sh_route28_finish = yes log = "SIHAI ACCORD proposal expired" }
     }
 }
 country_event = {
@@ -541,7 +545,11 @@ country_event = {
     id = sihaiwater.148
     hide_window = yes
     is_triggered_only = yes
-    trigger = { has_global_flag = sh_runtime40_ready sh_active = yes has_country_flag = sh_access_observe }
+    trigger = {
+        has_global_flag = sh_runtime40_ready
+        sh_active = yes
+        OR = { has_country_flag = sh_access_observe sh_route28_interrupted = yes }
+    }
     immediate = {
         if = {
             limit = { sh_access_sponsor = yes NOT = { has_closed_borders = from } }
@@ -552,14 +560,18 @@ country_event = {
             else = { set_timed_country_flag = { flag = sh_access_return days = 55 } }
             country_event = { id = sihaiwater.149 days = 45 scopes = { from = from } }
         }
-        else = { sh_player28_notice = { OUTCOME = LAPSED } sh_recall_access = yes log = "SIHAI ACCORD unassessed" }
+        else = { sh_player28_notice = { OUTCOME = LAPSED } sh_route28_finish = yes log = "SIHAI ACCORD unassessed" }
     }
 }
 country_event = {
     id = sihaiwater.149
     hide_window = yes
     is_triggered_only = yes
-    trigger = { has_global_flag = sh_runtime40_ready sh_active = yes has_country_flag = sh_access_observe }
+    trigger = {
+        has_global_flag = sh_runtime40_ready
+        sh_active = yes
+        OR = { has_country_flag = sh_access_observe sh_route28_interrupted = yes }
+    }
     immediate = {
         if = {
             limit = { sh_access_sponsor = yes NOT = { has_closed_borders = from } }
@@ -567,7 +579,7 @@ country_event = {
         }
         else = { sh_player28_notice = { OUTCOME = LAPSED } log = "SIHAI ACCORD unassessed" }
         if = { limit = { exists = from } remove_country_flag = sh_access65_deferred@from }
-        sh_recall_access = yes
+        sh_route28_finish = yes
     }
 }
 country_event = {
@@ -605,6 +617,8 @@ country_event = {
 }
 
 # Explicitly withdraw outstanding consent on personnel changes or interruption of the cited pact.
+# FROM in .154 is the outgoing ruler. Leave delivery to the one .146,
+# .148 or .149 already queued with the original participant as FROM.
 country_event = {
     id = sihaiwater.154
     hide_window = yes
@@ -622,12 +636,25 @@ country_event = {
     is_triggered_only = yes
     trigger = {
         has_global_flag = sh_runtime40_ready
-        has_country_flag = sh_access_trade
         sh_active = yes
         exists = from
-        OR = { has_country_flag = sh_access_to@from has_country_flag = sh_access_by@from }
+        OR = {
+            sh_access_trade_with_peer = yes
+            has_country_flag = sh_late_commerce@from
+            has_country_flag = sh_appeal48_trade@from
+        }
     }
-    immediate = { sh_recall_access = yes log = "SIHAI ACCORD pact ended" }
+    immediate = {
+        if = {
+            limit = { sh_access_trade_with_peer = yes }
+            sh_recall_access = yes
+            log = "SIHAI ACCORD pact ended"
+        }
+        # .191/.192 and appeals can outlive the original 295-day offer.
+        # Re-signing must not revive a review under the broken pact.
+        remove_country_flag = sh_late_commerce@from
+        remove_country_flag = sh_appeal48_trade@from
+    }
 }
 
 # One positive detection per observation window. Not a promise, delivery, or source of trust.

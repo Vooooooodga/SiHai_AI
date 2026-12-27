@@ -28,7 +28,7 @@
  SIHAI_ENVOY_TEXT:0 "$SIHAI_PEER$ a rappelé son émissaire chargé d’améliorer nos relations. Les missions de nos émissaires restent inchangées."
  SIHAI_SECURITY_TITLE:0 "Sihai AI · Contrôle des frontières"
  SIHAI_ROUTE_REVOKED:0 "$SIHAI_PEER$ a révoqué votre droit de passage après un examen de sécurité. Votre propre politique frontalière reste inchangée."
- SIHAI_ROUTE_LAPSED:0 "$SIHAI_PEER$ n’a pas pu vérifier le passage et réserve son jugement."
+ SIHAI_ROUTE_LAPSED:0 "$SIHAI_PEER$ a clos ces pourparlers sur le droit de passage sans vous reprocher de manquement. Consultez l’état actuel des frontières à l’écran de diplomatie."
  sihai_opinion_route_kept:0 "Sihai · Passage dans les deux sens"
  sihai_opinion_route_gap:0 "Sihai · Réciprocité du passage non constatée"
  SIHAI_TRADE_TITLE:0 "Sihai AI · Demande de renseignements"

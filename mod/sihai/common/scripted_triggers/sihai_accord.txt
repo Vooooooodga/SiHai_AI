@@ -157,6 +157,16 @@ sh_access_terms = {
     }
 }
 
+# The commercial pact callback also serves older, overlapping return
+# reviews. A different partner's live proposal must survive that callback.
+sh_access_trade_with_peer = {
+    has_country_flag = sh_access_trade
+    OR = {
+        AND = { has_country_flag = sh_access_out has_country_flag = sh_access_to@from }
+        AND = { has_country_flag = sh_access_in has_country_flag = sh_access_by@from }
+    }
+}
+
 # An existing promise can coexist with an unrelated domestic project, but
 # it does not grant authority during a mobilization, recovery or supply shock.
 # Do not apply this to the subsequent evidence checks on an open route.

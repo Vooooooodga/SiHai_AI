@@ -437,6 +437,18 @@ def check_receipts(adapter, creation=False, *, operation_root=None):
     if 'has_envoy_task = { task = spy_network }' in annual or 'assign_envoy' in annual:
         raise ValueError('No unrelated network veto or forced envoy reassignment')
     expect(gates['sh78_live'], 'has_country_flag = sh86_peer@prev.target sh78_funded = yes')
+    expect(gates['sh78_probe'], 'OR = { NOT = { has_spynetwork_flag = sh86_bid_probe } '
+           'owner = { sh130_open = { PEER = prev.target } } }')
+    questions = []
+    for key, intel in (('fleet','relative_fleet'), ('treaties','diplomatic_pacts')):
+        questions.append('AND = { has_country_flag = sh130_need_'+key+'@$PEER$ NOR = { '
+                         'has_country_flag = sh130_pause_'+key+'@$PEER$ '
+                         'sh_trend_fresh = { PEER = $PEER$ INTEL = '+intel+' } } }')
+    if gates['sh130_open'] != ('OR = { NOR = { has_country_flag = sh130_pending '
+                              'has_country_flag = sh130_need_fleet@$PEER$ has_country_flag = sh130_need_treaties@$PEER$ } '
+                              'AND = { sh130_same = { PEER = $PEER$ HUMAN = sh130_human } OR = { '
+                              +' '.join(questions)+' } } }'):
+        raise ValueError('Require one original, unresolved question on the same country')
     expect(gates['sh86_link'], 'exists = spynetwork.target', 'owner = { is_same_value = root.owner }')
     expect(gates['sh86_nomination'], 'sh86_link = yes', 'has_country_flag = sh78_window',
            'has_country_flag = sh86_peer@root.spynetwork.target',
@@ -477,6 +489,13 @@ def check_receipts(adapter, creation=False, *, operation_root=None):
 
         create = event('sihai_operation92.txt','sihaioperation92.1',operation_root or adapter)
         expire = event('sihai_retry130.txt','sihairetry130.1',adapter)
+        mismatch = ('if = { limit = { has_espionage_type = operation_gather_information sh86_nomination = yes '
+                    'owner = { NOT = { sh130_open = { PEER = root.spynetwork.target } } } } '
+                    'set_espionage_operation_flag = sh92_checked }')
+        expect(create, mismatch)
+        if (create.count('sh86_observe = yes') != 1 or create.index(mismatch) > create.index('sh86_observe = yes')
+                or 'sh130_open' in gates['sh86_nomination']+observe+chapter+finish+cancel+running):
+            raise ValueError('Review original question only at creation, before any chapter reward')
         expect(annual, 'id = sihairetry130.1 days = 241 scopes = { from = prev.target }')
         expect(observe, 'owner = { remove_country_flag = sh130_pending }')
         expect(stop, 'remove_country_flag = sh130_pending')

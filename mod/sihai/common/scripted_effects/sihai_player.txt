@@ -5,8 +5,14 @@ sh_player28_notice = {
             sh_028_active = yes
             exists = from
             has_communications = from
+            has_country_flag = sh_access_to@from
+            has_country_flag = sh_route28_human@from
             has_country_flag = sh_route28_reply@from
-            from = { sh_player28 = yes has_communications = root }
+            from = {
+                sh_player28 = yes
+                has_communications = root
+                NOT = { has_country_flag = sh_route28_quiet }
+            }
         }
         from = {
             create_message = {
@@ -17,6 +23,31 @@ sh_player28_notice = {
                 variable = { type = name localization = SIHAI_PEER scope = root }
             }
         }
+    }
+}
+# Sponsor only, after the last notice and any late-review handoff. If a
+# different hook already recalled the offer, consume only the peer address.
+# Leave actual access, grant ownership, pair backoff and inbox locks intact.
+sh_route28_finish = {
+    if = {
+        limit = {
+            has_country_flag = sh_access_out
+            exists = from
+            has_country_flag = sh_access_to@from
+        }
+        sh_recall_access = yes
+    }
+    if = {
+        limit = {
+            exists = from
+            has_country_flag = sh_access_to@from
+            has_country_flag = sh_route28_human@from
+        }
+        remove_country_flag = sh_route28_reply@from
+        remove_country_flag = sh_route28_pact@from
+        remove_country_flag = sh_route28_round@from
+        remove_country_flag = sh_route28_human@from
+        remove_country_flag = sh_access_to@from
     }
 }
 # ROOT sponsor, FROM actual participant. Two checks are required and no

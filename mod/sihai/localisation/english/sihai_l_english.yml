@@ -28,7 +28,7 @@
  SIHAI_ENVOY_TEXT:0 "$SIHAI_PEER$ has recalled the envoy working to improve relations with us. Our envoys retain their assignments."
  SIHAI_SECURITY_TITLE:0 "Sihai AI · Border review"
  SIHAI_ROUTE_REVOKED:0 "$SIHAI_PEER$ has withdrawn your access after a security review. Your own border policy is unchanged."
- SIHAI_ROUTE_LAPSED:0 "$SIHAI_PEER$ could not verify access and drew no conclusion."
+ SIHAI_ROUTE_LAPSED:0 "$SIHAI_PEER$ has concluded these border talks without finding you in breach. Check current border access in Diplomacy."
  sihai_opinion_route_kept:0 "Sihai · Mutual access"
  sihai_opinion_route_gap:0 "Sihai · Reciprocal access not observed"
  SIHAI_TRADE_TITLE:0 "Sihai AI · Supply inquiry"

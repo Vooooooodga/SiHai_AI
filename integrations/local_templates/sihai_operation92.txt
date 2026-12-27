@@ -67,7 +67,18 @@ espionage_operation_event = {
                     }
                 }
             }
-            # Consume a matching proposal once. Do not mark chapter one as seen.
+            # Only at creation, check the original questions before consuming
+            # a probe. Later chapters may already include its intel reward.
+            # A different question keeps the bid open and skips consumption
+            # through the existing checked guard. Still observe this start.
+            if = {
+                limit = {
+                    has_espionage_type = operation_gather_information
+                    sh86_nomination = yes
+                    owner = { NOT = { sh130_open = { PEER = root.spynetwork.target } } }
+                }
+                set_espionage_operation_flag = sh92_checked
+            }
             sh86_observe = yes
             # Record the exact pair, irrespective of who proposed the operation.
             if = {
@@ -184,7 +195,10 @@ espionage_operation_event = {
             log = "SIHAI92 CREATE unresolved [Root.Owner.GetName]"
         }
         # Even an unrelated start must not consume a later nomination.
-        set_espionage_operation_flag = sh92_checked
+        if = {
+            limit = { NOT = { has_espionage_operation_flag = sh92_checked } }
+            set_espionage_operation_flag = sh92_checked
+        }
     }
 }
 

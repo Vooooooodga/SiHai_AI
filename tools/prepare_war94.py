@@ -1,4 +1,7 @@
 """Local, reversible 4.6.2 integration. No forced wars or fleet orders."""
+from pathlib import Path
+import re
+
 from check_espionage_stack import top
 from prepare_dpe46 import block, compact, masked, need, read
 
@@ -8,10 +11,26 @@ GATE='common/inline_scripts/stellarai/war_goal_strength_gate.txt'
 REPLACED={'wg_'+name for name in ('conquest','subjugation','tribute','humiliation',
                                   'force_ideology','megacorp_subjugate','hostile_takeover')}
 
-# The goal evaluator already supplies the opponent as FROM. Never enter
-# sh_w30_contact / can_declare_war again from inside that evaluator.
-# The shorter ship request can expire before the war objective does.
-PREFERENCE="""
+def preference():
+    # The monthly check can lag a lapsed rivalry or a withdrawn grievance.
+    # Copy the power, motive and cost tests into the score, never the recursive
+    # can_declare_war call. The attacking country now sees the peer as FROM.
+    plan=read(Path(__file__).resolve().parents[1]/'mod/sihai','common/scripted_triggers/sihai_plan.txt')
+    (_,contact),=top(masked(block(plan,'sh_w30_contact')))
+    actor,=[b for k,b in top(contact) if k=='root' and 'can_declare_war' in b]
+    power,motive,cost=[b for k,b in top(actor) if k=='OR']
+    need(compact(power).startswith('has_country_flag=sh_aim31_edge') and
+         compact(motive).startswith('has_country_flag=sh_incoming_claim@prev') and
+         compact(cost).startswith('NOT={has_country_flag=sh_w30_costly@prev}'),
+         'Review current muster target conditions')
+    allowed={'OR','AND','NOT','has_country_flag','has_rival','relative_power','who','category','value',
+             'is_fanatic_militarist','is_militarist','is_authoritarian','is_xenophobe','has_valid_civic',
+             'is_imperial_authority','is_dictatorial_authority','check_variable','which'}
+    tests='\n'.join('        OR = {'+body+'}' for body in (power,motive,cost))
+    need(set(re.findall(r'\b(\w+)\s*=',tests)) <= allowed and
+         not re.search(r'\b(root|from|prevprev|this)\b',tests),'Unexpected muster score dependency')
+    current='\n'.join('    '+line.rstrip() for line in re.sub(r'\bprev\b','from',tests).splitlines() if line.strip())
+    return """
         modifier = {
             factor = 1.5
             has_country_flag = sh_w30_committed
@@ -24,7 +43,7 @@ PREFERENCE="""
             has_country_flag = sh_stellar79
             is_neighbor_of = from
             has_claim = from
-            from = { is_country_type = default }
+            from = { is_country_type = default has_communications = prev }
             NOR = {
                 has_country_flag = sh121_oath@from
                 is_guaranteeing = from
@@ -37,10 +56,7 @@ PREFERENCE="""
             }
             sh_trend_fresh = { PEER = from INTEL = relative_fleet }
             relative_power = { who = from category = fleet value >= equivalent }
-            OR = {
-                has_country_flag = sh_aim31_edge
-                relative_power = { who = from category = fleet value > equivalent }
-            }
+"""+current+"""
             sh_posture42_hold = no
             sh_w30_ready = yes
         }
@@ -88,9 +104,10 @@ def conquest(stellar):
     soft = soft.replace(solo, '\t\t\tOR = {\n\t\t\t\tNOT = { '+known+' }\n'
                         '\t\t\t\tAND = { '+known+'\n'+solo+'\n\t\t\t\t}\n\t\t\t}', 1)
     line,=[line for line in weight.splitlines() if 'inline_script' in line]
-    adjusted=weight.replace(line,soft.rstrip())[:-1]+PREFERENCE+'}'
+    extra=preference()
+    adjusted=weight.replace(line,soft.rstrip())[:-1]+extra+'}'
     patched=raw.replace(action,action.replace(weight,adjusted,1),1)
-    need(patched.count(PREFERENCE)==1 and patched.replace(adjusted,weight,1)==raw,
+    need(patched.count(extra)==1 and patched.replace(adjusted,weight,1)==raw,
          'Only conquest scoring may change')
     return {GOALS:patched}
 
@@ -104,15 +121,16 @@ def check_war_files(files):
     weight=block(block(files[GOALS],'wg_conquest'),'ai_weight')
     # Pact changes between the monthly muster check and scoring apply
     # immediately to SiHai's preference, without vetoing the base goal.
-    obligations=compact(block(PREFERENCE,'NOR'))
+    extra=preference()
+    obligations=compact(block(extra,'NOR'))
     need(all(check in obligations for check in (
          'has_country_flag=sh121_oath@from','is_guaranteeing=from','has_truce=from',
          'has_defensive_pact=from','has_non_aggression_pact=from','is_in_federation_with=from',
          'has_commercial_pact=from','has_research_agreement=from')),
          'Missing current obligations in the target preference')
-    need(weight.count(PREFERENCE)==1 and
+    need(weight.count(extra)==1 and
          weight.count('factor = 0.40')==1 and compact(weight).count('factor=0is_at_war=no')==2 and
-         weight.index('stellarai_allies_too_strong')<weight.index(PREFERENCE),'Review effective score and veto order')
+         weight.index('stellarai_allies_too_strong')<weight.index(extra),'Review effective score and veto order')
     need(not any(word in weight for word in ('can_declare_war','sh_w30_still','sh_w30_contact',
          'sh_w30_target_valid','declare_war =','queue_actions','sh_w30_ship')),
          'Unsafe war evaluation dependency')

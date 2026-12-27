@@ -28,7 +28,7 @@
  SIHAI_ENVOY_TEXT:0 "$SIHAI_PEER$ odwołuje wysłannika, który pracował nad poprawą stosunków z nami. Zadania naszych wysłanników pozostają bez zmian."
  SIHAI_SECURITY_TITLE:0 "Sihai AI · Kontrola granic"
  SIHAI_ROUTE_REVOKED:0 "Po przeglądzie bezpieczeństwa państwo $SIHAI_PEER$ cofnęło nam prawo przejścia. Nasza polityka graniczna nie uległa zmianie."
- SIHAI_ROUTE_LAPSED:0 "Imperium $SIHAI_PEER$ nie mogło sprawdzić dostępu i wstrzymało się z oceną."
+ SIHAI_ROUTE_LAPSED:0 "Imperium $SIHAI_PEER$ zakończyło rozmowy o dostępie do granic, nie zarzucając nam złamania obietnicy. Sprawdź obecny status granic na ekranie dyplomacji."
  sihai_opinion_route_kept:0 "Sihai · Przejście w obu kierunkach"
  sihai_opinion_route_gap:0 "Sihai · Nie zaobserwowano wzajemnego dostępu"
  SIHAI_TRADE_TITLE:0 "Sihai AI · Pytanie o zapasy"

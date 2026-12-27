@@ -48,6 +48,16 @@ def depth_check(mod, base, kind):
     overlap = own.keys() & native.keys()
     if overlap:
         raise ValueError('Overlapping definitions: ' + str(sorted(overlap)))
+    paths = literal_chains(native, own)
+    top = max(paths.values(), key=len)
+    print(kind, len(own), 'mod and', len(native), 'stock definitions, longest literal chain',len(top))
+    print(' -> '.join(top))
+    return depth_result(kind, paths)
+
+
+def literal_chains(native, own):
+    # The collection intentionally overrides stock definitions. Resolve
+    # the same names as the final profile, including calls back into core.
     all_names = {**native, **own}
     calls = {k: sorted(set(CALL.findall(b)) & all_names.keys()) for k,b in all_names.items()}
     visiting = set()
@@ -61,10 +71,30 @@ def depth_check(mod, base, kind):
         visiting.remove(name)
         return (name,)+child
 
-    paths = {k:chain(k) for k in own}
-    top = max(paths.values(), key=len)
-    print(kind, len(own), 'mod and', len(native), 'stock definitions, longest literal chain',len(top))
-    print(' -> '.join(top))
+    return {k:chain(k) for k in own}
+
+
+def check_market_order(rows):
+    """Read the finished purchase branches. Only the observer has the ticket log."""
+    goods=('food','consumer_goods','energy','minerals')
+    def decisions(items):
+        return [(k,v) for k,v,_ in items if k in ('if','else_if','else')]
+    def buys(items):
+        return tuple(k.removeprefix('sh133_market_') for k,v,_ in items
+                     if k.startswith('sh133_market_') and v=='yes')
+    # Emergency energy precedes the choice, the wartime alloy check follows.
+    paths=decisions(rows)
+    if [k for k,_ in paths] not in (['if','if','else','if'],['if','if','if','else','if']):
+        raise ValueError('Review market emergency and war checks')
+    arms=decisions(paths[-3][1])
+    if buys(paths[-2][1])!=goods or [k for k,_ in arms]!=['if','else_if','else_if','else']:
+        raise ValueError('Review regular market order')
+    for good,(_,body) in zip(goods[1:]+goods[:1],arms):
+        if buys(body)!=(good,)+tuple(g for g in goods if g!=good):
+            raise ValueError('Missing or repeated purchase for '+good)
+
+
+def depth_result(kind, paths):
     if kind == 'scripted_triggers':
         for key in ('sh_world_program','sh_office28_market'):
             if key in paths:
@@ -1051,7 +1081,33 @@ def check_scopes(mod, docs, base, profile=None, collection=None):
         plan=folder/'scripted_triggers/sihai_plan.txt'
         if source(plan)!=source(mod/'common/scripted_triggers/sihai_plan.txt'):
             raise ValueError('Generated plan differs from the inspected core')
-        hold=table(folder/'scripted_triggers')['sh_posture42_hold']
+        merged=table(folder/'scripted_triggers')
+        paths=literal_chains(table(base/'scripted_triggers'),merged)
+        deep=[p for p in paths.values() if len(p)>MAX_DEPTH]
+        if deep:
+            raise ValueError('Collection above project margin: '+' / '.join(' -> '.join(p) for p in deep))
+        print('Collection literal trigger depth:',max(map(len,paths.values())),
+              'across',len(paths),'definitions')
+        # Check the roles of the actual generated calls, beyond core files.
+        conditions.update(merged)
+        merged_effects=table(folder/'scripted_effects')
+        effect_paths=literal_chains(table(base/'scripted_effects'),merged_effects)
+        market_path=effect_paths['stellarai_run_monthly_market']
+        if len(market_path)>4 or market_path[1:2]!=('stellarai_market_cover_deficits',):
+            raise ValueError('Check purchase call depth: '+' -> '.join(market_path))
+        print('Monthly market literal effect depth:',len(market_path))
+        changes.update(merged_effects)
+        documented.update(conditions | changes)
+        count_before=roles
+        for name,body,_ in statements(folder/'scripted_effects','stellarai_market_effects.txt'):
+            if name=='stellarai_market_cover_deficits':
+                check_market_order(body)
+            if name.startswith('sh133_market_') or name=='stellarai_market_cover_deficits':
+                check_role(body,'effect')
+        if roles == count_before or side_issues:
+            raise ValueError('Check generated market call roles: '+str(sorted(side_issues)))
+        print('Additional market command roles examined:',roles-count_before)
+        hold=merged['sh_posture42_hold']
         if 'has_country_flag = sh_posture42_hold' not in hold:
             raise ValueError('No hold flag test in the generated trigger')
         for rel in ('war_goals/~stellarai_war_goals.txt','scripted_triggers/stellarai_reactive_triggers.txt'):
