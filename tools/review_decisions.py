@@ -16,7 +16,7 @@ def date(day):
     return f'{year}.{month+1:02}.{d+1:02}'
 
 
-def read_campaign(log):
+def read_campaign(log, *, require_new_trial=False):
     if log.name != 'game.log' or log.is_symlink() or not log.is_file():
         raise ValueError('需要指定本次隔离测试的 game.log 普通文件')
     segments = 0
@@ -72,6 +72,8 @@ def read_campaign(log):
     if partial:
         heading.append('末行还没写完，本次未计。')
     ready = sum(s == 'SIHAI147 OBS ready' for _,s in records)
+    if require_new_trial and (segments != 1 or identity[2] or partial or ready != 1):
+        raise ValueError('只接受单一隔离新局。日志含读档、未完成的行或缺少唯一的观察标记')
     if ready != 1:
         heading.append('缺少唯一的逐项观察标记。新版专用观察点缺记录时，不能推断游戏里没有发生。')
     heading.append('仅供本地排查。报告含显示名，重名或改名会影响匹配。结束日期取自最后一条完整的四海记录。')

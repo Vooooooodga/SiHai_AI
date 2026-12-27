@@ -712,7 +712,7 @@ def check_scopes(mod, docs, base, profile=None, collection=None):
     for file in sorted((common/'on_actions').glob('*.txt')):
         for hook,b,d in blocks(source(file)):
             if not d:
-                for name in re.findall(r'\b(?:sihaiwater|sihaiobs|sihaicovert|sihaicouncil|sihaistellar|sihaivassals|sihaimask|sihaipolitics|sihailoss|sihaisubject89|sihaidpe80|sihainetwork112|sihaiindirect109|sihaiobserve136)\.\d+',b):
+                for name in re.findall(r'\b(?:sihaiwater|sihaiobs|sihaicovert|sihaicouncil|sihaistellar|sihaivassals|sihaimask|sihaipolitics|sihailoss|sihaisubject89|sihaidpe80|sihainetwork112|sihaiindirect109|sihaiobserve136|sihaiobserve158)\.\d+',b):
                     # 4.6.2 actually delivered a ship in the 0.28.32 live run.
                     # Check that contract as well as the fleet in the vanilla comment.
                     if hook == 'on_system_survey':
@@ -1325,6 +1325,45 @@ def check_scopes(mod, docs, base, profile=None, collection=None):
     return bool(problems or side_issues or flag_gap)
 
 
+def observer_sources(core, player, observer, dest):
+    """Check instrumented core files plus the actual posting event chain.
+
+    Don't import unrelated upstream content into the core flag checks.
+    Generated budgets and other adapters are checked via collection=.
+    """
+    import shutil
+    required = {
+        'events/sihai_fleet136.txt', 'common/on_actions/sihai_fleet136.txt',
+        'common/scripted_triggers/sihai_watch150.txt', 'events/sihai_observe158.txt',
+        'common/on_actions/sihai_observe158.txt', 'events/sihai_observe131.txt',
+        'common/on_actions/sihai_covert78.txt', 'events/sihai_covert78.txt',
+        'events/sihai_retry130.txt', 'events/sihai_operation92.txt',
+        'common/scripted_effects/sihai_covert78.txt',
+        'common/scripted_triggers/sihai_covert78.txt',
+        'common/scripted_triggers/sihai_partner79.txt',
+    }
+    if any((player/p).exists() for p in required if '158.' in p or '136.' in p):
+        raise ValueError('Diagnostic event in player profile')
+    shutil.copytree(core, dest)
+    for f in observer.rglob('*.txt'):
+        rel = f.relative_to(observer)
+        if rel.as_posix() in required:
+            required.remove(rel.as_posix())
+        elif not (dest/rel).is_file() or ((player/rel).is_file() and f.read_bytes() == (player/rel).read_bytes()):
+            continue
+        (dest/rel).parent.mkdir(parents=True, exist_ok=True)
+        shutil.copyfile(f, dest/rel)
+    if required:
+        raise ValueError('Missing observer sources '+repr(sorted(required)))
+    event = source(dest/'events/sihai_covert78.txt')
+    calls = re.findall(r'id\s*=\s*sihaiobserve158\.1\s+days\s*=\s*(\d+)\s+scopes\s*=\s*\{\s*from\s*=\s*prev\s*\}',event)
+    if calls != ['30','90','144'] or read(dest/'events/sihai_covert78.txt').count('SIHAI158 POST planned') != 1:
+        raise ValueError('Review partner posting days or delayed target')
+    hook = source(dest/'common/on_actions/sihai_observe158.txt')
+    if re.sub(r'\s+','',hook) != 'on_spynetwork_formed={events={sihaiobserve158.2}}':
+        raise ValueError('Review network creation observer')
+
+
 def main():
     p=argparse.ArgumentParser(description=__doc__)
     p.add_argument('game',type=Path)
@@ -1332,7 +1371,20 @@ def main():
     p.add_argument('--mod',type=Path,default=DEFAULT)
     p.add_argument('--dpe-profile',type=Path,help='Resolve DPE callbacks in a staged collection. Checks receiver declarations only.')
     p.add_argument('--collection',type=Path,help='Check additional hold consumers in a flattened player mod')
+    p.add_argument('--observer',type=Path,help='Check instrumented core and posting routes against --collection')
     opt=p.parse_args()
+    if opt.observer:
+        if not opt.collection or opt.dpe_profile:
+            p.error('--observer needs a player --collection, not --dpe-profile')
+        from tempfile import TemporaryDirectory
+        with TemporaryDirectory() as tmp:
+            mod = Path(tmp)/'sources'
+            observer_sources(opt.mod, opt.collection, opt.observer, mod)
+            failed = depth_check(mod, opt.game/'common', 'scripted_triggers')
+            failed = depth_check(mod, opt.game/'common', 'scripted_effects') or failed
+            failed = check_scopes(mod, opt.docs, opt.game/'common', collection=opt.observer) or failed
+            print('Observer source checks only. No engine execution or guarantee of live object validity.')
+            return int(failed)
     failed=depth_check(opt.mod,opt.game/'common','scripted_triggers')
     failed=depth_check(opt.mod,opt.game/'common','scripted_effects') or failed
     failed=check_scopes(opt.mod,opt.docs,opt.game/'common',opt.dpe_profile,opt.collection) or failed

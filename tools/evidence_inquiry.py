@@ -140,6 +140,88 @@ def _bids(pair, data, created, last, issues, days):
     return '，'.join(f'{k} {v} 次' for k,v in results.items())
 
 
+def _posting_history(data, start, last, issues):
+    """Names are labels. Don't merge observations across two plausible mandates."""
+    starts = [s for s, p in data['SIHAI117 BID'] if p == 'post']
+    planned = [s for s, p in data['SIHAI158 POST'] if s[0] == start[0] and p == 'planned']
+    if not planned:
+        return ''
+    if (len(planned) != 1 or planned[0] <= start or
+            sum(abs(s[0] - start[0]) < 145 for s in starts) != 1):
+        issues['派驻观察对象或日期重复'] += 1
+        return '，派驻观察无法唯一配对'
+    presence = dict(ready='驻员在岗且有10点可用渗透力和等级', staffed='驻员在岗但未过10点条件',
+                    assigned='有同目标任务，未确认驻网', leader_only='有领袖，未确认任务',
+                    missing='未见同向网络', reserve='未见驻员且人手受限', vacant='未见驻员，仍有人可派')
+    conditions = dict(closed='派驻偏好已结束', withdrawn='伙伴提名已撤', changed='目标不符',
+                      war='战争', busy='有行动在办', deficit='赤字或储备风险', influence='影响力不足',
+                      energy='能源不足', state='其他国家条件不符', conflict='有事务冲突',
+                      resolved_or_changed='问题已解决或前提改变', clear='通过国家和目标检查')
+    timeline = []
+    for delay in (30, 90, 144):
+        due = start[0]+delay
+        if due > last:
+            break
+        here = [p for s,p in data['SIHAI158 POST'] if s[0] == due]
+        gate = [p for s,p in data['SIHAI158 POSTCHECK'] if s[0] == due]
+        if len(here) == len(gate) == 1 and here[0] in presence and gate[0] in conditions:
+            status = presence[here[0]]+'，'+conditions[gate[0]]
+        else:
+            issues['派驻期内取样缺失或重复'] += 1
+            status = '无唯一完整记录'
+        timeline.append((delay, status))
+    for stamp, phase in data['SIHAI158 NETWORK']:
+        if start < stamp and stamp[0] < start[0]+145:
+            status = '形成间谍网，'+('当时驻员在岗' if phase == 'staffed' else '当时未确认驻员')
+            timeline.append((stamp[0]-start[0], status))
+    return ''.join('，第'+str(day)+'天'+label for day,label in sorted(timeline))
+
+
+def _partner_bids(data, windows, last, issues):
+    # .1 gives a staffed case 120 days, a posting request 300. The latter
+    # schedules .5 on day 150. A staffing check is never an operation receipt.
+    bids = [(s, p, s[0] + (300 if p == 'post' else 120))
+            for s,p in data['SIHAI117 BID'] if p in ('post','staffed')]
+    states = {'absent':'当日未见合格驻员', 'superseded':'原调查问题已失效',
+              'ready':'有人驻网且符合调查条件', 'blocked':'有人驻网但未过调查条件'}
+    reviews = defaultdict(list)
+    for stamp,phase in data['SIHAI117 REVIEW']:
+        reviews[stamp[0]].append(phase)
+    receipts = {start:(end,status) for start,end,status in windows}
+    for start,kind,limit in bids:
+        text = _date(start[0]) + (' 申请派驻特使' if kind == 'post' else ' 提名已驻员伙伴调查')
+        if kind == 'post':
+            text += _posting_history(data, start, last, issues)
+            due = start[0]+150
+            check = reviews[due]
+            text += '，'+_date(due)+' '
+            if not check:
+                text += '未到复查日' if due > last else '未见同对复查'
+            elif (len(check) != 2 or check[0] != 'pair' or check[1] not in states or
+                  sum(s[0]==start[0] and p=='post' for s,p,_ in bids) != 1):
+                issues['派驻复查不完整或有歧义'] += 1
+                text += '缺少唯一复查结果'
+            else:
+                text += states[check[1]]
+        hits = [s for s,p in data['SIHAI92 CREATE'] if p=='partner' and start<s and s[0]<limit]
+        if not hits:
+            yield text+'，未见匹配的伙伴调查创建'+('，未满最长观察期' if last<limit else '')
+            continue
+        if len(hits)!=1 or sum(s<hits[0] and hits[0][0]<end for s,_,end in bids)!=1:
+            issues['伙伴调查提名有歧义'] += 1
+            yield text+'，创建无法唯一对应'
+            continue
+        text += '，'+_date(hits[0][0])+' 同对创建带伙伴标记'
+        if hits[0] not in receipts:
+            yield text+'，回执有歧义'
+            continue
+        end,status = receipts[hits[0]]
+        if end:
+            yield text+'，'+_date(end[0])+(' 已取消' if status=='cancelled' else ' 同对结案')
+        else:
+            yield text+'，未见同对回执'
+
+
 def _appointments(data, last, issues):
     # The sole .7 callback runs one day after scheduling. Its TRY and
     # unconfirmed result, if both present, describe the same attempt.
@@ -235,6 +317,7 @@ def _inquiries(data, last, issues):
     creates = [(t,p) for t,p in data['SIHAI92 CREATE'] if p in ('nominated','partner')]
     matched = sorted(creates+data['SIHAI117 RESULT'])
     windows = list(_lifetimes(matched, {'nominated','partner'}, {'finished','cancelled'}, issues))
+    yield from _partner_bids(data, windows, last, issues)
     direct = [(t,p) for t,p in data['SIHAI130 TERMS'] if p == 'cancelled']
     # Direct cancellation and RESULT normally refer to the same callback.
     # Retain direct evidence when the generic line alone was dropped.
@@ -279,14 +362,25 @@ def report(rows, bid_days=None) -> list[str]:
     groups = defaultdict(lambda: defaultdict(list))
     created = defaultdict(list)
     issues, unnamed = Counter(), Counter()
-    tags = {'SIHAI117 BID', 'SIHAI117 RESULT', 'SIHAI92 CREATE', 'SIHAI92 GAP', 'SIHAI120 PROBE',
+    tags = {'SIHAI117 BID', 'SIHAI117 REVIEW', 'SIHAI117 RESULT', 'SIHAI92 CREATE', 'SIHAI92 GAP', 'SIHAI120 PROBE',
+            'SIHAI158 POST','SIHAI158 POSTCHECK','SIHAI158 NETWORK',
             'SIHAI130 TERMS', 'SIHAI103 START', 'SIHAI103 TERMS',
             'SIHAI146 ASSET', 'SIHAI146 TRY', 'SIHAI146 VERIFIED', 'SIHAI146 END'}
     for i,(day,msg) in enumerate(rows):
+        if i and day < rows[i-1][0]:
+            return ['游戏日期发生倒退，已停止配对调查记录，避免混入其他时间线。']
         parts = msg.split(' ',3)
         if len(parts) < 3:
             continue
         key,phase = ' '.join(parts[:2]),parts[2]
+        if key == 'SIHAI101 VERIFY' and len(parts) == 4:
+            if phase == 'posted':
+                phase,_,parts[3] = parts[3].partition(' ')
+                if phase not in ('ready','blocked'):
+                    continue
+            elif phase != 'superseded':
+                continue
+            key = 'SIHAI117 REVIEW'
         if key == 'SIHAI146 ASSET':
             if phase not in UNNAMED:
                 continue
@@ -317,8 +411,6 @@ def report(rows, bid_days=None) -> list[str]:
     # Without a verified period, describe a search interval only.
     days = bid_days or 240
     title_days = f'提名后 {days} 天内' if bid_days else '向后查 240 天（未核对提名期限）'
-    if bid_days == 240:
-        output.append('按普通提名最长 240 天查找。收集情报可保持 240 天，另外五类的专项偏好只保持 120 天。')
     output = []
     for pair,data in groups.items():
         title = ' → '.join(pair)+'　'
@@ -332,5 +424,9 @@ def report(rows, bid_days=None) -> list[str]:
         if counts:
             output.append(heading+'　'+'，'.join(f'{k} {v}' for k,v in counts.items()))
     if output:
+        if any(p in ('post','staffed') for data in groups.values() for _,p in data['SIHAI117 BID']):
+            output.insert(0,'伙伴调查按派驻申请后 300 天、已有驻员提名后 120 天查找。第 150 天未见驻员不能证明先前从未派出。')
+        if bid_days == 240 and any(p=='operation' for data in groups.values() for _,p in data['SIHAI117 BID']):
+            output.insert(0,'按普通提名最长 240 天查找。收集情报可保持 240 天，另外五类的专项偏好只保持 120 天。')
         output.insert(0,'按行动国 → 目标国核对。同名同日只作关联，结案不证明取得情报，复查也可能反映其他来源。')
     return output

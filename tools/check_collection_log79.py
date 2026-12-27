@@ -225,6 +225,7 @@ def report_intents(records, last):
         elif msg.startswith('SIHAI117 TYPE '):
             kind=(stamp,msg.split()[-1])
         elif msg.startswith(('SIHAI92 CREATE ','SIHAI117 REVIEW ','SIHAI117 RESULT ',
+                             'SIHAI158 POST ', 'SIHAI158 POSTCHECK ', 'SIHAI158 NETWORK ',
                              'SIHAI101 VERIFY posted ','SIHAI101 VERIFY superseded ')):
             label=' '.join(msg.split()[1:3])
             pair=msg.split(' ',3)[-1]
@@ -715,7 +716,7 @@ def last_campaign(game, version, edition=None):
                                'SIHAI141 STATION ', 'SIHAI141 REFIT ', 'SIHAI139 FOOD ', 'SIHAI139 REFIT ', 'SIHAI137 REFIT ', 'SIHAI137 DEFER ', 'SIHAI REFIT ', 'SIHAI FRONT late launch cleared warning ',
                                'SIHAI85 PEACE ', 'SIHAI PEACE ', 'SIHAI WAR repeated home loss ')):
             war_records.append((date, message))
-        if MASTER.match(message) or message.startswith(('SIHAI117 ', 'SIHAI118 ', 'SIHAI119 ','SIHAI120 ','SIHAI121 ','SIHAI122 ', 'SIHAI85 COVERT candidate ', 'SIHAI92 CREATE ',
+        if MASTER.match(message) or message.startswith(('SIHAI117 ', 'SIHAI118 ', 'SIHAI119 ','SIHAI120 ','SIHAI121 ','SIHAI122 ', 'SIHAI158 ', 'SIHAI85 COVERT candidate ', 'SIHAI92 CREATE ',
                                'SIHAI123 ', 'SIHAI124 ', 'SIHAI128 ', 'SIHAI129 ', 'SIHAI ACCOUNT ', 'SIHAI CONTAINMENT ', 'SIHAI101 VERIFY ', 'SIHAI79 PARTNER ', 'SIHAI78 COVERT nominated')):
             intent_records.append((date,message))
         elif message.startswith(EVIDENCE_PREFIXES+('SIHAI146 ', 'SIHAI145 ', 'SIHAI144 ', 'SIHAI130 ', 'SIHAI BORDER130 ', 'SIHAI89 MUSTER ', 'SIHAI98 MUSTER ',

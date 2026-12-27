@@ -29,6 +29,7 @@ bool number(Text& s, char delimiter, int& out) {
 struct Record {
     Text day, file, message;
     int serial = 0;
+    Count line_number = 0;
 };
 
 // The game date, event source and message must be from the same log envelope.
@@ -124,6 +125,47 @@ bool flags(Text row, Flags& out) {
     return row.empty();
 }
 
+// These records are per-country attempts, independent of the single
+// galaxy-wide 180-day sample. The same hull may appear in both. The
+// callbacks have no shared public ID, so never join by date or name.
+struct JoinRecords {
+    enum Stage { delivery, already, unavailable, incompatible, request, order, returned, unconfirmed, stages };
+    static constexpr std::array<Text,stages> names={
+        "delivery","already","unavailable","incompatible","request","order","returned","unconfirmed"};
+    std::array<Count,stages> counts{};
+    Count rejected = 0;
+
+    void read(const Record& r, Text s, bool stream) {
+        const auto word=s.substr(0,s.find(' '));
+        std::size_t i=0;
+        while (i<stages && word!=names[i]) ++i;
+        s.remove_prefix(word.size());
+        if (i==stages || r.file!=(i==order?"sihai_fleet136.txt":"sihai_refit.txt") ||
+            !take(s," country=") || s.empty()) {
+            ++rejected;
+            return;
+        }
+        ++counts[i];
+        // The original line retains the country and hull or fleet names.
+        // Avoid printing uncontrolled in-game text to the terminal.
+        if (stream) std::cout << r.day << " JOIN " << word << " 输入第 " << r.line_number << " 行" << std::endl;
+    }
+
+    void report(bool resumed) const {
+        bool any=false;
+        for (auto n:counts) any|=n!=0;
+        if (!any && !rejected) return;
+        std::cout << "逐国合编记录　交付 " << counts[delivery] << "，请求前已归队 " << counts[already]
+                  << "，对象或时机不符 " << counts[unavailable] << "，合编条件不符 " << counts[incompatible]
+                  << "，进入请求分支 " << counts[request] << "，观察到合并令 " << counts[order]
+                  << "，30 天后在原舰队 " << counts[returned] << "，复查未确认 " << counts[unconfirmed] << "。\n"
+                  << "各步独立计数。请求记录在发令前写入，合并令只在隔离版观察且不含目标。归队可能来自原版。"
+                  << "与 180 天样本可能重复，不合计。\n";
+        if (resumed) std::cout << "读档后的合编事件可能来自读档前的请求。\n";
+        if (rejected) std::cout << "合编记录来源或格式不符，排除 " << rejected << " 条。\n";
+    }
+};
+
 struct Run {
     int started = 0, last = 0, ready = 0, previous_open = 0;
     bool resumed = false, broken = false;
@@ -143,6 +185,7 @@ struct Run {
     Count verified = 0, absent = 0, unreadable = 0, conflicts = 0;
     bool navy = false, tracking = false;
     Case active;
+    JoinRecords joins;
 
     // .9 runs immediately after a replacement choice. A reply on another
     // date cannot fill a missing one. Equal totals don't prove identity.
@@ -228,6 +271,7 @@ struct Run {
         if (r.serial < last) broken = true;
         if (r.serial != last) finish_day();
         last = r.serial;
+        if (take(s,"SIHAI156 JOIN ")) { joins.read(r,s,stream); return; }
         if (r.file=="sihai_campaign.txt" && take(s,"SIHAI FRONT national hull lost ")) ++losses;
         if (r.file=="sh_refit139_interrupt") {
             if (take(s,"SIHAI REFIT replacement priority cancelled country=")) ++cancelled;
@@ -381,6 +425,7 @@ struct Run {
             std::cout << "战后另约复查 " << scheduled << "，复查通过 " << admitted << "，复查仍不允许 "
                       << exhausted << "，复查前中断 " << interrupted << "。补造优先期提前终止 "
                       << cancelled << "，不表示船坞撤单。\n";
+        joins.report(resumed);
         if (broken || active.invalid || active.end_seen) {
             std::cerr << "日期、对象观察期或事件顺序不完整，停止归因。\n";
             return 2;
@@ -426,7 +471,7 @@ struct Run {
                       << "，不可读 " << unreadable << "，与逐条记录冲突 " << conflicts << "。\n";
         } else std::cout << "旧观察版本没有独立结案回读，不统计异类首舰之后的同类舰。\n";
         if (incomplete || expired || conflicts) return 2;
-        return partial || unknowns || missing_origin || unanswered || unmatched || absent || unreadable ? 3 : 0;
+        return partial || unknowns || missing_origin || unanswered || unmatched || absent || unreadable || joins.rejected ? 3 : 0;
     }
 };
 } // namespace
@@ -437,12 +482,13 @@ int main(int argc, char** argv) {
     std::ios::sync_with_stdio(false);
     std::cin.tie(nullptr);
     Run run;
-    Count segments=0;
+    Count segments=0, line_number=0;
     std::array<char, 65536> buffer{};
     std::cout << "只读舰队记录。未连接增援命令、船坞订单或扣款接口。" << std::endl;
     while (std::cin.getline(buffer.data(),buffer.size())) {
         if (std::cin.eof()) break; // a partially flushed trailing record
         Record r;
+        r.line_number=++line_number;
         const Text line(buffer.data(),static_cast<std::size_t>(std::cin.gcount()-1));
         if (!parse(line, r)) {
             // A damaged marker must not silently erase a delivery or a timeline boundary.
@@ -455,6 +501,7 @@ int main(int argc, char** argv) {
                     line.find(". SIHAI138 REFIT") != Text::npos ||
                     line.find(". SIHAI139 TRACK") != Text::npos ||
                     line.find(". SIHAI139 REFIT") != Text::npos ||
+                    line.find(". SIHAI156 JOIN ") != Text::npos ||
                     line.find(". SIHAI141 REFIT partial in priority ") != Text::npos ||
                     line.find(". SIHAI REFIT ") != Text::npos ||
                     line.find(". SIHAI NATIVE RESUME") != Text::npos ||

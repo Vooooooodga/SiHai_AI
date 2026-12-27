@@ -53,6 +53,8 @@ def prepare(game, source, dest):
     trace_subject(dest/mod)
     trace_probe(dest/mod)
     trace_pending_inquiries(dest/mod)
+    from observe_post158 import trace_postings
+    trace_postings(dest/mod)
     trace_refit(dest/mod)
     trace_market(dest/mod)
     trace_delivery(dest/mod)

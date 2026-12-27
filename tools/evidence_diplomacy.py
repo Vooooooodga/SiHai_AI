@@ -107,6 +107,13 @@ _GATES = {
     'memory_rival_prepare': ('prepare', '宿敌与过往警告或积怨允许备战评估'),
     'memory_claim_prepare': ('prepare', '重复宣称允许备战评估'),
 }
+# These are vetoes of one option in a draw. They never imply that the
+# recipient rejected all access or that both borders are closed.
+_VETOES = {
+    'access_transit': ('access', '通行限制排除真诚承诺'),
+    'access_renew': ('access', '未满足续约条件，排除真诚承诺'),
+    'border_transit': ('border', '通行限制排除主动开境'),
+}
 _RESULT = {
     'access_sincere': '选择真诚承诺', 'access_private': '答应通行但打算保留拒绝权',
     'access_decline': '拒绝请求', 'access_silent': '保持沉默',
@@ -230,6 +237,9 @@ def _draws(events):
         elif kind == 'GATE' and key in _GATES:
             action, reason = _GATES[key]
             choices[day, pair, action].append((kind, key, reason))
+        elif kind == 'BLOCK' and key in _VETOES:
+            action, reason = _VETOES[key]
+            choices[day, pair, action].append((kind, key, reason))
         elif kind == 'GATE' and key == 'memory_veto_access_draw':
             stats['veto'] += 1
             examples.setdefault('veto', f'{_date(day)} {_names(pair)}，积怨直接阻止了通行承诺的选择。')
@@ -240,7 +250,9 @@ def _draws(events):
     for (day, pair, action), items in choices.items():
         keys = [item[1] for item in items]
         if (items[-1][0] != 'RESULT' or sum(k == 'RESULT' for k, _, _ in items) != 1
-                or ('access_sincere' in keys and any(k == 'GATE' for k, _, _ in items))
+                or ('access_sincere' in keys and any(k in ('GATE','BLOCK') for k, _, _ in items))
+                or ('border_transit' in keys and 'border_unchanged' not in keys)
+                or (any(k == 'BLOCK' for k, _, _ in items) and any(k == 'WEIGHT' for k, _, _ in items))
                 or len(keys) != len(set(keys))):
             stats['ambiguous'] += 1
             continue
@@ -250,15 +262,17 @@ def _draws(events):
         stats['matched' if matched else 'no_context'] += 1
         weighted = any(k == 'WEIGHT' for k, _, _ in items)
         stats['weighted'] += weighted
+        stats['gated'] += any(k in ('GATE','BLOCK') for k, _, _ in items)
         stats['persona'] += any('persona' in key for key in keys)
         stats['memory'] += any('memory' in key for key in keys)
         if result == 'border_open' and reciprocal[day, pair] == 1:
             label += f'，{_date(day+120)} 复查时双方均已开放'
         if matched or result == 'border_open':
-            detail = '、'.join(text for _, _, text in items[:-1])
+            detail = [text for k, _, text in items[:-1] if k in ('GATE','BLOCK')]
             if weighted:
-                detail = _ACTIONS[action]+'的权重受以下因素影响，'+detail
-            examples.setdefault(action, f'{_date(day)} {_names(pair)}，'+(detail+'，' if detail else '')+label+'。')
+                factors = '、'.join(text for k, _, text in items[:-1] if k == 'WEIGHT')
+                detail.append(_ACTIONS[action]+'的已记录乘数有'+factors)
+            examples.setdefault(action, f'{_date(day)} {_names(pair)}，'+'，'.join([*detail,label])+'。')
     if not stats:
         return ['未见可配对的通行或战后选择记录，无法判断性格和记忆对这些选择的影响。']
     lines = [
@@ -268,8 +282,9 @@ def _draws(events):
         f"实际确认开放本方边境 {stats['border_open']} 次。通行承诺不代表已开放，"
         f"补舰优先 {stats['prepare_priority']} 次也不能据此认定舰船已下单。"
     ]
-    if stats['weighted']:
-        lines.append(f"其中 {stats['weighted']} 次有权重记录。乘数作用于选项权重，不能换算成最终选择概率。")
+    if stats['weighted'] or stats['gated']:
+        lines.append(f"其中 {stats['gated']} 次记录了选项资格，{stats['weighted']} 次记录了权重乘数，"
+                     "同一选择可同时有两类记录。资格决定能否选择，乘数不能直接换算成选择概率。")
     return lines + list(examples.values())[:4]
 
 
