@@ -2,6 +2,7 @@
 # the buyer only. A change of owner revokes the planet address via .63/.64.
 sh_mine134_close = {
     remove_country_flag = sh_mine134_due
+    remove_country_flag = sh_mine134_recovering
     if = { limit = { is_variable_set = sh_mine134_workers } clear_variable = sh_mine134_workers }
     if = { limit = { is_variable_set = sh_mine134_local } clear_variable = sh_mine134_local }
     if = { limit = { is_variable_set = sh_mine134_flow } clear_variable = sh_mine134_flow }
@@ -25,8 +26,6 @@ sh_mine134_clear = {
 }
 
 sh_mine134_begin = {
-    sh_mine134_close = yes
-    remove_country_flag = sh_mine134_recovering
     if = {
         limit = {
             is_difficulty > 3
@@ -34,8 +33,14 @@ sh_mine134_begin = {
             sh_speaker = yes
             is_wilderness_empire = no
             is_at_war = no
-            NOR = { has_country_flag = sh_loss has_country_flag = sh_mine134_rest }
+            NOR = {
+                has_country_flag = sh_loss
+                has_country_flag = sh_mine134_rest
+                has_country_flag = sh_mine134_due
+                has_country_flag = sh_mine134_recovering
+            }
         }
+        sh_mine134_close = yes
         # Use the staffed mine with the largest workforce among sites with
         # open jobs. Keep the sample independent of the AI's random choices.
         ordered_owned_colony = {
@@ -138,5 +143,45 @@ sh_mine134_review = {
         }
     }
     if = { limit = { has_country_flag = sh_mine134_due } log = "SIHAI134 MINE invalid" }
-    sh_mine134_close = yes
+    # A positive day-64 reading is a reason to check again at the next
+    # inquiry. Retain the three original baselines, never the later reading.
+    if = {
+        limit = { has_country_flag = sh_mine134_recovering }
+        clear_variable = sh_mine134_after
+    }
+    else = { sh_mine134_close = yes }
+}
+
+# Country ROOT. Only write a fresh national balance if the original mine
+# still has more employed miners AND a larger positive local surplus.
+# No fallback to another colony when the ownership callbacks revoke the tag.
+sh_mine134_recheck = {
+    if = { limit = { is_variable_set = sh_mine134_after } clear_variable = sh_mine134_after }
+    if = {
+        limit = { sh_028_active = yes sh_inquiry28_local = yes }
+        every_owned_colony = {
+            limit = { exists = planet planet = { sh_mine134_same = yes } }
+            planet = {
+                sh_mine134_read = yes
+                if = {
+                    limit = {
+                        is_variable_set = sh_mine134_employed
+                        is_variable_set = sh_mine134_balance
+                        check_variable = { which = sh_mine134_balance value > 0 }
+                        root = {
+                            check_variable = { which = sh_mine134_workers value < prev.sh_mine134_employed }
+                            check_variable = { which = sh_mine134_local value < prev.sh_mine134_balance }
+                        }
+                    }
+                    root = {
+                        export_trigger_value_to_variable = {
+                            trigger = resource_income_compare parameters = { resource = minerals }
+                            variable = sh_mine134_after
+                        }
+                    }
+                }
+                sh_mine134_clear = yes
+            }
+        }
+    }
 }

@@ -98,6 +98,7 @@ sh_view28_fleet_end = {
     # Lost contact and stale readings interrupt a comparison. Keep
     # dated impressions for inquiries, and never shorten the pair cooldown.
     # A live return to parity still needs its baseline in sh_trend_observe.
+    remove_country_flag = sh143_navy@$PEER$
     if = {
         limit = { NOT = { sh_trend_fresh = { PEER = $PEER$ INTEL = relative_fleet } } }
         sh_trend_clear_axis = { AXIS = fleet PEER = $PEER$ }

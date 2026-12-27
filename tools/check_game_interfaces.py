@@ -709,9 +709,19 @@ def check_inquiry(events, effects, triggers):
            and has(review,'sh_mine134_same = yes','which = sh_mine134_workers value >= prev.sh_mine134_employed',
                    'which = sh_mine134_local value >= prev.sh_mine134_balance','which = sh_mine134_after value <= sh_mine134_flow',
                    'sh_mine134_clear = yes','sh_mine134_close = yes')
-           and has(effects['sh_inquiry28_compare'],'remove_country_flag = sh_mine134_recovering',
-                   'flag = sh_inquiry28_pause days = 28')
-           and not re.search(r'\b(?:add_resource|set_colony_type|check_planet_employment|random_\w+) =',begin+review),
+           and has(effects['sh_inquiry28_compare'],'sh_mine134_recheck = yes',
+                   'remove_country_flag = sh_mine134_recovering',
+                   'which = sh_mine134_after value > sh_mine134_flow',
+                   'flag = sh_inquiry28_pause days = 28','sh_mine134_close = yes')
+           and has(effects['sh_mine134_recheck'],'sh_inquiry28_local = yes','sh_mine134_same = yes',
+                   'sh_mine134_read = yes','which = sh_mine134_workers value < prev.sh_mine134_employed',
+                   'which = sh_mine134_local value < prev.sh_mine134_balance',
+                   'variable = sh_mine134_after','sh_mine134_clear = yes')
+           and has(effects['sh_review_quote'],'is_variable_set = sh_mine134_workers',
+                   'NOR = { has_country_flag = sh_mine134_due has_country_flag = sh_mine134_recovering }',
+                   'sh_mine134_close = yes')
+           and not re.search(r'\b(?:add_resource|set_colony_type|check_planet_employment|random_\w+) =',
+                             begin+review+effects['sh_mine134_recheck']),
            'Review local mineral evidence, expiry or ownership')
     print('Mineral reply declarations: explicit AI commitments, one +12 retry, source deadline',remaining,
           'days left, delayed reviews',waits)
@@ -1317,6 +1327,8 @@ def check_reports(base, local, events, links, ids, docs):
             pieces(block,'has_country_flag = '+key)
     check_player_border(bodies, triggers, effects, links)
     pieces(triggers['sh_journal59_opt_in'],'sh_journal59_mail_free = yes','sh_player28_peer = yes')
+    expect([k for k,v in links if v=='sihaiwater.301']==['on_sign_commercial_pact'],
+           'A research signature must not start or reset the commercial appointment')
     pieces(bodies[301], 'id = sihaiwater.302 days = 100 scopes = { from = from }',
            'id = sihaiwater.302 days = 100 scopes = { from = root }')
     pieces(bodies[143],'has_commercial_pact = from','has_research_agreement = from','NOT = { is_at_war_with = from }')

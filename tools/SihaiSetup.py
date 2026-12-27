@@ -9,7 +9,7 @@ import sys
 sys.dont_write_bytecode = True
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE/'tools' if (HERE/'tools/build_collection.py').is_file() else HERE))
-from build_collection import ROOT, build, missing, workshop_for
+from build_collection import EDITION, ROOT, build, missing, workshop_for
 
 
 def main():
@@ -17,7 +17,7 @@ def main():
     from tkinter import filedialog, messagebox, ttk
 
     root = tk.Tk()
-    root.title('四海 AI · 本地合集生成器')
+    root.title('四海 AI '+EDITION+' · 本地合集生成器')
     panel = ttk.Frame(root,padding=20)
     panel.pack(fill='both',expand=True)
     panel.columnconfigure(0,weight=1)
@@ -82,7 +82,8 @@ def main():
             button.configure(state='normal')
         if ok:
             status.set('已生成。请把下列文件夹中的两项复制到游戏用户目录的 mod 下。\n'+msg)
-            messagebox.showinfo('生成成功',status.get()+'\n\n新建播放集，只启用「四海 AI · 本地合集（单机）」。生成文件仅限本机使用。',parent=root)
+            messagebox.showinfo('生成成功',status.get()+'\n\n新建播放集，只启用「四海 AI · 本地合集（单机）」。'
+                                '进局后在国家修正中核对「'+EDITION+' 合集」。生成文件仅限本机使用。',parent=root)
         else:
             status.set('生成失败。请勿安装本次输出。')
             messagebox.showerror('未完成',msg,parent=root)

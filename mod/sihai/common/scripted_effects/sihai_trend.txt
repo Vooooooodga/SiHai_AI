@@ -110,11 +110,19 @@ sh_trend69_measure = {
     }
 }
 
-# Retire discretionary preparations at war entry and exit. Let old pair
-# baselines age out without walking contacts, touching claims or moving fleets.
+# A principal can enter a short war without the normal join callback.
+# Cancel only this observer's spending authorizations. Dated impressions,
+# comparison baselines and claims still age out on their usual schedules.
 sh_trend69_suspend = {
     sh_mask45_clear = yes
     sh_trend69_release = yes
+    if = {
+        limit = { has_country_flag = sh_any_assessment }
+        every_relation = {
+            limit = { prev = { has_country_flag = sh143_navy@prev } }
+            prev = { remove_country_flag = sh143_navy@prev }
+        }
+    }
     remove_country_flag = sh_trend_ports
     remove_country_flag = sh_trend_patrol
     remove_country_flag = sh_trend69_regroup

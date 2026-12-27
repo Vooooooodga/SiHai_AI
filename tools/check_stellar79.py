@@ -203,6 +203,15 @@ def check_fleet_evidence(route, budgets):
              'NOT = { has_stale_intel = { who = from intel = relative_fleet } } OR = { '+weaker+' '+holding+' }')
     contains(one(assess, 'else'), 'sh_view28_fleet_end = { PEER = from } remove_country_flag = sh_outmatched@from',
              'set_timed_country_flag = { flag = sh_parity@from days = 730 }')
+    age = source(CORE,'common/scripted_effects/sihai_age.txt')
+    watch = source(CORE,'common/scripted_effects/sihai_vigilance.txt')
+    contains(one(age,'sh_date_assessment'),'set_timed_country_flag = { flag = sh143_navy@from days = 240 }')
+    contains(one(age,'sh_erase_assessment'),'remove_country_flag = sh143_navy@$PARTY$')
+    contains(one(watch,'sh_view28_fleet_end'),'remove_country_flag = sh143_navy@$PEER$')
+    contains(one(source(CORE,'common/scripted_effects/sihai_trend.txt'),'sh_trend69_suspend'),
+             'prev = { remove_country_flag = sh143_navy@prev }')
+    contains(one(source(CORE,'common/scripted_triggers/sihai_stakes.txt'),'sh_contact_memory'),
+             'has_country_flag = sh143_navy@$PEER$')
     # The operation template is attached later in collection assembly.
     template = source(ROOT, 'integrations/local_templates/sihai_operation92.txt')
     review, = [body for key,body in top(template) if key == 'country_event'
@@ -210,7 +219,7 @@ def check_fleet_evidence(route, budgets):
     follow = one(review, 'immediate')
     contains(follow, 'NOT = { sh_trend_fresh = { PEER = from INTEL = relative_fleet } }',
              'NOR = { '+weaker+' '+holding+' } } sh_view28_fleet_end = { PEER = from }',
-             'has_country_flag = sh_read_short@from OR = { AND = { has_country_flag = sh_defend@from '
+             'has_country_flag = sh143_navy@from has_country_flag = sh_read_short@from OR = { AND = { has_country_flag = sh_defend@from '
              'has_country_flag = sh_outmatched@from NOT = { has_country_flag = sh_parity@from } '+weaker+
              ' } AND = { has_country_flag = sh_parity@from NOR = { has_country_flag = sh_defend@from '
              'has_country_flag = sh_outmatched@from } '+holding+' } } }')
@@ -220,7 +229,8 @@ def check_fleet_evidence(route, budgets):
     route = masked(route)
     contains(one(route,'sh_intel123_rearm'), 'has_country_flag = sh_any_assessment',
              'sh_mask80_route = yes', 'any_neighbor_country = { sh128_pair = yes }')
-    contains(one(route,'sh128_pair'), 'prev = { has_country_flag = sh_read_short@prev '
+    contains(one(route,'sh128_pair'), 'has_country_flag = sh143_navy@prev',
+             'prev = { has_country_flag = sh_read_short@prev '
              'OR = { has_country_flag = sh_defend@prev has_country_flag = sh_parity@prev } '
              'NOT = { AND = { has_country_flag = sh_defend@prev has_country_flag = sh_parity@prev } } '
              'NOR = { has_non_aggression_pact = prev has_commercial_pact = prev has_defensive_pact = prev '
@@ -233,7 +243,8 @@ def check_fleet_evidence(route, budgets):
     contains(one(route,'sh128_alarm'), 'sh_intel123_rearm = yes any_neighbor_country = { sh128_disadvantage = yes '
              'prev = { OR = { has_country_flag = sh_incoming_claim@prev AND = { '
              'has_country_flag = sh_hurt28_invaded@prev NOT = { has_country_flag = sh_hurt28_relief@prev }')
-    contains(one(route,'sh128_ship_bias'), 'sh_intel123_rearm = yes sh128_alarm = no sh132_dispatch = no')
+    contains(one(route,'sh128_ship_bias'), 'sh_intel123_rearm = yes', 'sh128_alarm = no', 'sh132_dispatch = no',
+             'NOT = { has_country_flag = sh_w30_hold }', 'sh_posture42_hold = no')
     need(compact(one(route,'sh132_dispatch')) == 'has_country_flag = sh_dispatch28_fund '
          'stellarai_managed_empire = yes sh_mask80_route = yes sh_dispatch28_budget = yes',
          'Check temporary priority after an allied warning')

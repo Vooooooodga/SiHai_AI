@@ -117,6 +117,7 @@ END {
     nominate=matchFirst=matchFinish=otherFinish=matchedPeace=entered=urgent=edgeScored=0
     scheduled=small=commodore=normal=roster=shadow=crime=subj=fed=hive=machine=probe=blocked=baseline=review=pacts=empty=0
     segment++
+    edition=""
     prep130=follow130=seen130=miss130=rest130=terms130=mail130=reply130=invite130=0
     war131=review131=locked131=expired131=grants131=0
     for (k132 in note132) delete note132[k132]
@@ -124,6 +125,10 @@ END {
     for (key131 in checks131) delete checks131[key131]
     start=($0 ~ /\. SIHAI START 1\.1\.0 single player$/)
     registerAI=(start && day==regDay && segment==1)
+  }
+  if (/\. SIHAI COLLECTION [0-9.]+ RC[0-9]+$/) {
+    edition=$0
+    sub(/^.*\. SIHAI COLLECTION /,"",edition)
   }
   if (/\. SIHAI REGISTER 1\.1\.0 first eligible AI$/) { registerAI=1; regDay=day }
   if (/\. SIHAI130 PREP (observe|contest) /) prep130++
@@ -176,6 +181,13 @@ END {
     note132["navy142 " n142]++
     if (n142 ~ /^unconfirmed /) note132["navy142 unknown"]++
     note132["navy142"]++
+  }
+  if (/\. SIHAI143 NAVY (funded alloys|funded food|received) country=/) {
+    n143=$0
+    sub(/^.*\. SIHAI143 NAVY /,"",n143)
+    sub(/ country=.*/,"",n143)
+    note132["navy143 " n143]++
+    note132["navy143"]++
   }
   if (/\. SIHAI141 REFIT (interrupted before decision|new loss after interruption|two losses|one of two at review|two at review|pair priority|partial in priority|two in priority|alternate yard) country=/) {
     r141=$0
@@ -494,6 +506,10 @@ END {
   if (note132["refit141"]) {
     printf "复战中断待审 %d，提前受理新战损 %d，仅凭轨道环或巨型船坞进入补造优先 %d。\n",note132["refit141 interrupted before decision"],note132["refit141 new loss after interruption"],note132["refit141 alternate yard"]
     printf "至少两次同型战损 %d，复查仅一艘在役 %d，至少两艘在役 %d，选择补造 %d。优先期部分交付 %d，凑齐两艘 %d，含先前订单。\n",note132["refit141 two losses"],note132["refit141 one of two at review"],note132["refit141 two at review"],note132["refit141 pair priority"],note132["refit141 partial in priority"],note132["refit141 two in priority"]
+  }
+  if (edition!="") print "本局合集标识",edition
+  if (note132["navy143"]) {
+    printf "补舰已扣费并收到材料，合金 %d 笔，食物 %d 笔。同国优先期内随后收到同类新舰 %d 次。每笔最多记一次，可能来自更早的订单。\n",note132["navy143 funded alloys"],note132["navy143 funded food"],note132["navy143 received"]
   }
   if (note132["navy142"]) {
     printf "战后请求战略重算 %d 次。造舰材料采购按第一项原因计，补舰 %d，动员 %d，玩家预警 %d，潜伏者 %d，警报 %d，常规军情 %d。\n",note132["navy142 refresh requested"],note132["navy142 reason refit"],note132["navy142 reason muster"],note132["navy142 reason warning"],note132["navy142 reason secret"],note132["navy142 reason alarm"],note132["navy142 reason intel"]

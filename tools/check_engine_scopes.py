@@ -1112,6 +1112,25 @@ def check_scopes(mod, docs, base, profile=None, collection=None):
         if len(ship_market) != 1:
             raise ValueError('Check generated ship reserve market entry')
         check_role(ship_market[0], 'effect')
+        # The instrumented .283 lives in the inspected core. Its two
+        # short-lived payment witnesses are in the generated market only.
+        def receipts(rows, path=()):
+            for key, value, _ in rows:
+                if not isinstance(value, list):
+                    continue
+                if key == 'set_timed_country_flag' and named(value,'flag') == 'sh143_obs_paid':
+                    yield path, named(value,'days')
+                yield from receipts(value, path+(key,))
+        witnesses=list(receipts(ship_market[0]))
+        if (mod/'events/sihai_fleet136.txt').is_file():
+            if (witnesses != [(('if','if','if','if'),'90'), (('if','else_if','if','if'),'90')]
+                    or ('country','sh143_obs_paid') not in used_flags):
+                raise ValueError('Review observer-only hull payment proof')
+            written.add(('country','sh143_obs_paid'))
+            absent.discard(('country','sh143_obs_paid'))
+            print('Verified observer-only payment writers for replacement delivery.')
+        elif witnesses:
+            raise ValueError('Observer-only hull payment marker in player collection')
         if roles == count_before or side_issues:
             raise ValueError('Check generated market call roles: '+str(sorted(side_issues)))
         print('Additional market command roles examined:',roles-count_before)

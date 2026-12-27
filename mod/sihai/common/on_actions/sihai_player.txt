@@ -1,3 +1,4 @@
+# Only a commercial pact starts the automatic 100-day review.
+# Research partners can request a visit through the journal (.5900).
 on_sign_commercial_pact = { events = { sihaiwater.301 } }
-on_sign_research_pact = { events = { sihaiwater.301 } }
 on_yearly_pulse_country = { events = { sihaiwater.13000 } }

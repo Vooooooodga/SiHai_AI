@@ -15,6 +15,23 @@ from stage_collection79 import stage
 
 NAME = 'sihai_collection_462'
 LABEL = '四海 AI · 本地合集（单机）'
+EDITION = '1.1.0 RC12'
+
+
+def mark_collection(rel, raw, version):
+    """Only the merged mod carries this identifier. Leave save keys intact."""
+    if rel == 'events/sihai_start.txt':
+        for text in ('START '+version+' single player', 'NATIVE RESUME '+version):
+            start = ('log = "SIHAI '+text+'"').encode()
+            need(raw.count(start) == 1, '请检查开局和读档入口')
+            raw = raw.replace(start, start+('\n        log = "SIHAI COLLECTION '+EDITION+'"').encode())
+    elif rel.startswith('localisation/') and rel.endswith('.yml'):
+        lang = rel.split('/')[1]
+        if rel == f'localisation/{lang}/sihai_l_{lang}.yml':
+            need(raw.count(version.encode()) == 5, '请核对候选版显示位置 '+lang)
+            label = EDITION+' 合集' if lang == 'simp_chinese' else EDITION
+            raw = raw.replace(version.encode(), label.encode())
+    return raw
 
 
 def collect(profile):
@@ -181,6 +198,7 @@ def build(game, ws, out):
     for ident in WORKSHOP.values():
         ordinary(ws/ident,directory=True)
     version, _ = sources()
+    need(EDITION.startswith(version+' '), '生成器与四海版本不一致')
     # Only our temporary profile is removed. No personal userdir or playset.
     with tempfile.TemporaryDirectory(prefix='sh-',dir=parent) as tmp:
         profile = Path(tmp)/'inputs'
@@ -192,9 +210,13 @@ def build(game, ws, out):
             target = base/rel
             target.parent.mkdir(parents=True,exist_ok=True)
             need(target.resolve().is_relative_to(base),'输出路径异常')
+            data = mark_collection(rel, src.read_bytes(), version)
             with target.open('xb') as f:
-                f.write(src.read_bytes())
-            need(target.read_bytes()==src.read_bytes(), '文件读回失败 '+rel)
+                f.write(data)
+            need(target.read_bytes()==data, '文件读回失败 '+rel)
+        need(read(base,'events/sihai_start.txt').count('SIHAI COLLECTION '+EDITION) == 2 and
+             EDITION+' 合集' in read(base,'localisation/simp_chinese/sihai_l_simp_chinese.yml'),
+             '合集版本提示未写入')
         # Recheck the actual flattened files. Keep the launcher descriptor
         # absent until every check passes. No dlc_load.json in player output.
         key = 'mod/'+NAME+'.mod'
@@ -240,7 +262,7 @@ def build(game, ws, out):
             with p.open('xb') as f:
                 f.write(data.encode('utf-8'))
             need(p.read_bytes()==data.encode('utf-8'),'描述文件读回失败')
-    print(f'已生成 {len(files)} 个资源文件。仅限本机自用，请勿上传或转发。')
+    print(f'四海 AI {EDITION} 已生成 {len(files)} 个资源文件。仅限本机自用，请勿上传或转发。')
     print('请复制以下目录内的两项到游戏用户目录的 mod 文件夹')
     print(dest/'mod')
     print('在独立播放集中只启用「'+LABEL+'」。尚未经实机验证。')

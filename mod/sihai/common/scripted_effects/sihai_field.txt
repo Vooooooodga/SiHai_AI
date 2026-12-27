@@ -62,6 +62,8 @@ sh_late_exposure_check = {
 # Only the one-day fleet recheck after matching completion may write
 # an empty reading. Never rate deployment, a timeout or disappearance.
 sh_inconclusive = {
+    # The completed investigation still has no fresh fleet reading.
+    remove_country_flag = sh143_navy@from
     if = {
         limit = { is_difficulty > 1 }
         remove_country_flag = sh_empty@from

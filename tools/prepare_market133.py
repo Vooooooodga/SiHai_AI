@@ -157,6 +157,54 @@ sh_mode30_supply = yes"""
     return src.replace(cover, routines+cover.replace(original, choice))
 
 
+def committed_lots(body, root):
+    """A small, paid replenishment margin for a live naval commitment.
+
+    For small navies the normal target is below the minimum *opening*
+    stock for postwar replacement. Aim for one small batch over that
+    minimum, without raising the batch cap or bypassing any price check.
+    Stellar multiplies the food target by two. Never change a mixed navy.
+    """
+    variables = masked(read(root, 'common/scripted_variables/stellarai_vars_market.txt'))
+    for name, level in (('small_buffer', 500), ('small_batch', 100),
+                        ('medium_navy_capacity', 200), ('food_mineral_buffer_mult', 2)):
+        need(re.findall(r'(?m)^[ \t]*@stellarai_market_'+name+r'\s*=\s*(\S+)', variables) == [str(level)],
+             '请复核舰材采购参数 '+name)
+    entry = '  if = {\n   limit = { stellarai_alloy_navy = yes }'
+    need(body.count(entry) == 1 and
+         body.index('value = @stellarai_market_medium_batch') < body.index(entry) <
+         body.index('script = stellarai/market_ship_resource') and
+         compact(body).count('RESOURCE=foodBUFFER_MULT=@stellarai_market_food_mineral_buffer_mult') == 1,
+         '请复核舰材单批上限和食物换算')
+    margin = '''  if = {
+   limit = {
+    is_variable_set = sh142_bid
+    max_naval_capacity < @stellarai_market_medium_navy_capacity
+    stellarai_mineral_navy = no
+   }
+   if = {
+    limit = { check_variable = { which = sh142_bid value = 1 } }
+    if = {
+     limit = { stellarai_alloy_navy = yes stellarai_food_navy = no }
+     set_variable = { which = stellarai_market_buffer value = 1300 }
+    }
+    else_if = {
+     limit = { stellarai_food_navy = yes stellarai_alloy_navy = no }
+     set_variable = { which = stellarai_market_buffer value = 800 }
+    }
+   }
+   else_if = {
+    limit = {
+     check_variable = { which = sh142_bid value = 2 }
+     stellarai_alloy_navy = yes stellarai_food_navy = no
+    }
+    set_variable = { which = stellarai_market_buffer value = 550 }
+   }
+  }
+'''
+    return body.replace(entry, margin+entry)
+
+
 def ship_market(root):
     """Let an active fleet commitment use Stellar's own last purchase slot.
 
@@ -262,10 +310,14 @@ def ship_market(root):
     for key in ('paid','received','old_trade',*('old_'+x for x in MATERIALS)):
         finish += '  if = { limit = { is_variable_set = sh142_'+key+' } clear_variable = sh142_'+key+' }\n'
     finish += ' }\n'
-    # Search actual yards only after selecting a motive. Never broaden
-    # the normal Stellar path or let a lapsed Sihai task authorize a buy.
-    allowed = reasons[:-1] + ' AND = { is_variable_set = sh142_bid sh_refit141_yard = yes }\n   }'
-    body = original[original.index('{')+1:-1]
+    # sh135_build_* already checks a yard for the lost hull. A separate
+    # muster or warning must not inherit eligibility from that loss.
+    allowed = reasons[:-1] + ''' AND = {
+     is_variable_set = sh142_bid
+     OR = { check_variable = { which = sh142_bid value = 1 } sh_yard_alternative = yes }
+    }
+   }'''
+    body = committed_lots(original[original.index('{')+1:-1], root)
     return SHIP_BUY+' = {\n'+extra+body.replace(limit, limit.replace(reasons, allowed)+'\n'+start, 1)+finish+'}\n'
 
 

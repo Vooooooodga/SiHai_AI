@@ -238,6 +238,7 @@ sh128_pair = {
         }
         sh_trend_fresh = { PEER = prev INTEL = relative_fleet }
         relative_power = { who = prev category = fleet value <= equivalent }
+        has_country_flag = sh143_navy@prev
     }
 }
 sh128_disadvantage = {
@@ -272,6 +273,10 @@ sh128_ship_bias = {
     sh_intel123_rearm = yes
     sh128_alarm = no
     sh132_dispatch = no
+    # Ordinary military preference yields to a financial pause. The separate
+    # same-neighbour alarm and an authenticated allied dispatch stay intact.
+    NOT = { has_country_flag = sh_w30_hold }
+    sh_posture42_hold = no
 }
 sh_mask80_route = {
     has_country_flag = sh_stellar79

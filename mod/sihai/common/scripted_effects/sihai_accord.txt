@@ -45,6 +45,17 @@ sh_request_access = {
             base = 1
             modifier = { factor = 0.4 root = { sh_contested79 = { PEER = prev } } }
             modifier = { factor = 1.35 root = { sh_anchor79_interest = { PEER = prev } } }
+            # Same welcome as .7420. Only rank this human among eligible
+            # recipients. Never count a patrol consultation twice.
+            modifier = { factor = 1.5 sh_player28 = yes root = { has_country_flag = sh_border130_talk@prev } }
+            modifier = {
+                factor = 1.2
+                sh_player28 = yes
+                root = {
+                    has_country_flag = sh_border130_consult@prev
+                    NOT = { has_country_flag = sh_border130_talk@prev }
+                }
+            }
             # Baseline peers get the same new weights as an Ensign human.
             # A reservation increases the odds of waiting in .7420. In this
             # partner draw the corresponding reciprocal is rounded to 0.001.

@@ -3,6 +3,15 @@ sh_end_quote = {
     remove_country_flag = sh_quote_wait
 }
 sh_review_quote = {
+    # Monthly .6 also runs when no inquiry is possible. Retire orphaned
+    # baselines after either timer expires, never during a newer sample.
+    if = {
+        limit = {
+            is_variable_set = sh_mine134_workers
+            NOR = { has_country_flag = sh_mine134_due has_country_flag = sh_mine134_recovering }
+        }
+        sh_mine134_close = yes
+    }
     if = {
         limit = { has_country_flag = sh_quote_case }
         if = {
@@ -25,7 +34,10 @@ sh_inquiry28_end = {
     sh_tight140_end = yes
     remove_country_flag = sh_inquiry28_pause
     remove_country_flag = sh_inquiry28_urgent
-    remove_country_flag = sh_mine134_recovering
+    if = {
+        limit = { has_country_flag = sh_mine134_recovering NOT = { has_country_flag = sh_mine134_due } }
+        sh_mine134_close = yes
+    }
 }
 # No passive flag can open a second transaction. A short hold is released
 # on a new pact shock, a government/war interruption or a recovered balance.
@@ -87,27 +99,36 @@ sh_inquiry28_screen = {
 # review cannot consume the opportunity to ask again indefinitely.
 sh_inquiry28_compare = {
     if = {
-        limit = { sh_028_active = yes sh_inquiry28_local = yes }
+        limit = { has_country_flag = sh_mine134_recovering NOT = { has_country_flag = sh_mine134_due } }
+        sh_mine134_recheck = yes
         remove_country_flag = sh_mine134_recovering
-        random_list = {
-            45 = {
-                modifier = { factor = 1.5 has_country_flag = sh_self_supply }
-                modifier = { factor = 1.3 has_country_flag = sh_gain_minerals }
-                modifier = { factor = 0.6 has_country_flag = sh_cost_minerals }
-                modifier = { factor = 0.75 is_xenophile = yes }
-                modifier = { factor = 1.35 is_xenophobe = yes }
-                # Skip this opportunity only. The next monthly check is free.
-                set_timed_country_flag = { flag = sh_inquiry28_pause days = 28 }
-                log = "SIHAI134 MINE waited"
-                log = "SIHAI REPORT leave room for local mining"
+        if = {
+            limit = {
+                is_variable_set = sh_mine134_after
+                is_variable_set = sh_mine134_flow
+                check_variable = { which = sh_mine134_after value > sh_mine134_flow }
             }
-            55 = {
-                modifier = { factor = 1.4 has_country_flag = sh_open_trade }
-                modifier = { factor = 1.25 is_megacorp = yes }
-                log = "SIHAI134 MINE external"
-                log = "SIHAI REPORT no local hold"
+            random_list = {
+                45 = {
+                    modifier = { factor = 1.5 has_country_flag = sh_self_supply }
+                    modifier = { factor = 1.3 has_country_flag = sh_gain_minerals }
+                    modifier = { factor = 0.6 has_country_flag = sh_cost_minerals }
+                    modifier = { factor = 0.75 is_xenophile = yes }
+                    modifier = { factor = 1.35 is_xenophobe = yes }
+                    # Skip this opportunity only. The next monthly check is free.
+                    set_timed_country_flag = { flag = sh_inquiry28_pause days = 28 }
+                    log = "SIHAI134 MINE waited"
+                    log = "SIHAI REPORT leave room for local mining"
+                }
+                55 = {
+                    modifier = { factor = 1.4 has_country_flag = sh_open_trade }
+                    modifier = { factor = 1.25 is_megacorp = yes }
+                    log = "SIHAI134 MINE external"
+                    log = "SIHAI REPORT no local hold"
+                }
             }
         }
+        sh_mine134_close = yes
     }
 }
 sh_inquiry28_external = {

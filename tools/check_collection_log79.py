@@ -26,6 +26,14 @@ def date_text(stamp):
 def report_war_windows(records, start, last):
     # Count callbacks, never infer distinct wars from a country's master mode.
     # Activity after the 100th anniversary does not enter either window.
+    # Keep a cross-window receipt in the full-run count, even when a
+    # purchase on one side of the 50-year boundary delivers on the other.
+    evidence = Counter(m[1] for stamp,msg in records if stamp < (start[0]+100,*start[1:])
+                       and (m := re.fullmatch(r'SIHAI143 NAVY (funded alloys|funded food|received) country=.+',msg)))
+    if evidence:
+        print('观察期内补舰扣费与入账已确认，合金',evidence['funded alloys'],'食物',evidence['funded food'],
+              '同一国家在本次优先期内随后收到同类新舰',evidence['received'],
+              '次。每笔最多记一次，可能来自更早的订单。')
     for offset in (0, 50):
         lower = (start[0]+offset, *start[1:])
         upper = (lower[0]+50, *lower[1:])
@@ -548,11 +556,13 @@ def review_log(path):
         raise ValueError('同一段内日期倒退，停止配对')
     print('仅分析最近一段四海事件，不验收安装或退出。',marker,
           date_text(segment[0][0]),'至',date_text(segment[-1][0]))
+    editions=[msg.removeprefix('SIHAI COLLECTION ') for _,msg in segment if msg.startswith('SIHAI COLLECTION ')]
+    print('合集标识',editions[0] if len(editions)==1 else '未记录或不唯一，无法确认候选编号')
     report_war_windows(segment,segment[0][0],segment[-1][0])
     report_outcomes130(segment,segment[-1][0])
 
 
-def last_campaign(game, version):
+def last_campaign(game, version, edition=None):
     # The game process may host several campaigns. A reload, even into
     # the same date, discards all earlier evidence for this assessment.
     start = last = first_master = last_master = None
@@ -585,7 +595,7 @@ def last_campaign(game, version):
         if MASTER.match(message):
             first_master = first_master or date
             last_master = date
-        if message.startswith(('SIHAI FRONT entered ', 'SIHAI FRONT national hull lost ', 'SIHAI142 NAVY ',
+        if message.startswith(('SIHAI FRONT entered ', 'SIHAI FRONT national hull lost ', 'SIHAI142 NAVY ', 'SIHAI143 NAVY ',
                                'SIHAI141 STATION ', 'SIHAI141 REFIT ', 'SIHAI139 FOOD ', 'SIHAI139 REFIT ', 'SIHAI137 REFIT ', 'SIHAI137 DEFER ', 'SIHAI REFIT ', 'SIHAI FRONT late launch cleared warning ',
                                'SIHAI85 PEACE ', 'SIHAI PEACE ', 'SIHAI WAR repeated home loss ')):
             war_records.append((date, message))
@@ -611,6 +621,11 @@ def last_campaign(game, version):
         print('同一进程出现多个战局起点。只描述最近一段，不作为独立新局验收。')
     fresh = marker == f'SIHAI START {version} single player'
     matched = fresh or marker == f'SIHAI NATIVE RESUME {version}'
+    observed = {msg:n for msg,n in counts.items() if msg.startswith('SIHAI COLLECTION ')}
+    if edition or observed:
+        agrees = bool(edition and observed == {'SIHAI COLLECTION '+edition:1})
+        print('脚本中的合集标识',edition,'最近一局',observed,'一致' if agrees else '未能确认')
+        matched = matched and agrees
     print('最近一局', marker or '缺少带日期的开局或读档记录', date_text(start),
           '描述符版本', version, '匹配' if matched else '无法确认匹配')
     if not start:
@@ -908,7 +923,21 @@ def report(user):
     version=re.findall(r'(?m)^version="([^"]+)"',descriptor)
     if len(version)!=1 or version[0] not in VERSIONS:
         raise ValueError('Unknown test version')
-    verified = last_campaign(text['game'],version[0])
+    edition = None
+    if path == user/flat and version[0]=='1.1.0':
+        entry = inner.parent/'events/sihai_start.txt'
+        if entry.is_symlink() or not entry.is_file() or not entry.resolve().is_relative_to(inner.parent.resolve()):
+            raise ValueError('无法核对合集开局和读档入口')
+        ids = re.findall(r'(?m)^\s*log\s*=\s*"SIHAI COLLECTION ([^"]+)"',entry.read_text(encoding='utf-8-sig'))
+        if ids:
+            if len(ids)!=2 or ids[0]!=ids[1] or not ids[0].startswith(version[0]+' '):
+                raise ValueError('开局、读档与描述符中的合集编号不一致')
+            edition = ids[0]
+        else:
+            print('此版没有候选编号，不可用作带编号版本的验收。')
+    verified = last_campaign(text['game'],version[0],edition)
+    if path == user/flat and version[0]=='1.1.0' and not edition:
+        verified = False
     if errors.strip():
         print('未通过。错误日志非空，工坊路径提示也计入。')
     if missing:

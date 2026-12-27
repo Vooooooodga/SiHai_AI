@@ -10,6 +10,7 @@ sh_erase_assessment = {
     remove_country_flag = sh_science_even@$PARTY$
     remove_country_flag = sh_verify_position@$PARTY$
     remove_country_flag = sh_read_short@$PARTY$
+    remove_country_flag = sh143_navy@$PARTY$
     remove_country_flag = sh_read_mid@$PARTY$
     remove_country_flag = sh_parity@$PARTY$
     remove_country_flag = sh_outmatched@$PARTY$
@@ -30,6 +31,24 @@ sh_date_assessment = {
     remove_country_flag = sh_read_mid@from
     remove_country_flag = sh_any_assessment
     set_timed_country_flag = { flag = sh_read_short@from days = 240 }
+    # An impression can survive loss of intel or a new pact. Only a new
+    # peacetime assessment of this neighbour authorizes extra naval spending.
+    remove_country_flag = sh143_navy@from
+    if = {
+        limit = {
+            is_at_war = no
+            is_neighbor_of = from
+            NOR = {
+                has_non_aggression_pact = from
+                has_commercial_pact = from
+                has_defensive_pact = from
+                is_in_federation_with = from
+                is_overlord_to = from
+                has_overlord = from
+            }
+        }
+        set_timed_country_flag = { flag = sh143_navy@from days = 240 }
+    }
     set_timed_country_flag = { flag = sh_read_mid@from days = 450 }
     set_timed_country_flag = { flag = sh_any_assessment days = 735 }
 }
@@ -42,6 +61,7 @@ sh_forget_fleet_views = {
                 root = {
                     OR = {
                         has_country_flag = sh_parity@prev
+                        has_country_flag = sh143_navy@prev
                         has_country_flag = sh_outmatched@prev
                         has_country_flag = sh_economy_even@prev
                         has_country_flag = sh_science_even@prev

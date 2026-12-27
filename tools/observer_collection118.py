@@ -135,6 +135,35 @@ def trace_market(mod):
         key = 'SIHAI142 NAVY reason '+why
         need(text.count(key+'"') == 1, 'Review naval motive '+why)
         text = text.replace(key+'"', key+' country=[Root.GetName]"')
+    # A paid purchase and a completed hull in the same active case are
+    # stronger than a country-name join. Neither reveals the ordering date.
+    for good in ('alloys', 'food'):
+        paid = 'log = "SIHAI142 NAVY paid '+good+' country=[Root.GetName]"'
+        need(text.count(paid) == 1, 'Review naval receipt '+good)
+        text = text.replace(paid, paid+'''
+    if = {
+     limit = {
+      check_variable = { which = sh142_bid value = 1 }
+      has_country_flag = sh_refit28_build
+      has_country_flag = sh_refit64_typed
+     }
+     set_timed_country_flag = { flag = sh143_obs_paid days = 90 }
+     log = "SIHAI143 NAVY funded '''+good+''' country=[Root.GetName]"
+    }''')
+    # The player mod never reads or writes this diagnostic flag. It can be
+    # consumed at most once per payment, including a two-loss case.
+    path = mod/'events/sihai_refit.txt'
+    cases = path.read_text(encoding='utf-8')
+    for receipt in ('SIHAI141 REFIT partial in priority', 'SIHAI REFIT same family launched in priority'):
+        marker = 'log = "'+receipt+' country=[This.GetName]'
+        need(cases.count(marker) == 1, 'Review active replacement callback')
+        cases = cases.replace(marker, '''if = {
+                    limit = { has_country_flag = sh143_obs_paid }
+                    remove_country_flag = sh143_obs_paid
+                    log = "SIHAI143 NAVY received country=[This.GetName] hull=[Root.GetName]"
+                }
+                '''+marker)
+    path.write_text(cases, encoding='utf-8')
     text = text.replace(tail, '''  if = {
    limit = { NOT = { check_variable = { which = stellarai_market_strategic_done value = 1 } } }
    if = {
@@ -296,6 +325,13 @@ country_event = {
                         else_if = { limit = { sh128_ship_bias = yes }
                             if = { limit = { sh128_weaker = yes } log = "SIHAI123 NAVY disadvantage [This.GetName]" }
                             else = { log = "SIHAI123 NAVY parity_bias [This.GetName]" }
+                        }
+                        else_if = {
+                            limit = {
+                                sh128_alarm = no sh132_dispatch = no
+                                OR = { has_country_flag = sh_w30_hold sh_posture42_hold = yes }
+                            }
+                            log = "SIHAI123 NAVY paused [This.GetName]"
                         }
                         else_if = { limit = { sh_watch123_other = yes } log = "SIHAI123 NAVY overlap [This.GetName]" }
                         else_if = { limit = { stellarai_fleet_readiness_focus = yes } log = "SIHAI123 NAVY additional [This.GetName]" }

@@ -5,6 +5,7 @@ sh_contact_memory = {
         has_country_flag = sh_bond28_ai@$PEER$
         has_country_flag = sh_bond28_human@$PEER$
         has_country_flag = sh_est28_seen@$PEER$
+        has_country_flag = sh143_navy@$PEER$
         has_country_flag = sh_hedge28_peer@$PEER$
         has_country_flag = sh_fc28_recent@$PEER$
         has_country_flag = sh_fc28_counted@$PEER$

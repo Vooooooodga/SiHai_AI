@@ -226,7 +226,7 @@ def naval_request(entries):
          and 'option = {' not in text[i:j],'Review extra naval expenses')
     j=text.index('{',j)+1
     change="""
-            modifier = { factor = 1.5 sh_intel123_rearm = yes }
+            modifier = { factor = 1.5 OR = { sh128_alarm = yes sh128_ship_bias = yes } }
             modifier = { factor = 0.75 sh_028_active = yes is_pacifist = yes is_at_war = no }
             # DPE already scores a low mineral stock and income. Charge at
             # most one extra shortfall, and only when neither DPE cut applies.

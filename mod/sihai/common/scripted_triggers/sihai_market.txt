@@ -145,6 +145,10 @@ sh_mine134_same = {
 # can still use Stellar's regular market and must not ignore an emergency.
 sh_inquiry28_local = {
     has_country_flag = sh_mine134_recovering
+    # A recovery flag from an older save may have no surviving baselines.
+    is_variable_set = sh_mine134_workers
+    is_variable_set = sh_mine134_local
+    is_variable_set = sh_mine134_flow
     sh_mode30_supply = yes
     is_difficulty > 3
     is_at_war = no
@@ -155,12 +159,15 @@ sh_inquiry28_local = {
         has_country_flag = sh_reset
         sh_due46 = { GOOD = minerals MONTHS = 6 }
     }
-    any_owned_colony = {
-        exists = planet
-        planet = {
-            sh_mine134_same = yes
-            num_assigned_jobs = { job = miner value > 0 }
-            planet_resource_compare = { resource = minerals type = balance value > 0 }
+    count_owned_colony = {
+        count = 1
+        limit = {
+            exists = planet
+            planet = {
+                sh_mine134_same = yes
+                num_assigned_jobs = { job = miner value > 0 }
+                planet_resource_compare = { resource = minerals type = balance value > 0 }
+            }
         }
     }
 }
