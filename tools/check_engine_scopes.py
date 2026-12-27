@@ -1293,7 +1293,7 @@ def check_scopes(mod, docs, base, profile=None, collection=None):
         if trend_checks:
             raise ValueError('Missing defence budget guards '+str(sorted(trend_checks)))
         inputs={'sh_w98_base','sh_w98_stock','sh_w98_consider','sh_posture42_reserve','sh_arm43_funds',
-                'sh_course48_short','sh_route50_pause','sh_trend_means'}
+                'sh_course48_short','sh_route50_pause','sh_trend_means','sh161_patrol_room','sh161_defence_open'}
         for filename in ('sihai_plan.txt','sihai_peace.txt','sihai_trend.txt'):
             for name,body,_ in statements(folder/'scripted_triggers',filename):
                 if name in inputs:

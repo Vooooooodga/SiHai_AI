@@ -1009,6 +1009,12 @@ def check_vigilance(base, events, effects, triggers):
     for number in (229,231,426):
         require(events[number],'has_country_flag = sh_defend@from','sh_view28_fleet_end = { PEER = from }')
     ordered(events[426],'sh_assess_visible = yes','sh_trend_means = no','sh_view28_posture_end = { PARTY = from }')
+    require(events[426], 'sh161_defence_open = no', 'sh_posture42_hold = yes',
+            'sh_trend69_remaining = { PEER = from DAYS = 30 }',
+            'AND = { has_country_flag = sh_trend_patrol sh161_patrol_room = no }',
+            'AND = { has_country_flag = sh_trend_ports sh159_port_room = no }')
+    require(triggers['sh_trend69_remaining'],
+            'timed_flag_days_left = { flag = sh143_navy@$PEER$ value > $DAYS$ }')
     for key,days in [('sh_worsening',400),('sh_defend',359),('$ATTENTION$',390)]:
         body=effects['sh_compare_position'] if key.startswith('$') else effects['sh_assess_visible']
         require(body,'flag = '+key+'@from days = '+str(days),'flag = '+key+' days = '+str(days))
@@ -2622,7 +2628,18 @@ def check_reports(base, local, events, links, ids, docs):
            'remove_country_flag = sh156_accept','flag = sh156_new@root days = 44',
            'flag = sh156_new@root.owner days = 44','flag = sh156_launch@root.owner days = 15',
            'country_event = { id = sihaiwater.7156 days = 10 }')
-    pieces(bodies[285],'remove_country_flag = sh156_accept remove_country_flag = sh156_pending')
+    # Both war entry and peacetime mandate changes must invalidate an
+    # unsent merge without losing the receipt of an already issued order.
+    pieces(bodies[285], 'has_country_flag = sh156_accept has_country_flag = sh156_pending',
+           'sh_refit139_interrupt = yes')
+    for route in ('sh_reopen', 'sh_displace'):
+        pieces(effects[route], 'sh_cancel_session = yes')
+    pieces(effects['sh_cancel_session'], 'sh_refit139_interrupt = yes')
+    interrupted = effects['sh_refit139_interrupt']
+    pieces(interrupted, 'remove_country_flag = sh156_accept remove_country_flag = sh156_pending')
+    expect('remove_country_flag = sh156_sent' not in interrupted,
+           'Interrupting an unsent join must not cancel its post-order readback')
+    pieces(bodies[7156], 'trigger = { has_country_flag = sh156_pending sh_028_active = yes }')
     pieces(bodies[283], 'root.fleet = { if = { limit = { sh156_launch_free = yes } set_timed_fleet_flag = { flag = sh156_launch@root.owner days = 15 } } }')
     pieces(triggers['sh156_launch_free'], 'num_ships = 1 NOT = { exists = leader } is_fleet_idle = yes has_auto_move_target = no')
     pieces(triggers['sh156_home'],'has_fleet_flag = sh156_home@root root = { has_country_flag = sh156_home@prev } sh_refit28_national = { COUNTRY = root }')
@@ -3135,23 +3152,28 @@ def check_reports(base, local, events, links, ids, docs):
     for source in (effects['sh_trace44_clear'],effects['sh_end_plan'],bodies[122],bodies[141]):
         pieces(source, 'remove_country_flag = sh_input74_wait')
     review=effects['sh_d35_arbitrate']
-    pieces(review,'sh_stage48_prepare sh_course48_short = no sh_course48_feasible = yes sh_urgent_front = no } sh_input148_resume = yes')
-    pieces(bodies[6],'} else_if = { limit = { has_country_flag = sh_input74_wait sh_input148_due = yes } log = sh_input148_resume = yes }')
+    pieces(review,'OR = { has_country_flag = sh_stage48_prepare AND = { has_country_flag = sh_stage48_execute has_country_flag = sh_input74_wait } } '
+           'sh_course48_short = no sh_course48_feasible = yes sh_urgent_front = no } sh_input148_resume = { FINAL = no }')
+    pieces(bodies[6],'} else_if = { limit = { has_country_flag = sh_input74_wait sh_input148_due = yes } sh_input148_resume = { FINAL = yes } }')
     pieces(triggers['sh_input148_last_month'],'has_country_flag = sh_d35_review_wait',
            'flag = sh_consult39_rest value > 70','flag = sh_course48_term value > 65',
            'flag = sh_input74_wait value < 31','flag = sh_consult39_rest value < 101','flag = sh_course48_term value < 96')
-    pieces(triggers['sh_input148_due'],'sh_input148_last_month = yes has_country_flag = sh_stage48_prepare',
+    pieces(triggers['sh_input148_due'],'sh_input148_last_month = yes OR = { has_country_flag = sh_stage48_prepare has_country_flag = sh_stage48_execute }',
            'sh_input74_mandate = yes has_country_flag = sh_input74_ruler@ruler sh_bill_ready = yes',
            'sh_task290_live = no sh_mode30_defence = no sh_mode30_alarm = no',
            'NAND = { is_difficulty > 3 sh_risk46 = { MONTHS = 24 } } sh_course48_short = no sh_course48_feasible = yes')
     recovery=effects['sh_input148_resume']
-    pieces(recovery,'has_country_flag = sh_input74_ruler@ruler', 'sh_input74_mandate = yes',
+    pieces(recovery,'if = { limit = { has_country_flag = sh_stage48_prepare } sh_stage48_clear = yes',
+           'flag = sh_stage48_execute days = 375 } log = } if = { limit = { has_country_flag = sh_input74_wait sh_bill_ready = yes } remove_country_flag = sh_input74_wait',
+           'has_country_flag = sh_input74_ruler@ruler', 'sh_input74_mandate = yes',
+           'timed_flag_days_left = { flag = sh_course48_term value > 65 }','always = $FINAL$',
            'flag = sh_review47_pending days = 1','country_event = { id = sihaiwater.554 }')
     expect(recovery.index('flag = sh_stage48_execute days = 375') <
            recovery.index('remove_country_flag = sh_input74_wait') < recovery.index('id = sihaiwater.554')
-           and recovery.count('id = sihaiwater.554') == 1 and review.count('sh_input148_resume = yes') == 1
-           and bodies[6].count('sh_input148_resume = yes') == 1
-           and not any(t in recovery for t in ('sh_enact = yes','sh_d35_review_spent','sh_propose = yes','sh_d35_arbitrate')),
+           and recovery.count('id = sihaiwater.554') == 1 and review.count('sh_input148_resume =') == 1
+           and bodies[6].count('sh_input148_resume =') == 1 and recovery.count('flag = sh_stage48_execute days') == 1
+           and not any(t in recovery for t in ('sh_enact = yes','sh_d35_review_spent','sh_propose = yes','sh_d35_arbitrate',
+                                               'flag = sh_input74_wait days','flag = sh_consult39_rest days')),
            'Recovered supplies must consume the waiting vote before consideration')
     pieces(bodies[124],'flag = sh_vote148_elected@ruler days = 390')
     pieces(bodies[125],'has_country_flag = sh_new_mandate has_country_flag = sh_trace44_live',

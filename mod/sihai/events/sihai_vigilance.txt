@@ -63,10 +63,12 @@ country_event = {
                     limit = {
                         OR = {
                             sh_trend_means = no
+                            sh161_defence_open = no
+                            sh_posture42_hold = yes
                             NOT = { sh_trend69_remaining = { PEER = from DAYS = 30 } }
                             AND = {
                                 has_country_flag = sh_trend_patrol
-                                OR = { used_naval_capacity_percent >= 0.85 sh150_muster_yard = no }
+                                sh161_patrol_room = no
                             }
                             AND = { has_country_flag = sh_trend_ports sh159_port_room = no }
                         }

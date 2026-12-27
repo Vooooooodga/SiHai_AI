@@ -382,8 +382,7 @@ country_event = {
                 # the ordinary review clock or run the supply ledger again.
                 else_if = {
                     limit = { has_country_flag = sh_input74_wait sh_input148_due = yes }
-                    log = "SIHAI44 STEP input_final [This.sh_trace44_a] [This.sh_trace44_b] [This.sh_trace44_c] [This.sh_trace44_d]"
-                    sh_input148_resume = yes
+                    sh_input148_resume = { FINAL = yes }
                 }
             }
             if = { limit = { OR = { has_country_flag = sh_home has_country_flag = sh_scout } } sh_project_window = yes }

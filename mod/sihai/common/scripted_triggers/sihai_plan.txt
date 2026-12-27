@@ -2471,7 +2471,7 @@ sh_input148_last_month = {
 }
 sh_input148_due = {
     sh_input148_last_month = yes
-    has_country_flag = sh_stage48_prepare
+    OR = { has_country_flag = sh_stage48_prepare has_country_flag = sh_stage48_execute }
     exists = ruler
     sh_input74_mandate = yes
     has_country_flag = sh_input74_ruler@ruler

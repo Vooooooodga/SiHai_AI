@@ -16,6 +16,14 @@ sh_refit141_war_entry = {
     }
 }
 sh_refit139_interrupt = {
+    # Reform, a new war and emergency displacement all revoke the
+    # ten-day handoff. Keep .7158's readback for orders already sent.
+    if = {
+        limit = { has_country_flag = sh156_pending }
+        log = "SIHAI156 JOIN interrupted country=\\[This.GetName]"
+    }
+    remove_country_flag = sh156_accept
+    remove_country_flag = sh156_pending
     if = {
         limit = { has_country_flag = sh_retired }
         remove_country_flag = sh_refit141_reopen

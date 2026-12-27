@@ -214,6 +214,9 @@ sh_trend_defence = {
             has_country_flag = sh_trend_fleet_pending
             sh_trend_means = yes
             sh_free = yes
+            sh161_defence_open = yes
+            sh_posture42_hold = no
+            OR = { sh161_patrol_room = yes sh159_port_room = yes }
         }
         random_neighbor_country = {
             limit = { sh159_front = { DAYS = 55 } }
@@ -248,8 +251,7 @@ sh_trend_defence = {
                             factor = 0
                             OR = {
                                 has_country_flag = sh_trend69_cut@prev
-                                used_naval_capacity_percent >= 0.85
-                                sh150_muster_yard = no
+                                sh161_patrol_room = no
                             }
                         }
                         set_timed_country_flag = { flag = sh_trend_patrol days = 55 }

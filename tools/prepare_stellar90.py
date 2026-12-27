@@ -331,7 +331,7 @@ def naval_inputs(text, path):
         replace('sh_posture42_reserve', net=('>= 0', '>= 0'), protect_alloys=True)
         replace('sh_posture42_reserve', stock=full, monthly=True)
     elif path == NAVAL_TREND:
-        replace('sh_trend_means', stock=(550, 750), net=('> 6', '> 8'))
+        replace('sh161_patrol_room', stock=(550, 750), net=('> 6', '> 8'))
     else:
         need(path == NAVAL_PEACE, 'Unrecognized ship resource gate '+str(path))
         replace('sh_arm43_funds', stock=full, net=('> 0', '> 0'))
@@ -494,16 +494,10 @@ sh128_ship_bias = {
 # precedence. The budget entries resolve ordinary overlaps independently.
 sh159_clear = {
     is_same_value = root
-    NOR = {
-        has_country_flag = sh_w30_ship
-        has_country_flag = sh_w30_hold
-        has_country_flag = sh_arm43_ready
-        has_country_flag = sh_dispatch28_fund
-        has_country_flag = sh_refit28_upgrade
-    }
     stellarai_managed_empire = yes
-    sh_mode30_civil = yes
-    sh_mask80_route = yes
+    sh161_defence_open = yes
+    has_country_flag = sh_stellar79
+    stellarai_economic_crisis = no
     stellarai_war_fleet_push = no
     any_neighbor_country = {
         root = { has_country_flag = sh_trend_posture@prev }
@@ -517,7 +511,7 @@ sh159_patrol = {
     sh_posture42_hold = no
     sh128_alarm = no
     sh_mask80_stellar = no
-    sh150_muster_yard = yes
+    sh_mask80_route = yes
 }
 sh159_ports = {
     sh_trend_ports = yes

@@ -688,8 +688,6 @@ country_event = {
         # per-opponent history, including a pending report from that war.
         remove_country_flag = sh_service28_keep
         remove_country_flag = sh_service28_replace
-        remove_country_flag = sh156_accept
-        remove_country_flag = sh156_pending
         sh_refit141_war_entry = yes
         sh_refit139_interrupt = yes
         remove_country_flag = sh_refit28_due

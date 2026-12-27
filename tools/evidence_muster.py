@@ -115,10 +115,14 @@ def _defence(rows):
     not the neighbour. They cannot be assigned when its windows overlap."""
     mode = {'ports':'星堡', 'patrol':'机动', 'keep':'维持原安排'}
     why = {'eligible':'当时预算条件通过', 'alarm':'紧急军情优先',
+           'at_cap':'已到或超过舰容，星堡预算条件通过',
+           'port_only':'未过舰队财力要求，星堡预算条件通过',
            'hold':'财政暂缓', 'blocked':'当时其他条件未过', 'no_bid':'未申请预算'}
     reasons = {'rest':'仍在复查间隔内','not_behind':'当前未落后','lead':'从领先转为落后',
                'even':'从持平转为落后','no_baseline':'落后但没有可用的领先或持平记录',
-               'means':'财力、舰容或国家状态不符','busy':'有其他事务',
+               'means':'财力或国家状态不符','busy':'有其他事务',
+               'commitment':'主状态或既有承诺优先','no_site':'船坞和星堡都缺乏条件',
+               'expires':'同一邻国的军情或警戒不足以维持 55 天',
                'peer':'未见同一邻国仍符合条件','eligible':'可选防御方案'}
     signals, hearings = Counter(), Counter()
     plans, results, built, reads = [], defaultdict(list), defaultdict(list), defaultdict(list)
@@ -135,7 +139,7 @@ def _defence(rows):
         if m and _valid(m[2]) and _valid(m[3]):
             signals[reasons[m[1]]] += 1
             continue
-        m = re.fullmatch(r'SIHAI160 HEARING (means|busy|peer|eligible) (.+)',msg)
+        m = re.fullmatch(r'SIHAI160 HEARING (means|busy|commitment|no_site|peer|expires|eligible) (.+)',msg)
         if m and _valid(m[2]):
             hearings[reasons[m[1]]] += 1
             continue
@@ -144,8 +148,9 @@ def _defence(rows):
             built[m[1]].append((day,i))
             continue
         m = re.fullmatch(r'SIHAI160 PLAN (ports|patrol|keep) (military|other) '
-                         r'(eligible|alarm|hold|blocked|no_bid) (.+?) / (.+)',msg)
-        if m and _valid(m[4]) and _valid(m[5]) and (m[1]=='keep') == (m[3]=='no_bid'):
+                         r'(eligible|at_cap|port_only|alarm|hold|blocked|no_bid) (.+?) / (.+)',msg)
+        if (m and _valid(m[4]) and _valid(m[5]) and (m[1]=='keep') == (m[3]=='no_bid')
+                and (m[3] not in ('at_cap','port_only') or m[1]=='ports')):
             plans.append((day,i,*m.groups()))
             continue
         m = re.fullmatch(r'SIHAI160 END (ports|patrol) (raised|delivered|lost|overlap|unseen) (.+?) / (.+)',msg)

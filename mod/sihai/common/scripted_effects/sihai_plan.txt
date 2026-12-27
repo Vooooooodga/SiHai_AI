@@ -2007,8 +2007,14 @@ sh_d35_arbitrate = {
         # Keep the selected objective, but re-open feasible execution as
         # soon as supply has recovered, without holding another annual vote.
         if = {
-            limit = { has_country_flag = sh_stage48_prepare sh_course48_short = no sh_course48_feasible = yes sh_urgent_front = no }
-            sh_input148_resume = yes
+            limit = {
+                OR = {
+                    has_country_flag = sh_stage48_prepare
+                    AND = { has_country_flag = sh_stage48_execute has_country_flag = sh_input74_wait }
+                }
+                sh_course48_short = no sh_course48_feasible = yes sh_urgent_front = no
+            }
+            sh_input148_resume = { FINAL = no }
         }
         else_if = {
             limit = { has_country_flag = sh_stage48_execute sh_course48_short = yes sh_urgent_front = no }
@@ -2023,23 +2029,29 @@ sh_d35_arbitrate = {
     else_if = { limit = { has_country_flag = sh_make_consumer_goods sh_target_consumer_goods = yes } log = "SIHAI ACCOUNT observe consumer_goods \\[This.GetName]" sh_d35_observe = { GOOD = consumer_goods } }
 }
 
-# Both callers have checked the same objective and recovered inputs.
-# Consume before calling .554, which owns admission, voting and vetoes.
+# The route reserve test only applies in the execution stage. Transition
+# once, then inspect the slot before consuming this proposal's first vote.
+# A busy slot retains its original deadline and never renews either timer.
 sh_input148_resume = {
-    sh_stage48_clear = yes
-    remove_country_flag = sh_course48_stalled
-    set_timed_country_flag = { flag = sh_stage48_execute days = 375 }
-    log = "SIHAI DECIDE resume \\[This.GetName]"
     if = {
-        limit = { has_country_flag = sh_input74_wait }
+        limit = { has_country_flag = sh_stage48_prepare }
+        sh_stage48_clear = yes
+        remove_country_flag = sh_course48_stalled
+        set_timed_country_flag = { flag = sh_stage48_execute days = 375 }
+        log = "SIHAI DECIDE resume \\[This.GetName]"
+    }
+    if = {
+        limit = { has_country_flag = sh_input74_wait sh_bill_ready = yes }
         remove_country_flag = sh_input74_wait
         if = {
             limit = {
                 sh_input74_mandate = yes
                 has_country_flag = sh_input74_ruler@ruler
                 has_country_flag = sh_stage48_execute
+                timed_flag_days_left = { flag = sh_course48_term value > 65 }
             }
             set_timed_country_flag = { flag = sh_review47_pending days = 1 }
+            if = { limit = { always = $FINAL$ } log = "SIHAI44 STEP input_final \\[This.sh_trace44_a] \\[This.sh_trace44_b] \\[This.sh_trace44_c] \\[This.sh_trace44_d]" }
             log = "SIHAI44 STEP input_ready \\[This.sh_trace44_a] \\[This.sh_trace44_b] \\[This.sh_trace44_c] \\[This.sh_trace44_d]"
             country_event = { id = sihaiwater.554 }
         }

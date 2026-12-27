@@ -38,7 +38,7 @@ def instrument(mod):
         ('project', 'sh_task290_live = yes'),
         ('supply', 'sh_mode30_supply = yes OR = { sh_rationing = yes sh_risk46 = { MONTHS = 12 } AND = { is_difficulty > 3 sh_risk46 = { MONTHS = 24 } } }'),
         ('defence', 'sh_mode30_defence = yes'),
-        ('stage', 'NOT = { has_country_flag = sh_stage48_prepare }'),
+        ('stage', 'NOR = { has_country_flag = sh_stage48_prepare has_country_flag = sh_stage48_execute }'),
         ('energy', 'NOT = { has_resource = { type = energy amount > 350 } }'),
         ('minerals', 'NOT = { has_resource = { type = minerals amount > 250 } }'),
         ('treasury', 'sh_treasury = no'),
@@ -47,6 +47,10 @@ def instrument(mod):
         ('term', 'NOT = { has_country_flag = sh_course48_term }'),
         ('front', 'sh_urgent_front = yes'),
         ('opportunity', 'sh_course48_feasible = no'),
+        ('reserve', 'sh_route50_pause = yes'),
+        ('occupied', 'OR = { sh_task290_busy = yes has_country_flag = sh_invested has_country_flag = sh_counting '
+                     'AND = { OR = { has_country_flag = sh_site_queue has_country_flag = sh_home_queue } sh_account28_spare = no } }'),
+        ('admission', 'sh_bill_ready = no'),
     )
     def snapshot(final):
         prefix = 'last_' if final else ''

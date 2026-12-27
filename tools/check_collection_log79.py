@@ -113,10 +113,11 @@ def report_war_windows(records, start, last):
         if parallel:
             print('其他舰型升级期间仍选择补造',parallel,'次，未确认船坞开工。')
         joins=Counter(m[1] for msg in segment if (m:=re.fullmatch(
-            r'SIHAI156 JOIN (delivery|already|unavailable|incompatible|request|order|returned|unconfirmed) country=.+',msg)))
+            r'SIHAI156 JOIN (delivery|already|unavailable|incompatible|interrupted|request|order|returned|unconfirmed) country=.+',msg)))
         if joins:
             print('单舰战损交付记录',joins['delivery'],'请求前已归队',joins['already'],
-                  '对象或时机不符',joins['unavailable'],'合编条件不符',joins['incompatible'])
+                  '对象或时机不符',joins['unavailable'],'合编条件不符',joins['incompatible'],
+                  '发令前撤销',joins['interrupted'])
             print('同星系合编请求',joins['request'],'观察到合并命令',joins['order'],
                   '30 天后在原舰队',joins['returned'],'未确认',joins['unconfirmed'],
                   '各项按发生日期计，合并命令不含目标，不能据此认定归队原因。')

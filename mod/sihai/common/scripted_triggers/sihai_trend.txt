@@ -46,6 +46,9 @@ sh_trend_current = {
 # The proposal cannot turn either into a new 55-day source of information.
 sh_trend69_remaining = {
     timed_flag_days_left = { flag = sh_defend@$PEER$ value > $DAYS$ }
+    # The assessment can expire before either the warning or the trend.
+    # Never promise a longer window by refreshing the date at budget time.
+    timed_flag_days_left = { flag = sh143_navy@$PEER$ value > $DAYS$ }
     OR = {
         AND = {
             has_country_flag = sh_trend_fleet_gap@$PEER$
@@ -81,6 +84,11 @@ sh159_front = {
 sh159_port_room = {
     has_resource = { type = alloys amount > 550 }
     resource_income_compare = { resource = alloys value > 6 }
+    # A station does not consume naval capacity or a fauna fleet's dual
+    # shipbuilding reserve. Still protect the operating economy.
+    resource_income_compare = { resource = minerals value >= 0 }
+    OR = { country_uses_food = no resource_income_compare = { resource = food value >= 0 } }
+    OR = { country_uses_consumer_goods = no resource_income_compare = { resource = consumer_goods value >= 0 } }
     any_owned_starbase = {
         can_be_upgraded = yes
         OR = {
@@ -92,8 +100,8 @@ sh159_port_room = {
     }
 }
 
-# Shared treasury check. The collection translates the fleet inputs to
-# Stellar's actual currencies. Test the port and yard separately at choice.
+# Shared treasury and competing priorities. Do not test capacity or
+# construction inputs here. Both options must have their own way in.
 sh_trend_means = {
     sh_028_active = yes
     is_difficulty > 4
@@ -105,7 +113,6 @@ sh_trend_means = {
     is_nomadic = no
     sh_special_danger = no
     sh_rationing = no
-    used_naval_capacity_percent < 1
     has_resource = { type = energy amount > 600 }
     resource_income_compare = { resource = energy value > 4 }
     NOR = {
@@ -122,16 +129,35 @@ sh_trend_means = {
         has_country_flag = sh_mask45_surge
         sh_probe_spending = yes
     }
+}
+
+# The hearing, the midterm review and both spending rules yield to the
+# same existing mandates. An urgent alert remains a separate priority.
+sh161_defence_open = {
+    NOR = {
+        has_country_flag = sh_w30_ship
+        has_country_flag = sh_w30_hold
+        has_country_flag = sh_arm43_ready
+        has_country_flag = sh_dispatch28_fund
+        has_country_flag = sh_refit28_upgrade
+    }
+    sh_mode30_civil = yes
+}
+
+# The collection translates only this branch to Stellar's actual currencies.
+sh161_patrol_room = {
+    used_naval_capacity_percent < 0.85
     OR = {
         AND = { country_uses_bio_ships = no has_resource = { type = alloys amount > 550 } resource_income_compare = { resource = alloys value > 6 } }
         AND = { country_uses_bio_ships = yes has_resource = { type = food amount > 750 } resource_income_compare = { resource = food value > 8 } }
     }
+    sh150_muster_yard = yes
 }
 sh_trend_ports = { has_country_flag = sh_trend_ports sh_trend_means = yes }
 sh_trend_patrol = {
     has_country_flag = sh_trend_patrol
-    used_naval_capacity_percent < 0.85
     sh_trend_means = yes
+    sh161_patrol_room = yes
 }
 
 # A reason to decline joining another offensive, never to deny defence.

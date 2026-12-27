@@ -197,21 +197,19 @@ def check_trend_budgets(route, budgets):
     """Trace the annual defensive choice into one existing category per input."""
     choice=one(source(CORE,'common/scripted_effects/sihai_trend.txt'),'sh_trend_defence')
     contains(choice, 'limit = { sh159_front = { DAYS = 55 } }',
-             'factor = 0 sh159_port_room = no', 'sh150_muster_yard = no')
+             'factor = 0 sh159_port_room = no', 'sh161_patrol_room = no',
+             'sh161_defence_open = yes sh_posture42_hold = no OR = { sh161_patrol_room = yes sh159_port_room = yes }')
     need(compact(choice).count('flag = sh_trend_posture@prev days = 55') == 2,
          'Review the source of both defensive preferences')
     contains(one(route,'sh159_clear'), 'is_same_value = root',
-             'NOR = { has_country_flag = sh_w30_ship has_country_flag = sh_w30_hold '
-             'has_country_flag = sh_arm43_ready has_country_flag = sh_dispatch28_fund '
-             'has_country_flag = sh_refit28_upgrade }',
-             'stellarai_managed_empire = yes sh_mode30_civil = yes sh_mask80_route = yes '
-             'stellarai_war_fleet_push = no',
+             'stellarai_managed_empire = yes sh161_defence_open = yes has_country_flag = sh_stellar79 '
+             'stellarai_economic_crisis = no stellarai_war_fleet_push = no',
              'any_neighbor_country = { root = { has_country_flag = sh_trend_posture@prev } '
              'sh159_front = { DAYS = 0 } }')
     need('sh_intel123_rearm' not in one(route,'sh159_clear')
          and 'sh128_ship_bias' not in one(route,'sh159_clear'),
          'Routine rearm must not veto or recurse into a defensive choice')
-    for mode, other, site in (('ports','patrol','sh159_port_room'),('patrol','ports','sh150_muster_yard')):
+    for mode, other, site in (('ports','patrol','sh159_port_room'),('patrol','ports','sh_mask80_route')):
         need(compact(one(route,'sh159_'+mode)) ==
              f'sh_trend_{mode} = yes NOT = {{ has_country_flag = sh_trend_{other} }} '
              f'sh159_clear = yes sh_posture42_hold = no sh128_alarm = no sh_mask80_stellar = no {site} = yes',
@@ -418,6 +416,18 @@ def check_naval_inputs(entries, layers):
     means=one(trend,'sh_trend_means')
     contains(means, 'is_difficulty > 4 is_subject = no', 'has_country_flag = sh_refit28_build',
              'has_country_flag = sh_w30_committed')
+    patrol=one(trend,'sh161_patrol_room')
+    contains(patrol,'used_naval_capacity_percent < 0.85','sh150_muster_yard = yes')
+    contains(one(trend,'sh_trend_patrol'),'sh_trend_means = yes sh161_patrol_room = yes')
+    contains(one(trend,'sh161_defence_open'),
+             'NOR = { has_country_flag = sh_w30_ship has_country_flag = sh_w30_hold '
+             'has_country_flag = sh_arm43_ready has_country_flag = sh_dispatch28_fund '
+             'has_country_flag = sh_refit28_upgrade } sh_mode30_civil = yes')
+    contains(one(trend,'sh_trend69_remaining'),
+             'timed_flag_days_left = { flag = sh143_navy@$PEER$ value > $DAYS$ }')
+    port=means+one(trend,'sh159_port_room')+one(trend,'sh_trend_ports')+one(trend,'sh161_defence_open')
+    need(not re.search(r'used_naval_capacity|stellarai_\w+_navy|sh161_patrol_room|sh150_muster_yard',port),
+         'A fleet restriction would block an otherwise eligible base')
     contains(one(trend,'sh159_front'),
              'root = { has_country_flag = sh_defend@prev has_country_flag = sh143_navy@prev '
              'sh_trend69_remaining = { PEER = prev DAYS = $DAYS$ }',
@@ -441,7 +451,7 @@ def check_naval_inputs(entries, layers):
         stock=f'has_resource = {{ type = {good} amount > {full} }}'
         income='resource_income_compare = { resource = '+good+' value '
         floor, balance = (550,6) if kind == 'alloy' else (750,8)
-        contains(means,start+f'AND = {{ has_resource = {{ type = {good} amount > {floor} }} '
+        contains(patrol,start+f'AND = {{ has_resource = {{ type = {good} amount > {floor} }} '
                  +income+f'> {balance} }} }} }}')
         ready.append(start+stock+' }')
         waiting.append(start+f'has_resource = {{ type = {good} amount > {low} }} }}')

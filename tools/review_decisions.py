@@ -140,9 +140,35 @@ def stability(rows):
 _KEY = re.compile(r'SIHAI(71 PROPOSAL|39 ADVICE \w+|44 (?:STEP|ENACT|REVIEW) \w+|147 WINDOW \w+) (\d+ \d+ \d+ \d+)')
 _CHECK = dict(election='选举', succession='换届', project='项目在办', supply='供给优先',
               energy='能量币不高于 350', minerals='矿物不高于 250',
-              defence='防御优先', stage='筹备阶段已结束', treasury='储备或收入不符',
+              defence='防御优先', stage='未在筹备或执行阶段', treasury='储备或收入不符',
+              reserve='执行期需保留储备', occupied='项目或岗位复查占用', admission='未满足其他首审条件',
               short='仍有投入缺口', civil='内政状态不符', term='任期结束', front='前线紧急',
               opportunity='现有方向缺少机会', unknown='未定位')
+
+
+def _wait_conflict(records, pos):
+    """A delayed vote is single-use. Check even the lines beyond day 279.
+
+    The approval itself can come later. Only resumption, reopening and
+    submission must be in the live first-vote window.
+    """
+    start = records[pos][0]
+    path = ('44 STEP input_ready', '44 STEP reopened', '44 STEP submitted')
+    step = 0
+    revoked = False
+    for day, tag, _ in records[pos+1:]:
+        if tag in ('44 STEP input_lapsed', '44 STEP withdrawn', '44 STEP direction_ended',
+                   '147 WINDOW election', '147 WINDOW succession'):
+            revoked = True
+        elif tag in path:
+            if day-start >= 280:
+                return '逾期后出现恢复、复议或提交'
+            if revoked:
+                return '原案中断后仍有恢复、复议或提交'
+            if step == len(path) or tag != path[step]:
+                return '恢复、复议或提交有重复或次序不明'
+            step += 1
+    return None
 
 
 def plans(rows, withdrawals):
@@ -157,7 +183,7 @@ def plans(rows, withdrawals):
     result = [f'撤回建议记录 {len(withdrawals)} 条，其中 {calls["sh_mode30_enter"]} 条来自进入或重建主状态的代码。']
     stages, causes, missing = Counter(), Counter(), Counter()
     pending, last_month, declined = Counter(), Counter(), Counter()
-    deadlines, elections = Counter(), Counter()
+    deadlines, elections, released = Counter(), Counter(), Counter()
     enacted = 0
     for records in by_key.values():
         tags = [s for _,s,_ in records]
@@ -213,6 +239,10 @@ def plans(rows, withdrawals):
         if tags.count('44 STEP input_wait') > 1 or pos < annual:
             missing['等待记录有歧义'] += 1
             continue
+        conflict = _wait_conflict(records, pos)
+        if conflict:
+            missing[conflict] += 1
+            continue
         signals = [s for day,s,_ in records[pos+1:] if day-start < 280]
         if '44 STEP input_final' in signals:
             at = pos+1+signals.index('44 STEP input_final')
@@ -243,6 +273,14 @@ def plans(rows, withdrawals):
                 reopened = signals.index('44 STEP reopened', ready+1)
                 if '44 STEP submitted' in signals[reopened+1:]:
                     pending['恢复并提交'] += 1
+                    # Count at most one earlier hold per proposal. A final
+                    # snapshot on the day of the vote is not a prior delay.
+                    ready_day = records[pos + 1 + ready][0]
+                    earlier = [s.split()[-1] for d,s,_ in records[pos+1:pos+1+ready]
+                               if start <= d < ready_day and s in (
+                                   '147 WINDOW occupied','147 WINDOW reserve','147 WINDOW admission')]
+                    if earlier:
+                        released[_CHECK[earlier[-1]]] += 1
                     submitted = pos + 1 + signals.index('44 STEP submitted', reopened+1)
                     if votes and votes[0] > submitted:
                         enacted += 1
@@ -269,6 +307,8 @@ def plans(rows, withdrawals):
     result.append(f'等候物资的议案 {sum(pending.values())} 项　'+_counts(pending))
     if pending['恢复并提交']:
         result.append(f'其中提交后见同一提案内部通过 {enacted} 项。不能据此认定建造完成或协议已签。')
+    if released:
+        result.append('首审条件一度不符，后续同案提交（按最近一次受阻计）　'+_counts(released))
     if deadlines:
         result.append('常规复查间隔内的到期补查（各阶段可重叠）　'+_counts(deadlines))
     if elections:
@@ -290,9 +330,9 @@ def main():
     try:
         header,rows,withdrawals = read_campaign(args.log)
         days = args.bid_days
-        if any(re.fullmatch(r'SIHAI COLLECTION 1\.1\.0 RC(?:1[6789]|2[012345])',s) for _,s in rows):
+        if any(re.fullmatch(r'SIHAI COLLECTION 1\.1\.0 RC(?:1[6789]|2[0-6])',s) for _,s in rows):
             if days not in (None,240):
-                raise ValueError('RC16 至 RC25 的普通调查提名期限为 240 天')
+                raise ValueError('RC16 至 RC26 的普通调查提名期限为 240 天')
             days = 240
         print(*header,sep='\n')
         for title, group in [('主状态',stability(rows)), ('计划',plans(rows,withdrawals)),

@@ -197,7 +197,7 @@ END {
   if (/\. SIHAI155 READ share_[a-z0-9_]+ country=./) readRatio155++
   if (/\. SIHAI155 READ min_[a-z0-9_]+ country=./) readMin155++
   if (/\. SIHAI156 REFIT concurrent priority country=./) note132["parallel156"]++
-  if (/\. SIHAI156 JOIN (delivery|already|unavailable|incompatible|request|order|returned|unconfirmed) country=./) {
+  if (/\. SIHAI156 JOIN (delivery|already|unavailable|incompatible|interrupted|request|order|returned|unconfirmed) country=./) {
     j156=$0
     sub(/^.*\. SIHAI156 JOIN /,"",j156)
     sub(/ country=.*/,"",j156)
@@ -611,7 +611,7 @@ END {
   if (note132["food139"]) printf "生物舰补造可用基础食物预算 %d 次，已计入可用预算。\n",note132["food139"]
   if (note132["parallel156"]) printf "其他舰型升级期间仍选择补造 %d 次，未确认船坞开工。\n",note132["parallel156"]
   if (note132["join156"]) {
-    printf "单舰战损交付记录 %d，请求前已归队 %d，对象或时机不符 %d，合编条件不符 %d。\n",note132["join156 delivery"],note132["join156 already"],note132["join156 unavailable"],note132["join156 incompatible"]
+    printf "单舰战损交付记录 %d，请求前已归队 %d，对象或时机不符 %d，合编条件不符 %d，发令前撤销 %d。\n",note132["join156 delivery"],note132["join156 already"],note132["join156 unavailable"],note132["join156 incompatible"],note132["join156 interrupted"]
     printf "同星系合编请求 %d，观察到合并命令 %d，30 天后在原舰队 %d，未确认 %d。合并命令不含目标，归队也可能由原版促成。\n",note132["join156 request"],note132["join156 order"],note132["join156 returned"],note132["join156 unconfirmed"]
   }
   if (note132["refit141"]) {

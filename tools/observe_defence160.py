@@ -40,7 +40,10 @@ def _before_choice(text):
     hearing = _first_reason([
         ('means','sh_trend_means = no'),
         ('busy','sh_free = no'),
-        ('peer','NOT = { any_neighbor_country = { sh159_front = { DAYS = 55 } } }')
+        ('commitment','OR = { sh161_defence_open = no sh_posture42_hold = yes }'),
+        ('no_site','NOR = { sh161_patrol_room = yes sh159_port_room = yes }'),
+        ('peer','NOT = { any_neighbor_country = { sh159_front = { DAYS = 0 } } }'),
+        ('expires','NOT = { any_neighbor_country = { sh159_front = { DAYS = 55 } } }')
     ],'HEARING','eligible')
     text = text.replace(assessment, signal+'\n        '+assessment)
     return text.replace(gate, gate+'\n    if = {\n        limit = { has_country_flag = sh_trend_fleet_pending }\n        '+hearing+'\n    }')
@@ -58,7 +61,14 @@ def _plan(mode):
                 ' } else = { '+log('other')+' }')
     if mode == 'keep':
         return line('no_bid')
-    return f'''if = {{ limit = {{ sh159_{mode} = yes }} {line('eligible')} }}
+    eligible = line('eligible')
+    if mode == 'ports':
+        # One record per decision. At cap and failure of the naval spending
+        # test may coincide, so give capacity precedence in the label.
+        eligible = f'''if = {{ limit = {{ used_naval_capacity_percent >= 1 }} {line('at_cap')} }}
+                        else_if = {{ limit = {{ sh_mask80_route = no }} {line('port_only')} }}
+                        else = {{ {eligible} }}'''
+    return f'''if = {{ limit = {{ sh159_{mode} = yes }} {eligible} }}
                         else_if = {{ limit = {{ sh128_alarm = yes }} {line('alarm')} }}
                         else_if = {{
                             limit = {{ OR = {{ has_country_flag = sh_w30_hold sh_posture42_hold = yes }} }}
