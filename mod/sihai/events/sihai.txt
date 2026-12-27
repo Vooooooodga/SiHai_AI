@@ -507,6 +507,7 @@ country_event = {
         # Government and ethos changes still end every pending case.
         if = {
             limit = { sh_028_active = yes exists = from is_at_war_with = from }
+            sh_refit141_war_entry = yes
             sh_arm43_cancel = { PEER = from }
             remove_country_flag = sh_fc28_recent@from
             remove_country_flag = sh_fc28_counted@from

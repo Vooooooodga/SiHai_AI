@@ -128,7 +128,7 @@ struct Run {
     int started = 0, last = 0, ready = 0, previous_open = 0;
     bool resumed = false, broken = false;
     Count losses = 0, wartime = 0, before = 0, priority = 0, upgrades = 0;
-    Count handoff = 0, late = 0, choices = 0;
+    Count handoff = 0, late = 0, choices = 0, partial_deliveries = 0;
     Count cancelled = 0, scheduled = 0, admitted = 0, exhausted = 0, interrupted = 0;
     Count day_choices = 0, day_replies = 0, unanswered = 0, unmatched = 0;
     Count opened = 0, closed = 0, invalid = 0, stale = 0, incomplete = 0;
@@ -239,6 +239,11 @@ struct Run {
             else if (take(s,"admitted country=")) ++admitted;
             else if (take(s,"exhausted country=")) ++exhausted;
             else broken=true;
+            return;
+        }
+        if (r.file=="sihai_refit.txt" && take(s,"SIHAI141 REFIT partial in priority country=")) {
+            ++partial_deliveries;
+            ++priority;
             return;
         }
         if (r.file=="sihai_refit.txt" && take(s,"SIHAI REFIT ")) {
@@ -370,6 +375,8 @@ struct Run {
                   << "，战后选择补造 " << choices << "，优先期同类完工 " << priority
                   << "，优先期后仍在追踪的同类完工 " << late
                   << "，现役舰升级命令 " << upgrades << "。各项独立计数。\n";
+        if (partial_deliveries)
+            std::cout << "优先期同类完工中有 " << partial_deliveries << " 次只补回部分战损，未提前结束优先期。\n";
         if (tracking || cancelled || scheduled || admitted || exhausted || interrupted)
             std::cout << "战后另约复查 " << scheduled << "，复查通过 " << admitted << "，复查仍不允许 "
                       << exhausted << "，复查前中断 " << interrupted << "。补造优先期提前终止 "
@@ -448,6 +455,7 @@ int main(int argc, char** argv) {
                     line.find(". SIHAI138 REFIT") != Text::npos ||
                     line.find(". SIHAI139 TRACK") != Text::npos ||
                     line.find(". SIHAI139 REFIT") != Text::npos ||
+                    line.find(". SIHAI141 REFIT partial in priority ") != Text::npos ||
                     line.find(". SIHAI REFIT ") != Text::npos ||
                     line.find(". SIHAI NATIVE RESUME") != Text::npos ||
                     line.find(". SIHAI START ") != Text::npos)) run.broken = true;

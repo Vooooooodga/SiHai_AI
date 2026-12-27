@@ -113,6 +113,65 @@ sh_adapt_ship = {
         else = { log = "SIHAI ARSENAL policy $PICK$ unconfirmed country=\\[This.GetName]" }
     }
 }
+# Bracket only the two existing direct-fire choices. The one-day marker
+# is consumed synchronously, even when the ship policy fails to change.
+sh141_station_begin = {
+    remove_country_flag = sh141_station_pending
+    if = {
+        limit = { sh141_station_previous = { CURRENT = $CURRENT$ TYPE = $TYPE$ } }
+        set_timed_country_flag = { flag = sh141_station_pending days = 1 }
+    }
+}
+sh141_station_finish = {
+    if = {
+        limit = {
+            has_country_flag = sh141_station_pending
+            sh_028_active = yes
+            has_country_flag = sh_arsenal_rest
+            has_country_flag = $CURRENT$
+            NOT = { can_change_policy = weapon_preference }
+            is_preferred_weapons = $TYPE$
+            is_preferred_starbase_weapons = $TYPE$
+        }
+        if = {
+            limit = {
+                OR = {
+                    any_owned_starbase = { sh141_station_safe = no }
+                    any_owned_nonprimary_starbase = { sh141_station_safe = no }
+                }
+            }
+            log = "SIHAI141 STATION blocked weapon=$TYPE$ country=\\[Root.GetName]"
+        }
+        else = {
+            # Consume the guard inside the iteration, before the country
+            # effect. Stay in this starbase's scope across both ship reads.
+            every_owned_starbase = {
+                if = {
+                    limit = {
+                        root = { has_country_flag = sh141_station_pending }
+                        sh141_station_witness = yes
+                        ship = { $PART$ = no }
+                    }
+                    root = {
+                        remove_country_flag = sh141_station_pending
+                        rebuild_owned_starbase_designs = yes
+                        log = "SIHAI141 STATION issued weapon=$TYPE$ country=\\[Root.GetName]"
+                    }
+                    if = {
+                        limit = { sh141_station_witness = yes ship = { $PART$ = yes } }
+                        log = "SIHAI141 STATION new_part weapon=$TYPE$ country=\\[Root.GetName]"
+                    }
+                    else = { log = "SIHAI141 STATION unconfirmed weapon=$TYPE$ country=\\[Root.GetName]" }
+                }
+            }
+            if = {
+                limit = { has_country_flag = sh141_station_pending }
+                log = "SIHAI141 STATION no_witness weapon=$TYPE$ country=\\[Root.GetName]"
+            }
+        }
+    }
+    remove_country_flag = sh141_station_pending
+}
 sh_choose_adaptation = {
     random_list = {
         32 = {
@@ -122,7 +181,9 @@ sh_choose_adaptation = {
             modifier = { factor = 0.55 is_difficulty > 4 has_country_flag = sh_service39_repeat@from has_country_flag = sh_service28_for_preferred_weapon_energy@from }
             modifier = { factor = 1.35 is_militarist = yes }
             modifier = { factor = 0.6 has_country_flag = sh_recent_defeat }
+            sh141_station_begin = { CURRENT = preferred_weapon_energy TYPE = weapon_type_energy }
             sh_adapt_ship = { MATCH = sh_choose_energy TECH = tech_lasers_2 CURRENT = preferred_weapon_energy POLICY = weapon_preference PICK = weapon_preference_energy WATCH = sh_check_laser }
+            sh141_station_finish = { CURRENT = preferred_weapon_energy TYPE = weapon_type_energy PART = sh_known_laser }
         }
         32 = {
             modifier = { factor = 0 NOT = { sh_arsenal_permitted = { MATCH = sh_choose_kinetic TECH = tech_mass_drivers_2 CURRENT = preferred_weapon_kinetic POLICY = weapon_preference PICK = weapon_preference_kinetic } } }
@@ -131,7 +192,9 @@ sh_choose_adaptation = {
             modifier = { factor = 0.55 is_difficulty > 4 has_country_flag = sh_service39_repeat@from has_country_flag = sh_service28_for_preferred_weapon_kinetic@from }
             modifier = { factor = 1.35 is_militarist = yes }
             modifier = { factor = 0.6 has_country_flag = sh_recent_defeat }
+            sh141_station_begin = { CURRENT = preferred_weapon_kinetic TYPE = weapon_type_kinetic }
             sh_adapt_ship = { MATCH = sh_choose_kinetic TECH = tech_mass_drivers_2 CURRENT = preferred_weapon_kinetic POLICY = weapon_preference PICK = weapon_preference_kinetic WATCH = sh_check_driver }
+            sh141_station_finish = { CURRENT = preferred_weapon_kinetic TYPE = weapon_type_kinetic PART = sh_known_driver }
         }
         # Two shield observations allow long-range shield bypass. Flak still
         # intercepts missiles, though its high tracking is better against craft.

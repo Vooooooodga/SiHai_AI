@@ -1,4 +1,28 @@
+sh_refit141_war_entry = {
+    # Both .8 and .285 can be the first handler on war entry. Never
+    # issue permission from the shared handoff or government cleanup.
+    if = {
+        # Completed reviews, a reform in peacetime and current spending
+        # never open a new case. The old lock still governs admission.
+        limit = {
+            has_country_flag = sh_refit28_due
+            has_country_flag = sh_refit28_lock
+            NOR = { has_country_flag = sh_refit141_cooldown has_country_flag = sh_refit141_reopen }
+            is_at_war = yes
+            sh_028_active = yes
+        }
+        set_timed_country_flag = { flag = sh_refit141_reopen days = 560 }
+        log = "SIHAI141 REFIT interrupted before decision country=\\[This.GetName]"
+    }
+}
 sh_refit139_interrupt = {
+    if = {
+        limit = { has_country_flag = sh_retired }
+        remove_country_flag = sh_refit141_reopen
+        remove_country_flag = sh_refit141_pair
+        remove_country_flag = sh_refit28_loss
+        remove_country_flag = sh_refit68_fielded
+    }
     if = {
         limit = { has_country_flag = sh_refit139_wait }
         log = "SIHAI139 REFIT cancelled country=\\[This.GetName]"
@@ -11,7 +35,7 @@ sh_refit139_interrupt = {
     remove_country_flag = sh_refit139_wait
 }
 
-# Rotate only on an accepted loss. A loss either expires after 720 days
+# Rotate only on an ordinary accepted loss. A loss either expires after 720 days
 # or hands off to a 560-day lock at peace. Even a last-day wartime receipt
 # expires before the same slot is reviewed again after two intervening cases.
 # The cursor outlives the latest receipt (720 + 405 + 1120 < 2340).
@@ -34,7 +58,13 @@ sh_refit137_next = {
 # Country scope in .283, ROOT is the just-built ship. A legacy case without
 # a cursor never labels a ship. A second launch cannot extend the first mark.
 sh_refit137_mark = {
+    # The exceptional slot is independent of A/B/C. Its 2340-day
+    # cooldown exceeds the last possible receipt expiry (720+405+1120).
     if = {
+        limit = { has_country_flag = sh_refit141_slot }
+        root = { set_timed_ship_flag = { flag = sh_refit141_receipt@root.owner days = 1120 } }
+    }
+    else_if = {
         limit = { has_country_flag = sh_refit137_slot_a }
         root = { set_timed_ship_flag = { flag = sh_refit137_receipt_a@root.owner days = 1120 } }
     }

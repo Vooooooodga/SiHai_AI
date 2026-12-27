@@ -110,6 +110,7 @@ country_event = {
         sh_discard_armament = yes
         remove_country_flag = sh_sol_open
         remove_country_flag = sh_sol_pending
+        remove_country_flag = sh_after_war
         set_timed_country_flag = { flag = sh_after_war days = 540 }
         sh_end_plan = yes
     }

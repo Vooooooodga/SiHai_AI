@@ -51,6 +51,21 @@ def report_war_windows(records, start, last):
         if retry:
             print('战后复核暂缓 30 天',retry['scheduled'],'再查通过',retry['admitted'],
                   '仍未通过',retry['exhausted'],'中断',retry['cancelled'],'按发生日期计，跨期可有差额')
+        refits=Counter(m[1] for msg in segment if (m:=re.fullmatch(
+            r'SIHAI141 REFIT (interrupted before decision|new loss after interruption|two losses|one of two at review|two at review|pair priority|partial in priority|two in priority|alternate yard) country=.*',msg)))
+        if refits:
+            print('复战中断待审',refits['interrupted before decision'],'提前受理新战损',refits['new loss after interruption'],
+                  '仅凭轨道环或巨型船坞进入补造优先',refits['alternate yard'])
+            print('至少两次同型战损',refits['two losses'],'复查仅一艘在役',refits['one of two at review'],
+                  '至少两艘在役',refits['two at review'],'选择补造',refits['pair priority'],
+                  '优先期部分交付',refits['partial in priority'],'优先期凑齐两艘',refits['two in priority'],
+                  '按事件计，包含先前订单，不推算实际造舰订单数。')
+        stations=Counter(m[1] for msg in segment if (m:=re.fullmatch(
+            r'SIHAI141 STATION (blocked|no_witness|issued|new_part|unconfirmed) weapon=weapon_type_(?:energy|kinetic) country=.*',msg)))
+        if stations:
+            print('星堡配装，安全条件未满足',stations['blocked'],'无可核对星堡',stations['no_witness'],
+                  '请求重选',stations['issued'],'同站首次读到该类部件',stations['new_part'],
+                  '未确认',stations['unconfirmed'],'缺回读',stations['issued']-stations['new_part']-stations['unconfirmed'])
         deferred=count('SIHAI REFIT postwar review deferred country=')
         if deferred or count('SIHAI REFIT '):
             reasons=Counter(s.split()[2] for s in segment if re.fullmatch(
@@ -559,7 +574,7 @@ def last_campaign(game, version):
             first_master = first_master or date
             last_master = date
         if message.startswith(('SIHAI FRONT entered ', 'SIHAI FRONT national hull lost ',
-                               'SIHAI139 FOOD ', 'SIHAI139 REFIT ', 'SIHAI137 REFIT ', 'SIHAI137 DEFER ', 'SIHAI REFIT ', 'SIHAI FRONT late launch cleared warning ',
+                               'SIHAI141 STATION ', 'SIHAI141 REFIT ', 'SIHAI139 FOOD ', 'SIHAI139 REFIT ', 'SIHAI137 REFIT ', 'SIHAI137 DEFER ', 'SIHAI REFIT ', 'SIHAI FRONT late launch cleared warning ',
                                'SIHAI85 PEACE ', 'SIHAI PEACE ', 'SIHAI WAR repeated home loss ')):
             war_records.append((date, message))
         if MASTER.match(message) or message.startswith(('SIHAI117 ', 'SIHAI118 ', 'SIHAI119 ','SIHAI120 ','SIHAI121 ','SIHAI122 ', 'SIHAI85 COVERT candidate ', 'SIHAI92 CREATE ',

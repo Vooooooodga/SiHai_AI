@@ -167,7 +167,7 @@ for output, suffixes in {
     'agreement':'agreement',
     'war':'war', 'colony':'owned_colony', 'ship':'owned_ship',
     'galactic_object':'neighbor_system system_within_border',
-    'planet':'owned_planet system_planet', 'starbase':'owned_starbase',
+    'planet':'owned_planet system_planet', 'starbase':'owned_starbase owned_nonprimary_starbase',
     'fleet':'controlled_fleet owned_fleet fleet_in_orbit fleet_in_system',
     'leader':'envoy owned_leader pool_leader', 'design':'owned_design',
     'pop_group':'owned_pop_amount owned_pop_group job_pop_group',

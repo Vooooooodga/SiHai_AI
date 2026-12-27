@@ -301,6 +301,46 @@ sh_arsenal_permitted = {
     sh_policy36_forces = yes
     can_set_policy = { policy = $POLICY$ option = $PICK$ }
 }
+# Country ROOT in .187. Require positive evidence of the same earlier
+# preference on both sides, including when personality supplies the default.
+sh141_station_previous = {
+    sh_028_active = yes
+    NOR = {
+        has_country_flag = $CURRENT$
+        is_preferred_weapons = $TYPE$
+        is_preferred_starbase_weapons = $TYPE$
+    }
+    OR = {
+        AND = { is_preferred_weapons = weapon_type_energy is_preferred_starbase_weapons = weapon_type_energy }
+        AND = { is_preferred_weapons = weapon_type_kinetic is_preferred_starbase_weapons = weapon_type_kinetic }
+        AND = { is_preferred_weapons = weapon_type_explosive is_preferred_starbase_weapons = weapon_type_explosive }
+        AND = { is_preferred_weapons = weapon_type_strike_craft is_preferred_starbase_weapons = weapon_type_strike_craft }
+    }
+}
+# Starbase scope, including non-primary stations. The rebuild is national,
+# so a single unsafe station must prevent the whole action.
+sh141_station_safe = {
+    is_owned_by = root
+    is_controlled_by = root
+    exists = fleet
+    fleet = {
+        is_disabled = no
+        is_in_combat = no
+        is_upgrading = no
+    }
+    exists = ship
+    ship = {
+        is_disabled = no
+        is_in_combat = no
+    }
+}
+# Only a regular primary starport or better can witness a loadout change.
+sh141_station_witness = {
+    sh141_station_safe = yes
+    has_starbase_size >= starbase_starport
+    fleet = { is_mobile = no }
+    ship = { is_designable = no }
+}
 sh_refit_output = {
     exists = owner
     owner = { has_country_flag = sh_refit_watch sh_active = yes }

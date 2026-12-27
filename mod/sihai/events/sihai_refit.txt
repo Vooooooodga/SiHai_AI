@@ -1,13 +1,23 @@
 namespace = sihaiwater
 
-# Remember one own hull loss. No estimates of opposing fleets or casualty counts.
+# Keep one family and distinguish one from at least two original losses.
+# The second callback never rolls the case, its clocks or the family.
 country_event = {
     id = sihaiwater.280
     hide_window = yes
     is_triggered_only = yes
     trigger = {
         has_global_flag = sh_runtime40_ready
-        NOR = { has_country_flag = sh_refit28_loss has_country_flag = sh_refit28_lock }
+        NAND = { has_country_flag = sh_refit141_pair has_country_flag = sh_refit28_loss }
+        OR = {
+            NOT = { has_country_flag = sh_refit28_lock }
+            AND = {
+                has_country_flag = sh_refit141_reopen
+                has_country_flag = sh_refit28_lock
+                timed_flag_days_left = { flag = sh_refit28_lock value <= 520 }
+                NOR = { has_country_flag = sh_refit28_due has_country_flag = sh_refit141_cooldown }
+            }
+        }
         sh_028_active = yes
         is_difficulty > 2
         is_at_war = yes
@@ -17,56 +27,90 @@ country_event = {
         is_at_war_with = from
         exists = fromfrom
         fromfrom = { sh_refit28_own = { COUNTRY = root } }
+        OR = {
+            NOT = { has_country_flag = sh_refit28_loss }
+            AND = {
+                has_country_flag = sh_refit64_typed
+                sh_refit137_tracked = yes
+                fromfrom = {
+                    sh_refit64_match = { COUNTRY = root }
+                    # Losing a just-delivered replacement reopens the old
+                    # shortfall. It is not a second pre-existing hull.
+                    sh_refit141_current = no
+                }
+            }
+        }
     }
     immediate = {
-        set_timed_country_flag = { flag = sh_refit28_loss days = 720 }
-        sh_refit137_next = yes
-        # A long-build observation from an interrupted campaign must not
-        # attach to a later loss even if the war-entry callback was missed.
-        remove_country_flag = sh_refit28_watch
-        remove_country_flag = sh_refit68_fielded
-        # A recent earlier review may have ended early. Replace its entire
-        # single-hull record. Never aggregate casualties into an enemy score.
-        # 720 days to peace + 1 + 391 to last review + 160 for old watches.
-        # A new typed replacement choice renews only its own family.
-        remove_country_flag = sh_refit64_typed
-        remove_country_flag = sh_refit64_lost_corvette
-        remove_country_flag = sh_refit64_lost_frigate
-        remove_country_flag = sh_refit64_lost_destroyer
-        remove_country_flag = sh_refit64_lost_cruiser
-        remove_country_flag = sh_refit64_lost_battleship
-        remove_country_flag = sh_refit64_lost_titan
-        remove_country_flag = sh_refit64_lost_bio_titan
-        remove_country_flag = sh_refit64_lost_mauler
-        remove_country_flag = sh_refit64_lost_weaver
-        remove_country_flag = sh_refit64_lost_harbinger
-        remove_country_flag = sh_refit64_lost_stinger
-        remove_country_flag = sh_refit64_lost_cosmo_crisis_destroyer
-        remove_country_flag = sh_refit64_lost_cosmo_crisis_battlecruiser
-        remove_country_flag = sh_refit64_lost_cosmo_crisis_titan
-        remove_country_flag = sh_refit64_lost_cosmo_crisis_mauler
-        remove_country_flag = sh_refit64_lost_cosmo_crisis_weaver
-        remove_country_flag = sh_refit64_lost_cosmo_crisis_harbinger
-        remove_country_flag = sh_refit64_lost_cosmo_crisis_stinger
-        set_timed_country_flag = { flag = sh_refit64_typed days = 1280 }
-        if = { limit = { fromfrom = { is_ship_size = corvette } } set_timed_country_flag = { flag = sh_refit64_lost_corvette days = 1280 } }
-        else_if = { limit = { fromfrom = { is_ship_size = frigate } } set_timed_country_flag = { flag = sh_refit64_lost_frigate days = 1280 } }
-        else_if = { limit = { fromfrom = { is_ship_size = destroyer } } set_timed_country_flag = { flag = sh_refit64_lost_destroyer days = 1280 } }
-        else_if = { limit = { fromfrom = { is_ship_size = cruiser } } set_timed_country_flag = { flag = sh_refit64_lost_cruiser days = 1280 } }
-        else_if = { limit = { fromfrom = { is_ship_size = battleship } } set_timed_country_flag = { flag = sh_refit64_lost_battleship days = 1280 } }
-        else_if = { limit = { fromfrom = { is_ship_size = titan } } set_timed_country_flag = { flag = sh_refit64_lost_titan days = 1280 } }
-        else_if = { limit = { fromfrom = { is_ship_size = bio_titan } } set_timed_country_flag = { flag = sh_refit64_lost_bio_titan days = 1280 } }
-        else_if = { limit = { fromfrom = { sh_refit64_bio = { FAMILY = mauler } } } set_timed_country_flag = { flag = sh_refit64_lost_mauler days = 1280 } }
-        else_if = { limit = { fromfrom = { sh_refit64_bio = { FAMILY = weaver } } } set_timed_country_flag = { flag = sh_refit64_lost_weaver days = 1280 } }
-        else_if = { limit = { fromfrom = { sh_refit64_bio = { FAMILY = harbinger } } } set_timed_country_flag = { flag = sh_refit64_lost_harbinger days = 1280 } }
-        else_if = { limit = { fromfrom = { sh_refit64_bio = { FAMILY = stinger } } } set_timed_country_flag = { flag = sh_refit64_lost_stinger days = 1280 } }
-        else_if = { limit = { fromfrom = { is_ship_size = cosmo_crisis_destroyer } } set_timed_country_flag = { flag = sh_refit64_lost_cosmo_crisis_destroyer days = 1280 } }
-        else_if = { limit = { fromfrom = { is_ship_size = cosmo_crisis_battlecruiser } } set_timed_country_flag = { flag = sh_refit64_lost_cosmo_crisis_battlecruiser days = 1280 } }
-        else_if = { limit = { fromfrom = { is_ship_size = cosmo_crisis_titan } } set_timed_country_flag = { flag = sh_refit64_lost_cosmo_crisis_titan days = 1280 } }
-        else_if = { limit = { fromfrom = { is_ship_size = cosmo_crisis_mauler } } set_timed_country_flag = { flag = sh_refit64_lost_cosmo_crisis_mauler days = 1280 } }
-        else_if = { limit = { fromfrom = { is_ship_size = cosmo_crisis_weaver } } set_timed_country_flag = { flag = sh_refit64_lost_cosmo_crisis_weaver days = 1280 } }
-        else_if = { limit = { fromfrom = { is_ship_size = cosmo_crisis_harbinger } } set_timed_country_flag = { flag = sh_refit64_lost_cosmo_crisis_harbinger days = 1280 } }
-        else_if = { limit = { fromfrom = { is_ship_size = cosmo_crisis_stinger } } set_timed_country_flag = { flag = sh_refit64_lost_cosmo_crisis_stinger days = 1280 } }
+        if = {
+            limit = { has_country_flag = sh_refit28_loss }
+            set_timed_country_flag = { flag = sh_refit141_pair days = 1280 }
+            log = "SIHAI141 REFIT two losses country=[Root.GetName]"
+        }
+        else = {
+            remove_country_flag = sh_refit141_pair
+            set_timed_country_flag = { flag = sh_refit28_loss days = 720 }
+            # Only a new qualifying loss can consume an interrupted review.
+            # Keep the ordinary receipt cursor in place during this exception.
+            if = {
+                limit = { has_country_flag = sh_refit28_lock has_country_flag = sh_refit141_reopen }
+                remove_country_flag = sh_refit28_lock
+                set_timed_country_flag = { flag = sh_refit141_slot days = 1280 }
+                set_timed_country_flag = { flag = sh_refit141_cooldown days = 2340 }
+                log = "SIHAI141 REFIT new loss after interruption country=[Root.GetName]"
+            }
+            else = {
+                remove_country_flag = sh_refit141_slot
+                sh_refit137_next = yes
+            }
+            remove_country_flag = sh_refit141_reopen
+            # A long-build observation from an interrupted campaign must not
+            # attach to a later loss even if the war-entry callback was missed.
+            remove_country_flag = sh_refit28_watch
+            remove_country_flag = sh_refit68_fielded
+            # A recent earlier review may have ended early. Replace its entire
+            # single-hull record. Never aggregate casualties into an enemy score.
+            # 720 days to peace + 1 + 391 to last review + 160 for old watches.
+            # A new typed replacement choice renews only its own family.
+            remove_country_flag = sh_refit64_typed
+            remove_country_flag = sh_refit64_lost_corvette
+            remove_country_flag = sh_refit64_lost_frigate
+            remove_country_flag = sh_refit64_lost_destroyer
+            remove_country_flag = sh_refit64_lost_cruiser
+            remove_country_flag = sh_refit64_lost_battleship
+            remove_country_flag = sh_refit64_lost_titan
+            remove_country_flag = sh_refit64_lost_bio_titan
+            remove_country_flag = sh_refit64_lost_mauler
+            remove_country_flag = sh_refit64_lost_weaver
+            remove_country_flag = sh_refit64_lost_harbinger
+            remove_country_flag = sh_refit64_lost_stinger
+            remove_country_flag = sh_refit64_lost_cosmo_crisis_destroyer
+            remove_country_flag = sh_refit64_lost_cosmo_crisis_battlecruiser
+            remove_country_flag = sh_refit64_lost_cosmo_crisis_titan
+            remove_country_flag = sh_refit64_lost_cosmo_crisis_mauler
+            remove_country_flag = sh_refit64_lost_cosmo_crisis_weaver
+            remove_country_flag = sh_refit64_lost_cosmo_crisis_harbinger
+            remove_country_flag = sh_refit64_lost_cosmo_crisis_stinger
+            set_timed_country_flag = { flag = sh_refit64_typed days = 1280 }
+            if = { limit = { fromfrom = { is_ship_size = corvette } } set_timed_country_flag = { flag = sh_refit64_lost_corvette days = 1280 } }
+            else_if = { limit = { fromfrom = { is_ship_size = frigate } } set_timed_country_flag = { flag = sh_refit64_lost_frigate days = 1280 } }
+            else_if = { limit = { fromfrom = { is_ship_size = destroyer } } set_timed_country_flag = { flag = sh_refit64_lost_destroyer days = 1280 } }
+            else_if = { limit = { fromfrom = { is_ship_size = cruiser } } set_timed_country_flag = { flag = sh_refit64_lost_cruiser days = 1280 } }
+            else_if = { limit = { fromfrom = { is_ship_size = battleship } } set_timed_country_flag = { flag = sh_refit64_lost_battleship days = 1280 } }
+            else_if = { limit = { fromfrom = { is_ship_size = titan } } set_timed_country_flag = { flag = sh_refit64_lost_titan days = 1280 } }
+            else_if = { limit = { fromfrom = { is_ship_size = bio_titan } } set_timed_country_flag = { flag = sh_refit64_lost_bio_titan days = 1280 } }
+            else_if = { limit = { fromfrom = { sh_refit64_bio = { FAMILY = mauler } } } set_timed_country_flag = { flag = sh_refit64_lost_mauler days = 1280 } }
+            else_if = { limit = { fromfrom = { sh_refit64_bio = { FAMILY = weaver } } } set_timed_country_flag = { flag = sh_refit64_lost_weaver days = 1280 } }
+            else_if = { limit = { fromfrom = { sh_refit64_bio = { FAMILY = harbinger } } } set_timed_country_flag = { flag = sh_refit64_lost_harbinger days = 1280 } }
+            else_if = { limit = { fromfrom = { sh_refit64_bio = { FAMILY = stinger } } } set_timed_country_flag = { flag = sh_refit64_lost_stinger days = 1280 } }
+            else_if = { limit = { fromfrom = { is_ship_size = cosmo_crisis_destroyer } } set_timed_country_flag = { flag = sh_refit64_lost_cosmo_crisis_destroyer days = 1280 } }
+            else_if = { limit = { fromfrom = { is_ship_size = cosmo_crisis_battlecruiser } } set_timed_country_flag = { flag = sh_refit64_lost_cosmo_crisis_battlecruiser days = 1280 } }
+            else_if = { limit = { fromfrom = { is_ship_size = cosmo_crisis_titan } } set_timed_country_flag = { flag = sh_refit64_lost_cosmo_crisis_titan days = 1280 } }
+            else_if = { limit = { fromfrom = { is_ship_size = cosmo_crisis_mauler } } set_timed_country_flag = { flag = sh_refit64_lost_cosmo_crisis_mauler days = 1280 } }
+            else_if = { limit = { fromfrom = { is_ship_size = cosmo_crisis_weaver } } set_timed_country_flag = { flag = sh_refit64_lost_cosmo_crisis_weaver days = 1280 } }
+            else_if = { limit = { fromfrom = { is_ship_size = cosmo_crisis_harbinger } } set_timed_country_flag = { flag = sh_refit64_lost_cosmo_crisis_harbinger days = 1280 } }
+            else_if = { limit = { fromfrom = { is_ship_size = cosmo_crisis_stinger } } set_timed_country_flag = { flag = sh_refit64_lost_cosmo_crisis_stinger days = 1280 } }
+        }
     }
 }
 # Allow a full annual civilian review after peace. .128 supplies sh_after_war.
@@ -76,11 +120,29 @@ country_event = {
     is_triggered_only = yes
     trigger = {
         has_global_flag = sh_runtime40_ready
-        has_country_flag = sh_refit28_loss
         sh_028_active = yes
-        NOT = { has_country_flag = sh_refit28_lock }
+        OR = {
+            AND = { has_country_flag = sh_refit28_loss NOT = { has_country_flag = sh_refit28_lock } }
+            has_country_flag = sh_refit141_reopen
+        }
     }
-    immediate = { country_event = { id = sihaiwater.286 days = 1 } }
+    immediate = {
+        if = {
+            limit = { has_country_flag = sh_refit141_reopen }
+            # FROM is the exiting war and may still be listed. An unused
+            # exception ends with the last front, even without another loss.
+            if = {
+                limit = {
+                    OR = {
+                        NOT = { exists = from }
+                        NOT = { any_war = { NOT = { is_same_value = from } } }
+                    }
+                }
+                remove_country_flag = sh_refit141_reopen
+            }
+        }
+        else = { country_event = { id = sihaiwater.286 days = 1 } }
+    }
 }
 # Let all war-exit handlers finish. Keep the loss for a later exit if still fighting.
 country_event = {
@@ -117,14 +179,25 @@ country_event = {
     id = sihaiwater.282
     hide_window = yes
     is_triggered_only = yes
-    trigger = { has_global_flag = sh_runtime40_ready has_country_flag = sh_refit28_due sh_028_active = yes }
+    trigger = {
+        has_global_flag = sh_runtime40_ready
+        has_country_flag = sh_refit28_due
+        sh_028_active = yes
+        # Old .282 callbacks can still fire through day 391. A replacement
+        # starts at least 40 days later. Only its own day 361/391 callbacks
+        # can fall in the final 45 days of its 405-day window.
+        OR = {
+            NOT = { has_country_flag = sh_refit141_slot }
+            timed_flag_days_left = { flag = sh_refit28_due value <= 45 }
+        }
+    }
     immediate = {
         if = {
             limit = {
                 sh_refit28_room = yes
                 sh_executive_room = yes
                 NOT = { has_country_flag = sh_access_lock }
-                sh_yard_alternative = yes
+                sh_refit141_yard = yes
                 sh_refit28_ordered = no
                 sh139_refit_priority = yes
             }
@@ -146,7 +219,20 @@ country_event = {
                 if = {
                     limit = { sh_refit137_tracked = yes }
                     if = {
+                        limit = {
+                            has_country_flag = sh_refit141_pair
+                            sh_refit137_serving = yes
+                            sh_refit141_two_serving = no
+                        }
+                        remove_country_flag = sh_refit28_launch
+                        log = "SIHAI141 REFIT one of two at review country=[Root.GetName]"
+                    }
+                    else_if = {
                         limit = { sh_refit137_serving = yes }
+                        if = {
+                            limit = { has_country_flag = sh_refit141_pair }
+                            log = "SIHAI141 REFIT two at review country=[Root.GetName]"
+                        }
                         log = "SIHAI REFIT current launch still in service country=[Root.GetName]"
                     }
                     else = {
@@ -203,6 +289,16 @@ country_event = {
                     modifier = { factor = 1.3 is_militarist = yes }
                     modifier = { factor = 0.6 is_pacifist = yes }
                     set_timed_country_flag = { flag = sh_refit28_build days = 90 }
+                    if = {
+                        # The oldest receipt may expire during the 90-day
+                        # priority. Carry only a still-serving hull forward.
+                        limit = { has_country_flag = sh_refit141_pair }
+                        every_owned_ship = {
+                            limit = { sh_refit141_survivor = yes }
+                            set_timed_ship_flag = { flag = sh_refit141_active@root days = 94 }
+                        }
+                        log = "SIHAI141 REFIT pair priority country=[Root.GetName]"
+                    }
                     # Legacy fallback. The long observation never prolongs
                     # the spending window, executive cooldown or loss lock.
                     set_timed_country_flag = { flag = sh_refit28_watch days = 160 }
@@ -309,11 +405,34 @@ ship_event = {
                     log = "SIHAI REFIT hull launched before review country=[This.GetName] hull=[Root.GetName]"
                 }
             }
+            else_if = {
+                # The arriving hull is ROOT, not an additional survivor.
+                # A partial delivery never renews the bid or the long watch.
+                limit = {
+                    has_country_flag = sh_refit28_build
+                    has_country_flag = sh_refit141_pair
+                    has_country_flag = sh_refit64_typed
+                    NOT = {
+                        any_owned_ship = {
+                            has_ship_flag = sh_refit141_active@root.owner
+                            NOT = { is_same_value = root }
+                            sh_refit64_match = { COUNTRY = root.owner }
+                            sh_refit28_own = { COUNTRY = root.owner }
+                        }
+                    }
+                }
+                root = { set_timed_ship_flag = { flag = sh_refit141_active@root.owner days = 94 } }
+                log = "SIHAI141 REFIT partial in priority country=[This.GetName]"
+            }
             else = {
                 # A completion in this window can be from an earlier order.
                 # Record the timing only. Preserve verified upgrade history.
                 if = {
                     limit = { has_country_flag = sh_refit28_build has_country_flag = sh_refit64_typed }
+                    if = {
+                        limit = { has_country_flag = sh_refit141_pair }
+                        log = "SIHAI141 REFIT two in priority country=[This.GetName]"
+                    }
                     log = "SIHAI REFIT same family launched in priority country=[This.GetName] hull=[Root.GetName]"
                 }
                 else_if = {
@@ -321,9 +440,9 @@ ship_event = {
                     log = "SIHAI REFIT same family launched after priority without order attribution country=[This.GetName] hull=[Root.GetName]"
                 }
                 else = { log = "SIHAI REFIT launch outside priority or untyped legacy review country=[This.GetName] hull=[Root.GetName]" }
+                remove_country_flag = sh_refit28_build
+                remove_country_flag = sh_refit28_watch
             }
-            remove_country_flag = sh_refit28_build
-            remove_country_flag = sh_refit28_watch
         }
     }
 }
@@ -411,6 +530,7 @@ country_event = {
         # per-opponent history, including a pending report from that war.
         remove_country_flag = sh_service28_keep
         remove_country_flag = sh_service28_replace
+        sh_refit141_war_entry = yes
         sh_refit139_interrupt = yes
         remove_country_flag = sh_refit28_due
         remove_country_flag = sh_refit28_build

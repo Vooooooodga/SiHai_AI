@@ -456,7 +456,7 @@ def trace_refit_budget(mod):
         checks.append((reason,'NOT = { AND = { '+part+' } }'))
     checks.extend((('executive','sh_executive_room = no'),
                    ('access','has_country_flag = sh_access_lock'),
-                   ('yard','sh_yard_alternative = no'),
+                   ('yard','sh_refit141_yard = no'),
                    ('order','sh_refit28_ordered = yes'),
                    ('navy_currency','sh139_refit_currency = no'),
                    ('navy_budget','sh139_refit_priority = no')))
@@ -516,6 +516,14 @@ def trace_refit_budget(mod):
         food=sample(action,'food',food_leaf,food_key)
         alloys=sample(action,'alloys','01_alloys_budget',alloy_key)
         trace='\n        if = { limit = { country_uses_bio_ships = yes }'+food+'}\n        else = {'+alloys+'}'
+        if action=='build':
+            # A newly eligible empire has no qualifying conventional yard.
+            # Capacity at the decision date does not identify the builder.
+            trace+='''
+            if = {
+                limit = { sh_yard_alternative = no sh_refit141_yard = yes }
+                log = "SIHAI141 REFIT alternate yard country=[Root.GetName]"
+            }'''
         text=text.replace(marker,marker+trace)
     path.write_text(text,encoding='utf-8')
 

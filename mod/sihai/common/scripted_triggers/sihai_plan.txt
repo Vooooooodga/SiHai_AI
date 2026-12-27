@@ -1876,7 +1876,7 @@ sh_bid33_sh_refit28_build_alloys = {
     sh_refit28_room = yes
     sh_refit28_replace = yes
     sh_refit28_ordered = no
-    sh_yard_alternative = yes
+    sh_refit141_yard = yes
 }
 
 sh_bid33_sihai_muster30_food = {
@@ -1907,7 +1907,7 @@ sh_bid33_sh_refit28_build_food = {
     sh_refit28_room = yes
     sh_refit28_replace = yes
     sh_refit28_ordered = no
-    sh_yard_alternative = yes
+    sh_refit141_yard = yes
 }
 
 sh_bid33_sihai_drawdown_mine = {

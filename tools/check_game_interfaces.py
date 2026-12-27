@@ -2351,8 +2351,28 @@ def check_reports(base, local, events, links, ids, docs):
     pieces(bodies[283], 'sh_refit28_own = { COUNTRY = root.owner }', 'sh_refit68_new_hull = yes',
            'limit = { has_country_flag = sh_refit28_loss } sh_refit137_mark = yes',
            'limit = { has_country_flag = sh_refit28_due } sh_refit137_mark = yes')
-    pieces(triggers['sh_refit137_serving'],'any_owned_ship = {', 'sh_refit64_match = { COUNTRY = root }',
-           'sh_refit28_own = { COUNTRY = root }')
+    pieces(triggers['sh_refit137_serving'],'any_owned_ship = { sh_refit141_survivor = yes }')
+    pieces(triggers['sh_refit141_survivor'],'sh_refit141_current = yes',
+           'sh_refit64_match = { COUNTRY = root }','sh_refit28_own = { COUNTRY = root }')
+    pieces(triggers['sh_refit141_two_serving'],
+           'count_owned_ship = { limit = { sh_refit141_survivor = yes } count >= 2 }')
+    pieces(bodies[280],'sh_refit64_match = { COUNTRY = root } sh_refit141_current = no',
+           'flag = sh_refit141_pair days = 1280', 'remove_country_flag = sh_refit141_pair',
+           'flag = sh_refit28_lock value <= 520','flag = sh_refit141_cooldown days = 2340')
+    pieces(bodies[282],'sh_refit141_two_serving = no } remove_country_flag = sh_refit28_launch',
+           'NOT = { has_country_flag = sh_refit141_slot } timed_flag_days_left = { flag = sh_refit28_due value <= 45 }',
+           'every_owned_ship = { limit = { sh_refit141_survivor = yes }',
+           'flag = sh_refit141_active@root days = 94','sh_refit141_yard = yes')
+    pieces(bodies[283],'has_ship_flag = sh_refit141_active@root.owner NOT = { is_same_value = root }',
+           'flag = sh_refit141_active@root.owner days = 94')
+    pieces(effects['sh_refit141_war_entry'],'has_country_flag = sh_refit28_due',
+           'has_country_flag = sh_refit28_lock','is_at_war = yes','sh_028_active = yes',
+           'flag = sh_refit141_reopen days = 560')
+    for n,reset in [(8,'sh_reopen = yes'),(285,'sh_refit139_interrupt = yes')]:
+        expect(bodies[n].index('sh_refit141_war_entry = yes') < bodies[n].index(reset),
+               'A war-entry callback may discard the review before recording it')
+    pieces(effects['sh_refit137_mark'],'has_country_flag = sh_refit141_slot } root = { set_timed_ship_flag = { flag = sh_refit141_receipt@root.owner days = 1120 }')
+    pieces(triggers['sh_refit141_current'],'has_ship_flag = sh_refit141_receipt@root root = { has_country_flag = sh_refit141_slot }')
     for slot,nxt in zip('abc','bca'):
         cursor='sh_refit137_slot_'+slot
         receipt='sh_refit137_receipt_'+slot
@@ -2360,12 +2380,30 @@ def check_reports(base, local, events, links, ids, docs):
                ' set_timed_country_flag = { flag = sh_refit137_slot_'+nxt+' days = 2340 }')
         pieces(effects['sh_refit137_mark'],'has_country_flag = '+cursor+
                ' } root = { set_timed_ship_flag = { flag = '+receipt+'@root.owner days = 1120 }')
-        pieces(triggers['sh_refit137_serving'],'has_ship_flag = '+receipt+
-               '@root root = { has_country_flag = '+cursor+' }')
-    expect('sh_refit68_new_hull' not in triggers['sh_refit137_serving']
+        pieces(triggers['sh_refit141_current'],'has_ship_flag = '+receipt+
+               '@root root = { has_country_flag = '+cursor+' NOT = { has_country_flag = sh_refit141_slot } }')
+    expect('sh_refit68_new_hull' not in triggers['sh_refit141_survivor']
            and 'sh_refit39_completed' not in bodies[283]
            and all('sh_refit39_delivered' not in bodies[n] for n in (282,283,284)),
            'Do not lose grown replacements or turn an unassigned launch into order history')
+    for material in ('food','alloys'):
+        pieces(triggers['sh_bid33_sh_refit28_build_'+material],'sh_refit141_yard = yes')
+    pieces(triggers['sh_refit28_available'],'sh_yard_alternative = yes')
+    pieces(triggers['sh_refit141_yard'],'any_owned_nonprimary_starbase = { is_orbital_ring = yes',
+           'has_starbase_module = orbital_ring_shipyard','is_occupied_flag = no',
+           'any_owned_megastructure = {','sh_refit141_mega_safe = yes')
+    pieces(triggers['sh_refit141_system'],'is_within_borders_of = root','is_controlled_by = root',
+           'is_in_combat = no','any_fleet_in_system = {')
+    pieces(triggers['sh_refit68_capital_ready'],'is_megastructure_type = mega_shipyard_3',
+           'is_megastructure_type = mega_shipyard_restored','sh_refit141_mega_safe = yes')
+    station=effects['sh141_station_finish']
+    pieces(station,'is_preferred_weapons = $TYPE$ is_preferred_starbase_weapons = $TYPE$',
+           'any_owned_starbase = { sh141_station_safe = no }',
+           'any_owned_nonprimary_starbase = { sh141_station_safe = no }')
+    expect(station.count('rebuild_owned_starbase_designs = yes')==1
+           and station.index('ship = { $PART$ = no }') < station.index('remove_country_flag = sh141_station_pending')
+           < station.index('rebuild_owned_starbase_designs = yes') < station.index('ship = { $PART$ = yes }'),
+           'Review the single national station refresh and same-station comparison')
     pieces(bodies[490], 'sh_refit68_new_hull = yes', 'has_war_flag = sh_front41_war@prev',
            'limit = { has_country_flag = sh_front41_unfilled } remove_country_flag = sh_front41_unfilled')
     pieces(triggers['sh_war39_decline_front'],

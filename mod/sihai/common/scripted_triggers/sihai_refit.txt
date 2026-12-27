@@ -155,6 +155,8 @@ sh_refit28_matching = {
     }
 }
 sh_refit28_available = {
+    # Extra ship construction sites do not authorize an upgrade proposal.
+    sh_yard_alternative = yes
     any_owned_fleet = {
         sh_sortie28_available = yes
         solar_system = { is_within_borders_of = root }
@@ -286,10 +288,20 @@ sh_refit68_capital_ready = {
             }
         }
     }
-    any_owned_starbase = {
-        has_starbase_size >= starbase_citadel
-        has_starbase_building = capital_yards
-        sh_yard68_operating = yes
+    OR = {
+        any_owned_starbase = {
+            has_starbase_size >= starbase_citadel
+            has_starbase_building = capital_yards
+            sh_yard68_operating = yes
+        }
+        # Vanilla titan_possible_construction, including bio and crisis titans.
+        any_owned_megastructure = {
+            OR = {
+                is_megastructure_type = mega_shipyard_3
+                is_megastructure_type = mega_shipyard_restored
+            }
+            sh_refit141_mega_safe = yes
+        }
     }
     sh_refit68_shared = { SIZE = 80 }
 }
@@ -428,22 +440,34 @@ sh_refit68_serving = {
 }
 sh_refit137_tracked = {
     OR = {
+        has_country_flag = sh_refit141_slot
         has_country_flag = sh_refit137_slot_a
         has_country_flag = sh_refit137_slot_b
         has_country_flag = sh_refit137_slot_c
     }
 }
-# ROOT is the reviewing country. Check the hull that launched this round,
-# including its later growth stages, under the same national control.
+# Ship scope, ROOT the country. An interrupted case hides the old cursor.
+sh_refit141_current = {
+    OR = {
+        AND = { has_ship_flag = sh_refit141_receipt@root root = { has_country_flag = sh_refit141_slot } }
+        AND = { has_ship_flag = sh_refit137_receipt_a@root root = { has_country_flag = sh_refit137_slot_a NOT = { has_country_flag = sh_refit141_slot } } }
+        AND = { has_ship_flag = sh_refit137_receipt_b@root root = { has_country_flag = sh_refit137_slot_b NOT = { has_country_flag = sh_refit141_slot } } }
+        AND = { has_ship_flag = sh_refit137_receipt_c@root root = { has_country_flag = sh_refit137_slot_c NOT = { has_country_flag = sh_refit141_slot } } }
+    }
+}
+sh_refit141_survivor = {
+    sh_refit141_current = yes
+    sh_refit64_match = { COUNTRY = root }
+    sh_refit28_own = { COUNTRY = root }
+}
 sh_refit137_serving = {
     has_country_flag = sh_refit64_typed
-    any_owned_ship = {
-        OR = {
-            AND = { has_ship_flag = sh_refit137_receipt_a@root root = { has_country_flag = sh_refit137_slot_a } }
-            AND = { has_ship_flag = sh_refit137_receipt_b@root root = { has_country_flag = sh_refit137_slot_b } }
-            AND = { has_ship_flag = sh_refit137_receipt_c@root root = { has_country_flag = sh_refit137_slot_c } }
-        }
-        sh_refit64_match = { COUNTRY = root }
-        sh_refit28_own = { COUNTRY = root }
+    any_owned_ship = { sh_refit141_survivor = yes }
+}
+sh_refit141_two_serving = {
+    has_country_flag = sh_refit64_typed
+    count_owned_ship = {
+        limit = { sh_refit141_survivor = yes }
+        count >= 2
     }
 }

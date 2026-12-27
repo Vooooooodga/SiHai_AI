@@ -659,12 +659,12 @@ def _postwar(mod, families):
     """A 180-day loss sample cannot see a bid made 361 or 391 days after peace.
 
     Offer a separate sample, anchored to the actual choice and original fleet.
-    Match the exact RC6 loss slot, never a name, another fleet or an earlier loss.
-    Before a slot is reused there are three 560-day locks or 720-day timeouts.
+    Match the actual loss slot, never a name, another fleet or an earlier loss.
+    The independent re-entry slot masks the normal cursor until the next case.
     """
     path=mod/'events/sihai_refit.txt'
     text=path.read_text(encoding='utf-8-sig')
-    mark='sh_refit137_next = yes'
+    mark='set_timed_country_flag = { flag = sh_refit64_typed days = 1280 }'
     selected='log = "SIHAI REFIT postwar replacement priority country=[Root.GetName]"'
     need(text.count(mark)==text.count(selected)==1 and 'sihaiobserve136.9' not in text
          and 'flag = sh_refit28_lock days = 560' in text and 'flag = sh_refit28_loss days = 720' in text
@@ -672,9 +672,10 @@ def _postwar(mod, families):
          and 'id = sihaiwater.282 days = 30' in text, 'Review postwar sample lifetime')
     links=[]
     match=[]
-    for slot in 'abc':
+    for slot in ('a','b','c','reentry'):
         flag='sh138_source_'+slot
-        cursor='has_country_flag = sh_refit137_slot_'+slot
+        cursor=('has_country_flag = sh_refit141_slot' if slot=='reentry' else
+                'has_country_flag = sh_refit137_slot_'+slot+' NOT = { has_country_flag = sh_refit141_slot }')
         links.append(f'''if = {{
             limit = {{ {cursor} exists = fromfrom.fleet fromfrom.fleet = {{ is_designable = yes }} }}
             set_timed_country_flag = {{ flag = {flag}@fromfrom.fleet days = 1120 }}
@@ -686,7 +687,7 @@ def _postwar(mod, families):
     remember='\n            '.join(
         f'if = {{ limit = {{ has_country_flag = sh_refit64_lost_{f} }} '
         f'set_timed_country_flag = {{ flag = sh136_size_{f} days = 190 }} }}' for f in families)
-    text=text.replace(mark, mark+'\n        '+'\n        '.join(links))
+    text=text.replace(mark, mark+'\n            '+'\n            '.join(links))
     text=text.replace(selected, selected+'\n                    country_event = { id = sihaiobserve136.9 }')
     path.write_text(text,encoding='utf-8')
     return f'''
