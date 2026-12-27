@@ -48,7 +48,11 @@ sh_war28_record = {
                 set_timed_country_flag = { flag = sh_arm43_case@$PEER$ days = 3850 }
                 country_event = { id = sihaiwater.497 days = 2880 scopes = { from = $PEER$ } }
             }
-            sh_hurt28_remember = { PEER = $PEER$ ATTACKER = $ATTACKER$ DEFENDER = $DEFENDER$ }
+            if = {
+                # .236 already rebound the principals, including forced peace.
+                limit = { has_country_flag = sh_war28_settled@$PEER$ }
+                sh_hurt28_remember = { PEER = $PEER$ ATTACKER = $ATTACKER$ DEFENDER = $DEFENDER$ }
+            }
             if = { limit = { has_country_flag = sh_war28_settled@$PEER$ } log = "SIHAI PEACE settled recorded" }
             else_if = { limit = { has_country_flag = sh_war28_won@$PEER$ } log = "SIHAI PEACE won recorded" }
             else_if = { limit = { has_country_flag = sh_war28_lost@$PEER$ } log = "SIHAI PEACE lost recorded" }
@@ -67,6 +71,36 @@ sh_war28_record = {
                 }
                 log = "SIHAI PEACE human principal notice requested"
             }
+        }
+    }
+}
+
+# Only the decisive callbacks expose FROMFROM as the war. Read its
+# principals synchronously and only after this event issued a new receipt.
+sh_war130_remember = {
+    if = {
+        limit = {
+            has_country_flag = sh_war28_receipt@from
+            has_country_flag = sh_war28_$RESULT$@from
+        }
+        if = {
+            limit = { sh_war130_roles = { ATTACKER = from DEFENDER = root } }
+            sh_hurt28_remember = { PEER = from ATTACKER = from DEFENDER = root }
+            log = "SIHAI130 WAR defender"
+        }
+        else_if = {
+            limit = { sh_war130_roles = { ATTACKER = root DEFENDER = from } }
+            sh_hurt28_remember = { PEER = from ATTACKER = root DEFENDER = from }
+            log = "SIHAI130 WAR attacker"
+        }
+        else = {
+            # A victim's own world-loss evidence is independent of war roles.
+            sh_hurt28_note_world = { PEER = from }
+            if = {
+                limit = { exists = fromfrom fromfrom = { is_scope_type = war } }
+                log = "SIHAI130 WAR unresolved"
+            }
+            else = { log = "SIHAI130 WAR no_war" }
         }
     }
 }

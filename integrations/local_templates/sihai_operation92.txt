@@ -344,7 +344,34 @@ country_event = {
             log = "SIHAI120 PROBE distant [Root.GetName] / [From.GetName]"
         }
         else_if = {
-            limit = { has_country_flag = sh_read_short@from }
+            limit = {
+                NOR = {
+                    relative_power = { who = from category = fleet value < equivalent }
+                    relative_power = { who = from category = fleet value >= equivalent }
+                }
+            }
+            sh_view28_fleet_end = { PEER = from }
+            log = "SIHAI120 PROBE unresolved [Root.GetName] / [From.GetName]"
+        }
+        # A recent timestamp alone cannot suppress a reversal or reinstate
+        # a withdrawn warning. Skip only a consistent, unchanged direction.
+        else_if = {
+            limit = {
+                has_country_flag = sh_read_short@from
+                OR = {
+                    AND = {
+                        has_country_flag = sh_defend@from
+                        has_country_flag = sh_outmatched@from
+                        NOT = { has_country_flag = sh_parity@from }
+                        relative_power = { who = from category = fleet value < equivalent }
+                    }
+                    AND = {
+                        has_country_flag = sh_parity@from
+                        NOR = { has_country_flag = sh_defend@from has_country_flag = sh_outmatched@from }
+                        relative_power = { who = from category = fleet value >= equivalent }
+                    }
+                }
+            }
             log = "SIHAI120 PROBE recent [Root.GetName] / [From.GetName]"
         }
         else = {

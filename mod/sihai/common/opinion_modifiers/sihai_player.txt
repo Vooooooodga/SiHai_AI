@@ -20,3 +20,22 @@ sihai_opinion_border130 = {
     opinion = { base = 3 }
     decay = { base = 1 }
 }
+
+# One additional reaction per ordered pair. The ordinary first-defence
+# reaction is skipped when the stock declaration grievance already exists.
+sihai_opinion_w132_wary = {
+    opinion = { base = -8 }
+    decay = { base = 1 }
+}
+sihai_opinion_w132_resolve = {
+    opinion = { base = -12 }
+    decay = { base = 1 }
+}
+sihai_opinion_w132_again = {
+    opinion = { base = -15 }
+    decay = { base = 1 }
+}
+sihai_opinion_w132_pride = {
+    opinion = { base = -12 }
+    decay = { base = 1 }
+}

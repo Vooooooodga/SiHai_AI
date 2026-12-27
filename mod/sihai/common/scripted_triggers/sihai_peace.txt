@@ -20,6 +20,49 @@ sh_war28_needs_economy = {
     }
 }
 
+# Vanilla action.37 and action.38 handle these imperium wars separately.
+# Do not infer roles from side membership alone for those settlements.
+sh_war130_regular = {
+    NOR = {
+        using_war_goal = { type = wg_imperial_crusade owner = $LEADER$ }
+        using_war_goal = { type = wg_galactic_civil_war_loyalists owner = $LEADER$ }
+        using_war_goal = { type = wg_galactic_civil_war_rebels owner = $LEADER$ }
+        using_war_goal = { type = wg_restore_the_community owner = $LEADER$ }
+    }
+}
+
+# Only .175/.176 supply the winning and losing leaders in ROOT and FROM.
+# Match their roles on that exact war. A surviving leader reference must
+# agree, even if the other is absent. Reject contradictory side lists.
+sh_war130_roles = {
+    is_same_value = root
+    exists = from
+    NOT = { is_same_value = from }
+    exists = fromfrom
+    fromfrom = {
+        is_scope_type = war
+        OR = { NOT = { exists = attacker } attacker = { is_same_value = $ATTACKER$ } }
+        OR = { NOT = { exists = defender } defender = { is_same_value = $DEFENDER$ } }
+        NOR = {
+            any_attacker = { is_same_value = $DEFENDER$ }
+            any_defender = { is_same_value = $ATTACKER$ }
+        }
+        OR = {
+            AND = { exists = attacker exists = defender }
+            # As in vanilla action.37, check the actual side rosters.
+            # Only the two event leaders can qualify on this path.
+            AND = {
+                is_from_proxy_war = no
+                is_total_war = no
+                sh_war130_regular = { LEADER = root }
+                sh_war130_regular = { LEADER = from }
+                any_attacker = { is_same_value = $ATTACKER$ }
+                any_defender = { is_same_value = $DEFENDER$ }
+            }
+        }
+    }
+}
+
 # On the losing principal only. Read the actual war's side, goal and
 # shared attacker exhaustion. No interpretation of an ally's private losses.
 sh_writ28_campaign = {

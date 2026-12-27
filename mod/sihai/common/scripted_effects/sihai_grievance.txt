@@ -28,6 +28,7 @@ sh_hurt28_remember = {
         }
         remove_country_flag = sh_hurt28_invaded@$PEER$
         set_timed_country_flag = { flag = sh_hurt28_invaded@$PEER$ years = 20 }
+        sh_w132_defence = { PEER = $PEER$ }
         log = "SIHAI MEMORY defended against primary attacker"
     }
     else_if = {
@@ -60,6 +61,12 @@ sh_hurt28_prestige = {
             remove_country_flag = sh_hurt28_relief@from
             remove_country_flag = sh_hurt28_humiliated@from
             set_timed_country_flag = { flag = sh_hurt28_humiliated@from years = 15 }
+            # A failed offensive never replaces an existing defensive grievance.
+            if = {
+                limit = { sh_w132_pending = { PEER = from } }
+                log = "SIHAI132 OP retained"
+            }
+            else = { sh_w132_apply = { PEER = from REACTION = pride } }
             log = "SIHAI MEMORY prestige loss"
         }
         75 = { log = "SIHAI MEMORY military setback without new prestige grievance" }
@@ -93,6 +100,89 @@ sh_hurt28_ease = {
             limit = { sh_hurt28_rigid = no NOT = { has_country_flag = sh_hurt28_again@$PEER$ } }
             set_timed_country_flag = { flag = sh_hurt28_relief@$PEER$ years = 3 }
         }
+        if = {
+            limit = {
+                has_country_flag = sh_hurt28_relief@$PEER$
+                sh_w132_pending = { PEER = $PEER$ }
+            }
+            sh_w132_clear = { PEER = $PEER$ }
+            if = {
+                limit = { NOT = { sh_w132_pending = { PEER = $PEER$ } } }
+                log = "SIHAI132 OP reconciled"
+            }
+            else = { log = "SIHAI132 OP clear_failed" }
+        }
+    }
+}
+
+# The result event has verified the principals. Keep facts and public
+# diplomatic reactions separate. Never change the truce or stock opinion.
+sh_w132_defence = {
+    if = {
+        limit = { has_country_flag = sh_hurt28_again@$PEER$ }
+        sh_w132_clear = { PEER = $PEER$ }
+        sh_w132_apply = { PEER = $PEER$ REACTION = again }
+    }
+    else_if = {
+        limit = {
+            OR = {
+                sh_hurt28_proud = yes
+                AND = {
+                    sh_hurt28_conciliatory = no
+                    OR = { is_xenophobe = yes sh_hurt28_rigid = yes }
+                }
+            }
+        }
+        sh_w132_clear = { PEER = $PEER$ }
+        sh_w132_apply = { PEER = $PEER$ REACTION = resolve }
+    }
+    else_if = {
+        limit = { has_opinion_modifier = { who = $PEER$ modifier = opinion_declared_war } }
+        log = "SIHAI132 OP stock"
+    }
+    else_if = {
+        limit = { sh_w132_pending = { PEER = $PEER$ } }
+        log = "SIHAI132 OP retained"
+    }
+    else = { sh_w132_apply = { PEER = $PEER$ REACTION = wary } }
+}
+
+sh_w132_apply = {
+    if = {
+        limit = {
+            sh_028_active = yes
+            has_communications = $PEER$
+            NOT = { is_same_value = $PEER$ }
+        }
+        if = {
+            limit = { NOT = { sh_w132_pending = { PEER = $PEER$ } } }
+            add_opinion_modifier = { who = $PEER$ modifier = sihai_opinion_w132_$REACTION$ }
+            if = {
+                limit = { has_opinion_modifier = { who = $PEER$ modifier = sihai_opinion_w132_$REACTION$ } }
+                log = "SIHAI132 OP applied $REACTION$"
+            }
+            else = { log = "SIHAI132 OP missing" }
+        }
+        else = { log = "SIHAI132 OP clear_failed" }
+    }
+}
+
+sh_w132_clear = {
+    if = {
+        limit = { has_opinion_modifier = { who = $PEER$ modifier = sihai_opinion_w132_wary } }
+        remove_opinion_modifier = { who = $PEER$ modifier = sihai_opinion_w132_wary }
+    }
+    if = {
+        limit = { has_opinion_modifier = { who = $PEER$ modifier = sihai_opinion_w132_resolve } }
+        remove_opinion_modifier = { who = $PEER$ modifier = sihai_opinion_w132_resolve }
+    }
+    if = {
+        limit = { has_opinion_modifier = { who = $PEER$ modifier = sihai_opinion_w132_again } }
+        remove_opinion_modifier = { who = $PEER$ modifier = sihai_opinion_w132_again }
+    }
+    if = {
+        limit = { has_opinion_modifier = { who = $PEER$ modifier = sihai_opinion_w132_pride } }
+        remove_opinion_modifier = { who = $PEER$ modifier = sihai_opinion_w132_pride }
     }
 }
 

@@ -16,6 +16,14 @@ sh_hurt28_unrecorded_world = {
     }
     sh_hurt28_world = { PEER = $PEER$ }
 }
+sh_w132_pending = {
+    OR = {
+        has_opinion_modifier = { who = $PEER$ modifier = sihai_opinion_w132_wary }
+        has_opinion_modifier = { who = $PEER$ modifier = sihai_opinion_w132_resolve }
+        has_opinion_modifier = { who = $PEER$ modifier = sihai_opinion_w132_again }
+        has_opinion_modifier = { who = $PEER$ modifier = sihai_opinion_w132_pride }
+    }
+}
 sh_hurt28_proud = {
     OR = {
         has_valid_civic = civic_warrior_culture

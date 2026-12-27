@@ -68,7 +68,7 @@ sh_dispatch28_decide = {
             set_timed_country_flag = { flag = sh_dispatch28_fund days = $LEFT$ }
             set_timed_country_flag = { flag = sh_pace days = 90 }
             sh_dispatch28_ack = { TEXT = SIHAI_DISPATCH_READY }
-            log = "SIHAI DISPATCH temporary ship priority"
+            log = "SIHAI132 DISPATCH granted"
         }
         else = {
             sh_dispatch28_ack = { TEXT = SIHAI_DISPATCH_NOTED }

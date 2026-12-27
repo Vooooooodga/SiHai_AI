@@ -119,6 +119,7 @@ END {
     segment++
     prep130=follow130=seen130=miss130=rest130=terms130=mail130=reply130=invite130=0
     war131=review131=locked131=expired131=grants131=0
+    for (k132 in note132) delete note132[k132]
     for (key131 in checks131) delete checks131[key131]
     start=($0 ~ /\. SIHAI START 1\.1\.0 single player$/)
     registerAI=(start && day==regDay && segment==1)
@@ -145,6 +146,11 @@ END {
     checks131[key131]++
   }
   if (!segment) next
+  if (/\. SIHAI(130 WAR |132 (DISPATCH|OP) )/) {
+    k132=$0
+    sub(/^.*\. SIHAI(130|132) /,"",k132)
+    note132[k132]++
+  }
   last=day
   if (/\. SIHAI109 AID war invalidated$/) aidInvalid++
   if (earlyStart && day ~ /^220[0-4]\./) {
@@ -423,6 +429,9 @@ END {
   printf "战局重算请求 %d，配装复查排期 %d、复查未通过 %d、偏好与冷却回读 %d。无法由此推断舰队调动或造舰订单。\n",war131,review131,expired131,locked131
   printf "四海操作后确认开境 %d，含电脑间通行。此前已开放的记录另计。\n",grants131
   for (key131 in checks131) printf "隔离观察 %s 共 %d 次，只表示当日条件。\n",key131,checks131[key131]
+  printf "胜败结算确认防守方 %d、进攻方 %d，身份不明 %d，战争对象不可用 %d。按双方分别记录。\n",note132["WAR defender"],note132["WAR attacker"],note132["WAR unresolved"],note132["WAR no_war"]
+  printf "战后评价确认戒备 %d、抵抗 %d、多次遇袭 %d、进攻受挫 %d。沿用原版 %d、保留原反应 %d、缓和 %d，未确认写入或撤销 %d。含议和。\n",note132["OP applied wary"],note132["OP applied resolve"],note132["OP applied again"],note132["OP applied pride"],note132["OP stock"],note132["OP retained"],note132["OP reconciled"],note132["OP missing"]+note132["OP clear_failed"]
+  printf "采纳玩家预警 %d，未过条件 %d、已有战备 %d、单独触发 %d、结果矛盾 %d。准将及以上首次交舰在决定前 %d、授权期内 %d，可能来自旧订单。\n",note132["DISPATCH granted"],note132["DISPATCH gated"],note132["DISPATCH overlap"],note132["DISPATCH additional"],note132["DISPATCH inconsistent"],note132["DISPATCH first_before"],note132["DISPATCH first_during"]
   printf "Stellar 启用或恢复 %d，政治冲击 %d，附庸改约后 90 天核验 %d。\n",stellar,dpe,ver
   printf "拒绝新通行承诺 %d，关联伙伴调查取消 %d，附庸复核撤销 %d。\n",veto,cancelled,reversed
   printf "附庸政局自主评估 %d，严重族群冲突 %d。\n",fork,clash

@@ -181,9 +181,31 @@ country_event = {
     start=prior.index('stellarai_fleet_readiness_focus = {')
     end=prior.index('\n}',start)+2
     original=prior[start:end]
-    need(original.count('sh128_alarm = yes')==1,'Review fleet selector')
+    need(original.count('sh128_alarm = yes')==1 and original.count('sh132_dispatch = yes')==1,
+         'Review fleet selector')
     with (mod/'common/scripted_triggers/sihai_watch123.txt').open('x') as f:
         f.write(original.replace('stellarai_fleet_readiness_focus','sh_watch123_other').replace('sh128_alarm = yes','')+'\n')
+        f.write(original.replace('stellarai_fleet_readiness_focus','sh_watch132_other').replace('sh132_dispatch = yes','')+'\n')
+    # This is a short-lived proposal. Sample it on the day of the actual
+    # reply, not at the next quarterly survey after it may have expired.
+    warning=mod/'common/scripted_effects/sihai_dispatch.txt'
+    grant='log = "SIHAI132 DISPATCH granted"'
+    evidence=warning.read_text()
+    need(evidence.count(grant)==1,'Review allied warning response')
+    warning.write_text(evidence.replace(grant,grant+"""
+            if = { limit = { sh132_dispatch = no } log = "SIHAI132 DISPATCH gated" }
+            else_if = { limit = { sh_watch132_other = yes } log = "SIHAI132 DISPATCH overlap" }
+            else_if = { limit = { stellarai_fleet_readiness_focus = yes } log = "SIHAI132 DISPATCH additional" }
+            else = { log = "SIHAI132 DISPATCH inconsistent" }"""))
+    # The delivery hook only runs on the higher difficulties. Keep even a
+    # completed ship separate from attribution to an earlier warning.
+    ships=mod/'events/sihai_dispatch.txt'
+    receipt='log = "SIHAI DISPATCH domestic hull observed [This.GetName]"'
+    deliveries=ships.read_text()
+    need(deliveries.count(receipt)==1,'Review warning delivery scope')
+    ships.write_text(deliveries.replace(receipt,receipt+"""
+                if = { limit = { has_country_flag = sh_dispatch28_fund } log = "SIHAI132 DISPATCH first_during" }
+                else = { log = "SIHAI132 DISPATCH first_before" }"""))
     text=text.replace(marker,marker+"""
                 if = {
                     limit = { has_country_flag = sh_any_assessment }

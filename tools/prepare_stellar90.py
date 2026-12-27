@@ -124,8 +124,16 @@ def private_readiness(stellar):
     return {
         **conquest(stellar),
         **intel_budgets(stellar),
-        focus:source.replace(entry,entry+'    sh128_alarm = yes\n    sh_mask80_stellar = yes\n    AND = { sh_mask80_route = yes stellarai_managed_empire = yes has_country_flag = sh_w30_ship sh_mode30_muster = yes NOT = { has_country_flag = sh_w30_hold } sh_posture42_hold = no sh_arm43_funds = yes sh_w30_ready = yes }\n',1),
+        focus:source.replace(entry,entry+'    sh128_alarm = yes\n    sh132_dispatch = yes\n    sh_mask80_stellar = yes\n    AND = { sh_mask80_route = yes stellarai_managed_empire = yes has_country_flag = sh_w30_ship sh_mode30_muster = yes NOT = { has_country_flag = sh_w30_hold } sh_posture42_hold = no sh_arm43_funds = yes sh_w30_ready = yes }\n',1),
         'common/scripted_triggers/sihai_mask80_route.txt':"""# Additional route into Stellar's single peacetime priority, never a second readiness factor.
+# A still-valid warning from the same human ally can use that same selector.
+# Check the short grant before the expensive checks. Never open a second purse.
+sh132_dispatch = {
+    has_country_flag = sh_dispatch28_fund
+    stellarai_managed_empire = yes
+    sh_mask80_route = yes
+    sh_dispatch28_budget = yes
+}
 sh_intel123_rearm = {
     has_country_flag = sh_any_assessment
     is_militarist = yes
@@ -145,8 +153,18 @@ sh128_pair = {
     prev = {
         has_country_flag = sh_read_short@prev
         OR = { has_country_flag = sh_defend@prev has_country_flag = sh_parity@prev }
+        # Reject contradictory old records until the next live assessment.
+        NOT = { AND = { has_country_flag = sh_defend@prev has_country_flag = sh_parity@prev } }
+        # Only withdraw the extra Sihai pressure after a bilateral pact.
+        # Stellar's own rebuilding and wartime routes remain independent.
+        NOR = {
+            has_non_aggression_pact = prev
+            has_commercial_pact = prev
+            has_defensive_pact = prev
+            is_in_federation_with = prev
+            is_overlord_to = prev
+        }
         sh_trend_fresh = { PEER = prev INTEL = relative_fleet }
-        NOR = { has_defensive_pact = prev is_in_federation_with = prev is_overlord_to = prev }
         relative_power = { who = prev category = fleet value <= equivalent }
     }
 }
@@ -181,6 +199,7 @@ sh128_alarm = {
 sh128_ship_bias = {
     sh_intel123_rearm = yes
     sh128_alarm = no
+    sh132_dispatch = no
 }
 sh_mask80_route = {
     has_country_flag = sh_stellar79

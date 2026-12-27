@@ -2975,6 +2975,47 @@ def check_reports(base, local, events, links, ids, docs):
            'has_intel = { who = from intel = intel_economy_colonies_full }')
     pieces(effects['sh_hurt28_prestige'],'remove_country_flag = sh_hurt28_relief@from',
            'flag = sh_hurt28_humiliated@from years = 15')
+    # War leaders must be confirmed on this war, never guessed from success.
+    for event, result in ((175,'lost'), (176,'won')):
+        pieces(bodies[event],'NOT = { has_country_flag = sh_war28_receipt@from }',
+               'sh_war28_record = { PEER = from RESULT = '+result,
+               'sh_war130_remember = { RESULT = '+result+' }')
+        expect(bodies[event].count('sh_war130_remember =') == 1 and
+               bodies[event].index('sh_war28_record =') < bodies[event].index('sh_war130_remember ='),
+               'The principal must get one receipt before assigning roles')
+    pieces(triggers['sh_war130_roles'],'exists = fromfrom fromfrom = { is_scope_type = war',
+           'NOR = { any_attacker = { is_same_value = $DEFENDER$ } any_defender = { is_same_value = $ATTACKER$ } }',
+           'is_from_proxy_war = no is_total_war = no sh_war130_regular = { LEADER = root } '
+           'sh_war130_regular = { LEADER = from } any_attacker = { is_same_value = $ATTACKER$ } '
+           'any_defender = { is_same_value = $DEFENDER$ }')
+    attribution=effects['sh_war130_remember']
+    pieces(attribution, 'has_country_flag = sh_war28_receipt@from has_country_flag = sh_war28_$RESULT$@from',
+           'else = { sh_hurt28_note_world = { PEER = from }')
+    for role in ('ATTACKER = from DEFENDER = root', 'ATTACKER = root DEFENDER = from'):
+        pieces(attribution, 'sh_war130_roles = { '+role+' } } sh_hurt28_remember = { PEER = from '+role+' }')
+    expect(attribution.count('sh_hurt28_remember =')==2 and 'sh_war130_' not in bodies[236]
+           and 'sh_war130_' not in effects['sh_war28_record'], 'Keep negotiated peace separate')
+    reaction=effects['sh_w132_apply']
+    opinions=rules('opinion_modifiers')
+    expect('opinion_declared_war' in stock_opinions, 'Review stock declaration grievance')
+    pieces(effects['sh_w132_defence'],'has_opinion_modifier = { who = $PEER$ modifier = opinion_declared_war }',
+           'sh_hurt28_proud = yes', 'has_country_flag = sh_hurt28_again@$PEER$')
+    pieces(reaction, 'sh_028_active = yes has_communications = $PEER$ NOT = { is_same_value = $PEER$ }',
+           'NOT = { sh_w132_pending = { PEER = $PEER$ } } } add_opinion_modifier = '
+           '{ who = $PEER$ modifier = sihai_opinion_w132_$REACTION$ }',
+           'has_opinion_modifier = { who = $PEER$ modifier = sihai_opinion_w132_$REACTION$ }')
+    pieces(effects['sh_hurt28_ease'], 'has_country_flag = sh_hurt28_relief@$PEER$ '
+           'sh_w132_pending = { PEER = $PEER$ } } sh_w132_clear = { PEER = $PEER$ }')
+    for kind, amount in [('wary',8),('resolve',12),('again',15),('pride',12)]:
+        key='sihai_opinion_w132_'+kind
+        pieces(opinions[key],'opinion = { base = -'+str(amount)+' } decay = { base = 1 }')
+        pieces(triggers['sh_w132_pending'],'has_opinion_modifier = { who = $PEER$ modifier = '+key+' }')
+        pieces(effects['sh_w132_clear'],'remove_opinion_modifier = { who = $PEER$ modifier = '+key+' }')
+        pieces(effects['sh_hurt28_prestige' if kind=='pride' else 'sh_w132_defence'],'REACTION = '+kind+' }')
+    expect(effects['sh_w132_clear'].count('remove_opinion_modifier =') == 4 and
+           not re.search(r'\b(?:set_truce|remove_truce|declare_war|add_claim|add_resource|country_event)\b',
+                         ' '.join(v for k,v in effects.items() if k.startswith('sh_w132_'))),
+           'Review the limits of the postwar response')
     pieces(triggers['sh_access_needs_opening'],'OR = { has_closed_borders = from from = { has_closed_borders = root } }')
     pieces(bodies[144].split('random_list =',1)[0], 'sh_access_recipient = yes',
            'NOT = { sh_hurt28_hard_line = { PEER = from } }')

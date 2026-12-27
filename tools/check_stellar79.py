@@ -193,6 +193,77 @@ ROUTE='common/scripted_triggers/sihai_mask80_route.txt'
 FOCUS='common/scripted_triggers/stellarai_reactive_triggers.txt'
 
 
+def check_fleet_evidence(route, budgets):
+    """Follow an observer's dated assessment through the three spending paths."""
+    military = source(CORE, 'common/scripted_effects/sihai_military.txt')
+    assess = one(one(military, 'sh_assess_visible'), 'if')
+    weaker = 'relative_power = { who = from category = fleet value < equivalent }'
+    holding = 'relative_power = { who = from category = fleet value >= equivalent }'
+    contains(one(assess, 'limit'), 'has_communications = from has_intel = { who = from intel = relative_fleet } '
+             'NOT = { has_stale_intel = { who = from intel = relative_fleet } } OR = { '+weaker+' '+holding+' }')
+    contains(one(assess, 'else'), 'sh_view28_fleet_end = { PEER = from } remove_country_flag = sh_outmatched@from',
+             'set_timed_country_flag = { flag = sh_parity@from days = 730 }')
+    # The operation template is attached later in collection assembly.
+    template = source(ROOT, 'integrations/local_templates/sihai_operation92.txt')
+    review, = [body for key,body in top(template) if key == 'country_event'
+               and compact(body).startswith('id = sihaioperation92.4 ')]
+    follow = one(review, 'immediate')
+    contains(follow, 'NOT = { sh_trend_fresh = { PEER = from INTEL = relative_fleet } }',
+             'NOR = { '+weaker+' '+holding+' } } sh_view28_fleet_end = { PEER = from }',
+             'has_country_flag = sh_read_short@from OR = { AND = { has_country_flag = sh_defend@from '
+             'has_country_flag = sh_outmatched@from NOT = { has_country_flag = sh_parity@from } '+weaker+
+             ' } AND = { has_country_flag = sh_parity@from NOR = { has_country_flag = sh_defend@from '
+             'has_country_flag = sh_outmatched@from } '+holding+' } } }')
+    contains(one(follow, 'else'), 'sh_assess_visible = yes')
+    need(follow.count('sh_read_short@from') == 1 and follow.count('sh_assess_visible') == 1,
+         'Review early exits and repeated fleet assessments')
+    route = masked(route)
+    contains(one(route,'sh_intel123_rearm'), 'has_country_flag = sh_any_assessment',
+             'sh_mask80_route = yes', 'any_neighbor_country = { sh128_pair = yes }')
+    contains(one(route,'sh128_pair'), 'prev = { has_country_flag = sh_read_short@prev '
+             'OR = { has_country_flag = sh_defend@prev has_country_flag = sh_parity@prev } '
+             'NOT = { AND = { has_country_flag = sh_defend@prev has_country_flag = sh_parity@prev } } '
+             'NOR = { has_non_aggression_pact = prev has_commercial_pact = prev has_defensive_pact = prev '
+             'is_in_federation_with = prev is_overlord_to = prev } '
+             'sh_trend_fresh = { PEER = prev INTEL = relative_fleet } '
+             'relative_power = { who = prev category = fleet value <= equivalent }')
+    contains(one(route,'sh128_disadvantage'), 'sh128_pair = yes prev = { has_country_flag = sh_defend@prev '
+             'relative_power = { who = prev category = fleet value < equivalent } }')
+    contains(one(route,'sh128_weaker'), 'any_neighbor_country = { sh128_disadvantage = yes }')
+    contains(one(route,'sh128_alarm'), 'sh_intel123_rearm = yes any_neighbor_country = { sh128_disadvantage = yes '
+             'prev = { OR = { has_country_flag = sh_incoming_claim@prev AND = { '
+             'has_country_flag = sh_hurt28_invaded@prev NOT = { has_country_flag = sh_hurt28_relief@prev }')
+    contains(one(route,'sh128_ship_bias'), 'sh_intel123_rearm = yes sh128_alarm = no sh132_dispatch = no')
+    need(compact(one(route,'sh132_dispatch')) == 'has_country_flag = sh_dispatch28_fund '
+         'stellarai_managed_empire = yes sh_mask80_route = yes sh_dispatch28_budget = yes',
+         'Check temporary priority after an allied warning')
+    dispatch=one(source(CORE, 'common/scripted_triggers/sihai_dispatch.txt'),'sh_dispatch28_budget')
+    contains(dispatch,'has_country_flag = sh_dispatch28_fund has_country_flag = sh_dispatch28_active '
+             'sh_028_active = yes sh_mode30_civil = yes', 'sh_dispatch28_means = yes any_relation = { '
+             'is_ai = no has_country_flag = sh_dispatch28_owner prev = { has_country_flag = sh_dispatch28_peer@prev '
+             'sh_dispatch28_ally = { HUMAN = prev } NOT = { sh_sensitive_link = { PEER = prev } } '
+             'NOT = { sh_disputed = { PEER = prev } }')
+    for leaf, key in [('01_alloys_budget', 'alloys_expenditure_ships'),
+                      ('00_minerals_budget', 'minerals_expenditure_ships'),
+                      ('stellarai_strategy_budgets', 'stellarai_food_routine_ships')]:
+        body = masked(budgets[BUDGET+'/'+leaf+'.txt'])
+        ships = one(body, key)
+        weight = one(ships, 'weight')
+        factors = [compact(b) for name,b in top(weight) if name == 'modifier' and 'sh128_' in b]
+        need(body.count('sh128_ship_bias') == 5
+             and [b.split()[:3] for b in factors] == [['factor', '=', value]
+                  for value in ('1.10', '1.06', '1.04', '1.08', '1.10')]
+             and all('sh128_ship_bias = yes' in b for b in factors)
+             and factors[-1] == 'factor = 1.10 has_country_flag = sh_defend sh128_ship_bias = yes sh128_weaker = yes',
+             'Review military assessment modifiers in '+key)
+        if key == 'stellarai_food_routine_ships':
+            contains(one(ships,'potential'), 'stellarai_food_navy = yes NOT = { stellarai_war_fleet_push = yes } '
+                     'stellarai_fleet_readiness_focus = yes')
+        else:
+            contains(weight, 'factor = @stellarai_readiness_ship_factor NOT = { stellarai_war_fleet_push = yes } '
+                     'stellarai_fleet_readiness_focus = yes')
+
+
 def check_private(entries,order):
     # Require real files in the assembled order, not just source templates.
     layers=[Path(name).stem for name in order]
@@ -207,6 +278,9 @@ def check_private(entries,order):
     paths=[name for name in layers if 'mod/'+name+'/'+ROUTE in entries]
     need(paths==['sihai','sihai_local80'],'Unexpected route precedence')
     route=entries['mod/sihai_local80/'+ROUTE].decode()
+    check_fleet_evidence(route, {path[len('mod/sihai_local80/'):]:data.decode('utf-8-sig')
+                                 for path,data in entries.items()
+                                 if path.startswith('mod/sihai_local80/'+BUDGET+'/') and path.endswith('.txt')})
     need(compact(one(route,'sh_mask80_route'))==
          'has_country_flag = sh_stellar79 stellarai_war_economy_sustainable = yes '
          'OR = { stellarai_food_navy = no has_resource = { type = food amount > 650 } } '
@@ -216,11 +290,11 @@ def check_private(entries,order):
     need(consumers==['local_3610149307','sihai_local80'],'Unexpected Stellar trigger provider')
     raw=entries['mod/local_3610149307/'+FOCUS].decode('utf-8-sig').replace('\r\n','\n')
     private=entries['mod/sihai_local80/'+FOCUS].decode()
-    insert='    sh128_alarm = yes\n    sh_mask80_stellar = yes\n    AND = { sh_mask80_route = yes stellarai_managed_empire = yes has_country_flag = sh_w30_ship sh_mode30_muster = yes NOT = { has_country_flag = sh_w30_hold } sh_posture42_hold = no sh_arm43_funds = yes sh_w30_ready = yes }\n'
+    insert='    sh128_alarm = yes\n    sh132_dispatch = yes\n    sh_mask80_stellar = yes\n    AND = { sh_mask80_route = yes stellarai_managed_empire = yes has_country_flag = sh_w30_ship sh_mode30_muster = yes NOT = { has_country_flag = sh_w30_hold } sh_posture42_hold = no sh_arm43_funds = yes sh_w30_ready = yes }\n'
     need(private.count(insert)==1 and private.replace(insert,'')==raw,
          'Changed a Stellar rule outside peacetime readiness')
     need(compact(one(one(masked(private),'stellarai_fleet_readiness_focus'),'OR'))==
-         'sh128_alarm = yes sh_mask80_stellar = yes AND = { sh_mask80_route = yes stellarai_managed_empire = yes has_country_flag = sh_w30_ship sh_mode30_muster = yes NOT = { has_country_flag = sh_w30_hold } sh_posture42_hold = no sh_arm43_funds = yes sh_w30_ready = yes } stellarai_opportunity_ready = yes '
+         'sh128_alarm = yes sh132_dispatch = yes sh_mask80_stellar = yes AND = { sh_mask80_route = yes stellarai_managed_empire = yes has_country_flag = sh_w30_ship sh_mode30_muster = yes NOT = { has_country_flag = sh_w30_hold } sh_posture42_hold = no sh_arm43_funds = yes sh_w30_ready = yes } stellarai_opportunity_ready = yes '
          'stellarai_science_lead_fleet_conversion = yes stellarai_should_rebuild_fleet = yes',
          'Check private budget dispatch')
     from prepare_war94 import GOALS, GATE, check_war_files

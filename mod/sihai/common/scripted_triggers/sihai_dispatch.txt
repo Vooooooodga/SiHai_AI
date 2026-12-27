@@ -265,7 +265,8 @@ sh_dispatch28_budget = {
     any_relation = {
         is_ai = no
         has_country_flag = sh_dispatch28_owner
-        root = {
+        # Return to the evaluated budget owner, even in a nested lookup.
+        prev = {
             has_country_flag = sh_dispatch28_peer@prev
             sh_dispatch28_ally = { HUMAN = prev }
             NOT = { sh_sensitive_link = { PEER = prev } }

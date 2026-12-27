@@ -15,6 +15,18 @@
 
 编译后的程序通常不能直接解出作者原本的 C++ 工程。了解某个功能的数据、能提交一次操作、可以排他地负责它的后续执行，是三项独立的能力。
 
+## 已订阅的三个实例
+
+以下位置在本机订阅副本及本次生成的合集内核对。行号对应本机副本。这里只确认脚本的内容，尚未在新版本观察到相应动作。
+
+|模组与位置|谁选择|选中后会执行什么|
+|---|---|---|
+|[Chris’ Covert Operations](https://steamcommunity.com/sharedfiles/filedetails/?id=3496262792) 的 `events/eliminate_key_figure_events.txt` 第 532 至 581 行|关键人物遇刺后的报复选项先检查宣战资格，电脑按权重选择|选中战争选项时对事件记录的袭击者发出报复战争命令。仅有好感恶化不会自动执行这一段|
+|[VER FunEFork](https://steamcommunity.com/sharedfiles/filedetails/?id=2183551683) 的 `events/veru_loyalty_events.txt` 第 366 至 380 行、第 432 至 441 行|宗主回应附庸要求，事件的两个版本条件不同|其中一条维持现状的选项另有 15% 机会由该附庸发出独立战争命令，另一条拒绝选项直接发出命令。15% 不能当作所有附庸的反叛率|
+|[Expanded Espionage and Diplomacy](https://steamcommunity.com/sharedfiles/filedetails/?id=2574175110) 的 `events/diplo_events.txt` 第 1233 至 1265 行|事件创建采矿无人机舰队并指定所有者|设置战斗姿态、活动范围和重复等待任务。它控制的是事件自己的特定舰队，不能据此推断可接管普通帝国的全部舰队|
+
+最容易误判的是只统计关键词。比如本机 Stellar 的 `common/country_types/05_country_types_astral_planes.txt` 第 115 行出现了 `declare_war`，它在国家类型中关闭一项能力。上表中前两项才是在事件选项中发出命令。验收时还要查实际开战事件和参战双方。
+
 ## 本机 4.6.2 能验证的部分
 
 - 原版 common/country_types/00_country_types.txt 的常规国家 AI 块包含 declare_war、construction、internal_policies 等开关和部长模块。它们属于国家类型定义。未证明可按单个帝国随时暂停其中一个模块，也未证明关闭模块后还能保留所有其他职责。

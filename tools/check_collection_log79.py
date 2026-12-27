@@ -291,7 +291,8 @@ def coverage118(records):
 
 
 EVIDENCE_PREFIXES=('SIHAI WAR ', 'SIHAI CAMPAIGN ', 'SIHAI PORT ', 'SIHAI ARSENAL ',
-                   'SIHAI PASS ', 'SIHAI ACCORD ', 'SIHAI RECIPROCITY ', 'SIHAI131 ')
+                   'SIHAI PASS ', 'SIHAI ACCORD ', 'SIHAI RECIPROCITY ', 'SIHAI131 ',
+                   'SIHAI130 WAR ', 'SIHAI132 ', 'SIHAI MEMORY ')
 
 
 def report_execution(records):
@@ -328,6 +329,21 @@ def report_execution(records):
           '开境后确认',n('ACCORD own border open')+n('PASS opened'),
           '此前已开境',n('ACCORD already open, no new grant'),'撤回后确认',n('RECIPROCITY ended own grant'))
     print('重算请求不证明舰队调动，配装偏好不证明下单。原已开放与复查不计作新开境。')
+    if any(k.startswith(('SIHAI130 WAR ', 'SIHAI132 ')) for k in observations):
+        def cases(prefix, values):
+            return [observations[prefix+key] for key in values.split()]
+        print('胜败回执按防守方、进攻方、身份不明、战争对象失效统计',
+              cases('SIHAI130 WAR ', 'defender attacker unresolved no_war'))
+        print('战后评价回读，依次为戒备、抵抗、多次遇袭、进攻受挫',
+              cases('SIHAI132 OP applied ', 'wary resolve again pride'),
+              '沿用原版、保留原反应、缓和、未确认写入、未确认撤销',
+              cases('SIHAI132 OP ', 'stock retained reconciled missing clear_failed'))
+        print('盟友预警采纳、未过条件、已有战备、单独触发、结果矛盾',
+              cases('SIHAI132 DISPATCH ', 'granted gated overlap additional inconsistent'),
+              '首次交舰在决定前、授权期间',
+              cases('SIHAI132 DISPATCH ', 'first_before first_during'))
+        print('战后评价包括议和，不能用胜败回执作分母。预警采纳之后的预算和交舰拆分只在隔离观察版记录，'
+              '交舰仅检查准将及以上，可能来自旧订单。')
     if snapshots:
         for group in ('PROBE d30','PROBE d120','PROBE d225','REFIT'):
             print(group,{reason:v for (stage,reason),v in sorted(snapshots.items()) if stage==group})
