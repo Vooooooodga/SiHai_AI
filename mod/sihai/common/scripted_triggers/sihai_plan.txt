@@ -1979,7 +1979,7 @@ sh_bid33_sh_refit28_build_alloys = {
     sh_refit28_room = yes
     sh152_refit_stock = yes
     sh_refit28_replace = yes
-    sh_refit28_ordered = no
+    sh156_build_clear = yes
     sh_refit141_yard = yes
 }
 
@@ -2011,7 +2011,7 @@ sh_bid33_sh_refit28_build_food = {
     sh_refit28_room = yes
     sh152_refit_stock = yes
     sh_refit28_replace = yes
-    sh_refit28_ordered = no
+    sh156_build_clear = yes
     sh_refit141_yard = yes
 }
 

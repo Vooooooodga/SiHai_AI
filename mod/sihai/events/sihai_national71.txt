@@ -1,5 +1,29 @@
 namespace = sihaiwater
 
+# A defensive hire depends on a recent loss in this war. It must not
+# depend on which hull family the peacetime shipyard review is tracking.
+# FROM owns the opposing ship. FROMFROM is the ship we actually lost.
+country_event = {
+    id = sihaiwater.7103
+    hide_window = yes
+    is_triggered_only = yes
+    trigger = {
+        has_global_flag = sh_runtime40_ready
+        has_nomads_dlc = yes
+        is_difficulty > 2
+        is_at_war = yes
+        is_nomadic = no
+        is_subject = no
+        sh_028_active = yes
+        exists = from
+        exists = fromfrom
+        is_at_war_with = from
+        count_war = { count = 1 limit = { always = yes } }
+        fromfrom = { sh_refit28_own = { COUNTRY = root } }
+    }
+    immediate = { sh151_note_loss = yes }
+}
+
 # Every country owns its clock. Monthly safety checks run in .6 first.
 # An actor keeps the same offset on later pulses, including after a load.
 country_event = {

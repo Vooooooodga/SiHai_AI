@@ -219,7 +219,8 @@ def check_naval(base, local, events, links, ids, docs):
     for hook, num, scope in [
             ('on_ship_built',188,'ship'), ('on_ship_built',283,'ship'),
             ('on_ship_upgraded',189,'ship'), ('on_ship_destroyed_victim',186,'country'),
-            ('on_ship_destroyed_victim',280,'country'), ('on_war_exited',128,'country'),
+            ('on_ship_destroyed_victim',280,'country'), ('on_ship_destroyed_victim',7103,'country'),
+            ('on_war_exited',128,'country'),
             ('on_war_entered',8,'country'), ('on_space_battle_lost',227,'country')]:
         name = 'sihaiwater.' + str(num)
         expect((hook,name) in links and ids[name] == scope + '_event','Review ' + name)
@@ -268,7 +269,7 @@ def check_naval(base, local, events, links, ids, docs):
            and 'has_ship_flag = sh_refit28_target@root.owner' in records
            and 'is_leased = no is_alliance_fleet = no' in refit
            and 'flag = sh_refit28_watch days = 160' in records, 'Review postwar ship selection')
-    print('Naval references:',len(used),'component keys,',len(adopted),'preferences,',len(orders),'fleet orders, 8 extra callback links')
+    print('Naval references:',len(used),'component keys,',len(adopted),'preferences,',len(orders),'fleet orders, 9 extra callback links')
 
 
 def check_aid(base,local,docs,events,effects,triggers,links,ids):
@@ -1729,7 +1730,7 @@ def check_reports(base, local, events, links, ids, docs):
            'timed_flag_days_left = { flag = sh_refit28_due value <= 134 }',
            'timed_flag_days_left = { flag = sh_refit28_due value > 14 }',
            'sh152_refit_stock = no','type = alloys amount > 1100','type = food amount > 1400',
-           'sh_refit28_room = yes sh_executive_room = yes sh_refit141_yard = yes sh_refit28_ordered = no',
+           'sh_refit28_room = yes sh_executive_room = yes sh_refit141_yard = yes sh156_build_clear = yes',
            'OR = { NOT = { has_country_flag = sh_refit28_launch } AND = { sh_refit137_tracked = yes sh155_receipts_cover = no } } sh155_refit_capacity = yes')
     expect(triggers['sh152_refit_gap'].count('sh_refit28_launch')==1,
            'Do not discard partial deliveries before checking the remaining shortfall')
@@ -2459,7 +2460,21 @@ def check_reports(base, local, events, links, ids, docs):
         pieces(bodies[280],'remove_country_flag = sh_refit64_lost_'+hull+' ')
     pieces(bodies[283],'sh_refit64_match = { COUNTRY = root.owner }',
            'has_country_flag = sh_refit28_build has_country_flag = sh_refit64_typed')
-    pieces(bodies[280], 'flag = sh_refit28_loss days = 720', 'sh_refit137_next = yes','sh151_note_loss = yes')
+    pieces(bodies[280], 'flag = sh_refit28_loss days = 720', 'sh_refit137_next = yes')
+    expect('sh151_note_loss' not in bodies[280] and 'sh_refit141_pair' not in bodies[7103]
+           and 'sh_refit28_lock' not in bodies[7103] and 'issue_contract' not in bodies[7103],
+           'A postwar case cannot suppress a new defensive casualty or issue a contract')
+    pieces(bodies[7103], 'has_global_flag = sh_runtime40_ready has_nomads_dlc = yes',
+           'is_difficulty > 2 is_at_war = yes is_nomadic = no is_subject = no sh_028_active = yes',
+           'exists = from exists = fromfrom is_at_war_with = from',
+           'count_war = { count = 1 limit = { always = yes } }',
+           'fromfrom = { sh_refit28_own = { COUNTRY = root } }',
+           'immediate = { sh151_note_loss = yes }')
+    pieces(effects['sh151_note_loss'],
+           'sh151_main_defence = yes is_war_participant = { who = from side = attackers }',
+           'NOT = { has_war_flag = sh151_requested@root }',
+           'OR = { NOT = { has_war_flag = sh151_loss@root } timed_flag_days_left = { flag = sh151_loss@root value <= 330 } }',
+           'remove_war_flag = sh151_loss@root set_timed_war_flag = { flag = sh151_loss@root days = 360 }')
     pieces(bodies[7101], 'sh151_review_relief = yes',
            'sh_war71_plan = yes if = { limit = { is_at_war = yes } sh151_seek_relief = yes }')
     pieces(triggers['sh151_may_request'],'has_nomads_dlc = yes','has_war_flag = sh151_loss@root',
@@ -2474,7 +2489,8 @@ def check_reports(base, local, events, links, ids, docs):
            'flag = sh151_prior_service@prev days = 3600')
     pieces(bodies[286], 'flag = sh_refit28_lock days = 560', 'flag = sh_refit28_due days = 405',
            'flag = sh_refit139_first days = 380', 'id = sihaiwater.282 days = 361')
-    pieces(bodies[282], 'sh_refit28_ordered = no sh139_refit_priority = yes',
+    pieces(bodies[282], 'sh156_review_open = yes sh139_refit_priority = yes',
+           'limit = { sh_refit28_ordered = no sh_refit28_available = yes } set_timed_country_flag = { flag = sh_refit28_candidate days = 1 }',
            'sh139_refit_currency = yes', 'has_country_flag = sh_refit139_first',
            'flag = sh_refit139_wait days = 40', 'id = sihaiwater.282 days = 30',
            'remove_country_flag = sh_refit139_first', 'remove_country_flag = sh_refit139_wait')
@@ -2539,8 +2555,54 @@ def check_reports(base, local, events, links, ids, docs):
            and 'sh_refit39_completed' not in bodies[283]
            and all('sh_refit39_delivered' not in bodies[n] for n in (282,283,284)),
            'Do not lose grown replacements or turn an unassigned launch into order history')
+    pieces(triggers['sh156_national_upgrade'],'sh_refit28_national = { COUNTRY = root } OR = { is_upgrading = yes sh_refit28_command = yes }')
+    pieces(triggers['sh_refit28_ordered'],'any_owned_fleet = { sh156_national_upgrade = yes }')
+    pieces(triggers['sh156_parallel_build'],
+           'has_country_flag = sh_refit64_typed sh_refit137_tracked = yes sh_refit68_capital = no uses_fauna_ship_sizes = no',
+           'count_owned_fleet = { count = 1 limit = { sh156_national_upgrade = yes } }',
+           'any_owned_fleet = { sh156_national_upgrade = yes any_owned_ship = { sh_refit28_own = { COUNTRY = root } } NOT = { any_owned_ship = { sh_refit64_match = { COUNTRY = root } } } }',
+           'count_owned_starbase = { count >= 2 limit = { sh_yard68_operating = yes } }')
+    pieces(triggers['sh156_build_clear'],'OR = { sh_refit28_ordered = no sh156_parallel_build = yes }')
+    pieces(triggers['sh156_review_open'],
+           'OR = { sh_refit28_ordered = no AND = { sh156_parallel_build = yes sh155_receipts_cover = no sh155_refit_capacity = yes } }')
+    pieces(triggers['sh_bid33_sh_refit28_upgrade_alloys'],'sh_refit28_ordered = no sh_refit28_available = yes')
+    expect(bodies[280].count('sh156_record_source =') == 5 and
+           all('sh156_record_source = { SLOT = '+s+' }' in bodies[280] and
+               'sh156_source_pair = { SLOT = '+s+' }' in triggers['sh156_original']
+               for s in ('a','b','c','late','reentry')), 'Review casualty origin slots')
+    pieces(effects['sh156_record_source'],'flag = sh156_source_$SLOT$@fromfrom.fleet days = 1120',
+           'flag = sh156_source_$SLOT$@root days = 1120')
+    pieces(triggers['sh156_source_pair'], 'has_fleet_flag = sh156_source_$SLOT$@root root = { has_country_flag = sh156_source_$SLOT$@prev }')
+    pieces(bodies[282],'NOT = { has_country_flag = sh_refit141_pair } count_owned_fleet = { count = 1 limit = { sh156_original = yes } }',
+           'flag = sh156_accept days = 300','flag = sh156_home@root days = 345','flag = sh156_home@prev days = 345')
+    pieces(bodies[283],'has_country_flag = sh156_accept has_country_flag = sh_refit28_watch has_country_flag = sh_refit64_typed is_at_war = no',
+           'remove_country_flag = sh156_accept','flag = sh156_new@root days = 44',
+           'flag = sh156_new@root.owner days = 44','flag = sh156_launch@root.owner days = 15',
+           'country_event = { id = sihaiwater.7156 days = 10 }')
+    pieces(bodies[285],'remove_country_flag = sh156_accept remove_country_flag = sh156_pending')
+    pieces(triggers['sh156_home'],'has_fleet_flag = sh156_home@root root = { has_country_flag = sh156_home@prev } sh_refit28_national = { COUNTRY = root }')
+    pieces(triggers['sh156_new_ship'],'has_ship_flag = sh156_new@root root = { has_country_flag = sh156_new@prev } sh_refit28_own = { COUNTRY = root }')
+    pieces(triggers['sh156_idle'],'sh_sortie28_available = yes is_garrison = no is_designable = yes fleet_size > 0')
+    pieces(triggers['sh156_singleton'],'has_fleet_flag = sh156_launch@root num_ships = 1 NOT = { exists = leader } sh156_idle = yes any_owned_ship = { sh156_new_ship = yes }')
+    pieces(triggers['sh156_can_receive'],'sh156_home = yes NOT = { is_same_value = from } sh156_idle = yes',
+           'solar_system = { is_same_value = from.solar_system sh_refit141_system = yes }',
+           'which = trigger:fleet_size add = from.trigger:fleet_size value <= root.trigger:command_limit')
+    pieces(bodies[7156],'sh156_returned = yes','sh_mode30_alarm = no',
+           'count_owned_fleet = { count = 1 limit = { sh156_home = yes } }',
+           'count_owned_fleet = { count = 1 limit = { sh156_singleton = yes } }',
+           'every_owned_fleet = { limit = { sh156_singleton = yes } root = { country_event = { id = sihaiwater.7157 scopes = { from = prev } } } }',
+           'remove_country_flag = sh156_pending')
+    pieces(bodies[7157],'sh_028_active = yes has_country_flag = sh156_pending NOT = { has_country_flag = sh156_sent }',
+           'is_at_war = no is_subject = no is_nomadic = no exists = from from = { sh156_singleton = yes }',
+           'count_owned_fleet = { count = 1 limit = { sh156_can_receive = yes } }',
+           'every_owned_fleet = { limit = { sh156_can_receive = yes }',
+           'id = sihaiwater.7158 days = 30','from = { queue_actions = { merge_fleet = { target = prev } } }')
+    pieces(triggers['sh156_returned'],'any_owned_fleet = { sh156_home = yes any_owned_ship = { sh156_new_ship = yes } }')
+    pieces(bodies[7158],'remove_country_flag = sh156_sent','sh156_returned = yes')
+    expect('country_event =' not in bodies[7158] and 'queue_actions' not in bodies[7158],
+           'No second join request or callback from the receipt')
     for material in ('food','alloys'):
-        pieces(triggers['sh_bid33_sh_refit28_build_'+material],'sh_refit141_yard = yes')
+        pieces(triggers['sh_bid33_sh_refit28_build_'+material],'sh_refit28_replace = yes sh156_build_clear = yes sh_refit141_yard = yes')
     pieces(triggers['sh_refit28_available'],'sh_yard_alternative = yes')
     pieces(triggers['sh_refit141_yard'],'any_owned_nonprimary_starbase = { is_orbital_ring = yes',
            'has_starbase_module = orbital_ring_shipyard','is_occupied_flag = no',
@@ -4342,11 +4404,14 @@ def check(game, docs):
     placement = 'set_location = root.capital_scope.star'
     expect('create_random_fleet = { size = $SIZE$ can_overflow = no effect = { '+placement+' if = {' in ' '.join(source.split()), 'Only a newly created reserve fleet can be placed at the capital')
     fleet_source = source.replace(placement, '', 1)
-    # move_to belongs to a fleet action queue, not to the ordinary effects list.
-    # The stock fleet AI alone owns movement and follow commands.
-    expect(not re.search(r'\b(?:queue_actions|move_to|clear_fleet_actions|auto_follow_fleet|auto_move_to_planet|set_location|set_fleet_stance)\s*=',fleet_source),
-           'Fleet orders belong to the stock AI')
-    known = {'default_hide_option','percentage','abort_trigger','abort_effect','move_to'}
+    # A single same-system join is the only exception. The stock AI
+    # retains movement, steering, combat and authority to change orders.
+    join='from = { queue_actions = { merge_fleet = { target = prev } } }'
+    expect(fleet_source.count(join)==1 and 'merge_fleet_order' in read(docs/'triggers.log')
+           and not re.search(r'\b(?:queue_actions|merge_fleet|move_to|clear_orders|clear_fleet_actions|auto_follow_fleet|auto_move_to_planet|set_location|set_fleet_stance)\s*=',
+                             fleet_source.replace(join,'',1)),
+           'Unexpected fleet command outside the verified singleton join')
+    known = {'default_hide_option','percentage','abort_trigger','abort_effect','merge_fleet'}
     native = {k:' '.join(b.split()) for k,b,d in blocks(folder(base/'ai_budget')) if not d}
     finance = {k:' '.join(b.split()) for k,b,d in blocks(source) if not d}
     gate = native['influence_expenditure_operations']
@@ -4389,9 +4454,10 @@ def check(game, docs):
     forecast = r"check_variable_arithmetic\s*=\s*\{\s*which = value:sh_net46\|GOOD\|\$GOOD\$\|\s+multiply = \$MONTHS\$\s+add = value:sh_stock46\|GOOD\|\$GOOD\$\|\s+value <= 0\s*\}"
     expect(len(re.findall(forecast, source)) == 1 and 'add/subtract/multiply/divide/modulo' in read(docs/'triggers.log'), 'Review monthly depletion arithmetic')
     commands = re.sub(forecast, 'check_variable_arithmetic = { }', source)
-    # Keep arithmetic operators scoped to the two verified naval checks.
+    # Keep arithmetic operators scoped to the three naval checks.
     for rule in (r'which = trigger:max_naval_capacity\s+subtract = trigger:used_naval_capacity_integer\s+value >= \$SIZE\$',
-                 r'which = value:sh_refit68_titan_load\s+add = \$SIZE\$\s+value <= value:sh_refit68_titan_limit'):
+                 r'which = value:sh_refit68_titan_load\s+add = \$SIZE\$\s+value <= value:sh_refit68_titan_limit',
+                 r'which = trigger:fleet_size\s+add = from\.trigger:fleet_size\s+value <= root\.trigger:command_limit'):
         commands,hits=re.subn(r'check_variable_arithmetic\s*=\s*\{\s*'+rule+r'\s*\}',
                               'check_variable_arithmetic = { }', commands)
         expect(hits==1,'Review conditional fleet capacity arithmetic')

@@ -43,7 +43,6 @@ country_event = {
         }
     }
     immediate = {
-        sh151_note_loss = yes
         if = {
             limit = { has_country_flag = sh_refit28_loss sh152_late_loss = no }
             set_timed_country_flag = { flag = sh_refit141_pair days = 1280 }
@@ -109,6 +108,14 @@ country_event = {
             remove_country_flag = sh_refit64_lost_cosmo_crisis_harbinger
             remove_country_flag = sh_refit64_lost_cosmo_crisis_stinger
             set_timed_country_flag = { flag = sh_refit64_typed days = 1280 }
+            if = {
+                limit = { exists = fromfrom.fleet fromfrom.fleet = { is_designable = yes } }
+                if = { limit = { has_country_flag = sh_refit141_slot } sh156_record_source = { SLOT = reentry } }
+                else_if = { limit = { has_country_flag = sh152_late_slot } sh156_record_source = { SLOT = late } }
+                else_if = { limit = { has_country_flag = sh_refit137_slot_a } sh156_record_source = { SLOT = a } }
+                else_if = { limit = { has_country_flag = sh_refit137_slot_b } sh156_record_source = { SLOT = b } }
+                else_if = { limit = { has_country_flag = sh_refit137_slot_c } sh156_record_source = { SLOT = c } }
+            }
             if = { limit = { fromfrom = { is_ship_size = corvette } } set_timed_country_flag = { flag = sh_refit64_lost_corvette days = 1280 } }
             else_if = { limit = { fromfrom = { is_ship_size = frigate } } set_timed_country_flag = { flag = sh_refit64_lost_frigate days = 1280 } }
             else_if = { limit = { fromfrom = { is_ship_size = destroyer } } set_timed_country_flag = { flag = sh_refit64_lost_destroyer days = 1280 } }
@@ -216,7 +223,7 @@ country_event = {
                 sh_executive_room = yes
                 NOT = { has_country_flag = sh_access_lock }
                 sh_refit141_yard = yes
-                sh_refit28_ordered = no
+                sh156_review_open = yes
                 sh139_refit_priority = yes
             }
             remove_country_flag = sh_refit28_due
@@ -226,7 +233,7 @@ country_event = {
                 remove_country_flag = sh_refit139_wait
             }
             if = {
-                limit = { sh_refit28_available = yes }
+                limit = { sh_refit28_ordered = no sh_refit28_available = yes }
                 set_timed_country_flag = { flag = sh_refit28_candidate days = 1 }
             }
             # A surviving older hull cannot stand in for a launch lost again,
@@ -316,6 +323,21 @@ country_event = {
                     # the spending window, executive cooldown or loss lock.
                     set_timed_country_flag = { flag = sh_refit28_watch days = 160 }
                     sh_refit68_open = yes
+                    # One known vacancy. Paired casualties can belong to
+                    # different fleets. Leave their allocation to the engine.
+                    if = {
+                        limit = {
+                            has_country_flag = sh_refit64_typed
+                            NOT = { has_country_flag = sh_refit141_pair }
+                            count_owned_fleet = { count = 1 limit = { sh156_original = yes } }
+                        }
+                        set_timed_country_flag = { flag = sh156_accept days = 300 }
+                        every_owned_fleet = {
+                            limit = { sh156_original = yes }
+                            set_timed_fleet_flag = { flag = sh156_home@root days = 345 }
+                            root = { set_timed_country_flag = { flag = sh156_home@prev days = 345 } }
+                        }
+                    }
                     set_timed_country_flag = { flag = sh_pace days = 90 }
                     log = "SIHAI REFIT postwar replacement priority country=[Root.GetName]"
                 }
@@ -471,10 +493,103 @@ ship_event = {
                     log = "SIHAI REFIT same family launched after priority without order attribution country=[This.GetName] hull=[Root.GetName]"
                 }
                 else = { log = "SIHAI REFIT launch outside priority or untyped legacy review country=[This.GetName] hull=[Root.GetName]" }
+                # The original queue may already have assigned this hull.
+                # Give it ten days. Keep only dated markers across ticks.
+                if = {
+                    limit = {
+                        has_country_flag = sh156_accept
+                        has_country_flag = sh_refit28_watch
+                        has_country_flag = sh_refit64_typed
+                        is_at_war = no
+                    }
+                    remove_country_flag = sh156_accept
+                    set_timed_country_flag = { flag = sh156_pending days = 15 }
+                    set_timed_country_flag = { flag = sh156_new@root days = 44 }
+                    root = { set_timed_ship_flag = { flag = sh156_new@root.owner days = 44 } }
+                    root.fleet = { set_timed_fleet_flag = { flag = sh156_launch@root.owner days = 15 } }
+                    country_event = { id = sihaiwater.7156 days = 10 }
+                    log = "SIHAI156 JOIN delivery country=[This.GetName] hull=[Root.GetName]"
+                }
                 remove_country_flag = sh_refit28_build
                 remove_country_flag = sh_refit28_watch
             }
         }
+    }
+}
+# Check the delivered ship and the original fleet again. A ship already
+# allocated elsewhere, even to another idle task force, is left alone.
+country_event = {
+    id = sihaiwater.7156
+    hide_window = yes
+    is_triggered_only = yes
+    trigger = { has_country_flag = sh156_pending sh_028_active = yes }
+    immediate = {
+        if = {
+            limit = { sh156_returned = yes }
+            log = "SIHAI156 JOIN already country=[Root.GetName]"
+        }
+        else_if = {
+            limit = {
+                is_at_war = no
+                is_subject = no
+                is_nomadic = no
+                sh_mode30_alarm = no
+                count_owned_fleet = { count = 1 limit = { sh156_home = yes } }
+                count_owned_fleet = { count = 1 limit = { sh156_singleton = yes } }
+            }
+            every_owned_fleet = {
+                limit = { sh156_singleton = yes }
+                root = { country_event = { id = sihaiwater.7157 scopes = { from = prev } } }
+            }
+        }
+        else = { log = "SIHAI156 JOIN unavailable country=[Root.GetName]" }
+        remove_country_flag = sh156_pending
+    }
+}
+# FROM is a currently idle one-ship fleet. No delayed reference, forced
+# movement, order clearing, pursuit, or second attempt after a refusal.
+country_event = {
+    id = sihaiwater.7157
+    hide_window = yes
+    is_triggered_only = yes
+    trigger = {
+        sh_028_active = yes
+        has_country_flag = sh156_pending
+        NOT = { has_country_flag = sh156_sent }
+        is_at_war = no
+        is_subject = no
+        is_nomadic = no
+        exists = from
+        from = { sh156_singleton = yes }
+    }
+    immediate = {
+        if = {
+            limit = { count_owned_fleet = { count = 1 limit = { sh156_can_receive = yes } } }
+            every_owned_fleet = {
+                limit = { sh156_can_receive = yes }
+                root = {
+                    set_timed_country_flag = { flag = sh156_sent days = 34 }
+                    country_event = { id = sihaiwater.7158 days = 30 }
+                }
+                log = "SIHAI156 JOIN request country=[Root.GetName] receiver=[This.GetName]"
+                from = { queue_actions = { merge_fleet = { target = prev } } }
+            }
+        }
+        else = { log = "SIHAI156 JOIN incompatible country=[Root.GetName]" }
+    }
+}
+country_event = {
+    id = sihaiwater.7158
+    hide_window = yes
+    is_triggered_only = yes
+    trigger = { sh_028_active = yes has_country_flag = sh156_sent }
+    immediate = {
+        remove_country_flag = sh156_sent
+        if = {
+            limit = { sh156_returned = yes }
+            log = "SIHAI156 JOIN returned country=[Root.GetName]"
+        }
+        else = { log = "SIHAI156 JOIN unconfirmed country=[Root.GetName]" }
     }
 }
 # on_ship_order reports an existing order, not a construction queue entry.
@@ -547,6 +662,8 @@ country_event = {
     trigger = {
         has_global_flag = sh_runtime40_ready
         OR = {
+            has_country_flag = sh156_accept
+            has_country_flag = sh156_pending
             has_country_flag = sh_refit28_lock
             has_country_flag = sh_refit28_track
             has_country_flag = sh_refit28_other
@@ -561,6 +678,8 @@ country_event = {
         # per-opponent history, including a pending report from that war.
         remove_country_flag = sh_service28_keep
         remove_country_flag = sh_service28_replace
+        remove_country_flag = sh156_accept
+        remove_country_flag = sh156_pending
         sh_refit141_war_entry = yes
         sh_refit139_interrupt = yes
         remove_country_flag = sh_refit28_due

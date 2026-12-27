@@ -1,19 +1,20 @@
-# sihaiwater.280 already verified the ROOT empire, hostile FROM and loss
-# of an owned combat ship. Do not issue orders in a destruction callback.
+# .7103 verifies one war, its hostile FROM and the lost national hull.
+# Count a burst of losses once per 30 days for this defender in this war.
+# Only a new casualty can refresh the evidence. .7101 still decides later.
 sh151_note_loss = {
-    if = {
+    every_war = {
         limit = {
-            has_nomads_dlc = yes
-            count_war = { count = 1 limit = { always = yes } }
-        }
-        every_war = {
-            limit = {
-                sh151_main_defence = yes
-                is_war_participant = { who = from side = attackers }
+            sh151_main_defence = yes
+            is_war_participant = { who = from side = attackers }
+            NOT = { has_war_flag = sh151_requested@root }
+            OR = {
+                NOT = { has_war_flag = sh151_loss@root }
+                timed_flag_days_left = { flag = sh151_loss@root value <= 330 }
             }
-            set_timed_war_flag = { flag = sh151_loss@root days = 360 }
-            log = "SIHAI151 RELIEF loss issuer=\\[Root.GetName]"
         }
+        remove_war_flag = sh151_loss@root
+        set_timed_war_flag = { flag = sh151_loss@root days = 360 }
+        log = "SIHAI151 RELIEF loss issuer=\\[Root.GetName]"
     }
 }
 

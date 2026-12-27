@@ -38,7 +38,7 @@ def _family_tests(triggers: Path):
 
 _HOOKS = """on_ship_destroyed_victim = { events = { sihaiobserve136.1 sihaiobserve136.7 sihaiobserve136.11 } }
 on_ship_built = { events = { sihaiobserve136.2 } }
-on_ship_order = { events = { sihaiobserve136.8 } }
+on_ship_order = { events = { sihaiobserve136.8 sihaiobserve136.13 } }
 on_ship_enter_fleet = { events = { sihaiobserve136.3 sihaiobserve136.10 } }
 on_fleet_combat_joined_attacker = { events = { sihaiobserve136.4 } }
 on_fleet_combat_joined_defender = { events = { sihaiobserve136.4 } }
@@ -655,6 +655,29 @@ country_event = {
 """
 
 
+_JOIN = """
+# A fleet merge order does not expose its destination here. Only the
+# separate roster check in .7158 can identify the receiving fleet.
+ship_event = {
+    id = sihaiobserve136.13
+    hide_window = yes
+    is_triggered_only = yes
+    trigger = {
+        exists = from
+        has_ship_flag = sh156_new@from
+        NOT = { has_ship_flag = sh156_observed@from }
+        from = { has_country_flag = sh156_sent has_country_flag = sh156_new@root sh_028_active = yes }
+        sh_refit28_own = { COUNTRY = from }
+        fleet = { has_fleet_flag = sh156_launch@from has_fleet_order = merge_fleet_order }
+    }
+    immediate = {
+        set_timed_ship_flag = { flag = sh156_observed@from days = 34 }
+        log = "SIHAI156 JOIN order country=[From.GetName] hull=[Root.GetName]"
+    }
+}
+"""
+
+
 def _postwar(mod, families):
     """A 180-day loss sample cannot see a bid made 361 or 391 days after peace.
 
@@ -671,29 +694,14 @@ def _postwar(mod, families):
          and 'flag = sh_refit28_lock days = 560' in text and 'flag = sh_refit28_loss days = 720' in text
          and 'id = sihaiwater.282 days = 361' in text
          and 'id = sihaiwater.282 days = 30' in text, 'Review postwar sample lifetime')
-    links=[]
-    match=[]
-    for slot in ('a','b','c','reentry','late'):
-        flag='sh138_source_'+slot
-        if slot=='reentry':
-            cursor='has_country_flag = sh_refit141_slot'
-        elif slot=='late':
-            cursor='has_country_flag = sh152_late_slot NOT = { has_country_flag = sh_refit141_slot }'
-        else:
-            cursor=('has_country_flag = sh_refit137_slot_'+slot+
-                    ' NOR = { has_country_flag = sh_refit141_slot has_country_flag = sh152_late_slot }')
-        links.append(f'''if = {{
-            limit = {{ {cursor} exists = fromfrom.fleet fromfrom.fleet = {{ is_designable = yes }} }}
-            set_timed_country_flag = {{ flag = {flag}@fromfrom.fleet days = 1120 }}
-            fromfrom.fleet = {{ set_timed_fleet_flag = {{ flag = {flag}@root days = 1120 }} }}
-        }}''')
-        match.append(f'AND = {{ has_fleet_flag = {flag}@root root = {{ {cursor} has_country_flag = {flag}@prev }} }}')
-    origin=('sh_refit28_national = { COUNTRY = root } is_designable = yes num_ships > 0 '
-            'OR = { '+' '.join(match)+' }')
+    # Use the same bilateral origin as the player build. Never write a
+    # second set of source flags or issue an action from this observer.
+    need(text.count('sh156_record_source = { SLOT = ')==5 and 'sh156_original = yes' in text,
+         'Review original fleet selection')
+    origin='sh156_original = yes'
     remember='\n            '.join(
         f'if = {{ limit = {{ has_country_flag = sh_refit64_lost_{f} }} '
         f'set_timed_country_flag = {{ flag = sh136_size_{f} days = 190 }} }}' for f in families)
-    text=text.replace(mark, mark+'\n            '+'\n            '.join(links))
     text=text.replace(selected, selected+'\n                    country_event = { id = sihaiobserve136.9 }')
     path.write_text(text,encoding='utf-8')
     return f'''
@@ -773,7 +781,7 @@ def trace_fleet136(mod: Path):
         script = script.replace(marker, _navy(stage))
     need(script.count('# observe merge') == 2, 'Review merge-order observations')
     script = script.replace('# observe merge', _MERGING)
-    script += _postwar(mod,families)
+    script += _postwar(mod,families) + _JOIN
     # Read back the sampling mode on both ordinary and interrupted closes.
     # A missing replacement marker must not pass as a loss-window result.
     end='log = "SIHAI136 FLEET close"'

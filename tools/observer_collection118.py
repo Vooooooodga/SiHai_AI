@@ -951,7 +951,7 @@ def trace_refit_budget(mod):
                    ('executive','sh_executive_room = no'),
                    ('access','has_country_flag = sh_access_lock'),
                    ('yard','sh_refit141_yard = no'),
-                   ('order','sh_refit28_ordered = yes'),
+                   ('order','sh156_review_open = no'),
                    ('navy_currency','sh139_refit_currency = no'),
                    ('navy_budget','sh139_refit_priority = no')))
     deferred='log = "SIHAI REFIT postwar review deferred country=[Root.GetName]"'
@@ -1017,6 +1017,10 @@ def trace_refit_budget(mod):
             if = {
                 limit = { sh_yard_alternative = no sh_refit141_yard = yes }
                 log = "SIHAI141 REFIT alternate yard country=[Root.GetName]"
+            }
+            if = {
+                limit = { sh_refit28_ordered = yes sh156_parallel_build = yes }
+                log = "SIHAI156 REFIT concurrent priority country=[Root.GetName]"
             }'''
         text=text.replace(marker,marker+trace)
     path.write_text(text,encoding='utf-8')

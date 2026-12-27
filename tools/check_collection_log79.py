@@ -107,6 +107,17 @@ def report_war_windows(records, start, last):
                   '至少两艘在役',refits['two at review'],'选择补造',refits['pair priority'],
                   '优先期部分交付',refits['partial in priority'],'优先期凑齐两艘',refits['two in priority'],
                   '按事件计，包含先前订单，不推算实际造舰订单数。')
+        parallel=count('SIHAI156 REFIT concurrent priority country=')
+        if parallel:
+            print('其他舰型升级期间仍选择补造',parallel,'次，未确认船坞开工。')
+        joins=Counter(m[1] for msg in segment if (m:=re.fullmatch(
+            r'SIHAI156 JOIN (delivery|already|unavailable|incompatible|request|order|returned|unconfirmed) country=.+',msg)))
+        if joins:
+            print('单舰战损交付记录',joins['delivery'],'请求前已归队',joins['already'],
+                  '对象或时机不符',joins['unavailable'],'合编条件不符',joins['incompatible'])
+            print('同星系合编请求',joins['request'],'观察到合并命令',joins['order'],
+                  '30 天后在原舰队',joins['returned'],'未确认',joins['unconfirmed'],
+                  '各项按发生日期计，合并命令不含目标，不能据此认定归队原因。')
         stations=Counter(m[1] for msg in segment if (m:=re.fullmatch(
             r'SIHAI141 STATION (blocked|no_witness|issued|new_part|unconfirmed) weapon=weapon_type_(?:energy|kinetic|explosive) country=.*',msg)))
         if stations:
@@ -696,7 +707,7 @@ def last_campaign(game, version, edition=None):
         if MASTER.match(message):
             first_master = first_master or date
             last_master = date
-        if message.startswith(('SIHAI FRONT entered ', 'SIHAI FRONT national hull lost ', 'SIHAI142 NAVY ', 'SIHAI143 NAVY ',
+        if message.startswith(('SIHAI156 JOIN ', 'SIHAI156 REFIT ', 'SIHAI FRONT entered ', 'SIHAI FRONT national hull lost ', 'SIHAI142 NAVY ', 'SIHAI143 NAVY ',
                                'SIHAI155 READ ', 'SIHAI152 REFIT ', 'SIHAI153 ', 'SIHAI151 RELIEF ', 'SIHAI149 NAVY ', 'SIHAI149 PURCHASE ', 'SIHAI150 DELIVERY ', 'SIHAI150 PREFLIGHT ', 'SIHAI150 FRONTIER ', 'SIHAI ARM own launch during watch ', 'SIHAI MUSTER own launch observed ',
                                'SIHAI141 STATION ', 'SIHAI141 REFIT ', 'SIHAI139 FOOD ', 'SIHAI139 REFIT ', 'SIHAI137 REFIT ', 'SIHAI137 DEFER ', 'SIHAI REFIT ', 'SIHAI FRONT late launch cleared warning ',
                                'SIHAI85 PEACE ', 'SIHAI PEACE ', 'SIHAI WAR repeated home loss ')):

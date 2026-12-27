@@ -818,10 +818,16 @@ def check_scopes(mod, docs, base, profile=None, collection=None):
                     used_flags.add((current,label))
                     readers.setdefault((current,label),set()).add(('',loc[0]))
             if key=='queue_actions' and group:
-                if (current!='fleet' or len(rhs)!=1 or rhs[0][0]!='move_to'
-                    or rhs[0].operator!='=' or rhs[0][1]!='fromfrom'
-                    or pointer('fromfrom',loc)!='galactic_object'):
-                    raise ValueError('Unexpected movement action, scope or destination at '+str(loc))
+                # Only the postwar singleton may ask to join the exact
+                # fleet on the previous scope. No move/clear operation.
+                if not (loc[0]=='events/sihai_refit.txt' and current=='fleet'
+                        and parent=='from' and pointer('from',loc)=='fleet'
+                        and pointer('prev',loc)=='fleet' and roots[0]=='country'
+                        and len(rhs)==1 and rhs[0][0]=='merge_fleet'
+                        and rhs[0].operator=='=' and isinstance(rhs[0][1],list)
+                        and len(rhs[0][1])==1 and rhs[0][1][0][0]=='target'
+                        and rhs[0][1][0].operator=='=' and rhs[0][1][0][1]=='prev'):
+                    raise ValueError('Unexpected fleet action, scope or destination at '+str(loc))
             if key in defs or (group and key in stock):
                 if key in defs:
                     body = defs[key]

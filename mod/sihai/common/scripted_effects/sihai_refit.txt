@@ -55,6 +55,13 @@ sh_refit137_next = {
         set_timed_country_flag = { flag = sh_refit137_slot_a days = 2340 }
     }
 }
+# Bind the original fleet only at a new casualty, never by a fleet name.
+# 720 days to peace plus handoff and the last review fit within 1120.
+# A/B/C rotate on ordinary cases. Late/reentry have separate cooldowns.
+sh156_record_source = {
+    set_timed_country_flag = { flag = sh156_source_$SLOT$@fromfrom.fleet days = 1120 }
+    fromfrom.fleet = { set_timed_fleet_flag = { flag = sh156_source_$SLOT$@root days = 1120 } }
+}
 # Country scope in .283, ROOT is the just-built ship. A legacy case without
 # a cursor never labels a ship. A second launch cannot extend the first mark.
 sh_refit137_mark = {

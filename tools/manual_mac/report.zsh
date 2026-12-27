@@ -192,6 +192,14 @@ END {
   if (/\. SIHAI155 READ (intel|commit|refit)_[a-z0-9_]+ country=./) readBudget155++
   if (/\. SIHAI155 READ share_[a-z0-9_]+ country=./) readRatio155++
   if (/\. SIHAI155 READ min_[a-z0-9_]+ country=./) readMin155++
+  if (/\. SIHAI156 REFIT concurrent priority country=./) note132["parallel156"]++
+  if (/\. SIHAI156 JOIN (delivery|already|unavailable|incompatible|request|order|returned|unconfirmed) country=./) {
+    j156=$0
+    sub(/^.*\. SIHAI156 JOIN /,"",j156)
+    sub(/ country=.*/,"",j156)
+    note132["join156 " j156]++
+    note132["join156"]++
+  }
   if (/\. SIHAI152 REFIT paid_partial country=./) paidPartial155++
   if (/\. SIHAI152 REFIT paid_missing country=./) paidMissing155++
   if (/\. SIHAI149 PURCHASE (muster|truce|unbound) /) {
@@ -587,6 +595,11 @@ END {
       printf "战后%s（%s）四海条件未满足 %d、原预算未开放 %d、两项均满足 %d。仅在决定时检查，无法确认订单。\n",(i137<2?"补造":"升级"),(i137%2?"食物":"合金"),refit137[k137 "signal_closed"],refit137[k137 "budget_closed"],refit137[k137 "eligible"]
   }
   if (note132["food139"]) printf "生物舰补造可用基础食物预算 %d 次，已计入可用预算。\n",note132["food139"]
+  if (note132["parallel156"]) printf "其他舰型升级期间仍选择补造 %d 次，未确认船坞开工。\n",note132["parallel156"]
+  if (note132["join156"]) {
+    printf "单舰战损交付记录 %d，请求前已归队 %d，对象或时机不符 %d，合编条件不符 %d。\n",note132["join156 delivery"],note132["join156 already"],note132["join156 unavailable"],note132["join156 incompatible"]
+    printf "同星系合编请求 %d，观察到合并命令 %d，30 天后在原舰队 %d，未确认 %d。合并命令不含目标，归队也可能由原版促成。\n",note132["join156 request"],note132["join156 order"],note132["join156 returned"],note132["join156 unconfirmed"]
+  }
   if (note132["refit141"]) {
     printf "复战中断待审 %d，提前受理新战损 %d，仅凭轨道环或巨型船坞进入补造优先 %d。\n",note132["refit141 interrupted before decision"],note132["refit141 new loss after interruption"],note132["refit141 alternate yard"]
     printf "至少两次同型战损 %d，复查仅一艘在役 %d，至少两艘在役 %d，选择补造 %d。优先期部分交付 %d，凑齐两艘 %d，含先前订单。\n",note132["refit141 two losses"],note132["refit141 one of two at review"],note132["refit141 two at review"],note132["refit141 pair priority"],note132["refit141 partial in priority"],note132["refit141 two in priority"]
