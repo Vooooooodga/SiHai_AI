@@ -12,6 +12,20 @@ sh_assess_visible = {
                 relative_power = { who = from category = fleet value >= equivalent }
             }
         }
+        # A new assessment overwrites the old direction and date. Check
+        # both before doing so. This temporary witness is consumed below
+        # in the same effect, never by a delayed operation or event.
+        if = {
+            limit = { has_country_flag = sh204_reading@from }
+            remove_country_flag = sh204_reading@from
+        }
+        if = {
+            limit = {
+                sh204_same_response = yes
+                timed_flag_days_left = { flag = sh143_navy@from value < 240 }
+            }
+            set_timed_country_flag = { flag = sh204_reading@from days = 1 }
+        }
         sh_hedge28_drop = { PEER = from }
         remove_country_flag = sh_fleet_flip@from
         # In the fixture a 210-power ROOT facing 5113 returned below equivalent.
@@ -69,6 +83,23 @@ sh_assess_visible = {
             remove_country_flag = sh166_alert@from
             remove_country_flag = sh166_alert
             log = "SIHAI166 CLEAR country=\\[Root.GetName] target=\\[From.GetName]"
+        }
+        if = {
+            limit = { has_country_flag = sh204_reading@from }
+            remove_country_flag = sh204_reading@from
+            if = {
+                limit = {
+                    sh204_same_response = yes
+                    timed_flag_days_left = { flag = sh143_navy@from value > 239 }
+                }
+                # Refresh only the warning. Selection, controller, danger
+                # and original savings deadline still independently expire.
+                remove_country_flag = sh166_alert
+                remove_country_flag = sh166_alert@from
+                set_timed_country_flag = { flag = sh166_alert days = 240 }
+                set_timed_country_flag = { flag = sh166_alert@from days = 240 }
+                log = "SIHAI204 CONFIRM response country=\\[Root.GetName] target=\\[From.GetName]"
+            }
         }
         # Resolve an unanswered watch exactly once. Keep the current slot
         # through review; a paid receipt must keep its own handoff instead.

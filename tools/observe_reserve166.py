@@ -196,7 +196,9 @@ def trace(events, source, plan):
                      if key == 'sihaiwater.16602' and kind == 'country_event']
     review = events[start:end]
     marker = 'sh166_end = yes'
-    need('SIHAI168 ' not in events and 'SIHAI169 ' not in events and review.count(marker) == 3,
+    new_material = 'SIHAI166 STOP material ' in review
+    expected_stops = 4 if new_material else 3
+    need('SIHAI168 ' not in events and 'SIHAI169 ' not in events and review.count(marker) == expected_stops,
          'Review reserve STOP cleanup')
     outer = block(review, r'OR(?=\s*=\s*\{\s*NOT\s*=)')
     tests = _terms(outer)
@@ -236,7 +238,10 @@ def trace(events, source, plan):
               '            limit = { has_country_flag = sh166_save NOT = { has_country_flag = sh166_push } }\n'
               +indent(_stock('review', choices), ' '*12)+'\n        }')
     review = review.replace(immediate, immediate+'\n'+sample)
-    for label in ('changed', 'timeout', 'floor'):
+    stop_labels = ['changed', 'timeout', 'floor']
+    if new_material:
+        stop_labels.append('material')
+    for label in stop_labels:
         site = 'log = "SIHAI166 STOP '+label+' country=[Root.GetName]"'
         before = site+(' }' if label == 'changed' else '')+'\n'
         anchors = re.findall(re.escape(before)+r'( +)'+re.escape(marker), review)
@@ -258,13 +263,22 @@ def trace(events, source, plan):
                 rows.insert(1, 'else_if = { limit = { sh166_ready = yes } '
                             'log = "SIHAI168 FAIL save_elapsed_ready country=[Root.GetName]" }')
         else:
-            rows = ['log = "SIHAI168 FAIL floor country=[Root.GetName]"']
+            rows = ['log = "SIHAI168 FAIL '+label+' country=[Root.GetName]"']
         insert = ''.join(padding+line+'\n' for line in ready+rows)
         review = review.replace(anchor, before+insert+padding+marker)
     labels = re.findall(r'SIHAI168 FAIL (\w+) ', review)
     need(set(_GATES.values()) <= set(labels) and len(labels) == len(set(labels))
          and review.count('{') == review.count('}'), 'Incomplete reserve observation')
-    return opening+review+events[end:]
+    tail = events[end:]
+    if 'id = sihaiwater.16607' in tail:
+        (a, b), = [(a, b) for key, kind, a, b in event_spans(tail)
+                   if key == 'sihaiwater.16607' and kind == 'country_event']
+        final = tail[a:b]
+        need(final.count(immediate) == 1 and final.count('SIHAI166 FINAL promote ') == 1,
+             'Review final stock observation point')
+        final = final.replace(immediate, immediate+'\n'+indent(_stock('final', choices), ' '*8))
+        tail = tail[:a]+final+tail[b:]
+    return opening+review+tail
 
 
 def _gather_sites():
@@ -493,6 +507,11 @@ def render_reserve(mod, events):
         priority = _priority(mod)
         for stage in ('DEFER priority', 'WAIT priority'):
             output = _blocked(output, stage, priority)
+        if 'SIHAI166 FINAL priority ' in output:
+            output = _blocked(output, 'FINAL priority', priority)
+            output = _blocked(output, 'FINAL safety', list(_gates(source, plan, section='sh190_safety')))
+            output = _blocked(output, 'FINAL income', list(_gates(source, plan, section='sh190_income')))
+            output = _blocked(output, 'FINAL yard', _yard_witness(source))
         if 'sh190_can_wait' in source:
             yard = _yard_witness(source)
             income = list(_gates(source, plan, section='sh190_income'))

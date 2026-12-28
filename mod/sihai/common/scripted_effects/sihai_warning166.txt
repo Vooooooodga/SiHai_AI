@@ -251,6 +251,16 @@ sh166_renew = {
     }
 }
 
+# THIS is the selected neighbour. Both annual draws use the same
+# warning lifetime. sh166_bind has already recorded the selection.
+sh202_annual_alert = {
+    root = {
+        set_timed_country_flag = { flag = sh166_alert days = 385 }
+        set_timed_country_flag = { flag = sh166_alert@prev days = 385 }
+    }
+    log = "SIHAI166 ALERT country=\\[Root.GetName] target=\\[This.GetName]"
+}
+
 # Once per annual review. Minimum spacing also protects A/B reuse if
 # multiple callbacks occur after a load. 2 x 193 > 385 game days.
 sh166_assess = {
@@ -282,14 +292,36 @@ sh166_assess = {
         }
         if = {
             limit = { has_country_flag = sh_any_assessment is_at_war = no is_nomadic = no }
-            random_neighbor_country = {
-                limit = { sh166_contact = yes sh166_danger = { DAYS = 0 } }
-                sh166_bind = yes
-                root = {
-                    set_timed_country_flag = { flag = sh166_alert days = 385 }
-                    set_timed_country_flag = { flag = sh166_alert@prev days = 385 }
+            # With insufficient stocks, prefer a report that can still
+            # support the next monthly decision. The selection itself
+            # will be fresh. Only existing evidence must already last.
+            if = {
+                limit = { sh166_ready = no }
+                random_neighbor_country = {
+                    limit = {
+                        root = {
+                            has_country_flag = sh143_navy@prev
+                            has_country_flag = sh_read_mid@prev
+                            timed_flag_days_left = { flag = sh143_navy@prev value > 30 }
+                            timed_flag_days_left = { flag = sh_read_mid@prev value > 30 }
+                        }
+                        sh166_contact = yes
+                        sh166_danger = { DAYS = 30 }
+                    }
+                    log = "SIHAI202 SELECT span country=\\[Root.GetName] target=\\[This.GetName]"
+                    sh166_bind = yes
+                    sh202_annual_alert = yes
                 }
-                log = "SIHAI166 ALERT country=\\[Root.GetName] target=\\[This.GetName]"
+            }
+            # Ready to mobilize now, or no report lasts a month. A
+            # short warning can still matter if stocks recover in time.
+            if = {
+                limit = { NOT = { has_country_flag = sh166_alert } }
+                random_neighbor_country = {
+                    limit = { sh166_contact = yes sh166_danger = { DAYS = 0 } }
+                    sh166_bind = yes
+                    sh202_annual_alert = yes
+                }
             }
             if = {
                 limit = { NOT = { has_country_flag = sh166_alert } }

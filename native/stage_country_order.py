@@ -218,6 +218,7 @@ def hold_reasons(source):
         ("economy", "stellarai_economic_crisis = yes"),
         ("wartime", "stellarai_war_fleet_push = yes"),
         ("alarm", "sh128_alarm = yes"),
+        ("material_changed", "sh203_same_input = no"),
         ("floor", "sh166_floor = no"),
         ("yard", "sh150_muster_yard = no"),
         *(("motive_"+label, sole_live(live)+" sh166_still = no")
@@ -482,13 +483,35 @@ def overrides(events, effects, start_events, run_id):
     # through .16601 and must not create another independent sample.
     entries = list(event_spans(events))
     expected = ("sihaiwater.16601", "sihaiwater.16602", "sihaiwater.16603", "sihaiwater.16604",
-                "sihaiwater.16605", "sihaiwater.16606")
+                "sihaiwater.16605", "sihaiwater.16606", "sihaiwater.16607")
     require([(key, kind) for key, kind, _, _ in entries] ==
             [(key, "country_event") for key in expected], "Review country events")
     for key, _, start, end in reversed(entries):
         body = events[start:end]
         immediate = block(body, "immediate")
         logic = compact(immediate)
+        if key == "sihaiwater.16607":
+            # Observe a promotion at the same point as the monthly handoff.
+            # A prior SAVE probe from today must be withdrawn, not relabelled
+            # as PUSH or used for a second decision. Failed reviews do nothing.
+            marker = "sh195_follow = yes"
+            require(compact(block(body, "trigger")) ==
+                    ("trigger={has_country_flag=sh166_savehas_country_flag=sh166_deadline"
+                     "timed_flag_days_left={flag=sh166_savevalue<33}"
+                     "timed_flag_days_left={flag=sh166_deadlinevalue<3}"
+                     "NOR={has_country_flag=sh166_pushhas_country_flag=sh166_rest}sh_028_active=yes}")
+                    and logic.count("sh166_release=yes") == 1 and immediate.count(marker) == 1
+                    and logic.endswith("else={log=sh166_release=yessh195_follow=yes}}")
+                    and logic.index("sh166_save_live=no") < logic.index("sh166_bid_open=no")
+                    < logic.index("sh166_ready=no") < logic.index("sh166_release=yes"),
+                    "Review final pre-expiry release")
+            at = start + body.index(immediate) + immediate.index(marker) + len(marker)
+            withdraw = revoke_sample(16).replace(RUN_MARKER, "shrun_" + run_id)
+            final = ("\n            if = {\n                limit = { has_country_flag = sh169_sampled }\n"
+                     "                " + withdraw + "\n            }\n            else = {"
+                     + probe + "\n            }")
+            events = events[:at] + final + events[at:]
+            continue
         if key == "sihaiwater.16606":
             # The normal script asks the engine to reconsider its own plans.
             # Preserve the event unchanged. Never create another native
@@ -526,10 +549,11 @@ def overrides(events, effects, start_events, run_id):
                 "Review release in " + key)
         sample = probe
         if key == "sihaiwater.16602":
-            require(logic.count("sh166_end=yes") == 3 and
+            require(logic.count("sh166_end=yes") == 4 and
                     "NOT={has_country_flag=sh166_deadline}" in logic and
                     "set_timed_country_flag={flag=sh190_waitdays=360}" in logic and
                     "remove_country_flag=sh190_wait" in logic and
+                    "sh203_same_input=no" in logic and
                     "has_country_flag=sh166_pushsh166_floor=no" in logic,
                     "Review monthly cancellation")
             # Never recreate the probe just cleared by a monthly STOP.

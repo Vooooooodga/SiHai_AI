@@ -65,6 +65,9 @@ sh_mask80_stellar = {
             sh_mask87_direction = yes
             sh_mode30_civil = yes
             sh_mask80_stock = yes
+            # Recheck the fleet's current yard class even when ROOT is
+            # another scope. The opening and market checks use the full yard.
+            sh_guard61_yard = yes
         }
     }
 }

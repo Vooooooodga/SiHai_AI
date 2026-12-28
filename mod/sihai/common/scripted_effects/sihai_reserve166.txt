@@ -109,6 +109,10 @@ sh197_elapsed = {
 
 sh166_end = {
     sh197_clear_run = yes
+    remove_country_flag = sh203_alloy
+    remove_country_flag = sh203_mineral
+    remove_country_flag = sh203_food
+    remove_country_flag = sh203_mixed
     remove_country_flag = sh190_spare
     remove_country_flag = sh190_wait
     remove_country_flag = sh166_last_lot
@@ -135,10 +139,32 @@ sh166_release = {
     remove_country_flag = sh166_last_lot
     remove_country_flag = sh166_save
     remove_country_flag = sh166_deadline
+    # Record the inputs that actually cleared the opening thresholds.
+    # No previous mandate or shortfall observation can supply this proof.
+    remove_country_flag = sh203_alloy
+    remove_country_flag = sh203_mineral
+    remove_country_flag = sh203_food
+    remove_country_flag = sh203_mixed
+    if = {
+        limit = { sh166_alloy = yes }
+        set_timed_country_flag = { flag = sh203_alloy days = 150 }
+    }
+    else_if = {
+        limit = { sh166_mineral = yes }
+        set_timed_country_flag = { flag = sh203_mineral days = 150 }
+    }
+    else_if = {
+        limit = { sh166_food = yes sh166_needs_minerals = no }
+        set_timed_country_flag = { flag = sh203_food days = 150 }
+    }
+    else_if = {
+        limit = { sh166_food = yes sh166_needs_minerals = yes }
+        set_timed_country_flag = { flag = sh203_mixed days = 150 }
+    }
     set_timed_country_flag = { flag = sh166_push days = 180 }
     set_timed_country_flag = { flag = sh166_deadline days = 150 }
     log = "SIHAI166 PUSH country=\\[Root.GetName]"
-    # All three routes share this transition. Leave the market callback
+    # All routes share this transition. Leave the market callback
     # and its temporary payment record before requesting an AI refresh.
     country_event = { id = sihaiwater.16606 days = 1 }
 }

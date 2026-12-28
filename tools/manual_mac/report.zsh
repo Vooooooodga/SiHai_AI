@@ -220,12 +220,12 @@ END {
     }
   }
   if (/Log effect, .*\. SIHAI197 (MISS|RETRY) (alloys|food|minerals) country=[^=]+$/ ||
-      /Log effect, .*\. SIHAI197 INTERRUPT (pause|priority) country=[^=]+$/ ||
+      /Log effect, .*\. SIHAI197 INTERRUPT (pause|priority|final) country=[^=]+$/ ||
       /Log trigger, .*\. SIHAI197 READ (alloys|food|minerals) country=[^=]+$/) {
     actor197=$0
     sub(/^.*\. SIHAI197 /,"",actor197)
     action197=substr(actor197,1,index(actor197," ")-1)
-    if (action197=="INTERRUPT") action197=(actor197 ~ /^INTERRUPT pause / ? "pause" : "priority")
+    if (action197=="INTERRUPT") action197=(actor197 ~ /^INTERRUPT pause / ? "pause" : (actor197 ~ /^INTERRUPT final / ? "final" : "priority"))
     sub(/^.* country=/,"",actor197)
     if (actor197 !~ /[][]/ && actor197 !~ /^(Unknown Empire|不明帝国|<gone>)$/ &&
         !note132["seen197 " action197 SUBSEP day SUBSEP actor197]++)
@@ -322,6 +322,14 @@ END {
   if (/Log effect, .*\. SIHAI166 ANNUAL save country=.+ target=./) note132["annualSave166"]++
   if (/Log effect, .*\. SIHAI166 ANNUAL push country=.+ target=./) note132["annualPush166"]++
   if (/Log effect, .*\. SIHAI166 FOLLOW push country=.+ target=./) note132["follow166"]++
+  if (/Log effect, .*\. SIHAI202 SELECT span country=.+ target=./) note132["span202"]++
+  if (/Log effect, .*\. SIHAI204 CONFIRM response country=.+ target=./) note132["confirm204"]++
+  if (/Log effect, .*\. SIHAI166 STOP material country=./) note132["material203"]++
+  if (/Log effect, .*\. SIHAI166 FINAL (short|promote|priority|yard|income|state|paused|safety|motive|ineligible) country=./) {
+    note132["final166"]++
+    if (/\. SIHAI166 FINAL short /) note132["short166"]++
+    if (/\. SIHAI166 FINAL promote /) note132["promote166"]++
+  }
   if (/Log effect, .*\. SIHAI166 (DEFER|REVIEW) priority country=./) note132["defer166"]++
   if (/Log effect, .*\. SIHAI166 WAIT priority country=./) note132["wait166"]++
   if (/Log effect, .*\. SIHAI166 WAIT yard country=./) note132["waitYard166"]++
@@ -651,7 +659,7 @@ END {
     note132["prep115"]++
     note132["prep115 " $NF]++
   }
-  if (/\. SIHAI128 STOCK (energy_flow|energy_balance|subsistence|food_hulls)$/ ||
+  if (/\. SIHAI128 STOCK (energy_flow|energy_balance|subsistence|food_hulls|mineral_hulls|civilian_alloys)$/ ||
       /\. SIHAI129 STOCK (alloy_income|alloy_balance)$/) {
     note132["stock128"]++
     note132["stock128 " $NF]++
@@ -701,8 +709,16 @@ END {
     printf "动员次日请求重算 %d，过期 %d，资格失效 %d，预算让位 %d。读到合金造舰免降权 %d 个国家日，动员期本国军舰完工 %d 次。各项独立统计，可能含旧订单。\n",note132["count199 REFRESH requested"],note132["count199 REFRESH expired"],note132["count199 REFRESH ineligible"],note132["count199 REFRESH priority"],note132["count199 EXEMPT"],note132["hulls199"]
   if (note132["count197 MISS"] || note132["count197 RETRY"] || note132["count197 READ"])
     printf "储备到期未达标并记下经验 %d，后续储备采用经验 %d，读取调整后权重 %d。各项按同国同日去重，读取不代表实际支出。\n",note132["count197 MISS"],note132["count197 RETRY"],note132["count197 READ"]
-  if (note132["count197 pause"] || note132["count197 priority"])
-    printf "停止评估本次储备力度，因收入或船坞条件暂停 %d，因预算让路 %d。保留原计划期限。\n",note132["count197 pause"],note132["count197 priority"]
+  if (note132["count197 pause"] || note132["count197 priority"] || note132["count197 final"])
+    printf "停止评估本次储备力度，因收入或船坞条件暂停 %d，因预算让路 %d，到期前资格失效 %d。保留原计划期限。\n",note132["count197 pause"],note132["count197 priority"],note132["count197 final"]
+  if (note132["span202"])
+    printf "年审库存不足时优先选择持续威胁 %d 次，尚需审批。\n",note132["span202"]
+  if (note132["confirm204"])
+    printf "储备期间同一邻国的新军情继续支持警戒 %d 次，未另开预算。\n",note132["confirm204"]
+  if (note132["material203"])
+    printf "舰材组合改变或缺少原记录，停止旧动员 %d 次。\n",note132["material203"]
+  if (note132["final166"])
+    printf "到期前复查 %d 次，库存仍不足 %d，通过复核 %d，其他条件不满足 %d。通过复核不能证明已下单。\n",note132["final166"],note132["short166"],note132["promote166"],note132["final166"]-note132["short166"]-note132["promote166"]
   if (edition=="1.1.0 RC28" || edition=="1.1.0 RC29") {
     if (note132["annualBlocked166"])
       printf "年度评议有备战理由，但未通过冷却、财政、计划或船坞条件 %d 次。\n",note132["annualBlocked166"]
@@ -719,7 +735,7 @@ END {
     if (note132["annualSave166"] || note132["annualPush166"])
       printf "年度防御评议确认目标，储备 %d 次、直接动员 %d 次。已包含在国家计划总数中，不能据此确认实际造舰。\n",note132["annualSave166"],note132["annualPush166"]
     if (note132["review166"] || note132["reopen166"] || note132["follow166"] || note132["save166"] || note132["push166"])
-      printf "各来源防御复议 %d，直接交预算评议 %d，月检重新提交警戒 %d。复议及月检合计回读具名储备 %d、直接动员 %d。防御储备转动员回读 %d（含月检和购后复核）。不能当作订单。\n",note132["review166"],note132["refer166"],note132["reopen166"],note132["save166"],note132["push166"],note132["follow166"]
+      printf "各来源防御复议 %d，直接交预算评议 %d，月检重新提交警戒 %d。复议及月检合计回读具名储备 %d、直接动员 %d。防御储备转动员回读 %d（含月检、到期前和购后复核）。不能当作订单。\n",note132["review166"],note132["refer166"],note132["reopen166"],note132["save166"],note132["push166"],note132["follow166"]
     if (note132["reuse166"] || note132["clear166"])
       printf "复议沿用结案后已有判断 %d，来源未定。新判断撤销原警戒 %d，含调查外的复核。\n",note132["reuse166"],note132["clear166"]
     if (note132["return166"] || note132["spacing166"])
@@ -813,7 +829,7 @@ END {
   if (note132["prep115"])
     printf "秘密备战未通过 %d 次，按首个原因计。状态 %d，储备 %d，忙碌 %d，承诺或冷却 %d，方向 %d，邻国 %d，经济条件 %d，船坞 %d。\n",note132["prep115"],note132["prep115 status"],note132["prep115 reserves"],note132["prep115 busy"],note132["prep115 commitment"],note132["prep115 direction"],note132["prep115 neighbour"],note132["prep115 economy"],note132["prep115 shipyard"]
   if (note132["stock128"])
-    printf "储备复查未满足项（可重叠），能源收入 %d，能源库存 %d，基本开支 %d，生物舰食物 %d，合金收入 %d，合金库存 %d。\n",note132["stock128 energy_flow"],note132["stock128 energy_balance"],note132["stock128 subsistence"],note132["stock128 food_hulls"],note132["stock128 alloy_income"],note132["stock128 alloy_balance"]
+    printf "储备复查未满足项（可重叠），能源收入 %d，能源库存 %d，基本开支 %d，舰用食物 %d，舰用矿物 %d，民用合金安全线 %d，舰用合金收入 %d，舰用合金库存 %d。\n",note132["stock128 energy_flow"],note132["stock128 energy_balance"],note132["stock128 subsistence"],note132["stock128 food_hulls"],note132["stock128 mineral_hulls"],note132["stock128 civilian_alloys"],note132["stock128 alloy_income"],note132["stock128 alloy_balance"]
   printf "签约回调 %d，四海协议菜单无选项 %d。两类记录相互独立。\n",pacts,empty
   printf "最近一局，最后四海记录 %s，最后主状态记录 %s。\n",last,(master ? master : "无")
   printf "民主制收到履约记录 %d，通过资格和证据检查 %d。重复提交不一定重新排队。\n",intake81,clear81

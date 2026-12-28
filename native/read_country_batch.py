@@ -29,9 +29,10 @@ PURPOSES = {1: "response", 2: "hidden", 4: "frontier"}
 VETOES = {0: "none", 1: "sihai_ineligible", 2: "paused_or_cooldown",
           3: "other_priority", 4: "defence_alert_withdrawn", 5: "no_longer_hidden",
           6: "frontier_direction_invalid", 7: "invalid_motive", 8: "defence_peer_invalid",
-          9: "defence_ticket_mismatch"}
+          9: "defence_ticket_mismatch", 10: "missing_or_incompatible_alloy_mandate"}
 MANDATE = re.compile(r"MANDATE tick=([0-9]+) country=([0-9]+) live=([0-7]) ticket=([0-7])")
 MANDATE_PEER = re.compile(MANDATE.pattern + r" selected=([01256]) peer_ticket=([012567])")
+MANDATE_INPUT = re.compile(MANDATE_PEER.pattern + r" material=([0-9]|1[0-5])")
 PEERS = {0: None, 1: "A_ai", 2: "A_player", 5: "B_ai", 6: "B_player", 7: "invalid"}
 BITS = "probe order push deadline conflict grant minister valid".split()
 COUNTRY = "tick country wars original_pending original_builds original_pairs".split()
@@ -44,7 +45,7 @@ SKIPS = {"context", "ambiguous_batch", "sample", "owner_or_war", "minister", "ma
          "permission_spent_or_missing", "run", "drift",
          "recheck_campaign", "recheck_pause", "recheck_priority", "recheck_alert",
          "recheck_exposed", "recheck_frontier", "recheck_reason", "recheck_peer", "prior_inbox",
-         "recheck_ticket"}
+         "recheck_ticket", "recheck_material"}
 
 
 def unsigned(text, maximum=UINT32_MAX):
@@ -86,7 +87,7 @@ def adjacent_defence(lines, stamp, actor):
         messages.append(line[dated.end():].rstrip("\r\n"))
     if messages[0] != "SIHAI166 PUSH country="+actor:
         return None
-    handoff = re.fullmatch(r"SIHAI166 (HANDOFF|FOLLOW) push country=([^=]+) target=([^=]+)", messages[1])
+    handoff = re.fullmatch(r"SIHAI166 (ANNUAL|HANDOFF|FOLLOW) push country=([^=]+) target=([^=]+)", messages[1])
     if not handoff or handoff[2] != actor or handoff[3] == actor:
         return None
     if any(s.strip() != s or s in {"不明帝国", "Unknown Empire", "<gone>"} or
@@ -303,7 +304,7 @@ def check_peer(row, selected, ticket, issues):
     # Campaign, pause and priority preempt the purpose checks. A withdrawn
     # defensive alert also wins before the selection is considered.
     veto = row["veto"]
-    if veto in (1, 2, 3) or (defence and veto == 4):
+    if veto in (1, 2, 3, 10) or (defence and veto == 4):
         return
     if defence:
         valid = {8 if not selected else (9 if selected != ticket else 0)}
@@ -356,14 +357,14 @@ def native_counts(root, issues, mandates=None):
                 baseline_for = None
             if kind == "MANDATE":
                 domestic_tick = None
-                if message in ("MANDATE version=1", "MANDATE version=2"):
+                if message in ("MANDATE version=1", "MANDATE version=2", "MANDATE version=3"):
                     new_version = int(message[-1])
                     if (version or schema not in (2, 3, 4, 5) or rows or batches or domestic
-                            or (new_version == 2 and schema != 5)):
+                            or (new_version >= 2 and schema != 5)):
                         issues.append(f"plugin.log line {line_no}: misordered mandate header")
                     version = new_version
                     continue
-                mark = (MANDATE_PEER if version == 2 else MANDATE).fullmatch(message)
+                mark = {2: MANDATE_PEER, 3: MANDATE_INPUT}.get(version, MANDATE).fullmatch(message)
                 if not version or not mark:
                     issues.append(f"plugin.log line {line_no}: missing header or malformed mandate")
                     continue
@@ -409,7 +410,8 @@ def native_counts(root, issues, mandates=None):
                        for key, value in raw.items()}
                 if "veto" in row and (row["veto"] not in VETOES or not tokens[-2].startswith("veto=")
                                       or (row["veto"] == 8 and schema < 5)
-                                      or (row["veto"] == 9 and version != 2)):
+                                      or (row["veto"] == 9 and version not in (2, 3))
+                                      or (row["veto"] == 10 and version != 3)):
                     raise ValueError
                 if row["tick"] < 2 or (kind == "COUNTRY" and
                         (row["country"] == UINT32_MAX or row.get("slot", 0) > 64
@@ -436,6 +438,13 @@ def native_counts(root, issues, mandates=None):
                         issues.append(f"tick {tick}: invalid or mismatched campaign mandate")
                     else:
                         row["purpose"] = PURPOSES[int(live)]
+                        if version == 3 and schema == 5:
+                            row["material_mask"] = int(peer[2])
+                            # Campaign, pause and national priorities are
+                            # evaluated before the release material.
+                            if row["veto"] not in (1, 2, 3) and (
+                                    (row["material_mask"] != 1) != (row["veto"] == 10)):
+                                issues.append(f"tick {tick}: inconsistent alloy mandate veto")
                         if peer and schema == 5:
                             check_peer(row, int(peer[0]), int(peer[1]), issues)
                 elif version and row["order"]:
@@ -565,7 +574,7 @@ def planner_receipt(lines, mode, rows, batches, script, issues, unknown, schema=
                     issues.append(f"tick {tick}: refusal disagrees with original inbox")
                 if reason == "recheck_peer" and granted[0].get("purpose") != "response":
                     issues.append(f"tick {tick}: peer check outside a defensive decision")
-            elif reason in {"prior_inbox", "recheck_peer", "recheck_ticket"}:
+            elif reason in {"prior_inbox", "recheck_peer", "recheck_ticket", "recheck_material"}:
                 issues.append(f"tick {tick}: unsupported refusal for this observer version")
             skipped[reason] += 1
             # With simultaneous approvals the printed payer was just the
@@ -635,6 +644,7 @@ def link_probes(probes, rows, mismatches):
             "paused_save": p.get("paused_save", False),
             "after_idle": p["after_idle"], "purpose": p["purpose"], "grant": row["grant"],
             "initial_veto": VETOES[row["veto"]] if row.get("veto") else None,
+            "material_mask": row.get("material_mask"),
             "peer_window": row.get("peer_window"),
             "adjacent_defence": p.get("adjacent_defence"),
             "original_pending": row["original_pending"] if row["valid"] else None,
@@ -685,7 +695,7 @@ def report(root):
     probes, runs = [], []
     issued, holds, pushes = script_counts(root, issues, probes, runs, schema)
     for p in probes:
-        if bool(p.get("peer_ticket")) != (mandates["version"] == 2 and p["purpose"] == "response"):
+        if bool(p.get("peer_ticket")) != (mandates["version"] in (2, 3) and p["purpose"] == "response"):
             issues.append(f"tick {p['tick']} slot {p['slot']}: missing or unexpected defence ticket")
     script, probes, withdrawals = outstanding(issued, probes, rows, issues)
     if any(p["state"] == "unexplained" for p in pushes):
@@ -794,7 +804,12 @@ def report(root):
     if not live_totals["AUTHORIZE1"]:
         unknown.append("No outstanding positive script authorization sample")
     receipt = planner_receipt(domestic, mode, rows, batches, script, issues, unknown, schema)
-    if mandates["version"] != 2:
+    if mandates["version"] != 3:
+        if live_totals["AUTHORIZE1"]:
+            unknown.append("Legacy approvals do not record the release material")
+        if receipt and receipt["skipped"].get("recheck_material"):
+            issues.append("Material refusal without material support")
+    if mandates["version"] not in (2, 3):
         if any(r.get("purpose") == "response" for countries in rows.values() for r in countries):
             unknown.append("No approval-time defence selection in legacy records")
         if receipt and receipt["skipped"].get("recheck_ticket"):
@@ -812,6 +827,7 @@ def report(root):
             push["country"] = owners[push["tick"], push["slot"]]
             key = push["tick"], push["country"]
             push["initial_veto"] = matched[key]["initial_veto"]
+            push["material_mask"] = matched[key]["material_mask"]
             if matched[key]["peer_window"]:
                 push["peer_window"] = matched[key]["peer_window"]
                 push["adjacent_defence"] = matched[key]["adjacent_defence"]

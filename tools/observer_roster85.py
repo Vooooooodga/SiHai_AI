@@ -132,15 +132,15 @@ def prepare(game, entries, order):
     campaign=entries['mod/sihai/common/scripted_triggers/sihai_campaign.txt'].decode()
     capacity='used_naval_capacity_percent < 0.85'
     need(capacity in block(campaign,'sh_mask80_stock') and
-         compact(capacity+' sh_mask80_route = yes sh_yard_alternative = yes') in compact(src),
+         compact(capacity+' sh_mask80_route = yes sh150_muster_yard = yes') in compact(src),
          'Review construction-only gate')
     probes.append(trace('NOT = { '+capacity+' }','MASK standby capacity'))
-    for condition,label in [('sh_mask80_route','stellar'),('sh_yard_alternative','shipyard')]:
+    for condition,label in [('sh_mask80_route','stellar'),('sh150_muster_yard','shipyard')]:
         probes.append(trace(capacity+' '+condition+' = no','MASK blocked '+label))
     stock=block(campaign,'sh_mask99_surplus')
     checks=list(re.finditer(r'(?m)^    (\w+) [=<] ',stock))
     need([m[1] for m in checks]==['sh_special_danger','NOR','NOR',
-         'resource_income_compare','has_resource','NOT','NOR','OR'],'Review stock diagnostic groups')
+         'resource_income_compare','has_resource','NOR','NOR','OR'],'Review stock diagnostic groups')
     for m,end,label in zip(checks,[n.start() for n in checks[1:]]+[stock.rindex('}')],
                            ('danger','rebuild','stage','income','energy','consumption','other','hulls')):
         probes.append(trace('NOT = { '+masked(stock[m.start():end]).strip()+' }','MASK stock '+label))

@@ -345,7 +345,8 @@ def reserve_terms(targets):
     yield 'gap', 'OR = { '+' '.join(choices)+' }'
     yield 'budget', 'sh166_bid_open = yes'
     yield 'mandate', 'sh166_save_live = yes'
-    # Keep the next monthly review covered even if the paid lot falls short.
+    # Still require a month's worth of evidence on directed purchases.
+    # The sale itself does not extend the remaining reserve deadline.
     yield 'horizon', 'OR = { NOT = { has_country_flag = sh166_response } sh191_alert_span = yes }'
     yield 'frontier_horizon', 'OR = { NOT = { has_country_flag = sh166_expansion } sh166_frontier = { DAYS = 30 } }'
 

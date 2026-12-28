@@ -101,9 +101,11 @@ country_event = {
                     set_timed_country_flag = { flag = sh166_save days = 390 }
                     set_timed_country_flag = { flag = sh166_deadline days = 360 }
                     set_timed_country_flag = { flag = sh190_spare days = 325 }
-                    # One paid fill per mandate, leaving a full monthly review.
-                    set_timed_country_flag = { flag = sh166_last_lot days = 325 }
+                    # A verified purchase can now release immediately. Keep
+                    # the one unused lot available until the original deadline.
+                    set_timed_country_flag = { flag = sh166_last_lot days = 360 }
                     sh197_start = yes
+                    country_event = { id = sihaiwater.16607 days = 359 }
                     if = {
                         limit = { sh_mode30_civil = no sh166_edge_gap = yes }
                         log = "SIHAI166 GAP country=[Root.GetName]"
@@ -240,6 +242,13 @@ country_event = {
             sh197_interrupt = { WHY = priority }
         }
         else_if = {
+            # Losing the old input or adding a secondary one requires a
+            # new decision, even when today's stock clears the new floor.
+            limit = { has_country_flag = sh166_push sh203_same_input = no }
+            log = "SIHAI166 STOP material country=[Root.GetName]"
+            sh166_end = yes
+        }
+        else_if = {
             limit = { has_country_flag = sh166_push sh166_floor = no }
             log = "SIHAI166 STOP floor country=[Root.GetName]"
             sh166_end = yes
@@ -373,6 +382,69 @@ country_event = {
         else = {
             log = "SIHAI199 REFRESH requested country=[Root.GetName]"
             run_ai_strategic_data = yes
+        }
+    }
+}
+
+# A regular monthly pulse may next run *after* the deadline. Check once
+# just before it, never extend it. A cancellation imposes 360 days of
+# rest, so a replacement SAVE cannot inherit this callback. The two
+# remaining-time bounds also reject a different, younger plan.
+country_event = {
+    id = sihaiwater.16607
+    hide_window = yes
+    is_triggered_only = yes
+    trigger = {
+        has_country_flag = sh166_save
+        has_country_flag = sh166_deadline
+        timed_flag_days_left = { flag = sh166_save value < 33 }
+        timed_flag_days_left = { flag = sh166_deadline value < 3 }
+        NOR = { has_country_flag = sh166_push has_country_flag = sh166_rest }
+        sh_028_active = yes
+    }
+    immediate = {
+        if = {
+            limit = { sh166_save_live = no }
+            sh197_interrupt = { WHY = final }
+            if = {
+                limit = { has_country_flag = sh190_wait }
+                log = "SIHAI166 FINAL paused country=[Root.GetName]"
+            }
+            else_if = {
+                limit = { sh190_safety = no }
+                log = "SIHAI166 FINAL safety country=[Root.GetName]"
+            }
+            else_if = {
+                limit = { sh_mode30_civil = no sh166_edge_gap = no }
+                log = "SIHAI166 FINAL state country=[Root.GetName]"
+            }
+            else_if = {
+                limit = { sh190_income = no }
+                log = "SIHAI166 FINAL income country=[Root.GetName]"
+            }
+            else_if = {
+                limit = { sh166_still = no }
+                log = "SIHAI166 FINAL motive country=[Root.GetName]"
+            }
+            else_if = {
+                limit = { sh150_muster_yard = no }
+                log = "SIHAI166 FINAL yard country=[Root.GetName]"
+            }
+            else = { log = "SIHAI166 FINAL ineligible country=[Root.GetName]" }
+        }
+        else_if = {
+            limit = { sh166_bid_open = no }
+            sh197_interrupt = { WHY = priority }
+            log = "SIHAI166 FINAL priority country=[Root.GetName]"
+        }
+        else_if = {
+            limit = { sh166_ready = no }
+            log = "SIHAI166 FINAL short country=[Root.GetName]"
+        }
+        else = {
+            log = "SIHAI166 FINAL promote country=[Root.GetName]"
+            sh166_release = yes
+            sh195_follow = yes
         }
     }
 }

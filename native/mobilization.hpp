@@ -101,7 +101,7 @@ constexpr bool conflicting(std::string_view name) noexcept {
 // recorded in observation-only mode. They never create an approval.
 enum class Veto : Bits {
     none = 0, campaign = 1, pause = 2, priority = 3, alert = 4,
-    exposed = 5, frontier = 6, reason = 7, peer = 8, peerTicket = 9
+    exposed = 5, frontier = 6, reason = 7, peer = 8, peerTicket = 9, material = 10
 };
 
 constexpr const char* changed(Veto veto) noexcept {
@@ -114,6 +114,7 @@ constexpr const char* changed(Veto veto) noexcept {
         case Veto::frontier: return "recheck_frontier";
         case Veto::peer: return "recheck_peer";
         case Veto::peerTicket: return "recheck_ticket";
+        case Veto::material: return "recheck_material";
         default: return "recheck_reason";
     }
 }
@@ -146,6 +147,9 @@ struct Context {
     // Snapshot issued with the defence decision, before the first native
     // observation. 0 is absent. 7 is malformed or ambiguous and stays so.
     Bits peerTicket{};
+    // The script owns the fleet-class and affordability checks. The
+    // alloy-only pilot must also see its original, unique release marker.
+    Bits material{};
 
     // The script binds a single A/B selection to its controller. These
     // local witnesses cannot identify a foreign empire or read its data.
@@ -164,6 +168,10 @@ struct Context {
             else if (name == "sh169_peer6") peerTicket = 6;
             else peerTicket = 7;
         }
+        else if (name == "sh203_alloy") material |= 1U;
+        else if (name == "sh203_mineral") material |= 2U;
+        else if (name == "sh203_food") material |= 4U;
+        else if (name == "sh203_mixed") material |= 8U;
         else if (name == "sh_start") start = true;
         else if (name == "sh_campaign_028") campaign = true;
         else if (name == "sh_retired" || name == "sihai_l3_initial_ai" ||
@@ -199,6 +207,7 @@ struct Context {
         // A single lingering project flag cannot establish that conjunction.
         // The actual sh_mode30 variable remains a script-side check.
         if (priority || !modeValid || (committed && planLive && midpoint)) return Veto::priority;
+        if (material != 1U) return Veto::material;
         if (purpose != Purpose::response && peerTicket) return Veto::peerTicket;
         switch (purpose) {
             case Purpose::response:

@@ -233,14 +233,35 @@ sh166_save_live = {
     NOT = { has_country_flag = sh190_wait }
     NOT = { has_country_flag = sh166_rest }
     sh166_room = yes
-    # Keep saving until a monthly review or a confirmed final lot releases
-    # it. Crossing the threshold between decisions is not approval.
+    # Release at a monthly or closing review, or after a confirmed final
+    # lot. Crossing the threshold between decisions is not approval.
     sh166_still = yes
     sh150_muster_yard = yes
+}
+# A lower spending floor belongs to exactly the fleet inputs approved
+# at release. In particular, a pure food push cannot acquire a second
+# mineral budget mid-flight. An unmarked legacy push carries no proof.
+sh203_same_input = {
+    NOT = {
+        calc_true_if = {
+            amount >= 2
+            has_country_flag = sh203_alloy
+            has_country_flag = sh203_mineral
+            has_country_flag = sh203_food
+            has_country_flag = sh203_mixed
+        }
+    }
+    OR = {
+        AND = { has_country_flag = sh203_alloy sh166_alloy = yes }
+        AND = { has_country_flag = sh203_mineral sh166_mineral = yes }
+        AND = { has_country_flag = sh203_food sh166_food = yes sh166_needs_minerals = no }
+        AND = { has_country_flag = sh203_mixed sh166_food = yes sh166_needs_minerals = yes }
+    }
 }
 sh166_push_live = {
     has_country_flag = sh166_push
     has_country_flag = sh166_deadline
+    sh203_same_input = yes
     NOT = { has_country_flag = sh166_save }
     # A release clears the wait marker. No budget may spend through a
     # partial transition, including after a reload or before monthly review.

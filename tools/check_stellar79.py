@@ -261,7 +261,22 @@ def check_fleet_evidence(route, budgets):
         contains(one(release, transition), 'remove_country_flag = sh190_spare remove_country_flag = sh190_wait')
     # A failed stock target changes one later savings share. It cannot
     # carry forward permission to build, a deadline or a foreign target.
-    contains(opening, 'flag = sh166_last_lot days = 325 } sh197_start = yes')
+    contains(opening, 'flag = sh166_last_lot days = 360 } sh197_start = yes '
+             'country_event = { id = sihaiwater.16607 days = 359 }')
+    closing = event(CORE, 'sihaiwater.16607')
+    last = compact(one(closing, 'immediate'))
+    need(opening.count('id = sihaiwater.16607') == 1
+         and compact(one(closing, 'trigger')) ==
+         'has_country_flag = sh166_save has_country_flag = sh166_deadline '
+         'timed_flag_days_left = { flag = sh166_save value < 33 } '
+         'timed_flag_days_left = { flag = sh166_deadline value < 3 } '
+         'NOR = { has_country_flag = sh166_push has_country_flag = sh166_rest } sh_028_active = yes'
+         and last.count('sh166_release = yes') == 1
+         and last.index('sh166_save_live = no') < last.index('sh166_bid_open = no')
+         < last.index('sh166_ready = no') < last.index('sh166_release = yes sh195_follow = yes')
+         and not any(key in last for key in ('country_event', 'set_timed_country_flag',
+                                             'sh166_assess', 'sh166_renew', 'sh166_end')),
+         'The final review can release one existing SAVE without refilling or extending it')
     contains(review, 'limit = { NOT = { has_country_flag = sh166_deadline } } sh197_elapsed = yes')
     contains(one(release, 'sh197_elapsed'),
              'timed_flag_days_left = { flag = sh166_save value < 31 }',
@@ -375,6 +390,35 @@ def check_fleet_evidence(route, budgets):
     contains(opening, 'limit = { sh166_alert_live = yes '+admissible+' } '
              'set_timed_country_flag = { flag = sh166_response days = 570 }')
     reserve = source(CORE, 'common/scripted_triggers/sihai_reserve166.txt')
+    # Both the budget read and the monthly cancellation must use the
+    # same identity, including the mineral leg of a mixed food fleet.
+    inputs = {
+        'alloy': 'sh166_alloy = yes',
+        'mineral': 'sh166_mineral = yes',
+        'food': 'sh166_food = yes sh166_needs_minerals = no',
+        'mixed': 'sh166_food = yes sh166_needs_minerals = yes',
+    }
+    grant = compact(one(release, 'sh166_release'))
+    clear = ' '.join('remove_country_flag = sh203_'+kind for kind in inputs)
+    contains(one(release, 'sh166_end'), clear)
+    stamps = []
+    matches = []
+    for kind, rule in inputs.items():
+        arm = 'else_if' if stamps else 'if'
+        stamps.append(arm+' = { limit = { '+rule+' } set_timed_country_flag = { flag = sh203_'+kind+' days = 150 } }')
+        matches.append('AND = { has_country_flag = sh203_'+kind+' '+rule+' }')
+    contains(grant, clear+' '+' '.join(stamps)+' set_timed_country_flag = { flag = sh166_push days = 180 } '
+             'set_timed_country_flag = { flag = sh166_deadline days = 150 }')
+    flags = ' '.join('has_country_flag = sh203_'+kind for kind in inputs)
+    need(compact(one(reserve, 'sh203_same_input')) ==
+         'NOT = { calc_true_if = { amount >= 2 '+flags+' } } OR = { '+' '.join(matches)+' }',
+         'A push needs one and only one matching input stamp')
+    contains(one(reserve, 'sh166_push_live'), 'has_country_flag = sh166_deadline sh203_same_input = yes')
+    changed = 'has_country_flag = sh166_push sh203_same_input = no'
+    need(any(name == 'else_if' and changed in compact(body) and 'sh166_end = yes' in compact(body)
+             for name, body in top(review)) and
+         review.index('sh197_elapsed = yes') < review.index(changed) < review.index('sh166_floor = no'),
+         'A changed ship input cancels the old push before its stock floor can be applied')
     contains(one(reserve, 'sh166_still'), 'has_country_flag = sh166_response '
              'NOR = { has_country_flag = sh166_hidden has_country_flag = sh166_expansion } sh166_alert_live = yes')
     contains(one(reserve, 'sh190_can_wait'),
@@ -494,6 +538,30 @@ def check_fleet_evidence(route, budgets):
              'has_country_flag = sh166_alert@from from = { sh166_chosen = yes '
              'OR = { sh166_contact = no NOT = { sh166_danger = { DAYS = 0 } } } } } '
              'remove_country_flag = sh166_alert@from remove_country_flag = sh166_alert')
+    need(compact(one(alert, 'sh204_same_response')) ==
+         'has_country_flag = sh166_save has_country_flag = sh166_response '
+         'has_country_flag = sh166_alert has_country_flag = sh166_alert@from '
+         'timed_flag_days_left = { flag = sh166_alert value < 240 } '
+         'timed_flag_days_left = { flag = sh166_alert@from value < 240 } '
+         'is_neighbor_of = from sh_observer28_pair = { PEER = from } from = { sh166_alert_peer = yes } '
+         'sh193_reserved = no sh166_save_live = yes sh166_bid_open = yes '
+         'count_neighbor_country = { count = 1 limit = { sh166_alert_peer = yes } }',
+         'Confirm only an independent reading on one eligible, active defensive reserve')
+    witness = 'limit = { has_country_flag = sh204_reading@from } remove_country_flag = sh204_reading@from'
+    contains(assess, witness+' } if = { limit = { sh204_same_response = yes '
+             'timed_flag_days_left = { flag = sh143_navy@from value < 240 } } '
+             'set_timed_country_flag = { flag = sh204_reading@from days = 1 } } sh_hedge28_drop',
+             witness+' if = { limit = { sh204_same_response = yes '
+             'timed_flag_days_left = { flag = sh143_navy@from value > 239 } } '
+             'remove_country_flag = sh166_alert remove_country_flag = sh166_alert@from '
+             'set_timed_country_flag = { flag = sh166_alert days = 240 } '
+             'set_timed_country_flag = { flag = sh166_alert@from days = 240 }')
+    need(assess.count('sh204_same_response') == 2 and assess.count('sh204_reading@from') == 5
+         and assess.index('sh204_same_response') < assess.index('sh_date_assessment')
+         < assess.index('sh_trend_observe') < assess.index('remove_country_flag = sh166_alert@from')
+         < assess.rindex('sh204_same_response') < assess.index('sh193_question')
+         and all(k not in assess for k in ('sh166_stamp', 'sh166_release', 'sh166_deadline', 'sh189_rotate')),
+         'Check the original authority before replacing evidence. Do not renew the selection or budget')
     # A blind watch may be answered before a spy is posted. Only the
     # original observer can refer the fresh reading, never both channels.
     contains(one(alert, 'sh196_selected_watch'),
@@ -529,8 +597,24 @@ def check_fleet_evidence(route, budgets):
     need(renew.count('sh166_stamp') == 1 and renew.count('set_timed_country_flag') == 2
          and all(k not in renew for k in ('sh_assess_visible', 'random_neighbor_country', 'country_event')),
          'A renewal keeps the original peer and cannot create new fleet evidence')
-    contains(one(warnings,'sh166_assess'),
-             'country_event = { id = sihaiwater.16605 days = 120 scopes = { from = prev } }')
+    annual = compact(one(warnings, 'sh166_assess'))
+    contains(annual, 'country_event = { id = sihaiwater.16605 days = 120 scopes = { from = prev } }',
+             'limit = { has_country_flag = sh_any_assessment is_at_war = no is_nomadic = no } '
+             'if = { limit = { sh166_ready = no } random_neighbor_country = { limit = { root = { '
+             'has_country_flag = sh143_navy@prev has_country_flag = sh_read_mid@prev '
+             'timed_flag_days_left = { flag = sh143_navy@prev value > 30 } '
+             'timed_flag_days_left = { flag = sh_read_mid@prev value > 30 } } '
+             'sh166_contact = yes sh166_danger = { DAYS = 30 } }',
+             'sh166_bind = yes sh202_annual_alert = yes } } '
+             'if = { limit = { NOT = { has_country_flag = sh166_alert } } random_neighbor_country = { '
+             'limit = { sh166_contact = yes sh166_danger = { DAYS = 0 } } '
+             'sh166_bind = yes sh202_annual_alert = yes } } '
+             'if = { limit = { NOT = { has_country_flag = sh166_alert } } random_neighbor_country = {')
+    need(annual.count('sh202_annual_alert = yes') == 2 and annual.count('random_neighbor_country') == 4
+         and compact(one(one(warnings, 'sh202_annual_alert'), 'root')) ==
+         'set_timed_country_flag = { flag = sh166_alert days = 385 } '
+         'set_timed_country_flag = { flag = sh166_alert@prev days = 385 }',
+         'Select at most one neighbour before considering a WATCH, preserving the original alert lifetime')
     look = event(CORE, 'sihaiwater.16605')
     read_back = compact(one(look, 'immediate'))
     need(compact(one(look, 'trigger')) == 'has_country_flag = sh166_recent sh193_question = yes'
@@ -845,10 +929,29 @@ def mask_paths(stellar):
     contains(opening,'timed_flag_days_left = { flag = sh_mask88_intent value > 180 }',
              'flag = sh_mask88_bound days = 180 } } if = { limit = { has_country_flag = sh_mask88_bound sh_mask99_surplus = no }',
              'else_if = { limit = { has_country_flag = sh_mask88_bound } remove_country_flag = sh_mask88_bound }')
-    contains(opening,'used_naval_capacity_percent < 0.85 sh_mask80_route = yes sh_yard_alternative = yes } '
+    contains(opening,'used_naval_capacity_percent < 0.85 sh_mask80_route = yes sh150_muster_yard = yes } '
              'remove_country_flag = sh_mask80_record set_timed_country_flag = { flag = sh_mask80_record days = 180 } set_timed_country_flag = { flag = sh_mask80_orders days = 180 }',
              'else_if = { limit = { used_naval_capacity_percent >= 0.85 } sh_mask99_muster = yes }',
              'flag = sh_mask81_rest days = 540 }')
+    # One real ship input per primary branch. A food/mineral navy must
+    # clear both balances, without borrowing the domestic alloy discount.
+    surplus=one(source(CORE,'common/scripted_triggers/sihai_campaign.txt'),'sh_mask99_surplus')
+    contains(surplus,'sh_aim31_edge sh166_alloy = yes has_resource = { type = alloys amount < 450 }',
+             'NOR = { sh_cp46_short = { SPAN = 24 } sh_due46 = { GOOD = alloys MONTHS = 12 } }')
+    lanes=[(key,compact(body)) for key,body in top(one(surplus,'OR'))]
+    need(lanes==[
+        ('AND','sh166_food = yes has_resource = { type = food amount > 650 } '
+         'resource_income_compare = { resource = food value > 6 } '
+         'OR = { sh166_needs_minerals = no has_resource = { type = minerals amount > 650 } }'),
+        ('AND','sh166_mineral = yes has_resource = { type = minerals amount > 650 } '
+         'resource_income_compare = { resource = minerals value > 6 }'),
+        ('AND','sh166_alloy = yes OR = { has_resource = { type = alloys amount > 350 } '
+         'AND = { sh_mask128_internal = yes has_resource = { type = alloys amount > 250 } '
+         'resource_income_compare = { resource = alloys value > 8 } } } '
+         'resource_income_compare = { resource = alloys value > 4 }')],
+         'Review hidden fleet inputs and internal alloy allowance')
+    contains(one(source(CORE,'common/scripted_triggers/sihai_mask80.txt'),'sh_mask80_stellar'),
+             'sh_mask80_stock = yes sh_guard61_yard = yes')
     standby=one(effects,'sh_mask99_muster')
     contains(standby,'sh_mask99_line = yes','flag = sh_mask99_reserve@root days = 100',
              'flag = sh_mask99_standby days = 100','id = sihaiwater.9902 days = 90 scopes = { from = prev }')

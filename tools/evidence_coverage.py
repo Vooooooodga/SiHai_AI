@@ -128,8 +128,53 @@ _MOBILIZATION = re.compile(
     r'CLUE (?:local_loss|race|fleet|industry|unknown|stale|pressure|contest)|MOTIVE (?:response|hidden|frontier)|'
     r'LOOK (?:reserved|unknown|incomparable)|REVIEW [a-z_]+|REOPEN|(?:ANNUAL|HANDOFF) (?:save|push)|FOLLOW push|DEFER (?:blocked|horizon|frontier_horizon)|(?:WAIT|DEFER) priority|'
     r'WAIT (?:yard|income|both)|RESUME save|RETAIN (?:save|push)|'
-    r'PATH [a-z_]+|STOP (?:changed|timeout|floor|war|sync|capacity|yard|motive|state|shortage)|GAP|SAVE|PUSH|END|READ (?:save|push))'
+    r'FINAL [a-z_]+|PATH [a-z_]+|STOP (?:changed|timeout|floor|material|war|sync|capacity|yard|motive|state|shortage)|GAP|SAVE|PUSH|END|READ (?:save|push))'
     r' country=(.+?)(?: target=(.+))?')
+
+
+def _confirmed_defence(rows, by_country):
+    """Count named plans, not repeated confirmations or unrelated national pushes."""
+    confirmed = released = unlinked = 0
+    for actor, events in by_country.items():
+        opened = pending = target = None
+        seen = ambiguous = False
+        for i, action, peer in events:
+            day = rows[i][0]
+            if opened is not None and (day < opened or day-opened >= 360):
+                opened = pending = target = None
+            if action == 'SAVE':
+                ambiguous = opened is not None
+                opened, pending, target, seen = day, i, None, False
+            elif action in ('ANNUAL save', 'HANDOFF save'):
+                if pending is None or day != opened or ambiguous or target is not None:
+                    ambiguous = True
+                    continue
+                # An isolated observer may insert the opening snapshot.
+                if (i == pending+1 or (i == pending+2 and rows[i-1][0] == day and
+                        re.fullmatch(r'SIHAI169 STOCK save (alloys|food|minerals) [1-9]\d* '
+                                     r'(unavailable|\d+(?:\.\d+)?) country='+re.escape(actor), rows[i-1][1]))):
+                    target = peer
+                else:
+                    ambiguous = True
+            elif action == 'CONFIRM response':
+                if ambiguous or target != peer:
+                    unlinked += 1
+                    ambiguous = True
+                elif not seen:
+                    seen = True
+                    confirmed += 1
+            elif action == 'PUSH':
+                if (seen and not ambiguous and target and i+1 < len(rows) and rows[i+1] == (
+                        day, f'SIHAI166 FOLLOW push country={actor} target={target}')):
+                    released += 1
+                opened = pending = target = None
+            elif action.startswith('MOTIVE ') and opened is not None:
+                # A second purpose without an intervening release or
+                # cancellation can also mean two empires share this name.
+                ambiguous = True
+            elif action.startswith('STOP ') or action in ('END', 'CLEAR'):
+                opened = pending = target = None
+    return confirmed, released, unlinked
 
 
 def _reserve_stocks(rows, stocks=None):
@@ -140,14 +185,16 @@ def _reserve_stocks(rows, stocks=None):
     for i, (day, msg) in enumerate(rows):
         if not msg.startswith('SIHAI169 STOCK '):
             continue
-        m = re.fullmatch(r'SIHAI169 STOCK (save|review) (alloys|food|minerals) ([1-9][0-9]*) '
+        m = re.fullmatch(r'SIHAI169 STOCK (save|review|final) (alloys|food|minerals) ([1-9][0-9]*) '
                          r'(unavailable|[0-9]+(?:\.[0-9]+)?) country=([^\[\]=\x00-\x1f]+)', msg)
         if not m or m[5] in ('不明帝国', 'Unknown Empire', '<gone>'):
             bad += 1
             continue
-        if stocks is not None:
+        # A closing check can share a date with the normal monthly pulse.
+        # Do not count it as another monthly balance or timeout witness.
+        if stocks is not None and m[1] != 'final':
             stocks[m[5]][i] = m.groups()[:4]
-        stage = '开始储备' if m[1] == 'save' else '月度复查'
+        stage = {'save':'开始储备', 'review':'月度复查', 'final':'到期前复查'}[m[1]]
         stock = '不可读' if m[4] == 'unavailable' else m[4]
         samples.append(f'{_date(day)} {m[5]}　{stage}　{labels[m[2]]} {stock}，动员线 {m[3]}。')
     if not samples and not bad:
@@ -226,6 +273,8 @@ def _blocked_details(rows, labels):
               'REVIEW insufficient':'防御复议时未确认威胁',
               'REVIEW blocked':'防御复议时预算未通过', 'REVIEW priority':'防御复议时另有优先任务或预算不适用',
               'REVIEW yard':'防御复议时船坞不可用', **_SAVE_WAITS,
+              'FINAL safety':'到期前本国状况不允许动员', 'FINAL yard':'到期前船坞不可用',
+              'FINAL income':'到期前收入不足', 'FINAL priority':'到期前预算让位',
               'WAIT priority':'预算暂不允许恢复储备或转入动员', 'DEFER priority':'未开启新储备或动员'}
     out = []
     for i, (day, message) in enumerate(rows):
@@ -254,10 +303,10 @@ def _blocked_details(rows, labels):
             j += 1
         yard = [k for k in failed if k.startswith('yard_')]
         income = [k for k in failed if k == 'energy_income' or k.startswith('primary_')]
-        detailed = stage in _SAVE_WAITS or stage == 'REVIEW yard'
+        detailed = stage in _SAVE_WAITS or stage in ('REVIEW yard', 'FINAL yard', 'FINAL income')
         if (not failed or len(failed) != len(set(failed)) or j == len(rows)
-                or (detailed and (len(yard) != int(stage != 'WAIT income')
-                                  or bool(income) != (stage in ('WAIT income', 'WAIT both'))
+                or (detailed and (len(yard) != int(not stage.endswith(' income'))
+                                  or bool(income) != (stage in ('WAIT income', 'WAIT both', 'FINAL income'))
                                   or len(yard)+len(income) != len(failed)))
                 or rows[j] != (day, 'SIHAI170 DONE'+suffix)):
             out.append(prefix+'证据不完整，不作归因。')
@@ -275,6 +324,7 @@ def _stop_details(rows, reserve=None, stocks=None):
         'rest':'上轮计划结束后还在冷却',
         'prepare_short':'准备期缺口', 'policy':'当前计划不允许储备',
         'timeout':'期限已到，旧记录未区分阶段', 'floor':'动员库存已到停止线',
+        'material':'造舰材料改变或缺少原动员材料记录',
         'save_elapsed':'储备到期仍未达到动员线', 'push_elapsed':'动员期正常结束',
         'save_elapsed_ready':'复查时已达标，但储备期限已过',
         'sync':'经济更新缺失', 'motive':'原动机失效', 'yard':'船坞条件不满足',
@@ -332,6 +382,7 @@ def _stop_details(rows, reserve=None, stocks=None):
                 or j >= len(rows) or rows[j] != (day, 'SIHAI166 END'+suffix)
                 or ready not in (['READY yes'], ['READY no']) or not material
                 or not failures or len(set(failures)) != len(evidence)-2
+                or (stop[1] == 'STOP material') != (failures == ['material'])
                 or (stop[1] == 'STOP timeout' and (
                     failures not in (['timeout'], ['save_elapsed'], ['save_elapsed_ready'], ['push_elapsed'])
                     or (failures == ['save_elapsed'] and ready != ['READY no'])
@@ -471,7 +522,7 @@ def _reserve_retries(rows, observed):
     if not any(msg.startswith('SIHAI197 ') for _, msg in rows):
         return []
     tag = re.compile(r'SIHAI197 (MISS|RETRY|READ) (alloys|food|minerals) country=([^\[\]=\x00-\x1f]+)')
-    interrupt = re.compile(r'SIHAI197 INTERRUPT (pause|priority) country=([^\[\]=\x00-\x1f]+)')
+    interrupt = re.compile(r'SIHAI197 INTERRUPT (pause|priority|final) country=([^\[\]=\x00-\x1f]+)')
     memory, active, plans = {}, {}, {}
     counts = Counter()
     evaluated, detached = set(), set()
@@ -559,15 +610,16 @@ def _reserve_retries(rows, observed):
         if action == 'SIHAI166 PUSH' and 0 <= age < 360:
             counts['push'] += 1
             counts['read_then_push'] += run[2] in evaluated
-        elif (action.startswith('SIHAI166 STOP ') and action != 'SIHAI166 STOP floor'
+        elif (action.startswith('SIHAI166 STOP ') and action not in ('SIHAI166 STOP floor','SIHAI166 STOP material')
               and age < 390 and (action != 'SIHAI166 STOP timeout' or age >= 360)):
             counts['stop'] += 1
     linked = counts['alloys']+counts['food']+counts['minerals']
     out = [f"储备到期未达线并留下记录 {counts['miss']} 次，再次启动储备加权 {counts['start']} 次。"
            f"能核对上次同国、同动机、同材料记录 {linked} 次（合金 {counts['alloys']}、食物 {counts['food']}、矿物 {counts['minerals']}）。"]
-    if counts['pause'] or counts['priority'] or counts['unlinked']:
+    if counts['pause'] or counts['priority'] or counts['final'] or counts['unlinked']:
         out.append(f"本次储备不再用于推断下次加权。因船坞或收入暂停 {counts['pause']} 次，"
-                   f"因预算让位 {counts['priority']} 次，未对应到储备起点 {counts['unlinked']} 条。"
+                   f"因预算让位 {counts['priority']} 次，到期前资格失效 {counts['final']} 次，"
+                   f"未对应到储备起点 {counts['unlinked']} 条。"
                    "原计划仍可继续。")
     if linked:
         out.append(f"已配对的储备转动员 {counts['push']} 笔，再次中止 {counts['stop']} 笔，"
@@ -690,6 +742,14 @@ def _mobilization(rows, observed):
         'GAP':'为边境计划补足材料', 'STOP sync':'未见近期经济更新', 'STOP yard':'失去可用船坞',
         'STOP capacity':'舰容接近用满', 'STOP motive':'原理由失效', 'STOP state':'国家计划限制',
         'STOP shortage':'财政或物资不足',
+        'STOP material':'原动员舰材不符或未记录',
+        'SELECT span':'储备不足，优先选择依据尚可维持一个月的邻国',
+        'CONFIRM response':'新军情继续支持同一邻国的防御储备',
+        'FINAL short':'到期前库存不足', 'FINAL promote':'到期前通过动员复核',
+        'FINAL priority':'到期前预算让位', 'FINAL paused':'到期前仍暂停',
+        'FINAL safety':'到期前本国条件不满足', 'FINAL state':'到期前国家计划限制',
+        'FINAL income':'到期前收入不足', 'FINAL motive':'到期前原理由失效',
+        'FINAL yard':'到期前船坞不可用', 'FINAL ineligible':'到期前其他限制',
         'MOTIVE response':'应对威胁', 'MOTIVE hidden':'潜伏备战', 'MOTIVE frontier':'边境竞争',
         'STOP changed':'条件变化', 'STOP timeout':'到期', 'STOP floor':'库存见底', 'STOP war':'参战',
         'CLUE local_loss':'本国战损', 'CLUE race':'军备竞争迹象',
@@ -735,11 +795,16 @@ def _mobilization(rows, observed):
     }
     histories = defaultdict(list)
     reserve = defaultdict(list)
+    defence = defaultdict(list)
     totals, reads = Counter(), set()
     invalid = 0
     for i, (day, msg) in enumerate(rows):
         if msg.startswith(('SIHAI142 NAVY blocked horizon ', 'SIHAI142 NAVY blocked frontier_horizon ')):
             match = re.fullmatch(r'SIHAI142 NAVY (blocked (?:frontier_)?horizon) country=(.+?)(?: target=(.+))?', msg)
+        elif msg.startswith('SIHAI202 SELECT '):
+            match = re.fullmatch(r'SIHAI202 (SELECT span) country=(.+?) target=(.+)', msg)
+        elif msg.startswith('SIHAI204 CONFIRM '):
+            match = re.fullmatch(r'SIHAI204 (CONFIRM response) country=(.+?) target=(.+)', msg)
         elif msg.startswith('SIHAI166 ') and not msg.startswith('SIHAI166 SKIP '):
             match = _MOBILIZATION.fullmatch(msg)
         else:
@@ -749,7 +814,7 @@ def _mobilization(rows, observed):
             continue
         action, country, target = match.groups()
         directed = action.startswith(('WATCH', 'ALERT', 'SIGHT', 'ESCALATE', 'LOOK ', 'REUSE', 'RETURN', 'REBIND', 'RENEW', 'CLEAR', 'WEIGH', 'PROBE', 'INQUIRY', 'DRY', 'BID ', 'CLUE ', 'PATH ',
-                                      'REVIEW ', 'REOPEN', 'ANNUAL ', 'HANDOFF ', 'FOLLOW '))
+                                      'REVIEW ', 'REOPEN', 'ANNUAL ', 'HANDOFF ', 'FOLLOW ', 'SELECT ', 'CONFIRM '))
         if (action not in labels or directed != bool(target) or target == country or
                 any(name.strip() != name or name in ('不明帝国', 'Unknown Empire', '<gone>') or
                     re.search(r'[\[\]=\x00-\x1f]', name) for name in (country, target) if name)):
@@ -762,6 +827,12 @@ def _mobilization(rows, observed):
                 continue
             reads.add(key)
         totals[action] += 1
+        if (action in ('SAVE','ANNUAL save','HANDOFF save','CONFIRM response','PUSH','CLEAR','END')
+                or action.startswith(('MOTIVE ', 'STOP '))):
+            defence[country].append((i, action, target))
+        if action == 'FINAL promote' and i+1 < len(rows) and rows[i+1] == (
+                day, f'SIHAI166 PUSH country={country}'):
+            totals['final_confirmed'] += 1
         if action == 'CLUE contest' and i+1 < len(rows) and rows[i+1] == (
                 day, f'SIHAI166 ALERT country={country} target={target}'):
             totals['contest_alert'] += 1
@@ -785,6 +856,19 @@ def _mobilization(rows, observed):
 
     out = ['动员跟踪　'+'，'.join(f'{labels[k]} {totals[k]}' for k in
                             ('WATCH','ALERT','SAVE','PUSH','END'))+'。']
+    if totals['SELECT span']:
+        out.append(f"年审库存不足时优先选中可持续到下月的威胁 {totals['SELECT span']} 次。选择后还要核对预算。")
+    if totals['CONFIRM response']:
+        plans, releases, detached = _confirmed_defence(rows, defence)
+        out.append(f"新军情维持原警戒 {totals['CONFIRM response']} 次，按双方显示名可关联防御储备 {plans} 笔，"
+                   f"其中在原期限内转入同目标动员 {releases} 笔。未配对的确认记录 {detached} 条。"
+                   "同名、改名或缺行会影响关联，不能据此判断造舰或推断没有这次情报就不会动员。")
+    closing = sum(n for act, n in totals.items() if act.startswith('FINAL '))
+    if closing:
+        out.append(f"到期前复查 {closing} 次。库存仍不足 {totals['FINAL short']}，"
+                   f"优先任务或其他条件不符 {closing-totals['FINAL short']-totals['FINAL promote']}，"
+                   f"通过 {totals['FINAL promote']}，其中紧接同日同国动员记录 {totals['final_confirmed']}。"
+                   "转入动员不代表已下单。")
     if totals['CLUE unknown'] or totals['CLUE stale'] or totals['INQUIRY']:
         out.append(f"缺报关注　未知 {totals['CLUE unknown']}，过期 {totals['CLUE stale']}，"
                    f"有效期内同对象开启调查 {totals['INQUIRY']}。与观察记录可能重合，不相加。")
@@ -846,7 +930,7 @@ def _mobilization(rows, observed):
     if decisions or totals['REOPEN'] or totals['HANDOFF save'] or totals['HANDOFF push'] or totals['FOLLOW push']:
         out.append(f"月检重新提交仍有效的警戒 {totals['REOPEN']} 次，不代表已获预算。"
                    f"复议及月检合计回读具名防御计划　储备 {totals['HANDOFF save']}，直接动员 {totals['HANDOFF push']}。"
-                   f"防御储备转入动员回读 {totals['FOLLOW push']}，含月检和购后复核。"
+                   f"防御储备转入动员回读 {totals['FOLLOW push']}，含月检、到期前复查和购后复核。"
                    "与国家总数重复，不代表已下单。")
     if observed or totals['READ save'] or totals['READ push']:
         if observed:

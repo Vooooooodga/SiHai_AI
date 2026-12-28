@@ -488,13 +488,17 @@ sh_mask99_surplus = {
         AND = {
             has_country_flag = sh_stage48_prepare
             has_country_flag = sh_aim31_edge
-            country_uses_bio_ships = no
+            sh166_alloy = yes
             has_resource = { type = alloys amount < 450 }
         }
     }
     resource_income_compare = { resource = energy value > 3 }
     has_resource = { type = energy amount > 350 }
-    NOT = { sh_cp46_short = { SPAN = 24 } }
+    # A navy that spends no alloys still needs the civilian safety margin.
+    NOR = {
+        sh_cp46_short = { SPAN = 24 }
+        sh_due46 = { GOOD = alloys MONTHS = 12 }
+    }
     NOR = {
         has_country_flag = sh_supply_call
         has_country_flag = sh_arm43_ready
@@ -506,14 +510,22 @@ sh_mask99_surplus = {
         has_country_flag = sh_many_fronts
         sh_rationing = yes
     }
+    # Use the same inputs as Stellar's readiness and ship purchase.
+    # Only an alloy fleet can draw on the reduced internal alloy floor.
     OR = {
         AND = {
-            country_uses_bio_ships = yes
+            sh166_food = yes
             has_resource = { type = food amount > 650 }
             resource_income_compare = { resource = food value > 6 }
+            OR = { sh166_needs_minerals = no has_resource = { type = minerals amount > 650 } }
         }
         AND = {
-            country_uses_bio_ships = no
+            sh166_mineral = yes
+            has_resource = { type = minerals amount > 650 }
+            resource_income_compare = { resource = minerals value > 6 }
+        }
+        AND = {
+            sh166_alloy = yes
             OR = {
                 has_resource = { type = alloys amount > 350 }
                 AND = {

@@ -199,7 +199,9 @@ def prepare(base):
                  for stage in ('save', 'push')
                  for check in ('sh166_room=yes', 'has_country_flag=sh166_deadline',
                                'NOT={has_country_flag=sh190_wait}', 'NOT={has_country_flag=sh166_rest}'))
-         and 'sh166_ready=no' not in compact(block(core, 'sh166_save_live')),
+         and 'sh166_ready=no' not in compact(block(core, 'sh166_save_live'))
+         and 'has_country_flag=sh166_deadlinesh203_same_input=yes' in compact(block(core, 'sh166_push_live'))
+         and 'sh203_same_input=' not in compact(block(core, 'sh166_save_live')),
          'Review naval priority before mobilization')
     updates = {}
 
