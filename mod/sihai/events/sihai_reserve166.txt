@@ -19,9 +19,8 @@ country_event = {
         OR = {
             is_same_value = from
             AND = {
-                has_country_flag = sh166_alert@from
                 is_neighbor_of = from
-                from = { sh166_chosen = yes sh166_contact = yes sh166_danger = yes }
+                from = { sh166_alert_peer = yes }
                 sh166_alert_live = yes
             }
         }
@@ -209,5 +208,36 @@ country_event = {
     immediate = {
         log = "SIHAI166 STOP war country=[Root.GetName]"
         sh166_end = yes
+    }
+}
+
+# A live alert may outlast a temporary shortage, yard outage or priority
+# order but expire before the next annual review. Only send the same peer
+# back to .16601 when the route actually opens. Never choose a different
+# motive, renew evidence or issue a separate budget from this event.
+country_event = {
+    id = sihaiwater.16604
+    hide_window = yes
+    is_triggered_only = yes
+    trigger = {
+        has_country_flag = sh166_alert
+        has_global_flag = sh_runtime40_ready
+        NOR = {
+            has_country_flag = sh166_watch
+            has_country_flag = sh166_save
+            has_country_flag = sh166_push
+            has_country_flag = sh166_rest
+        }
+        sh166_room = yes
+        sh150_muster_yard = yes
+        sh166_bid_open = yes
+        sh166_alert_live = yes
+    }
+    immediate = {
+        every_neighbor_country = {
+            limit = { sh166_alert_peer = yes }
+            log = "SIHAI166 REOPEN country=[Root.GetName] target=[This.GetName]"
+            root = { country_event = { id = sihaiwater.16601 scopes = { from = prev } } }
+        }
     }
 }

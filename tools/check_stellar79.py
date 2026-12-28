@@ -229,6 +229,28 @@ def check_trend_budgets(route, budgets):
 
 def check_fleet_evidence(route, budgets):
     """Follow an observer's dated assessment through the three spending paths."""
+    pulses = source(CORE,'common/on_actions/sihai_reserve166.txt')
+    need(compact(one(one(pulses,'on_monthly_pulse_country'),'events')) ==
+         'sihaiwater.16602 sihaiwater.16604', 'Review monthly naval scheduler')
+    alert = source(CORE,'common/scripted_triggers/sihai_warning166.txt')
+    need(compact(one(alert,'sh166_alert_peer')) ==
+         'prev = { has_country_flag = sh166_alert@prev } sh166_chosen = yes '
+         'sh166_contact = yes sh166_danger = yes', 'Review identity and evidence for defence')
+    contains(one(alert,'sh166_alert_live'), 'any_neighbor_country = { sh166_alert_peer = yes }')
+    revisit = event(CORE,'sihaiwater.16604')
+    need(compact(one(revisit,'trigger')) ==
+         'has_country_flag = sh166_alert has_global_flag = sh_runtime40_ready '
+         'NOR = { has_country_flag = sh166_watch has_country_flag = sh166_save '
+         'has_country_flag = sh166_push has_country_flag = sh166_rest } '
+         'sh166_room = yes sh150_muster_yard = yes sh166_bid_open = yes sh166_alert_live = yes',
+         'Review eligibility to resume a deferred alert')
+    retry = one(revisit,'immediate')
+    contains(retry, 'every_neighbor_country = { limit = { sh166_alert_peer = yes }',
+             'root = { country_event = { id = sihaiwater.16601 scopes = { from = prev } } }')
+    need(retry.count('country_event') == 1 and 'set_timed_country_flag' not in retry
+         and 'sh166_release' not in retry, 'Revisit cannot renew or allocate a plan')
+    contains(one(event(CORE,'sihaiwater.16601'),'trigger'),
+             'is_neighbor_of = from from = { sh166_alert_peer = yes } sh166_alert_live = yes')
     military = source(CORE, 'common/scripted_effects/sihai_military.txt')
     assess = one(one(military, 'sh_assess_visible'), 'if')
     weaker = 'relative_power = { who = from category = fleet value < equivalent }'
@@ -498,6 +520,10 @@ def check_private(entries,order):
     paths=[name for name in layers if 'mod/'+name+'/'+ROUTE in entries]
     need(paths==['sihai','sihai_local80'],'Unexpected route precedence')
     route=entries['mod/sihai_local80/'+ROUTE].decode()
+    for layer in paths:
+        staged=masked(entries['mod/'+layer+'/'+ROUTE].decode('utf-8-sig'))
+        need(compact(one(staged,'sh166_bid_open')) == 'always = no',
+             'Reserve admission requires the final ship and buffer budgets in '+layer)
     check_fleet_evidence(route, {path[len('mod/sihai_local80/'):]:data.decode('utf-8-sig')
                                  for path,data in entries.items()
                                  if path.startswith('mod/sihai_local80/'+BUDGET+'/') and path.endswith('.txt')})

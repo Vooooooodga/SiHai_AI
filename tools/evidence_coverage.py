@@ -115,7 +115,7 @@ def _gaps(rows, intel):
 
 _MOBILIZATION = re.compile(
     r'SIHAI166 (WATCH|ALERT|REUSE|CLEAR|WEIGH|PROBE|INQUIRY|CLUE (?:local_loss|race|fleet|industry|unknown|stale|pressure)|MOTIVE (?:response|hidden|frontier)|'
-    r'REVIEW [a-z_]+|HANDOFF (?:save|push)|FOLLOW push|DEFER blocked|(?:WAIT|DEFER) priority|'
+    r'REVIEW [a-z_]+|REOPEN|HANDOFF (?:save|push)|FOLLOW push|DEFER blocked|(?:WAIT|DEFER) priority|'
     r'PATH [a-z_]+|STOP (?:changed|timeout|floor|war|sync|capacity|yard|motive|state|shortage)|GAP|SAVE|PUSH|END|READ (?:save|push))'
     r' country=(.+?)(?: target=(.+))?')
 
@@ -265,7 +265,8 @@ def _mobilization(rows, observed):
         'REVIEW priority':'已有优先任务或预算不适用',
         'DEFER blocked':'年度评议有动机但未通过申请条件',
         'DEFER priority':'暂不接受新计划', 'WAIT priority':'库存达标但动员暂缓',
-        'HANDOFF save':'复查后进入储备', 'HANDOFF push':'复查后立即动员',
+        'REOPEN':'月检重新提交同一警戒对象',
+        'HANDOFF save':'针对该邻国进入储备', 'HANDOFF push':'针对该邻国直接动员',
         'FOLLOW push':'对该邻国的防御储备转入动员',
         'READ save':'储备预算求值', 'READ push':'造舰预算求值',
         'PATH closed':'关注已撤销或消耗', 'PATH paused':'军情调查暂停',
@@ -289,7 +290,7 @@ def _mobilization(rows, observed):
             continue
         action, country, target = match.groups()
         directed = action.startswith(('WATCH', 'ALERT', 'REUSE', 'CLEAR', 'WEIGH', 'PROBE', 'INQUIRY', 'CLUE ', 'PATH ',
-                                      'REVIEW ', 'HANDOFF ', 'FOLLOW '))
+                                      'REVIEW ', 'REOPEN', 'HANDOFF ', 'FOLLOW '))
         if (action not in labels or directed != bool(target) or target == country or
                 any(name.strip() != name or name in ('不明帝国', 'Unknown Empire', '<gone>') or
                     re.search(r'[\[\]=\x00-\x1f]', name) for name in (country, target) if name)):
@@ -336,8 +337,9 @@ def _mobilization(rows, observed):
     if totals['DEFER priority'] or totals['WAIT priority']:
         out.append(f"预算让位或不适用　未新开计划 {totals['DEFER priority']} 次，"
                    f"库存达标仍暂缓 {totals['WAIT priority']} 次。")
-    if decisions or totals['HANDOFF save'] or totals['HANDOFF push'] or totals['FOLLOW push']:
-        out.append(f"调查后直接回读　储备 {totals['HANDOFF save']}，立即动员 {totals['HANDOFF push']}。"
+    if decisions or totals['REOPEN'] or totals['HANDOFF save'] or totals['HANDOFF push'] or totals['FOLLOW push']:
+        out.append(f"月检重新提交仍有效的警戒 {totals['REOPEN']} 次，不代表已获预算。"
+                   f"调查及月检合计回读具名防御计划　储备 {totals['HANDOFF save']}，直接动员 {totals['HANDOFF push']}。"
                    f"月度防御储备转入动员 {totals['FOLLOW push']}，含年度评议的计划。"
                    "与国家总数重复，不代表已下单。")
     if observed or totals['READ save'] or totals['READ push']:

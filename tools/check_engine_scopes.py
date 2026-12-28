@@ -633,6 +633,7 @@ def watch_interfaces(mod, collection):
     for rows, flag, target, days in (
             (contact, 'sh120_contact', peer, '1804'),
             (at(watch, 'owner'), 'sh166_asked', peer, '540'),
+            (at(immediate('country_event', 2), 'else', 'if'), 'sh79_defer', 'from', '540'),
             (at(immediate('country_event', 6), 'else', 'if'), 'sh130_pause_fleet', 'from', '540')):
         stamp = at(rows, 'set_timed_country_flag')
         if len(stamp) != 2 or at(stamp, 'flag') != flag+'@'+target or at(stamp, 'days') != days:

@@ -147,7 +147,12 @@ def prepare(base):
              and path.resolve().is_relative_to(base.resolve()), 'Review budget input '+rel)
         raw = path.read_bytes()
         source = raw.decode('utf-8-sig').replace('\r\n', '\n')
-        need('sh166_' not in source, 'Repeated reserve pass '+rel)
+        if rel == ROUTE:
+            need(source.count('sh166_') == 1 and
+                 compact(block(source, 'sh166_bid_open')) == 'sh166_bid_open={always=no}',
+                 'Review reserve admission before installing budgets')
+        else:
+            need('sh166_' not in source, 'Repeated reserve pass '+rel)
         newline = b'\r\n' if b'\r\n' in raw else b'\n'
         result = raw
         restore = []
@@ -177,7 +182,7 @@ def prepare(base):
     stage('common/ai_budget/stellarai_strategy_budgets.txt', (
         ('stellarai_food_routine_ships', lambda old: _ships(old, 'food', routine=True)),
     ))
-    stage(ROUTE, (('sh_mask80_route', lambda old: old+'\n'+rules),))
+    stage(ROUTE, (('sh166_bid_open', lambda old: rules.rstrip()),))
     for path, data in updates.items():
         path.write_bytes(data)
         need(path.read_bytes() == data, 'Unexpected reserve output '+path.name)

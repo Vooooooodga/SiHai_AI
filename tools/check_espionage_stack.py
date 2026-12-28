@@ -76,6 +76,25 @@ def inventory(root):
     return paths, keys, events
 
 
+def check_watch_choice(core):
+    """Apply full-window pauses to the annual missing-report draw only."""
+    source = code((core/'common/scripted_effects/sihai_warning166.txt').read_bytes())
+    annual, = [body for key, body in top(source) if key == 'sh166_assess']
+    draw, = [' '.join(body.split()) for key, body, _ in blocks(annual)
+             if key == 'random_neighbor_country' and 'sh166_uncertain' in body]
+    # sh114_context rejects these pairs, including sh_burned via sh_no_reentry.
+    pauses = ' '.join(
+        f'AND = {{ has_country_flag = {flag}@prev '
+        f'timed_flag_days_left = {{ flag = {flag}@prev value > 384 }} }}'
+        for flag in ('sh_cancel', 'sh_empty', 'sh_burned', 'sh79_defer'))
+    if not draw.startswith(
+            'limit = { sh166_uncertain = yes root = { NOR = { '+pauses+' } } } '
+            'sh166_stamp = yes root = { set_timed_country_flag = { flag = sh166_watch days = 385 } '
+            'set_timed_country_flag = { flag = sh166_watch@prev days = 385 } '
+            'set_timed_country_flag = { flag = sh166_blind@prev days = 385 }'):
+        raise ValueError('Review bilateral pauses and the missing-report WATCH lifetime')
+
+
 def check_muster(core, adapter):
     """Static scope and lifetime checks. No assumptions about live operation selection."""
     def section(root, filename, key):
@@ -157,6 +176,7 @@ def check_muster(core, adapter):
     expect(gate('tech'),'NOT = { has_stale_intel = { who = prev.target intel = intel_tech_relative_power } }')
     border=section(core,'common/scripted_effects/sihai_attention.txt','sh_focus28_border')
     expect(border,'flag = sh_observing days = 80','id = sihaiwater.11 days = 60')
+    check_watch_choice(core)
     hook=section(core,'common/on_actions/sihai.txt','on_yearly_pulse_country')
     expect(hook,'sihaiwater.10')
     partner_path='common/scripted_triggers/sihai_partner79.txt'
@@ -572,6 +592,9 @@ def check_receipts(adapter, creation=False, *, operation_root=None):
                f'AND = {{ has_espionage_type = operation_{op} spynetwork = {{ has_spynetwork_flag = {bid} }} }}')
     if creation:
         check_direct_pauses(code((adapter/'common/scripted_triggers/sihai_partner79.txt').read_bytes()))
+        # A staged profile keeps the core beside the adapter. The final
+        # collection puts the same rules directly in the merged mod.
+        check_watch_choice(adapter.parent/'sihai' if operation_root is not None else adapter)
         # The source adapter alone cannot prove that the final build put
         # the question on the same operation and kept cancellation separate.
         def event(path, key, provider):

@@ -369,6 +369,10 @@ def _probe_decision(rows, pair, day, review, verdict, handoffs, alerts):
         directed = step.startswith(('SIHAI166 HANDOFF ', 'SIHAI170 '))
         if d != day or recipient != (address if directed else actor):
             return ''
+        # An idle annual probe may be reused by the first actual plan
+        # later that day. Only the native report can verify its slot.
+        if re.fullmatch(r'SIHAI NATIVE (?:PROBE1|ACTIVATE1) slot=(?:[0-5]\d|6[0-4])', step):
+            step = 'SIHAI NATIVE PROBE1'
         steps.append(step)
     if reason != 'referred':
         # The isolated observer can interpose a complete set of vetoes.

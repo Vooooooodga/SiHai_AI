@@ -4,8 +4,8 @@
 
 Only the overlay is created. It has the same relative paths as the observer.
 No installation, game access, profile edits or native commands. Game log dates
-and names are diagnostic only. The consumer still needs a live country ID,
-same-day revalidation and exclusive submission rights.
+and names are diagnostic only. An isolated daily slot links a probe to a
+native country for reporting. It never selects a payer or conveys authority.
 """
 
 import argparse
@@ -36,14 +36,44 @@ PURPOSES = (("sh166_response", "sh169_response", "response"),
             ("sh166_expansion", "sh169_frontier", "frontier"))
 TICKETS = tuple(short for _, short, _ in PURPOSES)
 PERMISSION = ("sh_native_order1", *TICKETS)
-SAMPLE_FLAGS = ("sh_native_probe1", "sh166_proof2", *PERMISSION)
+SAMPLE_FLAGS = ("sh_native_probe1", "sh166_proof2", "sh169_idle", *PERMISSION)
 # STOP revokes the sample immediately. Keep the separate one-day limit
 # until expiry so a new review cannot create a second sample that day.
 SESSION_FLAGS = (*SAMPLE_FLAGS, "sh169_sampled")
+SLOTS = tuple(f"{i:02d}" for i in range(1, 65))
+OWNER_KEYS = tuple("sh169_slot"+slot for slot in SLOTS)
 
 
 def clear(names, spaces):
     return ("\n"+" "*spaces).join("remove_country_flag = "+key for key in names)
+
+
+def number_probes():
+    # A day's first 64 probes get one short, exact flag each. No dependence
+    # on callback order, localization, names surviving a regime change, or
+    # an assumed equivalence between script IDs and native handles. Never
+    # recycle a number early if its owner loses eligibility later that day.
+    branches, active = [], []
+    for slot in SLOTS:
+        branches.append(rf"""if = {{
+        limit = {{ NOT = {{ has_global_flag = sh169_used{slot} }} }}
+        set_timed_global_flag = {{ flag = sh169_used{slot} days = 1 }}
+        set_timed_country_flag = {{ flag = sh169_slot{slot} days = 1 }}
+        log = "SIHAI NATIVE PROBE1 slot={slot} country=\\[Root.GetName]"
+    }}""")
+        active.append(rf"""if = {{
+        limit = {{ has_country_flag = sh169_slot{slot} }}
+        log = "SIHAI NATIVE ACTIVATE1 slot={slot} country=\\[Root.GetName]"
+    }}""")
+    return ("\nsh169_number = {\n    " + "\n    else_".join(branches) +
+            r"""
+    else = { log = "SIHAI NATIVE PROBE1 slot=00 country=\\[Root.GetName]" }
+}
+""" + "\nsh169_activate = {\n    " + "\n    else_".join(active) +
+            r"""
+    else = { log = "SIHAI NATIVE ACTIVATE1 slot=00 country=\\[Root.GetName]" }
+}
+""")
 
 
 def only_flag(current, choices):
@@ -146,9 +176,10 @@ APPROVAL = """
                     }
                     sh166_alloy_push = yes"""
 
-# ROOT remains the paying country. Only a new probe can issue an order.
-# A second review on the same day may revoke it but cannot change its
-# purpose, promote a previous SAVE sample or renew a withdrawn permission.
+# ROOT remains the paying country. An empty annual review observes the
+# owner but does not spend the first actionable review. A later same-day
+# report may use that exact idle probe. SAVE, PUSH or a revoked mandate
+# cannot be upgraded or reissued, even if the motive subsequently changes.
 SAMPLE = """
         if = {
             limit = {
@@ -164,14 +195,37 @@ SAMPLE = """
                 has_country_flag = sh_stellar79
             }
             if = {
-                limit = { NOR = { has_country_flag = sh_native_probe1 has_country_flag = sh169_sampled } }
+                limit = {
+                    NOT = { has_country_flag = sh169_sampled }
+                    OR = {
+                        NOR = { has_country_flag = sh_native_probe1 has_country_flag = sh169_idle }
+                        AND = {
+                            has_country_flag = sh169_idle
+                            has_country_flag = sh_native_probe1
+                            has_country_flag = sh166_proof2
+                            NOT = { has_country_flag = sh_native_order1 }
+                            OR = { has_country_flag = sh166_save has_country_flag = sh166_push }
+                        }
+                    }
+                }
                 """ + clear(PERMISSION, 16) + """
-                set_timed_country_flag = { flag = sh169_sampled days = 1 }
-                set_timed_country_flag = { flag = sh_native_probe1 days = 1 }
-                set_timed_country_flag = { flag = sh166_proof2 days = 1 }
+                if = {
+                    limit = { has_country_flag = sh169_idle }
+                    remove_country_flag = sh169_idle
+                    sh169_activate = yes
+                }
+                else = {
+                    set_timed_country_flag = { flag = sh_native_probe1 days = 1 }
+                    set_timed_country_flag = { flag = sh166_proof2 days = 1 }
+                    if = { limit = { has_country_flag = sh_native_probe1 } sh169_number = yes }
+                }
+                if = {
+                    limit = { OR = { has_country_flag = sh166_save has_country_flag = sh166_push } }
+                    set_timed_country_flag = { flag = sh169_sampled days = 1 }
+                }
+                else = { set_timed_country_flag = { flag = sh169_idle days = 1 } }
                 if = {
                     limit = { has_country_flag = sh_native_probe1 }
-                    log = "SIHAI NATIVE PROBE1 country=[Root.GetName]"
                     if = {
                         limit = { has_country_flag = sh166_save }
                         log = "SIHAI NATIVE SAVE1 country=[Root.GetName]"
@@ -236,12 +290,15 @@ def observer_scripts(source):
     # Compare the actual rules and pulse bindings with the unmodified source.
     # Keep any additional observation-only logging in the input event bodies.
     for name in ("common/on_actions/sihai_reserve166.txt",
+                 "common/scripted_triggers/sihai_warning166.txt",
                  "common/scripted_triggers/sihai_reserve166.txt", EFFECTS):
         require(compact(read(mod, name)) == compact(read(ROOT / "mod/sihai", name)),
                 "Review reserve rules: " + name)
     for path in mod.rglob("*.txt"):
         raw = path.read_bytes()
-        require(not any(key.encode() in raw for key in (*SESSION_FLAGS, "sh_native_fresh2")),
+        require(not any(key.encode() in raw for key in (*SESSION_FLAGS, "sh_native_fresh2",
+                                                         "sh169_number", "sh169_activate",
+                                                         "sh169_slot", "sh169_used")),
                 "Existing native markers in " + str(path))
     # An early observer carried the right version and budget logs but was
     # missing the STOP witnesses. Require the entire current instrumented
@@ -266,29 +323,39 @@ def fresh_session(start):
             limit = { is_multiplayer = no is_ironman = no }
             set_global_flag = sh_native_fresh2
         }""")
+    # Numbering is instrumentation only. A saved slot must not carry
+    # evidence into a different timeline, even on a same-day reload.
+    reset = (*SESSION_FLAGS, *OWNER_KEYS)
     return start.replace(load, load + """
         remove_global_flag = sh_native_fresh2
+        """ + "\n        ".join("remove_global_flag = sh169_used"+slot for slot in SLOTS) + """
         every_country = {
             limit = {
                 OR = {
-                    """ + "\n                    ".join("has_country_flag = "+key for key in SESSION_FLAGS) + """
+                    """ + "\n                    ".join("has_country_flag = "+key for key in reset) + """
                 }
             }
-            """ + clear(SESSION_FLAGS, 12) + """
+            """ + clear(reset, 12) + """
         }""")
 
 
 def overrides(events, effects, start_events):
     # Both reviewed immediate blocks end immediately before the event brace.
-    # Keep .16603 unchanged. Its existing sh166_end also revokes on war entry.
+    # War entry revokes through sh166_end. A deferred alert goes back
+    # through .16601 and must not create another independent sample.
     entries = list(event_spans(events))
-    expected = ("sihaiwater.16601", "sihaiwater.16602", "sihaiwater.16603")
+    expected = ("sihaiwater.16601", "sihaiwater.16602", "sihaiwater.16603", "sihaiwater.16604")
     require([(key, kind) for key, kind, _, _ in entries] ==
             [(key, "country_event") for key in expected], "Review country events")
     for key, _, start, end in reversed(entries):
         body = events[start:end]
         immediate = block(body, "immediate")
         logic = compact(immediate)
+        if key == "sihaiwater.16604":
+            require(logic.count("country_event=") == 1 and
+                    "root={country_event={id=sihaiwater.16601scopes={from=prev}}}" in logic and
+                    "sh166_release" not in logic, "Review delayed alert referral")
+            continue
         if key == "sihaiwater.16603":
             require(logic.count("sh166_end=yes") == 1 and "SIHAI166 STOP war" in immediate,
                     "Review war cancellation")
@@ -314,7 +381,7 @@ def overrides(events, effects, start_events):
     require("remove_country_flag=sh166_pushremove_country_flag=sh166_deadline"
             in compact(end_effect), "Review sh166_end")
     at = effects.index(end_effect) + end_effect.index("{") + 1
-    return {EVENTS: events, EFFECTS: effects[:at] + REVOKE + effects[at:],
+    return {EVENTS: events, EFFECTS: effects[:at] + REVOKE + effects[at:] + number_probes(),
             START: fresh_session(start_events)}
 
 

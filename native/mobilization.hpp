@@ -8,6 +8,26 @@
 namespace sihai::navy::mobilization {
 using Bits = std::uint32_t;
 
+// Diagnostic join key, unique only inside one day's probes. Never turn a
+// malformed or duplicated token into a valid observation by taking the last.
+struct Sample {
+    static constexpr std::string_view prefix{"sh169_slot"};
+    Bits index{};
+    bool invalid{};
+    constexpr void see(std::string_view name) noexcept {
+        if (!name.starts_with(prefix)) return;
+        name.remove_prefix(prefix.size());
+        if (index || name.size() != 2 || name[0] < '0' || name[0] > '9' ||
+            name[1] < '0' || name[1] > '9') {
+            invalid = true;
+            return;
+        }
+        index = 10U * Bits(name[0] - '0') + Bits(name[1] - '0');
+        if (!index || index > 64) invalid = true;
+    }
+    [[nodiscard]] constexpr Bits slot() const noexcept { return invalid ? 0 : index; }
+};
+
 // One decision, not three accumulating bonuses. The one-day copy is
 // written by the script only when the current budget can actually be used.
 enum class Purpose : Bits { none = 0, response = 1, hidden = 2, frontier = 4 };

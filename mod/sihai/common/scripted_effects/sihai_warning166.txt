@@ -177,7 +177,33 @@ sh166_assess = {
                 NOR = { has_country_flag = sh166_alert has_country_flag = sh166_watch }
             }
             random_neighbor_country = {
-                limit = { sh166_uncertain = yes }
+                limit = {
+                    sh166_uncertain = yes
+                    # sh114_context denies both network and gather bonuses
+                    # during these bilateral pauses. Do not spend the only
+                    # WATCH on a pause covering all 385 days. Shorter pauses
+                    # can lapse before the network or envoy is ready.
+                    root = {
+                        NOR = {
+                            AND = {
+                                has_country_flag = sh_cancel@prev
+                                timed_flag_days_left = { flag = sh_cancel@prev value > 384 }
+                            }
+                            AND = {
+                                has_country_flag = sh_empty@prev
+                                timed_flag_days_left = { flag = sh_empty@prev value > 384 }
+                            }
+                            AND = {
+                                has_country_flag = sh_burned@prev
+                                timed_flag_days_left = { flag = sh_burned@prev value > 384 }
+                            }
+                            AND = {
+                                has_country_flag = sh79_defer@prev
+                                timed_flag_days_left = { flag = sh79_defer@prev value > 384 }
+                            }
+                        }
+                    }
+                }
                 sh166_stamp = yes
                 root = {
                     set_timed_country_flag = { flag = sh166_watch days = 385 }

@@ -3,7 +3,8 @@
     python3 -B native/read_country_batch.py RUN
 
 Only reads plugin.log, user/logs/game.log and optional exit.txt. Prints JSON.
-Dates align counts only. A script display name cannot identify a native handle.
+In schema 3 a unique daily slot links a script probe to one observed native
+country. Neither names nor iteration order are used to pair the two logs.
 """
 
 import argparse
@@ -17,7 +18,9 @@ MARKERS = {"PROBE1": "probe", "SAVE1": "save", "PUSH1": "push",
            "DEADLINE1": "deadline", "AUTHORIZE1": "order"}
 EFFECT = re.compile(r"\[([0-9]{4})\.([0-9]{1,2})\.([0-9]{1,2})\] Log effect, "
                     r".*?\. (?=SIHAI(?:[0-9]+)? )")
-HEADER = re.compile(r"BATCH mode=(observe|domestic-once) version=9281(?: schema=(2))?")
+HEADER = re.compile(r"BATCH mode=(observe|domestic-once) version=9281(?: schema=([23]))?")
+MARKER = re.compile(r"(SIHAI NATIVE|SIHAI169 HOLD|SIHAI169 PURPOSE) (\w+)"
+                    r"(?: slot=([0-5][0-9]|6[0-4]))? country=(.+)")
 PURPOSES = {1: "response", 2: "hidden", 4: "frontier"}
 MANDATE = re.compile(r"MANDATE tick=([0-9]+) country=([0-9]+) live=([0-7]) ticket=([0-7])")
 BITS = "probe order push deadline conflict grant minister valid".split()
@@ -26,7 +29,7 @@ BATCH = ("tick main count ai resolved sets names stellar probe grants ministers 
          "original_pairs").split()
 UINT32_MAX = (1 << 32) - 1
 UINT64_MAX = (1 << 64) - 1
-SKIPS = {"context", "ambiguous_batch", "owner_or_war", "minister", "mandate", "reason",
+SKIPS = {"context", "ambiguous_batch", "sample", "owner_or_war", "minister", "mandate", "reason",
          "unknown_inbox", "occupied_inbox", "unknown_strategy_list", "no_strategy_entries",
          "permission_spent_or_missing"}
 
@@ -56,11 +59,13 @@ def log_path(root, name):
     return path
 
 
-def script_counts(root, issues):
+def script_counts(root, issues, probes=None):
     counts = defaultdict(Counter)
     starts = []
     holds = []
     decisions = defaultdict(Counter)
+    current = None
+    activated = set()
     previous = 0
     with log_path(root, "user/logs/game.log").open(encoding="utf-8-sig") as log:
         for line_no, line in enumerate(log, 1):
@@ -81,7 +86,7 @@ def script_counts(root, issues):
                     issues.append("Reloaded game; cannot align a fresh-game tick sequence")
                 starts.append((year, month, day))
                 continue
-            marker = re.fullmatch(r"(SIHAI NATIVE|SIHAI169 HOLD|SIHAI169 PURPOSE) (\w+) country=(.+)", message)
+            marker = MARKER.fullmatch(message)
             if (not marker or year < 2200
                     or not 1 <= month <= 12 or not 1 <= day <= 30):
                 issues.append(f"game.log line {line_no}: invalid marker or date")
@@ -90,27 +95,51 @@ def script_counts(root, issues):
             if not starts or tick < previous:
                 issues.append(f"game.log line {line_no}: marker outside a continuous timeline")
             previous = tick
-            kind, label, name = marker.groups()
+            kind, label, number, name = marker.groups()
+            if kind == "SIHAI NATIVE" and label in ("PROBE1", "ACTIVATE1"):
+                slot = int(number) if number is not None else None
+                current = (tick, slot, name)
+                if label == "ACTIVATE1":
+                    if (slot is None or current in activated
+                            or decisions.get(current) != Counter({"PROBE1": 1})):
+                        issues.append(f"game.log line {line_no}: activation without a unique idle probe")
+                    activated.add(current)
+                    continue
+            elif (number is not None or current is None or
+                  (current[0], current[2]) != (tick, name)):
+                issues.append(f"game.log line {line_no}: decision outside its probe")
+                current = None
+                continue
             if kind == "SIHAI169 HOLD":
                 holds.append(line.rstrip("\r\n"))
-                decisions[tick, name]["hold:"+label] += 1
+                decisions[current]["hold:"+label] += 1
             elif kind == "SIHAI169 PURPOSE":
                 if label not in PURPOSES.values():
                     issues.append(f"game.log line {line_no}: unrecognized campaign purpose")
-                decisions[tick, name]["purpose:"+label] += 1
+                decisions[current]["purpose:"+label] += 1
             elif label in MARKERS:
                 counts[tick][label] += 1
-                decisions[tick, name][label] += 1
+                decisions[current][label] += 1
             else:
                 issues.append(f"game.log line {line_no}: unknown marker")
     if starts != [(2200, 1, 1)]:
         issues.append("Expected exactly one SIHAI START at 2200.1.1; tick alignment uncertain")
-    # Only compare names inside the same script day. Never use their order
-    # to identify native countries. Multiple failed gates can share one PUSH.
+    # A second callback can only continue an empty sample. It is not a
+    # second native country, and does not extend the lifetime of the first.
     pushes = []
-    for (tick, name), marks in decisions.items():
+    for (tick, slot, name), marks in decisions.items():
         reasons = sorted(k[5:] for k in marks if k.startswith("hold:"))
         purposes = [k for k in marks if k.startswith("purpose:")]
+        after_idle = (tick, slot, name) in activated
+        purpose = purposes[0][8:] if len(purposes) == 1 else None
+        if probes is not None:
+            probes.append({"tick": tick, "slot": slot, "script_name": name,
+                           "marks": marks, "purpose": purpose, "after_idle": after_idle})
+        if slot is not None and (marks["PROBE1"] != 1 or max(marks.values()) > 1
+                or (after_idle and marks["PUSH1"] + marks["SAVE1"] != 1)
+                or (not marks["PUSH1"] and list(marks) not in
+                    (["PROBE1"], ["PROBE1", "SAVE1", "DEADLINE1"]))):
+            issues.append(f"tick {tick} slot {slot}: incomplete or duplicate script probe")
         if not (marks["PUSH1"] or marks["AUTHORIZE1"] or reasons or purposes):
             continue
         # The script emits the decision after its own sample. An earlier
@@ -126,8 +155,8 @@ def script_counts(root, issues):
             state = "authorized"
         else:
             state = "held" if reasons else "unexplained"
-        pushes.append({"tick": tick, "script_name": name, "state": state, "failed_checks": reasons,
-                       "purpose": purposes[0][8:] if len(purposes) == 1 else None})
+        pushes.append({"tick": tick, "slot": slot, "script_name": name, "state": state,
+                       "after_idle": after_idle, "failed_checks": reasons, "purpose": purpose})
     return counts, holds, pushes
 
 
@@ -155,7 +184,7 @@ def native_counts(root, issues, mandates=None):
             if kind == "MANDATE":
                 domestic_tick = None
                 if message == "MANDATE version=1":
-                    if version or schema != 2 or rows or batches or domestic:
+                    if version or schema not in (2, 3) or rows or batches or domestic:
                         issues.append(f"plugin.log line {line_no}: misordered mandate header")
                     version = 1
                     continue
@@ -185,8 +214,9 @@ def native_counts(root, issues, mandates=None):
                 continue
             if not schema:
                 raise ValueError("Missing observer header before records")
-            bits = BITS + (["save", "proof"] if schema == 2 else [])
-            keys = COUNTRY + bits if kind == "COUNTRY" else BATCH
+            bits = BITS + (["save", "proof"] if schema >= 2 else [])
+            keys = (COUNTRY + bits + (["slot"] if schema == 3 else [])
+                    if kind == "COUNTRY" else BATCH)
             try:
                 raw = dict(token.split("=", 1) for token in tokens)
                 branch = raw.pop("branch")
@@ -195,7 +225,8 @@ def native_counts(root, issues, mandates=None):
                 row = {key: unsigned(value, UINT64_MAX if key == "tick" else UINT32_MAX)
                        for key, value in raw.items()}
                 if row["tick"] < 2 or (kind == "COUNTRY" and
-                        (row["country"] == UINT32_MAX or any(row[key] > 1 for key in bits))):
+                        (row["country"] == UINT32_MAX or row.get("slot", 0) > 64
+                         or any(row[key] > 1 for key in bits))):
                     raise ValueError
             except (ValueError, KeyError):
                 issues.append(f"plugin.log line {line_no}: invalid {kind} record")
@@ -233,7 +264,7 @@ def native_counts(root, issues, mandates=None):
     mandates["version"] = version
     if pending is not None:
         issues.append("Unterminated MANDATE")
-    if mode == "domestic-once" and not version:
+    if (mode == "domestic-once" or schema == 3) and not version:
         issues.append("Trial without an independent campaign purpose record")
     if open_tick is not None:
         issues.append(f"tick {open_tick}: unterminated COUNTRY group")
@@ -343,11 +374,53 @@ def planner_receipt(lines, mode, rows, batches, script, issues, unknown):
             "skipped": dict(skipped), "unexplained_grant_ticks": missing}
 
 
+def link_probes(probes, rows, mismatches):
+    """Pair by day+slot only. Compare each flag, not just per-day sums.
+
+    Never infer a match for an unnumbered sample, even on a one-country
+    day. Handles and display names can both recur on later dates.
+    """
+    left, right = defaultdict(list), defaultdict(list)
+    for p in probes:
+        left[p["tick"], p["slot"] or 0].append(p)
+    for tick, countries in rows.items():
+        for row in countries:
+            right[tick, row["slot"]].append(row)
+    matched = {}
+    for tick, slot in sorted(left.keys() | right.keys()):
+        samples = left[tick, slot]
+        countries = right[tick, slot]
+        if not slot or len(samples) != 1 or len(countries) != 1:
+            mismatches.append({"tick": tick, "slot": slot, "script_probes": len(samples),
+                               "native_rows": len(countries), "reason": "missing_or_ambiguous_slot"})
+            continue
+        p, row = samples[0], countries[0]
+        marks = p["marks"]
+        differences = [key for key, field in MARKERS.items() if marks[key] != row[field]]
+        if p["purpose"] != row.get("purpose"):
+            differences.append("purpose")
+        if not row["proof"] or row["grant"] != marks["AUTHORIZE1"]:
+            differences.append("native_admission")
+        if differences:
+            mismatches.append({"tick": tick, "slot": slot, "fields": differences,
+                               "country": row["country"], "script_name": p["script_name"]})
+            continue
+        matched[tick, row["country"]] = {
+            "tick": tick, "slot": slot, "country": row["country"], "script_name": p["script_name"],
+            "phase": "push" if row["push"] else "save" if row["save"] else "idle",
+            "after_idle": p["after_idle"], "purpose": p["purpose"], "grant": row["grant"],
+            "original_pending": row["original_pending"] if row["valid"] else None,
+            "original_builds": row["original_builds"] if row["valid"] else None,
+            "original_pairs": row["original_pairs"] if row["valid"] else None,
+        }
+    return matched
+
+
 def report(root):
     if root.is_symlink() or not root.is_dir():
         raise ValueError("Expected an unlinked run directory")
     issues = []
-    unknown = ["Country identity across logs, submission, payment and completion"]
+    unknown = ["Submission, payment and completion"]
     exit_code = None
     try:
         exit_code = int(log_path(root, "exit.txt").read_text(encoding="utf-8-sig").strip())
@@ -356,7 +429,8 @@ def report(root):
     if exit_code not in (0, None):
         issues.append(f"Nonzero exit code {exit_code}")
 
-    script, holds, pushes = script_counts(root, issues)
+    probes = []
+    script, holds, pushes = script_counts(root, issues, probes)
     if any(p["state"] == "unexplained" for p in pushes):
         unknown.append("Mobilization sample without an authorization or a recorded reason")
     mandates = {}
@@ -367,8 +441,12 @@ def report(root):
             script_motives[push["tick"]][push["purpose"]] += 1
     if script_motives and not mandates["version"]:
         issues.append("Script purposes without native mandate support")
-    compare = MARKERS if schema == 2 else {"PROBE1": "probe"}
-    fields = [*compare.values(), "proof", "grant"] if schema == 2 else ["probe"]
+    compare = MARKERS if schema >= 2 else {"PROBE1": "probe"}
+    fields = [*compare.values(), "proof", "grant"] if schema >= 2 else ["probe"]
+    if schema < 3:
+        unknown.append("Legacy logs cannot establish country identity across logs")
+        if any(p["slot"] is not None for p in probes):
+            issues.append("Numbered script probes with an older native reader")
     if schema == 1:
         unknown.append("Legacy reader missed sh166_* flags; authorization is unreliable")
     if not script or not any(c["PROBE1"] for c in script.values()):
@@ -387,7 +465,7 @@ def report(root):
             key = f"tick {tick} country {row['country']}"
             if not row["probe"] or row["wars"] or not row["minister"]:
                 issues.append(f"{key}: missing probe/minister or at war")
-            if schema == 2:
+            if schema >= 2:
                 if not row["proof"]:
                     issues.append(f"{key}: incomplete sh166_* flag read (proof=0)")
                 if row["save"] and not row["conflict"]:
@@ -439,19 +517,34 @@ def report(root):
         if differences:
             mismatches.append({"tick": tick, "differences": differences})
 
+    slot_mismatches = []
+    matched = link_probes(probes, rows, slot_mismatches) if schema == 3 else {}
+    if slot_mismatches:
+        unknown.append("Daily sample assignments disagree; no cross-log attribution")
     script_totals = {mark: sum(c[mark] for c in script.values()) for mark in MARKERS}
     if not script_totals["AUTHORIZE1"]:
         unknown.append("No positive script authorization sample")
     receipt = planner_receipt(domestic, mode, rows, batches, script, issues, unknown)
+    aligned = schema == 3 and bool(matched) and not (issues or mismatches or slot_mismatches)
+    if aligned:
+        owners = {(p["tick"], p["slot"]): p["country"] for p in matched.values()}
+        for push in pushes:
+            push["country"] = owners[push["tick"], push["slot"]]
+        for sample in samples:
+            p = matched[sample["tick"], sample["country"]]
+            sample.update(script_name=p["script_name"], slot=p["slot"], phase=p["phase"])
     if receipt is not None:
         receipt["purpose"] = None
-        if receipt["attempt_tick_country"] and not (issues or mismatches):
+        receipt["script_probe"] = None
+        if receipt["attempt_tick_country"] and not (issues or mismatches or slot_mismatches):
             tick, payer = receipt["attempt_tick_country"]
             receipt["purpose"] = next((r.get("purpose") for r in rows[tick]
                                        if r["country"] == payer and r["grant"]), None)
+            if aligned:
+                receipt["script_probe"] = matched[tick, payer]
         # Even a complete handoff only documents the pending list, never
         # submission to a yard. Other log issues invalidate cross-log claims.
-        if issues or mismatches or schema != 2 or receipt["unexplained_grant_ticks"]:
+        if issues or mismatches or slot_mismatches or schema < 2 or receipt["unexplained_grant_ticks"]:
             receipt["evidence"] = "inconsistent_or_incomplete"
         elif not receipt["attempt_tick_country"]:
             receipt["evidence"] = "no_attempt_recorded"
@@ -467,6 +560,9 @@ def report(root):
         "country_rows": sum(map(len, rows.values())), "script": script_totals,
         "native": {field: totals[field] for field in fields},
         "compared": list(compare), "marker_mismatches": mismatches,
+        "slot_mismatches": slot_mismatches, "probes_aligned": aligned,
+        "daily_probes": list(matched.values()) if aligned else [],
+        "unverified_slot_candidates": [] if aligned else list(matched.values()),
         "pending_domestic_pair_samples": samples,
         "batch_pending_pair_sum_including_unprobed": sum(b["original_pairs"] for b in batches.values()),
         "script_hold_lines": holds, "script_push_samples": pushes,

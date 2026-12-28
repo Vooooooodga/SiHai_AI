@@ -529,6 +529,9 @@ sh_mask80_route = {
     OR = { stellarai_food_navy = no has_resource = { type = food amount > 650 } }
     OR = { stellarai_mineral_navy = no has_resource = { type = minerals amount > 650 } }
 }
+# This file replaces the core route. Only the final collection installs
+# the reserve budgets and replaces this closed admission gate.
+sh166_bid_open = { always = no }
 """+refit_triggers(),
     }
 
