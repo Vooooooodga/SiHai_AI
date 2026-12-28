@@ -267,6 +267,43 @@ def trace(events, source, plan):
     return opening+review+events[end:]
 
 
+def _gather_sites():
+    from prepare_inquiry95 import watch_gather_terms
+    terms = watch_gather_terms()
+    factors = {'security': '4', 'inquiry': '2.5'}
+    need(list(terms) == list(factors), 'Review WATCH gather branches')
+    for key, condition in terms.items():
+        start = 'modifier = { '+condition+' '
+        end = 'factor = '+factors[key]+' }'
+        message = '"SIHAI166 BID '+key+' country=[This.Owner.GetName] target=[This.Target.GetName]"'
+        yield start+end, start+'OR = { log = '+message+' always = yes } '+end
+
+
+def trace_watch_gather(mod):
+    # Eight peaceful strategies share one policy. Read its actual modifier
+    # in network scope, after the predicates and before the original factor.
+    from prepare_inquiry95 import POLICIES
+    name = POLICIES+'/sihai_gather106.txt'
+    source = read(mod, name)
+    weight = block(block(source, 'sh106_gather'), 'weight')
+    need((mod/name).stat().st_nlink == 1 and 'SIHAI166 BID ' not in source,
+         'Review isolated WATCH operation policy')
+    if 'sh166_blind_bid' not in masked(weight):
+        return  # Earlier candidates have only the network preference.
+    updated = weight
+    for plain, observed in _gather_sites():
+        need(weight.count(plain) == 1, 'Review WATCH gather factor')
+        updated = updated.replace(plain, observed, 1)
+    output = source.replace(weight, updated, 1)
+    restored = output
+    for plain, observed in _gather_sites():
+        need(restored.count(observed) == 1, 'Misplaced WATCH gather witness')
+        restored = restored.replace(observed, plain, 1)
+    need(source.count(weight) == 1 and restored == source,
+         'Unexpected changes outside WATCH gather factors')
+    (mod/name).write_text(output, encoding='utf-8')
+
+
 def trace_watch_networks(mod):
     """Record evaluations at the actual strategy, never replay its decision."""
     from prepare_inquiry95 import PEACE, STRATEGIES, watch_network_terms
@@ -402,6 +439,8 @@ def trace_watch_followup(mod, gates, priority, yard):
         ('closed', 'NOT = { has_country_flag = sh166_watch@from }'),
         ('paused', 'has_country_flag = sh130_pause_fleet@from'),
         ('changed', 'NOT = { sh166_watch_live = { PEER = from } }'),
+        ('reserved', 'has_country_flag = sh166_blind@from OR = { has_country_flag = sh120_reserved@from '
+                     'has_country_flag = sh120_review@from }'),
         ('busy', 'is_running_espionage_operation = yes'),
         ('influence', 'NOT = { has_resource = { type = influence amount >= 20 } }'),
         ('energy', 'NAND = { has_resource = { type = energy amount >= 400 } has_monthly_income = { resource = energy value >= 4 } }'),
@@ -551,6 +590,7 @@ def instrument(mod):
         plan = read(mod, triggers+'sihai_plan.txt')
         priority = _priority(mod) if 'sh166_bid_open' in events else []
         trace_watch_networks(mod)
+        trace_watch_gather(mod)
         yard = _yard_witness(source) if 'sh190_can_wait' in source else []
         trace_watch_followup(mod, _gates(source, plan), priority, yard)
         trace_duplicate_bid(mod)

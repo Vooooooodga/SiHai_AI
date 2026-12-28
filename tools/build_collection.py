@@ -128,6 +128,8 @@ def check_owners(base):
          and 'sh78_focus={PEER=prev.target}' in context
          and all('has_country_flag='+k in context for k in ('sh78_window','sh79_partner','sh79_defer@prev.target'))
          and 'sh114_context=yessh_probe28_station=yesis_running_espionage_operation=no' in unique('sh114_can_probe')
+         and 'has_country_flag=sh166_blind@prev.target' in unique('sh166_blind_bid')
+         and 'sh166_verify=yes' in unique('sh166_blind_bid')
          and 'NOT={sh_trend_fresh={PEER=prev.targetINTEL=relative_fleet}}' in unique('sh114_security')
          and 'sh_attribution={PEER=prev.target}' in unique('sh114_security')
          and 'NOT={sh_trend_fresh={PEER=prev.targetINTEL=diplomatic_pacts}}' in unique('sh114_market')

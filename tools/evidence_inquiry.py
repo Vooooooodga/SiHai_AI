@@ -436,6 +436,7 @@ def _probe_decision(rows, pair, day, review, verdict, handoffs, alerts):
 def probe_followups(rows, sight_notes=None):
     """Index by opening row, only for one unambiguous run through the day-two review."""
     probes, reviews = defaultdict(list), defaultdict(list)
+    first_bid, pauses = defaultdict(dict), defaultdict(list)
     ambiguous = set()
     handoffs, alerts, reused = defaultdict(list), Counter(), defaultdict(list)
     sights = defaultdict(list)
@@ -447,6 +448,14 @@ def probe_followups(rows, sight_notes=None):
             if ' / '.join(pair) != names:
                 ambiguous.add(pair)
             probes[pair].append(((day,i),phase))
+        elif msg.startswith(('SIHAI166 BID ', 'SIHAI166 DRY ')):
+            m = re.fullmatch(r'SIHAI166 (BID security|BID inquiry|DRY) country=([^=]+) target=([^=]+)', msg)
+            if m:
+                key = ((m[2], m[3]), day)
+                if m[1] == 'DRY':
+                    pauses[key].append(i)
+                else:
+                    first_bid[key].setdefault(m[1], i)
         elif msg.startswith('SIHAI166 '):
             m = re.fullmatch(r'SIHAI166 (REVIEW \w+|HANDOFF \w+|ALERT|REUSE|RETURN|REBIND|SIGHT|ESCALATE) country=([^=]+) target=([^=]+)', msg)
             if m:
@@ -496,9 +505,23 @@ def probe_followups(rows, sight_notes=None):
         counts = Counter((t[0],p if p in ('opened','finished','cancelled') else 'review') for t,p in events)
         # Another start during the two-day delay also breaks the association.
         for (start,_),(end,_),((day,i),result) in zip(events,events[1:],events[2:]):
-            if (runs.get(start) != end or day != end[0]+2 or result not in ('defend','hold','recent')
+            if (runs.get(start) != end or day != end[0]+2 or result not in REVIEWS
                     or counts[start[0],'opened'] != 1 or counts[end[0],'finished'] != 1
-                    or counts[day,'review'] != 1 or len(reviews[pair,day]) != 1 or (pair,day) in sights):
+                    or counts[day,'review'] != 1):
+                continue
+            # Only the creation effect consumes the question. An operation
+            # on the same day alone cannot identify a scored WATCH.
+            address = ' country='+pair[0]+' target='+pair[1]
+            consumed = rows[start[1]+1] == (start[0], 'SIHAI166 INQUIRY'+address)
+            if consumed:
+                before = {k for k,pos in first_bid.get((pair, start[0]), {}).items() if pos < start[1]}
+                if before:
+                    label = ('两档' if len(before) > 1 else '安全 ×4' if 'BID security' in before else '调查 ×2.5')
+                    out[start[1]] = '。启动当天稍早读到同一目标的'+label+'权重，未证明因果'
+                if result == 'unknown' and pauses.get((pair,day)) == [i+1]:
+                    out[start[1]] = out.get(start[1], '')+'。复查后新增 540 天舰力调查暂停'
+            if (result not in ('defend','hold','recent') or len(reviews[pair,day]) != 1
+                    or (pair,day) in sights):
                 continue
             review = reviews[pair,day][0]
             origin = review[0]-1-alerts[pair,day]
@@ -510,9 +533,8 @@ def probe_followups(rows, sight_notes=None):
             selection = ''
             if late:
                 pos, kind = late[0]
-                address = ' country='+pair[0]+' target='+pair[1]
                 if (len(late) != 1 or alerts[pair,day] != 1 or pos != review[0]-2 or
-                        rows[start[1]+1] != (start[0], 'SIHAI166 INQUIRY'+address) or
+                        not consumed or
                         rows[pos] != (day, 'SIHAI166 '+kind+address)):
                     continue
                 selection = ('原关注结束后按新证据复议，' if kind == 'RETURN' else
@@ -529,7 +551,7 @@ def probe_followups(rows, sight_notes=None):
             note = _probe_decision(rows, pair, day, review, i, len(handoffs[pair,day]), alerts[pair,day])
             if note:
                 link = '。复查沿用结案后已有的判断，情报来源未定，' if result == 'recent' else '。同次复查显示，'
-                out[start[1]] = link+selection+note
+                out[start[1]] = out.get(start[1], '')+link+selection+note
     return out
 
 

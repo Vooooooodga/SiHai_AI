@@ -425,10 +425,12 @@ def check_final_menus(game, root, order):
     if gather != ('weight={base=10modifier={'+probe+'factor=3}'
                 'modifier={exists=ownerexists=targetowner={has_country_flag=sh79_partnerhas_country_flag=sh79_peer@prev.target}'
                 'sh79_network=yessh_probe28_station=yesis_spynetwork_level>=10has_available_spy_power>=10factor=3}'
-                'modifier={sh114_can_probe=yessh114_security=yesfactor=3}'
-                'modifier={sh114_can_probe=yessh114_security=nosh114_market=yesfactor=2}'
-                'modifier={sh114_can_probe=yessh124_gap=yesfactor=1.5}'
-                'modifier={sh114_can_probe=yessh114_security=nosh114_market=nosh124_gap=nosh166_verify=yesfactor=1.5}'
+                'modifier={sh166_blind_bid=yessh114_can_probe=yessh114_security=yesfactor=4}'
+                'modifier={sh166_blind_bid=yessh114_can_probe=yessh114_security=nofactor=2.5}'
+                'modifier={sh114_can_probe=yessh114_security=yessh166_blind_bid=nofactor=3}'
+                'modifier={sh114_can_probe=yessh114_security=nosh114_market=yessh166_blind_bid=nofactor=2}'
+                'modifier={sh114_can_probe=yessh124_gap=yessh166_blind_bid=nofactor=1.5}'
+                'modifier={sh114_can_probe=yessh114_security=nosh114_market=nosh124_gap=nosh166_verify=yessh166_blind_bid=nofactor=1.5}'
                 'modifier={sh114_context=yessh114_current=yessh166_verify=nofactor=0.5}}'):
         raise ValueError('Review direct investigation factors and nomination priority')
     if ''.join(policies['fix_chance_10'].split()) != 'weight={base=10}':
@@ -467,6 +469,12 @@ def check_direct_pauses(source):
             'exists = owner exists = target owner = { NOT = { has_country_flag = sh130_pause_fleet@prev.target } '
             'sh166_watch_live = { PEER = prev.target } }'):
         raise ValueError('Verify the observer, contact, generation and fleet question pause')
+    if rules.get('sh166_blind_bid') != (
+            'exists = owner exists = target owner = { has_country_flag = sh166_blind@prev.target '
+            'NOR = { has_country_flag = sh120_reserved@prev.target has_country_flag = sh120_review@prev.target } '
+            'sh_observer28_pair = { PEER = prev.target } NOT = { sh_probe62_pause = { PEER = prev.target } } '
+            'sh78_funded = yes } sh166_verify = yes'):
+        raise ValueError('Review same-target WATCH bid, funding and pending receipt exclusions')
     if any('sh130_pause_' in rules[key] for key in ('sh114_context','sh114_can_probe','sh79_network')):
         raise ValueError('Ordinary investigation pause applied to a shared gate')
 
@@ -691,6 +699,14 @@ def check_receipts(adapter, creation=False, *, operation_root=None):
                'timed_flag_days_left = { flag = sh143_navy@from value > 238 } }',
                'remove_country_flag = sh120_human@from remove_country_flag = sh189_follow@from',
                'sh_assess_visible = yes sh166_report = yes')
+        unknown = follow.split('sh_view28_fleet_end = { PEER = from }', 1)[-1].split('else_if', 1)[0]
+        expect(unknown, 'has_country_flag = sh189_follow@from is_at_war = no is_nomadic = no '
+               'is_subject = no is_neighbor_of = from NOR = { has_country_flag = sh130_pause_fleet@from '
+               'has_truce = from is_in_federation_with = from has_defensive_pact = from '
+               'is_overlord_to = from has_overlord = from has_non_aggression_pact = from '
+               'has_commercial_pact = from } } set_timed_country_flag = { flag = sh130_pause_fleet@from days = 540 }')
+        if follow.count('set_timed_country_flag = { flag = sh130_pause_') != 1:
+            raise ValueError('Only an inconclusive WATCH may start one fleet pause at the second review')
         # .4 can either reuse a comparison made during the wait or perform
         # a new one. Never invoke both paths or refresh an old impression.
         prior, fresh = follow.split('sh_assess_visible = yes')

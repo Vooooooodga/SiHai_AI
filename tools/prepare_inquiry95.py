@@ -49,6 +49,12 @@ def watch_network_terms():
              'NOT = { any_envoy = { has_envoy_task = { task = spy_network target = prevprev.target } } } } } }')
 
 
+def watch_gather_terms():
+    """The two mutually exclusive WATCH bids in the actual gather menu."""
+    return {label: 'sh166_blind_bid = yes sh114_can_probe = yes sh114_security = '+flag
+            for label, flag in (('security', 'yes'), ('inquiry', 'no'))}
+
+
 def network_preference(strategy, probe, partner):
     """Score one network once, before a peaceful menu chooses an operation."""
     # Only count hostile bids with an actual operation slot in this menu.
@@ -240,16 +246,38 @@ sh166_verify = {
         sh166_watch_live = { PEER = prev.target }
     }
 }
+# Operation score only. Do not use after creation, when the network is
+# busy and this operation already owns the reservation.
+sh166_blind_bid = {
+    exists = owner
+    exists = target
+    owner = {
+        has_country_flag = sh166_blind@prev.target
+        NOR = {
+            has_country_flag = sh120_reserved@prev.target
+            has_country_flag = sh120_review@prev.target
+        }
+        sh_observer28_pair = { PEER = prev.target }
+        NOT = { sh_probe62_pause = { PEER = prev.target } }
+        sh78_funded = yes
+    }
+    sh166_verify = yes
+}
 """
     need('sh114_' not in gates, 'Duplicate network context')
     entries[triggers] += direct.encode()
+    # Missing fleet intelligence already qualifies as security, market or
+    # a generic gap. Replace that one factor when the named question is live.
+    bids = watch_gather_terms()
     entries[output] = (score+' = {\n    weight = {\n        base = 10\n'
                        '        modifier = { '+live+' factor = 3 }\n'
                        '        modifier = { '+ready+' factor = 3 }\n'
-                       '        modifier = { sh114_can_probe = yes sh114_security = yes factor = 3 }\n'
-                       '        modifier = { sh114_can_probe = yes sh114_security = no sh114_market = yes factor = 2 }\n'
-                       '        modifier = { sh114_can_probe = yes sh124_gap = yes factor = 1.5 }\n'
-                       '        modifier = { sh114_can_probe = yes sh114_security = no sh114_market = no sh124_gap = no sh166_verify = yes factor = 1.5 }\n'
+                       '        modifier = { '+bids['security']+' factor = 4 }\n'
+                       '        modifier = { '+bids['inquiry']+' factor = 2.5 }\n'
+                       '        modifier = { sh114_can_probe = yes sh114_security = yes sh166_blind_bid = no factor = 3 }\n'
+                       '        modifier = { sh114_can_probe = yes sh114_security = no sh114_market = yes sh166_blind_bid = no factor = 2 }\n'
+                       '        modifier = { sh114_can_probe = yes sh124_gap = yes sh166_blind_bid = no factor = 1.5 }\n'
+                       '        modifier = { sh114_can_probe = yes sh114_security = no sh114_market = no sh124_gap = no sh166_verify = yes sh166_blind_bid = no factor = 1.5 }\n'
                        '        modifier = { sh114_context = yes sh114_current = yes sh166_verify = no factor = 0.5 }\n    }\n}\n').encode()
     # Multipliers leave an upstream zero score at zero. No change to the
     # separate partner selector, budgets, operation costs or target_value.

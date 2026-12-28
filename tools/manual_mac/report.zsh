@@ -99,7 +99,7 @@ END {
   if(!(core && stellar && cco)) { print "尚未确认三项注册，请先不要进局。"; exit 1 }
 }' "$logs/setup.log" || result=1
 /usr/bin/awk '
-/\[[0-9]+\.[0-9]+\.[0-9]+\] Log effect, .*\. SIHAI[0-9]* / || /\[[0-9]+\.[0-9]+\.[0-9]+\] Log trigger, .*\. SIHAI((97|155|166|197) READ|166 WEIGH|199 EXEMPT) / {
+/\[[0-9]+\.[0-9]+\.[0-9]+\] Log effect, .*\. SIHAI[0-9]* / || /\[[0-9]+\.[0-9]+\.[0-9]+\] Log trigger, .*\. SIHAI((97|155|166|197) READ|166 (WEIGH|BID)|199 EXEMPT) / {
   sub(/\r$/, "")
   match($0, /\[[0-9]+\.[0-9]+\.[0-9]+\] Log (effect|trigger),/)
   day=substr($0,RSTART+1,RLENGTH-1); sub(/\].*/, "", day)
@@ -279,7 +279,21 @@ END {
   if (/\. SIHAI155 READ patrol_(alloys|minerals|food|food_base) country=./) readPatrol159++
   if (/\. SIHAI155 READ ports_alloys country=./) readPorts159++
   if (/\. SIHAI155 READ share_[a-z0-9_]+ country=./) readRatio155++
-  if (/Log trigger, .*\. SIHAI166 WEIGH country=.+ target=./) note132["watchReads"]++
+  if (/Log trigger, .*\. SIHAI166 (WEIGH|BID (security|inquiry)) country=[^=]+ target=[^=]+$/ ||
+      /Log effect, .*\. SIHAI166 DRY country=[^=]+ target=[^=]+$/) {
+    pair166=$0
+    sub(/^.*\. SIHAI166 /,"",pair166)
+    action166=pair166
+    sub(/ country=.*/,"",action166)
+    sub(/^[^=]+=/,"",pair166)
+    if (split(pair166,peers166," target=")==2 && peers166[1]!=peers166[2] &&
+        peers166[1] !~ /^(|不明帝国|Unknown Empire|<gone>)$/ && peers166[2] !~ /^(|不明帝国|Unknown Empire|<gone>)$/ &&
+        pair166 !~ /[][]/ && peers166[1] !~ /^ | $/ && peers166[2] !~ /^ | $/) {
+      key166=day SUBSEP pair166
+      if (!note132["seen166 " action166 SUBSEP key166]++) note132[action166]++
+      if (action166 ~ /^BID / && !note132["bid166 " key166]++) note132["bid166"]++
+    }
+  }
   if (/Log effect, .*\. SIHAI166 REVIEW [a-z_]+ country=.+ target=./) note132["review166"]++
   if (/Log effect, .*\. SIHAI166 SIGHT country=.+ target=./) note132["sight166"]++
   if (/Log effect, .*\. SIHAI166 ESCALATE country=.+ target=./) note132["escalate166"]++
@@ -707,8 +721,12 @@ END {
       printf "休整中记录警戒但未提交预算 %d 次，休整期覆盖剩余军情有效期而未新增警戒 %d 次。\n",note132["reviewRest166"],note132["reviewRestHorizon166"]
     if (note132["keepSave166"] || note132["keepPush166"])
       printf "潜伏者暂缓新一轮秘密备战，保留储备 %d 次，保留动员 %d 次。不能当作实际订单。\n",note132["keepSave166"],note132["keepPush166"]
-    if (note132["watchReads"] || note132["INQUIRY"])
-      printf "间谍网评分读到关注条件 %d 行。缺报关注与调查对象吻合 %d 次，可能与同一目标发起调查重合。\n",note132["watchReads"],note132["INQUIRY"]
+    if (note132["WEIGH"] || note132["INQUIRY"])
+      printf "间谍网评分读到关注条件 %d 对次，同日同方向只计一次。缺报关注与实际创建的调查对象吻合 %d 次，可能与同一目标发起调查重合。\n",note132["WEIGH"],note132["INQUIRY"]
+    if (note132["bid166"])
+      printf "调查行动评分按同日同方向去重 %d 对次，安全背景 ×4 有 %d，缺报或兼有贸易背景 ×2.5 有 %d。两类可能重合。与间谍网评分、调查创建分别统计，不能据此认定行动由加权促成。\n",note132["bid166"],note132["BID security"],note132["BID inquiry"]
+    if (note132["DRY"])
+      printf "缺报调查结案两天后，因仍无军情而暂停对同一目标的舰力调查 %d 对次。同日同方向只计一次，不含已暂停者，不能据此统计全部调查失败。\n",note132["DRY"]
     printf "和平期记录　观察 %d，同一目标发起调查 %d，预警 %d，储备 %d，动员 %d，结束 %d。储备与动员的预算日志各 %d、%d 行，不能当作订单。\n", note132["WATCH"],note132["PROBE"],note132["ALERT"],note132["SAVE"],note132["PUSH"],note132["END"],note132["saveRead"],note132["pushRead"]
   }
   if (edition=="1.1.0 RC26" || edition=="1.1.0 RC27" || edition=="1.1.0 RC28" || edition=="1.1.0 RC29") {

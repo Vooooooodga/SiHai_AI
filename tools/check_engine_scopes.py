@@ -634,6 +634,14 @@ def watch_interfaces(mod, collection):
                != ['sh166_blind@'+peer, 'sh120_contact@'+peer]
             or at(named_question, 'limit', 'owner', 'sh_observer28_pair', 'PEER') != peer):
         raise ValueError('Review WATCH operation owner and peer guards')
+    unknown = at(immediate('country_event', 4), 'else_if')
+    dry = at(unknown, 'if')
+    fleet = at(unknown, 'limit', 'NOT', 'sh_trend_fresh')
+    if (at(fleet, 'PEER') != 'from' or at(fleet, 'INTEL') != 'relative_fleet'
+            or at(dry, 'limit', 'has_country_flag') != 'sh189_follow@from'
+            or at(dry, 'limit', 'is_neighbor_of') != 'from'
+            or at(dry, 'limit', 'NOR', 'has_country_flag') != 'sh130_pause_fleet@from'):
+        raise ValueError('Review consumed WATCH and existing fleet pause for the same peer')
     writers = set()
     for rows, flag, target, days in (
             (contact, 'sh120_contact', peer, '1804'),
@@ -641,6 +649,7 @@ def watch_interfaces(mod, collection):
             (at(watch, 'owner'), 'sh189_follow', peer, '1804'),
             (at(named_question, 'owner'), 'sh188_contact', peer, '1804'),
             (at(immediate('country_event', 2), 'else', 'if'), 'sh79_defer', 'from', '540'),
+            (dry, 'sh130_pause_fleet', 'from', '540'),
             (at(immediate('country_event', 6), 'else', 'if'), 'sh130_pause_fleet', 'from', '540')):
         stamps = [row[1] for row in rows if row[0] == 'set_timed_country_flag'
                   and at(row[1], 'flag') == flag+'@'+target]

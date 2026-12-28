@@ -124,7 +124,8 @@ def _gaps(rows, intel):
 
 
 _MOBILIZATION = re.compile(
-    r'SIHAI166 (WATCH|ALERT|SIGHT|ESCALATE|REUSE|RETURN|REBIND|CLEAR|WEIGH|PROBE|INQUIRY|CLUE (?:local_loss|race|fleet|industry|unknown|stale|pressure)|MOTIVE (?:response|hidden|frontier)|'
+    r'SIHAI166 (WATCH|ALERT|SIGHT|ESCALATE|REUSE|RETURN|REBIND|CLEAR|WEIGH|PROBE|INQUIRY|DRY|BID (?:security|inquiry)|'
+    r'CLUE (?:local_loss|race|fleet|industry|unknown|stale|pressure)|MOTIVE (?:response|hidden|frontier)|'
     r'LOOK (?:reserved|unknown|incomparable)|REVIEW [a-z_]+|REOPEN|HANDOFF (?:save|push)|FOLLOW push|DEFER (?:blocked|horizon|frontier_horizon)|(?:WAIT|DEFER) priority|'
     r'WAIT (?:yard|income|both)|RESUME save|RETAIN (?:save|push)|'
     r'PATH [a-z_]+|STOP (?:changed|timeout|floor|war|sync|capacity|yard|motive|state|shortage)|GAP|SAVE|PUSH|END|READ (?:save|push))'
@@ -665,7 +666,10 @@ def _mobilization(rows, observed):
         'LOOK unknown':'仍缺有效军情',
         'LOOK incomparable':'仍无法比较军力',
         'WEIGH':'间谍网评分读到关注条件',
+        'BID security':'调查行动评分读到安全背景 ×4',
+        'BID inquiry':'调查行动评分读到缺报或兼有贸易背景 ×2.5',
         'INQUIRY':'缺报关注与实际调查对象一致',
+        'DRY':'结案复查仍缺军情，暂停追问该目标舰力',
         'GAP':'为边境计划补足材料', 'STOP sync':'未见近期经济更新', 'STOP yard':'失去可用船坞',
         'STOP capacity':'舰容接近用满', 'STOP motive':'原理由失效', 'STOP state':'国家计划限制',
         'STOP shortage':'财政或物资不足',
@@ -700,7 +704,8 @@ def _mobilization(rows, observed):
         'FOLLOW push':'对该邻国的防御储备转入动员',
         'READ save':'储备预算求值', 'READ push':'造舰预算求值',
         'PATH closed':'关注已撤销或消耗', 'PATH paused':'军情调查暂停',
-        'PATH changed':'对象或依据已改变', 'PATH busy':'已有行动',
+        'PATH changed':'对象或依据已改变', 'PATH reserved':'同一目标已有调查或等待复查',
+        'PATH busy':'已有行动',
         'PATH influence':'影响力不足', 'PATH energy':'能量或月收入不足',
         'PATH funding':'经费或国内条件未通过', 'PATH absent':'未见对应网络',
         'PATH context':'另有任务或限制', 'PATH personnel':'无驻员且无可用特使',
@@ -723,14 +728,14 @@ def _mobilization(rows, observed):
             invalid += 1
             continue
         action, country, target = match.groups()
-        directed = action.startswith(('WATCH', 'ALERT', 'SIGHT', 'ESCALATE', 'LOOK ', 'REUSE', 'RETURN', 'REBIND', 'CLEAR', 'WEIGH', 'PROBE', 'INQUIRY', 'CLUE ', 'PATH ',
+        directed = action.startswith(('WATCH', 'ALERT', 'SIGHT', 'ESCALATE', 'LOOK ', 'REUSE', 'RETURN', 'REBIND', 'CLEAR', 'WEIGH', 'PROBE', 'INQUIRY', 'DRY', 'BID ', 'CLUE ', 'PATH ',
                                       'REVIEW ', 'REOPEN', 'HANDOFF ', 'FOLLOW '))
         if (action not in labels or directed != bool(target) or target == country or
                 any(name.strip() != name or name in ('不明帝国', 'Unknown Empire', '<gone>') or
                     re.search(r'[\[\]=\x00-\x1f]', name) for name in (country, target) if name)):
             invalid += 1
             continue
-        if action.startswith('READ ') or action == 'WEIGH':
+        if action.startswith(('READ ', 'BID ')) or action in ('WEIGH', 'DRY'):
             # A trigger may be evaluated repeatedly. Count actor-days, not executions.
             key = (country, target, action, day)
             if key in reads:
@@ -763,6 +768,14 @@ def _mobilization(rows, observed):
     if totals['WEIGH']:
         out.append(f"关注前 32 天内间谍网评分读到条件 {totals['WEIGH']} 对次，同方向同日只计一次。"
                    "评分可能来自预览，不能证明已派出特使或成功获取情报。")
+    if totals['BID security'] or totals['BID inquiry']:
+        bids = {(actor, peer, day) for actor,peer,action,day in reads if action.startswith('BID ')}
+        out.append(f"调查行动评分按同日同方向去重 {len(bids)} 对次，其中安全背景 ×4 有 {totals['BID security']}，"
+                   f"缺报或兼有贸易背景 ×2.5 有 {totals['BID inquiry']}。两类可能重合。"
+                   "与间谍网评分、调查创建分别统计，不能据此认定行动由加权促成。")
+    if totals['DRY']:
+        out.append(f"缺报调查结案两天后，因仍无军情而暂停对同一目标的舰力调查 {totals['DRY']} 对次。"
+                   "同日同方向只计一次，不含已暂停者，不能据此统计全部调查失败。")
     paths = [f'{labels[k]} {totals[k]}' for k in labels if k.startswith('PATH ') and totals[k]]
     if paths:
         out.append('关注后第 30 天　'+'，'.join(paths)+'。每次仅列当日首项，不能推断整个期间的情况。')

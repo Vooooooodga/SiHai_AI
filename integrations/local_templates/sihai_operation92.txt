@@ -610,6 +610,29 @@ country_event = {
             limit = { NOT = { sh_trend_fresh = { PEER = from INTEL = relative_fleet } } }
             sh_view28_fleet_end = { PEER = from }
             log = "SIHAI120 PROBE unknown [Root.GetName] / [From.GetName]"
+            # Only a consumed WATCH gets this fallback. A nominated fleet
+            # question may already have started its own pause on day one.
+            if = {
+                limit = {
+                    has_country_flag = sh189_follow@from
+                    is_at_war = no
+                    is_nomadic = no
+                    is_subject = no
+                    is_neighbor_of = from
+                    NOR = {
+                        has_country_flag = sh130_pause_fleet@from
+                        has_truce = from
+                        is_in_federation_with = from
+                        has_defensive_pact = from
+                        is_overlord_to = from
+                        has_overlord = from
+                        has_non_aggression_pact = from
+                        has_commercial_pact = from
+                    }
+                }
+                set_timed_country_flag = { flag = sh130_pause_fleet@from days = 540 }
+                log = "SIHAI166 DRY country=[Root.GetName] target=[From.GetName]"
+            }
         }
         else_if = {
             limit = { NOT = { is_neighbor_of = from } }

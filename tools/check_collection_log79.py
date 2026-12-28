@@ -8,8 +8,8 @@ import re
 
 # A trigger is never evidence of a completed effect. Only accept the
 # dedicated read marker from a trigger, not a general event or receipt.
-EFFECT = re.compile(r'\[(\d+)\.(\d+)\.(\d+)\] Log (?:effect, .*?\. (?!SIHAI(?:97 READ|166 (?:READ|WEIGH)|197 READ|199 EXEMPT) )|'
-                    r'trigger, .*?\. (?=SIHAI(?:(?:97|155|166|197) READ|166 WEIGH|199 EXEMPT) ))(SIHAI(?:\d+)? .+)$')
+EFFECT = re.compile(r'\[(\d+)\.(\d+)\.(\d+)\] Log (?:effect, .*?\. (?!SIHAI(?:97 READ|166 (?:READ|WEIGH|BID)|197 READ|199 EXEMPT) )|'
+                    r'trigger, .*?\. (?=SIHAI(?:(?:97|155|166|197) READ|166 (?:WEIGH|BID)|199 EXEMPT) ))(SIHAI(?:\d+)? .+)$')
 WORKSHOP = re.compile(
     r'\[dlc\.cpp:1847\]: Could not find files for mod:\s+.*[/\\]steamapps[/\\]workshop'
     r'[/\\]content[/\\]281990[/\\]\d+[/\\]?\s*$', re.I)
@@ -399,11 +399,19 @@ def report_probes122(records):
     else:
         from evidence_inquiry import probe_followups
     phases, results = Counter(), Counter()
+    bids = set()
     starts, finishes, examples = {}, {}, []
     def day(t):
         return t[0]*360 + (t[1]-1)*30 + t[2]-1
     followups = probe_followups([(day(stamp),msg) for stamp,msg in records])
     for i,(stamp,msg) in enumerate(records):
+        if msg.startswith('SIHAI166 BID '):
+            match = re.fullmatch(r'SIHAI166 BID (security|inquiry) country=([^=]+) target=([^=]+)', msg)
+            if match and match[2] != match[3] and all(
+                    name.strip() == name and name not in ('不明帝国','Unknown Empire','<gone>')
+                    and not re.search(r'[\[\]\x00-\x1f]', name) for name in match.groups()[1:]):
+                bids.add((stamp, *match.groups()))
+            continue
         if msg.startswith('SIHAI122 OP '):
             phases[msg.split(' ',3)[2]]+=1
         if not msg.startswith('SIHAI120 PROBE '):
@@ -431,6 +439,10 @@ def report_probes122(records):
             results[phase]+=1
             (begin,index),end=earlier
             examples.append((date_text(begin),date_text(end),date_text(stamp),pair,phase+followups.get(index,'')))
+    if bids:
+        by_branch = Counter(key for _,key,_,_ in bids)
+        print('关注对象的搜集情报权重读取，安全分支 %d，调查分支 %d。按同日、同一方向双方及分支去重，不代表已发起行动。'
+              % (by_branch['security'], by_branch['inquiry']))
     if phases or starts or finishes or results:
         print('行动阶段',dict(phases),'缺军情调查复核',dict(results),
               '缺结案记录的双方',len(starts),'未见两日复查',len(finishes))
