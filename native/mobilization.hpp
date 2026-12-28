@@ -121,7 +121,7 @@ constexpr const char* changed(Veto veto) noexcept {
 // The refit checks already belong to conflicts. Dynamic conditions such
 // as yard ownership, peer identity and affordability stay in the script.
 inline constexpr std::string_view priorityFlags[]{
-    "sh_reset", "sh_w30_ship", "sh_w30_hold", "sh_w30_committed", "sh_arm43_ready",
+    "sh_reset", "sh_debate", "sh_w30_ship", "sh_w30_hold", "sh_w30_committed", "sh_arm43_ready",
     "sh_trend_ports", "sh_trend_patrol", "sh_dispatch28_fund", "sh_mask80_orders",
     "sh_mask99_standby", "sh_mask45_surge", "sh_mask45_buffer", "sh_stage48_recover",
     "sh_stage48_defend", "sh_after_war", "sh_joint_reserve", "sh_supply_call",

@@ -52,6 +52,8 @@ def instrument(mod):
                      'AND = { OR = { has_country_flag = sh_site_queue has_country_flag = sh_home_queue } sh_account28_spare = no } }'),
         ('admission', 'sh_bill_ready = no'),
     )
+    if 'sh194_naval_first = yes' in sources[plan]:
+        conditions += (('naval', 'sh194_naval_first = yes'),)
     def snapshot(final):
         prefix = 'last_' if final else ''
         limit = 'has_country_flag = sh_input74_wait has_country_flag = sh_trace44_live'

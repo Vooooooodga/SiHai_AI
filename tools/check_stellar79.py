@@ -287,7 +287,20 @@ def check_fleet_evidence(route, budgets):
     contains(one(reserve, 'sh166_still'), 'has_country_flag = sh166_response '
              'NOR = { has_country_flag = sh166_hidden has_country_flag = sh166_expansion } sh166_alert_live = yes')
     contains(one(reserve, 'sh190_can_wait'),
-             'OR = { NOT = { has_country_flag = sh166_response } sh191_alert_span = yes }')
+             'OR = { NOT = { has_country_flag = sh166_response } sh191_alert_span = yes }',
+             'OR = { NOT = { has_country_flag = sh166_expansion } sh166_frontier = { DAYS = 30 } }')
+    frontier = one(reserve, 'sh166_frontier')
+    contains(frontier, 'has_country_flag = sh_aim31_edge timed_flag_days_left = { flag = sh_aim31_edge value > $DAYS$ }')
+    contains(one(frontier, 'any_neighbor_country'),
+             'is_country_type = default prev = { has_communications = prev '
+             'OR = { has_rival = prev AND = { has_country_flag = sh_incoming_claim@prev '
+             'timed_flag_days_left = { flag = sh_incoming_claim@prev value > $DAYS$ } } } '
+             'NOR = { has_truce = prev has_defensive_pact = prev has_non_aggression_pact = prev '
+             'is_in_federation_with = prev is_overlord_to = prev } }')
+    contains(opening, 'limit = { sh166_frontier = { DAYS = 0 } } if = { '
+             'limit = { OR = { sh166_ready = yes sh166_frontier = { DAYS = 30 } } } '
+             'set_timed_country_flag = { flag = sh166_expansion days = 570 }')
+    contains(one(reserve, 'sh166_still'), 'sh166_frontier = { DAYS = 0 }')
     need(all('sh191_alert_span' not in one(reserve, key)
              for key in ('sh166_still', 'sh166_push_live', 'sh166_save_live')),
          'A future-review margin cannot block current spending or release')
@@ -356,6 +369,18 @@ def check_fleet_evidence(route, budgets):
     need(warnings.count('flag = sh192_selected_ai days =') == warnings.count('flag = sh192_selected_player days =') == 1,
          'Only a new selection may record the controller')
     report = compact(one(warnings, 'sh166_report'))
+    # Rest can outlast a 240-day reading or a 239-day reuse. Otherwise
+    # keep the evidence, without dispatching the allocator during rest.
+    rest_horizon = ('has_country_flag = sh166_rest OR = { timed_flag_days_left = { flag = sh166_rest value > 239 } '
+                    'AND = { timed_flag_days_left = { flag = sh166_rest value > 238 } '
+                    'timed_flag_days_left = { flag = sh143_navy@from value < 240 } } }')
+    rest_only = 'else_if = { limit = { has_country_flag = sh166_rest }'
+    need(report.count('has_country_flag = sh166_rest') == 2
+         and report.index(rest_horizon) < report.index('sh166_stamp = yes')
+         < report.index('flag = sh166_alert@from days = 240') < report.index(rest_only)
+         < report.index('sh166_room = no') < report.index('id = sihaiwater.16601')
+         and report.count('country_event =') == 1 and 'remove_country_flag = sh166_rest' not in report,
+         'Keep valid evidence through rest without early spending or a new callback')
     contains(report, 'AND = { has_country_flag = sh166_watch from = { sh166_chosen = no } }',
              'AND = { has_country_flag = sh166_alert sh166_alert_live = yes }',
              'NOT = { has_country_flag = sh166_watch } has_country_flag = sh166_recent',
@@ -556,6 +581,11 @@ def check_naval_inputs(entries, layers):
          and compact(one(rules,'stellarai_mineral_navy')) ==
          'OR = { uses_fauna_ship_sizes = yes AND = { '+crisis+' } }',
          'Review the three actual Stellar fleet currencies')
+    reserve = provider('sihai_reserve166','sihai')
+    need(compact(one(reserve,'sh166_food')) == compact(one(rules,'stellarai_food_navy'))
+         and compact(one(reserve,'sh166_needs_minerals')) == compact(one(rules,'stellarai_mineral_navy'))
+         and compact(one(reserve,'sh166_mineral')) == 'sh166_food = no sh166_needs_minerals = yes',
+         'Mixed fleets need both ship inputs but only one primary reserve')
     plan=provider('sihai_plan','sihai')
     peace=provider('sihai_peace','sihai')
     trend=provider('sihai_trend','sihai')

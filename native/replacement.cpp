@@ -188,9 +188,13 @@ Stage Replacement::receiptStage(const Receipt& r) noexcept {
     if (!request_ || request_ != r.request || mandate_ != r.mandate) return Stage::unrelated;
     if (!r.sequence || r.sequence <= sequence_) return Stage::unverified;
     sequence_ = r.sequence; // even an incomplete observation supersedes older ones
-    if (!r.observedDay || !r.command || !r.order) return Stage::unverified;
+    if (!r.observedDay) return Stage::unverified;
     if (*r.observedDay < submittedDay_ || (observedDay_ && *r.observedDay < *observedDay_))
         return Stage::conflicting;
+    // Even an incomplete receipt dates this observation of the request.
+    // Do not let a later sequence silently return to an earlier game day.
+    observedDay_ = r.observedDay;
+    if (!r.command || !r.order) return Stage::unverified;
     if (r.actual != plan_ || r.payer != mandate_.country || r.orderFleet != mandate_.fleet ||
         (command_ && command_ != r.command) || (order_ && order_ != r.order))
         return Stage::conflicting;
@@ -231,7 +235,6 @@ Stage Replacement::receiptStage(const Receipt& r) noexcept {
     }
 
     // A malformed later stage must not establish any of the order identities.
-    observedDay_ = r.observedDay;
     queuedDay_ = queued;
     command_ = r.command;
     order_ = r.order;

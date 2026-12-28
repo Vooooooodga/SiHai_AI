@@ -48,7 +48,7 @@ country_event = {
                 limit = { sh166_bid_open = no }
                 # No motive is set, so sh166_still cannot admit this bid.
                 if = {
-                    limit = { OR = { sh166_alert_live = yes sh_mask80_hidden = yes sh166_frontier = yes } }
+                    limit = { OR = { sh166_alert_live = yes sh_mask80_hidden = yes sh166_frontier = { DAYS = 0 } } }
                     log = "SIHAI166 DEFER priority country=[Root.GetName]"
                 }
             }
@@ -66,9 +66,13 @@ country_event = {
                 log = "SIHAI166 MOTIVE hidden country=[Root.GetName]"
             }
             else_if = {
-                limit = { sh166_frontier = yes }
-                set_timed_country_flag = { flag = sh166_expansion days = 570 }
-                log = "SIHAI166 MOTIVE frontier country=[Root.GetName]"
+                limit = { sh166_frontier = { DAYS = 0 } }
+                if = {
+                    limit = { OR = { sh166_ready = yes sh166_frontier = { DAYS = 30 } } }
+                    set_timed_country_flag = { flag = sh166_expansion days = 570 }
+                    log = "SIHAI166 MOTIVE frontier country=[Root.GetName]"
+                }
+                else = { log = "SIHAI166 DEFER frontier_horizon country=[Root.GetName]" }
             }
             # A short alert cannot take an annual slot from an independent
             # covert or frontier plan. A directed review cannot fall through.

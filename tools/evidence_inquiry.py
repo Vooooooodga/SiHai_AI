@@ -348,6 +348,8 @@ _PROBE_REASONS = {
     'protected':'关系或情报条件不符', 'insufficient':'证据不足以追加防御',
     'expired':'警戒未通过复核', 'blocked':'财政或计划条件不符',
     'horizon':'库存未达线，警戒依据无法覆盖下次月检所需的完整 30 天',
+    'rest':'休整中，已记录警戒，未提交预算',
+    'rest_horizon':'休整期覆盖剩余军情有效期，未新增警戒',
     'yard':'没有可用船坞', 'priority':'另有优先任务或预算不适用',
 }
 
@@ -360,7 +362,7 @@ def _probe_decision(rows, pair, day, review, verdict, handoffs, alerts):
     if (j >= verdict or handoffs > 1 or
             rows[j] != (day, 'SIHAI166 REVIEW '+reason+' country='+address)):
         return ''
-    if reason in ('expired','horizon','blocked','yard','priority','referred'):
+    if reason in ('expired','rest','horizon','blocked','yard','priority','referred'):
         if alerts != 1 or not j or rows[j-1] != (day, 'SIHAI166 ALERT country='+address):
             return ''
     elif alerts:

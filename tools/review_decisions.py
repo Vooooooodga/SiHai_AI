@@ -140,13 +140,13 @@ def stability(rows):
     return output+['两种战时状态都能进行防御。切换次数不能证明舰队掉头或订单被取消。']
 
 
-_KEY = re.compile(r'SIHAI(71 PROPOSAL|39 ADVICE \w+|44 (?:STEP|ENACT|REVIEW) \w+|147 WINDOW \w+) (\d+ \d+ \d+ \d+)')
+_KEY = re.compile(r'SIHAI(71 PROPOSAL|39 ADVICE \w+|44 (?:STEP|ENACT|REVIEW) \w+|147 WINDOW \w+|194 CIVIL (?:save|push)) (\d+ \d+ \d+ \d+)')
 _CHECK = dict(election='选举', succession='换届', project='项目在办', supply='供给优先',
               energy='能量币不高于 350', minerals='矿物不高于 250',
               defence='防御优先', stage='未在筹备或执行阶段', treasury='储备或收入不符',
               reserve='执行期需保留储备', occupied='项目或岗位复查占用', admission='未满足其他首审条件',
               short='仍有投入缺口', civil='内政状态不符', term='任期结束', front='前线紧急',
-              opportunity='现有方向缺少机会', unknown='未定位')
+              opportunity='现有方向缺少机会', naval='军备预算仍有效', unknown='未定位')
 
 
 def _wait_conflict(records, pos):
@@ -187,6 +187,7 @@ def plans(rows, withdrawals):
     stages, causes, missing = Counter(), Counter(), Counter()
     pending, last_month, declined = Counter(), Counter(), Counter()
     deadlines, elections, released = Counter(), Counter(), Counter()
+    naval = Counter()
     enacted = 0
     for records in by_key.values():
         tags = [s for _,s,_ in records]
@@ -203,6 +204,16 @@ def plans(rows, withdrawals):
         if len(votes)>1 or (votes and votes[0]<annual) or tags.count('44 STEP withdrawn')>1:
             missing['表决或撤回有歧义'] += 1
             continue
+        holds = [i for i,t in enumerate(tags) if t.startswith('194 CIVIL ')]
+        reason = ''
+        if holds:
+            hold = holds[0]
+            if (len(holds) != 1 or hold <= annual or tags[hold-1] != '44 STEP prerequisites'
+                    or records[hold][0] != records[annual][0]):
+                missing['军备与首审记录不一致'] += 1
+                continue
+            reason = '舰材储备' if tags[hold] == '194 CIVIL save' else '集中动员'
+            naval[reason+'优先'] += 1
         if '44 REVIEW no_enactment' in tags:
             history = tags[annual:tags.index('44 REVIEW no_enactment')]
             for marker,label in (('hold','已有暂缓标记'), ('reserve_choice','选择保留储备'),
@@ -211,7 +222,7 @@ def plans(rows, withdrawals):
                     declined[label] += 1
                     break
             else:
-                declined['其他'] += 1
+                declined[reason+'优先' if reason else '其他'] += 1
         if '44 STEP withdrawn' in tags:
             at = tags.index('44 STEP withdrawn')
             if withdrawals.get(records[at][2]) == 'sh_mode30_enter':
@@ -242,11 +253,16 @@ def plans(rows, withdrawals):
         if tags.count('44 STEP input_wait') > 1 or pos < annual:
             missing['等待记录有歧义'] += 1
             continue
+        if reason and (pos != holds[0]+1 or start != records[annual][0]):
+            missing['军备与等待记录不一致'] += 1
+            continue
         conflict = _wait_conflict(records, pos)
         if conflict:
             missing[conflict] += 1
             continue
         signals = [s for day,s,_ in records[pos+1:] if day-start < 280]
+        if reason:
+            naval['同案保留首审'] += 1
         if '44 STEP input_final' in signals:
             at = pos+1+signals.index('44 STEP input_final')
             same_day = [s for d,s,_ in records[at+1:] if d == records[at][0]]
@@ -276,12 +292,14 @@ def plans(rows, withdrawals):
                 reopened = signals.index('44 STEP reopened', ready+1)
                 if '44 STEP submitted' in signals[reopened+1:]:
                     pending['恢复并提交'] += 1
+                    if reason:
+                        naval['后续同案提交'] += 1
                     # Count at most one earlier hold per proposal. A final
                     # snapshot on the day of the vote is not a prior delay.
                     ready_day = records[pos + 1 + ready][0]
                     earlier = [s.split()[-1] for d,s,_ in records[pos+1:pos+1+ready]
                                if start <= d < ready_day and s in (
-                                   '147 WINDOW occupied','147 WINDOW reserve','147 WINDOW admission')]
+                                   '147 WINDOW occupied','147 WINDOW reserve','147 WINDOW admission','147 WINDOW naval')]
                     if earlier:
                         released[_CHECK[earlier[-1]]] += 1
                     submitted = pos + 1 + signals.index('44 STEP submitted', reopened+1)
@@ -307,7 +325,9 @@ def plans(rows, withdrawals):
     result.append('按同一提案编号核对主状态撤回　'+_counts(stages))
     if declined:
         result.append(f'年度复核时尚未通过 {sum(declined.values())} 项　'+_counts(declined)+'。后续仍可能通过。')
-    result.append(f'等候物资的议案 {sum(pending.values())} 项　'+_counts(pending))
+    result.append(f'等候首审的议案 {sum(pending.values())} 项　'+_counts(pending))
+    if naval:
+        result.append('内政首审为军备让位（各阶段可重叠）　'+_counts(naval)+'。不代表舰船已下单。')
     if pending['恢复并提交']:
         result.append(f'其中提交后见同一提案内部通过 {enacted} 项。不能据此认定建造完成或协议已签。')
     if released:

@@ -326,11 +326,15 @@ def _admission(events, source, plan):
     label = 'log = "SIHAI166 DEFER blocked country=[Root.GetName]"'
     # Use the actual order of the game's three mutually exclusive choices.
     # Keep the reason on the country, without naming an unverified target.
+    frontier = ('sh166_frontier = { DAYS = 0 }' if 'sh166_frontier = { DAYS = 0 }' in opening
+                else 'sh166_frontier = yes')
+    motives = 'OR = { sh166_alert_live = yes sh_mask80_hidden = yes '+frontier+' }'
+    need(compact(motives) in compact(opening), 'Review current annual motives')
     decline = """
         else_if = {
             limit = {
                 is_same_value = from
-                OR = { sh166_alert_live = yes sh_mask80_hidden = yes sh166_frontier = yes }
+                """ + motives + """
             }
             """ + label + """
         }"""

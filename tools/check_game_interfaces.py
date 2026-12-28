@@ -1897,7 +1897,8 @@ def check_reports(base, local, events, links, ids, docs):
     expect(meeting.index('sh_mobilize = yes') < meeting.index('else_if = { limit = { sh_mode30_muster = yes }')
            < meeting.index('else_if = { limit = { has_country_flag = sh_mask80_orders }')
            < meeting.index('else_if = { limit = { has_country_flag = sh_mask99_standby }')
-           < meeting.index('sh_input74_mandate = yes') < meeting.index('sh_bill_ready = yes'),
+           < meeting.index('sh194_naval_first = yes') < meeting.index('sh_input74_mandate = yes')
+           < meeting.index('sh_review41_track = yes'),
            'Emergency and defence before covert orders, covert orders before new civil bills')
     pieces(effects['sh_mask99_nominate'],'random_neighbor_country = { limit = { sh_mask88_public = yes }',
            'flag = sh_mask88_contact@prev days = 720','flag = sh_mask99_wait days = 190',
@@ -3169,9 +3170,16 @@ def check_reports(base, local, events, links, ids, docs):
     # Physical input recovery may unlock one *first* vote, never another
     # annual draw. A timer for a busy slot must not be recycled for it.
     pieces(bodies[125], 'sh_input74_mandate = yes', 'sh_input74_ruler@ruler days = 280')
+    pieces(triggers['sh194_naval_first'], 'has_country_flag = sh166_deadline '
+           'OR = { sh166_save_live = yes sh166_push_live = yes } sh166_bid_open = yes')
+    pieces(triggers['sh190_safety'], 'NOR = { has_country_flag = sh_reset has_country_flag = sh_debate')
+    pieces(bodies[125], 'AND = { sh194_naval_first = yes sh_bill_ready = yes sh_course48_feasible = yes }')
     expect(bodies[125].index('sh_stage48_prepare sh_course48_short = yes')
-           < bodies[125].index('flag = sh_input74_wait days = 280') < bodies[125].index('sh_bill_ready = yes'),
-           'Input wait must precede the first vote')
+           < bodies[125].index('sh194_naval_first = yes')
+           < bodies[125].index('flag = sh_input74_wait days = 280')
+           < bodies[125].index('limit = { sh_bill_ready = yes } sh_review41_track = yes')
+           and bodies[125].count('flag = sh_input74_wait days = 280') == 1,
+           'Input and naval waits must share one slot before the first vote')
     pieces(triggers['sh_input74_mandate'], 'has_country_flag = sh_trace44_live',
            'has_country_flag = sh_course48_term','sh_direction41_single = yes',
            'sh_adopt65_changed = no','flag = sh_consult39_rest value > 70',
@@ -3193,7 +3201,7 @@ def check_reports(base, local, events, links, ids, docs):
            'NAND = { is_difficulty > 3 sh_risk46 = { MONTHS = 24 } } sh_course48_short = no sh_course48_feasible = yes')
     recovery=effects['sh_input148_resume']
     pieces(recovery,'if = { limit = { has_country_flag = sh_stage48_prepare } sh_stage48_clear = yes',
-           'flag = sh_stage48_execute days = 375 } log = } if = { limit = { has_country_flag = sh_input74_wait sh_bill_ready = yes } remove_country_flag = sh_input74_wait',
+           'flag = sh_stage48_execute days = 375 } log = } if = { limit = { has_country_flag = sh_input74_wait sh_bill_ready = yes sh194_naval_first = no } remove_country_flag = sh_input74_wait',
            'has_country_flag = sh_input74_ruler@ruler', 'sh_input74_mandate = yes',
            'timed_flag_days_left = { flag = sh_course48_term value > 65 }','always = $FINAL$',
            'flag = sh_review47_pending days = 1','country_event = { id = sihaiwater.554 }')
@@ -3308,7 +3316,7 @@ def check_reports(base, local, events, links, ids, docs):
     pieces(effects['sh_bridge39_forget'], 'remove_country_flag = sh_call44_sampled','every_owned_starbase','sh_port51_drop = yes')
     pieces(effects['sh_trace44_clear'], 'remove_country_flag = sh_review47_pending')
     pieces(bodies[554], 'has_global_flag = sh_runtime40_ready', 'has_country_flag = sh_review47_pending',
-           'has_country_flag = sh_trace44_live', 'sh_bill_ready = yes', 'sh_task290_live = no',
+           'has_country_flag = sh_trace44_live', 'sh_bill_ready = yes sh194_naval_first = no', 'sh_task290_live = no',
            'sh_course48_feasible = yes', 'sh_propose = yes', 'sh_review_bill = yes')
     expect('id = sihaiwater.125' not in bodies[554] and 'sh_enact = yes' not in bodies[554],
            'Delayed consideration must not repeat the annual planner or skip signoff')

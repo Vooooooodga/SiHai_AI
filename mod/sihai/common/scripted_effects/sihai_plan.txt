@@ -2041,7 +2041,9 @@ sh_input148_resume = {
         log = "SIHAI DECIDE resume \\[This.GetName]"
     }
     if = {
-        limit = { has_country_flag = sh_input74_wait sh_bill_ready = yes }
+        # Keep the original deadline while naval spending remains eligible.
+        # Once released, the same first-vote path checks ruler and mandate.
+        limit = { has_country_flag = sh_input74_wait sh_bill_ready = yes sh194_naval_first = no }
         remove_country_flag = sh_input74_wait
         if = {
             limit = {

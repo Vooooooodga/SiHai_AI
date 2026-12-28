@@ -355,7 +355,15 @@ Report submitOne(const Authorization& grant, const Opportunity& o) noexcept {
         approval.purpose == policy::Purpose::none ||
         o.motive.confirmed() != approval.purpose ||
         approval.day != o.currentDay) return {Status::mandate};
-    if (!allowed(a, o)) return {Status::policy};
+    if (!allowed(a, o) || !approval.approvedContext || !o.currentContext ||
+        approval.approvedContext->veto(approval.purpose) != policy::Veto::none ||
+        o.currentContext->veto(approval.purpose) != policy::Veto::none)
+        return {Status::policy};
+    // The defensive purpose can survive a change of selection. Both
+    // readings must agree on the A/B window and the controller type.
+    if (approval.purpose == policy::Purpose::response &&
+        approval.approvedContext->selection() != o.currentContext->selection())
+        return {Status::mandate};
     if (!o.completeCosts || o.costs.empty() || o.costs.size() > maxItems)
         return {Status::funds};
     // Keep a fixed snapshot across the native calls, including quotation.

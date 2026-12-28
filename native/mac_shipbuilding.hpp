@@ -34,6 +34,8 @@ struct Authorization {
     std::optional<std::uint32_t> day{};
     std::size_t resourceCount{};
     std::array<std::int64_t, maxItems> prices{};
+    // Set only after a complete country flag read at approval.
+    std::optional<policy::Context> approvedContext{};
 };
 
 // Borrowed in one exclusive AI planning task. A producer must establish
@@ -56,6 +58,8 @@ struct Opportunity {
     std::array<Fact, conflicts.size()> incompatible{};
     std::string_view sizeName{};
     std::span<const Cost> costs{};
+    // Independent current read. Leave absent on partial observations.
+    std::optional<policy::Context> currentContext{};
 };
 
 enum class Status {

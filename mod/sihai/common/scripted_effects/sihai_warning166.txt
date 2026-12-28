@@ -88,7 +88,6 @@ sh166_report = {
                     AND = { has_country_flag = sh166_alert sh166_alert_live = yes }
                     has_country_flag = sh166_save
                     has_country_flag = sh166_push
-                    has_country_flag = sh166_rest
                     NOT = { has_country_flag = sh_stellar79 }
                 }
             }
@@ -105,6 +104,21 @@ sh166_report = {
         else_if = {
             limit = { NOT = { has_country_flag = sh166_watch } has_country_flag = sh166_recent }
             log = "SIHAI166 REVIEW spacing country=\\[Root.GetName] target=\\[From.GetName]"
+        }
+        # A new comparison has 240 days. The day-two reuse path may
+        # have 239. Never spend a selection if rest covers all of it.
+        else_if = {
+            limit = {
+                has_country_flag = sh166_rest
+                OR = {
+                    timed_flag_days_left = { flag = sh166_rest value > 239 }
+                    AND = {
+                        timed_flag_days_left = { flag = sh166_rest value > 238 }
+                        timed_flag_days_left = { flag = sh143_navy@from value < 240 }
+                    }
+                }
+            }
+            log = "SIHAI166 REVIEW rest_horizon country=\\[Root.GetName] target=\\[From.GetName]"
         }
         else = {
             if = {
@@ -142,6 +156,12 @@ sh166_report = {
             if = {
                 limit = { sh166_alert_live = no }
                 log = "SIHAI166 REVIEW expired country=\\[Root.GetName] target=\\[From.GetName]"
+            }
+            # Keep the dated alert only. The existing monthly review may
+            # reconsider this peer after rest, with all gates still live.
+            else_if = {
+                limit = { has_country_flag = sh166_rest }
+                log = "SIHAI166 REVIEW rest country=\\[Root.GetName] target=\\[From.GetName]"
             }
             else_if = {
                 limit = { sh166_room = no }

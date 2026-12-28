@@ -33,7 +33,7 @@ def reserve_targets(core):
     return targets
 
 
-def channel_terms(navy=None):
+def channel_terms(navy=None, stage=None):
     """Both admission and actual budget reads must have a usable route."""
     yield 'ai', 'is_ai = yes'
     yield 'war', 'is_at_war = no'
@@ -43,7 +43,21 @@ def channel_terms(navy=None):
                    for _, _, key, _, _ in INPUTS]
         yield 'material', 'OR = { '+' '.join(choices)+' }'
     else:
-        yield 'primary', f'sh166_{navy} = yes'
+        if navy == 'mineral' and stage == 'push':
+            # Mixed fleets save food only. On release the same mandate
+            # can also weight their mineral row, subject to its own margin.
+            # sh166_push_live still checks the food income and both floors.
+            yield 'material', '''OR = {
+        sh166_mineral = yes
+        AND = {
+            sh166_food = yes
+            sh166_needs_minerals = yes
+            stellarai_food_navy = yes
+            resource_income_compare = { resource = minerals value > 6 }
+        }
+    }'''
+        else:
+            yield 'primary', f'sh166_{navy} = yes'
         yield 'navy', f'stellarai_{navy}_navy = yes'
     yield 'managed', 'stellarai_managed_empire = yes'
     yield 'energy', 'stellarai_energy_critical = no'
@@ -52,18 +66,18 @@ def channel_terms(navy=None):
     yield 'alarm', 'sh128_alarm = no'
 
 
-def _channel(navy=None):
-    return '\n    '.join(term for _, term in channel_terms(navy))
+def _channel(navy=None, stage=None):
+    return '\n    '.join(term for _, term in channel_terms(navy, stage))
 
 
 def _rules(navy, stage):
     # The flag alone is never permission. Re-evaluate the mandate and the
-    # primary material when the AI reads its budget, including after a reload.
+    # applicable material when the AI reads its budget, including after a reload.
     # Existing reserves and emergency orders have priority over this plan.
     return f"""
 sh166_{navy}_{stage} = {{
     has_country_flag = sh166_{stage}
-    {_channel(navy)}
+    {_channel(navy, stage)}
     sh166_{stage}_live = yes
 }}
 """
@@ -134,6 +148,8 @@ def prepare(base):
          and 'OR={sh166_food=nosh166_needs_minerals=nohas_resource={type=mineralsamount>650}}' in safety,
          'Review primary naval materials and the mineral floor for mixed fleets')
     margin = compact(block(core, 'sh190_income'))
+    need('AND={sh166_mineral=yesresource_income_compare={resource=mineralsvalue>6}}' in margin,
+         'Keep the secondary mineral push margin aligned with mineral-only fleets')
     pause = compact(block(core, 'sh190_can_wait'))
     gap = compact(block(core, 'sh166_edge_gap'))
     policy = 'OR={sh_mode30_civil=yessh166_edge_gap=yes}'
@@ -145,6 +161,7 @@ def prepare(base):
                  'has_country_flag=sh166_save', 'has_global_flag=sh_runtime40_ready',
                  'timed_flag_days_left={flag=sh166_deadlinevalue>30}', 'sh166_still=yes',
                  'sh166_bid_open=yes', 'OR={NOT={has_country_flag=sh166_response}sh191_alert_span=yes}',
+                 'OR={NOT={has_country_flag=sh166_expansion}sh166_frontier={DAYS=30}}',
                  'any_owned_starbase={is_controlled_by=root',
                  'resource_income_compare={resource=energyvalue>=0}',
                  'resource_income_compare={resource=alloysvalue>=0}',
@@ -156,7 +173,7 @@ def prepare(base):
              'sh166_food=yeshas_resource={type=foodamount<=650}',
              'sh166_mineral=yeshas_resource={type=mineralsamount<=650}')),
          'Review material-specific saving during frontier preparation')
-    prior = ('sh_refit28_build', 'sh_refit28_upgrade', 'sh_w30_ship', 'sh_arm43_ready',
+    prior = ('sh_debate', 'sh_refit28_build', 'sh_refit28_upgrade', 'sh_w30_ship', 'sh_arm43_ready',
              'sh_dispatch28_fund', 'sh_mask80_orders', 'sh_trend_patrol', 'sh_trend_ports')
     need(all('has_country_flag='+flag in safety for flag in prior)
          and all(check in compact(block(core, 'sh166_'+stage+'_live'))
@@ -208,6 +225,17 @@ def prepare(base):
     stage('common/ai_budget/stellarai_strategy_budgets.txt', (
         ('stellarai_food_routine_ships', lambda old: _ships(old, 'food', routine=True)),
     ))
+    # The secondary input must never create a second saving target or
+    # independently qualify a country for the plan.
+    mineral_save = compact(block(rules, 'sh166_mineral_save'))
+    mineral_push = compact(block(rules, 'sh166_mineral_push'))
+    need(compact(rules).count('sh166_needs_minerals=yes') == 1
+         and 'sh166_mineral=yesstellarai_mineral_navy=yes' in mineral_save
+         and 'OR={sh166_mineral=yesAND={sh166_food=yessh166_needs_minerals=yes'
+             'stellarai_food_navy=yesresource_income_compare={resource=mineralsvalue>6}}}'
+             'stellarai_mineral_navy=yes' in mineral_push
+         and 'sh166_push_live=yes' in mineral_push,
+         'Review the single reserve and secondary mineral spending gate')
     stage(ROUTE, (('sh166_bid_open', lambda old: rules.rstrip()),))
     for path, data in updates.items():
         path.write_bytes(data)

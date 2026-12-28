@@ -244,6 +244,8 @@ END {
   if (/Log effect, .*\. SIHAI166 RETURN country=.+ target=./) note132["return166"]++
   if (/Log effect, .*\. SIHAI166 REBIND country=.+ target=./) note132["rebind166"]++
   if (/Log effect, .*\. SIHAI166 REVIEW horizon country=.+ target=./) note132["reviewHorizon166"]++
+  if (/Log effect, .*\. SIHAI166 REVIEW rest country=.+ target=./) note132["reviewRest166"]++
+  if (/Log effect, .*\. SIHAI166 REVIEW rest_horizon country=.+ target=./) note132["reviewRestHorizon166"]++
   if (/Log effect, .*\. SIHAI166 DEFER horizon country=./) note132["annualHorizon166"]++
   if (/Log effect, .*\. SIHAI166 RETAIN save country=./) note132["keepSave166"]++
   if (/Log effect, .*\. SIHAI166 RETAIN push country=./) note132["keepPush166"]++
@@ -649,6 +651,8 @@ END {
       printf "原关注仍有效，原选择将在 30 天内到期，间隔满 193 天后按核实报告重新选定同一邻国 %d 次。\n",note132["rebind166"]
     if (note132["reviewHorizon166"] || note132["annualHorizon166"])
       printf "库存未达线，警戒依据剩余有效期不超过 30 天，防御复议暂缓 %d 次，年度评议暂缓 %d 次。\n",note132["reviewHorizon166"],note132["annualHorizon166"]
+    if (note132["reviewRest166"] || note132["reviewRestHorizon166"])
+      printf "休整中记录警戒但未提交预算 %d 次，休整期覆盖剩余军情有效期而未新增警戒 %d 次。\n",note132["reviewRest166"],note132["reviewRestHorizon166"]
     if (note132["keepSave166"] || note132["keepPush166"])
       printf "潜伏者未重复申请造舰，保留储备 %d 次，保留动员 %d 次。不能当作实际订单。\n",note132["keepSave166"],note132["keepPush166"]
     if (note132["watchReads"] || note132["INQUIRY"])

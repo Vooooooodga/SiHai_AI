@@ -607,10 +607,29 @@ country_event = {
         else_if = { limit = { has_country_flag = sh_mask80_orders } log = "SIHAI81 MASK annual exclusive" }
         else_if = { limit = { has_country_flag = sh_mask99_standby } log = "SIHAI99 MASK standby exclusive" }
         else_if = {
-            limit = { has_country_flag = sh_stage48_prepare sh_course48_short = yes }
+            # Retain the current, unpaid proposal if starting it would
+            # cancel a usable naval budget on the next monthly review.
+            # Survival needs and urgent military decisions ran above.
+            limit = {
+                OR = {
+                    AND = { has_country_flag = sh_stage48_prepare sh_course48_short = yes }
+                    AND = { sh194_naval_first = yes sh_bill_ready = yes sh_course48_feasible = yes }
+                }
+            }
             if = { limit = { has_country_flag = sh_trace44_live } log = "SIHAI44 STEP prerequisites [This.sh_trace44_a] [This.sh_trace44_b] [This.sh_trace44_c] [This.sh_trace44_d]" }
-            log = "SIHAI TASK inputs first [Root.GetName]"
-            # Only this missed FIRST vote can wait for supplies. A reservation,
+            if = {
+                limit = { has_country_flag = sh_stage48_prepare sh_course48_short = yes }
+                log = "SIHAI TASK inputs first [Root.GetName]"
+            }
+            else_if = {
+                limit = { has_country_flag = sh_trace44_live }
+                if = {
+                    limit = { has_country_flag = sh166_push }
+                    log = "SIHAI194 CIVIL push [This.sh_trace44_a] [This.sh_trace44_b] [This.sh_trace44_c] [This.sh_trace44_d]"
+                }
+                else = { log = "SIHAI194 CIVIL save [This.sh_trace44_a] [This.sh_trace44_b] [This.sh_trace44_c] [This.sh_trace44_d]" }
+            }
+            # Only this missed FIRST vote can wait for inputs or naval release. A reservation,
             # veto, live bill or occupied voting slot never creates a second roll.
             if = {
                 limit = { sh_input74_mandate = yes }
@@ -944,6 +963,7 @@ country_event = {
         if = {
             limit = {
                 sh_bill_ready = yes
+                sh194_naval_first = no
                 sh_adopt65_changed = no
                 sh_task290_live = no sh_course48_short = no
                 sh_course48_feasible = yes

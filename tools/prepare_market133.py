@@ -327,6 +327,7 @@ def reserve_terms(targets):
     yield 'mandate', 'sh166_save_live = yes'
     # This purchase can be released only at the next monthly review.
     yield 'horizon', 'OR = { NOT = { has_country_flag = sh166_response } sh191_alert_span = yes }'
+    yield 'frontier_horizon', 'OR = { NOT = { has_country_flag = sh166_expansion } sh166_frontier = { DAYS = 30 } }'
 
 
 def reserve_lot(targets):

@@ -122,7 +122,7 @@ def _gaps(rows, intel):
 
 _MOBILIZATION = re.compile(
     r'SIHAI166 (WATCH|ALERT|SIGHT|REUSE|RETURN|REBIND|CLEAR|WEIGH|PROBE|INQUIRY|CLUE (?:local_loss|race|fleet|industry|unknown|stale|pressure)|MOTIVE (?:response|hidden|frontier)|'
-    r'LOOK (?:reserved|unknown|incomparable)|REVIEW [a-z_]+|REOPEN|HANDOFF (?:save|push)|FOLLOW push|DEFER (?:blocked|horizon)|(?:WAIT|DEFER) priority|'
+    r'LOOK (?:reserved|unknown|incomparable)|REVIEW [a-z_]+|REOPEN|HANDOFF (?:save|push)|FOLLOW push|DEFER (?:blocked|horizon|frontier_horizon)|(?:WAIT|DEFER) priority|'
     r'WAIT (?:yard|income|both)|RESUME save|RETAIN (?:save|push)|'
     r'PATH [a-z_]+|STOP (?:changed|timeout|floor|war|sync|capacity|yard|motive|state|shortage)|GAP|SAVE|PUSH|END|READ (?:save|push))'
     r' country=(.+?)(?: target=(.+))?')
@@ -264,6 +264,7 @@ def _stop_details(rows, reserve=None, stocks=None):
     """No nearest-neighbour joins. A witness must be inside the same STOP/END."""
     labels = {
         'sh_mask80_orders':'潜伏备战占用', 'task_live':'其他项目执行中',
+        'sh_debate':'已有议案在复议或等候签批',
         'rest':'上轮计划结束后还在冷却',
         'prepare_short':'准备期缺口', 'policy':'当前计划不允许储备',
         'timeout':'期限已到，旧记录未区分阶段', 'floor':'动员库存已到停止线',
@@ -414,8 +415,12 @@ def _mobilization(rows, observed):
         'RETURN':'原关注结束后因调查复议转入新警戒', 'REVIEW spacing':'尚在两次选择的最短间隔内',
         'REBIND':'原关注仍有效，依据核实报告重新选定同一邻国',
         'REVIEW horizon':'库存未达线，警戒依据剩余有效期不超过 30 天',
+        'REVIEW rest':'休整中，已记录警戒，未提交预算',
+        'REVIEW rest_horizon':'休整期覆盖剩余军情有效期，未新增警戒',
         'DEFER horizon':'年度评议时库存未达线，警戒依据剩余有效期不超过 30 天',
         'blocked horizon':'警戒依据剩余有效期不超过 30 天，未选储备补缺',
+        'DEFER frontier_horizon':'边疆目标或宣称时限不足，暂缓储备',
+        'blocked frontier_horizon':'边疆目标或宣称时限不足，未选储备补缺',
         'RETAIN save':'拒绝重复秘密造舰，保留现有储备',
         'RETAIN push':'拒绝重复秘密造舰，保留现有动员',
         'REVIEW unselected':'非本期关注邻国', 'REVIEW occupied':'已有任务或当前不适用',
@@ -444,8 +449,8 @@ def _mobilization(rows, observed):
     totals, reads = Counter(), set()
     invalid = 0
     for i, (day, msg) in enumerate(rows):
-        if msg.startswith('SIHAI142 NAVY blocked horizon '):
-            match = re.fullmatch(r'SIHAI142 NAVY (blocked horizon) country=(.+?)(?: target=(.+))?', msg)
+        if msg.startswith(('SIHAI142 NAVY blocked horizon ', 'SIHAI142 NAVY blocked frontier_horizon ')):
+            match = re.fullmatch(r'SIHAI142 NAVY (blocked (?:frontier_)?horizon) country=(.+?)(?: target=(.+))?', msg)
         elif msg.startswith('SIHAI166 ') and not msg.startswith('SIHAI166 SKIP '):
             match = _MOBILIZATION.fullmatch(msg)
         else:
@@ -512,6 +517,9 @@ def _mobilization(rows, observed):
     if totals['DEFER horizon'] or totals['blocked horizon']:
         out.append(f"警戒依据剩余有效期不超过 30 天，年度评议暂缓储备 {totals['DEFER horizon']} 次，"
                    f"未选储备补缺采购 {totals['blocked horizon']} 次。分环节计数，其他采购仍可能发生。")
+    if totals['DEFER frontier_horizon'] or totals['blocked frontier_horizon']:
+        out.append(f"边疆目标或宣称剩余有效期不足以覆盖下次月检，年度评议暂缓储备 {totals['DEFER frontier_horizon']} 次，"
+                   f"未选储备补缺采购 {totals['blocked frontier_horizon']} 次。其他采购仍可能发生。")
     if totals['REUSE'] or totals['CLEAR']:
         out.append(f"复议沿用结案后已有判断 {totals['REUSE']} 次，来源可能是其他渠道。"
                    f"新判断撤销原警戒 {totals['CLEAR']} 次，含调查之外的复核。")
