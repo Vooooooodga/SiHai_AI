@@ -94,10 +94,30 @@ sh166_industry = {
     }
 }
 
+# The first comparable report cannot establish a trend. Repeated claims,
+# or renewed pressure from a past invader, give it independent context.
+# As for sh166_fleet, the caller must first validate sh166_contact.
+sh166_pressure = {
+    prev = {
+        has_country_flag = sh_defend@prev
+        has_country_flag = sh_outmatched@prev
+        NOT = { has_country_flag = sh_parity@prev }
+        OR = {
+            has_country_flag = sh_repeated_claim@prev
+            AND = {
+                has_country_flag = sh_incoming_claim@prev
+                has_country_flag = sh_hurt28_invaded@prev
+                NOT = { has_country_flag = sh_hurt28_relief@prev }
+            }
+        }
+        relative_power = { who = prev category = fleet value < equivalent }
+    }
+}
+
 # A shift after our own losses is ambiguous. Past relief mitigates an
 # invasion memory. Cautious governments require a second bilateral reason.
 sh166_danger = {
-    sh166_fleet = yes
+    OR = { sh166_fleet = yes sh166_pressure = yes }
     prev = {
         has_country_flag = sh143_navy@prev
         NOR = {

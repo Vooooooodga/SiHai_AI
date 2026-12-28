@@ -14,7 +14,7 @@ country_event = {
         # At delivery .16601 rechecks registration, peace and pending work.
         if = {
             limit = { has_country_flag = sh_campaign_028 }
-            country_event = { id = sihaiwater.16601 days = 75 }
+            country_event = { id = sihaiwater.16601 days = 75 scopes = { from = root } }
         }
         if = {
             limit = {

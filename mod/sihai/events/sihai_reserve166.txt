@@ -13,6 +13,18 @@ country_event = {
         is_nomadic = no
         is_at_war = no
         NOR = { has_country_flag = sh166_save has_country_flag = sh166_push }
+        # Annual bids are addressed to self. A report is about one peer
+        # only, and must not fall through to a different national motive.
+        exists = from
+        OR = {
+            is_same_value = from
+            AND = {
+                has_country_flag = sh166_alert@from
+                is_neighbor_of = from
+                from = { sh166_chosen = yes sh166_contact = yes sh166_danger = yes }
+                sh166_alert_live = yes
+            }
+        }
     }
     immediate = {
         # A missed monthly review can leave a longer-lived reason behind.
@@ -20,7 +32,9 @@ country_event = {
         remove_country_flag = sh166_hidden
         remove_country_flag = sh166_expansion
         remove_country_flag = sh166_deadline
-        sh166_assess = yes
+        # Preserve a verified alert delivered between annual reviews.
+        # A report may not draw another target or renew its own evidence.
+        if = { limit = { is_same_value = from sh166_alert_live = no } sh166_assess = yes }
         if = {
             limit = {
                 NOT = { has_country_flag = sh166_rest }
@@ -28,6 +42,14 @@ country_event = {
                 sh150_muster_yard = yes
             }
             if = {
+                limit = { sh166_bid_open = no }
+                # No motive is set, so sh166_still cannot admit this bid.
+                if = {
+                    limit = { OR = { sh166_alert_live = yes sh_mask80_hidden = yes sh166_frontier = yes } }
+                    log = "SIHAI166 DEFER priority country=[Root.GetName]"
+                }
+            }
+            else_if = {
                 limit = { sh166_alert_live = yes }
                 set_timed_country_flag = { flag = sh166_response days = 570 }
                 log = "SIHAI166 MOTIVE response country=[Root.GetName]"
@@ -56,6 +78,34 @@ country_event = {
                         log = "SIHAI166 GAP country=[Root.GetName]"
                     }
                     log = "SIHAI166 SAVE country=[Root.GetName]"
+                }
+                # Only a matching off-cycle handoff has a specific FROM.
+                # Read the decision back here, never infer it from the next
+                # national SAVE or PUSH that happened to share the date.
+                if = {
+                    limit = {
+                        has_country_flag = sh166_response
+                        exists = from
+                        NOT = { is_same_value = from }
+                        has_country_flag = sh166_alert@from
+                        from = { sh166_chosen = yes }
+                    }
+                    if = {
+                        limit = {
+                            has_country_flag = sh166_save
+                            has_country_flag = sh166_deadline
+                            NOT = { has_country_flag = sh166_push }
+                        }
+                        log = "SIHAI166 HANDOFF save country=[Root.GetName] target=[From.GetName]"
+                    }
+                    else_if = {
+                        limit = {
+                            has_country_flag = sh166_push
+                            has_country_flag = sh166_deadline
+                            NOT = { has_country_flag = sh166_save }
+                        }
+                        log = "SIHAI166 HANDOFF push country=[Root.GetName] target=[From.GetName]"
+                    }
                 }
             }
         }
@@ -107,14 +157,41 @@ country_event = {
             else = { log = "SIHAI166 STOP changed country=[Root.GetName]" }
             sh166_end = yes
         }
-        else_if = {
-            limit = { has_country_flag = sh166_save sh166_ready = yes }
-            sh166_release = yes
-        }
+        # Review slack is not permission to start a new phase. If the
+        # last payment and expiry coincide the deadline wins.
         else_if = {
             limit = { NOT = { has_country_flag = sh166_deadline } }
             log = "SIHAI166 STOP timeout country=[Root.GetName]"
             sh166_end = yes
+        }
+        else_if = {
+            limit = { has_country_flag = sh166_save sh166_ready = yes sh166_bid_open = no }
+            # Keep the original expiry. Do not renew or displace an
+            # emergency budget while waiting for the next monthly check.
+            log = "SIHAI166 WAIT priority country=[Root.GetName]"
+        }
+        else_if = {
+            limit = { has_country_flag = sh166_save sh166_ready = yes }
+            sh166_release = yes
+            # Monthly decisions have no FROM. Identify only the live
+            # defence peer at release, including annual defence plans.
+            if = {
+                limit = {
+                    has_country_flag = sh166_response
+                    has_country_flag = sh166_push
+                    has_country_flag = sh166_deadline
+                    NOT = { has_country_flag = sh166_save }
+                }
+                every_neighbor_country = {
+                    limit = {
+                        root = { has_country_flag = sh166_alert@prev }
+                        sh166_chosen = yes
+                        sh166_contact = yes
+                        sh166_danger = yes
+                    }
+                    log = "SIHAI166 FOLLOW push country=[Root.GetName] target=[This.GetName]"
+                }
+            }
         }
         else_if = {
             limit = { has_country_flag = sh166_push sh166_floor = no }

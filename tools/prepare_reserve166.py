@@ -33,6 +33,29 @@ def reserve_targets(core):
     return targets
 
 
+def channel_terms(navy=None):
+    """Both admission and actual budget reads must have a usable route."""
+    yield 'ai', 'is_ai = yes'
+    yield 'war', 'is_at_war = no'
+    yield 'response', 'NOT = { has_country_flag = sh_mask121_response }'
+    if navy is None:
+        choices = ['AND = { sh166_'+key+' = yes stellarai_'+key+'_navy = yes }'
+                   for _, _, key, _, _ in INPUTS]
+        yield 'material', 'OR = { '+' '.join(choices)+' }'
+    else:
+        yield 'primary', f'sh166_{navy} = yes'
+        yield 'navy', f'stellarai_{navy}_navy = yes'
+    yield 'managed', 'stellarai_managed_empire = yes'
+    yield 'energy', 'stellarai_energy_critical = no'
+    yield 'crisis', 'stellarai_economic_crisis = no'
+    yield 'war_fleet', 'stellarai_war_fleet_push = no'
+    yield 'alarm', 'sh128_alarm = no'
+
+
+def _channel(navy=None):
+    return '\n    '.join(term for _, term in channel_terms(navy))
+
+
 def _rules(navy, stage):
     # The flag alone is never permission. Re-evaluate the mandate and the
     # primary material when the AI reads its budget, including after a reload.
@@ -40,16 +63,7 @@ def _rules(navy, stage):
     return f"""
 sh166_{navy}_{stage} = {{
     has_country_flag = sh166_{stage}
-    is_ai = yes
-    is_at_war = no
-    NOT = {{ has_country_flag = sh_mask121_response }}
-    sh166_{navy} = yes
-    stellarai_{navy}_navy = yes
-    stellarai_managed_empire = yes
-    stellarai_energy_critical = no
-    stellarai_economic_crisis = no
-    stellarai_war_fleet_push = no
-    sh128_alarm = no
+    {_channel(navy)}
     sh166_{stage}_live = yes
 }}
 """
@@ -151,7 +165,7 @@ def prepare(base):
         need(check == raw, 'Unexpected budget edits '+rel)
         updates[path] = result
 
-    rules = ''
+    rules = 'sh166_bid_open = {\n    '+_channel()+'\n}\n'
     for leaf, resource, navy, active, weight in INPUTS:
         amount = targets[navy]
         rules += _rules(navy, 'save') + _rules(navy, 'push')

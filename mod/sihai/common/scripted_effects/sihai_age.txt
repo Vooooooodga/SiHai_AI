@@ -78,6 +78,8 @@ sh_forget_fleet_views = {
                         has_country_flag = sh143_navy@prev
                         has_country_flag = sh166_watch@prev
                         has_country_flag = sh166_alert@prev
+                        has_country_flag = sh166_a@prev
+                        has_country_flag = sh166_b@prev
                         has_country_flag = sh_outmatched@prev
                         has_country_flag = sh_economy_even@prev
                         has_country_flag = sh_science_even@prev
@@ -93,6 +95,10 @@ sh_forget_fleet_views = {
             root = { sh_erase_assessment = { PARTY = prev } }
         }
         remove_country_flag = sh_any_assessment
+        # An opened inquiry has already spent watch@peer. Revoke the
+        # country slot too, even if that relation has disappeared.
+        remove_country_flag = sh166_watch
+        remove_country_flag = sh166_alert
         remove_country_flag = sh_prior_outstanding
     }
     remove_country_flag = sh_est28_history

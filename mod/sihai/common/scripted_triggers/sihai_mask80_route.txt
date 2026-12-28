@@ -1,3 +1,5 @@
 # Only an explicit adapter to an existing ship budget can authorize construction.
 sh_mask80_route = { always = no }
 sh149_after_truce = { always = no }
+# Only the local collection provides material-specific Stellar budgets.
+sh166_bid_open = { always = no }

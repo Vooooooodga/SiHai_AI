@@ -146,6 +146,18 @@ def prepare(game,entries,order):
         segment=after[start:end]
         need(segment.count(tag)==1,'Review terminal callback')
         phase='finished' if number==3 else 'cancelled'
+        # A lost contact stays invalid even if it returns before day two.
+        # Keep the review lock on the observer until that callback runs.
+        if number==3:
+            probe_review="""if = {
+                        limit = { NOT = { sh130_same = { PEER = root.spynetwork.target HUMAN = sh120_human } } }
+                        remove_country_flag = sh120_contact@root.spynetwork.target
+                    }
+                    set_timed_country_flag = { flag = sh120_review@root.spynetwork.target days = 4 }
+                    country_event = { id = sihaioperation92.4 days = 2 scopes = { from = root.spynetwork.target fromfrom = root.owner } }"""
+        else:
+            probe_review="""remove_country_flag = sh120_contact@root.spynetwork.target
+                    remove_country_flag = sh120_human@root.spynetwork.target"""
         callback="""
         if = {
             limit = {
@@ -155,9 +167,18 @@ def prepare(game,entries,order):
             }
             remove_espionage_operation_flag = sh120_gap@root.spynetwork.target
             spynetwork.target = { log = "SIHAI120 PROBE PHASE [Root.Owner.GetName] / [This.GetName]" }
-            REVIEW
-        }""".replace('PHASE',phase).replace('REVIEW',
-            'owner = { country_event = { id = sihaioperation92.4 days = 2 scopes = { from = root.spynetwork.target } } }' if number==3 else '')
+            if = {
+                limit = {
+                    has_espionage_operation_flag = sh120_owner@root.owner
+                    owner = { has_country_flag = sh120_reserved@root.spynetwork.target }
+                }
+                remove_espionage_operation_flag = sh120_owner@root.owner
+                owner = {
+                    remove_country_flag = sh120_reserved@root.spynetwork.target
+                    REVIEW
+                }
+            }
+        }""".replace('PHASE',phase).replace('REVIEW',probe_review)
         # The two questions can share an operation, never a receipt.
         # Retain the original treaty flag names for pending reviews.
         questions = (

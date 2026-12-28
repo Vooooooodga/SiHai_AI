@@ -20,6 +20,10 @@ sh166_stamp = {
 sh166_bind = {
     sh166_stamp = yes
     if = {
+        limit = { sh166_pressure = yes sh166_fleet = no sh166_danger = yes }
+        log = "SIHAI166 CLUE pressure country=\\[Root.GetName] target=\\[This.GetName]"
+    }
+    else_if = {
         limit = { sh166_fleet = no }
         log = "SIHAI166 CLUE industry country=\\[Root.GetName] target=\\[This.GetName]"
     }
@@ -32,6 +36,76 @@ sh166_bind = {
         log = "SIHAI166 CLUE race country=\\[Root.GetName] target=\\[This.GetName]"
     }
     else = { log = "SIHAI166 CLUE fleet country=\\[Root.GetName] target=\\[This.GetName]" }
+}
+
+# Called once after a real, fresh comparison in the gathering callback.
+# A/B is the original choice of peer. Its lifetime is never extended here.
+# The question may already have been consumed at creation. A country-level
+# WATCH and the original generation must still agree on this exact peer.
+sh166_report = {
+    if = {
+        limit = {
+            has_country_flag = sh166_watch
+            exists = from
+            is_neighbor_of = from
+            from = { sh166_chosen = yes }
+        }
+        if = {
+            limit = {
+                OR = {
+                    is_at_war = yes
+                    is_nomadic = yes
+                    is_subject = yes
+                    has_country_flag = sh166_alert
+                    has_country_flag = sh166_save
+                    has_country_flag = sh166_push
+                    has_country_flag = sh166_rest
+                    NOT = { has_country_flag = sh_stellar79 }
+                }
+            }
+            log = "SIHAI166 REVIEW occupied country=\\[Root.GetName] target=\\[From.GetName]"
+        }
+        else_if = {
+            limit = { from = { sh166_contact = no } }
+            log = "SIHAI166 REVIEW protected country=\\[Root.GetName] target=\\[From.GetName]"
+        }
+        else_if = {
+            limit = { from = { sh166_danger = no } }
+            log = "SIHAI166 REVIEW insufficient country=\\[Root.GetName] target=\\[From.GetName]"
+        }
+        else = {
+            remove_country_flag = sh166_watch
+            remove_country_flag = sh166_watch@from
+            remove_country_flag = sh166_blind@from
+            remove_country_flag = sh166_human@from
+            set_timed_country_flag = { flag = sh166_alert days = 240 }
+            set_timed_country_flag = { flag = sh166_alert@from days = 240 }
+            log = "SIHAI166 ALERT country=\\[Root.GetName] target=\\[From.GetName]"
+            # The normal allocator owns every SAVE, PUSH and native sample.
+            # Do not call it if the same plan cannot still be admitted.
+            if = {
+                limit = { sh166_alert_live = no }
+                log = "SIHAI166 REVIEW expired country=\\[Root.GetName] target=\\[From.GetName]"
+            }
+            else_if = {
+                limit = { sh166_room = no }
+                log = "SIHAI166 REVIEW blocked country=\\[Root.GetName] target=\\[From.GetName]"
+            }
+            else_if = {
+                limit = { sh150_muster_yard = no }
+                log = "SIHAI166 REVIEW yard country=\\[Root.GetName] target=\\[From.GetName]"
+            }
+            else_if = {
+                limit = { sh166_bid_open = no }
+                log = "SIHAI166 REVIEW priority country=\\[Root.GetName] target=\\[From.GetName]"
+            }
+            else = {
+                log = "SIHAI166 REVIEW referred country=\\[Root.GetName] target=\\[From.GetName]"
+                country_event = { id = sihaiwater.16601 scopes = { from = from } }
+            }
+        }
+    }
+    else = { log = "SIHAI166 REVIEW unselected country=\\[Root.GetName] target=\\[From.GetName]" }
 }
 
 # Once per annual review. Minimum spacing also protects A/B reuse if

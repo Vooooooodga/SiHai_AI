@@ -235,6 +235,13 @@ END {
   if (/\. SIHAI155 READ ports_alloys country=./) readPorts159++
   if (/\. SIHAI155 READ share_[a-z0-9_]+ country=./) readRatio155++
   if (/Log trigger, .*\. SIHAI166 WEIGH country=.+ target=./) note132["watchReads"]++
+  if (/Log effect, .*\. SIHAI166 REVIEW [a-z_]+ country=.+ target=./) note132["review166"]++
+  if (/Log effect, .*\. SIHAI166 REVIEW referred country=.+ target=./) note132["refer166"]++
+  if (/Log effect, .*\. SIHAI166 HANDOFF save country=.+ target=./) note132["save166"]++
+  if (/Log effect, .*\. SIHAI166 HANDOFF push country=.+ target=./) note132["push166"]++
+  if (/Log effect, .*\. SIHAI166 FOLLOW push country=.+ target=./) note132["follow166"]++
+  if (/Log effect, .*\. SIHAI166 (DEFER|REVIEW) priority country=./) note132["defer166"]++
+  if (/Log effect, .*\. SIHAI166 WAIT priority country=./) note132["wait166"]++
   if (/\. SIHAI166 (WATCH|ALERT|PROBE|INQUIRY|SAVE|PUSH|END) country=./) {
     row166=$0
     sub(/^.*\. SIHAI166 /,"",row166)
@@ -599,6 +606,10 @@ END {
   if (!segment) { print "未记录四海开局或读档，尚无局内行为证据。"; exit }
   if (segment!=1) print "有多个战局起点，不作单局验收。"
   if (edition=="1.1.0 RC28" || edition=="1.1.0 RC29") {
+    if (note132["defer166"] || note132["wait166"])
+      printf "预算让位或不适用　未新开计划 %d 次，库存达标仍暂缓 %d 次。\n",note132["defer166"],note132["wait166"]
+    if (note132["review166"] || note132["follow166"])
+      printf "调查后新判断 %d，交预算评议 %d，回读储备 %d、立即动员 %d。月度防御转动员 %d（含年度计划）。不能当作订单。\n",note132["review166"],note132["refer166"],note132["save166"],note132["push166"],note132["follow166"]
     if (note132["watchReads"] || note132["INQUIRY"])
       printf "间谍网评分读到关注条件 %d 行。缺报关注与调查对象吻合 %d 次，可能与同一目标发起调查重合。\n",note132["watchReads"],note132["INQUIRY"]
     printf "和平期记录　观察 %d，同一目标发起调查 %d，预警 %d，储备 %d，动员 %d，结束 %d。储备与动员的预算日志各 %d、%d 行，不能当作订单。\n", note132["WATCH"],note132["PROBE"],note132["ALERT"],note132["SAVE"],note132["PUSH"],note132["END"],note132["saveRead"],note132["pushRead"]

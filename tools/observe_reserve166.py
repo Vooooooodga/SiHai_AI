@@ -209,6 +209,11 @@ def trace(events, source, plan):
                 'log = "SIHAI168 FAIL push_elapsed country=[Root.GetName]" }',
                 'else = { log = "SIHAI168 FAIL save_elapsed country=[Root.GetName]" }',
             ]
+            # Older packages tested readiness first. Only deadline-first
+            # builds can legitimately expire with the stock target met.
+            if review.index(site) < review.index('sh166_release = yes'):
+                rows.insert(1, 'else_if = { limit = { sh166_ready = yes } '
+                            'log = "SIHAI168 FAIL save_elapsed_ready country=[Root.GetName]" }')
         else:
             rows = ['log = "SIHAI168 FAIL floor country=[Root.GetName]"']
         insert = ''.join('            '+line+'\n' for line in ready+rows)
@@ -238,11 +243,41 @@ def trace_watch_networks(mod):
         (mod/name).write_text(source.replace(marker, marker[:-1]+witness+' }'), encoding='utf-8')
 
 
-def trace_watch_followup(mod):
+def _blocked(text, stage, checks, directed=False):
+    # Observer only. Place the witnesses inside the branch that declined
+    # the plan. No delayed lookup, extra poll, or inference from another AI.
+    suffix = (r' country=\\[Root.GetName] target=\\[From.GetName]' if directed
+              else ' country=[Root.GetName]')
+    marker = 'log = "SIHAI166 '+stage+suffix+'"'
+    need(text.count(marker) == 1, 'Review blocked bid '+stage)
+    body = '\n'.join(checks).replace('SIHAI168 FAIL ', 'SIHAI170 BLOCK ')
+    body = body.replace(' country=[Root.GetName]', suffix)
+    need('SIHAI170 BLOCK ' in body and body.count('{') == body.count('}'),
+         'Missing blocked bid evidence '+stage)
+    body += '\nlog = "SIHAI170 DONE'+suffix+'"'
+    return text.replace(marker, marker+'\n'+indent(body, ' '*16 if directed else ' '*12))
+
+
+def _priority(mod):
+    from prepare_reserve166 import ROUTE, channel_terms
+    # Use the conditions from the player profile. Reject an older or
+    # independently edited definition instead of diagnosing the wrong one.
+    terms = list(channel_terms())
+    expected = 'sh166_bid_open = { '+' '.join(term for _, term in terms)+' }'
+    need(compact(block(read(mod, ROUTE), 'sh166_bid_open')) == compact(expected),
+         'Review local Stellar admission conditions')
+    return [_fail('route_'+label, 'NOT = { '+term+' }') for label, term in terms]
+
+
+def trace_watch_followup(mod, gates, priority):
     """One diagnostic snapshot. Keep the original peer, never a network pointer."""
     from prepare_inquiry95 import watch_network_terms
     name = 'common/scripted_effects/sihai_warning166.txt'
     source = read(mod, name)
+    if 'sh166_report = {' in source:
+        source = _blocked(source, 'REVIEW blocked', gates, directed=True)
+        if priority:
+            source = _blocked(source, 'REVIEW priority', priority, directed=True)
     marker = r'log = "SIHAI166 WATCH country=\\[Root.GetName] target=\\[This.GetName]"'
     need(source.count(marker) == 2 and (mod/name).stat().st_nlink == 1
          and 'sihaiobserve166' not in source, 'Review the two WATCH sources')
@@ -301,9 +336,15 @@ def instrument(mod):
          and 'SIHAI147 OBS ready' in start and (mod/name).stat().st_nlink == 1,
          'Require an isolated decision observer')
     triggers = 'common/scripted_triggers/'
+    source = read(mod, triggers+'sihai_reserve166.txt')
+    plan = read(mod, triggers+'sihai_plan.txt')
+    events = read(mod, name)
+    priority = _priority(mod) if 'sh166_bid_open' in events else []
     if 'sh166_uncertain' in read(mod, triggers+'sihai_warning166.txt'):
         trace_watch_networks(mod)
-        trace_watch_followup(mod)
-    output = trace(read(mod, name), read(mod, triggers+'sihai_reserve166.txt'),
-                   read(mod, triggers+'sihai_plan.txt'))
+        trace_watch_followup(mod, _gates(source, plan), priority)
+    output = trace(events, source, plan)
+    if priority:
+        for stage in ('DEFER priority', 'WAIT priority'):
+            output = _blocked(output, stage, priority)
     (mod/name).write_text(output, encoding='utf-8')

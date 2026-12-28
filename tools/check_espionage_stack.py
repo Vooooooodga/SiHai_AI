@@ -628,6 +628,33 @@ def check_receipts(adapter, creation=False, *, operation_root=None):
                        'set_espionage_operation_flag = sh92_checked')
         expect(create.split('sh86_observe = yes')[0],partner_guard)
         follow=event('sihai_operation92.txt','sihaioperation92.4',operation_root or adapter)
+        # The general missing-report receipt is independent of both
+        # nomination receipts. A second operation, cancelled or not, must
+        # not borrow or clear the first operation's owner/target pair.
+        expect(create, 'NOR = { has_country_flag = sh120_reserved@root.spynetwork.target '
+               'has_country_flag = sh120_review@root.spynetwork.target } } } '
+               'set_timed_espionage_operation_flag = { flag = sh120_owner@root.owner days = 1800 } '
+               'owner = { set_timed_country_flag = { flag = sh120_reserved@root.spynetwork.target days = 1804 }',
+               'flag = sh120_contact@root.spynetwork.target days = 1804',
+               'flag = sh120_human@root.spynetwork.target days = 1804')
+        probe_release = ('has_espionage_operation_flag = sh120_owner@root.owner '
+                   'owner = { has_country_flag = sh120_reserved@root.spynetwork.target } } '
+                   'remove_espionage_operation_flag = sh120_owner@root.owner '
+                   'owner = { remove_country_flag = sh120_reserved@root.spynetwork.target ')
+        expect(finish, probe_release+'if = { limit = { NOT = { sh130_same = { PEER = root.spynetwork.target '
+               'HUMAN = sh120_human } } } remove_country_flag = sh120_contact@root.spynetwork.target } '
+               'set_timed_country_flag = { flag = sh120_review@root.spynetwork.target days = 4 } '
+               'country_event = { id = sihaioperation92.4 days = 2 scopes = { '
+               'from = root.spynetwork.target fromfrom = root.owner } }')
+        expect(cancel, probe_release+'remove_country_flag = sh120_contact@root.spynetwork.target '
+               'remove_country_flag = sh120_human@root.spynetwork.target')
+        expect(follow,'exists = fromfrom is_same_value = fromfrom has_country_flag = sh120_review@from } '
+               'immediate = { remove_country_flag = sh120_review@from',
+               'NOT = { has_country_flag = sh120_contact@from } NOT = { sh130_same = { PEER = from HUMAN = sh120_human } }',
+               'sh_assess_visible = yes sh166_report = yes')
+        if ('sihaioperation92.4' in chapter + cancel or finish.count('sihaioperation92.4') != 1
+                or follow.count('sh166_report = yes') != 1):
+            raise ValueError('Only one completed gathering may deliver a fresh report')
         expect(follow.split('sh_assess_visible')[0],
                'OR = { has_non_aggression_pact = from has_commercial_pact = from '
                'has_defensive_pact = from is_in_federation_with = from }')

@@ -119,6 +119,34 @@ espionage_operation_event = {
                 }
                 set_espionage_operation_flag = sh120_gap@root.spynetwork.target
                 spynetwork.target = { log = "SIHAI120 PROBE opened [Root.Owner.GetName] / [This.GetName]" }
+                # Keep the observation above for every start. Only one
+                # operation can own this pair's delayed assessment. The
+                # reservation survives recontact and outlasts the operation
+                # stamp so a late callback cannot borrow a new address.
+                if = {
+                    limit = {
+                        owner = {
+                            NOR = {
+                                has_country_flag = sh120_reserved@root.spynetwork.target
+                                has_country_flag = sh120_review@root.spynetwork.target
+                            }
+                        }
+                    }
+                    set_timed_espionage_operation_flag = { flag = sh120_owner@root.owner days = 1800 }
+                    owner = {
+                        set_timed_country_flag = { flag = sh120_reserved@root.spynetwork.target days = 1804 }
+                        remove_country_flag = sh120_contact@root.spynetwork.target
+                        remove_country_flag = sh120_human@root.spynetwork.target
+                        if = {
+                            limit = { sh_observer28_pair = { PEER = root.spynetwork.target } }
+                            set_timed_country_flag = { flag = sh120_contact@root.spynetwork.target days = 1804 }
+                            if = {
+                                limit = { root.spynetwork.target = { sh_player28 = yes } }
+                                set_timed_country_flag = { flag = sh120_human@root.spynetwork.target days = 1804 }
+                            }
+                        }
+                    }
+                }
                 # Only a real gather on the same missing-report WATCH spends
                 # this preference. Its outcome remains on the operation's
                 # ordinary sh120_gap receipt, never counted as a nominated bid.
@@ -521,10 +549,24 @@ country_event = {
     id = sihaioperation92.4
     is_triggered_only = yes
     hide_window = yes
-    trigger = { sh_028_active = yes exists = from }
+    trigger = {
+        sh_028_active = yes
+        exists = from
+        # Older queued callbacks carried only FROM. They cannot consume
+        # a new receipt for the same peer during its two-day wait.
+        exists = fromfrom
+        is_same_value = fromfrom
+        has_country_flag = sh120_review@from
+    }
     immediate = {
+        remove_country_flag = sh120_review@from
         if = {
-            limit = { NOT = { sh_observer28_pair = { PEER = from } } }
+            limit = {
+                OR = {
+                    NOT = { has_country_flag = sh120_contact@from }
+                    NOT = { sh130_same = { PEER = from HUMAN = sh120_human } }
+                }
+            }
             log = "SIHAI120 PROBE ineligible [Root.GetName] / [From.GetName]"
         }
         else_if = {
@@ -584,9 +626,12 @@ country_event = {
         }
         else = {
             sh_assess_visible = yes
+            sh166_report = yes
             if = { limit = { has_country_flag = sh_defend@from } log = "SIHAI120 PROBE defend [Root.GetName] / [From.GetName]" }
             else_if = { limit = { has_country_flag = sh_parity@from } log = "SIHAI120 PROBE hold [Root.GetName] / [From.GetName]" }
             else = { log = "SIHAI120 PROBE unresolved [Root.GetName] / [From.GetName]" }
         }
+        remove_country_flag = sh120_contact@from
+        remove_country_flag = sh120_human@from
     }
 }

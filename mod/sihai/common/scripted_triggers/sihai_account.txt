@@ -42,7 +42,14 @@ sh_account28_rival = {
     OR = {
         has_rival = from
         AND = { has_country_flag = sh_claim70_bound sh_claim103_repeat = { PEER = from } }
-        AND = { has_country_flag = sh_claim70_bound has_country_flag = sh_claim108_first@from sh_claim108_initiative = { PEER = from } }
+        # Match sh_counterclaim if the neighbour claimed first. The .198
+        # callback for our own claim writes the reverse flag on FROM.
+        AND = {
+            has_country_flag = sh_claim70_bound
+            NOT = { has_country_flag = sh_incoming_claim@from }
+            has_country_flag = sh_claim108_first@from
+            sh_claim108_initiative = { PEER = from }
+        }
     }
     from = { is_country_type = default has_communications = root }
     has_intel = { who = from intel = relative_fleet }

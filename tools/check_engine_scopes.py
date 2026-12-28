@@ -601,6 +601,65 @@ def legacy_flag_reads(mod, absent, defs, readers):
     return proven & absent
 
 
+def watch_interfaces(mod, collection):
+    """Check the optional operation callbacks against the core's bilateral markers."""
+    delivered = collection or (mod if (mod/'events/sihai_operation92.txt').is_file() else None)
+    folder = delivered/'events' if delivered else DEFAULT.parents[1]/'integrations/local_templates'
+    events = list(statements(folder, 'sihai_operation92.txt'))
+
+    def at(rows, *keys):
+        for key in keys:
+            rows = next((row[1] for row in rows if row[0] == key and row.operator == '='), [])
+        return rows
+
+    def immediate(kind, number):
+        body, = [rows for key, rows, _ in events if key == kind
+                 and named(rows, 'id') == 'sihaioperation92.'+str(number)]
+        return at(body, 'immediate')
+
+    peer = 'root.spynetwork.target'
+    linked = at(immediate('espionage_operation_event', 1), 'if')
+    gap, = [rows for key, rows, _ in linked if key == 'if'
+            and named(rows, 'set_espionage_operation_flag') == 'sh120_gap@'+peer]
+    watch, = [rows for key, rows, _ in gap if key == 'if'
+              and at(rows, 'limit', 'spynetwork', 'sh166_verify') == 'yes']
+    contact = at(gap, 'if', 'owner', 'if')
+    if (at(linked, 'limit', 'sh86_link') != 'yes'
+            or at(gap, 'limit', 'has_espionage_type') != 'operation_gather_information'
+            or at(contact, 'limit', 'sh_observer28_pair', 'PEER') != peer
+            or at(watch, 'limit', 'owner', 'has_country_flag') != 'sh166_blind@'+peer):
+        raise ValueError('Review WATCH operation owner and peer guards')
+    writers = set()
+    for rows, flag, target, days in (
+            (contact, 'sh120_contact', peer, '1804'),
+            (at(watch, 'owner'), 'sh166_asked', peer, '540'),
+            (at(immediate('country_event', 6), 'else', 'if'), 'sh130_pause_fleet', 'from', '540')):
+        stamp = at(rows, 'set_timed_country_flag')
+        if len(stamp) != 2 or at(stamp, 'flag') != flag+'@'+target or at(stamp, 'days') != days:
+            raise ValueError('Review optional operation writer '+flag)
+        writers.add(('country', flag+'@*'))
+    report = at(immediate('country_event', 4), 'else')
+    if [(row[0], row.operator, row[1]) for row in report[:2]] != [
+            ('sh_assess_visible', '=', 'yes'), ('sh166_report', '=', 'yes')]:
+        raise ValueError('Review fresh assessment and warning order')
+
+    # Without the adapter the core exports this trigger but never calls it.
+    # For a delivered profile verify the actual network-to-owner binding too.
+    triggers = (delivered or mod)/'common/scripted_triggers'
+    live, = [b for k,b,_ in statements(triggers, 'sihai_warning166.txt') if k == 'sh166_watch_live']
+    roles = at(live, '$PEER$', 'if', 'OR')
+    human, ai = [body for key,body,_ in roles if key == 'AND']
+    if (at(human, 'is_ai') != 'no' or at(ai, 'is_ai') != 'yes'
+            or at(human, 'prev', 'has_country_flag') != 'sh166_human@prev'
+            or at(ai, 'prev', 'NOT', 'has_country_flag') != 'sh166_human@prev'):
+        raise ValueError('Review WATCH controller reads')
+    if delivered:
+        verify, = [b for k,b,_ in statements(triggers, 'sihai_partner79.txt') if k == 'sh166_verify']
+        if at(verify, 'owner', 'sh166_watch_live', 'PEER') != 'prev.target':
+            raise ValueError('Review WATCH network binding')
+    return writers
+
+
 def check_scopes(mod, docs, base, profile=None, collection=None):
     external=dpe_receivers(profile,mod) if profile else {}
     common=mod/'common'
@@ -1045,10 +1104,18 @@ def check_scopes(mod, docs, base, profile=None, collection=None):
                 raise ValueError('Missing test empire flag source for '+flag)
             written.add(('country',flag))
         print('Checked preset country flag sources. Actual spawning is unverified.')
+    optional = set()
+    if 'sh166_uncertain' in defs and 'sh166_report' in defs:
+        writers = watch_interfaces(mod, collection)
+        if 'sihaioperation92.1' not in events:
+            if not writers <= used_flags:
+                raise ValueError('Missing core inquiry readers: '+str(sorted(writers-used_flags)))
+            optional.update(writers)
+            used_flags.add(('country','sh166_human@*'))
     print('Flag families in inspected paths:',len(written),'written,',len(used_flags),'tested,',
           len(dynamic),'unresolved templates')
     absent=used_flags-written
-    allowed=legacy_flag_reads(mod,absent,defs,readers)
+    allowed=legacy_flag_reads(mod,absent,defs,readers) | optional
     # Core reads these only when the separately packaged Stellar adapter
     # has installed a short-lived country marker. Verify its real writers.
     if not (mod/'events/sihai_stellar79.txt').exists():
@@ -1369,6 +1436,14 @@ def observer_sources(core, player, observer, dest):
         'events/sihai_observe160.txt','common/on_actions/sihai_observe160.txt',
     }
     from observe_birth163 import sources as birth_sources
+    warning = 'common/scripted_effects/sihai_warning166.txt'
+    if (core/warning).is_file() and 'sh166_uncertain' in source(core/warning):
+        receiver = 'events/sihaiobserve166.txt'
+        call = 'root = { country_event = { id = sihaiobserve166.1 days = 30 scopes = { from = prev } } }'
+        if ((player/receiver).exists() or 'sihaiobserve166' in source(player/warning)
+                or ' '.join(source(observer/warning).split()).count(call) != 2):
+            raise ValueError('Review observer-only WATCH follow-ups and peer scopes')
+        required.add(receiver)
     for rel, content in birth_sources().items():
         if (player/rel).exists() or read(observer/rel) != content:
             raise ValueError('Review isolated country creation observer '+rel)

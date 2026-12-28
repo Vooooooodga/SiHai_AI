@@ -2249,7 +2249,10 @@ def check_reports(base, local, events, links, ids, docs):
     pieces(triggers['sh_claim70_rival'],'OR = { has_rival = prev sh_claim103_repeat = { PEER = prev } AND = { NOT = { has_country_flag = sh_incoming_claim@prev } sh_claim108_initiative = { PEER = prev } } }')
     pieces(triggers['sh_counterclaim'],'AND = { has_rival = prev NOR = { has_country_flag = sh_claim70_bound has_country_flag = sh_site63_guide_claim }',
            'OR = { has_country_flag = sh_claim70_bound has_country_flag = sh_site63_guide_claim } has_country_flag = sh_claim70_peer@prev')
-    pieces(triggers['sh_account28_rival'],'AND = { has_country_flag = sh_claim70_bound sh_claim103_repeat = { PEER = from } }')
+    pieces(triggers['sh_account28_rival'],'OR = { has_rival = from '
+           'AND = { has_country_flag = sh_claim70_bound sh_claim103_repeat = { PEER = from } } '
+           'AND = { has_country_flag = sh_claim70_bound NOT = { has_country_flag = sh_incoming_claim@from } '
+           'has_country_flag = sh_claim108_first@from sh_claim108_initiative = { PEER = from } } }')
     pieces(triggers['sh_counterclaim'],triggers['sh_claim70_rival'].rstrip()[:-1].rstrip(),
            'has_country_flag = sh_claim70_peer@prev','has_country_flag = sh_incoming_claim@prev')
     pieces(triggers['sh_account28_rival'],'has_country_flag = sh_claim70_peer@from',
