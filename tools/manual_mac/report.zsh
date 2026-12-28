@@ -582,8 +582,13 @@ END {
   if (segment!=1) print "有多个战局起点，不作单局验收。"
   if (edition=="1.1.0 RC26") {
     split("平民 学员 少尉 上尉 准将 上将 元帅",levels," ")
+    ranks=commodore+admiral+grandAdmiral
+    if (ranks>1 || (commodore && observedLevel!=4) || (admiral && observedLevel!=5) ||
+        (grandAdmiral && observedLevel!=6)) conflictingLevel=1
     if (conflictingLevel || !length(observedLevel))
       print "难度记录缺失或不一致，不能确认征服动员的难度条件。"
+    else if (observedLevel+0>=4 && ranks==0)
+      printf "初始化记录为%s，尚无星系难度复核。请先暂停核对。\n",levels[observedLevel+1]
     else {
       printf "实际难度 %s（%d）。",levels[observedLevel+1],observedLevel
       if (observedLevel+0<3) print "四海征服动员要求上尉及以上。此局仍可观察原版开战。"
@@ -600,7 +605,7 @@ END {
     printf "小型星图 %d，准将 %d，上将 %d，元帅 %d，常规 AI %d，预设标识命中 %d。\n",small,commodore,admiral,grandAdmiral,normal,roster
     printf "影子内阁 %d，犯罪企业 %d，附庸起源且已从属 %d，共同起源且已入联邦 %d，蜂群 %d，智械 %d。\n",shadow,crime,subj,fed,hive,machine
     if (!(small && commodore+admiral+grandAdmiral==1 && normal && roster)) print "预设条件未全部确认，请先暂停核对。"
-    if (admiral+grandAdmiral!=1) print "未确认上将或元帅，不能验收年度防御选择。"
+    if (admiral+grandAdmiral!=1 || conflictingLevel) print "未确认上将或元帅，不能验收年度防御选择。"
     if (ports160+patrol160+keep160)
       printf "年度防御选择，星堡 %d，机动 %d，保持原安排 %d。300 天复查见原候选星堡升档 %d、合格新舰交付 %d，可能源于旧订单。\n",ports160,patrol160,keep160,raised160,delivered160
   }

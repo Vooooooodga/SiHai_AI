@@ -61,6 +61,19 @@ trial=$(/usr/bin/mktemp -d "$runs/$kind.XXXXXXXX")
 /bin/cp -R "$base/profile" "$trial/user"
 /bin/cp "$base/settings.txt" "$trial/user/settings.txt"
 [[ -d "$trial/user/mod" && -f "$trial/user/dlc_load.json" && ! -L "$trial/user" ]] || stop '未能准备隔离目录。'
+# Only seed the dedicated new-game observer, never a player profile. Do
+# not duplicate an existing block or silently replace another test case.
+if [[ -f "$trial/user/mod/sihai_collection_462/events/sihai_observe163.txt" &&
+      -f "$trial/user/mod/sihai_collection_462/common/prescripted_flags/sihai_test85.txt" ]]; then
+  config="$trial/user/settings.txt"
+  [[ -f "$config" && ! -L "$config" ]] || stop '隔离设置无效。'
+  if /usr/bin/grep -Eq '^[[:space:]]*galaxy_config_sp[[:space:]]*=' "$config"; then
+    print '已保留本次测试的星系配置。请在新游戏界面核对难度，进局后再查实际档位。'
+  else
+    printf '\r\ngalaxy_config_sp=\r\n{\r\n\tmid_game_start=25\r\n\tend_game_start=50\r\n\taggressiveness=high\r\n\tdifficulty=admiral\r\n}\r\n' >> "$config"
+    print '本次新局预设上将。请在游戏界面确认，进入新局后先暂停并核对实际档位。'
+  fi
+fi
 if [[ "$kind" == Prep ]]; then
   print -- "仅准备文件，未启动游戏。目录 $trial"
   exit 0

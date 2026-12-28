@@ -3,12 +3,15 @@
 // SiHai-owned C++ types, NOT the ABI or object layout of the game.
 // One order per postwar decision, synchronous use on the simulation thread.
 #include <array>
+#include <cstddef>
 #include <cstdint>
+#include <optional>
 #include <span>
 #include <string_view>
 
 namespace sihai::navy {
 using Id = std::uint64_t; // generation aware; the adapter must map invalid ids to zero
+inline constexpr std::size_t maxItems = 256; // decline oversized or incomplete snapshots
 
 struct Mandate {
     Id session{}, country{}, fleet{}, formation{}, loss{}, design{};
@@ -25,6 +28,12 @@ struct Line {
 struct Cost {
     Id resource{};
     std::int64_t available{}, reserved{}, price{};  // same native fixed-point units
+};
+
+struct Charge {
+    Id resource{};
+    std::int64_t amount{}; // positive, in the same units as Cost::price
+    bool operator==(const Charge&) const = default;
 };
 
 // RC26. These are the names used by the *generated* collection. A reader
@@ -105,9 +114,11 @@ struct Submission {
 struct Host {
     virtual bool ownerThread() const noexcept = 0;
     virtual Review read(const Mandate&) noexcept = 0;
-    // Recheck live eligibility, price, AI budget, reservation and target.
+    // Recheck eligibility, AI budget, reservation and target. Decline any
+    // change to the approved positive charges. Never retain the span.
     // Consume the grant durably before handing off. No bulk/player dispatch.
-    virtual Submission submitOnce(const Mandate&, std::uint32_t day, const Plan&) noexcept = 0;
+    virtual Submission submitOnce(const Mandate&, std::uint32_t day, const Plan&,
+                                  std::span<const Charge> approved) noexcept = 0;
 protected:
     ~Host() = default;
 };
@@ -120,7 +131,11 @@ class Replacement final {
     bool spent_{};
     Id request_{};
     Plan plan_{};
-    Id command_{}, order_{}, ship_{};
+    std::array<Charge, maxItems> approved_{};
+    std::size_t count_{};
+    std::uint32_t submittedDay_{}, paidDay_{};
+    Id sequence_{}, command_{}, order_{}, posting_{}, ship_{};
+    bool joined_{};
 public:
     explicit Replacement(Mandate key) noexcept : mandate_(key) {}
     Replacement(const Replacement&) = delete;
@@ -140,15 +155,28 @@ struct QueueChange {
     bool complete{};
 };
 
+// Read from one committed debit posting, independently tied to the execution.
+// Never copy the quote or infer a debit from balance changes. Complete means
+// every resource actually charged is listed once and settlement still holds.
+struct Payment {
+    Id session{}, request{}, command{}, queue{}, order{}, payer{}, posting{};
+    std::optional<std::uint32_t> day{};
+    std::span<const Charge> debits{};
+    bool complete{};
+};
+
 // Each receipt is a cumulative view of one linked order, on the owner thread.
+// sequence increases at capture, including within a tick. Repeat the full
+// payment on every later observation. Only the verified insertion may be omitted.
 // command identifies the executing record, not the original C++ object.
 struct Receipt {
     Mandate mandate{};
-    Id request{}, command{}, order{}, payer{}, orderFleet{};
+    Id sequence{}, request{}, command{}, order{}, payer{}, orderFleet{};
     Plan actual{};
-    Id ship{}, shipDesign{}, shipOwner{}, shipController{}, assignedFleet{};
-    QueueChange insertion{};
-    bool paymentSettled{}, completed{}, rosterConfirmed{};
+    std::optional<QueueChange> insertion{};
+    std::optional<Payment> payment{};
+    Id completedOrder{}, ship{}, shipDesign{}, shipOwner{}, shipController{}, assignedFleet{};
+    bool completed{}, rosterConfirmed{};
 };
 enum class Stage { unrelated, unverified, conflicting, queued, paid, built, joined };
 } // namespace sihai::navy

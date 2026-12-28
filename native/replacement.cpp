@@ -1,9 +1,9 @@
 #include "replacement.hpp"
+#include <algorithm>
 
 namespace sihai::navy {
 namespace {
 constexpr std::uint32_t budgetDays = 90;  // sihaiwater.282, sh_refit28_build
-constexpr std::size_t maxItems = 256;     // decline oversized or incomplete snapshots
 
 bool valid(const Mandate& m) noexcept {
     return m.session && m.country && m.fleet && m.formation && m.loss && m.design;
@@ -49,7 +49,7 @@ bool distinct(std::span<const Row> rows, Key field) noexcept {
 // An insertion may change position within a queue. Removing just the new
 // item must restore the entire old sequence, with no reuse or duplicates.
 Stage checkInsertion(const Receipt& r) noexcept {
-    const auto& change = r.insertion;
+    const auto& change = *r.insertion;
     if (!change.complete || !change.request || !change.dispatchedCommand ||
         !change.queue || !change.returnedOrder || change.after.size() > maxItems ||
         change.before.size() >= maxItems) return Stage::unverified;
@@ -68,6 +68,23 @@ Stage checkInsertion(const Receipt& r) noexcept {
         ++read;
     }
     return read == change.before.size() ? Stage::queued : Stage::conflicting;
+}
+
+Stage checkPayment(const Receipt& r, std::uint32_t submitted,
+                   std::span<const Charge> approved) noexcept {
+    const auto& p = *r.payment;
+    if (!p.complete || !p.session || !p.request || !p.command || !p.queue ||
+        !p.order || !p.payer || !p.posting || !p.day || p.debits.empty() ||
+        p.debits.size() > maxItems) return Stage::unverified;
+    if (p.session != r.mandate.session || p.request != r.request || p.command != r.command ||
+        p.queue != r.actual.constructionQueue || p.order != r.order || p.payer != r.payer ||
+        *p.day < submitted || *p.day - r.mandate.issued >= budgetDays ||
+        p.debits.size() != approved.size() || !distinct(p.debits, &Charge::resource))
+        return Stage::conflicting;
+    for (const auto& debit : p.debits)
+        if (std::find(approved.begin(), approved.end(), debit) == approved.end())
+            return Stage::conflicting;
+    return Stage::paid;
 }
 }
 
@@ -129,15 +146,16 @@ Result Replacement::tryOnce(Host& host) noexcept {
     if (!host.ownerThread()) return Result::wrongContext;
     if (spent_) return Result::duplicate;
     spent_ = true;  // before any read or command capable of re-entry
-    std::uint32_t day;
     {
         const auto view = host.read(mandate_);
         const auto why = assess(mandate_, view);
         if (why != Result::ready) return why;
-        day = view.day;
+        submittedDay_ = view.day;
         plan_ = view.plan;
+        for (const auto& cost : view.costs)
+            if (cost.price > 0) approved_[count_++] = {cost.resource, cost.price};
     }
-    const auto sent = host.submitOnce(mandate_, day, plan_);
+    const auto sent = host.submitOnce(mandate_, submittedDay_, plan_, {approved_.data(), count_});
     if (sent.state == Send::declined) return Result::declined;
     if (sent.state != Send::aiPending || !sent.request) return Result::unknown;
     request_ = sent.request;
@@ -146,23 +164,48 @@ Result Replacement::tryOnce(Host& host) noexcept {
 
 Stage Replacement::receiptStage(const Receipt& r) noexcept {
     if (!request_ || request_ != r.request || mandate_ != r.mandate) return Stage::unrelated;
+    if (!r.sequence || r.sequence <= sequence_) return Stage::unverified;
+    sequence_ = r.sequence; // even an incomplete observation supersedes older ones
     if (!r.command || !r.order) return Stage::unverified;
     if (r.actual != plan_ || r.payer != mandate_.country || r.orderFleet != mandate_.fleet ||
         (command_ && command_ != r.command) || (order_ && order_ != r.order))
         return Stage::conflicting;
-    if (!order_ || r.insertion.complete) {
+    if (!order_ && !r.insertion) return Stage::unverified;
+    if (r.insertion) {
         const Stage verified = checkInsertion(r);
         if (verified != Stage::queued) return verified;
-        command_ = r.command;
-        order_ = r.order;
     }
-    if (!r.paymentSettled) return Stage::queued;
-    if (!r.completed || !r.ship) return Stage::paid;
-    if (r.shipDesign != mandate_.design || (ship_ && r.ship != ship_)) return Stage::conflicting;
+    if (r.payment) {
+        const Stage verified = checkPayment(r, submittedDay_, {approved_.data(), count_});
+        if (verified != Stage::paid) return verified;
+        if (posting_ && (posting_ != r.payment->posting || paidDay_ != *r.payment->day))
+            return Stage::conflicting;
+    } else if (posting_ || r.completed) return Stage::unverified;
+
+    if (!r.completed && (ship_ || r.completedOrder || r.ship || r.shipDesign ||
+                         r.shipOwner || r.shipController || r.rosterConfirmed || r.assignedFleet))
+        return Stage::conflicting;
+    if (r.completed) {
+        if (!r.completedOrder || !r.ship || !r.shipDesign || !r.shipOwner || !r.shipController)
+            return Stage::unverified;
+        if (r.completedOrder != r.order || r.shipDesign != mandate_.design ||
+            r.shipOwner != mandate_.country || r.shipController != mandate_.country ||
+            (ship_ && r.ship != ship_)) return Stage::conflicting;
+        if (r.rosterConfirmed && !r.assignedFleet) return Stage::unverified;
+        if ((r.assignedFleet && r.assignedFleet != mandate_.fleet) ||
+            (!r.rosterConfirmed && (r.assignedFleet || joined_)))
+            return Stage::conflicting;
+    }
+
+    // A malformed later stage must not establish any of the order identities.
+    command_ = r.command;
+    order_ = r.order;
+    if (!r.payment) return Stage::queued;
+    posting_ = r.payment->posting;
+    paidDay_ = *r.payment->day;
+    if (!r.completed) return Stage::paid;
     ship_ = r.ship;
-    if (!r.rosterConfirmed || r.assignedFleet != mandate_.fleet ||
-        r.shipOwner != mandate_.country || r.shipController != mandate_.country)
-        return Stage::built;
-    return Stage::joined;
+    joined_ = r.rosterConfirmed;
+    return joined_ ? Stage::joined : Stage::built;
 }
 } // namespace sihai::navy

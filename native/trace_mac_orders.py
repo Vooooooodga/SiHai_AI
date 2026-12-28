@@ -200,6 +200,60 @@ def crosscheck_command_lifetime(g, queue, execute):
          and payload in g.accesses(execute, 0xf9000000, 8, 31),
          "command payload transfer")
     print("Serialization and destruction read the same payload. Neither proves insertion.")
+    # There is a common envelope around the country, queue and owned item.
+    # A fresh copy resets the field used by the command diagnostic. Matching
+    # the country and design alone cannot re-identify a serialized command.
+    wrap, unwrap = (g.method(queue, i) for i in (3, 5))
+    header = "13SInternalData"
+    need(all(g.has_type(m, header) for m in (wrap, unwrap)), "command header type")
+    sent = g.accesses(wrap, 0xb9400000, 4, 8)
+    received = g.accesses(unwrap, 0xb9000000, 4, 8)
+    need(len(sent) == 2 and sent <= received and sent.isdisjoint(fields),
+         "two common command fields")
+    identifier = one(sent & g.accesses(execute, 0xb9400000, 4, 20),
+                     "command diagnostic field")
+    need(identifier in g.accesses(copy, 0xb9000000, 4, 31),
+         "copy resets diagnostic field")
+    staged = g.accesses(g.method(header, 3), 0xb9400000, 4, 2)
+    need(len(staged) == 2 and staged <= g.accesses(g.method(header, 5), 0x91000000, 1, 8),
+         "serialized header read and write")
+    print("Two header words cross the serializer. Copy clears the diagnostic id. Uniqueness unknown.")
+
+
+def crosscheck_cost_path(g, target):
+    """Corroborate the 9281 queue item's resource path, without calling it."""
+    # Identify the insertion through its only forwarding call and the
+    # resource calculation by its repeated query of the resource count.
+    candidates = []
+    for forward in g.edges(target):
+        if len(g.edges(forward)) != 1:
+            continue
+        insert, = g.edges(forward)
+        for step in g.edges(insert):
+            calls = g.edges(step)
+            if len(calls) == 5 and len(set(calls[:4])) == 1 and len(g.edges(calls[-1])) == 1:
+                candidates.append((insert, step, calls[0], g.edges(calls[-1])[0]))
+    insert, step, size, account = one(candidates, "queue item resource processing")
+    need(len(g.edges(insert)) >= 3 and g.edges(insert)[-3] == step
+         and g.edges(account)[:2] == (size, size),
+         "resource table path during insertion")
+    item = g.method("22CConstructionQueueItem", 5)
+    members = g.accesses(item, 0x91000000, 1, 1)
+    first = one(g.accesses(step, 0x91000000, 1, 21) & members, "first resource table")
+    second = one(g.accesses(step, 0x91000000, 1, 19) & members, "second resource table")
+    payer = one(g.accesses(step, 0xb9000000, 4, 8) & members, "payer field")
+    need(payer < first < second, "construction fields")
+    # Virtual method selection still needs live confirmation. The base
+    # economy implementation and the standard one do not behave alike.
+    economy = "29CStandardEconomyCountryModule"
+    get, put = (g.method(economy, i) for i in (20, 21))
+    need(get != put and {20*8, 21*8} <= g.accesses(account, 0xf9400000, 8, 8),
+         "resource read and write slots")
+    one(g.accesses(get, 0xf9400000, 8, 8) & g.accesses(put, 0xf9400000, 8, 24),
+        "shared stock table")
+    need(len(set(g.edges(get)) & set(g.edges(account))) == 1,
+         "resource index operation")
+    print("Queue insertion reaches resource processing and account access. No live debit inferred.")
 
 
 def trace(g):
@@ -270,6 +324,7 @@ def trace(g):
     print("Shared eligibility check and AI command path. CAIAddStrategyCommand is separate.")
     crosscheck_dispatch(g, button, handoff)
     crosscheck_command_lifetime(g, queue, target)
+    crosscheck_cost_path(g, target)
     print("Static evidence only. No game command, payment or delivery observed.")
 
 

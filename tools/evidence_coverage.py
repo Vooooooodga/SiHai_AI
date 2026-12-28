@@ -9,12 +9,17 @@ def _difficulty(counts):
     levels = ('平民', '学员', '少尉', '上尉', '准将', '上将', '元帅')
     seen = {int(m[1]) for msg in counts
             if (m := re.fullmatch(r'SIHAI RULES ([0-6]) .+', msg))}
-    for i, label in enumerate(('commodore', 'admiral', 'grand_admiral'), 4):
-        if counts['SIHAI85 SETUP ' + label]:
-            seen.add(i)
-    if len(seen) != 1:
+    # Only the top three ranks have a separate SETUP marker. Its absence
+    # on Ensign is expected. A preset alone cannot establish the RULES used.
+    setup = [counts['SIHAI85 SETUP ' + label]
+             for label in ('commodore', 'admiral', 'grand_admiral')]
+    if len(seen) != 1 or sum(setup) > 1:
         return '难度　未读到一致的档位记录，不能确认四海征服动员是否适用。'
     level, = seen
+    if any(count and level != i for i, count in enumerate(setup, 4)):
+        return '难度　星系与初始化记录不一致，不能确认四海征服动员是否适用。'
+    if level >= 4 and not any(setup):
+        return f'难度　初始化记录为{levels[level]}，尚无星系难度复核。请先暂停核对。'
     prefix = f'难度　{levels[level]}（{level}）。'
     # RC26 sh_w30_plan -> sh_w98_consider -> sh_w98_base.
     if level > 2:
