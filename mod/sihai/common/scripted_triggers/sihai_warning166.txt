@@ -1,0 +1,132 @@
+# THIS is the candidate neighbour. PREV is the observer in both annual
+# selection and budget checks. Read only the observer's dated assessments.
+sh166_contact = {
+    is_country_type = default
+    prev = {
+        has_country_flag = sh_read_mid@prev
+        NOR = {
+            has_truce = prev
+            is_in_federation_with = prev
+            has_defensive_pact = prev
+            is_overlord_to = prev
+            has_overlord = prev
+        }
+        sh_trend_fresh = { PEER = prev INTEL = relative_fleet }
+    }
+}
+
+# Only call after sh166_contact. An old favourable reading plus a fresh
+# disadvantage works at any rank. A flip counts only in the adverse
+# direction. The upper ranks also remember losing a lead down to parity.
+sh166_fleet = {
+    prev = {
+        OR = {
+            AND = {
+                relative_power = { who = prev category = fleet value < equivalent }
+                OR = {
+                    has_country_flag = sh_parity@prev
+                    has_country_flag = sh_trend_fleet_gap@prev
+                    AND = {
+                        has_country_flag = sh_fleet_flip@prev
+                        has_country_flag = sh_outmatched@prev
+                        has_country_flag = sh_defend@prev
+                    }
+                }
+            }
+            AND = {
+                has_country_flag = sh_trend_fleet_slip@prev
+                relative_power = { who = prev category = fleet value <= equivalent }
+            }
+        }
+    }
+}
+
+# Growth in relative economic standing alone can justify another look,
+# never a naval budget. No foreign stockpiles, construction or income.
+sh166_industry = {
+    prev = {
+        OR = {
+            has_country_flag = sh_trend_economy_slip@prev
+            has_country_flag = sh_trend_economy_gap@prev
+        }
+        sh_trend_fresh = { PEER = prev INTEL = intel_economy_relative_power }
+        sh_trend_still_down = { PEER = prev AXIS = economy }
+    }
+}
+
+# A shift after our own losses is ambiguous. Past relief mitigates an
+# invasion memory. Cautious governments require a second bilateral reason.
+sh166_danger = {
+    sh166_fleet = yes
+    prev = {
+        has_country_flag = sh143_navy@prev
+        NOR = {
+            has_country_flag = sh_trend69_cut@prev
+            has_non_aggression_pact = prev
+            has_commercial_pact = prev
+            has_research_agreement = prev
+        }
+        OR = {
+            has_country_flag = sh_incoming_claim@prev
+            has_country_flag = sh_repeated_claim@prev
+            AND = {
+                has_country_flag = sh_hurt28_invaded@prev
+                NOT = { has_country_flag = sh_hurt28_relief@prev }
+            }
+            AND = {
+                is_pacifist = no
+                is_democratic_authority = no
+                NOT = { has_country_flag = sh_aid28_proven@prev }
+                OR = {
+                    has_country_flag = sh_trend69_race@prev
+                    is_militarist = yes
+                    AND = {
+                        is_xenophobe = yes
+                        OR = {
+                            has_valid_civic = civic_police_state
+                            has_country_flag = sh_watch79@prev
+                            has_rival = prev
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+# A previous partner no longer reachable for cleanup cannot lend an
+# unexpired marker to the next year's assessment if borders change again.
+sh166_chosen = {
+    prev = {
+        OR = {
+            AND = { has_country_flag = sh166_b has_country_flag = sh166_b@prev }
+            AND = { NOT = { has_country_flag = sh166_b } has_country_flag = sh166_a@prev }
+        }
+    }
+}
+sh166_alert_live = {
+    has_country_flag = sh166_alert
+    NOT = { has_country_flag = sh166_watch }
+    sh_028_active = yes
+    is_at_war = no
+    is_nomadic = no
+    any_neighbor_country = {
+        prev = { has_country_flag = sh166_alert@prev }
+        sh166_chosen = yes
+        sh166_contact = yes
+        sh166_danger = yes
+    }
+}
+sh166_watch_live = {
+    has_country_flag = sh166_watch
+    NOT = { has_country_flag = sh166_alert }
+    sh_028_active = yes
+    is_at_war = no
+    is_nomadic = no
+    any_neighbor_country = {
+        prev = { has_country_flag = sh166_watch@prev }
+        sh166_chosen = yes
+        sh166_contact = yes
+        OR = { sh166_fleet = yes sh166_industry = yes }
+    }
+}

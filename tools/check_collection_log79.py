@@ -8,7 +8,8 @@ import re
 
 # A trigger is never evidence of a completed effect. Only accept the
 # dedicated read marker from a trigger, not a general event or receipt.
-EFFECT = re.compile(r'\[(\d+)\.(\d+)\.(\d+)\] Log (?:effect, .*?\. |trigger, .*?\. (?=SIHAI155 READ ))(SIHAI(?:\d+)? .+)$')
+EFFECT = re.compile(r'\[(\d+)\.(\d+)\.(\d+)\] Log (?:effect, .*?\. (?!SIHAI166 READ )|'
+                    r'trigger, .*?\. (?=SIHAI(?:155|166) READ ))(SIHAI(?:\d+)? .+)$')
 WORKSHOP = re.compile(
     r'\[dlc\.cpp:1847\]: Could not find files for mod:\s+.*[/\\]steamapps[/\\]workshop'
     r'[/\\]content[/\\]281990[/\\]\d+[/\\]?\s*$', re.I)

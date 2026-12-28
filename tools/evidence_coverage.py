@@ -1,4 +1,4 @@
-"""One RC26 or RC27 campaign. Report separate observations, never inferred orders."""
+"""One RC26–28 campaign. Report separate observations, never inferred orders."""
 from collections import Counter, defaultdict
 import re
 
@@ -113,19 +113,97 @@ def _gaps(rows, intel):
     return out
 
 
+_MOBILIZATION = re.compile(
+    r'SIHAI166 (WATCH|ALERT|PROBE|CLUE (?:local_loss|race|fleet|industry)|MOTIVE (?:response|hidden|frontier)|STOP (?:changed|timeout|floor|war)|SAVE|PUSH|END|READ (?:save|push))'
+    r' country=(.+?)(?: target=(.+))?')
+
+
+def _mobilization(rows, observed):
+    """Keep directed evidence and domestic decisions separate, even on the same day."""
+    labels = {
+        'WATCH':'观察', 'ALERT':'警戒', 'SAVE':'储备', 'PUSH':'动员', 'END':'结束',
+        'PROBE':'同一对象已启动调查',
+        'MOTIVE response':'应对威胁', 'MOTIVE hidden':'潜伏备战', 'MOTIVE frontier':'边境竞争',
+        'STOP changed':'条件变化', 'STOP timeout':'到期', 'STOP floor':'库存见底', 'STOP war':'参战',
+        'CLUE local_loss':'本国战损', 'CLUE race':'军备竞争迹象',
+        'CLUE fleet':'相对军力变化', 'CLUE industry':'相对经济变化',
+        'READ save':'储备预算求值', 'READ push':'造舰预算求值',
+    }
+    histories = defaultdict(list)
+    totals, reads = Counter(), set()
+    invalid = 0
+    for day, msg in rows:
+        if not msg.startswith('SIHAI166 ') or msg.startswith('SIHAI166 SKIP '):
+            continue
+        match = _MOBILIZATION.fullmatch(msg)
+        if not match:
+            invalid += 1
+            continue
+        action, country, target = match.groups()
+        directed = action.startswith(('WATCH', 'ALERT', 'PROBE', 'CLUE '))
+        if (directed != bool(target) or target == country or
+                any(name.strip() != name or name in ('不明帝国', 'Unknown Empire', '<gone>') or
+                    re.search(r'[\[\]=\x00-\x1f]', name) for name in (country, target) if name)):
+            invalid += 1
+            continue
+        if action.startswith('READ '):
+            # A trigger may be evaluated repeatedly. Count actor-days, not executions.
+            key = (country, action, day)
+            if key in reads:
+                continue
+            reads.add(key)
+        totals[action] += 1
+        track = histories[country]
+        # Do not let many read-days hide the decision. Bound the range by
+        # the same 32-day gate and break it at any intervening country event.
+        if (action.startswith('READ ') and track and track[-1][2] == action
+                and day-track[-1][0] < 32):
+            first, _, _, _, count = track[-1]
+            track[-1] = (first, day, action, None, count+1)
+        else:
+            track.append((day, day, action, target, 1))
+    if not histories and not invalid:
+        return ['动员跟踪　未见具名记录，无法判断是否启用或触发。']
+
+    out = ['动员跟踪　'+'，'.join(f'{labels[k]} {totals[k]}' for k in
+                            ('WATCH','ALERT','SAVE','PUSH','END'))+'。']
+    if observed or reads:
+        if observed:
+            out.append(f"观察期间对同一邻国实际发起调查 {totals['PROBE']} 次。无法据此确定是哪项权重促成，也不代表行动成功。")
+        out.append(f"前 32 天预算求值　储备 {totals['READ save']}，造舰 {totals['READ push']}。"
+                   "同国同类同日只列首次，可能来自预览，不代表实际支出或造舰。")
+    else:
+        out.append('未确认预算观测已开启，不统计求值次数。')
+    if invalid:
+        out.append(f'未识别或对象不明 {invalid} 条，已排除。')
+    if histories:
+        out.append('按显示名列出最近八组记录。箭头只标明观察对象，线索不证明对方意图。本国预算没有目标国，不能归给前一邻国。')
+    for country, events in sorted(histories.items()):
+        recent = events[-8:]
+        earlier = f'前 {len(events)-len(recent)} 组略。' if len(events)>len(recent) else ''
+        notes = []
+        for first,last,action,target,count in recent:
+            when = _date(first) if count == 1 else f'{_date(first)} 至 {_date(last)} 记录 {count} 天'
+            notes.append(when+' '+labels[action]+('→'+target if target else ''))
+        out.append(country+'　'+earlier+'，'.join(notes))
+    return out
+
+
 def report(rows) -> list[str]:
     """Use only the segment selected by review_decisions.read_campaign."""
     if not rows:
         return ['未收到可核对的战局记录。']
     counts = Counter(msg for _, msg in rows)
-    if counts['SIHAI COLLECTION 1.1.0 RC26'] + counts['SIHAI COLLECTION 1.1.0 RC27'] != 1:
-        return ['本项只核对 1.1.0 RC26 和 RC27，未对其他版本套用计数规则。']
+    if sum(counts[f'SIHAI COLLECTION 1.1.0 RC{rc}'] for rc in (26, 27, 28)) != 1:
+        return ['本项只核对 1.1.0 RC26 至 RC28，未对其他版本套用计数规则。']
     if (sum(n for msg, n in counts.items()
             if msg.startswith(('SIHAI START ', 'SIHAI NATIVE RESUME '))) != 1
             or any(a[0] > b[0] for a, b in zip(rows, rows[1:]))):
         return ['起点不唯一或日期倒退，不跨战局汇总。']
-    if counts['SIHAI147 OBS ready'] != 1:
-        return ['未确认逐项观察已开启，不能从日志空白判断各领域的表现。']
+    observed = counts['SIHAI147 OBS ready'] == 1
+    mobilization = _mobilization(rows, observed) if counts['SIHAI COLLECTION 1.1.0 RC28'] else []
+    if not observed:
+        return ['未确认逐项观察已开启，不能从日志空白判断各领域的表现。'] + mobilization
 
     def hits(*prefixes):
         return sum(n for msg, n in counts.items() if msg.startswith(prefixes))
@@ -214,4 +292,4 @@ def report(rows) -> list[str]:
         f"潜伏者现役待命　舰容使用率至少 85% 时选中 {hits('SIHAI99 MASK standby selected ')}，放弃 {counts['SIHAI99 MASK standby declined']}，无合适舰队 {counts['SIHAI99 MASK standby no available line']}。90 天复查仍符合 {hits('SIHAI99 MASK standby line observed ')}，条件改变 {hits('SIHAI99 MASK standby conditions changed ')}，舰队不可用 {hits('SIHAI99 MASK standby line unavailable ')}，中断 {counts['SIHAI99 MASK standby interrupted']}。待命不计作造舰或出击。",
         f"补舰　请求合编 {hits('SIHAI156 JOIN request country=')}，回读合编命令 {hits('SIHAI156 JOIN order country=')}，复查确认归队 {hits('SIHAI156 JOIN returned country=')}。游戏日志无法串起原生请求、订单和付款。",
     ])
-    return lines + _gaps(rows, intel)
+    return lines + mobilization + _gaps(rows, intel)

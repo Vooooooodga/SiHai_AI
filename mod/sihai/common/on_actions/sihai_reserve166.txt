@@ -1,0 +1,3 @@
+on_yearly_pulse_country = { events = { sihaiwater.16601 } }
+on_monthly_pulse_country = { events = { sihaiwater.16602 } }
+on_war_entered = { events = { sihaiwater.16603 } }

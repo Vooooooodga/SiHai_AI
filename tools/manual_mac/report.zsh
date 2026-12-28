@@ -99,7 +99,7 @@ END {
   if(!(core && stellar && cco)) { print "尚未确认三项注册，请先不要进局。"; exit 1 }
 }' "$logs/setup.log" || result=1
 /usr/bin/awk '
-/\[[0-9]+\.[0-9]+\.[0-9]+\] Log effect, .*\. SIHAI[0-9]* / || /\[[0-9]+\.[0-9]+\.[0-9]+\] Log trigger, .*\. SIHAI155 READ / {
+/\[[0-9]+\.[0-9]+\.[0-9]+\] Log effect, .*\. SIHAI[0-9]* / || /\[[0-9]+\.[0-9]+\.[0-9]+\] Log trigger, .*\. SIHAI(155|166) READ / {
   sub(/\r$/, "")
   match($0, /\[[0-9]+\.[0-9]+\.[0-9]+\] Log (effect|trigger),/)
   day=substr($0,RSTART+1,RLENGTH-1); sub(/\].*/, "", day)
@@ -225,6 +225,14 @@ END {
   if (/\. SIHAI155 READ patrol_(alloys|minerals|food|food_base) country=./) readPatrol159++
   if (/\. SIHAI155 READ ports_alloys country=./) readPorts159++
   if (/\. SIHAI155 READ share_[a-z0-9_]+ country=./) readRatio155++
+  if (/\. SIHAI166 (WATCH|ALERT|PROBE|SAVE|PUSH|END) country=./) {
+    row166=$0
+    sub(/^.*\. SIHAI166 /,"",row166)
+    sub(/ country=.*/,"",row166)
+    note132[row166]++
+  }
+  if (/\. SIHAI166 READ save country=./) note132["saveRead"]++
+  if (/\. SIHAI166 READ push country=./) note132["pushRead"]++
   if (/\. SIHAI155 READ min_[a-z0-9_]+ (country=.|source=ship_minimum)/) readMin155++
   if (/\. SIHAI156 REFIT concurrent priority country=./) note132["parallel156"]++
   if (/\. SIHAI156 JOIN (delivery|already|unavailable|incompatible|interrupted|request|order|returned|unconfirmed) country=./) {
@@ -580,7 +588,10 @@ END {
 END {
   if (!segment) { print "未记录四海开局或读档，尚无局内行为证据。"; exit }
   if (segment!=1) print "有多个战局起点，不作单局验收。"
-  if (edition=="1.1.0 RC26" || edition=="1.1.0 RC27") {
+  if (edition=="1.1.0 RC28") {
+    printf "和平期记录　观察 %d，同一目标发起调查 %d，预警 %d，储备 %d，动员 %d，结束 %d。储备与动员的预算日志各 %d、%d 行，不能当作订单。\n", note132["WATCH"],note132["PROBE"],note132["ALERT"],note132["SAVE"],note132["PUSH"],note132["END"],note132["saveRead"],note132["pushRead"]
+  }
+  if (edition=="1.1.0 RC26" || edition=="1.1.0 RC27" || edition=="1.1.0 RC28") {
     split("平民 学员 少尉 上尉 准将 上将 元帅",levels," ")
     ranks=commodore+admiral+grandAdmiral
     if (ranks>1 || (commodore && observedLevel!=4) || (admiral && observedLevel!=5) ||

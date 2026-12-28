@@ -1,0 +1,17 @@
+sh166_end = {
+    remove_country_flag = sh166_save
+    remove_country_flag = sh166_push
+    remove_country_flag = sh166_deadline
+    remove_country_flag = sh166_response
+    remove_country_flag = sh166_hidden
+    remove_country_flag = sh166_expansion
+    set_timed_country_flag = { flag = sh166_rest days = 360 }
+    log = "SIHAI166 END country=\\[Root.GetName]"
+}
+sh166_release = {
+    remove_country_flag = sh166_save
+    remove_country_flag = sh166_deadline
+    set_timed_country_flag = { flag = sh166_push days = 180 }
+    set_timed_country_flag = { flag = sh166_deadline days = 150 }
+    log = "SIHAI166 PUSH country=\\[Root.GetName]"
+}

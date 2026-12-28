@@ -1,0 +1,139 @@
+"""RC28. Adjust only the private collection's existing ship and buffer entries.
+
+Run on the freshly generated profile after verifying the base food and hull
+edits. 4.6.2 common/ai_budget/00_README.txt describes desired_min as a target
+and weight as a relative share. Neither is an order or a payment.
+"""
+from prepare_dpe46 import block, compact, need
+from prepare_stellar90 import intel_factors
+
+
+# resource, Stellar predicate prefix, native buffer state and extra target
+INPUTS = (
+    ('01_alloys_budget', 'alloys', 'alloy', 'no', '0.0', 150),
+    ('00_food_budget', 'food', 'food', 'yes', '0.3', 225),
+    ('00_minerals_budget', 'minerals', 'mineral', 'yes', '0.05', 225),
+)
+ROUTE = 'common/scripted_triggers/sihai_mask80_route.txt'
+
+
+def _rules(navy, stage):
+    # The flag alone is never permission. Re-evaluate the mandate and the
+    # primary material when the AI reads its budget, including after a reload.
+    # Existing reserves and emergency orders have priority over this plan.
+    return f"""
+sh166_{navy}_{stage} = {{
+    has_country_flag = sh166_{stage}
+    is_ai = yes
+    is_at_war = no
+    NOT = {{ has_country_flag = sh_mask121_response }}
+    sh166_{navy} = yes
+    stellarai_{navy}_navy = yes
+    stellarai_managed_empire = yes
+    stellarai_energy_critical = no
+    stellarai_economic_crisis = no
+    stellarai_war_fleet_push = no
+    sh128_alarm = no
+    sh166_{stage}_live = yes
+}}
+"""
+
+
+def _buffer(entry, resource, navy, active, weight, amount):
+    key = resource + '_expenditure_buffer'
+    expected = (key+'={resource='+resource+'type=expenditurecategory=buffer'
+                'potential={always='+active+'}weight={weight='+weight+'}}')
+    need(compact(entry) == expected, 'Review stock buffer '+resource)
+    # Food and mineral buffers already carry a nonzero share. Do not cap or
+    # redistribute their ordinary savings. The normally inactive alloy buffer
+    # gets a small share only during this mandate, bounded by the same target.
+    cap = ''
+    if navy == 'alloy':
+        entry = entry.replace(block(entry, 'potential'),
+                              '    potential = { sh166_alloy_save = yes }')
+        entry = entry.replace(block(entry, 'weight'), '    weight = { weight = 0.05 }')
+        cap = '    desired_max = { base = '+str(amount)+' }\n'
+    return entry[:-1] + f"""    desired_min = {{
+        base = 0
+        modifier = {{ add = {amount} sh166_{navy}_save = yes }}
+    }}
+""" + cap + '}'
+
+
+def _ships(entry, navy, routine=False):
+    # Food has an additional Stellar readiness budget. Its normal intelligence
+    # multipliers and those of the base budget are complementary. Scale both
+    # additive rows once: 1.45*(base+routine). Scaling only the smaller base
+    # while removing the routine bonus can reduce the aggregate ship weight.
+    weight = block(entry, 'weight')
+    need('type=expenditurecategory=ships' in compact(entry)
+         and weight.count('sh128_ship_bias = yes') == 5,
+         'Review ship spending for '+navy)
+    guard = ('has_country_flag = sh_any_assessment stellarai_war_fleet_push = no '
+             'stellarai_fleet_readiness_focus = no ') if navy == 'food' and not routine else ''
+    revised = weight
+    for marker in intel_factors(navy, guard):
+        need(revised.count(marker) == 1, 'Review ordinary intelligence share '+navy)
+        revised = revised.replace(marker, marker[:-1]+'sh166_'+navy+'_push = no }', 1)
+    revised = (revised[:-1]+'    modifier = { factor = 1.45 sh166_'+navy+
+               '_push = yes }\n    }')
+    need(revised.count('sh166_'+navy+'_push = no') == 5 and
+         revised.count('sh166_'+navy+'_push = yes') == 1,
+         'Overlapping mobilization shares '+navy)
+    return entry.replace(weight, revised, 1)
+
+
+def prepare(base):
+    """Patch checked blocks in a new local profile and preserve every other byte."""
+    need(not base.is_symlink() and not (base/'descriptor.mod').exists(),
+         'Require a new, unregistered collection')
+    # sh166_room is the single owner of cross-module priority. If it ever
+    # changes, check the resulting stack before generating a player build.
+    core = (base/'common/scripted_triggers/sihai_reserve166.txt').read_text(encoding='utf-8-sig')
+    room = compact(block(core, 'sh166_room'))
+    prior = ('sh_refit28_build', 'sh_refit28_upgrade', 'sh_w30_ship', 'sh_arm43_ready',
+             'sh_dispatch28_fund', 'sh_mask80_orders', 'sh_trend_patrol', 'sh_trend_ports')
+    need(all('has_country_flag='+flag in room for flag in prior)
+         and all('sh166_room=yes' in compact(block(core, 'sh166_'+stage+'_live'))
+                 for stage in ('save', 'push')), 'Review naval priority before mobilization')
+    updates = {}
+
+    def stage(rel, edits):
+        path = base/rel
+        need(not path.is_symlink() and path.is_file() and path.stat().st_nlink == 1
+             and path.resolve().is_relative_to(base.resolve()), 'Review budget input '+rel)
+        raw = path.read_bytes()
+        source = raw.decode('utf-8-sig').replace('\r\n', '\n')
+        need('sh166_' not in source, 'Repeated reserve pass '+rel)
+        newline = b'\r\n' if b'\r\n' in raw else b'\n'
+        result = raw
+        restore = []
+        for key, change in edits:
+            old = block(source, key)
+            new = change(old)
+            before, after = (s.encode('utf-8').replace(b'\n', newline) for s in (old, new))
+            need(result.count(before) == 1 and after not in result, 'Ambiguous budget '+key)
+            result = result.replace(before, after, 1)
+            restore.append((after, before))
+        check = result
+        for after, before in reversed(restore):
+            need(check.count(after) == 1, 'Ambiguous updated budget '+rel)
+            check = check.replace(after, before, 1)
+        need(check == raw, 'Unexpected budget edits '+rel)
+        updates[path] = result
+
+    rules = ''
+    for leaf, resource, navy, active, weight, amount in INPUTS:
+        rules += _rules(navy, 'save') + _rules(navy, 'push')
+        stage('common/ai_budget/'+leaf+'.txt', (
+            (resource+'_expenditure_buffer',
+             lambda old: _buffer(old, resource, navy, active, weight, amount)),
+            (resource+'_expenditure_ships', lambda old: _ships(old, navy)),
+        ))
+    stage('common/ai_budget/stellarai_strategy_budgets.txt', (
+        ('stellarai_food_routine_ships', lambda old: _ships(old, 'food', routine=True)),
+    ))
+    stage(ROUTE, (('sh_mask80_route', lambda old: old+'\n'+rules),))
+    for path, data in updates.items():
+        path.write_bytes(data)
+        need(path.read_bytes() == data, 'Unexpected reserve output '+path.name)

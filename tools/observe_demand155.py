@@ -12,7 +12,7 @@ from prepare_hull138 import SOURCES, CAPITAL, _modifier
 from prepare_stellar90 import intel_factors, patrol_factor
 
 
-def witness(label, windows):
+def witness(label, windows, *, prefix='SIHAI155'):
     # The OR is true whether or not the debug trigger returns true. The
     # time gate is evaluated first. No extra event, effect or flag writer.
     guards = ' '.join('timed_flag_days_left = { flag = %s value > %d }' %
@@ -20,7 +20,7 @@ def witness(label, windows):
     # Script values parse square brackets as macro syntax, even in log strings.
     # Count those evaluations without assigning them to an invented country.
     scope = ' source=ship_minimum' if label.startswith('min_') else ' country=[This.GetName]'
-    return (' OR = { NOR = { '+guards+' } log = "SIHAI155 READ '+label+
+    return (' OR = { NOR = { '+guards+' } log = "'+prefix+' READ '+label+
             scope+'" always = yes }')
 
 
@@ -29,12 +29,31 @@ def observed(source, addition):
     return source[:end]+addition+' '+source[end:]
 
 
-def insert(text, marker, label, windows):
+def insert(text, marker, label, windows, *, prefix='SIHAI155'):
     need(text.count(marker)==1, 'Review naval read site '+label)
-    return text.replace(marker,observed(marker,witness(label,windows)),1)
+    return text.replace(marker,observed(marker,witness(label,windows,prefix=prefix)),1)
+
+
+def reserve_sites(mod):
+    # Six predicates across seven rows. Food has two additive ship budgets.
+    if 'SIHAI COLLECTION 1.1.0 RC28"' not in (mod/'events/sihai_start.txt').read_text(encoding='utf-8-sig'):
+        return {}
+    sites = {
+        leaf: {
+            'save': ('modifier = { add = '+amount+' sh166_'+material+'_save = yes }',390),
+            'push': ('modifier = { factor = 1.45 sh166_'+material+'_push = yes }',180),
+        }
+        for leaf,material,amount in (('01_alloys_budget','alloy','150'),
+                                     ('00_food_budget','food','225'),
+                                     ('00_minerals_budget','mineral','225'))
+    }
+    sites['stellarai_strategy_budgets'] = {'push': sites['00_food_budget']['push']}
+    return sites
 
 
 def check_sites(mod):
+    reserve=reserve_sites(mod)
+    reserve_reads=0
     expected={'share_'+name for _,hulls in SOURCES.values() for name in hulls}
     expected.update('min_'+name for name in ('colonizer',*(item[0] for item in CAPITAL.values())))
     for tag,materials in (('commit','alloys minerals food'),('intel','alloys minerals food food_base'),
@@ -45,6 +64,13 @@ def check_sites(mod):
     refs=Counter()
     for path in mod.rglob('*.txt'):
         raw=path.read_bytes()
+        if b'SIHAI166 READ ' in raw:
+            need(path.parent == mod/'common/ai_budget' and path.stem in reserve
+                 and raw.count(b'SIHAI166 READ ')==len(reserve[path.stem]), 'Misplaced RC28 budget evidence')
+            for stage,(marker,life) in reserve[path.stem].items():
+                probe=witness(stage,(('sh166_'+stage,life),),prefix='SIHAI166')
+                need(raw.count(observed(marker,probe).encode())==1, 'Review budget read gate '+stage)
+                reserve_reads+=1
         if b'SIHAI155 READ ' not in raw and b'sh155_read_' not in raw:
             continue
         text=raw.decode('utf-8-sig')
@@ -63,11 +89,13 @@ def check_sites(mod):
     need(seen==Counter(expected),'Missing or duplicate naval read sites')
     need(refs==Counter((section,key[4:]) for section in ('script_values','ship_sizes')
                        for key in expected if key.startswith('min_')), 'Repeated or missing ship target reader')
-    return len(expected)
+    need(reserve_reads==sum(map(len,reserve.values())),'Missing reserve or mobilization budget read sites')
+    return len(expected)+reserve_reads
 
 
 def instrument(mod):
     common=mod/'common'
+    reserve=reserve_sites(mod)
     refit=(('sh_refit28_build',90),)
     commit=(('sh_w30_ship',150),('sh_arm43_ready',120))
     intel=(('sh_any_assessment',735),)
@@ -81,10 +109,14 @@ def instrument(mod):
     ):
         path=common/'ai_budget'/(leaf+'.txt')
         text=path.read_text(encoding='utf-8')
+        for stage,(marker,life) in reserve.get(leaf,{}).items():
+            text=insert(text,marker,stage,(('sh166_'+stage,life),),prefix='SIHAI166')
         base='stellarai_war_fleet_push = no stellarai_fleet_readiness_focus = no'
         condition='' if navy else 'has_country_flag = sh_any_assessment '+base+' '
-        text=insert(text,intel_factors(navy or 'food',condition)[0],
-                    'intel_'+material,intel)
+        marker=intel_factors(navy or 'food',condition)[0]
+        if reserve:
+            marker=marker[:-1]+'sh166_'+(navy or 'food')+'_push = no }'
+        text=insert(text,marker,'intel_'+material,intel)
         text=insert(text,patrol_factor(navy or 'food','' if navy else base+' '),
                     'patrol_'+material,(('sh_trend_patrol',55),))
         if material=='alloys':

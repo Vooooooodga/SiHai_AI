@@ -6,10 +6,8 @@ on:
     paths:
       - 'mod/**'
       - 'integrations/**'
-      - 'playtest/sihai_*.zip'
-      - 'playtest/SihaiAI-playtest.zip'
-      - 'tools/check_loading.py'
-      - 'tools/package*.py'
+      - 'playtest/Sihai-collection-kit.zip'
+      - 'tools/*.py'
       - '.github/workflows/windows.yml'
 permissions:
   contents: read
@@ -29,27 +27,14 @@ jobs:
           persist-credentials: false
       - name: Check game scripts
         run: python -B tools/check_loading.py
-      - name: Package the current mod
-        run: python -B tools/package_playtest.py SihaiAI.zip
-      - name: Check optional first-party downloads
-        run: python -B tools/package_integrations.py checked-options --compare
-      - name: Compare player download with local package
-        shell: bash
-        run: |
-          python -B - <<'PY'
-          from zipfile import ZipFile
-          with ZipFile("SihaiAI.zip") as built, ZipFile("playtest/SihaiAI-playtest.zip") as public:
-              if built.namelist() != public.namelist():
-                  raise SystemExit("The player ZIP has a different file list")
-              for name in built.namelist():
-                  if built.read(name) != public.read(name):
-                      raise SystemExit(f"Player ZIP differs at {name}")
-              print(f"Matched all {len(built.namelist())} packaged files")
-          PY
+      - name: Build the collection generator from this checkout
+        run: python -B tools/package_collection.py CollectionKit.zip
+      - name: Check the published generator, core and all five first-party adapters
+        run: python -B tools/check_collection_kit.py CollectionKit.zip
       - uses: actions/upload-artifact@v4
         if: runner.os == 'Linux'
         with:
-          name: SihaiAI
-          path: SihaiAI.zip
+          name: SihaiCollectionKit
+          path: CollectionKit.zip
           if-no-files-found: error
           compression-level: 0

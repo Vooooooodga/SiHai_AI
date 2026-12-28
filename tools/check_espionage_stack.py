@@ -391,7 +391,8 @@ def check_final_menus(game, root, order):
                 'modifier={sh114_can_probe=yessh114_security=yesfactor=3}'
                 'modifier={sh114_can_probe=yessh114_security=nosh114_market=yesfactor=2}'
                 'modifier={sh114_can_probe=yessh124_gap=yesfactor=1.5}'
-                'modifier={sh114_context=yessh114_current=yesfactor=0.5}}'):
+                'modifier={sh114_can_probe=yessh114_security=nosh114_market=nosh124_gap=nosh166_verify=yesfactor=1.5}'
+                'modifier={sh114_context=yessh114_current=yessh166_verify=nofactor=0.5}}'):
         raise ValueError('Review direct investigation factors and nomination priority')
     if ''.join(policies['fix_chance_10'].split()) != 'weight={base=10}':
         raise ValueError('Review upstream gather fallback score')
@@ -412,6 +413,13 @@ def check_direct_pauses(source):
     if rules['sh124_gap'] != ('sh114_security = no sh114_market = no owner = { OR = { '
                               +' '.join(guards)+' } }'):
         raise ValueError('Fallback must honor each pause independently')
+    if rules.get('sh166_verify') != (
+            'owner = { has_country_flag = sh166_watch has_country_flag = sh166_watch@prev.target '
+            'NOT = { has_country_flag = sh130_pause_fleet@prev.target } is_neighbor_of = prev.target '
+            'OR = { AND = { has_country_flag = sh166_b has_country_flag = sh166_b@prev.target } '
+            'AND = { NOT = { has_country_flag = sh166_b } has_country_flag = sh166_a@prev.target } } '
+            'sh166_watch_live = yes }'):
+        raise ValueError('Verify the observer, contact, generation and fleet question pause')
     if any('sh130_pause_' in rules[key] for key in ('sh114_context','sh114_can_probe','sh79_network')):
         raise ValueError('Ordinary investigation pause applied to a shared gate')
 

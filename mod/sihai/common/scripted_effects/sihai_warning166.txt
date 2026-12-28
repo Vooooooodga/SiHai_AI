@@ -1,0 +1,89 @@
+# ROOT observer, THIS neighbour. No changes on the candidate. Calling
+# scopes use the dated report, never create a fresh intel observation.
+sh166_bind = {
+    root = {
+        remove_country_flag = sh166_a@prev
+        remove_country_flag = sh166_b@prev
+        remove_country_flag = sh166_watch@prev
+        remove_country_flag = sh166_alert@prev
+        if = {
+            limit = { has_country_flag = sh166_b }
+            set_timed_country_flag = { flag = sh166_b@prev days = 385 }
+        }
+        else = { set_timed_country_flag = { flag = sh166_a@prev days = 385 } }
+    }
+    if = {
+        limit = { sh166_fleet = no }
+        log = "SIHAI166 CLUE industry country=\\[Root.GetName] target=\\[This.GetName]"
+    }
+    else_if = {
+        limit = { root = { has_country_flag = sh_trend69_cut@prev } }
+        log = "SIHAI166 CLUE local_loss country=\\[Root.GetName] target=\\[This.GetName]"
+    }
+    else_if = {
+        limit = { root = { has_country_flag = sh_trend69_race@prev } }
+        log = "SIHAI166 CLUE race country=\\[Root.GetName] target=\\[This.GetName]"
+    }
+    else = { log = "SIHAI166 CLUE fleet country=\\[Root.GetName] target=\\[This.GetName]" }
+}
+
+# Once per annual review. Minimum spacing also protects A/B reuse if
+# multiple callbacks occur after a load. 2 x 193 > 385 game days.
+sh166_assess = {
+    if = {
+        limit = {
+            sh_028_active = yes
+            is_same_value = root
+            NOT = { has_country_flag = sh166_recent }
+        }
+        if = {
+            limit = { OR = { has_country_flag = sh166_watch has_country_flag = sh166_alert } }
+            every_neighbor_country = {
+                limit = {
+                    root = { OR = { has_country_flag = sh166_alert@prev has_country_flag = sh166_watch@prev } }
+                }
+                root = {
+                    remove_country_flag = sh166_alert@prev
+                    remove_country_flag = sh166_watch@prev
+                    remove_country_flag = sh166_a@prev
+                    remove_country_flag = sh166_b@prev
+                }
+            }
+            remove_country_flag = sh166_watch
+            remove_country_flag = sh166_alert
+        }
+        if = {
+            limit = { has_country_flag = sh166_b }
+            remove_country_flag = sh166_b
+        }
+        else = { set_timed_country_flag = { flag = sh166_b days = 385 } }
+        set_timed_country_flag = { flag = sh166_recent days = 193 }
+        if = {
+            limit = { has_country_flag = sh_any_assessment is_at_war = no is_nomadic = no }
+            random_neighbor_country = {
+                limit = { sh166_contact = yes sh166_danger = yes }
+                sh166_bind = yes
+                root = {
+                    set_timed_country_flag = { flag = sh166_alert days = 385 }
+                    set_timed_country_flag = { flag = sh166_alert@prev days = 385 }
+                }
+                log = "SIHAI166 ALERT country=\\[Root.GetName] target=\\[This.GetName]"
+            }
+            if = {
+                limit = { NOT = { has_country_flag = sh166_alert } }
+                random_neighbor_country = {
+                    limit = {
+                        sh166_contact = yes
+                        OR = { sh166_fleet = yes sh166_industry = yes }
+                    }
+                    sh166_bind = yes
+                    root = {
+                        set_timed_country_flag = { flag = sh166_watch days = 385 }
+                        set_timed_country_flag = { flag = sh166_watch@prev days = 385 }
+                    }
+                    log = "SIHAI166 WATCH country=\\[Root.GetName] target=\\[This.GetName]"
+                }
+            }
+        }
+    }
+}

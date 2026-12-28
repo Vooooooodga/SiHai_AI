@@ -1,0 +1,108 @@
+namespace = sihaiwater
+
+# Only one pending purpose. An observation can justify inquiry, never a
+# defensive spend without additional evidence. Do not refresh a live peer.
+country_event = {
+    id = sihaiwater.16601
+    hide_window = yes
+    is_triggered_only = yes
+    trigger = {
+        has_global_flag = sh_runtime40_ready
+        has_country_flag = sh_stellar79
+        sh_028_active = yes
+        is_nomadic = no
+        is_at_war = no
+        NOR = { has_country_flag = sh166_save has_country_flag = sh166_push }
+    }
+    immediate = {
+        # A missed monthly review can leave a longer-lived reason behind.
+        remove_country_flag = sh166_response
+        remove_country_flag = sh166_hidden
+        remove_country_flag = sh166_expansion
+        remove_country_flag = sh166_deadline
+        sh166_assess = yes
+        if = {
+            limit = {
+                NOT = { has_country_flag = sh166_rest }
+                sh166_room = yes
+                sh150_muster_yard = yes
+            }
+            if = {
+                limit = { sh166_alert_live = yes }
+                set_timed_country_flag = { flag = sh166_response days = 570 }
+                log = "SIHAI166 MOTIVE response country=[Root.GetName]"
+            }
+            else_if = {
+                limit = { sh_mask80_hidden = yes }
+                set_timed_country_flag = { flag = sh166_hidden days = 570 }
+                log = "SIHAI166 MOTIVE hidden country=[Root.GetName]"
+            }
+            else_if = {
+                limit = { sh166_frontier = yes }
+                set_timed_country_flag = { flag = sh166_expansion days = 570 }
+                log = "SIHAI166 MOTIVE frontier country=[Root.GetName]"
+            }
+            if = {
+                limit = { sh166_still = yes }
+                if = {
+                    limit = { sh166_ready = yes }
+                    sh166_release = yes
+                }
+                else = {
+                    set_timed_country_flag = { flag = sh166_save days = 390 }
+                    set_timed_country_flag = { flag = sh166_deadline days = 360 }
+                    log = "SIHAI166 SAVE country=[Root.GetName]"
+                }
+            }
+        }
+    }
+}
+
+# A month of slack keeps the last review observable; the grant is bounded
+# even on a missed review. A longer campaign must win a fresh annual bid.
+country_event = {
+    id = sihaiwater.16602
+    hide_window = yes
+    is_triggered_only = yes
+    trigger = { OR = { has_country_flag = sh166_save has_country_flag = sh166_push } }
+    immediate = {
+        if = {
+            limit = {
+                OR = {
+                    NOT = { has_global_flag = sh_runtime40_ready }
+                    sh166_room = no
+                    sh166_still = no
+                    sh150_muster_yard = no
+                    AND = { has_country_flag = sh166_save has_country_flag = sh166_push }
+                }
+            }
+            log = "SIHAI166 STOP changed country=[Root.GetName]"
+            sh166_end = yes
+        }
+        else_if = {
+            limit = { has_country_flag = sh166_save sh166_ready = yes }
+            sh166_release = yes
+        }
+        else_if = {
+            limit = { NOT = { has_country_flag = sh166_deadline } }
+            log = "SIHAI166 STOP timeout country=[Root.GetName]"
+            sh166_end = yes
+        }
+        else_if = {
+            limit = { has_country_flag = sh166_push sh166_floor = no }
+            log = "SIHAI166 STOP floor country=[Root.GetName]"
+            sh166_end = yes
+        }
+    }
+}
+
+country_event = {
+    id = sihaiwater.16603
+    hide_window = yes
+    is_triggered_only = yes
+    trigger = { OR = { has_country_flag = sh166_save has_country_flag = sh166_push } }
+    immediate = {
+        log = "SIHAI166 STOP war country=[Root.GetName]"
+        sh166_end = yes
+    }
+}

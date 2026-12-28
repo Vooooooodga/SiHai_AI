@@ -843,6 +843,12 @@ def trace_probe(mod):
         lines=['if = { limit = { sh86_link = yes }']
         for kind,label in kinds:
             lines.append('if = { limit = { has_espionage_type = '+kind+' } spynetwork.target = { log = "SIHAI122 OP '+phase+'_'+label+' '+pair+'" } }')
+        if phase == 'created':
+            # Match the real network and current pair before sh86_observe
+            # consumes a mandate. Creation does not prove which weight won.
+            lines.append('if = { limit = { has_espionage_type = operation_gather_information '
+                         'spynetwork = { sh166_verify = yes } } spynetwork.target = { '
+                         'log = "SIHAI166 PROBE country=[Root.Owner.GetName] target=[This.GetName]" } }')
         for axis in ('relative_fleet','diplomatic_pacts'):
             lines.append('if = { limit = { owner = { sh_trend_fresh = { PEER = root.spynetwork.target INTEL = '+axis+' } } } spynetwork.target = { log = "SIHAI122 VIEW '+phase+'_'+axis+'_fresh '+pair+'" } }')
             lines.append('else = { spynetwork.target = { log = "SIHAI122 VIEW '+phase+'_'+axis+'_unknown '+pair+'" } }')

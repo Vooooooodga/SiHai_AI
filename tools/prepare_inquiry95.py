@@ -210,6 +210,21 @@ sh114_can_probe = {
     has_available_spy_power >= 10
     owner = { sh_deficit = no sh_mode30_alarm = no }
 }
+# Verify only this network's WATCH. A rotating pair protects against a
+# former neighbour carrying an older, still unexpired target mark.
+sh166_verify = {
+    owner = {
+        has_country_flag = sh166_watch
+        has_country_flag = sh166_watch@prev.target
+        NOT = { has_country_flag = sh130_pause_fleet@prev.target }
+        is_neighbor_of = prev.target
+        OR = {
+            AND = { has_country_flag = sh166_b has_country_flag = sh166_b@prev.target }
+            AND = { NOT = { has_country_flag = sh166_b } has_country_flag = sh166_a@prev.target }
+        }
+        sh166_watch_live = yes
+    }
+}
 """
     need('sh114_' not in gates, 'Duplicate network context')
     entries[triggers] += direct.encode()
@@ -219,7 +234,8 @@ sh114_can_probe = {
                        '        modifier = { sh114_can_probe = yes sh114_security = yes factor = 3 }\n'
                        '        modifier = { sh114_can_probe = yes sh114_security = no sh114_market = yes factor = 2 }\n'
                        '        modifier = { sh114_can_probe = yes sh124_gap = yes factor = 1.5 }\n'
-                       '        modifier = { sh114_context = yes sh114_current = yes factor = 0.5 }\n    }\n}\n').encode()
+                       '        modifier = { sh114_can_probe = yes sh114_security = no sh114_market = no sh124_gap = no sh166_verify = yes factor = 1.5 }\n'
+                       '        modifier = { sh114_context = yes sh114_current = yes sh166_verify = no factor = 0.5 }\n    }\n}\n').encode()
     # Multipliers leave an upstream zero score at zero. No change to the
     # separate partner selector, budgets, operation costs or target_value.
     invader = '\n\t\tmodifier = { exists = owner exists = target owner = { sh_mask121_invader = { PEER = prev.target } NOT = { sh_trend_fresh = { PEER = prev.target INTEL = relative_fleet } } } factor = 2 }\n\t'
