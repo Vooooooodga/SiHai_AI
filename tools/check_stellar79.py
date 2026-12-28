@@ -250,6 +250,27 @@ def check_fleet_evidence(route, budgets):
          'Review monthly pause, original deadline and resumed spending')
     for transition in ('sh166_end', 'sh166_release'):
         contains(one(release, transition), 'remove_country_flag = sh190_spare remove_country_flag = sh190_wait')
+    # A failed stock target changes one later savings share. It cannot
+    # carry forward permission to build, a deadline or a foreign target.
+    contains(opening, 'flag = sh166_last_lot days = 325 } sh197_start = yes')
+    contains(review, 'limit = { NOT = { has_country_flag = sh166_deadline } } sh197_elapsed = yes')
+    contains(one(release, 'sh197_elapsed'),
+             'timed_flag_days_left = { flag = sh166_save value < 31 }',
+             'sh166_ready = no sh166_bid_open = yes')
+    contains(one(release, 'sh197_begin'), 'flag = sh197_retry_$NAVY$ days = 180',
+             'has_country_flag = sh197_miss_$NAVY$')
+    contains(one(release, 'sh197_shortfall'), 'flag = sh197_miss_$NAVY$ days = 1080')
+    for material, good in (('alloy','alloys'), ('food','food'), ('mineral','minerals')):
+        args = ' = { NAVY = '+material+' GOOD = '+good+' }'
+        contains(one(release, 'sh197_start'), 'sh197_begin'+args)
+        contains(one(release, 'sh197_elapsed'), 'has_country_flag = sh197_track_'+material+
+                 ' sh166_'+material+' = yes } sh197_shortfall'+args)
+    contains(one(release, 'sh166_end'), 'sh197_clear_run = yes')
+    contains(one(release, 'sh166_release'), compact(one(release, 'sh197_clear_run')))
+    contains(opening, 'limit = { sh166_ready = yes } sh166_release = yes sh197_forget = yes')
+    contains(one(release, 'sh197_start'), 'sh197_forget = yes')
+    contains(one(event(CORE, 'sihaiwater.16603'), 'immediate'),
+             'sh197_forget = yes if = { limit = { OR = { has_country_flag = sh166_save has_country_flag = sh166_push } }')
     # All three buyer branches return to the same country synchronously.
     # The receipt can accelerate a qualified SAVE, never open a new plan.
     settled = compact(one(release, 'sh195_filled'))

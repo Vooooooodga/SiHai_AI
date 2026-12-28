@@ -56,8 +56,26 @@ def reserve_sites(mod):
     return sites
 
 
+def retry_sites(mod, reserve):
+    # Older observers have the SAVE and PUSH rows without a retry weight.
+    if not reserve:
+        return {}
+    from prepare_reserve166 import INPUTS, retry_modifier
+    sites = {}
+    for leaf, good, navy, _, _ in INPUTS:
+        text = (mod/'common/ai_budget'/(leaf+'.txt')).read_text(encoding='utf-8-sig')
+        if 'sh197_retry_' in text:
+            sites[leaf] = (good, retry_modifier(navy), (('sh197_retry_'+navy, 180),))
+    events = (mod/'events/sihai_reserve166.txt').read_text(encoding='utf-8-sig')
+    expected = len(INPUTS) if 'sh197_start = yes' in events else 0
+    need(len(sites) == expected, 'Reserve retry events and budgets disagree')
+    return sites
+
+
 def check_sites(mod):
     reserve=reserve_sites(mod)
+    retries=retry_sites(mod, reserve)
+    retry_reads=0
     reserve_reads=0
     expected={'share_'+name for _,hulls in SOURCES.values() for name in hulls}
     expected.update('min_'+name for name in ('colonizer',*(item[0] for item in CAPITAL.values())))
@@ -69,6 +87,15 @@ def check_sites(mod):
     refs=Counter()
     for path in mod.rglob('*.txt'):
         raw=path.read_bytes()
+        if b'SIHAI197 READ ' in raw:
+            need(path.parent == mod/'common/ai_budget' and path.stem in retries
+                 and raw.count(b'SIHAI197 READ ')==1, 'Misplaced reserve retry evidence')
+            good, marker, windows = retries[path.stem]
+            buffer = block(raw.decode('utf-8-sig'), good+'_expenditure_buffer')
+            probe = witness(good, windows, prefix='SIHAI197')
+            need(block(buffer, 'weight').count(observed(marker, probe)) == 1,
+                 'Review reserve retry weight and read gate '+good)
+            retry_reads += 1
         if b'SIHAI166 READ ' in raw:
             need(path.parent == mod/'common/ai_budget' and path.stem in reserve
                  and raw.count(b'SIHAI166 READ ')==len(reserve[path.stem]), 'Misplaced budget evidence')
@@ -95,12 +122,14 @@ def check_sites(mod):
     need(refs==Counter((section,key[4:]) for section in ('script_values','ship_sizes')
                        for key in expected if key.startswith('min_')), 'Repeated or missing ship target reader')
     need(reserve_reads==sum(map(len,reserve.values())),'Missing reserve or mobilization budget read sites')
-    return len(expected)+reserve_reads
+    need(retry_reads==len(retries), 'Missing reserve retry budget read sites')
+    return len(expected)+reserve_reads+retry_reads
 
 
 def instrument(mod):
     common=mod/'common'
     reserve=reserve_sites(mod)
+    retries=retry_sites(mod, reserve)
     refit=(('sh_refit28_build',90),)
     commit=(('sh_w30_ship',150),('sh_arm43_ready',120))
     intel=(('sh_any_assessment',735),)
@@ -116,6 +145,9 @@ def instrument(mod):
         text=path.read_text(encoding='utf-8')
         for stage,(marker,life) in reserve.get(leaf,{}).items():
             text=insert(text,marker,stage,(('sh166_'+stage,life),),prefix='SIHAI166')
+        if leaf in retries:
+            good, marker, windows = retries[leaf]
+            text=insert(text,marker,good,windows,prefix='SIHAI197')
         base='stellarai_war_fleet_push = no stellarai_fleet_readiness_focus = no'
         condition='' if navy else 'has_country_flag = sh_any_assessment '+base+' '
         marker=intel_factors(navy or 'food',condition)[0]

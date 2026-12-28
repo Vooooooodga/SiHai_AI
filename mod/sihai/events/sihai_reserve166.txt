@@ -85,6 +85,8 @@ country_event = {
                 if = {
                     limit = { sh166_ready = yes }
                     sh166_release = yes
+                    # Direct mobilization bypasses the new SAVE entry.
+                    sh197_forget = yes
                 }
                 else = {
                     set_timed_country_flag = { flag = sh166_save days = 390 }
@@ -92,6 +94,7 @@ country_event = {
                     set_timed_country_flag = { flag = sh190_spare days = 325 }
                     # One paid fill per mandate, leaving a full monthly review.
                     set_timed_country_flag = { flag = sh166_last_lot days = 325 }
+                    sh197_start = yes
                     if = {
                         limit = { sh_mode30_civil = no sh166_edge_gap = yes }
                         log = "SIHAI166 GAP country=[Root.GetName]"
@@ -198,6 +201,7 @@ country_event = {
         # last payment and expiry coincide the deadline wins.
         else_if = {
             limit = { NOT = { has_country_flag = sh166_deadline } }
+            sh197_elapsed = yes
             log = "SIHAI166 STOP timeout country=[Root.GetName]"
             sh166_end = yes
         }
@@ -234,10 +238,23 @@ country_event = {
     id = sihaiwater.16603
     hide_window = yes
     is_triggered_only = yes
-    trigger = { OR = { has_country_flag = sh166_save has_country_flag = sh166_push } }
+    trigger = {
+        OR = {
+            has_country_flag = sh166_save
+            has_country_flag = sh166_push
+            has_country_flag = sh197_miss_alloy
+            has_country_flag = sh197_miss_food
+            has_country_flag = sh197_miss_mineral
+        }
+    }
     immediate = {
-        log = "SIHAI166 STOP war country=[Root.GetName]"
-        sh166_end = yes
+        sh197_forget = yes
+        # Forgetting an earlier attempt does not create a new cooldown.
+        if = {
+            limit = { OR = { has_country_flag = sh166_save has_country_flag = sh166_push } }
+            log = "SIHAI166 STOP war country=[Root.GetName]"
+            sh166_end = yes
+        }
     }
 }
 

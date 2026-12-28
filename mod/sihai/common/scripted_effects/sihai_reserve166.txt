@@ -1,4 +1,97 @@
+# The country can remember one shortfall. It stores no foreign identity,
+# budget entitlement or offer. Only a new, independently approved SAVE
+# can try a larger share, once, on the same input and for the same motive.
+sh197_forget = {
+    remove_country_flag = sh197_miss_alloy
+    remove_country_flag = sh197_miss_food
+    remove_country_flag = sh197_miss_mineral
+    remove_country_flag = sh197_was_hidden
+    remove_country_flag = sh197_was_response
+    remove_country_flag = sh197_was_frontier
+}
+sh197_clear_run = {
+    remove_country_flag = sh197_track_alloy
+    remove_country_flag = sh197_track_food
+    remove_country_flag = sh197_track_mineral
+    remove_country_flag = sh197_retry_alloy
+    remove_country_flag = sh197_retry_food
+    remove_country_flag = sh197_retry_mineral
+}
+sh197_begin = {
+    set_timed_country_flag = { flag = sh197_track_$NAVY$ days = 390 }
+    if = {
+        limit = {
+            has_country_flag = sh197_miss_$NAVY$
+            OR = {
+                AND = { has_country_flag = sh197_was_hidden has_country_flag = sh166_hidden }
+                AND = { has_country_flag = sh197_was_response has_country_flag = sh166_response }
+                AND = { has_country_flag = sh197_was_frontier has_country_flag = sh166_expansion }
+            }
+        }
+        set_timed_country_flag = { flag = sh197_retry_$NAVY$ days = 180 }
+        if = {
+            limit = { has_country_flag = sh197_retry_$NAVY$ }
+            log = "SIHAI197 RETRY $GOOD$ country=\\[Root.GetName]"
+        }
+    }
+}
+sh197_start = {
+    sh197_clear_run = yes
+    if = { limit = { sh166_alloy = yes } sh197_begin = { NAVY = alloy GOOD = alloys } }
+    else_if = { limit = { sh166_food = yes } sh197_begin = { NAVY = food GOOD = food } }
+    else_if = { limit = { sh166_mineral = yes } sh197_begin = { NAVY = mineral GOOD = minerals } }
+    sh197_forget = yes
+}
+sh197_shortfall = {
+    set_timed_country_flag = { flag = sh197_miss_$NAVY$ days = 1080 }
+    if = {
+        limit = { has_country_flag = sh166_hidden }
+        set_timed_country_flag = { flag = sh197_was_hidden days = 1080 }
+    }
+    else_if = {
+        limit = { has_country_flag = sh166_response }
+        set_timed_country_flag = { flag = sh197_was_response days = 1080 }
+    }
+    else_if = {
+        limit = { has_country_flag = sh166_expansion }
+        set_timed_country_flag = { flag = sh197_was_frontier days = 1080 }
+    }
+    log = "SIHAI197 MISS $GOOD$ country=\\[Root.GetName]"
+}
+# Called only from the normal timeout branch, after the checks for the
+# original motive, finances and shipyard. A lost deadline by itself is
+# not proof that the 360 days elapsed. Older saves have no input witness.
+sh197_elapsed = {
+    if = {
+        limit = {
+            has_country_flag = sh166_save
+            timed_flag_days_left = { flag = sh166_save value < 31 }
+            NOR = {
+                has_country_flag = sh166_deadline
+                has_country_flag = sh166_push
+                has_country_flag = sh190_wait
+                has_country_flag = sh166_rest
+            }
+            sh166_ready = no
+            sh166_bid_open = yes
+        }
+        if = {
+            limit = { has_country_flag = sh197_track_alloy sh166_alloy = yes }
+            sh197_shortfall = { NAVY = alloy GOOD = alloys }
+        }
+        else_if = {
+            limit = { has_country_flag = sh197_track_food sh166_food = yes }
+            sh197_shortfall = { NAVY = food GOOD = food }
+        }
+        else_if = {
+            limit = { has_country_flag = sh197_track_mineral sh166_mineral = yes }
+            sh197_shortfall = { NAVY = mineral GOOD = minerals }
+        }
+    }
+}
+
 sh166_end = {
+    sh197_clear_run = yes
     remove_country_flag = sh190_spare
     remove_country_flag = sh190_wait
     remove_country_flag = sh166_last_lot
@@ -12,6 +105,14 @@ sh166_end = {
     log = "SIHAI166 END country=\\[Root.GetName]"
 }
 sh166_release = {
+    # The monthly market -> refill -> receipt -> release path already
+    # has four effects. Keep cleanup inline on this shared final step.
+    remove_country_flag = sh197_track_alloy
+    remove_country_flag = sh197_track_food
+    remove_country_flag = sh197_track_mineral
+    remove_country_flag = sh197_retry_alloy
+    remove_country_flag = sh197_retry_food
+    remove_country_flag = sh197_retry_mineral
     remove_country_flag = sh190_spare
     remove_country_flag = sh190_wait
     remove_country_flag = sh166_last_lot

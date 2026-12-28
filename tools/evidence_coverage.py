@@ -156,8 +156,11 @@ def _reserve_stocks(rows, stocks=None):
 
 
 def _timeout_stock(rows, i, material, ready, events, stocks):
-    """Use only a verified SAVE timeout. The final review precedes STOP directly."""
+    """Only a matching shortfall receipt can separate the final review and STOP."""
     day = rows[i][0]
+    suffix = rows[i][1].removeprefix('SIHAI166 STOP timeout')
+    if not ready and i and rows[i-1] == (day, 'SIHAI197 MISS '+material[1]+suffix):
+        i -= 1
     last = stocks.get(i-1)
     if (not last or rows[i-1][0] != day or last[:3] != ('review', *material.groups())):
         return '到期复查缺少紧邻的同国同材料库存。'
@@ -462,6 +465,101 @@ def reserve_lots(rows):
     return out
 
 
+def _reserve_retries(rows, observed):
+    """A SAVE or direct PUSH consumes the previous lesson, even on a mismatch."""
+    if not any(msg.startswith('SIHAI197 ') for _, msg in rows):
+        return []
+    tag = re.compile(r'SIHAI197 (MISS|RETRY|READ) (alloys|food|minerals) country=([^\[\]=\x00-\x1f]+)')
+    memory, active, plans = {}, {}, {}
+    counts = Counter()
+    evaluated, detached = set(), set()
+    for i, (day, msg) in enumerate(rows):
+        if msg.startswith('SIHAI197 '):
+            m = tag.fullmatch(msg)
+            if not m or m[3].strip() != m[3] or m[3] in ('不明帝国', 'Unknown Empire', '<gone>'):
+                continue
+            action, good, country = m.groups()
+            suffix = ' country='+country
+            if action == 'MISS':
+                memory.pop(country, None)
+                if i+1 < len(rows) and rows[i+1] == (day, 'SIHAI166 STOP timeout'+suffix):
+                    counts['miss'] += 1
+                    original = plans.get(country)
+                    if original and 360 <= day-original[0] < 390:
+                        memory[country] = day, good, original[1]
+            elif action == 'READ':
+                run = active.get(country)
+                if run and good == run[1] and 0 <= day-run[0] < 32:
+                    evaluated.add(run[2])
+                else:
+                    detached.add((day, country, good))
+            else:
+                prior = memory.pop(country, None)
+                active.pop(country, None)
+                j = i+1
+                if j < len(rows) and rows[j] == (day, 'SIHAI166 GAP'+suffix):
+                    j += 1
+                if j >= len(rows) or rows[j] != (day, 'SIHAI166 SAVE'+suffix):
+                    continue
+                counts['start'] += 1
+                if (prior and prior[1] == good and 360 <= day-prior[0] < 1080 and i > 0
+                        and rows[i-1] == (day, prior[2]+suffix)):
+                    active[country] = day, good, j
+                    counts[good] += 1
+            continue
+        if msg.startswith('SIHAI169 STOCK '):
+            sample, _, country = msg.partition(' country=')
+            if country in active and sample.split()[3:4] != [active[country][1]]:
+                del active[country]
+            continue
+        if not msg.startswith(('SIHAI166 SAVE ', 'SIHAI166 PUSH ', 'SIHAI166 STOP ',
+                               'SIHAI166 MOTIVE ', 'SIHAI166 END ')):
+            continue
+        action, _, country = msg.partition(' country=')
+        plans.pop(country, None)
+        if action == 'SIHAI166 SAVE':
+            # Require the original decision even in a log segment that
+            # starts midway through a reserve. No guessing across reloads.
+            k = i-1
+            suffix = ' country='+country
+            if k >= 0 and rows[k] == (day, 'SIHAI166 GAP'+suffix):
+                k -= 1
+            if k >= 0 and rows[k][0] == day and rows[k][1].startswith('SIHAI197 RETRY '):
+                retry = tag.fullmatch(rows[k][1])
+                if retry and retry[3] == country:
+                    k -= 1
+            if k >= 0 and rows[k][0] == day:
+                motive, _, payer = rows[k][1].partition(' country=')
+                if payer == country and motive in ('SIHAI166 MOTIVE hidden', 'SIHAI166 MOTIVE frontier',
+                                                  'SIHAI166 MOTIVE response'):
+                    plans[country] = day, motive
+        if action in ('SIHAI166 SAVE', 'SIHAI166 PUSH'):
+            memory.pop(country, None)
+        run = active.get(country)
+        if not run or i == run[2]:
+            continue
+        # The 180-day modifier can end before the underlying SAVE. Follow
+        # only that plan, stopping on a new motive, opening or cancellation.
+        del active[country]
+        age = day-run[0]
+        if action == 'SIHAI166 PUSH' and 0 <= age < 360:
+            counts['push'] += 1
+            counts['read_then_push'] += run[2] in evaluated
+        elif (action.startswith('SIHAI166 STOP ') and action != 'SIHAI166 STOP floor'
+              and age < 390 and (action != 'SIHAI166 STOP timeout' or age >= 360)):
+            counts['stop'] += 1
+    linked = counts['alloys']+counts['food']+counts['minerals']
+    out = [f"储备到期未达线并留下记录 {counts['miss']} 次，再次启动储备加权 {counts['start']} 次。"
+           f"能核对上次同国、同动机、同材料记录 {linked} 次（合金 {counts['alloys']}、食物 {counts['food']}、矿物 {counts['minerals']}）。"]
+    if linked:
+        out.append(f"已配对的储备转动员 {counts['push']} 笔，再次中止 {counts['stop']} 笔，"
+                   f"结果未确认 {linked-counts['push']-counts['stop']} 笔。")
+    if evaluated or detached or (observed and linked):
+        out.append(f"已配对的储备中，前 32 天读到加权 {len(evaluated)} 笔，其中随后转入动员 {counts['read_then_push']} 笔。"
+                   f"未配对求值按同国同材料同日去重后 {len(detached)} 条。求值可能来自预览，不能证明付款或造舰。")
+    return out
+
+
 def _mobilization(rows, observed):
     """Keep directed evidence and domestic decisions separate, even on the same day."""
     labels = {
@@ -558,6 +656,7 @@ def _mobilization(rows, observed):
         else:
             track.append((day, day, action, target, 1))
     lots = reserve_lots(rows)
+    lots.extend(_reserve_retries(rows, observed))
     if not histories and not invalid:
         return ['动员跟踪　未见具名计划记录，无法判断是否启用或触发。'] + lots
 

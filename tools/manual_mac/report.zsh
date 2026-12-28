@@ -99,7 +99,7 @@ END {
   if(!(core && stellar && cco)) { print "尚未确认三项注册，请先不要进局。"; exit 1 }
 }' "$logs/setup.log" || result=1
 /usr/bin/awk '
-/\[[0-9]+\.[0-9]+\.[0-9]+\] Log effect, .*\. SIHAI[0-9]* / || /\[[0-9]+\.[0-9]+\.[0-9]+\] Log trigger, .*\. SIHAI((97|155|166) READ|166 WEIGH) / {
+/\[[0-9]+\.[0-9]+\.[0-9]+\] Log effect, .*\. SIHAI[0-9]* / || /\[[0-9]+\.[0-9]+\.[0-9]+\] Log trigger, .*\. SIHAI((97|155|166|197) READ|166 WEIGH) / {
   sub(/\r$/, "")
   match($0, /\[[0-9]+\.[0-9]+\.[0-9]+\] Log (effect|trigger),/)
   day=substr($0,RSTART+1,RLENGTH-1); sub(/\].*/, "", day)
@@ -204,6 +204,16 @@ END {
     checks131[key131]++
   }
   if (!segment) next
+  if (/Log effect, .*\. SIHAI197 (MISS|RETRY) (alloys|food|minerals) country=[^=]+$/ ||
+      /Log trigger, .*\. SIHAI197 READ (alloys|food|minerals) country=[^=]+$/) {
+    actor197=$0
+    sub(/^.*\. SIHAI197 /,"",actor197)
+    action197=substr(actor197,1,index(actor197," ")-1)
+    sub(/^.* country=/,"",actor197)
+    if (actor197 !~ /[][]/ && actor197 !~ /^(Unknown Empire|不明帝国|<gone>)$/ &&
+        !note132["seen197 " action197 SUBSEP day SUBSEP actor197]++)
+      note132["count197 " action197]++
+  }
   # Preserve adjacency across all recognized campaign records. Only
   # materialize the short receipt window following a reserve purchase.
   row195++
@@ -651,6 +661,8 @@ END {
 END {
   if (!segment) { print "未记录四海开局或读档，尚无局内行为证据。"; exit }
   if (segment!=1) print "有多个战局起点，不作单局验收。"
+  if (note132["count197 MISS"] || note132["count197 RETRY"] || note132["count197 READ"])
+    printf "储备到期未达标并记下经验 %d，后续储备采用经验 %d，读取调整后权重 %d。各项按同国同日去重，读取不代表实际支出。\n",note132["count197 MISS"],note132["count197 RETRY"],note132["count197 READ"]
   if (edition=="1.1.0 RC28" || edition=="1.1.0 RC29") {
     if (note132["annualBlocked166"])
       printf "年度评议有备战理由，但未通过冷却、财政、计划或船坞条件 %d 次。\n",note132["annualBlocked166"]

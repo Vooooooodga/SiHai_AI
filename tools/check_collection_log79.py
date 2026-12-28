@@ -8,8 +8,8 @@ import re
 
 # A trigger is never evidence of a completed effect. Only accept the
 # dedicated read marker from a trigger, not a general event or receipt.
-EFFECT = re.compile(r'\[(\d+)\.(\d+)\.(\d+)\] Log (?:effect, .*?\. (?!SIHAI(?:97 READ|166 (?:READ|WEIGH)) )|'
-                    r'trigger, .*?\. (?=SIHAI(?:(?:97|155|166) READ|166 WEIGH) ))(SIHAI(?:\d+)? .+)$')
+EFFECT = re.compile(r'\[(\d+)\.(\d+)\.(\d+)\] Log (?:effect, .*?\. (?!SIHAI(?:97 READ|166 (?:READ|WEIGH)|197 READ) )|'
+                    r'trigger, .*?\. (?=SIHAI(?:(?:97|155|166|197) READ|166 WEIGH) ))(SIHAI(?:\d+)? .+)$')
 WORKSHOP = re.compile(
     r'\[dlc\.cpp:1847\]: Could not find files for mod:\s+.*[/\\]steamapps[/\\]workshop'
     r'[/\\]content[/\\]281990[/\\]\d+[/\\]?\s*$', re.I)
@@ -777,7 +777,7 @@ def last_campaign(game, version, edition=None):
         # Preserve breaks between callback lines. The intent filter drops
         # intervening messages, which could falsely join separate decisions.
         if message.startswith(('SIHAI120 PROBE ', 'SIHAI122 OP ', 'SIHAI166 ', 'SIHAI169 ', 'SIHAI170 ', 'SIHAI NATIVE ',
-                               'SIHAI142 NAVY ', 'SIHAI147 OBS ready', 'SIHAI195 LOT ', 'SIHAI195 HOLD ')):
+                               'SIHAI142 NAVY ', 'SIHAI147 OBS ready', 'SIHAI195 LOT ', 'SIHAI195 HOLD ', 'SIHAI197 ')):
             probe_records.append((date,message))
         elif probe_records and probe_records[-1][1]:
             probe_records.append((date,''))

@@ -83,20 +83,30 @@ sh166_{navy}_{stage} = {{
 """
 
 
+def retry_modifier(navy):
+    # Keep the original budget predicate at its existing trigger depth.
+    factor = {'alloy': '1.5', 'food': '1.15', 'mineral': '1.5'}[navy]
+    return (f'modifier = {{ factor = {factor} has_country_flag = sh197_retry_{navy} '
+            f'sh166_{navy}_save = yes sh166_ready = no }}')
+
+
 def _buffer(entry, resource, navy, active, weight, amount):
     key = resource + '_expenditure_buffer'
     expected = (key+'={resource='+resource+'type=expenditurecategory=buffer'
                 'potential={always='+active+'}weight={weight='+weight+'}}')
     need(compact(entry) == expected, 'Review stock buffer '+resource)
-    # Food and mineral buffers already carry a nonzero share. Do not cap or
-    # redistribute their ordinary savings. The normally inactive alloy buffer
-    # gets a small share only during this mandate, bounded by the same target.
+    # Keep food and mineral base weights and their uncapped ordinary savings.
+    # The normally inactive alloy buffer has a cap only during this mandate.
     cap = ''
     if navy == 'alloy':
         entry = entry.replace(block(entry, 'potential'),
                               '    potential = { sh166_alloy_save = yes }')
-        entry = entry.replace(block(entry, 'weight'), '    weight = { weight = 0.05 }')
+        weight = '0.05'
         cap = '    desired_max = { base = '+str(amount)+' }\n'
+    entry = entry.replace(block(entry, 'weight'), f"""    weight = {{
+        weight = {weight}
+        {retry_modifier(navy)}
+    }}""", 1)
     return entry[:-1] + f"""    desired_min = {{
         base = 0
         modifier = {{ add = {amount} sh166_{navy}_save = yes }}

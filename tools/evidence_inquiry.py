@@ -395,15 +395,27 @@ def _probe_decision(rows, pair, day, review, verdict, handoffs, alerts):
     # SAVE or PUSH alone has no target. The named HANDOFF must agree.
     if handoffs != 1 or not steps or steps[0] != 'SIHAI166 MOTIVE response':
         return ''
-    if steps[1:2] == ['SIHAI166 GAP']:
+    # RETRY belongs only to a new SAVE. The observer can verify its
+    # material here, while the player profile omits the STOCK sample.
+    retry = re.fullmatch(r'SIHAI197 RETRY (alloys|food|minerals)', steps[1]) if len(steps) > 1 else None
+    if retry:
         steps.pop(1)
-        if steps[1:2] != ['SIHAI166 SAVE']:
-            return ''
-    if len(steps) > 2 and steps[1] == 'SIHAI166 SAVE' and re.fullmatch(
-            r'SIHAI169 STOCK save (alloys|food|minerals) [1-9]\d* (unavailable|\d+(?:\.\d+)?)', steps[2]):
-        steps.pop(2)
+    gap = steps[1:2] == ['SIHAI166 GAP']
+    if gap:
+        steps.pop(1)
+    if (retry or gap) and steps[1:2] != ['SIHAI166 SAVE']:
+        return ''
+    if len(steps) > 2 and steps[1] == 'SIHAI166 SAVE':
+        stock = re.fullmatch(r'SIHAI169 STOCK save (alloys|food|minerals) [1-9]\d* (unavailable|\d+(?:\.\d+)?)', steps[2])
+        if stock:
+            if retry and stock[1] != retry[1]:
+                return ''
+            steps.pop(2)
     if steps[1:3] == ['SIHAI166 SAVE','SIHAI166 HANDOFF save']:
         if steps[3:] in ([], ['SIHAI NATIVE PROBE1','SIHAI NATIVE SAVE1','SIHAI NATIVE DEADLINE1']):
+            if retry:
+                material = {'alloys':'合金', 'food':'食物', 'minerals':'矿物'}[retry[1]]
+                return f'已交预算评议，进入储备，采用上次{material}储备不足的经验'
             return '已交预算评议，进入储备'
     if steps[1:3] != ['SIHAI166 PUSH','SIHAI166 HANDOFF push']:
         return ''
