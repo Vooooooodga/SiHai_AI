@@ -9,6 +9,8 @@ import evidence_diplomacy
 import evidence_inquiry
 import evidence_muster
 import evidence_personality
+import evidence_coverage
+import evidence_birth
 
 
 def date(day):
@@ -326,6 +328,8 @@ def plans(rows, withdrawals):
 def main():
     parser = ArgumentParser(description=__doc__)
     parser.add_argument('log',type=Path)
+    parser.add_argument('--design-errors', action='store_true',
+                        help='同时核对该隔离新局同目录的 error.log 与建国观察时间')
     parser.add_argument('--bid-days',type=int,choices=(120,240),help='按该局实际脚本指定普通谍报提名天数')
     args = parser.parse_args()
     try:
@@ -336,7 +340,9 @@ def main():
                 raise ValueError('RC16 至 RC26 的普通调查提名期限为 240 天')
             days = 240
         print(*header,sep='\n')
-        for title, group in [('主状态',stability(rows)), ('计划',plans(rows,withdrawals)),
+        for title, group in [('决策与执行覆盖', evidence_coverage.report(rows)),
+                             ('建国和临时设计', evidence_birth.report(rows, args.log if args.design_errors else None)),
+                             ('主状态',stability(rows)), ('计划',plans(rows,withdrawals)),
                              ('外交与记忆',evidence_diplomacy.report(rows)),
                              ('调查与派遣',evidence_inquiry.report(rows, days)),
                              ('性格与军情',evidence_personality.report(rows)),

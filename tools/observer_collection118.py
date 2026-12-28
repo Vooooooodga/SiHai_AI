@@ -76,6 +76,8 @@ def prepare(game, source, dest):
     trace_quantity_targets(dest/mod)
     trace_transfers(dest/mod)
     trace_transitions(dest/mod)
+    from observe_birth163 import instrument as observe_birth
+    observe_birth(dest/mod)
     from observe_demand155 import instrument as observe_demand
     observe_demand(dest/mod)
     from observe_defence160 import instrument as observe_defence
@@ -533,12 +535,31 @@ def trace_conquest(mod):
     }
     probe='        every_neighbor_country = {\n            limit = { is_country_type = default has_communications = root root = { has_communications = prev } }\n'
     for pos,(label,test) in enumerate(checks.items()):
-        probe+='            '+('if' if pos==0 else 'else_if')+' = { limit = { '+test+' } log = "SIHAI129 POOL '+label+' [Root.GetName] / [This.GetName]" }\n'
+        probe+='            '+('if' if pos==0 else 'else_if')+' = { limit = { '+test+' } log = "SIHAI129 POOL '+label+' [Root.GetName] / [This.GetName]"'
+        if label == 'no_fleet_report':
+            # Observe both views at the actual decision date. The reverse
+            # perspective is exclusively diagnostic and never stored in-game.
+            probe+='''
+                if = { limit = { sh_w30_contact = yes } log = "SIHAI164 INTEL conflict [Root.GetName] / [This.GetName]" }
+                else = {
+                    if = { limit = { root = { has_stale_intel = { who = prev intel = relative_fleet } } }
+                        log = "SIHAI164 INTEL stale [Root.GetName] / [This.GetName]" }
+                    else = { log = "SIHAI164 INTEL missing [Root.GetName] / [This.GetName]" }
+                    if = { limit = { sh_trend_fresh = { PEER = root INTEL = relative_fleet } }
+                        log = "SIHAI164 REVERSE fresh [Root.GetName] / [This.GetName]" }
+                    else_if = { limit = { has_stale_intel = { who = root intel = relative_fleet } }
+                        log = "SIHAI164 REVERSE stale [Root.GetName] / [This.GetName]" }
+                    else = { log = "SIHAI164 REVERSE missing [Root.GetName] / [This.GetName]" }
+                }
+           '''
+        probe+=' }\n'
     probe+='            else = { log = "SIHAI129 POOL motive_or_cost [Root.GetName] / [This.GetName]" }\n        }\n'
     # Recheck only the selected neighbour, with THIS and ROOT unchanged.
     # Use the installed gate (including Stellar), minus just the new motive.
     folder=mod/'common/scripted_triggers'
     gate=block((folder/'sihai_plan.txt').read_text(encoding='utf-8-sig'),'^sh_w30_contact')
+    need('sh_trend_fresh={PEER=prevINTEL=relative_fleet}' in compact(gate),
+         'Review live intelligence condition for the mobilisation observer')
     arm='sh150_frontier_interest = { PEER = prev }'
     need(gate.count(arm)==1,'Review frontier interest in contact gate')
     former=gate.replace('sh_w30_contact','sh_watch150_former_contact',1).replace(arm,'')

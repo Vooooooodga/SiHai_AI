@@ -5,7 +5,7 @@ from pathlib import Path
 
 TOPICS = dict(fleet='军情', terms='协定', tech='科技', base='星堡',
               command='舰队指挥', industry='工业', envoy='特使')
-REVIEWS = dict(unknown='仍无军情', unresolved='无法比较', protected='已有友约',
+REVIEWS = dict(unknown='无有效军情', unresolved='无法比较', protected='已有友约',
                distant='非邻国', ineligible='资格失效', recent='沿用近期判断',
                hold='军力持平或占优', defend='转入防御判断', current='已有新鲜情报',
                still_unknown='仍不清楚')
@@ -316,7 +316,27 @@ def _dispatch(data, issues):
             yield f'{_date(day)} {label}{proof}，{result}'
 
 
-def _inquiries(data, last, issues):
+def _probe_snapshot(rows, stamp, stage):
+    # RC26 emits the operation kind, two views and the probe callback in
+    # sequence. Require the whole block, including the exact ordered pair.
+    day, i = stamp
+    if i < 3 or any(d != day for d, _ in rows[i-3:i]):
+        return ''
+    target = rows[i][1].split(' ', 3)[3]
+    if rows[i-3][1] != f'SIHAI122 OP {stage}_probe {target}':
+        return ''
+    values = []
+    for offset, field in ((2, 'relative_fleet'), (1, 'diplomatic_pacts')):
+        labels = {f'SIHAI122 VIEW {stage}_{field}_{key} {target}': label
+                  for key, label in (('fresh', '有效'), ('unknown', '无有效记录'))}
+        value = labels.get(rows[i-offset][1])
+        if not value:
+            return ''
+        values.append(value)
+    return f'（军力{values[0]}、协定{values[1]}）'
+
+
+def _inquiries(data, last, issues, rows):
     probes = data['SIHAI120 PROBE']
     due = Counter(t[0]+2 for t,p in probes if p == 'finished')
     for stamp,p in probes:
@@ -327,12 +347,17 @@ def _inquiries(data, last, issues):
         source = {'nominated':'提名匹配', 'partner':'伙伴匹配', 'outside':'提名外', 'pair_only':'仅对象吻合'}
         route = source.get(same_day[0],'未明') if len(same_day) == 1 else '来源未明'
         text = f'{_date(start[0])} 军情调查（{route}）'
+        snapshot = _probe_snapshot(rows, start, 'created')
+        if snapshot:
+            text += '，创建时'+snapshot
         if not finish:
             yield text+'，未见结束，时限未知'
         elif phase == 'cancelled':
             yield text+f'，{_date(finish[0])} 已取消'
         else:
-            yield text+f'，{_date(finish[0])} 结案'+_review(probes,finish,2,last,issues)
+            snapshot = _probe_snapshot(rows, finish, 'finished')
+            later = _review(probes,finish,2,last,issues) if due[finish[0]+2] == 1 else '，同日多次结案，未分配复查'
+            yield text+f'，{_date(finish[0])} 结案'+snapshot+later
 
     # TERMS has its own opening and ordinary cancellation, but the only
     # named successful terminal callback is shared by six operation types.
@@ -445,7 +470,7 @@ def report(rows, bid_days=None) -> list[str]:
             output.append(title+'只含敌对行动，提名后 120 天内，'+hostile)
         output.extend(title+line for line in _appointments(data,last,issues))
         output.extend(title+line for line in _dispatch(data,issues))
-        output.extend(title+line for line in _inquiries(data,last,issues))
+        output.extend(title+line for line in _inquiries(data,last,issues,rows))
     for heading,counts in [('未署名线人记录，不能归到某国',unnamed), ('未能对应的记录',issues)]:
         if counts:
             output.append(heading+'　'+'，'.join(f'{k} {v}' for k,v in counts.items()))
@@ -456,5 +481,5 @@ def report(rows, bid_days=None) -> list[str]:
             output.insert(0,'伙伴调查按派驻申请后 300 天、已有驻员提名后 120 天查找。第 150 天未见驻员不能证明先前从未派出。')
         if bid_days == 240 and any(p=='operation' for data in groups.values() for _,p in data['SIHAI117 BID']):
             output.insert(0,'按普通提名最长 240 天查找。收集情报可保持 240 天，另外五类的专项偏好只保持 120 天。')
-        output.insert(0,'按行动国 → 目标国核对。同名同日只作关联，结案不证明取得情报，复查也可能反映其他来源。')
+        output.insert(0,'按行动国 → 目标国核对。同名同日只作关联。军力和协定指当时的情报有效性。结案不证明取得情报，复查也可能反映其他来源。')
     return output

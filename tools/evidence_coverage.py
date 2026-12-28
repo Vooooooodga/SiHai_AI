@@ -1,0 +1,211 @@
+"""One RC26 campaign. Report separate observations, never inferred orders."""
+from collections import Counter, defaultdict
+import re
+
+import evidence_personality
+
+
+def _difficulty(counts):
+    levels = ('平民', '学员', '少尉', '上尉', '准将', '上将', '元帅')
+    seen = {int(m[1]) for msg in counts
+            if (m := re.fullmatch(r'SIHAI RULES ([0-6]) .+', msg))}
+    for i, label in enumerate(('commodore', 'admiral', 'grand_admiral'), 4):
+        if counts['SIHAI85 SETUP ' + label]:
+            seen.add(i)
+    if len(seen) != 1:
+        return '难度　未读到一致的档位记录，不能确认四海征服动员是否适用。'
+    level, = seen
+    prefix = f'难度　{levels[level]}（{level}）。'
+    # RC26 sh_w30_plan -> sh_w98_consider -> sh_w98_base.
+    if level > 2:
+        return prefix+'四海征服动员通过难度门槛，仍要满足其他条件。'
+    rejected = sum(n for msg, n in counts.items()
+                   if msg.startswith('SIHAI145 HEARING institution country='))
+    return (prefix+'四海征服动员要求上尉及以上。'
+            f'初筛落在制度或资格的记录共 {rejected} 次，难度已足以阻止通过，其他条件可能同时不满足。'
+            '这条限制不禁止原版自行开战。')
+
+
+def _pair(value):
+    sides = tuple(s.strip() for s in value.split(' / '))
+    if (len(sides) == 2 and sides[0] != sides[1]
+            and all(s and '[' not in s and ']' not in s for s in sides)):
+        return sides
+
+
+def _date(day):
+    y, offset = divmod(day, 360)
+    month, d = divmod(offset, 30)
+    return f'{y}.{month+1:02}.{d+1:02}'
+
+
+def _gaps(rows, intel):
+    """Separate simultaneous checks from prior samples and later actions."""
+    cases = defaultdict(list)
+    history = {}
+    actions = defaultdict(list)
+    current = defaultdict(list)
+    texts = {'fresh':'有效', 'missing':'缺失', 'stale':'过期'}
+    follow = {
+        'SIHAI117 BID post': '申请派驻', 'SIHAI117 BID operation': '提名调查',
+        'SIHAI92 CREATE nominated': '提名匹配的调查创建', 'SIHAI92 CREATE partner': '伙伴调查创建',
+        'SIHAI147 PAIR claim': '宣称回调', 'SIHAI MUSTER objective': '选定动员目标',
+        'SIHAI147 PAIR conquest': '征服战开战', 'SIHAI162 VIEW tier': '新军情评估',
+    }
+    for pos, (day, msg) in enumerate(rows):
+        parts = msg.split(' ', 3)
+        if len(parts) != 4:
+            continue
+        tag = ' '.join(parts[:3])
+        if tag == 'SIHAI162 VIEW tier':
+            parts[3] = parts[3].partition(' ')[2]
+        pair = _pair(parts[3])
+        if not pair:
+            continue
+        if msg.startswith('SIHAI123 relative_fleet '):
+            history[pair] = day
+        elif tag == 'SIHAI129 POOL no_fleet_report':
+            # Only pair observations that precede this check in the log.
+            a, b = history.get(pair), history.get(pair[::-1])
+            prior = a if a == b and a is not None and 0 <= day-a < 360 else None
+            cases[day, pair].append((pos, prior))
+        elif parts[0] == 'SIHAI164' and parts[1] in ('INTEL', 'REVERSE'):
+            current[day, pair, parts[1]].append(parts[2])
+        elif tag in follow:
+            actions[pair].append((pos, day, follow[tag]))
+    out = []
+    if cases:
+        out.append('军情与动员　逐邻国初筛时先缺军情的记录。其他条件仍可能不通过。后续只列同方向、下次同类初筛前且在 360 天内的首个相关记录。')
+    next_case = {}
+    results = []
+    for (day, pair), stamps in reversed(cases.items()):
+        stop = next_case.get(pair, len(rows))
+        pos, prior = stamps[0]
+        next_case[pair] = pos
+        label = f'{_date(day)}　{pair[0]} → {pair[1]}'
+        if len(stamps) != 1:
+            results.append(label+'　同日重复，未配对。')
+            continue
+        a, b = (current[day, pair, kind] for kind in ('INTEL', 'REVERSE'))
+        info = '缺少同期双向记录'
+        if a or b:
+            if len(a) == len(b) == 1 and a[0] in ('missing', 'stale') and b[0] in texts:
+                info = f'初筛当时本方{texts[a[0]]}，反向{texts[b[0]]}，目标未通过检查'
+            else:
+                info = '同期记录冲突或不全，未判定'
+        elif prior is not None:
+            x, y = intel.get((prior, pair), set()), intel.get((prior, pair[::-1]), set())
+            if len(x) == len(y) == 1:
+                info = f'{day-prior} 天前快照本方{texts[next(iter(x))]}，反向{texts[next(iter(y))]}，当时的反向状态未复查'
+        fallback = ('下次初筛前未见后续' if stop < len(rows) and rows[stop][0]-day < 360
+                    else '观察未满 360 天' if rows[-1][0]-day < 360 else '360 天内未见后续')
+        later = next((f'{_date(d)} {what}' for i, d, what in actions[pair]
+                      if pos < i < stop and d-day < 360), fallback)
+        results.append(f'{label}　{info}。{later}。')
+    out.extend(reversed(results[:12]))
+    if len(results)>12:
+        out.append(f'另有 {len(results)-12} 组未展开。')
+    return out
+
+
+def report(rows) -> list[str]:
+    """Use only the segment selected by review_decisions.read_campaign."""
+    if not rows:
+        return ['未收到可核对的战局记录。']
+    counts = Counter(msg for _, msg in rows)
+    if counts['SIHAI COLLECTION 1.1.0 RC26'] != 1:
+        return ['本项只核对 1.1.0 RC26，未对其他版本套用计数规则。']
+    if (sum(n for msg, n in counts.items()
+            if msg.startswith(('SIHAI START ', 'SIHAI NATIVE RESUME '))) != 1
+            or any(a[0] > b[0] for a, b in zip(rows, rows[1:]))):
+        return ['起点不唯一或日期倒退，不跨战局汇总。']
+    if counts['SIHAI147 OBS ready'] != 1:
+        return ['未确认逐项观察已开启，不能从日志空白判断各领域的表现。']
+
+    def hits(*prefixes):
+        return sum(n for msg, n in counts.items() if msg.startswith(prefixes))
+
+    # Compare opposing views only on the same game date. A duplicate
+    # observation with different freshness makes that direction ambiguous.
+    intel = defaultdict(set)
+    reviews = Counter()
+    agreements = Counter()
+    claims = set()
+    bids = Counter()
+    starters = Counter()
+    totals = Counter()
+    live = False
+    for i, (day, msg) in enumerate(rows):
+        if msg == 'SIHAI162 OBS ready':
+            live = counts[msg] == 1
+        if live and msg.startswith(('SIHAI162 VIEW tier ', 'SIHAI162 YEAR baseline ')):
+            site = msg.split(' ', 2)[1]
+            record = evidence_personality._read(rows, i, site)
+            if record:
+                totals[site] += 1
+                if site == 'VIEW' and record[2]['eligible'] == 'shared':
+                    totals['eligible'] += 1
+        if not msg.startswith(('SIHAI123 relative_fleet ', 'SIHAI117 VER ', 'SIHAI117 BID operation ',
+                               'SIHAI147 PAIR ', 'SIHAI92 CREATE ')):
+            continue
+        fields = msg.split(' ', 3)
+        if len(fields) != 4:
+            continue
+        source, domain, action, names = fields
+        pair = _pair(names)
+        if not pair:
+            continue
+        if source == 'SIHAI123' and action in ('fresh', 'missing', 'stale'):
+            intel[day, pair].add(action)
+        elif domain == 'BID':
+            bids[pair[0]] += 1
+        elif source == 'SIHAI117':
+            if action == 'review':
+                reviews[day, pair] += 1
+            elif action == 'agreement':
+                agreements[day, pair] += 1
+        elif source == 'SIHAI147':
+            if action == 'claim':
+                totals['claim'] += 1
+                claims.add(pair)
+            elif action in ('proxy', 'total', 'conquest', 'other'):
+                totals['war'] += 1
+                totals['claim_before'] += int(pair in claims)
+        elif source == 'SIHAI92' and action in ('nominated', 'partner', 'pair_only', 'outside'):
+            starters[pair[0]] += 1
+            totals['created'] += 1
+            totals['matched'] += int(action in ('nominated', 'partner'))
+
+    mutual = 0
+    differences = Counter()
+    pairs = set()
+    for (day, pair), statuses in intel.items():
+        reverse = intel.get((day, pair[::-1]), set())
+        if pair[0] < pair[1] and len(statuses) == len(reverse) == 1:
+            mutual += 1
+            if statuses != reverse:
+                differences[frozenset(statuses | reverse)] += 1
+                pairs.add(pair)
+    fresh_missing = differences[frozenset(('fresh', 'missing'))]
+    fresh_stale = differences[frozenset(('fresh', 'stale'))]
+    stale_missing = differences[frozenset(('stale', 'missing'))]
+    checked = sum(n == agreements[key] == 1 for key, n in reviews.items())
+    lines = [_difficulty(counts), '按本段日志条数统计。0 表示未记录。同名或改名会影响配对，各阶段不相加，先后发生也不能证明因果。']
+    if live:
+        lines.append(f"性格　完整军情评估 {totals['VIEW']}，通过共同条件 {totals['eligible']}，完整年度防御选择 {totals['YEAR']}。独立影响需比较同等条件下的不同文明。")
+    else:
+        lines.append('性格　未确认专用观察起点，不能比较选择差异。')
+    lines.extend([
+        f"信息差　同日可核对双向相对军力情报 {mutual} 对次。状态不同 {sum(differences.values())} 对次，涉及 {len(pairs)} 对国名。"
+        f"有效与缺失 {fresh_missing}，有效与过期 {fresh_stale}，过期与缺失 {stale_missing}。不能据此判断谁误判。",
+        f"记忆与外交　凭贸易或科研记录送审 {hits('SIHAI118 GATE memory_trade_submit ', 'SIHAI118 GATE memory_research_submit ')}，具名内部批准 {hits('SIHAI118 RESULT hearing_democracy_approved_after_review ')}。另有签约回调 {hits('SIHAI73 PACT signed ')}，无法据此归给复议。",
+        f"战争　宣称回调 {totals['claim']}，已知双方的开战记录 {totals['war']}，其中此前同方向有宣称记录 {totals['claim_before']}。另计开战时确认动员目标 {hits('SIHAI WAR planned offensive bound ', 'SIHAI134 WAR subject bound ')}。",
+        f"谍报　具名创建 {totals['created']}，其中游戏标为匹配提名或伙伴调查 {totals['matched']}。匹配结案记录 {hits('SIHAI92 MATCH finished ')}，不能据此认定取得情报。",
+        f"行动国　普通调查提名 {sum(bids.values())} 次，来自 {len(bids)} 个国名。受监测行动由 {len(starters)} 个国名发起，与提名方重合 {len(bids.keys() & starters.keys())} 个。这里只比较发起方，目标和时限另见调查与派遣。",
+        f"附庸　具名复核 {sum(reviews.values())}，其中同日同方向唯一对应协议检查 {checked}。待议标记 {hits('SIHAI117 VER petition ')}，不能当成改约。",
+        f"国内政治　DPE 基线 {hits('SIHAI117 DPE baseline ')}，四海记录政治冲击 {hits('SIHAI117 DPE shock ')}。仍需确认后续政策。",
+        f"经济与扩张　Stellar 启用或恢复 {hits('SIHAI79 STELLAR planning active ')}，海军预算读取 {hits('SIHAI155 READ intel_', 'SIHAI155 READ commit_', 'SIHAI155 READ refit_', 'SIHAI155 READ patrol_', 'SIHAI155 READ ports_')}。另有殖民开始 {hits('SIHAI119 FRONTIER started ')}、原国登陆标记仍在时定居 {hits('SIHAI119 FRONTIER settled ')}。预算读取不等于支出。",
+        f"潜伏者　开放备战窗口 {counts['SIHAI80 MASK preparation window opened']}，因储备未通过 {counts['SIHAI115 PREP reserves']}，窗口内首次见到本国军舰完工 {counts['SIHAI99 MASK own launch observed']}。船可能早已排队。",
+        f"补舰　请求合编 {hits('SIHAI156 JOIN request country=')}，回读合编命令 {hits('SIHAI156 JOIN order country=')}，复查确认归队 {hits('SIHAI156 JOIN returned country=')}。游戏日志无法串起原生请求、订单和付款。",
+    ])
+    return lines + _gaps(rows, intel)

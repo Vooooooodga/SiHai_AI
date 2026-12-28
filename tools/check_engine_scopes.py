@@ -712,7 +712,7 @@ def check_scopes(mod, docs, base, profile=None, collection=None):
     for file in sorted((common/'on_actions').glob('*.txt')):
         for hook,b,d in blocks(source(file)):
             if not d:
-                for name in re.findall(r'\b(?:sihaiwater|sihaiobs|sihaicovert|sihaicouncil|sihaistellar|sihaivassals|sihaimask|sihaipolitics|sihailoss|sihaisubject89|sihaidpe80|sihainetwork112|sihaiindirect109|sihaiobserve136|sihaiobserve158|sihaiobserve160)\.\d+',b):
+                for name in re.findall(r'\b(?:sihaiwater|sihaiobs|sihaicovert|sihaicouncil|sihaistellar|sihaivassals|sihaimask|sihaipolitics|sihailoss|sihaisubject89|sihaidpe80|sihainetwork112|sihaiindirect109|sihaiobserve136|sihaiobserve158|sihaiobserve160|sihaiobserve163)\.\d+',b):
                     # 4.6.2 actually delivered a ship in the 0.28.32 live run.
                     # Check that contract as well as the fleet in the vanilla comment.
                     if hook == 'on_system_survey':
@@ -1368,6 +1368,11 @@ def observer_sources(core, player, observer, dest):
         'common/scripted_effects/sihai_military.txt', 'events/sihai_start.txt',
         'events/sihai_observe160.txt','common/on_actions/sihai_observe160.txt',
     }
+    from observe_birth163 import sources as birth_sources
+    for rel, content in birth_sources().items():
+        if (player/rel).exists() or read(observer/rel) != content:
+            raise ValueError('Review isolated country creation observer '+rel)
+        required.add(rel)
     if any((player/p).exists() for p in required if '158.' in p or '136.' in p or '160.' in p):
         raise ValueError('Diagnostic event in player profile')
     shutil.copytree(core, dest)

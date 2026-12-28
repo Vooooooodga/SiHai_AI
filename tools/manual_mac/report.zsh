@@ -140,6 +140,8 @@ END {
     ports160=patrol160=keep160=delivered160=raised160=0
     segment++
     edition=""
+    observedLevel=""
+    conflictingLevel=0
     prep130=follow130=seen130=miss130=rest130=terms130=mail130=reply130=invite130=0
     war131=review131=locked131=expired131=grants131=0
     for (k132 in note132) delete note132[k132]
@@ -151,6 +153,11 @@ END {
   if (/\. SIHAI COLLECTION [0-9.]+ RC[0-9]+$/) {
     edition=$0
     sub(/^.*\. SIHAI COLLECTION /,"",edition)
+  }
+  if (match($0,/\. SIHAI RULES [0-6] /)) {
+    digit=substr($0,RSTART+RLENGTH-2,1)
+    if (length(observedLevel) && observedLevel!=digit) conflictingLevel=1
+    observedLevel=digit
   }
   if (/\. SIHAI147 OBS ready$/) note132["obs147"]++
   if (/\. SIHAI162 OBS ready$/) note132["obs162"]++
@@ -573,6 +580,16 @@ END {
 END {
   if (!segment) { print "未记录四海开局或读档，尚无局内行为证据。"; exit }
   if (segment!=1) print "有多个战局起点，不作单局验收。"
+  if (edition=="1.1.0 RC26") {
+    split("平民 学员 少尉 上尉 准将 上将 元帅",levels," ")
+    if (conflictingLevel || !length(observedLevel))
+      print "难度记录缺失或不一致，不能确认征服动员的难度条件。"
+    else {
+      printf "实际难度 %s（%d）。",levels[observedLevel+1],observedLevel
+      if (observedLevel+0<3) print "四海征服动员要求上尉及以上。此局仍可观察原版开战。"
+      else print "四海征服动员已通过难度门槛。"
+    }
+  }
   if (segment==1 && earlyStart) {
     printf "开局 2200–2204 年%s。按日志次数统计，同一帝国可多次出现。\n", (last+0<2205 ? "（仅截至 " last "）" : "")
     printf "方向快照，科研 %d，内政 %d，边疆 %d，交流 %d，未定 %d。评估时正在科研 %d，边疆可选 %d。\n",earlyLab,earlyHome,earlyEdge,earlyExchange,earlyUnset,earlyResearch,earlyFrontier
@@ -775,6 +792,8 @@ elif [[ "${2:-}" == --decisions ]]; then
     print '未找到隔离测试专用决策报告工具或常规日志。'
     exit 1
   fi
-  python3 -B -E -s "$reader" "$logs/game.log" || result=1
+  extra=()
+  if [[ -f "$base/inspect/evidence_birth.py" ]]; then extra+=(--design-errors); fi
+  python3 -B -E -s "$reader" "$logs/game.log" "${extra[@]}" || result=1
 fi
 exit "$result"
