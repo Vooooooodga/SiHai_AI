@@ -237,6 +237,8 @@ END {
   if (/Log trigger, .*\. SIHAI166 WEIGH country=.+ target=./) note132["watchReads"]++
   if (/Log effect, .*\. SIHAI166 REVIEW [a-z_]+ country=.+ target=./) note132["review166"]++
   if (/Log effect, .*\. SIHAI166 REUSE country=.+ target=./) note132["reuse166"]++
+  if (/Log effect, .*\. SIHAI166 RETURN country=.+ target=./) note132["return166"]++
+  if (/Log effect, .*\. SIHAI166 REVIEW spacing country=.+ target=./) note132["spacing166"]++
   if (/Log effect, .*\. SIHAI166 CLEAR country=.+ target=./) note132["clear166"]++
   if (/Log effect, .*\. SIHAI166 REVIEW referred country=.+ target=./) note132["refer166"]++
   if (/Log effect, .*\. SIHAI166 REOPEN country=.+ target=./) note132["reopen166"]++
@@ -622,6 +624,8 @@ END {
       printf "调查后复议 %d，直接交评议 %d，月检重新提交警戒 %d。两类合计回读具名储备 %d、直接动员 %d。月度防御储备转动员 %d（含年度计划）。不能当作订单。\n",note132["review166"],note132["refer166"],note132["reopen166"],note132["save166"],note132["push166"],note132["follow166"]
     if (note132["reuse166"] || note132["clear166"])
       printf "复议沿用结案后已有判断 %d，来源未定。新判断撤销原警戒 %d，含调查外的复核。\n",note132["reuse166"],note132["clear166"]
+    if (note132["return166"] || note132["spacing166"])
+      printf "原关注结束后因调查复议转入新警戒 %d，受目标评议间隔限制 %d。\n",note132["return166"],note132["spacing166"]
     if (note132["watchReads"] || note132["INQUIRY"])
       printf "间谍网评分读到关注条件 %d 行。缺报关注与调查对象吻合 %d 次，可能与同一目标发起调查重合。\n",note132["watchReads"],note132["INQUIRY"]
     printf "和平期记录　观察 %d，同一目标发起调查 %d，预警 %d，储备 %d，动员 %d，结束 %d。储备与动员的预算日志各 %d、%d 行，不能当作订单。\n", note132["WATCH"],note132["PROBE"],note132["ALERT"],note132["SAVE"],note132["PUSH"],note132["END"],note132["saveRead"],note132["pushRead"]

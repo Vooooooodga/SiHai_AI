@@ -31,6 +31,51 @@ ACQUIRE="""
     """
 
 
+def question_release(finished):
+    # Consume the operation key first. A revoked contact can release its own
+    # reservation but can never sign a receipt. Keep a valid pair unavailable
+    # through both next-day reviews, including after a subsequent revocation.
+    hold = """
+                    owner = {
+                        set_timed_country_flag = { flag = sh188_reserved@root.spynetwork.target days = 4 }
+                        set_timed_country_flag = { flag = sh188_contact@root.spynetwork.target days = 4 }
+                    }""" if finished else ''
+    return """
+        if = {
+            limit = {
+                has_espionage_type = operation_gather_information
+                sh86_link = yes
+                has_espionage_operation_flag = sh188_owner@root.owner
+                has_espionage_operation_flag = sh188_peer@root.spynetwork.target
+                owner = { has_country_flag = sh188_reserved@root.spynetwork.target }
+            }
+            remove_espionage_operation_flag = sh188_owner@root.owner
+            owner = { remove_country_flag = sh188_reserved@root.spynetwork.target }
+            if = {
+                limit = { owner = { has_country_flag = sh188_contact@root.spynetwork.target } }
+                owner = { remove_country_flag = sh188_contact@root.spynetwork.target }
+                if = {
+                    limit = { owner = { sh_observer28_pair = { PEER = root.spynetwork.target } } }
+                    set_espionage_operation_flag = sh188_valid""" + hold + """
+                }
+            }
+        }"""
+
+
+def question_gate(human, receipt):
+    return f"""has_espionage_operation_flag = sh188_valid
+                    OR = {{
+                        AND = {{ has_espionage_operation_flag = {human} root.spynetwork.target = {{ sh_player28 = yes }} }}
+                        AND = {{ NOT = {{ has_espionage_operation_flag = {human} }} root.spynetwork.target = {{ sh_active = yes }} }}
+                    }}
+                    owner = {{
+                        NOR = {{
+                            has_country_flag = {receipt}@root.spynetwork.target
+                            has_country_flag = {receipt}_human@root.spynetwork.target
+                        }}
+                    }}"""
+
+
 def prepare(game,entries,order):
     need('on_create = <effect>' in read(game,FOLDER+'example.txt') and
          order[-1]=='mod/sihai_local80.mod','Review operation creation contract')
@@ -111,6 +156,11 @@ def prepare(game,entries,order):
             replacement+='\n        sh146_report = yes'
         if phase in ('finished','cancelled'):
             replacement+='\n        sh146_receipt = { PHASE = '+phase+' }'
+            replacement+="""
+        if = {
+            limit = { has_espionage_operation_flag = sh188_valid }
+            remove_espionage_operation_flag = sh188_valid
+        }"""
         after=after.replace(token,replacement)
     mark='log = "SIHAI86 COVERT matched finished"'
     need(after.count(mark)==1,'Review operation completion')
@@ -157,8 +207,9 @@ def prepare(game,entries,order):
                     country_event = { id = sihaioperation92.4 days = 2 scopes = { from = root.spynetwork.target fromfrom = root.owner } }"""
         else:
             probe_review="""remove_country_flag = sh120_contact@root.spynetwork.target
-                    remove_country_flag = sh120_human@root.spynetwork.target"""
-        callback="""
+                    remove_country_flag = sh120_human@root.spynetwork.target
+                    remove_country_flag = sh189_follow@root.spynetwork.target"""
+        callback=question_release(number==3)+"""
         if = {
             limit = {
                 has_espionage_type = operation_gather_information
@@ -189,14 +240,19 @@ def prepare(game,entries,order):
         )
         for stamp, human, receipt, event_id, label, question, intel in questions:
             if number==3:
-                scheduled = '\n                log = "SIHAI92 GAP scheduled [This.GetName]"' if stamp=='sh130_fleet' else ''
-                review = f"""owner = {{
-                set_timed_country_flag = {{ flag = {receipt}@root.spynetwork.target days = 4 }}
-                if = {{
-                    limit = {{ root = {{ has_espionage_operation_flag = {human} }} }}
-                    set_timed_country_flag = {{ flag = {receipt}_human@root.spynetwork.target days = 4 }}
+                scheduled = '\n                    log = "SIHAI92 GAP scheduled [This.GetName]"' if stamp=='sh130_fleet' else ''
+                review = f"""if = {{
+                limit = {{
+                    {question_gate(human, receipt)}
                 }}
-                country_event = {{ id = {event_id} days = 1 scopes = {{ from = root.spynetwork.target }} }}{scheduled}
+                owner = {{
+                    set_timed_country_flag = {{ flag = {receipt}@root.spynetwork.target days = 4 }}
+                    if = {{
+                        limit = {{ root = {{ has_espionage_operation_flag = {human} }} }}
+                        set_timed_country_flag = {{ flag = {receipt}_human@root.spynetwork.target days = 4 }}
+                    }}
+                    country_event = {{ id = {event_id} days = 1 scopes = {{ from = root.spynetwork.target }} }}{scheduled}
+                }}
             }}"""
             else:
                 # A late cancellation may outlive the original window and
@@ -205,6 +261,7 @@ def prepare(game,entries,order):
                 review = f"""spynetwork.target = {{ log = "{label} cancelled [Root.Owner.GetName] / [This.GetName]" }}
             if = {{
                 limit = {{
+                    has_espionage_operation_flag = sh188_valid
                     sh_matched_finish = no
                     OR = {{
                         AND = {{ has_espionage_operation_flag = {human} root.spynetwork.target = {{ sh_player28 = yes }} }}
@@ -437,14 +494,12 @@ sh146_receipt = {
         text.append(f"""            if = {{
                 limit = {{
                     has_espionage_operation_flag = sh146_independent
+                    {question_gate('sh146_human', review)}
                     owner = {{
-                        sh_observer28_pair = {{ PEER = root.spynetwork.target }}
                         NOR = {{
                             has_country_flag = sh78_window
                             has_country_flag = sh79_partner
                             has_country_flag = sh_cancel@root.spynetwork.target
-                            has_country_flag = {review}@root.spynetwork.target
-                            has_country_flag = {review}_human@root.spynetwork.target
                         }}
                     }}
                 }}

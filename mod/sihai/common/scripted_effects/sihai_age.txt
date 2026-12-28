@@ -17,6 +17,7 @@ sh_erase_assessment = {
     remove_country_flag = sh166_watch@$PARTY$
     remove_country_flag = sh166_blind@$PARTY$
     remove_country_flag = sh166_human@$PARTY$
+    remove_country_flag = sh189_follow@$PARTY$
     remove_country_flag = sh_read_mid@$PARTY$
     remove_country_flag = sh_parity@$PARTY$
     remove_country_flag = sh_outmatched@$PARTY$

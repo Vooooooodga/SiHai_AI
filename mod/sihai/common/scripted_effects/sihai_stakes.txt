@@ -10,6 +10,8 @@ sh_forget_stakes = {
     # A re-established link cannot authenticate a prior operation.
     # Do not release its reservation to a new callback on the same pair.
     remove_country_flag = sh120_contact@$PEER$
+    remove_country_flag = sh188_contact@$PEER$
+    remove_country_flag = sh189_follow@$PEER$
     # Old service by another nomad must not end the current observation.
     if = {
         limit = { has_country_flag = sh151_operator@$PEER$ }

@@ -135,6 +135,7 @@ espionage_operation_event = {
                     set_timed_espionage_operation_flag = { flag = sh120_owner@root.owner days = 1800 }
                     owner = {
                         set_timed_country_flag = { flag = sh120_reserved@root.spynetwork.target days = 1804 }
+                        remove_country_flag = sh189_follow@root.spynetwork.target
                         remove_country_flag = sh120_contact@root.spynetwork.target
                         remove_country_flag = sh120_human@root.spynetwork.target
                         if = {
@@ -152,7 +153,11 @@ espionage_operation_event = {
                 # ordinary sh120_gap receipt, never counted as a nominated bid.
                 if = {
                     limit = {
-                        owner = { has_country_flag = sh166_blind@root.spynetwork.target }
+                        has_espionage_operation_flag = sh120_owner@root.owner
+                        owner = {
+                            has_country_flag = sh166_blind@root.spynetwork.target
+                            has_country_flag = sh120_contact@root.spynetwork.target
+                        }
                         spynetwork = { sh166_verify = yes }
                     }
                     owner = {
@@ -160,6 +165,9 @@ espionage_operation_event = {
                         remove_country_flag = sh166_watch@root.spynetwork.target
                         remove_country_flag = sh166_blind@root.spynetwork.target
                         remove_country_flag = sh166_human@root.spynetwork.target
+                        # Record the original question, never a continuing
+                        # order to pay for or repeat the investigation.
+                        set_timed_country_flag = { flag = sh189_follow@root.spynetwork.target days = 1804 }
                     }
                     spynetwork.target = { log = "SIHAI166 INQUIRY country=[Root.Owner.GetName] target=[This.GetName]" }
                 }
@@ -318,6 +326,33 @@ espionage_operation_event = {
                     }
                     espionage_operation_event = { id = sihaioperation92.7 days = 1 }
                     log = "SIHAI146 ASSET queued"
+                }
+            }
+            # Ordinary and independent questions share the same two review
+            # addresses. Reserve the pair once, even for a double question.
+            # An older operation loses its key before a new one can reserve.
+            if = {
+                limit = {
+                    has_espionage_type = operation_gather_information
+                    OR = {
+                        has_espionage_operation_flag = sh130_terms@root.spynetwork.target
+                        has_espionage_operation_flag = sh130_fleet@root.spynetwork.target
+                        has_espionage_operation_flag = sh146_independent
+                    }
+                    owner = {
+                        sh_observer28_pair = { PEER = root.spynetwork.target }
+                        NOR = {
+                            has_country_flag = sh188_reserved@root.spynetwork.target
+                            has_country_flag = sh130_review@root.spynetwork.target
+                            has_country_flag = sh130_review_fleet@root.spynetwork.target
+                        }
+                    }
+                }
+                set_timed_espionage_operation_flag = { flag = sh188_owner@root.owner days = 1800 }
+                set_espionage_operation_flag = sh188_peer@root.spynetwork.target
+                owner = {
+                    set_timed_country_flag = { flag = sh188_reserved@root.spynetwork.target days = 1804 }
+                    set_timed_country_flag = { flag = sh188_contact@root.spynetwork.target days = 1804 }
                 }
             }
         }
@@ -488,6 +523,7 @@ country_event = {
         sh_028_active = yes
         exists = from
         has_country_flag = sh130_review@from
+        has_country_flag = sh188_contact@from
     }
     immediate = {
         remove_country_flag = sh130_review@from
@@ -521,6 +557,7 @@ country_event = {
         sh_028_active = yes
         exists = from
         has_country_flag = sh130_review_fleet@from
+        has_country_flag = sh188_contact@from
     }
     immediate = {
         remove_country_flag = sh130_review_fleet@from
@@ -624,13 +661,16 @@ country_event = {
             }
             # A first-hand reading during the wait (e.g. sihaiwater.18
             # on day one) already did the comparison. Do not date it
-            # again. Only the same live WATCH may use that reading here.
+            # again. Only the same live WATCH or its actual returning
+            # investigation may use that reading here.
             # The naval stamp lasts 240 days, so >238 at day two excludes
             # readings made on or before the day the operation finished.
             if = {
                 limit = {
-                    has_country_flag = sh166_watch
-                    from = { sh166_chosen = yes }
+                    OR = {
+                        AND = { has_country_flag = sh166_watch from = { sh166_chosen = yes } }
+                        has_country_flag = sh189_follow@from
+                    }
                     timed_flag_days_left = { flag = sh143_navy@from value > 238 }
                 }
                 log = "SIHAI166 REUSE country=[Root.GetName] target=[From.GetName]"
@@ -647,5 +687,6 @@ country_event = {
         }
         remove_country_flag = sh120_contact@from
         remove_country_flag = sh120_human@from
+        remove_country_flag = sh189_follow@from
     }
 }

@@ -343,6 +343,7 @@ def _probe_snapshot(rows, stamp, stage):
 
 
 _PROBE_REASONS = {
+    'spacing':'新一轮目标评议间隔尚未结束',
     'unselected':'本期未关注该邻国', 'occupied':'已有任务或当前状态不允许追加防御',
     'protected':'关系或情报条件不符', 'insufficient':'证据不足以追加防御',
     'expired':'警戒未通过复核', 'blocked':'财政或计划条件不符',
@@ -420,6 +421,7 @@ def probe_followups(rows):
     probes, reviews = defaultdict(list), defaultdict(list)
     ambiguous = set()
     handoffs, alerts, reused = Counter(), Counter(), defaultdict(list)
+    returned = defaultdict(list)
     for i, (day,msg) in enumerate(rows):
         if msg.startswith('SIHAI120 PROBE '):
             phase, _, names = msg[len('SIHAI120 PROBE '):].partition(' ')
@@ -427,8 +429,8 @@ def probe_followups(rows):
             if ' / '.join(pair) != names:
                 ambiguous.add(pair)
             probes[pair].append(((day,i),phase))
-        elif msg.startswith(('SIHAI166 REVIEW ', 'SIHAI166 HANDOFF ', 'SIHAI166 ALERT ', 'SIHAI166 REUSE ')):
-            m = re.fullmatch(r'SIHAI166 (REVIEW \w+|HANDOFF \w+|ALERT|REUSE) country=([^=]+) target=([^=]+)', msg)
+        elif msg.startswith(('SIHAI166 REVIEW ', 'SIHAI166 HANDOFF ', 'SIHAI166 ALERT ', 'SIHAI166 REUSE ', 'SIHAI166 RETURN ')):
+            m = re.fullmatch(r'SIHAI166 (REVIEW \w+|HANDOFF \w+|ALERT|REUSE|RETURN) country=([^=]+) target=([^=]+)', msg)
             if m:
                 key = ((m[2].strip(),m[3].strip()),day)
                 if m[1].startswith('REVIEW '):
@@ -437,6 +439,8 @@ def probe_followups(rows):
                     alerts[key] += 1
                 elif m[1] == 'REUSE':
                     reused[key].append(i)
+                elif m[1] == 'RETURN':
+                    returned[key].append(i)
                 else:
                     handoffs[key] += 1
     out = {}
@@ -455,11 +459,16 @@ def probe_followups(rows):
                     or counts[day,'review'] != 1 or len(reviews[pair,day]) != 1):
                 continue
             review = reviews[pair,day][0]
+            late = returned[pair,day]
+            if late and (alerts[pair,day] != 1 or late != [review[0]-2] or
+                         rows[start[1]+1] != (start[0], 'SIHAI166 INQUIRY country='+pair[0]+' target='+pair[1]) or
+                         rows[late[0]] != (day, 'SIHAI166 RETURN country='+pair[0]+' target='+pair[1])):
+                continue
             if result == 'recent':
-                # Only the exact REUSE [ALERT] REVIEW sequence can credit
+                # Only the exact REUSE [RETURN] [ALERT] REVIEW sequence can credit
                 # the review. Earlier recent readings can have no handoff.
-                slot = review[0] - 1 - alerts[pair,day]
-                if (alerts[pair,day] > 1 or reused[pair,day] != [slot] or
+                slot = review[0] - 1 - alerts[pair,day] - len(late)
+                if (slot < 0 or alerts[pair,day] > 1 or reused[pair,day] != [slot] or
                         rows[slot] != (day, 'SIHAI166 REUSE country='+pair[0]+' target='+pair[1])):
                     continue
             elif reused[pair,day]:
@@ -467,8 +476,40 @@ def probe_followups(rows):
             note = _probe_decision(rows, pair, day, review, i, handoffs[pair,day], alerts[pair,day])
             if note:
                 link = '。复查沿用结案后已有的判断，情报来源未定，' if result == 'recent' else '。同次复查显示，'
-                out[start[1]] = link+note
+                out[start[1]] = link+('原关注结束后按新证据复议，' if late else '')+note
     return out
+
+
+def _creation_receipt(rows, start):
+    """Only cross optional stamps inside the same operation92 creation effect."""
+    day, i = start
+    parts = rows[i][1].split(' ', 3)
+    if len(parts) != 4 or parts[3].count(' / ') != 1:
+        return None, None
+    opening, names = ' '.join(parts[:3]), parts[3]
+    actor, peer = names.split(' / ')
+    gap = 'SIHAI92 GAP recorded '+actor
+    terms = 'SIHAI130 TERMS opened '+names
+    partner = 'SIHAI103 START terms '+names
+    optional = {
+        'SIHAI120 PROBE opened': ('SIHAI166 INQUIRY country='+actor+' target='+peer, gap, terms, partner, gap),
+        'SIHAI130 TERMS opened': (partner, gap),
+        'SIHAI103 START terms': (),
+    }
+    j = i+1
+    seen = set()
+    if opening not in optional:
+        return None, None
+    for stamp in optional[opening]:
+        if j < len(rows) and rows[j] == (day, stamp):
+            if stamp in seen or (stamp == gap and partner in seen):
+                return None, None
+            seen.add(stamp)
+            j += 1
+    for phase in ('nominated', 'partner', 'outside', 'pair_only'):
+        if j < len(rows) and rows[j] == (day, f'SIHAI92 CREATE {phase} {names}'):
+            return (day, j), phase
+    return None, None
 
 
 def _inquiries(data, last, issues, rows, followups):
@@ -478,9 +519,9 @@ def _inquiries(data, last, issues, rows, followups):
         if p in REVIEWS and not due[stamp[0]]:
             yield f'{_date(stamp[0])} 军情复查{REVIEWS[p]}，未见两天前的同对结案'
     for start,finish,phase in _lifetimes(probes, {'opened'}, {'finished','cancelled'}, issues):
-        same_day = [p for (d,_),p in data['SIHAI92 CREATE'] if d == start[0]]
+        _, receipt = _creation_receipt(rows, start)
         source = {'nominated':'提名匹配', 'partner':'伙伴匹配', 'outside':'提名外', 'pair_only':'仅对象吻合'}
-        route = source.get(same_day[0],'未明') if len(same_day) == 1 else '来源未明'
+        route = source.get(receipt, '来源未明')
         text = f'{_date(start[0])} 军情调查（{route}）'
         # The in-game receipt is adjacent to the opening, on this operation.
         # This says the same peer was being watched, not why the engine chose it.
@@ -519,12 +560,12 @@ def _inquiries(data, last, issues, rows, followups):
         opened = [t for t,p in data[source] if p == phase]
         for t in opened:
             text = f'{_date(t[0])} {label}'
-            candidates = [s for s,p in creates if t < s and t[0] == s[0] and p == kind]
-            if len(candidates) != 1 or sum(s[0]==t[0] for s in opened) != 1:
+            candidate, receipt = _creation_receipt(rows, t)
+            if receipt != kind:
                 issues['协定开始与创建无法唯一对应'] += 1
                 yield text+'，缺少唯一创建记录'
                 continue
-            life = [(end,p) for s,end,p in windows if s == candidates[0]]
+            life = [(end,p) for s,end,p in windows if s == candidate]
             if not life:
                 yield text+'，结案有歧义'
             else:
@@ -589,7 +630,8 @@ def report(rows, bid_days=None) -> list[str]:
         pair = tuple(n.strip() for n in parts[3].split(' / ')) if len(parts)==4 else ()
         if not pair or not all(pair):
             issues['国名缺失'] += 1
-        elif len(pair)!=2 or pair[0]==pair[1] or any('[' in n or ']' in n for n in pair):
+        elif (len(pair)!=2 or pair[0]==pair[1] or
+              any(n in ('不明帝国','Unknown Empire','<gone>') or re.search(r'[\[\]=\x00-\x1f]', n) for n in pair)):
             issues['国名有歧义'] += 1
         else:
             groups[pair][key].append(((day,i),phase))

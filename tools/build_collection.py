@@ -66,6 +66,12 @@ def collect(profile):
 
 def check_owners(base):
     """Check the winning scripts, including collisions under different filenames."""
+    networks = 'common/ai_espionage/spynetworks'
+    inquiries = [body for name, body in rows(definitions(base, networks))
+                 if name == 'sihai_border_inquiry']
+    need(len(inquiries) == 1 and inquiries == [body for name, body in rows(definitions(CORE, networks))
+                                               if name == 'sihai_border_inquiry'],
+         '四海调查策略缺失、重复或已被其他来源替换')
     diplomatic = rows(definitions(CORE, BUDGET))
     delivered = [(key, body) for key, body in rows(definitions(base, BUDGET))
                  if key.startswith('sihai_')]

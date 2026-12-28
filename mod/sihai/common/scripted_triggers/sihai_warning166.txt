@@ -15,6 +15,33 @@ sh166_contact = {
     }
 }
 
+# Observer, PREV candidate. Skip a WATCH only when a bilateral hold
+# covers the entire 385 days. Immediate defence never needs this test.
+sh189_window = {
+    NOR = {
+        AND = {
+            has_country_flag = sh_cancel@prev
+            timed_flag_days_left = { flag = sh_cancel@prev value > 384 }
+        }
+        AND = {
+            has_country_flag = sh_empty@prev
+            timed_flag_days_left = { flag = sh_empty@prev value > 384 }
+        }
+        AND = {
+            has_country_flag = sh_burned@prev
+            timed_flag_days_left = { flag = sh_burned@prev value > 384 }
+        }
+        AND = {
+            has_country_flag = sh79_defer@prev
+            timed_flag_days_left = { flag = sh79_defer@prev value > 384 }
+        }
+        AND = {
+            has_country_flag = sh130_pause_fleet@prev
+            timed_flag_days_left = { flag = sh130_pause_fleet@prev value > 384 }
+        }
+    }
+}
+
 # A separate, inquiry-only route. Absence of information is not evidence
 # of military superiority. Never inspect the target's ships or resources.
 sh166_uncertain = {
@@ -26,6 +53,7 @@ sh166_uncertain = {
             sh_trend_fresh = { PEER = prev INTEL = relative_fleet }
             has_country_flag = sh130_pause_fleet@prev
             has_country_flag = sh166_asked@prev
+            has_country_flag = sh189_follow@prev
             has_truce = prev
             is_in_federation_with = prev
             has_defensive_pact = prev

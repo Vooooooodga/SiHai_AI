@@ -623,20 +623,28 @@ def watch_interfaces(mod, collection):
             and named(rows, 'set_espionage_operation_flag') == 'sh120_gap@'+peer]
     watch, = [rows for key, rows, _ in gap if key == 'if'
               and at(rows, 'limit', 'spynetwork', 'sh166_verify') == 'yes']
+    named_question, = [rows for key, rows, _ in linked if key == 'if'
+                       and named(rows, 'set_espionage_operation_flag') == 'sh188_peer@'+peer]
     contact = at(gap, 'if', 'owner', 'if')
     if (at(linked, 'limit', 'sh86_link') != 'yes'
             or at(gap, 'limit', 'has_espionage_type') != 'operation_gather_information'
             or at(contact, 'limit', 'sh_observer28_pair', 'PEER') != peer
-            or at(watch, 'limit', 'owner', 'has_country_flag') != 'sh166_blind@'+peer):
+            or at(watch, 'limit', 'has_espionage_operation_flag') != 'sh120_owner@root.owner'
+            or [row[1] for row in at(watch, 'limit', 'owner') if row[0] == 'has_country_flag']
+               != ['sh166_blind@'+peer, 'sh120_contact@'+peer]
+            or at(named_question, 'limit', 'owner', 'sh_observer28_pair', 'PEER') != peer):
         raise ValueError('Review WATCH operation owner and peer guards')
     writers = set()
     for rows, flag, target, days in (
             (contact, 'sh120_contact', peer, '1804'),
             (at(watch, 'owner'), 'sh166_asked', peer, '540'),
+            (at(watch, 'owner'), 'sh189_follow', peer, '1804'),
+            (at(named_question, 'owner'), 'sh188_contact', peer, '1804'),
             (at(immediate('country_event', 2), 'else', 'if'), 'sh79_defer', 'from', '540'),
             (at(immediate('country_event', 6), 'else', 'if'), 'sh130_pause_fleet', 'from', '540')):
-        stamp = at(rows, 'set_timed_country_flag')
-        if len(stamp) != 2 or at(stamp, 'flag') != flag+'@'+target or at(stamp, 'days') != days:
+        stamps = [row[1] for row in rows if row[0] == 'set_timed_country_flag'
+                  and at(row[1], 'flag') == flag+'@'+target]
+        if len(stamps) != 1 or len(stamps[0]) != 2 or at(stamps[0], 'days') != days:
             raise ValueError('Review optional operation writer '+flag)
         writers.add(('country', flag+'@*'))
     report = at(immediate('country_event', 4), 'else')

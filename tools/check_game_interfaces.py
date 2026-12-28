@@ -186,6 +186,16 @@ def check_security(base,local,source):
     policies = set(HEADER.findall(policy))
     references = set(re.findall(r'\boperation_policy\s*=\s*(\w+)',network))
     expect(references == policies == {'sihai_collect'},'Review operation selection')
+    selected = ' '.join(network.split())
+    expect('has_country_flag = sh_watch sh_watch_budget = yes sh_mission_priority = yes' in selected
+           and 'any_relation = { root = { has_country_flag = sh_case@prev } sh_pressure = yes' in selected
+           and 'sh_probe62_mandate = { PEER = prev }' in selected
+           and 'sh_probe62_pause = { PEER = prev } sh_trend_fresh = { PEER = prev INTEL = relative_fleet }' in selected
+           and 'target = { is_same_value = prevprevprev } sh_probe28_station = yes' in selected
+           and 'sh_network_case = yes owner = { sh_probe62_mandate = { PEER = prev.target } } '
+               'OR = { sh_probe28_station = yes AND = { NOT = { exists = leader } owner = { NOT = { '
+               'any_envoy = { has_envoy_task = { task = spy_network target = prevprev.target }' in selected,
+           'Review inquiry target, live mandate and in-transit envoy')
     expect(re.search(r'\bsh_ready_operation\s*=\s*yes\b',policy) and
            re.search(r'\bsh_network_case\s*=\s*yes\b',network) and
            'sh_ready_operation = yes sh_grant28_route = { SELF = root.owner } weight = 10' in ' '.join(policy.split()) and

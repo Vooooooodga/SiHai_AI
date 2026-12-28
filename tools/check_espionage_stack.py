@@ -77,18 +77,25 @@ def inventory(root):
 
 
 def check_watch_choice(core):
-    """Apply full-window pauses to the annual missing-report draw only."""
+    """Apply full-window pauses to both inquiry draws, never direct defence."""
     source = code((core/'common/scripted_effects/sihai_warning166.txt').read_bytes())
     annual, = [body for key, body in top(source) if key == 'sh166_assess']
-    draw, = [' '.join(body.split()) for key, body, _ in blocks(annual)
-             if key == 'random_neighbor_country' and 'sh166_uncertain' in body]
+    triggers = code((core/'common/scripted_triggers/sihai_warning166.txt').read_bytes())
+    window, = [' '.join(body.split()) for key, body in top(triggers) if key == 'sh189_window']
+    defence, known, draw = [' '.join(body.split()) for key, body, _ in blocks(annual)
+                            if key == 'random_neighbor_country']
     # sh114_context rejects these pairs, including sh_burned via sh_no_reentry.
     pauses = ' '.join(
         f'AND = {{ has_country_flag = {flag}@prev '
         f'timed_flag_days_left = {{ flag = {flag}@prev value > 384 }} }}'
-        for flag in ('sh_cancel', 'sh_empty', 'sh_burned', 'sh79_defer'))
+        for flag in ('sh_cancel', 'sh_empty', 'sh_burned', 'sh79_defer', 'sh130_pause_fleet'))
+    if (window != 'NOR = { '+pauses+' }' or 'sh189_window' in defence or
+            not known.startswith('limit = { sh166_contact = yes OR = { sh166_fleet = yes sh166_industry = yes } '
+                                 'root = { sh189_window = yes } } sh166_bind = yes ') or
+            'flag = sh166_watch days = 385' not in known):
+        raise ValueError('Review the defence and inquiry selection windows')
     if not draw.startswith(
-            'limit = { sh166_uncertain = yes root = { NOR = { '+pauses+' } } } '
+            'limit = { sh166_uncertain = yes root = { sh189_window = yes } } '
             'sh166_stamp = yes root = { set_timed_country_flag = { flag = sh166_watch days = 385 } '
             'set_timed_country_flag = { flag = sh166_watch@prev days = 385 } '
             'set_timed_country_flag = { flag = sh166_blind@prev days = 385 }'):
@@ -607,10 +614,14 @@ def check_receipts(adapter, creation=False, *, operation_root=None):
         create = event('sihai_operation92.txt','sihaioperation92.1',operation_root or adapter)
         expect(create,
                'set_espionage_operation_flag = sh120_gap@root.spynetwork.target',
-               'owner = { has_country_flag = sh166_blind@root.spynetwork.target } '
+               'has_espionage_operation_flag = sh120_owner@root.owner '
+               'owner = { has_country_flag = sh166_blind@root.spynetwork.target '
+               'has_country_flag = sh120_contact@root.spynetwork.target } '
                'spynetwork = { sh166_verify = yes } } owner = { '
                'set_timed_country_flag = { flag = sh166_asked@root.spynetwork.target days = 540 } '
-               'remove_country_flag = sh166_watch@root.spynetwork.target')
+               'remove_country_flag = sh166_watch@root.spynetwork.target',
+               'remove_country_flag = sh189_follow@root.spynetwork.target',
+               'flag = sh189_follow@root.spynetwork.target days = 1804')
         assign = event('sihai_operation92.txt','sihaioperation92.7',operation_root or adapter)
         expect(create,'has_nemesis = yes','spynetwork = { sh114_context = yes }',
                'set_espionage_operation_flag = sh146_owner@root.owner',
@@ -670,12 +681,15 @@ def check_receipts(adapter, creation=False, *, operation_root=None):
                'country_event = { id = sihaioperation92.4 days = 2 scopes = { '
                'from = root.spynetwork.target fromfrom = root.owner } }')
         expect(cancel, probe_release+'remove_country_flag = sh120_contact@root.spynetwork.target '
-               'remove_country_flag = sh120_human@root.spynetwork.target')
+               'remove_country_flag = sh120_human@root.spynetwork.target '
+               'remove_country_flag = sh189_follow@root.spynetwork.target')
         expect(follow,'exists = fromfrom is_same_value = fromfrom has_country_flag = sh120_review@from } '
                'immediate = { remove_country_flag = sh120_review@from',
                'NOT = { has_country_flag = sh120_contact@from } NOT = { sh130_same = { PEER = from HUMAN = sh120_human } }',
-               'if = { limit = { has_country_flag = sh166_watch from = { sh166_chosen = yes } '
+               'if = { limit = { OR = { AND = { has_country_flag = sh166_watch from = { sh166_chosen = yes } } '
+               'has_country_flag = sh189_follow@from } '
                'timed_flag_days_left = { flag = sh143_navy@from value > 238 } }',
+               'remove_country_flag = sh120_human@from remove_country_flag = sh189_follow@from',
                'sh_assess_visible = yes sh166_report = yes')
         # .4 can either reuse a comparison made during the wait or perform
         # a new one. Never invoke both paths or refresh an old impression.
@@ -703,6 +717,26 @@ def check_receipts(adapter, creation=False, *, operation_root=None):
                'has_country_flag = sh130_need_treaties@root.spynetwork.target '
                'has_country_flag = sh130_pause_fleet@root.spynetwork.target } } } '
                'has_espionage_operation_flag = sh79_observed')
+        expect(create, 'NOR = { has_country_flag = sh188_reserved@root.spynetwork.target '
+               'has_country_flag = sh130_review@root.spynetwork.target '
+               'has_country_flag = sh130_review_fleet@root.spynetwork.target }',
+               'flag = sh188_owner@root.owner days = 1800 } set_espionage_operation_flag = sh188_peer@root.spynetwork.target '
+               'owner = { set_timed_country_flag = { flag = sh188_reserved@root.spynetwork.target days = 1804 } '
+               'set_timed_country_flag = { flag = sh188_contact@root.spynetwork.target days = 1804 }')
+        for terminal in (finish, cancel):
+            expect(terminal, 'has_espionage_operation_flag = sh188_owner@root.owner '
+                   'has_espionage_operation_flag = sh188_peer@root.spynetwork.target '
+                   'owner = { has_country_flag = sh188_reserved@root.spynetwork.target } } '
+                   'remove_espionage_operation_flag = sh188_owner@root.owner '
+                   'owner = { remove_country_flag = sh188_reserved@root.spynetwork.target } '
+                   'if = { limit = { owner = { has_country_flag = sh188_contact@root.spynetwork.target } }',
+                   'sh_observer28_pair = { PEER = root.spynetwork.target } } } set_espionage_operation_flag = sh188_valid',
+                   'remove_espionage_operation_flag = sh188_valid')
+            if terminal.count('flag = sh188_reserved@root.spynetwork.target days = 4') != int(terminal == finish):
+                raise ValueError('Review question reservation through both next-day receipts')
+        if not (finish.index('set_espionage_operation_flag = sh188_valid') < finish.index('sh146_report = yes')
+                < finish.index('remove_espionage_operation_flag = sh188_valid')):
+            raise ValueError('Review independent question authorization order')
         cancelled = [body.strip() for key,body in top(dict(top(cancel))['immediate']) if key == 'if']
         for question, intel, stamp, human, receipt, event_id in (
             ('treaties','diplomatic_pacts','sh130_terms','sh130_human','sh130_review','sihaioperation92.5'),
@@ -727,7 +761,12 @@ def check_receipts(adapter, creation=False, *, operation_root=None):
                 expect(terminal, '} if = { limit = { has_espionage_type = operation_gather_information '
                        'has_espionage_operation_flag = sh92_checked has_espionage_operation_flag = sh86_matched '
                        'sh86_link = yes has_espionage_operation_flag = '+flag+' } remove_espionage_operation_flag = '+flag)
-            expect(finish, 'remove_espionage_operation_flag = '+flag+' owner = { '
+            expect(finish, 'remove_espionage_operation_flag = '+flag+' if = { limit = { '
+                   'has_espionage_operation_flag = sh188_valid OR = { '
+                   'AND = { has_espionage_operation_flag = '+human+' root.spynetwork.target = { sh_player28 = yes } } '
+                   'AND = { NOT = { has_espionage_operation_flag = '+human+' } root.spynetwork.target = { sh_active = yes } } } '
+                   'owner = { NOR = { has_country_flag = '+receipt+'@root.spynetwork.target '
+                   'has_country_flag = '+receipt+'_human@root.spynetwork.target } } } owner = { '
                    'set_timed_country_flag = { flag = '+receipt+'@root.spynetwork.target days = 4 } '
                    'if = { limit = { root = { has_espionage_operation_flag = '+human+' } } '
                    'set_timed_country_flag = { flag = '+receipt+'_human@root.spynetwork.target days = 4 } } '
@@ -737,7 +776,7 @@ def check_receipts(adapter, creation=False, *, operation_root=None):
             # A cancelled operation consumes only its own stamp, without a
             # completion event or a refresh of the owner's existing cooldown.
             branch, = [body for body in cancelled if 'remove_espionage_operation_flag = '+flag in body]
-            expect(branch, 'if = { limit = { sh_matched_finish = no OR = { '
+            expect(branch, 'if = { limit = { has_espionage_operation_flag = sh188_valid sh_matched_finish = no OR = { '
                    'AND = { has_espionage_operation_flag = '+human+' root.spynetwork.target = { sh_player28 = yes } } '
                    'AND = { NOT = { has_espionage_operation_flag = '+human+' } root.spynetwork.target = { sh_active = yes } } } '
                    'owner = { is_at_war = no sh_observer28_pair = { PEER = root.spynetwork.target } NOR = { '
@@ -749,7 +788,7 @@ def check_receipts(adapter, creation=False, *, operation_root=None):
                     or any(action in branch for action in ('remove_country_flag', 'country_event', 'add_intel'))
                     or cancel.count('set_timed_country_flag = { flag = '+pause+'@') != 1 or pause in chapter+finish):
                 raise ValueError('Review original question cancellation: '+question)
-            expect(review,'has_country_flag = '+receipt+'@from',
+            expect(review,'has_country_flag = '+receipt+'@from has_country_flag = sh188_contact@from',
                    'sh130_same = { PEER = from HUMAN = '+receipt+'_human }',
                    'sh_trend_fresh = { PEER = from INTEL = '+intel+' }',
                    'flag = '+pause+'@from days = 540')

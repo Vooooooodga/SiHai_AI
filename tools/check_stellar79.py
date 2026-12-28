@@ -280,8 +280,19 @@ def check_fleet_evidence(route, budgets):
              ' } AND = { has_country_flag = sh_parity@from NOR = { has_country_flag = sh_defend@from '
              'has_country_flag = sh_outmatched@from } '+holding+' } } }')
     contains(one(follow, 'else'), 'sh_assess_visible = yes sh166_report = yes')
-    contains(follow, 'has_country_flag = sh166_watch from = { sh166_chosen = yes } '
+    contains(follow, 'OR = { AND = { has_country_flag = sh166_watch from = { sh166_chosen = yes } } '
+             'has_country_flag = sh189_follow@from } '
              'timed_flag_days_left = { flag = sh143_navy@from value > 238 }')
+    warnings = source(CORE, 'common/scripted_effects/sihai_warning166.txt')
+    report = compact(one(warnings, 'sh166_report'))
+    contains(report, 'AND = { has_country_flag = sh166_watch from = { sh166_chosen = no } }',
+             'NOT = { has_country_flag = sh166_watch } has_country_flag = sh166_recent',
+             'limit = { NOT = { has_country_flag = sh166_watch } } sh189_rotate = yes from = { sh166_stamp = yes }')
+    need(report.index('sh166_danger = no') < report.index('sh189_rotate = yes') <
+         report.index('flag = sh166_alert@from days = 240') < report.index('sh166_bid_open = no')
+         and warnings.count('sh189_rotate = yes') == 2
+         and 'flag = sh166_recent days = 193' in compact(one(warnings, 'sh189_rotate')),
+         'Review fresh late evidence and alternating selection intervals')
     contains(assess, 'sh_trend_observe = yes if = { limit = { has_country_flag = sh166_alert '
              'has_country_flag = sh166_alert@from from = { sh166_chosen = yes '
              'OR = { sh166_contact = no sh166_danger = no } } } '

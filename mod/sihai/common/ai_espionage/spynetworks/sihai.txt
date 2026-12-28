@@ -4,11 +4,39 @@ sihai_border_inquiry = {
         base = 0
         modifier = {
             has_global_flag = sh_runtime40_ready
-            sh_watch_budget = yes
             has_country_flag = sh_watch
-            sh_mode30_alarm = no
-            OR = { sh_mode30_civil = yes sh_mode30_muster = yes }
+            sh_watch_budget = yes
             sh_mission_priority = yes
+            # A free envoy alone cannot keep this strategy in the draw.
+            # The selected neighbour may have ceased to qualify since
+            # the last review, even before a network exists.
+            any_relation = {
+                root = { has_country_flag = sh_case@prev }
+                sh_pressure = yes
+                root = {
+                    sh_probe62_mandate = { PEER = prev }
+                    OR = { has_rival = prev is_hostile = prev sh_attribution = { PEER = prev } }
+                    NOR = {
+                        has_research_agreement = prev
+                        sh_no_reentry = { PEER = prev }
+                        sh_probe62_pause = { PEER = prev }
+                        sh_trend_fresh = { PEER = prev INTEL = relative_fleet }
+                    }
+                    # Once confirmed, sh_mission_priority already checks
+                    # the posting. Before confirmation a spare envoy could
+                    # otherwise hide a pending assignment to this peer.
+                    OR = {
+                        has_country_flag = sh_field
+                        NOT = { any_envoy = { has_envoy_task = { task = spy_network target = prevprev } } }
+                        any_spynetwork = {
+                            owner = { is_same_value = root }
+                            exists = target
+                            target = { is_same_value = prevprevprev }
+                            sh_probe28_station = yes
+                        }
+                    }
+                }
+            }
             weight = 12
         }
     }
@@ -18,6 +46,17 @@ sihai_border_inquiry = {
             has_global_flag = sh_runtime40_ready
             sh_network_case = yes
             owner = { sh_probe62_mandate = { PEER = prev.target } }
+            # A leader must be ours and on this assignment. Do not bid
+            # for a second posting while the first is still in transit.
+            OR = {
+                sh_probe28_station = yes
+                AND = {
+                    NOT = { exists = leader }
+                    owner = {
+                        NOT = { any_envoy = { has_envoy_task = { task = spy_network target = prevprev.target } } }
+                    }
+                }
+            }
             weight = 20
         }
     }

@@ -34,7 +34,8 @@ def _difficulty(counts):
 def _pair(value):
     sides = tuple(s.strip() for s in value.split(' / '))
     if (len(sides) == 2 and sides[0] != sides[1]
-            and all(s and '[' not in s and ']' not in s for s in sides)):
+            and all(s and s not in ('不明帝国', 'Unknown Empire', '<gone>')
+                    and not re.search(r'[\[\]=\x00-\x1f]', s) for s in sides)):
         return sides
 
 
@@ -50,6 +51,7 @@ def _gaps(rows, intel):
     history = {}
     actions = defaultdict(list)
     current = defaultdict(list)
+    pending, stops = {}, {}
     texts = {'fresh':'有效', 'missing':'缺失', 'stale':'过期'}
     follow = {
         'SIHAI117 BID post': '申请派驻', 'SIHAI117 BID operation': '提名调查',
@@ -67,26 +69,29 @@ def _gaps(rows, intel):
         pair = _pair(parts[3])
         if not pair:
             continue
-        if msg.startswith('SIHAI123 relative_fleet '):
+        if tag.startswith('SIHAI129 POOL ') and pair in pending:
+            # Every pool verdict starts a new screening, even if it
+            # failed an earlier check or the fleet report is now fresh.
+            stops[pending.pop(pair)] = pos
+        if msg.startswith('SIHAI123 relative_fleet ') and parts[2] in texts:
             history[pair] = day
         elif tag == 'SIHAI129 POOL no_fleet_report':
             # Only pair observations that precede this check in the log.
             a, b = history.get(pair), history.get(pair[::-1])
             prior = a if a == b and a is not None and 0 <= day-a < 360 else None
             cases[day, pair].append((pos, prior))
+            pending[pair] = pos
         elif parts[0] == 'SIHAI164' and parts[1] in ('INTEL', 'REVERSE'):
-            current[day, pair, parts[1]].append(parts[2])
+            current[day, pair, parts[1]].append((pos, parts[2]))
         elif tag in follow:
             actions[pair].append((pos, day, follow[tag]))
     out = []
     if cases:
-        out.append('军情与动员　逐邻国初筛时先缺军情的记录。其他条件仍可能不通过。后续只列同方向、下次同类初筛前且在 360 天内的首个相关记录。')
-    next_case = {}
+        out.append('军情与动员　逐邻国初筛时先缺军情的记录。其他条件仍可能不通过。后续只列同方向、对该邻国下次初筛前且在 360 天内的首个相关记录。')
     results = []
     for (day, pair), stamps in reversed(cases.items()):
-        stop = next_case.get(pair, len(rows))
         pos, prior = stamps[0]
-        next_case[pair] = pos
+        stop = stops.get(pos, len(rows))
         label = f'{_date(day)}　{pair[0]} → {pair[1]}'
         if len(stamps) != 1:
             results.append(label+'　同日重复，未配对。')
@@ -94,8 +99,9 @@ def _gaps(rows, intel):
         a, b = (current[day, pair, kind] for kind in ('INTEL', 'REVERSE'))
         info = '缺少同期双向记录'
         if a or b:
-            if len(a) == len(b) == 1 and a[0] in ('missing', 'stale') and b[0] in texts:
-                info = f'初筛当时本方{texts[a[0]]}，反向{texts[b[0]]}，目标未通过检查'
+            if (len(a) == len(b) == 1 and a[0][0] == pos+1 and b[0][0] == pos+2
+                    and a[0][1] in ('missing', 'stale') and b[0][1] in texts):
+                info = f'初筛当时本方{texts[a[0][1]]}，反向{texts[b[0][1]]}，目标未通过检查'
             else:
                 info = '同期记录冲突或不全，未判定'
         elif prior is not None:
@@ -114,7 +120,7 @@ def _gaps(rows, intel):
 
 
 _MOBILIZATION = re.compile(
-    r'SIHAI166 (WATCH|ALERT|REUSE|CLEAR|WEIGH|PROBE|INQUIRY|CLUE (?:local_loss|race|fleet|industry|unknown|stale|pressure)|MOTIVE (?:response|hidden|frontier)|'
+    r'SIHAI166 (WATCH|ALERT|REUSE|RETURN|CLEAR|WEIGH|PROBE|INQUIRY|CLUE (?:local_loss|race|fleet|industry|unknown|stale|pressure)|MOTIVE (?:response|hidden|frontier)|'
     r'REVIEW [a-z_]+|REOPEN|HANDOFF (?:save|push)|FOLLOW push|DEFER blocked|(?:WAIT|DEFER) priority|'
     r'PATH [a-z_]+|STOP (?:changed|timeout|floor|war|sync|capacity|yard|motive|state|shortage)|GAP|SAVE|PUSH|END|READ (?:save|push))'
     r' country=(.+?)(?: target=(.+))?')
@@ -258,6 +264,7 @@ def _mobilization(rows, observed):
         'CLUE unknown':'未掌握邻国军情', 'CLUE stale':'邻国军情过期',
         'CLUE pressure':'军力劣势且遭反复宣称或旧敌再度宣称',
         'REUSE':'沿用结案后已有的同一邻国判断', 'CLEAR':'新判断撤销原警戒',
+        'RETURN':'原关注结束后因调查复议转入新警戒', 'REVIEW spacing':'尚在两次选择的最短间隔内',
         'REVIEW unselected':'非本期关注邻国', 'REVIEW occupied':'已有任务或当前不适用',
         'REVIEW protected':'关系或情报条件不符', 'REVIEW insufficient':'证据不足以追加防御',
         'REVIEW expired':'警戒未通过复核', 'REVIEW blocked':'财政或计划未通过',
@@ -289,7 +296,7 @@ def _mobilization(rows, observed):
             invalid += 1
             continue
         action, country, target = match.groups()
-        directed = action.startswith(('WATCH', 'ALERT', 'REUSE', 'CLEAR', 'WEIGH', 'PROBE', 'INQUIRY', 'CLUE ', 'PATH ',
+        directed = action.startswith(('WATCH', 'ALERT', 'REUSE', 'RETURN', 'CLEAR', 'WEIGH', 'PROBE', 'INQUIRY', 'CLUE ', 'PATH ',
                                       'REVIEW ', 'REOPEN', 'HANDOFF ', 'FOLLOW '))
         if (action not in labels or directed != bool(target) or target == country or
                 any(name.strip() != name or name in ('不明帝国', 'Unknown Empire', '<gone>') or
@@ -329,6 +336,8 @@ def _mobilization(rows, observed):
     decisions = [f'{labels[k]} {totals[k]}' for k in labels if k.startswith('REVIEW ') and totals[k]]
     if decisions:
         out.append('调查后防御复议　'+'，'.join(decisions)+'。')
+    if totals['RETURN']:
+        out.append(f"原关注结束后因调查复议转入新警戒 {totals['RETURN']} 次。")
     if totals['REUSE'] or totals['CLEAR']:
         out.append(f"复议沿用结案后已有判断 {totals['REUSE']} 次，来源可能是其他渠道。"
                    f"新判断撤销原警戒 {totals['CLEAR']} 次，含调查之外的复核。")
