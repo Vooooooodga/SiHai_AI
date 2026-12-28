@@ -68,10 +68,23 @@ fi
   headers=gsub(/\[[0-9][0-9]:[0-9][0-9]:[0-9][0-9]\]\[/,"",buf)
   if (headers==1 && /^\[[0-9:]+\]\[dlc\.cpp:1847\]: Could not find files for mod: .*\/workshop\/content\/281990\/[0-9]+[[:space:]]*$/) { w++; next }
   diagnostic+=headers
+  # The country diagnostic can repeat the component failure. Keep both raw
+  # entries above, but only group the row that states the hull and component.
+  if (headers==1 && /\[component\.cpp:[0-9]+\]: Country .+ cannot build any component in the component set [a-zA-Z0-9_]+ for design Temp .+ and size [a-zA-Z0-9_]+$/) {
+    part=$0
+    sub(/^.* cannot build any component in the component set /,"",part)
+    sub(/ for design Temp .*/,"",part)
+    hull=$NF
+    key=hull " / " part
+    if (!design[key]++) first[key]=substr($0,2,8)
+    last[key]=substr($0,2,8)
+  }
 }
 NF { if (++n<=3) print substr($0,1,250) }
 END {
   printf "工坊路径提示 %d 行，其他错误日志 %d 个带时间戳的条目，共 %d 个非空行。\n",w,diagnostic,n
+  for (key in design)
+    printf "临时设计缺部件 %s，报告 %d 次，首次 %s，末次 %s（本机时钟）。\n",key,design[key],first[key],last[key]
   if(n && !ended) print "加载报错时不要开局。局中孤立错误先记录，持续刷错或卡死时停止测试。"
   else if(w && !n) print "仍有工坊路径提示，保留原日志核查，不计为零报错。"
   else if(!n) print "截至目前无错误日志。"
@@ -309,11 +322,15 @@ END {
     if (/\. SIHAI44 SELECT exchange /) pickExchange++
     if (/\. SIHAI73 PACT signed (commercial|research|non_aggression|defensive|migration)$/) earlySigned++
     if (/\. SIHAI80 RATIFY democracy approved after review$/) earlyApproved++
+    if (/\. SIHAI118 RESULT hearing_democracy_approved_after_review .+ \/ .+$/) note132["earlyVote118"]++
     if (/\. SIHAI109 AID war invalidated$/) earlyInvalid++
   }
   if (/\. SIHAI106 ASSEMBLY mutual access observed$/) first106++
   if (/\. SIHAI106 ASSEMBLY retained trade and access$/) trade106++
   if (/\. SIHAI106 ASSEMBLY retained research and access$/) science106++
+  if (/\. SIHAI118 GATE memory_trade_submit .+ \/ .+$/) note132["trade118"]++
+  if (/\. SIHAI118 GATE memory_research_submit .+ \/ .+$/) note132["science118"]++
+  if (/\. SIHAI118 RESULT hearing_democracy_approved_after_review .+ \/ .+$/) note132["vote118"]++
   if (/\. SIHAI106 ASSEMBLY interrupted$/) abort106++
   if (/\. SIHAI106 ASSEMBLY treaty lost$/) lost106++
   if (/\. SIHAI106 MASK existing fleet only$/) fleet106++
@@ -502,6 +519,19 @@ END {
   if (/\. SIHAI85 MASK blocked /) blocked++
   if (/\. SIHAI85 DPE baseline$/) baseline++
   if (/\. SIHAI85 VER subject review$/) review++
+  # RC26 logs named checks. Do not add these to legacy anonymous probes.
+  if (/\. SIHAI117 DPE baseline .+$/) note132["dpe117"]++
+  if (/\. SIHAI117 VER review .+ \/ .+$/) note132["ver117"]++
+  if (/\. SIHAI117 VER petition .+ \/ .+$/) note132["petition117"]++
+  if (/\. SIHAI115 PREP (status|reserves|busy|commitment|direction|neighbour|economy|shipyard)$/) {
+    note132["prep115"]++
+    note132["prep115 " $NF]++
+  }
+  if (/\. SIHAI128 STOCK (energy_flow|energy_balance|subsistence|food_hulls)$/ ||
+      /\. SIHAI129 STOCK (alloy_income|alloy_balance)$/) {
+    note132["stock128"]++
+    note132["stock128 " $NF]++
+  }
   if (/\. SIHAI73 PACT signed /) pacts++
   if (/\. SIHAI ACCORD no options$/) empty++
   if (/\. SIHAI MASTER /) master=day
@@ -547,7 +577,7 @@ END {
     printf "开局 2200–2204 年%s。按日志次数统计，同一帝国可多次出现。\n", (last+0<2205 ? "（仅截至 " last "）" : "")
     printf "方向快照，科研 %d，内政 %d，边疆 %d，交流 %d，未定 %d。评估时正在科研 %d，边疆可选 %d。\n",earlyLab,earlyHome,earlyEdge,earlyExchange,earlyUnset,earlyResearch,earlyFrontier
     printf "方向获选，科研 %d，内政 %d，边疆 %d，交流 %d。未统计具体执行命令。\n",pickLab,pickHome,pickEdge,pickExchange
-    printf "五类协议签订回调 %d，民主复议批准 %d，潜伏者援军因战况失效记录 %s。各项独立，不能据此判断签约原因。\n",earlySigned,earlyApproved,(start ? earlyInvalid : "版本不匹配，未统计")
+    printf "五类协议签订回调 %d，民主复议批准（具名 %d，匿名 %d，不相加），潜伏者援军因战况失效记录 %s。各项独立，不能据此判断签约原因。\n",earlySigned,note132["earlyVote118"],earlyApproved,(start ? earlyInvalid : "版本不匹配，未统计")
   }
   if (draw) {
     printf "小型星图 %d，准将 %d，上将 %d，元帅 %d，常规 AI %d，预设标识命中 %d。\n",small,commodore,admiral,grandAdmiral,normal,roster
@@ -557,7 +587,7 @@ END {
     if (ports160+patrol160+keep160)
       printf "年度防御选择，星堡 %d，机动 %d，保持原安排 %d。300 天复查见原候选星堡升档 %d、合格新舰交付 %d，可能源于旧订单。\n",ports160,patrol160,keep160,raised160,delivered160
   }
-  printf "民主制双向通行初见 %d，贸易复核 %d，科研复核 %d，中断 %d，协议失效 %d。仅动用现役舰队 %d。\n",first106,trade106,science106,abort106,lost106,fleet106
+  printf "民主制匿名记录，双向通行初见 %d，贸易复核 %d，科研复核 %d，中断 %d，协议失效 %d。仅动用现役舰队 %d。\n",first106,trade106,science106,abort106,lost106,fleet106
   printf "主动宣称，候选 %d，获选 %d，随后对同一宿敌提出宣称 %d。\n",obs0x0,obs0x1,obs0x2
   if (blocked111+raid111+raidEmpty111+aid111+aidEmpty111 > 0)
     printf "私掠被抢先 %d 次。创建时有船／暂未见船，私掠 %d／%d 支，秘密援军 %d／%d 支。未验证实际参战。\n",blocked111,raid111,raidEmpty111,aid111,aidEmpty111
@@ -591,12 +621,25 @@ END {
     printf "军情复核安排 %d，复核时有效 %d，仍未知 %d，新暂缓 %d。军情来源可能另有其人。\n",gapCheck,freshReport,stillUnknown,deferred
   } else print "未观察到行动创建，暂时无法确认创建回调。"
   if (legacyEnd) printf "另有 %d 条结案缺少创建标记，按旧规则核对。\n",legacyEnd
-  printf "潜伏者评估 %d，未满足条件合计 %d（可重叠），DPE 基线 %d，附庸审查 %d。\n",probe,blocked,baseline,review
+  if (probe+blocked+baseline+review)
+    printf "旧版匿名记录，潜伏者评估 %d，未满足条件合计 %d（可重叠），DPE 基线 %d，附庸审查 %d。\n",probe,blocked,baseline,review
+  if (note132["dpe117"]+note132["ver117"]+note132["petition117"])
+    printf "具名记录，DPE 建立基线 %d 次，附庸关系复核 %d 次，其中待议标记记录 %d 次。复核不代表改约。\n",note132["dpe117"],note132["ver117"],note132["petition117"]
+  else if (!baseline && !review) print "未见 DPE 基线或附庸关系复核记录，无法判断是否执行。"
+  if (note132["prep115"])
+    printf "秘密备战未通过 %d 次，按首个原因计。状态 %d，储备 %d，忙碌 %d，承诺或冷却 %d，方向 %d，邻国 %d，经济条件 %d，船坞 %d。\n",note132["prep115"],note132["prep115 status"],note132["prep115 reserves"],note132["prep115 busy"],note132["prep115 commitment"],note132["prep115 direction"],note132["prep115 neighbour"],note132["prep115 economy"],note132["prep115 shipyard"]
+  if (note132["stock128"])
+    printf "储备复查未满足项（可重叠），能源收入 %d，能源库存 %d，基本开支 %d，生物舰食物 %d，合金收入 %d，合金库存 %d。\n",note132["stock128 energy_flow"],note132["stock128 energy_balance"],note132["stock128 subsistence"],note132["stock128 food_hulls"],note132["stock128 alloy_income"],note132["stock128 alloy_balance"]
   printf "签约回调 %d，四海协议菜单无选项 %d。两类记录相互独立。\n",pacts,empty
   printf "最近一局，最后四海记录 %s，最后主状态记录 %s。\n",last,(master ? master : "无")
   printf "民主制收到履约记录 %d，通过资格和证据检查 %d。重复提交不一定重新排队。\n",intake81,clear81
   printf "民主复议因选举延期 %d，再遇选举结束 %d，政体变化 %d，资格失效 %d，履约证据失效 %d，缺少旁证 %d。\n",defer81,busy81,regime81,eligible81,evidence81,links81
-  printf "本版新局 %d，首个 AI 登记 %d，民主复议排队 %d、批准 %d。\n",start,registerAI,queue,vote
+  printf "本版新局 %d，首个 AI 登记 %d，民主复议匿名记录，排队 %d、批准 %d。\n",start,registerAI,queue,vote
+  if (note132["trade118"]+note132["science118"]+note132["vote118"]) {
+    printf "民主复议具名记录，贸易送审 %d，科研送审 %d，内部批准 %d。与匿名记录不相加，批准不表示签约。\n",note132["trade118"],note132["science118"],note132["vote118"]
+    if (vote!=note132["vote118"] || trade106!=note132["trade118"] || science106!=note132["science118"])
+      print "具名与匿名复议日志条数不一致。请查决策报告按双方和日期配对的记录。"
+  }
   printf "动员落空后的提名 %d，观察入选 %d，绑定宣称回读 %d（独立统计）。\n",prep130,follow130,seen130
   printf "调查到期仍缺资料且未匹配 %d，分项暂停 %d，结案后条约情报有效 %d。\n",miss130,rest130,terms130
   if (note132["route146"]) {
@@ -706,7 +749,9 @@ END {
   printf "谍报安全检查未过，可重叠。主状态 %d，暂停 %d，欠料 %d，赤字 %d，储备紧张 %d。已有项目仍通过初筛 %d，宿敌获核实提名 %d。\n",state105,hold105,inputs105,deficit105,runway105,project105,rival105
   printf "接收方提交复议 %d。外交情报核实请求 %d，启动 %d，有效 %d，仍未知 %d，暂缓 %d。\n",passive89,request103,start103,current103,unknown103,defer103
   printf "现役舰队待命选中 %d，放弃 %d，无合适舰队 %d。90 天后仍适合 %d，不可用 %d，条件改变 %d，中断 %d。\n",hold99,decline99,missing99,ready99,lost99,changed99,stop99
-  printf "秘密备战占用年度议程 %d，让位或冷却 %d。舰容进入待命区间 %d 次。未满足的条件可重叠，能源收入 %d、能源库存 %d、造舰材料或其收入 %d。\n",masked81,yield81,navy81,income81,energy81,material81
+  printf "秘密备战占用年度议程 %d，让位或冷却 %d。\n",masked81,yield81
+  if (probe+navy81+income81+energy81+material81)
+    printf "旧版匿名记录，舰容进入待命区间 %d 次。未满足的条件可重叠，能源收入 %d、能源库存 %d、造舰材料或其收入 %d。\n",navy81,income81,energy81,material81
   printf "合作意向 %d，半年复查中断 %d，伙伴失效 %d，其他事务优先 %d，准备不足 %d，造舰批准 %d，现役待命批准 %d。造舰窗口内首次观察到本国军舰完工 %d，不能推断下单原因。\n",maskIntent,watch990,watch991,watch992,watch993,watch994,bound99,watch995
   printf "定向情报复核 %d，已建交 AI 警戒记录 %d，玩家曝光通知记录 %d。各阶段独立计数。\n",target81,caution81,report81
   printf "抽签完成 %d，选中 %d，秘密备战计划 %d，曝光 %d。\n",draw,cast,plan,expose
