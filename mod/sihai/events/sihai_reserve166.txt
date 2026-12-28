@@ -286,3 +286,29 @@ country_event = {
         }
     }
 }
+
+# A new intel tier need not generate a border event. Look once at the
+# named peer only. Missing or incomparable intelligence leaves WATCH live.
+country_event = {
+    id = sihaiwater.16605
+    hide_window = yes
+    is_triggered_only = yes
+    trigger = { has_country_flag = sh166_recent sh193_question = yes }
+    immediate = {
+        if = {
+            limit = { sh193_reserved = yes }
+            log = "SIHAI166 LOOK reserved country=[Root.GetName] target=[From.GetName]"
+        }
+        else_if = {
+            limit = { NOT = { sh_trend_fresh = { PEER = from INTEL = relative_fleet } } }
+            log = "SIHAI166 LOOK unknown country=[Root.GetName] target=[From.GetName]"
+        }
+        else = {
+            sh_assess_visible = yes
+            if = {
+                limit = { has_country_flag = sh166_blind@from }
+                log = "SIHAI166 LOOK incomparable country=[Root.GetName] target=[From.GetName]"
+            }
+        }
+    }
+}

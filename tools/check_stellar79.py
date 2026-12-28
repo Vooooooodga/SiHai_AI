@@ -378,6 +378,32 @@ def check_fleet_evidence(route, budgets):
              'has_country_flag = sh166_alert@from from = { sh166_chosen = yes '
              'OR = { sh166_contact = no sh166_danger = no } } } '
              'remove_country_flag = sh166_alert@from remove_country_flag = sh166_alert')
+    # A blind watch may be answered before a spy is posted. Only the
+    # original observer can refer the fresh reading, never both channels.
+    contains(one(alert, 'sh193_question'),
+             'exists = from has_country_flag = sh166_watch has_country_flag = sh166_watch@from '
+             'has_country_flag = sh166_blind@from NOT = { has_country_flag = sh166_alert }',
+             'is_neighbor_of = from sh_observer28_pair = { PEER = from } from = { sh166_chosen = yes }')
+    contains(one(alert, 'sh193_reserved'),
+             'OR = { has_country_flag = sh120_contact@from has_country_flag = sh189_follow@from '
+             'has_country_flag = sh_returned@from has_country_flag = sh_probe28_complete@from sh_own_operation = yes }')
+    need('sh166_blind' not in one(age,'sh_date_assessment') and assess.count('sh166_report') == 1
+         and assess.index('remove_country_flag = sh166_alert@from') < assess.index('sh193_question')
+         < assess.index('sh166_report') < assess.index('remove_country_flag = sh166_blind@from')
+         and follow.index('sh166_report') < follow.index('remove_country_flag = sh120_contact@from'),
+         'Keep the selection and operation identity through defence review')
+    contains(assess, 'limit = { has_country_flag = sh166_blind@from } '
+             'if = { limit = { sh193_question = yes sh193_reserved = no }',
+             'sh166_report = yes remove_country_flag = sh166_watch } remove_country_flag = sh166_watch@from')
+    contains(one(warnings,'sh166_assess'),
+             'country_event = { id = sihaiwater.16605 days = 120 scopes = { from = prev } }')
+    look = event(CORE, 'sihaiwater.16605')
+    read_back = compact(one(look, 'immediate'))
+    need(compact(one(look, 'trigger')) == 'has_country_flag = sh166_recent sh193_question = yes'
+         and read_back.index('sh193_reserved = yes') < read_back.index('sh_trend_fresh = { PEER = from INTEL = relative_fleet }')
+         < read_back.index('sh_assess_visible = yes') and read_back.count('sh_assess_visible') == 1
+         and not any(k in read_back for k in ('country_event', 'sh166_report', 'sh166_release', 'set_timed_country_flag')),
+         'Review one-shot visibility check on the original neighbour')
     need(follow.count('sh_read_short@from') == 1 and follow.count('sh_assess_visible') == 1,
          'Review early exits and repeated fleet assessments')
     route = masked(route)

@@ -121,8 +121,8 @@ def _gaps(rows, intel):
 
 
 _MOBILIZATION = re.compile(
-    r'SIHAI166 (WATCH|ALERT|REUSE|RETURN|REBIND|CLEAR|WEIGH|PROBE|INQUIRY|CLUE (?:local_loss|race|fleet|industry|unknown|stale|pressure)|MOTIVE (?:response|hidden|frontier)|'
-    r'REVIEW [a-z_]+|REOPEN|HANDOFF (?:save|push)|FOLLOW push|DEFER (?:blocked|horizon)|(?:WAIT|DEFER) priority|'
+    r'SIHAI166 (WATCH|ALERT|SIGHT|REUSE|RETURN|REBIND|CLEAR|WEIGH|PROBE|INQUIRY|CLUE (?:local_loss|race|fleet|industry|unknown|stale|pressure)|MOTIVE (?:response|hidden|frontier)|'
+    r'LOOK (?:reserved|unknown|incomparable)|REVIEW [a-z_]+|REOPEN|HANDOFF (?:save|push)|FOLLOW push|DEFER (?:blocked|horizon)|(?:WAIT|DEFER) priority|'
     r'WAIT (?:yard|income|both)|RESUME save|RETAIN (?:save|push)|'
     r'PATH [a-z_]+|STOP (?:changed|timeout|floor|war|sync|capacity|yard|motive|state|shortage)|GAP|SAVE|PUSH|END|READ (?:save|push))'
     r' country=(.+?)(?: target=(.+))?')
@@ -216,8 +216,9 @@ def _timeout_stock(rows, i, material, ready, events, stocks):
 def _blocked_details(rows, labels):
     """Do not ascribe a detached diagnostic to a nearby country or year."""
     stages = {'DEFER blocked':'年度评议有备战理由，未通过申请条件',
-              'REVIEW blocked':'调查后预算未通过', 'REVIEW priority':'调查后另有优先任务或预算不适用',
-              'REVIEW yard':'调查后船坞不可用', **_SAVE_WAITS,
+              'REVIEW insufficient':'防御复议时未确认威胁',
+              'REVIEW blocked':'防御复议时预算未通过', 'REVIEW priority':'防御复议时另有优先任务或预算不适用',
+              'REVIEW yard':'防御复议时船坞不可用', **_SAVE_WAITS,
               'WAIT priority':'预算暂不允许恢复储备或转入动员', 'DEFER priority':'未开启新储备或动员'}
     out = []
     for i, (day, message) in enumerate(rows):
@@ -232,13 +233,15 @@ def _blocked_details(rows, labels):
         suffix = ' country='+actor+(' target='+peer if peer else '')
         prefix = _date(day)+' '+actor+(' → '+peer if peer else '')+'　'+stages[stage]+'。'
         j = i+1
-        if stage == 'REVIEW yard' and (j >= len(rows) or not rows[j][1].startswith('SIHAI170 ')):
-            # Older observer packages did not inspect the yard here.
+        if stage in ('REVIEW yard', 'REVIEW insufficient') and (j >= len(rows) or not rows[j][1].startswith('SIHAI170 ')):
+            # Older observer packages did not inspect these branches.
             continue
         failed = []
         while j < len(rows) and rows[j][0] == day:
             m = re.fullmatch(r'SIHAI170 BLOCK ([a-z0-9_]+)'+re.escape(suffix), rows[j][1])
-            if not m or m[1].startswith('route_') != stage.endswith('priority'):
+            if (not m or m[1].startswith('route_') != stage.endswith('priority')
+                    or m[1].startswith('view_') != (stage == 'REVIEW insufficient')
+                    or (stage == 'REVIEW insufficient' and m[1] not in labels)):
                 break
             failed.append(m[1])
             j += 1
@@ -253,7 +256,7 @@ def _blocked_details(rows, labels):
             out.append(prefix+'证据不完整，不作归因。')
         else:
             out.append(prefix+'、'.join(labels.get(k, k) for k in failed)+'。')
-    return ([f'预算未通过或暂缓共 {len(out)} 次，列出最近 16 次。同一天可能有多个原因。']
+    return ([f'威胁或预算评议未通过、暂缓共 {len(out)} 次，列出最近 16 次。同一天可能有多个原因。']
             +out[-16:] if out else [])
 
 
@@ -285,6 +288,11 @@ def _stop_details(rows, reserve=None, stocks=None):
         'route_material':'两套预算的造舰材料不一致', 'route_managed':'不适用 Stellar 计划',
         'route_energy':'能源告急', 'route_crisis':'经济危机',
         'route_war_fleet':'战时造舰优先', 'route_alarm':'既有军情警报优先',
+        'view_strength':'未确认军力恶化或有额外压力的军力劣势',
+        'view_dated':'缺少可用于海军预算的近期判断',
+        'view_loss':'近期本国战损干扰比较', 'view_peace':'互不侵犯条约',
+        'view_trade':'商业协定', 'view_research':'科研协定',
+        'view_reasons':'宣称、入侵史和本国性格等理由均未达要求',
     }
     out = _blocked_details(rows, labels) if any(m.startswith('SIHAI170 ') for _,m in rows) else []
     if not any(msg.startswith('SIHAI168 ') for _, msg in rows):
@@ -387,6 +395,10 @@ def _mobilization(rows, observed):
     labels = {
         'WATCH':'观察', 'ALERT':'警戒', 'SAVE':'储备', 'PUSH':'动员', 'END':'结束',
         'PROBE':'同一对象已启动调查',
+        'SIGHT':'本国可见军力触发复议',
+        'LOOK reserved':'已有调查或回执',
+        'LOOK unknown':'仍缺有效军情',
+        'LOOK incomparable':'仍无法比较军力',
         'WEIGH':'间谍网评分读到关注条件',
         'INQUIRY':'缺报关注与实际调查对象一致',
         'GAP':'为边境计划补足材料', 'STOP sync':'未见近期经济更新', 'STOP yard':'失去可用船坞',
@@ -397,7 +409,7 @@ def _mobilization(rows, observed):
         'CLUE local_loss':'本国战损', 'CLUE race':'军备竞争迹象',
         'CLUE fleet':'相对军力变化', 'CLUE industry':'相对经济变化',
         'CLUE unknown':'未掌握邻国军情', 'CLUE stale':'邻国军情过期',
-        'CLUE pressure':'军力劣势且遭反复宣称或旧敌再度宣称',
+        'CLUE pressure':'军力劣势且有宣称压力或未缓和的宿敌关系',
         'REUSE':'沿用结案后已有的同一邻国判断', 'CLEAR':'新判断撤销原警戒',
         'RETURN':'原关注结束后因调查复议转入新警戒', 'REVIEW spacing':'尚在两次选择的最短间隔内',
         'REBIND':'原关注仍有效，依据核实报告重新选定同一邻国',
@@ -442,7 +454,7 @@ def _mobilization(rows, observed):
             invalid += 1
             continue
         action, country, target = match.groups()
-        directed = action.startswith(('WATCH', 'ALERT', 'REUSE', 'RETURN', 'REBIND', 'CLEAR', 'WEIGH', 'PROBE', 'INQUIRY', 'CLUE ', 'PATH ',
+        directed = action.startswith(('WATCH', 'ALERT', 'SIGHT', 'LOOK ', 'REUSE', 'RETURN', 'REBIND', 'CLEAR', 'WEIGH', 'PROBE', 'INQUIRY', 'CLUE ', 'PATH ',
                                       'REVIEW ', 'REOPEN', 'HANDOFF ', 'FOLLOW '))
         if (action not in labels or directed != bool(target) or target == country or
                 any(name.strip() != name or name in ('不明帝国', 'Unknown Empire', '<gone>') or
@@ -482,9 +494,14 @@ def _mobilization(rows, observed):
     paths = [f'{labels[k]} {totals[k]}' for k in labels if k.startswith('PATH ') and totals[k]]
     if paths:
         out.append('关注后第 30 天　'+'，'.join(paths)+'。每次仅列当日首项，不能推断整个期间的情况。')
+    pending = [f'{labels[k]} {totals[k]}' for k in labels if k.startswith('LOOK ') and totals[k]]
+    if pending:
+        out.append('缺报关注后第 120 天未独立复议　'+'，'.join(pending)+'。')
     decisions = [f'{labels[k]} {totals[k]}' for k in labels if k.startswith('REVIEW ') and totals[k]]
+    if totals['SIGHT']:
+        out.append(f"缺报关注期间，本国可见军力触发复议 {totals['SIGHT']} 次，不代表谍报结案。配对结果见调查与派遣。")
     if decisions:
-        out.append('调查后防御复议　'+'，'.join(decisions)+'。')
+        out.append('防御复议（各来源合计）　'+'，'.join(decisions)+'。')
     if totals['RETURN']:
         out.append(f"原关注结束后因调查复议转入新警戒 {totals['RETURN']} 次。")
     if totals['RETAIN save'] or totals['RETAIN push']:
@@ -506,7 +523,7 @@ def _mobilization(rows, observed):
     out.extend(_save_waits(rows, reserve, totals))
     if decisions or totals['REOPEN'] or totals['HANDOFF save'] or totals['HANDOFF push'] or totals['FOLLOW push']:
         out.append(f"月检重新提交仍有效的警戒 {totals['REOPEN']} 次，不代表已获预算。"
-                   f"调查及月检合计回读具名防御计划　储备 {totals['HANDOFF save']}，直接动员 {totals['HANDOFF push']}。"
+                   f"复议及月检合计回读具名防御计划　储备 {totals['HANDOFF save']}，直接动员 {totals['HANDOFF push']}。"
                    f"月度防御储备转入动员 {totals['FOLLOW push']}，含年度评议的计划。"
                    "与国家总数重复，不代表已下单。")
     if observed or totals['READ save'] or totals['READ push']:

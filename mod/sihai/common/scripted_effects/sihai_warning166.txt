@@ -64,8 +64,8 @@ sh189_rotate = {
     set_timed_country_flag = { flag = sh166_recent days = 193 }
 }
 
-# Only called after .4 authenticates the completed operation and reads
-# fresh, comparable fleet intel. An ongoing WATCH normally keeps its expiry.
+# Both a verified operation and an independent fresh reading use this
+# review. A direct sighting can only spend the original blind WATCH.
 # A paid investigation may finish after the selection which started it.
 # Only the original question can request a new decision in an empty slot.
 sh166_report = {
@@ -247,6 +247,8 @@ sh166_assess = {
                         limit = { prev = { is_ai = no } }
                         set_timed_country_flag = { flag = sh166_human@prev days = 385 }
                     }
+                    # One named check before the 193-day selection interval.
+                    country_event = { id = sihaiwater.16605 days = 120 scopes = { from = prev } }
                 }
                 if = {
                     limit = { root = { has_stale_intel = { who = prev intel = relative_fleet } } }

@@ -379,11 +379,12 @@ def _probe_decision(rows, pair, day, review, verdict, handoffs, alerts):
     if reason != 'referred':
         # The isolated observer can interpose a complete set of vetoes.
         if steps:
-            if (reason not in ('blocked','priority','yard') or steps[-1] != 'SIHAI170 DONE'
+            if (reason not in ('blocked','priority','yard','insufficient') or steps[-1] != 'SIHAI170 DONE'
                     or (reason == 'yard' and (len(steps) != 2 or not steps[0].startswith('SIHAI170 BLOCK yard_')))
                     or len(steps) < 2 or len(set(steps)) != len(steps)
                     or any(not re.fullmatch(r'SIHAI170 BLOCK [a-z0-9_]+', s)
                            or s.startswith('SIHAI170 BLOCK route_') != (reason == 'priority')
+                           or s.startswith('SIHAI170 BLOCK view_') != (reason == 'insufficient')
                            for s in steps[:-1])):
                 return ''
         return '' if handoffs else _PROBE_REASONS.get(reason, '')
@@ -418,11 +419,12 @@ def _probe_decision(rows, pair, day, review, verdict, handoffs, alerts):
     return '已交预算评议，进入动员'
 
 
-def probe_followups(rows):
+def probe_followups(rows, sight_notes=None):
     """Index by opening row, only for one unambiguous run through the day-two review."""
     probes, reviews = defaultdict(list), defaultdict(list)
     ambiguous = set()
-    handoffs, alerts, reused = Counter(), Counter(), defaultdict(list)
+    handoffs, alerts, reused = defaultdict(list), Counter(), defaultdict(list)
+    sights = defaultdict(list)
     selections = defaultdict(list)
     for i, (day,msg) in enumerate(rows):
         if msg.startswith('SIHAI120 PROBE '):
@@ -432,7 +434,7 @@ def probe_followups(rows):
                 ambiguous.add(pair)
             probes[pair].append(((day,i),phase))
         elif msg.startswith('SIHAI166 '):
-            m = re.fullmatch(r'SIHAI166 (REVIEW \w+|HANDOFF \w+|ALERT|REUSE|RETURN|REBIND) country=([^=]+) target=([^=]+)', msg)
+            m = re.fullmatch(r'SIHAI166 (REVIEW \w+|HANDOFF \w+|ALERT|REUSE|RETURN|REBIND|SIGHT) country=([^=]+) target=([^=]+)', msg)
             if m:
                 key = ((m[2].strip(),m[3].strip()),day)
                 if m[1].startswith('REVIEW '):
@@ -443,8 +445,28 @@ def probe_followups(rows):
                     reused[key].append(i)
                 elif m[1] in ('RETURN', 'REBIND'):
                     selections[key].append((i, m[1]))
+                elif m[1] == 'SIGHT':
+                    sights[key].append(i)
                 else:
-                    handoffs[key] += 1
+                    handoffs[key].append(i)
+    # A direct reading has no SIHAI120 terminal marker. Stop at its own
+    # REVIEW or named HANDOFF, never a later probe verdict or domestic PUSH.
+    if sight_notes is not None:
+        for key, starts in sights.items():
+            (actor, peer), day = key
+            if actor == peer or any(not s or s in ('不明帝国','Unknown Empire','<gone>') or
+                                    re.search(r'[\[\]=\x00-\x1f]', s) for s in (actor, peer)):
+                sight_notes.append('可见军力复议对象不明，未配对。')
+                continue
+            note = ''
+            if (len(starts) == len(reviews[key]) == 1 and not selections[key] and not reused[key]
+                    and rows[starts[0]][1] == f'SIHAI166 SIGHT country={actor} target={peer}'):
+                j, reason = reviews[key][0]
+                if j == starts[0]+1+alerts[key]:
+                    end = handoffs[key][0]+1 if reason == 'referred' and handoffs[key] else j+1
+                    note = _probe_decision(rows, (actor, peer), day, (j, reason), end,
+                                           len(handoffs[key]), alerts[key])
+            sight_notes.append(f'{actor} → {peer}　{_date(day)} 可见军力复议，'+(note or '记录缺失或有歧义，未配对'))
     out = {}
     for pair, events in probes.items():
         if (pair in ambiguous or len(pair) != 2 or pair[0] == pair[1] or
@@ -458,9 +480,14 @@ def probe_followups(rows):
         for (start,_),(end,_),((day,i),result) in zip(events,events[1:],events[2:]):
             if (runs.get(start) != end or day != end[0]+2 or result not in ('defend','hold','recent')
                     or counts[start[0],'opened'] != 1 or counts[end[0],'finished'] != 1
-                    or counts[day,'review'] != 1 or len(reviews[pair,day]) != 1):
+                    or counts[day,'review'] != 1 or len(reviews[pair,day]) != 1 or (pair,day) in sights):
                 continue
             review = reviews[pair,day][0]
+            origin = review[0]-1-alerts[pair,day]
+            if (origin >= 0 and rows[origin][0] == day and
+                    rows[origin][1].startswith('SIHAI166 SIGHT')):
+                # Even a damaged or contradictory address prevents attribution.
+                continue
             late = selections[pair,day]
             selection = ''
             if late:
@@ -481,7 +508,7 @@ def probe_followups(rows):
                     continue
             elif reused[pair,day]:
                 continue
-            note = _probe_decision(rows, pair, day, review, i, handoffs[pair,day], alerts[pair,day])
+            note = _probe_decision(rows, pair, day, review, i, len(handoffs[pair,day]), alerts[pair,day])
             if note:
                 link = '。复查沿用结案后已有的判断，情报来源未定，' if result == 'recent' else '。同次复查显示，'
                 out[start[1]] = link+selection+note
@@ -651,7 +678,9 @@ def report(rows, bid_days=None) -> list[str]:
     days = bid_days or 240
     title_days = f'提名后 {days} 天内' if bid_days else '向后查 240 天（未核对提名期限）'
     output = []
-    followups = probe_followups(rows)
+    followups = probe_followups(rows, output)
+    if output:
+        output.insert(0, '本国可见军力触发的复议单列，不代表谍报结案或已下单。')
     for pair,data in groups.items():
         title = ' → '.join(pair)+'　'
         bids = _bids(pair,data,created,last,issues,days)

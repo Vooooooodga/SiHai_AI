@@ -341,12 +341,42 @@ def _admission(events, source, plan):
     return _blocked(events.replace(opening, opening+decline, 1), 'DEFER blocked', reasons)
 
 
+def _danger_vetoes(warning):
+    """Inside REVIEW insufficient only, after the live contact check.
+
+    Reuse the exact predicates in their original scopes. In particular, a
+    pacifist may still have claims or invasion history, so report a failed
+    alternatives group, never a veto inferred from one ethic.
+    """
+    strength, observer = _terms(block(warning, 'sh166_danger'))
+    dated, exclusions, reasons = _terms(observer)
+    need(strength == 'OR = { sh166_fleet = yes sh166_pressure = yes }'
+         and observer.startswith('prev = {') and dated == 'has_country_flag = sh143_navy@prev'
+         and exclusions.startswith('NOR = {') and reasons.startswith('OR = {')
+         and 'has_country_flag = sh_incoming_claim@prev' in reasons and 'is_pacifist = no' in reasons,
+         'Review observer and neighbour conditions in sh166_danger')
+    yield _fail('view_strength', 'from = { NOT = { '+strength+' } }')
+    yield _fail('view_dated', 'from = { prev = { NOT = { '+dated+' } } }')
+    keys = {'has_country_flag = sh_trend69_cut@prev':'loss',
+            'has_non_aggression_pact = prev':'peace',
+            'has_commercial_pact = prev':'trade',
+            'has_research_agreement = prev':'research'}
+    vetoes = _terms(exclusions)
+    need(set(vetoes) == set(keys) and len(vetoes) == len(keys), 'Review bilateral exclusions')
+    for veto in vetoes:
+        yield _fail('view_'+keys[veto], 'from = { prev = { '+veto+' } }')
+    yield _fail('view_reasons', 'from = { prev = { NOT = { '+reasons+' } } }')
+
+
 def trace_watch_followup(mod, gates, priority, yard):
     """One diagnostic snapshot. Keep the original peer, never a network pointer."""
     from prepare_inquiry95 import watch_network_terms
     name = 'common/scripted_effects/sihai_warning166.txt'
     source = read(mod, name)
     if 'sh166_report = {' in source:
+        if 'sihaiwater.16605' in source:
+            warning = read(mod, 'common/scripted_triggers/sihai_warning166.txt')
+            source = _blocked(source, 'REVIEW insufficient', _danger_vetoes(warning), directed=True)
         source = _blocked(source, 'REVIEW blocked', gates, directed=True)
         if yard:
             source = _blocked(source, 'REVIEW yard', yard, directed=True)

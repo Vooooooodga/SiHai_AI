@@ -70,6 +70,20 @@ sh_assess_visible = {
             remove_country_flag = sh166_alert
             log = "SIHAI166 CLEAR country=\\[Root.GetName] target=\\[From.GetName]"
         }
+        # Resolve an unanswered watch exactly once. Keep the current slot
+        # through review; a paid receipt must keep its own handoff instead.
+        if = {
+            limit = { has_country_flag = sh166_blind@from }
+            if = {
+                limit = { sh193_question = yes sh193_reserved = no }
+                log = "SIHAI166 SIGHT country=\\[Root.GetName] target=\\[From.GetName]"
+                sh166_report = yes
+                remove_country_flag = sh166_watch
+            }
+            remove_country_flag = sh166_watch@from
+            remove_country_flag = sh166_blind@from
+            remove_country_flag = sh166_human@from
+        }
     }
 }
 

@@ -34,14 +34,7 @@ sh_erase_assessment = {
 }
 # Called only inside the fresh branch, after comparing the previous direction.
 sh_date_assessment = {
-    # Close this question on an actual fresh report, even if it was
-    # obtained outside espionage. Its expiry cannot revive the same ticket.
-    if = {
-        limit = { has_country_flag = sh166_blind@from }
-        remove_country_flag = sh166_watch@from
-        remove_country_flag = sh166_blind@from
-        remove_country_flag = sh166_human@from
-    }
+    # sh_assess_visible consumes the blind question after updating the trend.
     remove_country_flag = sh_read_short@from
     remove_country_flag = sh_read_mid@from
     remove_country_flag = sh_any_assessment

@@ -122,8 +122,8 @@ sh166_industry = {
     }
 }
 
-# The first comparable report cannot establish a trend. Repeated claims,
-# or renewed pressure from a past invader, give it independent context.
+# The first comparable report cannot establish a trend. Claims or an
+# active rivalry can supply context. Relief cancels the rivalry shortcut.
 # As for sh166_fleet, the caller must first validate sh166_contact.
 sh166_pressure = {
     prev = {
@@ -136,6 +136,13 @@ sh166_pressure = {
                 has_country_flag = sh_incoming_claim@prev
                 has_country_flag = sh_hurt28_invaded@prev
                 NOT = { has_country_flag = sh_hurt28_relief@prev }
+            }
+            AND = {
+                has_rival = prev
+                NOR = {
+                    has_country_flag = sh_hurt28_relief@prev
+                    has_country_flag = sh_aid28_proven@prev
+                }
             }
         }
         relative_power = { who = prev category = fleet value < equivalent }
@@ -206,6 +213,36 @@ sh166_chosen = {
         }
     }
 }
+# ROOT observer, FROM original neighbour. A fresh reading makes
+# sh166_uncertain false; check identity, not continued lack of intel.
+sh193_question = {
+    exists = from
+    has_country_flag = sh166_watch
+    has_country_flag = sh166_watch@from
+    has_country_flag = sh166_blind@from
+    NOT = { has_country_flag = sh166_alert }
+    has_country_flag = sh_stellar79
+    sh_028_active = yes
+    is_at_war = no
+    is_nomadic = no
+    is_subject = no
+    is_neighbor_of = from
+    sh_observer28_pair = { PEER = from }
+    from = { sh166_chosen = yes }
+}
+
+# The operation callback holds contact through the end of its review.
+# Do not attribute a paid answer to the independent visibility path.
+sh193_reserved = {
+    OR = {
+        has_country_flag = sh120_contact@from
+        has_country_flag = sh189_follow@from
+        has_country_flag = sh_returned@from
+        has_country_flag = sh_probe28_complete@from
+        sh_own_operation = yes
+    }
+}
+
 # THIS is the neighbour and PREV is the original observer. Use one test
 # for budget eligibility, an addressed report and the monthly resumption.
 sh166_alert_peer = {

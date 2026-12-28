@@ -236,6 +236,10 @@ END {
   if (/\. SIHAI155 READ share_[a-z0-9_]+ country=./) readRatio155++
   if (/Log trigger, .*\. SIHAI166 WEIGH country=.+ target=./) note132["watchReads"]++
   if (/Log effect, .*\. SIHAI166 REVIEW [a-z_]+ country=.+ target=./) note132["review166"]++
+  if (/Log effect, .*\. SIHAI166 SIGHT country=.+ target=./) note132["sight166"]++
+  if (/Log effect, .*\. SIHAI166 LOOK reserved country=.+ target=./) note132["reserved193"]++
+  if (/Log effect, .*\. SIHAI166 LOOK unknown country=.+ target=./) note132["unknown193"]++
+  if (/Log effect, .*\. SIHAI166 LOOK incomparable country=.+ target=./) note132["incomparable193"]++
   if (/Log effect, .*\. SIHAI166 REUSE country=.+ target=./) note132["reuse166"]++
   if (/Log effect, .*\. SIHAI166 RETURN country=.+ target=./) note132["return166"]++
   if (/Log effect, .*\. SIHAI166 REBIND country=.+ target=./) note132["rebind166"]++
@@ -631,8 +635,12 @@ END {
       printf "预算让位或不适用　未新开计划 %d 次，恢复储备或动员仍需等待 %d 次。\n",note132["defer166"],note132["wait166"]
     if (note132["waitYard166"] || note132["waitIncome166"] || note132["waitBoth166"] || note132["resumeSave166"])
       printf "储备暂缓　船坞不可用 %d，净收入偏低 %d，两者兼有 %d。恢复回执 %d 条。按记录分别统计，未逐次配对。\n",note132["waitYard166"],note132["waitIncome166"],note132["waitBoth166"],note132["resumeSave166"]
-    if (note132["review166"] || note132["reopen166"] || note132["follow166"])
-      printf "调查后复议 %d，直接交评议 %d，月检重新提交警戒 %d。两类合计回读具名储备 %d、直接动员 %d。月度防御储备转动员 %d（含年度计划）。不能当作订单。\n",note132["review166"],note132["refer166"],note132["reopen166"],note132["save166"],note132["push166"],note132["follow166"]
+    if (note132["reserved193"] || note132["unknown193"] || note132["incomparable193"])
+      printf "缺报关注后第 120 天未独立复议　已有调查或回执 %d，仍缺有效军情 %d，无法比较军力 %d。\n",note132["reserved193"],note132["unknown193"],note132["incomparable193"]
+    if (note132["sight166"])
+      printf "缺报关注期间，本国可见军力触发复议 %d 次，不代表谍报结案。逐次配对见调查与派遣。\n",note132["sight166"]
+    if (note132["review166"] || note132["reopen166"] || note132["follow166"] || note132["save166"] || note132["push166"])
+      printf "各来源防御复议 %d，直接交预算评议 %d，月检重新提交警戒 %d。复议及月检合计回读具名储备 %d、直接动员 %d。月度防御储备转动员 %d（含年度计划）。不能当作订单。\n",note132["review166"],note132["refer166"],note132["reopen166"],note132["save166"],note132["push166"],note132["follow166"]
     if (note132["reuse166"] || note132["clear166"])
       printf "复议沿用结案后已有判断 %d，来源未定。新判断撤销原警戒 %d，含调查外的复核。\n",note132["reuse166"],note132["clear166"]
     if (note132["return166"] || note132["spacing166"])
@@ -640,7 +648,7 @@ END {
     if (note132["rebind166"])
       printf "原关注仍有效，原选择将在 30 天内到期，间隔满 193 天后按核实报告重新选定同一邻国 %d 次。\n",note132["rebind166"]
     if (note132["reviewHorizon166"] || note132["annualHorizon166"])
-      printf "库存未达线，警戒依据剩余有效期不超过 30 天，调查后复议暂缓 %d 次，年度评议暂缓 %d 次。\n",note132["reviewHorizon166"],note132["annualHorizon166"]
+      printf "库存未达线，警戒依据剩余有效期不超过 30 天，防御复议暂缓 %d 次，年度评议暂缓 %d 次。\n",note132["reviewHorizon166"],note132["annualHorizon166"]
     if (note132["keepSave166"] || note132["keepPush166"])
       printf "潜伏者未重复申请造舰，保留储备 %d 次，保留动员 %d 次。不能当作实际订单。\n",note132["keepSave166"],note132["keepPush166"]
     if (note132["watchReads"] || note132["INQUIRY"])

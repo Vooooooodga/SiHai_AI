@@ -390,13 +390,23 @@ def overrides(events, effects, start_events, run_id):
     # War entry revokes through sh166_end. A deferred alert goes back
     # through .16601 and must not create another independent sample.
     entries = list(event_spans(events))
-    expected = ("sihaiwater.16601", "sihaiwater.16602", "sihaiwater.16603", "sihaiwater.16604")
+    expected = ("sihaiwater.16601", "sihaiwater.16602", "sihaiwater.16603", "sihaiwater.16604",
+                "sihaiwater.16605")
     require([(key, kind) for key, kind, _, _ in entries] ==
             [(key, "country_event") for key in expected], "Review country events")
     for key, _, start, end in reversed(entries):
         body = events[start:end]
         immediate = block(body, "immediate")
         logic = compact(immediate)
+        if key == "sihaiwater.16605":
+            # This is an intel refresh, not another native probe or an order.
+            require(compact(block(body, "trigger")) ==
+                    "trigger={has_country_flag=sh166_recentsh193_question=yes}" and
+                    logic == ("immediate={if={limit={sh193_reserved=yes}log=}"
+                              "else_if={limit={NOT={sh_trend_fresh={PEER=fromINTEL=relative_fleet}}}log=}"
+                              "else={sh_assess_visible=yesif={limit={has_country_flag=sh166_blind@from}log=}}}"),
+                    "Review named intel refresh")
+            continue
         if key == "sihaiwater.16604":
             require(logic.count("country_event=") == 1 and
                     "root={country_event={id=sihaiwater.16601scopes={from=prev}}}" in logic and
