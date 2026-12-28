@@ -64,25 +64,16 @@ sh_war130_roles = {
 }
 
 # .487 only, after matching the current commitment to the actual conquest
-# leaders. Check our own agreement with the original overlord. Obligations
-# to join each other's wars provide no evidence of a personal campaign.
+# leaders. sh_w81_authorized already checked the original overlord and
+# current diplomatic terms. Joining a war is not proof of authorship.
 sh_w134_subject_principal = {
     is_subject = yes
     exists = overlord
-    has_country_flag = sh_w134_liege@root.overlord
     has_claim = from.defender
     NOT = { has_overlord = from.defender }
     from.defender = {
         is_war_participant = { war = from side = defenders }
         NOR = { has_overlord = root has_overlord = root.overlord }
-    }
-    any_agreement = {
-        owner = { is_same_value = root.overlord }
-        target = { is_same_value = root }
-        OR = {
-            has_term_value = { term = subject_diplomacy value = subject_can_do_diplomacy }
-            has_term_value = { term = subject_diplomacy value = subject_can_do_diplomacy_but_not_vote }
-        }
     }
 }
 
@@ -416,15 +407,6 @@ sh_arm43_funds = {
             has_country_flag = sh_w30_committed
             NOR = { has_country_flag = sh_w30_hold has_country_flag = sh_arm43_ready }
             exists = overlord
-            has_country_flag = sh_w134_liege@root.overlord
-            any_agreement = {
-                owner = { is_same_value = root.overlord }
-                target = { is_same_value = root }
-                OR = {
-                    has_term_value = { term = subject_diplomacy value = subject_can_do_diplomacy }
-                    has_term_value = { term = subject_diplomacy value = subject_can_do_diplomacy_but_not_vote }
-                }
-            }
         }
     }
     # Between monthly reviews a claim, fresh report, or right to wage
@@ -437,6 +419,7 @@ sh_arm43_funds = {
         has_country_flag = sh_arm43_ready
         AND = {
             is_same_value = root
+            sh201_mandate = yes
             any_neighbor_country = {
                 root = { has_country_flag = sh_w30_target@prev }
                 sh_w30_contact = yes

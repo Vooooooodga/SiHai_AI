@@ -126,7 +126,7 @@ def _gaps(rows, intel):
 _MOBILIZATION = re.compile(
     r'SIHAI166 (WATCH|ALERT|SIGHT|ESCALATE|REUSE|RETURN|REBIND|RENEW|CLEAR|WEIGH|PROBE|INQUIRY|DRY|BID (?:security|inquiry)|'
     r'CLUE (?:local_loss|race|fleet|industry|unknown|stale|pressure|contest)|MOTIVE (?:response|hidden|frontier)|'
-    r'LOOK (?:reserved|unknown|incomparable)|REVIEW [a-z_]+|REOPEN|HANDOFF (?:save|push)|FOLLOW push|DEFER (?:blocked|horizon|frontier_horizon)|(?:WAIT|DEFER) priority|'
+    r'LOOK (?:reserved|unknown|incomparable)|REVIEW [a-z_]+|REOPEN|(?:ANNUAL|HANDOFF) (?:save|push)|FOLLOW push|DEFER (?:blocked|horizon|frontier_horizon)|(?:WAIT|DEFER) priority|'
     r'WAIT (?:yard|income|both)|RESUME save|RETAIN (?:save|push)|'
     r'PATH [a-z_]+|STOP (?:changed|timeout|floor|war|sync|capacity|yard|motive|state|shortage)|GAP|SAVE|PUSH|END|READ (?:save|push))'
     r' country=(.+?)(?: target=(.+))?')
@@ -719,6 +719,7 @@ def _mobilization(rows, observed):
         'DEFER priority':'暂不接受新计划', 'WAIT priority':'预算暂不允许恢复储备或转入动员',
         **_SAVE_WAITS, 'RESUME save':'储备恢复',
         'REOPEN':'月检重新提交同一警戒对象',
+        'ANNUAL save':'年审批准针对该邻国的防御储备', 'ANNUAL push':'年审批准针对该邻国直接动员',
         'HANDOFF save':'针对该邻国进入储备', 'HANDOFF push':'针对该邻国直接动员',
         'FOLLOW push':'对该邻国的防御储备转入动员',
         'READ save':'储备预算求值', 'READ push':'造舰预算求值',
@@ -748,7 +749,7 @@ def _mobilization(rows, observed):
             continue
         action, country, target = match.groups()
         directed = action.startswith(('WATCH', 'ALERT', 'SIGHT', 'ESCALATE', 'LOOK ', 'REUSE', 'RETURN', 'REBIND', 'RENEW', 'CLEAR', 'WEIGH', 'PROBE', 'INQUIRY', 'DRY', 'BID ', 'CLUE ', 'PATH ',
-                                      'REVIEW ', 'REOPEN', 'HANDOFF ', 'FOLLOW '))
+                                      'REVIEW ', 'REOPEN', 'ANNUAL ', 'HANDOFF ', 'FOLLOW '))
         if (action not in labels or directed != bool(target) or target == country or
                 any(name.strip() != name or name in ('不明帝国', 'Unknown Empire', '<gone>') or
                     re.search(r'[\[\]=\x00-\x1f]', name) for name in (country, target) if name)):
@@ -765,7 +766,7 @@ def _mobilization(rows, observed):
                 day, f'SIHAI166 ALERT country={country} target={target}'):
             totals['contest_alert'] += 1
         if (action.startswith(('MOTIVE ', 'STOP ', 'WAIT ')) or
-                action in ('SAVE', 'RESUME save', 'END', 'PUSH', 'HANDOFF push', 'FOLLOW push')):
+                action in ('SAVE', 'RESUME save', 'END', 'PUSH', 'ANNUAL push', 'HANDOFF push', 'FOLLOW push')):
             reserve[country].append((i, action))
         track = histories[country]
         # Do not let many read-days hide the decision. Bound the range by
@@ -839,6 +840,9 @@ def _mobilization(rows, observed):
                    f"恢复储备或动员仍需等待预算 {totals['WAIT priority']} 次。")
     out.extend(lots)
     out.extend(_save_waits(rows, reserve, totals))
+    if totals['ANNUAL save'] or totals['ANNUAL push']:
+        out.append(f"年审具名防御回执　批准储备 {totals['ANNUAL save']}，直接动员 {totals['ANNUAL push']}。"
+                   "回执不另计入国家总数。预算求值只记录本国，无法确认针对哪个邻国。")
     if decisions or totals['REOPEN'] or totals['HANDOFF save'] or totals['HANDOFF push'] or totals['FOLLOW push']:
         out.append(f"月检重新提交仍有效的警戒 {totals['REOPEN']} 次，不代表已获预算。"
                    f"复议及月检合计回读具名防御计划　储备 {totals['HANDOFF save']}，直接动员 {totals['HANDOFF push']}。"

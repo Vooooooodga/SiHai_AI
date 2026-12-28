@@ -138,6 +138,10 @@ country_event = {
                         log = "SIHAI166 HANDOFF push country=[Root.GetName] target=[From.GetName]"
                     }
                 }
+                else_if = {
+                    limit = { is_same_value = from has_country_flag = sh166_response }
+                    sh166_annual_receipt = yes
+                }
             }
         }
     }

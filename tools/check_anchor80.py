@@ -36,6 +36,22 @@ def check_reconnect(stock, actions, country, gates, effects):
     expect(reset.count('sh159_close_relief') == 1 and not any(flag in reset for flag in (
         'sh151_relief_rest', 'sh151_unverified_cost', 'join_war_contract_active', 'hired_nomad_merc')),
         'Reconnecting to an old operator must not release another hire or bypass payment checks')
+    # A responder can lose contact with either the requesting ally or
+    # the invader. A former invader alone cannot end an unrelated watch.
+    has(gates['sh_contact_memory'], 'has_country_flag = sh_aid28_watch@$PEER$',
+        'AND = { has_country_flag = sh_aid28_pledged has_country_flag = sh_aid28_against@$PEER$ }')
+    has(reset, 'sh_campaign_clear_peer = { PEER = $PEER$ }')
+    has(effects['sh_campaign_clear_peer'], 'sh_sol_clear_peer = { PEER = $PEER$ }')
+    has(effects['sh_sol_clear_peer'], 'sh_aid28_disconnect = { PEER = $PEER$ }')
+    disconnect = effects['sh_aid28_disconnect']
+    has(disconnect, 'if = { limit = { has_country_flag = sh_aid28_pledged OR = { '
+        'has_country_flag = sh_aid28_watch@$PEER$ has_country_flag = sh_aid28_against@$PEER$ } } '
+        'sh_aid58_release = yes } remove_country_flag = sh_aid28_against@$PEER$ '
+        'remove_country_flag = sh_aid28_watch@$PEER$')
+    expect(disconnect.count('sh_aid58_release') == 1 and not any(flag in disconnect for flag in (
+        'remove_country_flag = sh_aid28_pledged', 'remove_country_flag = sh_sortie28_live',
+        'remove_country_flag = sh_relief50_bound', 'sh_sortie28_rest', 'sh_aid28_cool')),
+        'Review an unscoped release or cooldown change on aid recontact')
     peer_flags = {'sh_ratify79_'+name for name in ('hearing','vote','contract','partner','record')}
     peer_flags.update(('sh_ratify97_pending','sh_ratify97_passed'))
     peer_flags.update(('sh_ratify81_deferred','sh_ratify88_passage','sh_ratify88_rest','sh_ratify89_trade','sh_ratify89_science','sh_ratify80_archive','sh_read79','sh_watch79','sh_pause80'))
@@ -91,7 +107,7 @@ def check(game):
     expect(gates['sh_muster_peer'] == (
         'has_country_flag = sh_w30_committed has_country_flag = sh_w30_window exists = $PEER$ '
         'has_country_flag = sh_w30_target@$PEER$ is_neighbor_of = $PEER$ has_claim = $PEER$ '
-        'NOT = { has_truce = $PEER$ }'), 'Review bilateral commitment')
+        'NOT = { has_truce = $PEER$ } sh201_mandate = yes'), 'Review bilateral commitment')
     has(effects['sh_w30_cancel'], 'remove_country_flag = sh_w30_window', 'remove_country_flag = sh_w30_committed')
     has(gates['sh_ratify79_clear'], 'NOR = { sh_muster_peer = { PEER = $PEER$ }')
     has(gates['sh_transit83_veto'], 'OR = { sh_muster_peer = { PEER = $PEER$ } sh_anchor79_limit = { PEER = $PEER$ } sh_reserve79 = { PEER = $PEER$ } }')

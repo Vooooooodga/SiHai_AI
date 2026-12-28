@@ -49,6 +49,28 @@ sh_aid28_candidate = {
     }
 }
 
+# THIS responder. The marked war is checked separately by the caller.
+# Combat has no war scope, so count opposing sides in BOTH directions
+# across this responder's own wars, including ones the home did not join.
+# ENEMY is evaluated inside the war iterator, where PREV is the responder.
+sh_aid28_single_front = {
+    count_war = {
+        count = 1
+        limit = {
+            OR = {
+                AND = {
+                    is_war_participant = { who = prev side = defenders }
+                    is_war_participant = { who = $ENEMY$ side = attackers }
+                }
+                AND = {
+                    is_war_participant = { who = prev side = attackers }
+                    is_war_participant = { who = $ENEMY$ side = defenders }
+                }
+            }
+        }
+    }
+}
+
 # ROOT responder, FROM requesting home, FROMFROM system, FROMFROMFROM invader.
 # A letter about an unseen system is withheld. No new map or combat intel.
 sh_aid28_channel = {
@@ -105,23 +127,7 @@ sh_aid28_channel = {
         is_war_participant = { who = root side = defenders }
         is_war_participant = { who = fromfromfrom side = attackers }
     }
-    # From the respondent's own wars, exclude a second front against
-    # that same opponent. A later combat callback carries no war scope.
-    count_war = {
-        count = 1
-        limit = {
-            OR = {
-                AND = {
-                    is_war_participant = { who = root side = defenders }
-                    is_war_participant = { who = fromfromfrom side = attackers }
-                }
-                AND = {
-                    is_war_participant = { who = root side = attackers }
-                    is_war_participant = { who = fromfromfrom side = defenders }
-                }
-            }
-        }
-    }
+    sh_aid28_single_front = { ENEMY = fromfromfrom }
 }
 sh_aid28_player = {
     sh_player28_peer = yes
@@ -208,6 +214,7 @@ sh_aid28_path = {
     is_in_sensor_range_of_country = from.owner
     owner = {
         sh_028_active = yes
+        sh_speaker = yes
         has_country_flag = sh_sortie28_live
         has_country_flag = sh_aid28_pledged
         has_country_flag = sh_aid28_watch@from.owner
@@ -242,6 +249,14 @@ sh_aid28_path = {
                     has_communications = prev
                 }
                 prev = { is_war_participant = { who = prev side = attackers } }
+                # Only for the identified invader. Inside count_war the
+                # chain is war -> ROOT.owner -> this attacker.
+                root.owner = {
+                    has_country_flag = sh_aid28_against@prev
+                    has_communications = prev
+                    is_at_war_with = prev
+                    sh_aid28_single_front = { ENEMY = prevprev }
+                }
             }
         }
     }
@@ -259,6 +274,10 @@ sh_aid28_evidence = {
     $ALLY$ = {
         has_country_flag = sh_aid28_pledged
         has_country_flag = sh_aid28_watch@prev
+        has_country_flag = sh_aid28_against@$ENEMY$
+        has_communications = $ENEMY$
+        is_at_war_with = $ENEMY$
+        sh_aid28_single_front = { ENEMY = $ENEMY$ }
     }
     $FLEET$ = {
         is_controlled_by = $ALLY$
@@ -490,11 +509,16 @@ sh_aid46_help_seen = {
     NOR = { is_hostile = $ALLY$ has_rival = $ALLY$ is_at_war_with = $ALLY$ }
     $ALLY$ = {
         sh_028_active = yes
+        sh_speaker = yes
         has_country_flag = sh_aid28_sender@prev
         has_country_flag = sh_aid28_pledged
         has_country_flag = sh_aid28_watch@prev
         has_country_flag = sh_sortie28_live
         sh_sol_peer = { ALLY = prev }
+        has_country_flag = sh_aid28_against@$ENEMY$
+        has_communications = $ENEMY$
+        is_at_war_with = $ENEMY$
+        sh_aid28_single_front = { ENEMY = $ENEMY$ }
     }
     $FLEET$ = {
         has_fleet_flag = sh_sortie28_arrived@owner

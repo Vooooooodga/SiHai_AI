@@ -1,10 +1,27 @@
+# The dispatch address expires after review. A later search or budget
+# decision must match the author of the stored quote on this product.
+# Unmarked historical readings and ambiguous addresses are unknown.
+sh_quote_same_author = {
+    OR = {
+        AND = {
+            has_country_flag = sh_quote_author_ai_$GOOD$@$PEER$
+            NOT = { has_country_flag = sh_quote_author_human_$GOOD$@$PEER$ }
+            $PEER$ = { is_ai = yes }
+        }
+        AND = {
+            has_country_flag = sh_quote_author_human_$GOOD$@$PEER$
+            NOT = { has_country_flag = sh_quote_author_ai_$GOOD$@$PEER$ }
+            $PEER$ = { is_ai = no }
+        }
+    }
+}
 # Per-supplier stability is independent of punctuality and other products.
 sh_quote_memory = {
     is_difficulty > 3
     OR = {
-        AND = { has_country_flag = sh_seek_power has_country_flag = sh_quote_$STATE$_power@$PEER$ }
-        AND = { has_country_flag = sh_seek_food has_country_flag = sh_quote_$STATE$_food@$PEER$ }
-        AND = { has_country_flag = sh_seek_goods has_country_flag = sh_quote_$STATE$_goods@$PEER$ }
+        AND = { has_country_flag = sh_seek_power has_country_flag = sh_quote_$STATE$_power@$PEER$ sh_quote_same_author = { GOOD = power PEER = $PEER$ } }
+        AND = { has_country_flag = sh_seek_food has_country_flag = sh_quote_$STATE$_food@$PEER$ sh_quote_same_author = { GOOD = food PEER = $PEER$ } }
+        AND = { has_country_flag = sh_seek_goods has_country_flag = sh_quote_$STATE$_goods@$PEER$ sh_quote_same_author = { GOOD = goods PEER = $PEER$ } }
     }
 }
 sh_has_quote_memory = {

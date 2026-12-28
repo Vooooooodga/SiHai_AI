@@ -1467,6 +1467,7 @@ sh_mode30_defence = {
                     has_country_flag = sh_w30_window
                     has_country_flag = sh_w30_committed
                     sh_peace39_clear = yes
+                    sh201_mandate = yes
                 }
                 AND = { check_variable = { which = sh_mode30 value = 5 } is_at_war = yes }
                 # Insolvency alone is not a military emergency.
@@ -1499,6 +1500,36 @@ sh_mode30_inputs = {
     has_country_flag = sh_stage48_prepare
     sh_course48_short = yes
 }
+# Read the claimant's own agreement. The claimant can be the owner of
+# a spy network, so ROOT is not necessarily this country. Before a vote
+# there is no commitment. Afterwards the approving status must still
+# match, including the identity of the suzerain. A term allowing only
+# restricted voting does not by itself bar independent diplomacy.
+sh201_mandate = {
+    if = {
+        limit = { is_subject = yes exists = overlord }
+        if = {
+            limit = { has_country_flag = sh_w30_committed }
+            NOT = { has_country_flag = sh201_independent }
+            overlord = { prev = { has_country_flag = sh_w134_liege@prev } }
+        }
+        any_agreement = {
+            target = { is_same_value = prevprev }
+            owner = { is_same_value = prevprev.overlord }
+            OR = {
+                has_term_value = { term = subject_diplomacy value = subject_can_do_diplomacy }
+                has_term_value = { term = subject_diplomacy value = subject_can_do_diplomacy_but_not_vote }
+            }
+        }
+    }
+    else = {
+        is_subject = no
+        OR = {
+            NOT = { has_country_flag = sh_w30_committed }
+            has_country_flag = sh201_independent
+        }
+    }
+}
 # A pause keeps the mode reserved for monthly review but releases execution.
 # War entry already changed is_at_war, so do not require peacetime here.
 sh_w81_authorized = {
@@ -1507,6 +1538,7 @@ sh_w81_authorized = {
     has_country_flag = sh_w30_window
     has_country_flag = sh_w30_committed
     NOT = { has_country_flag = sh_w30_hold }
+    sh201_mandate = yes
 }
 sh_mode30_muster = {
     has_country_flag = sh_mode30_valid
@@ -1514,6 +1546,7 @@ sh_mode30_muster = {
     has_country_flag = sh_w30_window
     has_country_flag = sh_w30_committed
     sh_peace39_clear = yes
+    sh201_mandate = yes
 }
 sh_w89_mandate = {
     NOR = {
@@ -1859,6 +1892,7 @@ sh_w98_consider = {
 # A change of status or suzerain cannot transfer permission to spend.
 sh151_review_rights = {
     is_same_value = root
+    sh201_mandate = yes
     OR = {
         AND = { is_subject = no has_country_flag = sh151_review_independent }
         AND = {
@@ -1867,14 +1901,6 @@ sh151_review_rights = {
             has_country_flag = sh151_review_liege@root.overlord
             $PEER$ = {
                 NOR = { is_same_value = root.overlord has_overlord = root has_overlord = root.overlord }
-            }
-            any_agreement = {
-                owner = { is_same_value = root.overlord }
-                target = { is_same_value = root }
-                OR = {
-                    has_term_value = { term = subject_diplomacy value = subject_can_do_diplomacy }
-                    has_term_value = { term = subject_diplomacy value = subject_can_do_diplomacy_but_not_vote }
-                }
             }
         }
     }
@@ -2182,6 +2208,7 @@ sh_posture42_eligible = {
         AND = {
             check_variable = { which = sh_mode30 value = 4 } is_at_war = no
             has_country_flag = sh_w30_window has_country_flag = sh_w30_committed
+            sh201_mandate = yes
             NOT = { has_country_flag = sh_mode30_rebuild }
         }
         AND = { check_variable = { which = sh_mode30 value = 5 } is_at_war = yes }

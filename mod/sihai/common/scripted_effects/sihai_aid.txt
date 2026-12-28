@@ -5,15 +5,19 @@ sh_aid28_accept = {
     remove_country_flag = sh_aid28_ticket@from
     # A day-22 AI reply has 92 days left on the original day-114 call.
     # Do not veto withdrawal or bid for relief after that call has ended.
+    # Keep the invader on the responder's side too. Both identity keys
+    # expire before this responder's 125-day inbox cooldown can end.
     if = {
         limit = { has_country_flag = sh_call44_wait }
         set_timed_country_flag = { flag = sh_aid28_pledged days = 92 }
         set_timed_country_flag = { flag = sh_aid28_watch@from days = 92 }
+        set_timed_country_flag = { flag = sh_aid28_against@fromfromfrom days = 92 }
         from = { set_timed_country_flag = { flag = sh_aid28_try@root days = 92 } }
     }
     else = {
         set_timed_country_flag = { flag = sh_aid28_pledged days = 100 }
         set_timed_country_flag = { flag = sh_aid28_watch@from days = 100 }
+        set_timed_country_flag = { flag = sh_aid28_against@fromfromfrom days = 100 }
         from = { set_timed_country_flag = { flag = sh_aid28_try@root days = 100 } }
     }
 }
@@ -167,12 +171,19 @@ sh_aid28_disconnect = {
         limit = { has_country_flag = sh_aid28_invited@$PEER$ }
         remove_country_flag = sh_aid28_open
     }
+    # AI recontact with either party ends this optional commitment before
+    # a later engagement can be credited to the interrupted request.
     if = {
-        limit = { has_country_flag = sh_aid28_watch@$PEER$ }
-        remove_country_flag = sh_aid28_pledged
-        remove_country_flag = sh_sortie28_live
-        remove_country_flag = sh_relief50_bound
+        limit = {
+            has_country_flag = sh_aid28_pledged
+            OR = {
+                has_country_flag = sh_aid28_watch@$PEER$
+                has_country_flag = sh_aid28_against@$PEER$
+            }
+        }
+        sh_aid58_release = yes
     }
+    remove_country_flag = sh_aid28_against@$PEER$
     remove_country_flag = sh_aid28_watch@$PEER$
     remove_country_flag = sh_aid28_ticket@$PEER$
     remove_country_flag = sh_aid28_sender@$PEER$

@@ -143,6 +143,43 @@ sh166_release = {
     country_event = { id = sihaiwater.16606 days = 1 }
 }
 
+# FROM is the observer on annual approval. Keep the first live peer and
+# note any ambiguity in the same pass. These targets belong only to this
+# event chain and cannot authorize or extend a plan.
+sh166_annual_receipt = {
+    if = {
+        limit = {
+            has_country_flag = sh166_deadline
+            NOR = {
+                exists = event_target:sh166_annual_peer
+                exists = event_target:sh166_annual_multiple
+            }
+        }
+        every_neighbor_country = {
+            limit = { sh166_alert_peer = yes }
+            if = {
+                limit = { exists = event_target:sh166_annual_peer }
+                save_event_target_as = sh166_annual_multiple
+            }
+            else = { save_event_target_as = sh166_annual_peer }
+        }
+        if = {
+            limit = {
+                exists = event_target:sh166_annual_peer
+                NOT = { exists = event_target:sh166_annual_multiple }
+            }
+            if = {
+                limit = { has_country_flag = sh166_save NOT = { has_country_flag = sh166_push } }
+                log = "SIHAI166 ANNUAL save country=\\[Root.GetName] target=\\[event_target:sh166_annual_peer.GetName]"
+            }
+            else_if = {
+                limit = { has_country_flag = sh166_push NOT = { has_country_flag = sh166_save } }
+                log = "SIHAI166 ANNUAL push country=\\[Root.GetName] target=\\[event_target:sh166_annual_peer.GetName]"
+            }
+        }
+    }
+}
+
 # Read back a released defence plan from the same country. Neither the
 # monthly pulse nor a purchase carries the original neighbour in FROM.
 sh195_follow = {
@@ -152,6 +189,9 @@ sh195_follow = {
             has_country_flag = sh166_push
             has_country_flag = sh166_deadline
             NOT = { has_country_flag = sh166_save }
+            # Do not attribute one release to several neighbours in an
+            # ambiguous save. This check runs only at the actual handoff.
+            count_neighbor_country = { count = 1 limit = { sh166_alert_peer = yes } }
         }
         every_neighbor_country = {
             limit = { sh166_alert_peer = yes }

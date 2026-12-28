@@ -306,8 +306,23 @@ def check_fleet_evidence(route, budgets):
     contains(review, 'sh166_release = yes sh195_follow = yes')
     contains(one(release, 'sh195_follow'),
              'has_country_flag = sh166_response has_country_flag = sh166_push has_country_flag = sh166_deadline '
-             'NOT = { has_country_flag = sh166_save }',
+             'NOT = { has_country_flag = sh166_save } '
+             'count_neighbor_country = { count = 1 limit = { sh166_alert_peer = yes } }',
              'every_neighbor_country = { limit = { sh166_alert_peer = yes }')
+    contains(opening, 'else_if = { limit = { is_same_value = from has_country_flag = sh166_response } '
+             'sh166_annual_receipt = yes }')
+    receipt = compact(one(release, 'sh166_annual_receipt'))
+    contains(receipt, 'has_country_flag = sh166_deadline NOR = { exists = event_target:sh166_annual_peer '
+             'exists = event_target:sh166_annual_multiple }',
+             'every_neighbor_country = { limit = { sh166_alert_peer = yes } '
+             'if = { limit = { exists = event_target:sh166_annual_peer } save_event_target_as = sh166_annual_multiple } '
+             'else = { save_event_target_as = sh166_annual_peer } }',
+             'exists = event_target:sh166_annual_peer NOT = { exists = event_target:sh166_annual_multiple }',
+             'has_country_flag = sh166_save NOT = { has_country_flag = sh166_push }',
+             'has_country_flag = sh166_push NOT = { has_country_flag = sh166_save }')
+    need(receipt.count('every_neighbor_country') == 1 and not any(k in receipt for k in
+         ('country_event', 'set_timed_country_flag', 'set_country_flag', 'sh166_release', 'sh166_assess')),
+         'The annual defence receipt must not renew, reselect or spend')
     alert = source(CORE,'common/scripted_triggers/sihai_warning166.txt')
     # A consumed blind probe no longer has its sh166_human flag. The
     # selection's own role and A/B pair must agree for *every* use.

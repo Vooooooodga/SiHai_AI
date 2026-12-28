@@ -58,6 +58,7 @@ sh_muster_peer = {
     is_neighbor_of = $PEER$
     has_claim = $PEER$
     NOT = { has_truce = $PEER$ }
+    sh201_mandate = yes
 }
 
 # Only discretionary NEW access, from the deciding country's point of view.

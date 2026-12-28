@@ -1241,10 +1241,16 @@ sh_w98_commit = {
     set_timed_country_flag = { flag = sh_w30_window days = 350 }
     set_timed_country_flag = { flag = sh_w30_committed days = 350 }
     # Both callers checked can_declare_war against PREV before committing.
-    # Keep the original overlord for subject funding and attribution.
+    # Independence is positive evidence too. A former subject cannot
+    # inherit this campaign via the independent branch after secession.
+    remove_country_flag = sh201_independent
     if = {
         limit = { is_subject = yes exists = overlord }
         set_timed_country_flag = { flag = sh_w134_liege@root.overlord days = 350 }
+    }
+    else_if = {
+        limit = { is_subject = no }
+        set_timed_country_flag = { flag = sh201_independent days = 350 }
     }
     # Observation only. Survives the window for one monthly sample, never grants orders.
     set_timed_country_flag = { flag = sh_w81_pending days = 400 }
@@ -1366,6 +1372,7 @@ sh_w30_plan = {
             sh_task290_busy = no
             sh150_muster_yard = yes
             NOR = { has_country_flag = sh_w30_rest has_country_flag = sh_w98_wait has_country_flag = sh_strategy_rest }
+            sh201_mandate = yes
         }
         log = "SIHAI89 MUSTER eligible \\[This.GetName]"
         remove_country_flag = sh_w130_drawn

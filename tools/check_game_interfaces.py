@@ -325,7 +325,16 @@ def check_aid(base,local,docs,events,effects,triggers,links,ids):
          'sh_aid28_invited@root','sh_sol_attacker@fromfromfrom','sh_sol_site@from','is_owned_by = from',
          'is_in_sensor_range_of_country = from is_in_sensor_range_of_country = root','sh_sol_case@from',
          'who = from side = defenders','who = root side = defenders','who = fromfromfrom side = attackers',
-         'sh_aid28_sender@from','sh_aid28_origin')
+         'sh_aid28_sender@from','sh_aid28_origin','sh_aid28_single_front = { ENEMY = fromfromfrom }')
+    # The responder may oppose this invader in another war without the
+    # requester. Count either direction, not all of the responder's wars.
+    expect(triggers['sh_aid28_single_front'] == (
+        'count_war = { count = 1 limit = { OR = { '
+        'AND = { is_war_participant = { who = prev side = defenders } '
+        'is_war_participant = { who = $ENEMY$ side = attackers } } '
+        'AND = { is_war_participant = { who = prev side = attackers } '
+        'is_war_participant = { who = $ENEMY$ side = defenders } } } } }'),
+        'Review opposing wars from the responder scope')
     for key in ('sh_aid28_candidate','sh_aid28_public','sh_aid28_offer','sh_aid28_player'):
         expect(not re.search(r'has_resource|fleet_power|owned_fleet|can_access_system|resource_income_compare',
                              triggers[key]),'Review private readiness read in '+key)
@@ -356,8 +365,22 @@ def check_aid(base,local,docs,events,effects,triggers,links,ids):
                  'sihaiwater.443 days = 6 scopes = { from = root fromfrom = fromfrom fromfromfrom = fromfromfrom }')
         else:
             need(options[1],'sh_aid28_player = yes','sh_aid28_accept = yes','localization = SIHAI_AID_ACK')
-    expect(unique('sh_sortie28_send = yes',[443]) and unique('sh_aid28_recognise =',[446]),
+    expect(unique('sh_sortie28_send = yes',[443]) and unique('sh_aid28_recognise =',[446])
+           and events[443].count('random_owned_fleet =') == events[443].count('sh_sortie28_send = yes') == 1
+           and all('sh_sortie28_send = yes' not in body for body in effects.values()),
            'Review extra movement or opinion callers')
+    # Both inboxes lock before scheduling. Even the longest 100-day pair
+    # of identity flags, accepted within 24 days, expires before day 125.
+    for n in (441,451):
+        need(events[n],'limit = { NOT = { has_country_flag = sh_aid28_cool } sh_aid28_outstanding = no } '
+             'set_timed_country_flag = { flag = sh_aid28_cool days = 125 } '
+             'set_timed_country_flag = { flag = sh_aid28_delivery days = 24 } '
+             'set_timed_country_flag = { flag = sh_aid28_ticket@root days = 24 }')
+    expect(unique('sh_aid28_accept = yes',[442])
+           and [key for key,body in effects.items() if 'sh_aid28_accept = yes' in body] == ['sh_sortie28_send']
+           and all('remove_country_flag = sh_aid28_cool' not in body and 'remove_country_flag = sh_sortie28_rest' not in body
+                   for group in (events,effects) for body in group.values()),
+           'Review aid consent, inbox and fleet observation cooldowns')
     need(triggers['sh_sortie28_ready'],'sh_028_active = yes','sh_sortie28_slot = yes','is_difficulty > 3',
          'has_country_flag = sh_sortie28_rest','sh_exhausted = yes','sh_war_load = yes','sh_rationing = yes',
          'resource_income_compare = { resource = energy value > 3 }','has_ground_combat = yes')
@@ -392,7 +415,10 @@ def check_aid(base,local,docs,events,effects,triggers,links,ids):
     sequence(events[445],'sh_sortie28_crossed sh_aid28_path = yes','flag = sh_sortie28_arrived@owner',
              'remove_fleet_flag = sh_sortie28_crossed','remove_fleet_flag = sh_sortie28_depart')
     need(triggers['sh_aid28_path'],'sh_sortie28_dest@root','sh_sol_site@owner','sh_sol_case@prev',
-         'sh_aid28_try@root.owner','sh_aid28_watch@from.owner','is_in_sensor_range_of_country = from.owner')
+         'sh_aid28_try@root.owner','sh_aid28_watch@from.owner','is_in_sensor_range_of_country = from.owner',
+         'owner = { sh_028_active = yes sh_speaker = yes','sh_sol_attacker@prev',
+         'root.owner = { has_country_flag = sh_aid28_against@prev has_communications = prev '
+         'is_at_war_with = prev sh_aid28_single_front = { ENEMY = prevprev } }')
     need(events[446],'sh_aid46_player_pair = yes','sh_aid46_notify = { ALLY = root }','sh_aid46_notify = { ALLY = from }','sh_sol_visible_pair = yes','ALLY = root ENEMY = from FLEET = fromfrom',
          'ALLY = from ENEMY = root FLEET = fromfromfrom')
     need(triggers['sh_aid28_evidence'],'sh_aid28_try@$ALLY$','sh_sol_engagement = { ALLY = $ALLY$ ENEMY = $ENEMY$ }',
@@ -410,11 +436,29 @@ def check_aid(base,local,docs,events,effects,triggers,links,ids):
                  'sh_aid58_transit_lost = yes')
     sequence(effects['sh_aid58_transit_lost'],'sh_sortie28_sent@owner','sh_sortie28_live','sh_aid28_pledged',
              'sh_aid58_bound = yes','KIND = relief_unconfirmed','sh_aid58_release = yes')
-    need(effects['sh_aid28_accept'],'sh_call44_wait','flag = sh_aid28_pledged days = 92',
-         'flag = sh_aid28_pledged days = 100')
+    def pledge(days):
+        return (f'set_timed_country_flag = {{ flag = sh_aid28_pledged days = {days} }} '
+                f'set_timed_country_flag = {{ flag = sh_aid28_watch@from days = {days} }} '
+                f'set_timed_country_flag = {{ flag = sh_aid28_against@fromfromfrom days = {days} }} '
+                f'from = {{ set_timed_country_flag = {{ flag = sh_aid28_try@root days = {days} }} }}')
+    need(effects['sh_aid28_accept'],'if = { limit = { has_country_flag = sh_call44_wait } '
+         +pledge(92)+' } else = { '+pledge(100)+' }')
+    for flag in ('sh_aid28_watch@','sh_aid28_against@','sh_aid28_pledged','sh_aid28_try@',
+                 'sh_aid28_cool','sh_aid28_ticket@','sh_aid28_delivery','sh_sortie28_live'):
+        writer = re.compile(r'\bset_(?:timed_)?country_flag = (?:\{ flag = )?'+re.escape(flag))
+        expect(sum(len(writer.findall(body)) for group in (events,effects) for body in group.values()) == 2,
+               'Review extra aid invitation or commitment writer for '+flag)
     need(effects['sh_aid28_site_end'],'sh_aid28_invited@prev','sh_aid28_try@prev','sh_aid58_release = yes')
     for path in ('sh_aid28_evidence','sh_aid46_help_seen'):
-        need(triggers[path],'sh_sortie28_sent@owner','sh_sortie28_arrived@owner','sh_sortie28_dest@prev')
+        need(triggers[path],'sh_sortie28_sent@owner','sh_sortie28_arrived@owner','sh_sortie28_dest@prev',
+             'has_country_flag = sh_aid28_watch@prev',
+             'has_country_flag = sh_aid28_against@$ENEMY$ has_communications = $ENEMY$ '
+             'is_at_war_with = $ENEMY$ sh_aid28_single_front = { ENEMY = $ENEMY$ }')
+    need(triggers['sh_aid46_help_seen'],'$ALLY$ = { sh_028_active = yes sh_speaker = yes')
+    for ally,enemy,wing in (('root','from','fromfrom'),('from','root','fromfromfrom')):
+        for gate,receipt in (('sh_aid28_evidence','sh_aid28_recognise'),('sh_aid46_help_seen','sh_aid46_notify')):
+            need(events[446],f'limit = {{ {gate} = {{ ALLY = {ally} ENEMY = {enemy} FLEET = {wing} }} }} '
+                 f'{receipt} = {{ ALLY = {ally} }}')
     expect(effects['sh_aid58_release'].strip() == 'remove_country_flag = sh_aid28_pledged remove_country_flag = sh_sortie28_live remove_country_flag = sh_relief50_bound',
            'Ending an inconclusive watch must retain cooldowns and reputation')
     print('Allied requests: two voluntary letters, one AI watch, departure, first transit and witnessed combat declarations checked')
@@ -1649,7 +1693,9 @@ def check_reports(base, local, events, links, ids, docs):
            'AND = { check_variable = { which = sh_mode30 value = 5 } is_at_war = yes } '
            'AND = { check_variable = { which = sh_mode30 value = 6 } OR = { is_at_war = yes')
     pieces(triggers['sh_mode30_muster'],
-           'has_country_flag = sh_w30_window has_country_flag = sh_w30_committed sh_peace39_clear = yes')
+           'has_country_flag = sh_w30_window has_country_flag = sh_w30_committed sh_peace39_clear = yes sh201_mandate = yes')
+    pieces(triggers['sh_posture42_eligible'],
+           'has_country_flag = sh_w30_window has_country_flag = sh_w30_committed sh201_mandate = yes')
     expect('sh_make_' not in effects['sh_end_plan'] and 'sh_supply_call' not in effects['sh_end_plan'],
            'Bill cleanup must not cancel a supply emergency')
     pieces(bodies[125],'sh_focus34_year = yes sh_end_plan = yes',
@@ -1803,6 +1849,12 @@ def check_reports(base, local, events, links, ids, docs):
     expect('sh_mask80_hidden' not in triggers['sh_w89_mandate'], 'Concealment alone cannot block readiness')
     pieces(triggers['sh_w30_contact'],'OR = { has_country_flag = sh_aim31_edge relative_power = { who = prev category = fleet value > equivalent } }','has_country_flag = sh_hurt28_invaded@prev')
     pieces(effects['sh_w98_commit'],'sh_w30_target@prev days = 350','sh_w30_rest days = 730')
+    pieces(effects['sh_w98_commit'],
+           'remove_country_flag = sh201_independent if = { limit = { is_subject = yes exists = overlord } '
+           'set_timed_country_flag = { flag = sh_w134_liege@root.overlord days = 350 } } '
+           'else_if = { limit = { is_subject = no } set_timed_country_flag = { flag = sh201_independent days = 350 } }')
+    pieces(effects['sh_w30_plan'], 'has_country_flag = sh_strategy_rest } sh201_mandate = yes }')
+    pieces(effects['sh_w30_cancel'], 'remove_country_flag = sh201_independent')
     pieces(effects['sh_assess_visible'],'flag = sh_parity@from days = 730')
     pieces(triggers['sh150_frontier_interest'],
            'has_country_flag = sh_aim31_edge has_country_flag = sh_parity@$PEER$ '
@@ -1854,8 +1906,7 @@ def check_reports(base, local, events, links, ids, docs):
     pieces(triggers['sh151_review_rights'],'is_subject = no has_country_flag = sh151_review_independent',
            'is_subject = yes exists = overlord has_country_flag = sh151_review_liege@root.overlord',
            '$PEER$ = { NOR = { is_same_value = root.overlord has_overlord = root has_overlord = root.overlord } }',
-           'owner = { is_same_value = root.overlord } target = { is_same_value = root }',
-           'subject_can_do_diplomacy_but_not_vote')
+           'is_same_value = root sh201_mandate = yes')
     pieces(bodies[9801],'sh151_review_rights = { PEER = from }','sh_mode30_civil = no sh_w30_ready = no')
     expect(not any(key in triggers['sh150_review_preempted'] for key in
                    ('sh_mode30_civil', 'sh_course48_short', 'sh_stage48_prepare')),
@@ -2891,7 +2942,37 @@ def check_reports(base, local, events, links, ids, docs):
     pieces(effects['sh_quote67_record'],'remove_country_flag = sh_quote67_repeat_$GOOD$@from',
            'sh_quote67_same = { GOOD = $GOOD$ PEER = from }','flag = sh_quote67_repeat_$GOOD$@from days = 1080',
            'flag = sh_quote67_ai_$GOOD$@from days = 1800','flag = sh_quote67_human_$GOOD$@from days = 1800')
+    # Quote stability outlives the dispatch address. Check the author's
+    # control type at receipt and again wherever stability changes a choice.
+    for event in (196,197):
+        pieces(bodies[event],'sh_receive_quote_update = yes')
+    pieces(triggers['sh_receive_quote_update'],'NOT = { has_country_flag = sh_quote_counted@from }','sh_quote28_current = yes')
+    pieces(triggers['sh_quote28_current'],'from = { sh_quote28_partner = yes }')
+    pieces(triggers['sh_quote28_partner'],'sh_link = yes root = { NOT = { has_country_flag = sh_quote28_human@prev } }',
+           'sh_player28_supplier = yes root = { has_country_flag = sh_quote28_human@prev }')
+    pieces(effects['sh_note_quote'],'flag = sh_quote_counted@from days = 160')
+    for reset in ('sh_break_contact','sh_mineral28_cancel'):
+        pieces(effects[reset],'sh_clear_quote_memory = { PEER = $PEER$ }')
+    pieces(effects['sh_shift_quote'],
+           'NOT = { sh_quote_same_author = { GOOD = $GOOD$ PEER = from } } } remove_country_flag = sh_quote_$OLD$_$GOOD$@from } '
+           'remove_country_flag = sh_quote_author_ai_$GOOD$@from remove_country_flag = sh_quote_author_human_$GOOD$@from '
+           'if = { limit = { has_country_flag = sh_quote_$OLD$_$GOOD$@from } remove_country_flag = sh_quote_$OLD$_$GOOD$@from',
+           'flag = sh_quote_$NEW$_$GOOD$@from days = 1800 } if = { limit = { has_country_flag = sh_quote28_human@from } '
+           'set_timed_country_flag = { flag = sh_quote_author_human_$GOOD$@from days = 1800 } } '
+           'else = { set_timed_country_flag = { flag = sh_quote_author_ai_$GOOD$@from days = 1800 } }')
+    for author,other,ai in (('ai','human','yes'),('human','ai','no')):
+        pieces(triggers['sh_quote_same_author'],'AND = { has_country_flag = sh_quote_author_'+author+'_$GOOD$@$PEER$ '
+               'NOT = { has_country_flag = sh_quote_author_'+other+'_$GOOD$@$PEER$ } $PEER$ = { is_ai = '+ai+' } }')
+    pieces(effects['sh_supplier_choice'],'sh_quote_memory = { STATE = stable PEER = prev }',
+           'sh_quote_memory = { STATE = changing PEER = prev }')
+    pieces(triggers['sh_quote28_wait_reason'],'sh_quote_memory = { STATE = changing PEER = from }')
+    pieces(bodies[316],'sh_quote_memory = { STATE = stable PEER = from } } set_timed_country_flag = { flag = sh_supplier_signal days = 42 }')
     for good in ('power','food','goods'):
+        pieces(effects['sh_note_quote'],'has_country_flag = sh_seek_'+good+' } sh_shift_quote = { GOOD = '+good+' NEW = $NEW$ OLD = $OLD$ }')
+        pieces(triggers['sh_quote_memory'],'AND = { has_country_flag = sh_seek_'+good+' has_country_flag = sh_quote_$STATE$_'+good+
+               '@$PEER$ sh_quote_same_author = { GOOD = '+good+' PEER = $PEER$ } }')
+        for author in ('ai','human'):
+            pieces(effects['sh_clear_quote_memory'],'remove_country_flag = sh_quote_author_'+author+'_'+good+'@$PEER$')
         pieces(triggers['sh_quote67_unsettled'],'sh_quote67_repeat_'+good+'@$PEER$')
         pieces(effects['sh_clear_quote_memory'],'remove_country_flag = sh_quote67_repeat_'+good+'@$PEER$')
     pieces(triggers['sh_quote67_pair'],'is_difficulty > 3','has_commercial_pact = $PEER$',
@@ -4396,34 +4477,33 @@ def check_agreement_clauses(base, docs, definitions, commands):
         cases = [body for body in branches if re.search(r'\bhas_agreement_flag\s*=\s*shv80_ask_'+name+r'\b',body)]
         expect(len(cases) == 1 and sorted(clause.findall(cases[0])) == sorted(pairs),
                'Review agreement evidence for petition: ' + name)
-    principal=definitions['sh_w134_subject_principal']
-    current=[body for key,body,_ in blocks(principal) if key=='any_agreement']
-    expect(len(current)==1 and 'owner = { is_same_value = root.overlord }' in current[0]
-           and 'target = { is_same_value = root }' in current[0]
-           and 'has_country_flag = sh_w134_liege@root.overlord' in principal
-           and 'has_claim = from.defender' in principal
+    mandate = definitions['sh201_mandate']
+    current=[body for key,body,_ in blocks(mandate) if key=='any_agreement']
+    expect(len(current)==1 and 'owner = { is_same_value = prevprev.overlord }' in current[0]
+           and 'target = { is_same_value = prevprev }' in current[0]
+           and 'limit = { is_subject = yes exists = overlord }' in mandate
+           and 'limit = { has_country_flag = sh_w30_committed } NOT = { has_country_flag = sh201_independent } '
+               'overlord = { prev = { has_country_flag = sh_w134_liege@prev } }' in mandate
+           and 'else = { is_subject = no OR = { NOT = { has_country_flag = sh_w30_committed } '
+               'has_country_flag = sh201_independent } }' in mandate
            and sorted(clause.findall(current[0]))==sorted(requests['market']),
-           'Review proven attacking subject and current diplomacy terms')
+           'Review approval status, original overlord and own diplomacy terms in claimant scope')
+    expect('has_claim = from.defender' in definitions['sh_w134_subject_principal']
+           and 'sh201_mandate = yes' in definitions['sh_w81_authorized'],
+           'Review the mandate before attributing a war to the original attacker')
     muster = definitions['sh_arm43_funds']
-    agreements = [body for key,body,_ in blocks(muster) if key=='any_agreement']
-    expect(len(agreements)==1 and 'owner = { is_same_value = root.overlord }' in agreements[0]
-           and 'target = { is_same_value = root }' in agreements[0]
-           and sorted(clause.findall(agreements[0]))==sorted(requests['market'])
-           and 'has_country_flag = sh_w134_liege@root.overlord' in muster
+    expect('is_same_value = root sh201_mandate = yes any_neighbor_country =' in muster
            and 'NOR = { has_country_flag = sh_w30_hold has_country_flag = sh_arm43_ready }' in muster
            and 'has_country_flag = sh_w30_ship' in muster
            and 'has_country_flag = sh_w30_committed' in muster
            and 'has_overlord = root.overlord' in muster,
            'Review subject-only muster, rights, target exclusions and original overlord')
     reserved = definitions['sh151_review_rights']
-    agreements = [body for key,body,_ in blocks(reserved) if key=='any_agreement']
-    expect(len(agreements)==1 and 'owner = { is_same_value = root.overlord }' in agreements[0]
-           and 'target = { is_same_value = root }' in agreements[0]
-           and sorted(clause.findall(agreements[0]))==sorted(requests['market'])
+    expect('is_same_value = root sh201_mandate = yes' in reserved
            and 'has_country_flag = sh151_review_liege@root.overlord' in reserved
            and 'has_overlord = root.overlord' in reserved,
            'Review the pending purchase against the original overlord and current diplomacy rights')
-    expected = defence + [pair for pairs in requests.values() for pair in pairs] + requests['market'] * 3
+    expected = defence + [pair for pairs in requests.values() for pair in pairs] + requests['market']
     expect(sorted(clause.findall(commands)) == sorted(expected)
            and len(re.findall(r'\bhas_term_value\s*=', commands)) == len(expected),
            'Unreviewed or malformed agreement clause')

@@ -77,6 +77,14 @@ sh_quote67_record = {
     }
 }
 sh_shift_quote = {
+    # A new controller's first update starts from unknown. Do not let
+    # the previous author's contrary reading consume that first step.
+    if = {
+        limit = { NOT = { sh_quote_same_author = { GOOD = $GOOD$ PEER = from } } }
+        remove_country_flag = sh_quote_$OLD$_$GOOD$@from
+    }
+    remove_country_flag = sh_quote_author_ai_$GOOD$@from
+    remove_country_flag = sh_quote_author_human_$GOOD$@from
     if = {
         limit = { has_country_flag = sh_quote_$OLD$_$GOOD$@from }
         remove_country_flag = sh_quote_$OLD$_$GOOD$@from
@@ -85,6 +93,13 @@ sh_shift_quote = {
     else = {
         remove_country_flag = sh_quote_$NEW$_$GOOD$@from
         set_timed_country_flag = { flag = sh_quote_$NEW$_$GOOD$@from days = 1800 }
+        # .196/.197 already matched the dispatch role to this sender.
+        # The address and direction expire together, including on reversal.
+        if = {
+            limit = { has_country_flag = sh_quote28_human@from }
+            set_timed_country_flag = { flag = sh_quote_author_human_$GOOD$@from days = 1800 }
+        }
+        else = { set_timed_country_flag = { flag = sh_quote_author_ai_$GOOD$@from days = 1800 } }
         log = "SIHAI SUPPLY $GOOD$ $NEW$"
     }
 }
@@ -99,6 +114,12 @@ sh_clear_quote_memory = {
     remove_country_flag = sh_quote67_repeat_power@$PEER$
     remove_country_flag = sh_quote67_repeat_food@$PEER$
     remove_country_flag = sh_quote67_repeat_goods@$PEER$
+    remove_country_flag = sh_quote_author_ai_power@$PEER$
+    remove_country_flag = sh_quote_author_ai_food@$PEER$
+    remove_country_flag = sh_quote_author_ai_goods@$PEER$
+    remove_country_flag = sh_quote_author_human_power@$PEER$
+    remove_country_flag = sh_quote_author_human_food@$PEER$
+    remove_country_flag = sh_quote_author_human_goods@$PEER$
     remove_country_flag = sh_quote_stable_power@$PEER$
     remove_country_flag = sh_quote_changing_power@$PEER$
     remove_country_flag = sh_quote_stable_food@$PEER$

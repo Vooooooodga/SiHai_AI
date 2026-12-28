@@ -624,6 +624,7 @@ def trace_conquest(mod):
         ('stock','sh_w98_consider = no'),
         ('busy','OR = { sh_free = no sh_task290_busy = yes }'),
         ('cooldown','OR = { has_country_flag = sh_w30_rest has_country_flag = sh_w98_wait has_country_flag = sh_strategy_rest }'),
+        ('authority','sh201_mandate = no'),
     ],'SIHAI145 HEARING','other_inner')
     s=s.replace(plan,plan[:-1]+'    else = {\n'+inner.replace('[',chr(92)*2+'[')+'\n    }\n}')
     marker='        random_neighbor_country = {\n            limit = { sh_w30_contact = yes }'

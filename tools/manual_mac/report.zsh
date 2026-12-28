@@ -319,6 +319,8 @@ END {
   if (/Log effect, .*\. SIHAI166 REOPEN country=.+ target=./) note132["reopen166"]++
   if (/Log effect, .*\. SIHAI166 HANDOFF save country=.+ target=./) note132["save166"]++
   if (/Log effect, .*\. SIHAI166 HANDOFF push country=.+ target=./) note132["push166"]++
+  if (/Log effect, .*\. SIHAI166 ANNUAL save country=.+ target=./) note132["annualSave166"]++
+  if (/Log effect, .*\. SIHAI166 ANNUAL push country=.+ target=./) note132["annualPush166"]++
   if (/Log effect, .*\. SIHAI166 FOLLOW push country=.+ target=./) note132["follow166"]++
   if (/Log effect, .*\. SIHAI166 (DEFER|REVIEW) priority country=./) note132["defer166"]++
   if (/Log effect, .*\. SIHAI166 WAIT priority country=./) note132["wait166"]++
@@ -558,6 +560,7 @@ END {
     note132["route146"]++
   }
   if (/\. SIHAI89 MUSTER eligible /) note132["eligible145"]++
+  if (/\. SIHAI201 MUSTER authority_lost /) note132["lost201"]++
   if (/\. SIHAI145 (HEARING|MUSTER|ARM) / || /\. SIHAI129 POOL /) {
     k145=$0
     sub(/^.*\. SIHAI(145|129) /,"",k145)
@@ -713,6 +716,8 @@ END {
       printf "缺报关注期间，本国可见军力触发复议 %d 次，不代表谍报结案。逐次配对见调查与派遣。\n",note132["sight166"]
     if (note132["escalate166"])
       printf "已关注邻国的新军情触发威胁复议 %d 次。是否进入储备或动员见调查与派遣。\n",note132["escalate166"]
+    if (note132["annualSave166"] || note132["annualPush166"])
+      printf "年度防御评议确认目标，储备 %d 次、直接动员 %d 次。已包含在国家计划总数中，不能据此确认实际造舰。\n",note132["annualSave166"],note132["annualPush166"]
     if (note132["review166"] || note132["reopen166"] || note132["follow166"] || note132["save166"] || note132["push166"])
       printf "各来源防御复议 %d，直接交预算评议 %d，月检重新提交警戒 %d。复议及月检合计回读具名储备 %d、直接动员 %d。防御储备转动员回读 %d（含月检和购后复核）。不能当作订单。\n",note132["review166"],note132["refer166"],note132["reopen166"],note132["save166"],note132["push166"],note132["follow166"]
     if (note132["reuse166"] || note132["clear166"])
@@ -827,6 +832,7 @@ END {
     print "谍报线人。TRY 是派遣请求，VERIFIED 表示同一行动确认类型和数量，END 区分结案与取消。报告标记仍需核对情报更新。"
     for (k146 in note132) if (k146 ~ /^146 /) printf "  %s %d\n",substr(k146,5),note132[k146]
   }
+  if (note132["lost201"]) printf "取消征服动员时原授权已失效或无法确认 %d 次。\n",note132["lost201"]
   if (note132["route145"]) {
     printf "年度动员初筛通过 %d 次。HEARING 按每次未通过的首个原因统计，POOL 按邻国逐对统计。重算不能证明宣战。\n",note132["eligible145"]
     for (k145 in note132) if (k145 ~ /^145 /) printf "  %s %d\n",substr(k145,5),note132[k145]

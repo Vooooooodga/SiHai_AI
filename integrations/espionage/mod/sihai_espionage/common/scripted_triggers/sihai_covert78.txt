@@ -47,6 +47,7 @@ sh78_funded = {
 sh78_focus = {
     OR = {
         NOT = { has_country_flag = sh_w30_committed }
+        sh201_mandate = no
         AND = {
             has_country_flag = sh_w30_window
             has_country_flag = sh_w30_target@$PEER$

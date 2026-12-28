@@ -16,9 +16,10 @@ _HEARING = dict(alarm='警报或紧急前线', forecast='长期资源风险', wa
                 civil='战略状态不符', institution='制度或资格', mandate='战略方向',
                 navy='已用舰容不足', yard='船厂条件', finances='财政风险',
                 readiness='准备条件', stock='库存', busy='已有任务', cooldown='冷却',
-                other_outer='其他会前条件', other_inner='其他初筛条件')
+                authority='缺少可用的自主外交权', other_outer='其他会前条件', other_inner='其他初筛条件')
 _SINGLE = {
     'SIHAI89 MUSTER eligible': '初筛通过',
+    'SIHAI201 MUSTER authority_lost': '动员取消时原授权已失效或无法确认',
     'SIHAI MUSTER declined': '放弃动员',
     'SIHAI130 MUSTER blocked no_contact': '无可查邻国',
     'SIHAI130 PREP no_case': '无后续提名',

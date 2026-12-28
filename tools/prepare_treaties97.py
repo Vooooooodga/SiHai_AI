@@ -26,8 +26,8 @@ sh97_pair = {
 }
 # Outbound only. The pair marker outlives cancellation, so it must
 # never veto a proposal by itself. Do not inspect FROM's private plans.
-# Mirror sh_muster_peer inline for older 0.80.11 cores. A funding hold
-# does not release the selected neighbour.
+# Mirror sh_muster_peer in this collection. A funding hold does not
+# release the selected neighbour. A lost mandate does.
 # A live claim always selects the harm row. No calls to can_declare_war
 # or other diplomatic scores inside a diplomatic evaluation.
 sh97_muster = {
@@ -38,6 +38,7 @@ sh97_muster = {
     is_neighbor_of = from
     has_claim = from
     NOT = { has_truce = from }
+    sh201_mandate = yes
 }
 sh97_harm = {
     OR = {

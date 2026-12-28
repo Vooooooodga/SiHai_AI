@@ -69,6 +69,7 @@ sh_contact_memory = {
         has_country_flag = sh_aid28_ticket@$PEER$
         has_country_flag = sh_aid28_sender@$PEER$
         has_country_flag = sh_aid28_watch@$PEER$
+        AND = { has_country_flag = sh_aid28_pledged has_country_flag = sh_aid28_against@$PEER$ }
         has_country_flag = sh_aid28_proven@$PEER$
         has_country_flag = sh_sol_attacker@$PEER$
         has_country_flag = sh_sol_partner@$PEER$

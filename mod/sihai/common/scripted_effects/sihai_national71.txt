@@ -104,6 +104,7 @@ sh_w30_cancel = {
     remove_country_flag = sh_w30_window
     remove_country_flag = sh_w30_muster
     remove_country_flag = sh_w30_committed
+    remove_country_flag = sh201_independent
     remove_country_flag = sh_w30_ship
 }
 # The old entry point remains available to every tier for off-cycle
@@ -169,6 +170,10 @@ sh_mode30_tick = {
                         }
                     }
                 }
+            }
+            if = {
+                limit = { sh201_mandate = no }
+                log = "SIHAI201 MUSTER authority_lost \\[This.GetName]"
             }
             sh_w30_cancel = yes
             log = "SIHAI MUSTER eligibility lost \\[This.GetName]"

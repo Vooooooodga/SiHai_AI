@@ -127,7 +127,7 @@ def check_muster(core, adapter):
         expect(commit, f'set_timed_country_flag = {{ flag = sh_w30_{flag} days = {days} }}')
     active = section(core, 'common/scripted_triggers/sihai_plan.txt', 'sh_mode30_muster')
     cancel = section(core, 'common/scripted_effects/sihai_national71.txt', 'sh_w30_cancel')
-    expect(active, 'check_variable = { which = sh_mode30 value = 4 }', 'sh_peace39_clear = yes')
+    expect(active, 'check_variable = { which = sh_mode30 value = 4 }', 'sh_peace39_clear = yes sh201_mandate = yes')
     for flag in ('window','committed'):
         expect(active, 'has_country_flag = sh_w30_'+flag)
         expect(cancel, 'remove_country_flag = sh_w30_'+flag)
@@ -136,7 +136,7 @@ def check_muster(core, adapter):
         return section(adapter, 'common/scripted_triggers/sihai_covert78.txt', 'sh78_'+name)
 
     expect(gate('pair'), 'exists = owner exists = target exists = leader')
-    expect(gate('focus'), 'OR = { NOT = { has_country_flag = sh_w30_committed } AND = { '
+    expect(gate('focus'), 'OR = { NOT = { has_country_flag = sh_w30_committed } sh201_mandate = no AND = { '
            'has_country_flag = sh_w30_window has_country_flag = sh_w30_target@$PEER$ '
            'has_claim = $PEER$ NOT = { has_truce = $PEER$ } } }')
     expect(gate('pair'), 'OR = { is_neighbor_of = prev.target has_rival = prev.target has_country_flag = sh_incoming_claim@prev.target } NOT = { has_overlord = prev.target } sh78_focus = { PEER = prev.target }')
