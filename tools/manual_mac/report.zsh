@@ -588,10 +588,10 @@ END {
 END {
   if (!segment) { print "未记录四海开局或读档，尚无局内行为证据。"; exit }
   if (segment!=1) print "有多个战局起点，不作单局验收。"
-  if (edition=="1.1.0 RC28") {
+  if (edition=="1.1.0 RC28" || edition=="1.1.0 RC29") {
     printf "和平期记录　观察 %d，同一目标发起调查 %d，预警 %d，储备 %d，动员 %d，结束 %d。储备与动员的预算日志各 %d、%d 行，不能当作订单。\n", note132["WATCH"],note132["PROBE"],note132["ALERT"],note132["SAVE"],note132["PUSH"],note132["END"],note132["saveRead"],note132["pushRead"]
   }
-  if (edition=="1.1.0 RC26" || edition=="1.1.0 RC27" || edition=="1.1.0 RC28") {
+  if (edition=="1.1.0 RC26" || edition=="1.1.0 RC27" || edition=="1.1.0 RC28" || edition=="1.1.0 RC29") {
     split("平民 学员 少尉 上尉 准将 上将 元帅",levels," ")
     ranks=commodore+admiral+grandAdmiral
     if (ranks>1 || (commodore && observedLevel!=4) || (admiral && observedLevel!=5) ||

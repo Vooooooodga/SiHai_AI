@@ -51,6 +51,10 @@ country_event = {
                 else = {
                     set_timed_country_flag = { flag = sh166_save days = 390 }
                     set_timed_country_flag = { flag = sh166_deadline days = 360 }
+                    if = {
+                        limit = { sh_mode30_civil = no sh166_edge_gap = yes }
+                        log = "SIHAI166 GAP country=[Root.GetName]"
+                    }
                     log = "SIHAI166 SAVE country=[Root.GetName]"
                 }
             }
@@ -76,7 +80,31 @@ country_event = {
                     AND = { has_country_flag = sh166_save has_country_flag = sh166_push }
                 }
             }
-            log = "SIHAI166 STOP changed country=[Root.GetName]"
+            if = {
+                limit = { NOT = { has_country_flag = sh_stellar79 } }
+                log = "SIHAI166 STOP sync country=[Root.GetName]"
+            }
+            else_if = {
+                limit = { used_naval_capacity_percent >= 0.95 }
+                log = "SIHAI166 STOP capacity country=[Root.GetName]"
+            }
+            else_if = {
+                limit = { sh150_muster_yard = no }
+                log = "SIHAI166 STOP yard country=[Root.GetName]"
+            }
+            else_if = {
+                limit = { sh166_still = no }
+                log = "SIHAI166 STOP motive country=[Root.GetName]"
+            }
+            else_if = {
+                limit = { sh_mode30_civil = no sh166_edge_gap = no }
+                log = "SIHAI166 STOP state country=[Root.GetName]"
+            }
+            else_if = {
+                limit = { OR = { sh_rationing = yes sh_treasury = no } }
+                log = "SIHAI166 STOP shortage country=[Root.GetName]"
+            }
+            else = { log = "SIHAI166 STOP changed country=[Root.GetName]" }
             sh166_end = yes
         }
         else_if = {

@@ -117,6 +117,24 @@ def event_overrides(roots, out):
                  'Review Solarpunk event callers')
             text = replace(text, r'^colony_event(?= = \{\s+id = fircon\.5035\b)', 'carrier_event', 1)
             text = replace(text, r'colony_event(?= = \{ id = fircon\.5035 \})', 'carrier_event', 1)
+            # RC28 saw a valid personality right after the type change,
+            # then one empty-ethics warning in the same second. Keep the
+            # shared ethic on the exact stock transition only. Do not
+            # assign a personality or affect a different starting ethos.
+            solar = [(i,j) for k,t,i,j in event_spans(text)
+                     if (k,t)==('fircon.5045','country_event')]
+            need(len(solar)==1, 'Review Solarpunk conversion')
+            i,j=solar[0]
+            body=text[i:j]
+            reset='\t\tclear_ethos = yes\n\t\tcountry_add_ethic = ethic_fanatic_egalitarian\n'
+            need(body.count(reset + '\t\tcountry_add_ethic = ethic_militarist\n\t\tchange_government = {')==1,
+                 'Review Solarpunk ethics and government order')
+            preserve=('\t\tif = {\n'
+                      '\t\t\tlimit = { num_ethics = 2 has_ethic = ethic_fanatic_egalitarian has_ethic = ethic_pacifist }\n'
+                      '\t\t\tcountry_remove_ethic = ethic_pacifist\n'
+                      '\t\t}\n'
+                      '\t\telse = {\n'+reset.replace('\t\t','\t\t\t')+'\t\t}\n')
+            text=text[:i]+body.replace(reset,preserve,1)+text[j:]
             need([(k,t) for k,t,_,_ in event_spans(text)] ==
                  [(k,'carrier_event' if k == 'fircon.5035' else t) for k,t in keep],
                  'Unexpected Solarpunk event type change')

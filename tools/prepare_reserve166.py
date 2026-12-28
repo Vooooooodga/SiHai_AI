@@ -1,4 +1,4 @@
-"""RC28. Adjust only the private collection's existing ship and buffer entries.
+"""Adjust only the private collection's existing ship and buffer entries.
 
 Run on the freshly generated profile after verifying the base food and hull
 edits. 4.6.2 common/ai_budget/00_README.txt describes desired_min as a target
@@ -91,6 +91,15 @@ def prepare(base):
     # changes, check the resulting stack before generating a player build.
     core = (base/'common/scripted_triggers/sihai_reserve166.txt').read_text(encoding='utf-8-sig')
     room = compact(block(core, 'sh166_room'))
+    gap = compact(block(core, 'sh166_edge_gap'))
+    need('OR={sh_mode30_civil=yessh166_edge_gap=yes}' in room
+         and all(term in gap for term in ('has_country_flag=sh_aim31_edge',
+             'check_variable={which=sh_mode30value=0}', 'sh_task290_live=no',
+             'sh_treasury=yes','sh_risk46={MONTHS=12}', 'sh_peace39_clear=yes',
+             'sh_d35_hold=no', 'sh166_alloy=yeshas_resource={type=alloysamount<=450}',
+             'sh166_food=yeshas_resource={type=foodamount<=650}',
+             'sh166_mineral=yeshas_resource={type=mineralsamount<=650}')),
+         'Review material-specific saving during frontier preparation')
     prior = ('sh_refit28_build', 'sh_refit28_upgrade', 'sh_w30_ship', 'sh_arm43_ready',
              'sh_dispatch28_fund', 'sh_mask80_orders', 'sh_trend_patrol', 'sh_trend_ports')
     need(all('has_country_flag='+flag in room for flag in prior)

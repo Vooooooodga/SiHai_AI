@@ -1,4 +1,4 @@
-"""One RC26–28 campaign. Report separate observations, never inferred orders."""
+"""One RC26–29 campaign. Report separate observations, never inferred orders."""
 from collections import Counter, defaultdict
 import re
 
@@ -114,7 +114,8 @@ def _gaps(rows, intel):
 
 
 _MOBILIZATION = re.compile(
-    r'SIHAI166 (WATCH|ALERT|PROBE|CLUE (?:local_loss|race|fleet|industry)|MOTIVE (?:response|hidden|frontier)|STOP (?:changed|timeout|floor|war)|SAVE|PUSH|END|READ (?:save|push))'
+    r'SIHAI166 (WATCH|ALERT|PROBE|CLUE (?:local_loss|race|fleet|industry)|MOTIVE (?:response|hidden|frontier)|'
+    r'STOP (?:changed|timeout|floor|war|sync|capacity|yard|motive|state|shortage)|GAP|SAVE|PUSH|END|READ (?:save|push))'
     r' country=(.+?)(?: target=(.+))?')
 
 
@@ -123,6 +124,9 @@ def _mobilization(rows, observed):
     labels = {
         'WATCH':'观察', 'ALERT':'警戒', 'SAVE':'储备', 'PUSH':'动员', 'END':'结束',
         'PROBE':'同一对象已启动调查',
+        'GAP':'为边境计划补足材料', 'STOP sync':'未见近期经济更新', 'STOP yard':'失去可用船坞',
+        'STOP capacity':'舰容接近用满', 'STOP motive':'原理由失效', 'STOP state':'国家计划限制',
+        'STOP shortage':'财政或物资不足',
         'MOTIVE response':'应对威胁', 'MOTIVE hidden':'潜伏备战', 'MOTIVE frontier':'边境竞争',
         'STOP changed':'条件变化', 'STOP timeout':'到期', 'STOP floor':'库存见底', 'STOP war':'参战',
         'CLUE local_loss':'本国战损', 'CLUE race':'军备竞争迹象',
@@ -189,21 +193,43 @@ def _mobilization(rows, observed):
     return out
 
 
+def _combat(rows):
+    names = Counter()
+    unresolved = count = 0
+    for _,msg in rows:
+        if not msg.startswith('SIHAI167 LOSS '):
+            continue
+        count += 1
+        parts=msg.removeprefix('SIHAI167 LOSS ').split(' / ')
+        if (len(parts)!=3 or parts[0]==parts[1] or
+                any(not v.strip() or v in ('不明帝国','Unknown Empire','<gone>') or
+                    '[' in v or ']' in v for v in parts)):
+            unresolved+=1
+        else:
+            names[tuple(parts)]+=1
+    if not count:
+        return []
+    return [f'潜伏者损失回调 {count} 次，对手或地点不明 {unresolved} 次。按显示名列出最多八组，交战不代表宣战。']+[
+        f'{victim} 在 {system} 与 {other} 交战时损失 {n} 艘。'
+        for (victim,other,system),n in names.most_common(8)]
+
+
 def report(rows) -> list[str]:
     """Use only the segment selected by review_decisions.read_campaign."""
     if not rows:
         return ['未收到可核对的战局记录。']
     counts = Counter(msg for _, msg in rows)
-    if sum(counts[f'SIHAI COLLECTION 1.1.0 RC{rc}'] for rc in (26, 27, 28)) != 1:
-        return ['本项只核对 1.1.0 RC26 至 RC28，未对其他版本套用计数规则。']
+    if sum(counts[f'SIHAI COLLECTION 1.1.0 RC{rc}'] for rc in (26, 27, 28, 29)) != 1:
+        return ['本项只核对 1.1.0 RC26 至 RC29，未对其他版本套用计数规则。']
     if (sum(n for msg, n in counts.items()
             if msg.startswith(('SIHAI START ', 'SIHAI NATIVE RESUME '))) != 1
             or any(a[0] > b[0] for a, b in zip(rows, rows[1:]))):
         return ['起点不唯一或日期倒退，不跨战局汇总。']
     observed = counts['SIHAI147 OBS ready'] == 1
-    mobilization = _mobilization(rows, observed) if counts['SIHAI COLLECTION 1.1.0 RC28'] else []
+    mobilization = _mobilization(rows, observed) if any(counts[f'SIHAI COLLECTION 1.1.0 RC{rc}'] for rc in (28,29)) else []
     if not observed:
         return ['未确认逐项观察已开启，不能从日志空白判断各领域的表现。'] + mobilization
+    mobilization.extend(_combat(rows))
 
     def hits(*prefixes):
         return sum(n for msg, n in counts.items() if msg.startswith(prefixes))
@@ -287,8 +313,9 @@ def report(rows) -> list[str]:
         f"行动国　普通调查提名 {sum(bids.values())} 次，来自 {len(bids)} 个国名。受监测行动由 {len(starters)} 个国名发起，与提名方重合 {len(bids.keys() & starters.keys())} 个。这里只比较发起方，目标和时限另见调查与派遣。",
         f"附庸　具名复核 {sum(reviews.values())}，其中同日同方向唯一对应协议检查 {checked}。待议标记 {hits('SIHAI117 VER petition ')}，不能当成改约。",
         f"国内政治　DPE 基线 {hits('SIHAI117 DPE baseline ')}，四海记录政治冲击 {hits('SIHAI117 DPE shock ')}。仍需确认后续政策。",
-        f"经济与扩张　Stellar 启用或恢复 {hits('SIHAI79 STELLAR planning active ')}，海军预算读取 {hits('SIHAI155 READ intel_', 'SIHAI155 READ commit_', 'SIHAI155 READ refit_', 'SIHAI155 READ patrol_', 'SIHAI155 READ ports_')}。另有殖民开始 {hits('SIHAI119 FRONTIER started ')}、原国登陆标记仍在时定居 {hits('SIHAI119 FRONTIER settled ')}。预算读取不等于支出。",
+        f"经济与扩张　Stellar 启用或恢复 {hits('SIHAI79 STELLAR planning active ')}，常规海军预算读取（另计和平储备和动员） {hits('SIHAI155 READ intel_', 'SIHAI155 READ commit_', 'SIHAI155 READ refit_', 'SIHAI155 READ patrol_', 'SIHAI155 READ ports_')}。另有殖民开始 {hits('SIHAI119 FRONTIER started ')}、原国登陆标记仍在时定居 {hits('SIHAI119 FRONTIER settled ')}。预算读取不等于支出。",
         f"潜伏者新增造舰　开放预算窗口 {counts['SIHAI80 MASK preparation window opened']}，储备检查未过 {counts['SIHAI115 PREP reserves']}，其中记录合金库存不足 {counts['SIHAI129 STOCK alloy_balance']}。窗口内首次观察到本国军舰完工 {counts['SIHAI99 MASK own launch observed']}，可能来自旧订单。",
+        f"潜伏者军舰记录　完工 {hits('SIHAI120 NAVY built ')}，被毁 {hits('SIHAI120 NAVY lost ')}。不包含开局存量，不能相减估算现役舰数，也不能用完工数倒推新订单。",
         f"潜伏者现役待命　舰容使用率至少 85% 时选中 {hits('SIHAI99 MASK standby selected ')}，放弃 {counts['SIHAI99 MASK standby declined']}，无合适舰队 {counts['SIHAI99 MASK standby no available line']}。90 天复查仍符合 {hits('SIHAI99 MASK standby line observed ')}，条件改变 {hits('SIHAI99 MASK standby conditions changed ')}，舰队不可用 {hits('SIHAI99 MASK standby line unavailable ')}，中断 {counts['SIHAI99 MASK standby interrupted']}。待命不计作造舰或出击。",
         f"补舰　请求合编 {hits('SIHAI156 JOIN request country=')}，回读合编命令 {hits('SIHAI156 JOIN order country=')}，复查确认归队 {hits('SIHAI156 JOIN returned country=')}。游戏日志无法串起原生请求、订单和付款。",
     ])

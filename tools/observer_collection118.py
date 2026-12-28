@@ -76,6 +76,7 @@ def prepare(game, source, dest):
     trace_quantity_targets(dest/mod)
     trace_transfers(dest/mod)
     trace_transitions(dest/mod)
+    trace_solarpunk(dest/mod)
     from observe_birth163 import instrument as observe_birth
     observe_birth(dest/mod)
     from observe_demand155 import instrument as observe_demand
@@ -86,6 +87,28 @@ def prepare(game, source, dest):
     observe_personality(dest/mod)
     (dest/'dlc_load.json').write_text('{"disabled_dlcs":[],"enabled_mods":["mod/sihai_collection_462.mod"]}\n',encoding='utf-8')
     print('Observer setup only. Check actual roster on start. No event outcome forced.')
+
+def trace_solarpunk(mod):
+    """Check the specific transition and its outcome without choosing a personality."""
+    from prepare_eed80 import event_spans
+    path=mod/'events/first_contact_dlc_events.txt'
+    text=path.read_text(encoding='utf-8-sig')
+    if 'SIHAI COLLECTION 1.1.0 RC29"' not in (mod/'events/sihai_start.txt').read_text(encoding='utf-8-sig'):
+        return
+    [(a,b)]=[(a,b) for k,t,a,b in event_spans(text) if k=='fircon.5045']
+    body=text[a:b]
+    for key,label in [('country_remove_ethic = ethic_pacifist','preserve'),
+                      ('clear_ethos = yes','reset')]:
+        need(body.count(key)==1,'Review Solarpunk ethos branch')
+        body=body.replace(key,'log = "SIHAI167 SOLAR '+label+' [This.GetName]"\n\t\t\t'+key,1)
+    def probe(phase):
+        return ('if = { limit = { has_valid_ai_personality = yes } log = "SIHAI167 SOLAR '+phase+
+                ' valid [This.GetName]" }\n\t\telse = { log = "SIHAI167 SOLAR '+phase+' missing [This.GetName]" }\n\t\t')
+    for key,phase in [('change_government = {','ethics'),('copy_techs_from = {','government')]:
+        need(body.count(key)==1,'Review Solarpunk transition sequence')
+        body=body.replace(key,probe(phase)+key,1)
+    path.write_text(text[:a]+body+text[b:],encoding='utf-8')
+
 
 def trace_quantity_targets(mod):
     """Sample the very same script values used as min, never recalculate a queue."""
@@ -818,7 +841,18 @@ country_event = {
         exists = fromfrom
         fromfrom = { sh_refit28_own = { COUNTRY = root } }
     }
-    immediate = { log = "SIHAI120 NAVY lost [Root.GetName] / [FromFrom.GetName]" }
+    immediate = {
+        log = "SIHAI120 NAVY lost [Root.GetName] / [FromFrom.GetName]"
+        # Victim callback supplies the combatant owner, not necessarily
+        # a belligerent. Never infer the other side from an active war.
+        if = {
+            limit = { exists = from exists = fromfrom.solar_system }
+            fromfrom.solar_system = {
+                log = "SIHAI167 LOSS [Root.GetName] / [From.GetName] / [This.GetName]"
+            }
+        }
+        else = { log = "SIHAI167 LOSS unresolved" }
+    }
 }
 """)
 

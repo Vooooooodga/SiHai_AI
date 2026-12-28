@@ -36,7 +36,8 @@ def insert(text, marker, label, windows, *, prefix='SIHAI155'):
 
 def reserve_sites(mod):
     # Six predicates across seven rows. Food has two additive ship budgets.
-    if 'SIHAI COLLECTION 1.1.0 RC28"' not in (mod/'events/sihai_start.txt').read_text(encoding='utf-8-sig'):
+    start = (mod/'events/sihai_start.txt').read_text(encoding='utf-8-sig')
+    if not any('SIHAI COLLECTION 1.1.0 RC'+rc+'"' in start for rc in ('28','29')):
         return {}
     sites = {
         leaf: {
@@ -66,7 +67,7 @@ def check_sites(mod):
         raw=path.read_bytes()
         if b'SIHAI166 READ ' in raw:
             need(path.parent == mod/'common/ai_budget' and path.stem in reserve
-                 and raw.count(b'SIHAI166 READ ')==len(reserve[path.stem]), 'Misplaced RC28 budget evidence')
+                 and raw.count(b'SIHAI166 READ ')==len(reserve[path.stem]), 'Misplaced budget evidence')
             for stage,(marker,life) in reserve[path.stem].items():
                 probe=witness(stage,(('sh166_'+stage,life),),prefix='SIHAI166')
                 need(raw.count(observed(marker,probe).encode())==1, 'Review budget read gate '+stage)
