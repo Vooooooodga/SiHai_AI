@@ -436,9 +436,10 @@ sh128_pair = {
         OR = { has_country_flag = sh_defend@prev has_country_flag = sh_parity@prev }
         # Reject contradictory old records until the next live assessment.
         NOT = { AND = { has_country_flag = sh_defend@prev has_country_flag = sh_parity@prev } }
-        # Only withdraw the extra Sihai pressure after a bilateral pact.
-        # Stellar's own rebuilding and wartime routes remain independent.
+        # A truce still permits observation. Keep this neighbour out of
+        # both extra ship weights and alarms while it lasts.
         NOR = {
+            has_truce = prev
             has_non_aggression_pact = prev
             has_commercial_pact = prev
             has_defensive_pact = prev

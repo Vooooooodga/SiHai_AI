@@ -4,6 +4,7 @@
 // country batches. The default build does not call any game function.
 // No files are polled, no callback is registered by static initialization.
 #include "opt_mac_ai.h"
+#include "mobilization.hpp"
 #include <array>
 #include <atomic>
 #include <cstddef>
@@ -21,6 +22,7 @@ namespace layout {
 #include "mac_462.inc"
 }
 namespace mt = mts::mac::mac_ai_rva;
+namespace policy = ::sihai::navy::mobilization;
 using Word = std::uint32_t;
 using Address = std::uintptr_t;
 static_assert(sizeof(Address) == 8 && layout::countryPool == mt::kGlobalCountryPoolPtr);
@@ -52,6 +54,7 @@ inline bool begin(Address image, mts::mac::MacLogFn log) noexcept {
     base = image;
     record = log;
     log("SIHAI BATCH mode=%s version=9281 schema=2", mode);
+    log("SIHAI MANDATE version=1");
     running.store(true, std::memory_order_release);
     return true;
 }
@@ -82,6 +85,8 @@ static_assert(sizeof(View) == 16);
 
 struct Flags {
     bool valid{}, probe{}, proof{}, order{}, deadline{}, save{}, push{}, stellar{}, conflict{};
+    policy::Decision motive{};
+    // Keep the observed script grant distinct from native admission.
     bool granted() const noexcept {
         return valid && probe && proof && order && deadline && push && stellar && !save && !conflict;
     }
@@ -108,11 +113,11 @@ inline Flags readFlags(const void* country, View names) noexcept {
         else if (name == "sh166_push") flags.push = true;
         else if (name == "sh166_deadline") flags.deadline = true;
         else if (name == "sh_stellar79") flags.stellar = true;
-        else if (name == "sh166_save") flags.save = flags.conflict = true;
-        else if (name == "sh_refit28_build" ||
-                 name == "sh_refit28_upgrade" || name == "sh_refit28_due" ||
-                 name == "sh_refit28_watch" || name == "sh_refit28_loss" ||
-                 name == "sh_mask121_response") flags.conflict = true;
+        else if (name.starts_with("sh166_") || name.starts_with("sh169_")) {
+            if (name == "sh166_save") flags.save = flags.conflict = true;
+            else flags.motive.see(name);
+        }
+        else if (name.starts_with("sh_") && policy::conflicting(name)) flags.conflict = true;
     }
     flags.valid = true;
     return flags;
@@ -191,6 +196,7 @@ inline bool spendTrial() noexcept {
 struct DomesticBid {
     int index{-1};
     Word payer{UINT32_MAX};
+    policy::Purpose purpose{policy::Purpose::none};
     bool inconsistent{};
 
     template<typename Resolve>
@@ -220,7 +226,10 @@ struct DomesticBid {
         const auto* minister = interior(ai);
         if (!minister) return decline("minister");
         const auto names = value<View>(reinterpret_cast<const void*>(base + layout::flagNames), 8);
-        if (!readFlags(country, names).granted()) return decline("mandate");
+        const auto fresh = readFlags(country, names);
+        if (!fresh.granted()) return decline("mandate");
+        if (purpose == policy::Purpose::none || purpose != fresh.motive.confirmed())
+            return decline("reason");
         const auto before = pending(ai, payer);
         if (!before.valid) return decline("unknown_inbox");
         if (before.total) return decline("occupied_inbox");
@@ -302,8 +311,12 @@ void observe(std::uint64_t tick, char path, void* const* countries, int end,
         if (flags.granted()) {
             bid.index = i;
             bid.payer = id;
+            bid.purpose = flags.motive.confirmed();
         }
 #endif
+        if (flags.order || flags.motive.ticket)
+            record("SIHAI MANDATE tick=%llu country=%u live=%u ticket=%u",
+                   seq, id, flags.motive.live, flags.motive.ticket);
         record("SIHAI COUNTRY tick=%llu branch=%c country=%u probe=%u proof=%u order=%u save=%u push=%u "
                "deadline=%u conflict=%u grant=%u minister=%u wars=%u valid=%u "
                "original_pending=%u original_builds=%u original_pairs=%u",

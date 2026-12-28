@@ -1,6 +1,7 @@
 """Trace inquiries in one ordered campaign. Pair labels are not operation IDs."""
 from collections import Counter, defaultdict
 from pathlib import Path
+import re
 
 
 TOPICS = dict(fleet='军情', terms='协定', tech='科技', base='星堡',
@@ -341,7 +342,117 @@ def _probe_snapshot(rows, stamp, stage):
     return f'（军力{values[0]}、协定{values[1]}）'
 
 
-def _inquiries(data, last, issues, rows):
+_PROBE_REASONS = {
+    'unselected':'本期未关注该邻国', 'occupied':'已有任务或当前状态不允许追加防御',
+    'protected':'关系或情报条件不符', 'insufficient':'证据不足以追加防御',
+    'expired':'警戒未通过复核', 'blocked':'财政或计划条件不符',
+    'yard':'没有可用船坞', 'priority':'另有优先任务或预算不适用',
+}
+
+
+def _probe_decision(rows, pair, day, review, verdict, handoffs, alerts):
+    """Only recognize complete, consecutive branches of sh166_report and .16601."""
+    j, reason = review
+    actor, peer = pair
+    address = actor+' target='+peer
+    if (j >= verdict or handoffs > 1 or
+            rows[j] != (day, 'SIHAI166 REVIEW '+reason+' country='+address)):
+        return ''
+    if reason in ('expired','blocked','yard','priority','referred'):
+        if alerts != 1 or not j or rows[j-1] != (day, 'SIHAI166 ALERT country='+address):
+            return ''
+    steps = []
+    for d, msg in rows[j+1:verdict]:
+        step, _, recipient = msg.partition(' country=')
+        directed = step.startswith(('SIHAI166 HANDOFF ', 'SIHAI170 '))
+        if d != day or recipient != (address if directed else actor):
+            return ''
+        steps.append(step)
+    if reason != 'referred':
+        # The isolated observer can interpose a complete set of vetoes.
+        if steps:
+            if (reason not in ('blocked','priority') or steps[-1] != 'SIHAI170 DONE'
+                    or len(steps) < 2 or len(set(steps)) != len(steps)
+                    or any(not re.fullmatch(r'SIHAI170 BLOCK [a-z0-9_]+', s)
+                           or s.startswith('SIHAI170 BLOCK route_') != (reason == 'priority')
+                           for s in steps[:-1])):
+                return ''
+        return '' if handoffs else _PROBE_REASONS.get(reason, '')
+    if not steps and not handoffs:
+        return '已交预算评议，未见同次决定'
+    # SAVE or PUSH alone has no target. The named HANDOFF must agree.
+    if handoffs != 1 or not steps or steps[0] != 'SIHAI166 MOTIVE response':
+        return ''
+    if steps[1:2] == ['SIHAI166 GAP']:
+        steps.pop(1)
+        if steps[1:2] != ['SIHAI166 SAVE']:
+            return ''
+    if len(steps) > 2 and steps[1] == 'SIHAI166 SAVE' and re.fullmatch(
+            r'SIHAI169 STOCK save (alloys|food|minerals) [1-9]\d* (unavailable|\d+(?:\.\d+)?)', steps[2]):
+        steps.pop(2)
+    if steps[1:3] == ['SIHAI166 SAVE','SIHAI166 HANDOFF save']:
+        if steps[3:] in ([], ['SIHAI NATIVE PROBE1','SIHAI NATIVE SAVE1','SIHAI NATIVE DEADLINE1']):
+            return '已交预算评议，进入储备'
+    if steps[1:3] != ['SIHAI166 PUSH','SIHAI166 HANDOFF push']:
+        return ''
+    # Native probes are optional diagnostics. They never prove an order.
+    tail = steps[3:]
+    if tail:
+        if tail[:2] != ['SIHAI NATIVE PROBE1','SIHAI NATIVE PUSH1']:
+            return ''
+        after = tail[2:]
+        if after not in (['SIHAI NATIVE DEADLINE1','SIHAI NATIVE AUTHORIZE1'],
+                         ['SIHAI NATIVE DEADLINE1','SIHAI169 PURPOSE response','SIHAI NATIVE AUTHORIZE1']):
+            if (not after or after[-1] != 'SIHAI NATIVE DEADLINE1' or len(set(after)) != len(after)
+                    or any(not re.fullmatch(r'SIHAI169 HOLD [a-z0-9_]+', s) for s in after[:-1])):
+                return ''
+    return '已交预算评议，进入动员'
+
+
+def probe_followups(rows):
+    """Index by opening row, only for one unambiguous run through the day-two review."""
+    probes, reviews = defaultdict(list), defaultdict(list)
+    ambiguous = set()
+    handoffs, alerts = Counter(), Counter()
+    for i, (day,msg) in enumerate(rows):
+        if msg.startswith('SIHAI120 PROBE '):
+            phase, _, names = msg[len('SIHAI120 PROBE '):].partition(' ')
+            pair = tuple(n.strip() for n in names.split(' / '))
+            if ' / '.join(pair) != names:
+                ambiguous.add(pair)
+            probes[pair].append(((day,i),phase))
+        elif msg.startswith(('SIHAI166 REVIEW ', 'SIHAI166 HANDOFF ', 'SIHAI166 ALERT ')):
+            m = re.fullmatch(r'SIHAI166 (REVIEW \w+|HANDOFF \w+|ALERT) country=([^=]+) target=([^=]+)', msg)
+            if m:
+                key = ((m[2].strip(),m[3].strip()),day)
+                if m[1].startswith('REVIEW '):
+                    reviews[key].append((i,m[1].split()[1]))
+                elif m[1] == 'ALERT':
+                    alerts[key] += 1
+                else:
+                    handoffs[key] += 1
+    out = {}
+    for pair, events in probes.items():
+        if (pair in ambiguous or len(pair) != 2 or pair[0] == pair[1] or
+                any(not s or s in ('不明帝国','Unknown Empire','<gone>') or
+                    re.search(r'[\[\]=\x00-\x1f]', s) for s in pair)):
+            continue
+        runs = {start:end for start,end,phase in _lifetimes(events, {'opened'}, {'finished','cancelled'}, Counter())
+                if phase == 'finished'}
+        counts = Counter((t[0],p if p in ('opened','finished','cancelled') else 'review') for t,p in events)
+        # Another start during the two-day delay also breaks the association.
+        for (start,_),(end,_),((day,i),result) in zip(events,events[1:],events[2:]):
+            if (runs.get(start) != end or day != end[0]+2 or result not in ('defend','hold')
+                    or counts[start[0],'opened'] != 1 or counts[end[0],'finished'] != 1
+                    or counts[day,'review'] != 1 or len(reviews[pair,day]) != 1):
+                continue
+            note = _probe_decision(rows, pair, day, reviews[pair,day][0], i, handoffs[pair,day], alerts[pair,day])
+            if note:
+                out[start[1]] = '。同次复查显示，'+note
+    return out
+
+
+def _inquiries(data, last, issues, rows, followups):
     probes = data['SIHAI120 PROBE']
     due = Counter(t[0]+2 for t,p in probes if p == 'finished')
     for stamp,p in probes:
@@ -368,7 +479,7 @@ def _inquiries(data, last, issues, rows):
         else:
             snapshot = _probe_snapshot(rows, finish, 'finished')
             later = _review(probes,finish,2,last,issues) if due[finish[0]+2] == 1 else '，同日多次结案，未分配复查'
-            yield text+f'，{_date(finish[0])} 结案'+snapshot+later
+            yield text+f'，{_date(finish[0])} 结案'+snapshot+later+followups.get(i,'')
 
     # TERMS has its own opening and ordinary cancellation, but the only
     # named successful terminal callback is shared by six operation types.
@@ -471,6 +582,7 @@ def report(rows, bid_days=None) -> list[str]:
     days = bid_days or 240
     title_days = f'提名后 {days} 天内' if bid_days else '向后查 240 天（未核对提名期限）'
     output = []
+    followups = probe_followups(rows)
     for pair,data in groups.items():
         title = ' → '.join(pair)+'　'
         bids = _bids(pair,data,created,last,issues,days)
@@ -481,11 +593,13 @@ def report(rows, bid_days=None) -> list[str]:
             output.append(title+'只含敌对行动，提名后 120 天内，'+hostile)
         output.extend(title+line for line in _appointments(data,last,issues))
         output.extend(title+line for line in _dispatch(data,issues))
-        output.extend(title+line for line in _inquiries(data,last,issues,rows))
+        output.extend(title+line for line in _inquiries(data,last,issues,rows,followups))
     for heading,counts in [('未署名线人记录，不能归到某国',unnamed), ('未能对应的记录',issues)]:
         if counts:
             output.append(heading+'　'+'，'.join(f'{k} {v}' for k,v in counts.items()))
     if output:
+        if followups:
+            output.insert(0,'同次复查只列连续且能核对双方的记录。储备和动员是预算决定，不能据此确认下单。')
         if any(p=='planned300' for data in groups.values() for _,p in data['SIHAI158 POST']):
             output.insert(0,'派驻偏好持续 145 天。第 240、299 天仍核对原对象。符合预算条件不证明拨款或行动。')
         if any(p in ('post','staffed') for data in groups.values() for _,p in data['SIHAI117 BID']):

@@ -20,7 +20,7 @@ sys.dont_write_bytecode = True
 sys.path.insert(0, str(ROOT / "tools"))
 from prepare_dpe46 import block, compact, need as require, read
 from prepare_eed80 import event_spans
-from observe_reserve166 import trace as reserve_observations
+from observe_reserve166 import render_reserve
 from prepare_reserve166 import reserve_targets
 
 
@@ -28,6 +28,58 @@ MOD = Path("mod/sihai_collection_462")
 START = "events/sihai_start.txt"
 EVENTS = "events/sihai_reserve166.txt"
 EFFECTS = "common/scripted_effects/sihai_reserve166.txt"
+
+# Live motive, one-day copy, log label. No name or target from another
+# country is ever copied into a permission. The core owns the long flags.
+PURPOSES = (("sh166_response", "sh169_response", "response"),
+            ("sh166_hidden", "sh169_hidden", "hidden"),
+            ("sh166_expansion", "sh169_frontier", "frontier"))
+TICKETS = tuple(short for _, short, _ in PURPOSES)
+PERMISSION = ("sh_native_order1", *TICKETS)
+SAMPLE_FLAGS = ("sh_native_probe1", "sh166_proof2", *PERMISSION)
+# STOP revokes the sample immediately. Keep the separate one-day limit
+# until expiry so a new review cannot create a second sample that day.
+SESSION_FLAGS = (*SAMPLE_FLAGS, "sh169_sampled")
+
+
+def clear(names, spaces):
+    return ("\n"+" "*spaces).join("remove_country_flag = "+key for key in names)
+
+
+def only_flag(current, choices):
+    others = " ".join("has_country_flag = "+key for key in choices if key != current)
+    return "has_country_flag = "+current+" NOR = { "+others+" }"
+
+
+def sole_live(live):
+    return only_flag(live, (key for key, _, _ in PURPOSES))
+
+
+def purpose_branches():
+    # sh166_alloy_push already requires sh166_still. Keep the one-motive
+    # requirement explicit on the actual admission path as well.
+    branches = []
+    for live, ticket, label in PURPOSES:
+        branches.append(f"""if = {{
+                        limit = {{ {sole_live(live)} }}
+                        set_timed_country_flag = {{ flag = {ticket} days = 1 }}
+                        if = {{
+                            limit = {{ has_country_flag = {ticket} }}
+                            set_timed_country_flag = {{ flag = sh_native_order1 days = 1 }}
+                            if = {{
+                                limit = {{ has_country_flag = sh_native_order1 }}
+                                log = "SIHAI169 PURPOSE {label} country=[Root.GetName]"
+                                log = "SIHAI NATIVE AUTHORIZE1 country=[Root.GetName]"
+                            }}
+                        }}
+                    }}""")
+    return "\n                    else_".join(branches)
+
+
+def same_purpose():
+    return "OR = { "+" ".join(
+        "AND = { "+sole_live(live)+" "+only_flag(ticket, TICKETS)+" }"
+        for live, ticket, _ in PURPOSES)+" }"
 
 # The local collection generates this country trigger after merging Stellar.
 # A similarly named country flag would not be an equivalent condition.
@@ -53,6 +105,9 @@ def hold_reasons():
     # Diagnostic only. Report all failed predicates for an actual PUSH.
     # Do not change the generated budget weight or the underlying triggers.
     checks = (
+        ("purpose", "NOR = { "+" ".join("AND = { "+sole_live(key)+" }"
+                                         for key, _, _ in PURPOSES)+" }"),
+        ("sample", "NOT = { has_country_flag = sh169_sampled }"),
         ("missing_proof", "NOT = { has_country_flag = sh166_proof2 }"),
         ("deadline", "NOT = { has_country_flag = sh166_deadline }"),
         ("nonstandard", "uses_standard_ship_sizes = no"),
@@ -74,10 +129,26 @@ def hold_reasons():
                      for label, rule in checks)
 
 
-# ROOT remains the paying country. The independent, more frequent probe also
-# samples countries with no bid. Neither its presence nor its log grants a bid.
-# An annual and monthly pulse can share a date. Do not extend or re-log a
-# surviving mark, but always reconsider whether it must be revoked.
+APPROVAL = """
+                    has_country_flag = sh169_sampled
+                    has_country_flag = sh_native_probe1
+                    has_country_flag = sh166_proof2
+                    has_country_flag = sh166_push
+                    has_country_flag = sh166_deadline
+                    uses_standard_ship_sizes = yes
+                    NOR = {
+                        has_country_flag = sh166_save
+                        has_country_flag = sh_refit28_build
+                        has_country_flag = sh_refit28_upgrade
+                        has_country_flag = sh_refit28_due
+                        has_country_flag = sh_refit28_watch
+                        has_country_flag = sh_refit28_loss
+                    }
+                    sh166_alloy_push = yes"""
+
+# ROOT remains the paying country. Only a new probe can issue an order.
+# A second review on the same day may revoke it but cannot change its
+# purpose, promote a previous SAVE sample or renew a withdrawn permission.
 SAMPLE = """
         if = {
             limit = {
@@ -93,7 +164,9 @@ SAMPLE = """
                 has_country_flag = sh_stellar79
             }
             if = {
-                limit = { NOT = { has_country_flag = sh_native_probe1 } }
+                limit = { NOR = { has_country_flag = sh_native_probe1 has_country_flag = sh169_sampled } }
+                """ + clear(PERMISSION, 16) + """
+                set_timed_country_flag = { flag = sh169_sampled days = 1 }
                 set_timed_country_flag = { flag = sh_native_probe1 days = 1 }
                 set_timed_country_flag = { flag = sh166_proof2 days = 1 }
                 if = {
@@ -113,45 +186,27 @@ SAMPLE = """
                         log = "SIHAI NATIVE DEADLINE1 country=[Root.GetName]"
                     }
                 }
-            }
-            if = {
-                limit = {
-                    has_country_flag = sh_native_probe1
-                    has_country_flag = sh166_proof2
-                    has_country_flag = sh166_push
-                    has_country_flag = sh166_deadline
-                    uses_standard_ship_sizes = yes
-                    NOR = {
-                        has_country_flag = sh166_save
-                        has_country_flag = sh_refit28_build
-                        has_country_flag = sh_refit28_upgrade
-                        has_country_flag = sh_refit28_due
-                        has_country_flag = sh_refit28_watch
-                        has_country_flag = sh_refit28_loss
-                    }
-                    sh166_alloy_push = yes
-                }
                 if = {
-                    limit = { NOT = { has_country_flag = sh_native_order1 } }
-                    set_timed_country_flag = { flag = sh_native_order1 days = 1 }
-                    if = {
-                        limit = { has_country_flag = sh_native_order1 }
-                        log = "SIHAI NATIVE AUTHORIZE1 country=[Root.GetName]"
+                    limit = {""" + APPROVAL + """
                     }
+                    """ + purpose_branches() + """
                 }
             }
-            else = { remove_country_flag = sh_native_order1 }
+            else_if = {
+                limit = {
+                    has_country_flag = sh_native_order1
+                    NAND = {""" + APPROVAL + """
+                        """ + same_purpose() + """
+                    }
+                }
+                """ + clear(PERMISSION, 16) + """
+            }
         }
         else = {
-            remove_country_flag = sh_native_order1
-            remove_country_flag = sh_native_probe1
-            remove_country_flag = sh166_proof2
+            """ + clear(SAMPLE_FLAGS, 12) + """
         }"""
 
-REVOKE = """
-    remove_country_flag = sh_native_order1
-    remove_country_flag = sh_native_probe1
-    remove_country_flag = sh166_proof2"""
+REVOKE = "\n    " + clear(SAMPLE_FLAGS, 4)
 
 
 def observer_scripts(source):
@@ -186,16 +241,12 @@ def observer_scripts(source):
                 "Review reserve rules: " + name)
     for path in mod.rglob("*.txt"):
         raw = path.read_bytes()
-        require(not any(key in raw for key in
-                        (b"sh_native_order1", b"sh_native_probe1", b"sh166_proof2", b"sh_native_fresh2")),
+        require(not any(key.encode() in raw for key in (*SESSION_FLAGS, "sh_native_fresh2")),
                 "Existing native markers in " + str(path))
     # An early observer carried the right version and budget logs but was
     # missing the STOP witnesses. Require the entire current instrumented
     # event, not merely its revision name or the presence of a log string.
-    expected = reserve_observations(
-        read(ROOT / "mod/sihai", EVENTS),
-        read(mod, "common/scripted_triggers/sihai_reserve166.txt"),
-        read(mod, "common/scripted_triggers/sihai_plan.txt"))
+    expected = render_reserve(mod, read(ROOT / "mod/sihai", EVENTS))
     observed = read(mod, EVENTS)
     require(observed == expected, "Regenerate the RC29 observer with current reserve diagnostics")
     return observed, read(mod, EFFECTS), start
@@ -220,14 +271,10 @@ def fresh_session(start):
         every_country = {
             limit = {
                 OR = {
-                    has_country_flag = sh_native_probe1
-                    has_country_flag = sh166_proof2
-                    has_country_flag = sh_native_order1
+                    """ + "\n                    ".join("has_country_flag = "+key for key in SESSION_FLAGS) + """
                 }
             }
-            remove_country_flag = sh_native_probe1
-            remove_country_flag = sh166_proof2
-            remove_country_flag = sh_native_order1
+            """ + clear(SESSION_FLAGS, 12) + """
         }""")
 
 

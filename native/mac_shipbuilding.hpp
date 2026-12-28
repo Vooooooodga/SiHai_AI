@@ -1,5 +1,6 @@
 #pragma once
 #include "mac_reinforcement.hpp"
+#include "mobilization.hpp"
 #include <optional>
 #include <pthread.h>
 
@@ -14,10 +15,8 @@ namespace domestic {
 // the real country scope, not by treating its name as a flag.
 inline constexpr std::string_view mobilization = "sh166_alloy_push";
 inline constexpr std::string_view deadline = "sh166_deadline";
-inline constexpr std::array<std::string_view, 5> conflicts{
-    "sh166_save", "sh_refit28_build", "sh_refit28_upgrade",
-    "sh_refit28_due", "sh_refit28_watch"
-};
+namespace policy = ::sihai::navy::mobilization;
+using policy::conflicts;
 
 // Exactly one domestic design. All ids use key().
 struct Selection {
@@ -31,6 +30,7 @@ struct Selection {
 // fixed-point units. Day zero is valid, an absent approval day is not.
 struct Authorization {
     Selection selection{};
+    policy::Purpose purpose{policy::Purpose::none};
     std::optional<std::uint32_t> day{};
     std::size_t resourceCount{};
     std::array<std::int64_t, maxItems> prices{};
@@ -46,6 +46,7 @@ struct Opportunity {
     const ShipSize& size;
     // Read these and costs independently from the current planning task.
     Selection current{};
+    policy::Decision motive{};
     std::optional<std::uint32_t> currentDay{};
     pthread_t ownerThread{};
     int trialDirectory{-1};

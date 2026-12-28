@@ -352,6 +352,8 @@ Report submitOne(const Authorization& grant, const Opportunity& o) noexcept {
     const auto& a = approval.selection;
     if (!a.session || !a.decision || !a.country || !a.design || !a.yard || !a.queue ||
         !a.size || !a.alloy || a != o.current || !approval.day ||
+        approval.purpose == policy::Purpose::none ||
+        o.motive.confirmed() != approval.purpose ||
         approval.day != o.currentDay) return {Status::mandate};
     if (!allowed(a, o)) return {Status::policy};
     if (!o.completeCosts || o.costs.empty() || o.costs.size() > maxItems)

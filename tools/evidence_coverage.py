@@ -115,7 +115,7 @@ def _gaps(rows, intel):
 
 _MOBILIZATION = re.compile(
     r'SIHAI166 (WATCH|ALERT|WEIGH|PROBE|INQUIRY|CLUE (?:local_loss|race|fleet|industry|unknown|stale|pressure)|MOTIVE (?:response|hidden|frontier)|'
-    r'REVIEW [a-z_]+|HANDOFF (?:save|push)|FOLLOW push|(?:WAIT|DEFER) priority|'
+    r'REVIEW [a-z_]+|HANDOFF (?:save|push)|FOLLOW push|DEFER blocked|(?:WAIT|DEFER) priority|'
     r'PATH [a-z_]+|STOP (?:changed|timeout|floor|war|sync|capacity|yard|motive|state|shortage)|GAP|SAVE|PUSH|END|READ (?:save|push))'
     r' country=(.+?)(?: target=(.+))?')
 
@@ -144,7 +144,8 @@ def _reserve_stocks(rows):
 
 def _blocked_details(rows, labels):
     """Do not ascribe a detached diagnostic to a nearby country or year."""
-    stages = {'REVIEW blocked':'调查后预算未通过', 'REVIEW priority':'调查后另有优先任务或预算不适用',
+    stages = {'DEFER blocked':'年度评议有备战理由，未通过申请条件',
+              'REVIEW blocked':'调查后预算未通过', 'REVIEW priority':'调查后另有优先任务或预算不适用',
               'WAIT priority':'库存达标，暂缓动员', 'DEFER priority':'未开启新储备或动员'}
     out = []
     for i, (day, message) in enumerate(rows):
@@ -179,6 +180,7 @@ def _stop_details(rows):
     """No nearest-neighbour joins. A witness must be inside the same STOP/END."""
     labels = {
         'sh_mask80_orders':'潜伏备战占用', 'task_live':'其他项目执行中',
+        'rest':'上轮计划结束后还在冷却',
         'prepare_short':'准备期缺口', 'policy':'当前计划不允许储备',
         'timeout':'期限已到，旧记录未区分阶段', 'floor':'动员库存已到停止线',
         'save_elapsed':'储备到期仍未达到动员线', 'push_elapsed':'动员期正常结束',
@@ -260,6 +262,7 @@ def _mobilization(rows, observed):
         'REVIEW expired':'警戒未通过复核', 'REVIEW blocked':'财政或计划未通过',
         'REVIEW yard':'船坞不可用', 'REVIEW referred':'交由现有预算评议',
         'REVIEW priority':'已有优先任务或预算不适用',
+        'DEFER blocked':'年度评议有动机但未通过申请条件',
         'DEFER priority':'暂不接受新计划', 'WAIT priority':'库存达标但动员暂缓',
         'HANDOFF save':'复查后进入储备', 'HANDOFF push':'复查后立即动员',
         'FOLLOW push':'对该邻国的防御储备转入动员',
@@ -324,6 +327,8 @@ def _mobilization(rows, observed):
     decisions = [f'{labels[k]} {totals[k]}' for k in labels if k.startswith('REVIEW ') and totals[k]]
     if decisions:
         out.append('调查后形成新军力判断　'+'，'.join(decisions)+'。')
+    if totals['DEFER blocked']:
+        out.append(f"年度评议有备战理由，未通过冷却、财政、计划或船坞条件 {totals['DEFER blocked']} 次。")
     if totals['DEFER priority'] or totals['WAIT priority']:
         out.append(f"预算让位或不适用　未新开计划 {totals['DEFER priority']} 次，"
                    f"库存达标仍暂缓 {totals['WAIT priority']} 次。")

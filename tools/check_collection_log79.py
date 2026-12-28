@@ -368,21 +368,26 @@ def report_windows122(records):
 def report_probes122(records):
     # The operation flag in the game binds creation to the terminal callback.
     # Names alone cannot resolve concurrent runs or countries with identical names.
+    if __package__:
+        from .evidence_inquiry import probe_followups
+    else:
+        from evidence_inquiry import probe_followups
     phases, results = Counter(), Counter()
     starts, finishes, examples = {}, {}, []
     def day(t):
         return t[0]*360 + (t[1]-1)*30 + t[2]-1
-    for stamp,msg in records:
+    followups = probe_followups([(day(stamp),msg) for stamp,msg in records])
+    for i,(stamp,msg) in enumerate(records):
         if msg.startswith('SIHAI122 OP '):
             phases[msg.split(' ',3)[2]]+=1
         if not msg.startswith('SIHAI120 PROBE '):
             continue
-        _,_,phase,pair = msg.split(' ',3)
+        phase,_,pair = msg[len('SIHAI120 PROBE '):].partition(' ')
         if pair.count(' / ') != 1 or '[' in pair:
             results['invalid_name']+=1
             continue
         if phase=='opened':
-            starts[pair]=None if pair in starts else stamp
+            starts[pair]=None if pair in starts else (stamp,i)
         elif phase in ('finished','cancelled'):
             begin=starts.pop(pair,None)
             if not begin:
@@ -398,12 +403,13 @@ def report_probes122(records):
                 results['unpaired_review']+=1
                 continue
             results[phase]+=1
-            examples.append((date_text(earlier[0]),date_text(earlier[1]),date_text(stamp),pair,phase))
+            (begin,index),end=earlier
+            examples.append((date_text(begin),date_text(end),date_text(stamp),pair,phase+followups.get(index,'')))
     if phases or starts or finishes or results:
         print('行动阶段',dict(phases),'缺军情调查复核',dict(results),
               '缺结案记录的双方',len(starts),'未见两日复查',len(finishes))
         print('调查起止、复查、双方及结果',examples[:4],
-              '仅同名同日关联。完成不等于成功，复查时的军情也可能来自其他渠道。')
+              '仅同名同日关联。复查时的军情可能来自其他渠道，预算决定也不能证明已下单。')
 
 
 def coverage118(records):
@@ -713,6 +719,7 @@ def review_log(path):
     print('合集标识',editions[0] if len(editions)==1 else '未记录或不唯一，无法确认候选编号')
     report_war_windows(segment,segment[0][0],segment[-1][0])
     report_outcomes130(segment,segment[-1][0])
+    report_probes122(segment)
 
 
 def last_campaign(game, version, edition=None):
@@ -724,6 +731,7 @@ def last_campaign(game, version, edition=None):
     counts = Counter()
     intent_records = []
     war_records = []
+    probe_records = []
     reversal = False
     for line in game.splitlines():
         match = EFFECT.search(line)
@@ -738,6 +746,7 @@ def last_campaign(game, version, edition=None):
             counts.clear()
             intent_records.clear()
             war_records.clear()
+            probe_records.clear()
             reversal = False
             continue
         if not start:
@@ -748,6 +757,12 @@ def last_campaign(game, version, edition=None):
         if MASTER.match(message):
             first_master = first_master or date
             last_master = date
+        # Preserve breaks between callback lines. The intent filter drops
+        # intervening messages, which could falsely join separate decisions.
+        if message.startswith(('SIHAI120 PROBE ', 'SIHAI122 OP ', 'SIHAI166 ', 'SIHAI169 ', 'SIHAI170 ', 'SIHAI NATIVE ')):
+            probe_records.append((date,message))
+        elif probe_records and probe_records[-1][1]:
+            probe_records.append((date,''))
         if message.startswith(('SIHAI156 JOIN ', 'SIHAI156 REFIT ', 'SIHAI FRONT entered ', 'SIHAI FRONT national hull lost ', 'SIHAI142 NAVY ', 'SIHAI143 NAVY ',
                                'SIHAI157 MUSTER ', 'SIHAI155 READ ', 'SIHAI152 REFIT ', 'SIHAI153 ', 'SIHAI151 RELIEF ', 'SIHAI149 NAVY ', 'SIHAI149 PURCHASE ', 'SIHAI150 DELIVERY ', 'SIHAI150 PREFLIGHT ', 'SIHAI150 FRONTIER ', 'SIHAI ARM own launch during watch ', 'SIHAI MUSTER own launch observed ',
                                'SIHAI141 STATION ', 'SIHAI141 REFIT ', 'SIHAI139 FOOD ', 'SIHAI139 REFIT ', 'SIHAI137 REFIT ', 'SIHAI137 DEFER ', 'SIHAI REFIT ', 'SIHAI FRONT late launch cleared warning ',
@@ -944,7 +959,7 @@ def last_campaign(game, version, edition=None):
     if not reversal:
         report_outcomes130(intent_records,last)
         coverage118(intent_records)
-        report_probes122(intent_records)
+        report_probes122(probe_records)
         report_windows122(intent_records)
         report_views123(intent_records)
         report_links128(intent_records)

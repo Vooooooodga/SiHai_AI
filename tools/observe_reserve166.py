@@ -269,6 +269,35 @@ def _priority(mod):
     return [_fail('route_'+label, 'NOT = { '+term+' }') for label, term in terms]
 
 
+def _admission(events, source, plan):
+    """Explain a valid annual motive that never reached SAVE or PUSH.
+
+    No writes or retry. The original branch has already declined the bid.
+    Do not label unrelated countries, missing motives, or the report callback
+    (its own REVIEW record is already bound to a peer).
+    """
+    opening = block(events, r'if(?=\s*=\s*\{\s*limit\s*=\s*\{\s*NOT\s*=\s*\{\s*has_country_flag\s*=\s*sh166_rest\b)')
+    need(compact(opening).startswith('if={limit={NOT={has_country_flag=sh166_rest}'
+                                     'sh166_room=yessh150_muster_yard=yes}')
+         and 'SIHAI166 DEFER priority' in opening, 'Review annual admission conditions')
+    label = 'log = "SIHAI166 DEFER blocked country=[Root.GetName]"'
+    # Use the actual order of the game's three mutually exclusive choices.
+    # Keep the reason on the country, without naming an unverified target.
+    decline = """
+        else_if = {
+            limit = {
+                is_same_value = from
+                OR = { sh166_alert_live = yes sh_mask80_hidden = yes sh166_frontier = yes }
+            }
+            """ + label + """
+        }"""
+    reasons = [_fail('rest', 'has_country_flag = sh166_rest'),
+               _fail('yard', 'sh150_muster_yard = no'),
+               'if = {', '    limit = { sh166_room = no }',
+               *('    '+line for line in _gates(source, plan)), '}']
+    return _blocked(events.replace(opening, opening+decline, 1), 'DEFER blocked', reasons)
+
+
 def trace_watch_followup(mod, gates, priority):
     """One diagnostic snapshot. Keep the original peer, never a network pointer."""
     from prepare_inquiry95 import watch_network_terms
@@ -327,6 +356,25 @@ country_event = {
     (mod/name).write_text(source.replace(marker, marker+'\n                '+schedule), encoding='utf-8')
 
 
+def render_reserve(mod, events):
+    """Render the complete event file, also used to admit a native observer.
+
+    The caller supplies the *uninstrumented* events. Resolve the conditions
+    from this profile because the merged frontier and Stellar rules differ
+    from the core. This function does not modify the profile.
+    """
+    folder = 'common/scripted_triggers/'
+    source = read(mod, folder+'sihai_reserve166.txt')
+    plan = read(mod, folder+'sihai_plan.txt')
+    output = trace(events, source, plan)
+    if 'sh166_bid_open' in events:
+        output = _admission(output, source, plan)
+        priority = _priority(mod)
+        for stage in ('DEFER priority', 'WAIT priority'):
+            output = _blocked(output, stage, priority)
+    return output
+
+
 def instrument(mod):
     start = read(mod, 'events/sihai_start.txt')
     if 'SIHAI COLLECTION 1.1.0 RC29"' not in start:
@@ -336,15 +384,12 @@ def instrument(mod):
          and 'SIHAI147 OBS ready' in start and (mod/name).stat().st_nlink == 1,
          'Require an isolated decision observer')
     triggers = 'common/scripted_triggers/'
-    source = read(mod, triggers+'sihai_reserve166.txt')
-    plan = read(mod, triggers+'sihai_plan.txt')
     events = read(mod, name)
-    priority = _priority(mod) if 'sh166_bid_open' in events else []
+    output = render_reserve(mod, events)
     if 'sh166_uncertain' in read(mod, triggers+'sihai_warning166.txt'):
+        source = read(mod, triggers+'sihai_reserve166.txt')
+        plan = read(mod, triggers+'sihai_plan.txt')
+        priority = _priority(mod) if 'sh166_bid_open' in events else []
         trace_watch_networks(mod)
         trace_watch_followup(mod, _gates(source, plan), priority)
-    output = trace(events, source, plan)
-    if priority:
-        for stage in ('DEFER priority', 'WAIT priority'):
-            output = _blocked(output, stage, priority)
     (mod/name).write_text(output, encoding='utf-8')

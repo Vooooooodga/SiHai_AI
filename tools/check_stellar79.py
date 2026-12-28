@@ -268,7 +268,7 @@ def check_fleet_evidence(route, budgets):
              'prev = { has_country_flag = sh_read_short@prev '
              'OR = { has_country_flag = sh_defend@prev has_country_flag = sh_parity@prev } '
              'NOT = { AND = { has_country_flag = sh_defend@prev has_country_flag = sh_parity@prev } } '
-             'NOR = { has_non_aggression_pact = prev has_commercial_pact = prev has_defensive_pact = prev '
+             'NOR = { has_truce = prev has_non_aggression_pact = prev has_commercial_pact = prev has_defensive_pact = prev '
              'is_in_federation_with = prev is_overlord_to = prev } '
              'sh_trend_fresh = { PEER = prev INTEL = relative_fleet } '
              'relative_power = { who = prev category = fleet value <= equivalent }')

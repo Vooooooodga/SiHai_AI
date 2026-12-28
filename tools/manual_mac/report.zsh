@@ -242,6 +242,7 @@ END {
   if (/Log effect, .*\. SIHAI166 FOLLOW push country=.+ target=./) note132["follow166"]++
   if (/Log effect, .*\. SIHAI166 (DEFER|REVIEW) priority country=./) note132["defer166"]++
   if (/Log effect, .*\. SIHAI166 WAIT priority country=./) note132["wait166"]++
+  if (/Log effect, .*\. SIHAI166 DEFER blocked country=./) note132["annualBlocked166"]++
   if (/\. SIHAI166 (WATCH|ALERT|PROBE|INQUIRY|SAVE|PUSH|END) country=./) {
     row166=$0
     sub(/^.*\. SIHAI166 /,"",row166)
@@ -606,6 +607,8 @@ END {
   if (!segment) { print "未记录四海开局或读档，尚无局内行为证据。"; exit }
   if (segment!=1) print "有多个战局起点，不作单局验收。"
   if (edition=="1.1.0 RC28" || edition=="1.1.0 RC29") {
+    if (note132["annualBlocked166"])
+      printf "年度评议有备战理由，但未通过冷却、财政、计划或船坞条件 %d 次。\n",note132["annualBlocked166"]
     if (note132["defer166"] || note132["wait166"])
       printf "预算让位或不适用　未新开计划 %d 次，库存达标仍暂缓 %d 次。\n",note132["defer166"],note132["wait166"]
     if (note132["review166"] || note132["follow166"])

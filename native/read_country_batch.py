@@ -15,12 +15,36 @@ import re
 
 MARKERS = {"PROBE1": "probe", "SAVE1": "save", "PUSH1": "push",
            "DEADLINE1": "deadline", "AUTHORIZE1": "order"}
-DATE = re.compile(r"\[([0-9]{4})\.([0-9]{1,2})\.([0-9]{1,2})\]")
+EFFECT = re.compile(r"\[([0-9]{4})\.([0-9]{1,2})\.([0-9]{1,2})\] Log effect, "
+                    r".*?\. (?=SIHAI(?:[0-9]+)? )")
 HEADER = re.compile(r"BATCH mode=(observe|domestic-once) version=9281(?: schema=(2))?")
+PURPOSES = {1: "response", 2: "hidden", 4: "frontier"}
+MANDATE = re.compile(r"MANDATE tick=([0-9]+) country=([0-9]+) live=([0-7]) ticket=([0-7])")
 BITS = "probe order push deadline conflict grant minister valid".split()
 COUNTRY = "tick country wars original_pending original_builds original_pairs".split()
 BATCH = ("tick main count ai resolved sets names stellar probe grants ministers "
          "original_pairs").split()
+UINT32_MAX = (1 << 32) - 1
+UINT64_MAX = (1 << 64) - 1
+SKIPS = {"context", "ambiguous_batch", "owner_or_war", "minister", "mandate", "reason",
+         "unknown_inbox", "occupied_inbox", "unknown_strategy_list", "no_strategy_entries",
+         "permission_spent_or_missing"}
+
+
+def unsigned(text, maximum=UINT32_MAX):
+    if not re.fullmatch(r"(?:0|[1-9][0-9]{0,19})", text):
+        raise ValueError("Malformed unsigned log field")
+    value = int(text)
+    if value > maximum:
+        raise ValueError("Unsigned log field outside native range")
+    return value
+
+
+def pending_counts(valid, total, builds, pairs):
+    # An unreadable native view returns an entirely zero-initialized Pending.
+    if not valid:
+        return total == builds == pairs == 0
+    return pairs <= builds and builds + pairs <= total <= 256
 
 
 def log_path(root, name):
@@ -43,19 +67,21 @@ def script_counts(root, issues):
             if not line.endswith("\n"):
                 issues.append("Incomplete final line in game.log; ignored")
                 continue
-            if not any(key in line for key in (". SIHAI169 HOLD ", ". SIHAI START ", ". SIHAI NATIVE ")):
+            if not any(key in line for key in (". SIHAI169 HOLD ", ". SIHAI169 PURPOSE ",
+                                                ". SIHAI START ", ". SIHAI NATIVE ")):
                 continue
-            date = DATE.search(line)
+            date = EFFECT.search(line)
             if not date:
-                issues.append(f"game.log line {line_no}: missing date")
+                issues.append(f"game.log line {line_no}: expected dated script effect")
                 continue
             year, month, day = map(int, date.groups())
-            if ". SIHAI START " in line or ". SIHAI NATIVE RESUME " in line:
-                if ". SIHAI NATIVE RESUME " in line:
+            message = line[date.end():].rstrip("\r\n")
+            if message in ("SIHAI START 1.1.0 single player", "SIHAI NATIVE RESUME 1.1.0"):
+                if message.startswith("SIHAI NATIVE RESUME "):
                     issues.append("Reloaded game; cannot align a fresh-game tick sequence")
                 starts.append((year, month, day))
                 continue
-            marker = re.search(r"\. (SIHAI NATIVE|SIHAI169 HOLD) (\w+) country=(.+)$", line)
+            marker = re.fullmatch(r"(SIHAI NATIVE|SIHAI169 HOLD|SIHAI169 PURPOSE) (\w+) country=(.+)", message)
             if (not marker or year < 2200
                     or not 1 <= month <= 12 or not 1 <= day <= 30):
                 issues.append(f"game.log line {line_no}: invalid marker or date")
@@ -68,6 +94,10 @@ def script_counts(root, issues):
             if kind == "SIHAI169 HOLD":
                 holds.append(line.rstrip("\r\n"))
                 decisions[tick, name]["hold:"+label] += 1
+            elif kind == "SIHAI169 PURPOSE":
+                if label not in PURPOSES.values():
+                    issues.append(f"game.log line {line_no}: unrecognized campaign purpose")
+                decisions[tick, name]["purpose:"+label] += 1
             elif label in MARKERS:
                 counts[tick][label] += 1
                 decisions[tick, name][label] += 1
@@ -80,37 +110,71 @@ def script_counts(root, issues):
     pushes = []
     for (tick, name), marks in decisions.items():
         reasons = sorted(k[5:] for k in marks if k.startswith("hold:"))
-        if not (marks["PUSH1"] or marks["AUTHORIZE1"] or reasons):
+        purposes = [k for k in marks if k.startswith("purpose:")]
+        if not (marks["PUSH1"] or marks["AUTHORIZE1"] or reasons or purposes):
             continue
-        if (name in {"不明帝国", "Unknown Empire", "<gone>"} or "[" in name
+        # The script emits the decision after its own sample. An earlier
+        # order with matching daily totals cannot establish that sequence.
+        authorized = ["PROBE1", "PUSH1", "DEADLINE1", *purposes, "AUTHORIZE1"]
+        if (not name.strip() or name in {"不明帝国", "Unknown Empire", "<gone>"} or "[" in name
                 or marks["PROBE1"] != 1 or marks["PUSH1"] != 1 or max(marks.values()) > 1
-                or marks["SAVE1"] or (marks["AUTHORIZE1"] and (reasons or not marks["DEADLINE1"]))):
+                or marks["SAVE1"] or len(purposes) > 1 or (purposes and not marks["AUTHORIZE1"])
+                or (marks["AUTHORIZE1"] and list(marks) != authorized)):
             state = "ambiguous"
             issues.append(f"tick {tick}: conflicting or unidentifiable script decision")
         elif marks["AUTHORIZE1"]:
             state = "authorized"
         else:
             state = "held" if reasons else "unexplained"
-        pushes.append({"tick": tick, "script_name": name, "state": state, "failed_checks": reasons})
+        pushes.append({"tick": tick, "script_name": name, "state": state, "failed_checks": reasons,
+                       "purpose": purposes[0][8:] if len(purposes) == 1 else None})
     return counts, holds, pushes
 
 
-def native_counts(root, issues):
+def native_counts(root, issues, mandates=None):
     mode = schema = None
     domestic = []
     rows = defaultdict(list)
     batches = {}
+    open_tick = last_batch = domestic_tick = None
+    if mandates is None:
+        mandates = {}
+    version = pending = None
     with log_path(root, "plugin.log").open(encoding="utf-8-sig") as log:
         for line_no, line in enumerate(log, 1):
             if not line.endswith("\n"):
                 issues.append("Incomplete final line in plugin.log; ignored")
                 continue
             _, sep, message = line.rstrip().partition("SIHAI ")
-            if sep and message.startswith("DOMESTIC "):
+            if not sep or not message:
+                continue
+            kind, *tokens = message.split()
+            if pending is not None and kind != "COUNTRY":
+                issues.append(f"plugin.log line {line_no}: expected COUNTRY after MANDATE")
+                pending = None
+            if kind == "MANDATE":
+                domestic_tick = None
+                if message == "MANDATE version=1":
+                    if version or schema != 2 or rows or batches or domestic:
+                        issues.append(f"plugin.log line {line_no}: misordered mandate header")
+                    version = 1
+                    continue
+                mark = MANDATE.fullmatch(message)
+                if not version or not mark:
+                    issues.append(f"plugin.log line {line_no}: missing header or malformed mandate")
+                    continue
+                pending = mark.groups()
+                continue
+            if kind == "DOMESTIC":
                 domestic.append(line.rstrip("\r\n"))
+                # finish() runs synchronously just after its BATCH, before
+                # another COUNTRY or BATCH can open a new observation.
+                if domestic_tick is None or not message.startswith(f"DOMESTIC tick={domestic_tick} "):
+                    issues.append(f"plugin.log line {line_no}: DOMESTIC outside its BATCH")
                 continue
-            if not sep or not message.startswith(("COUNTRY ", "BATCH ")):
+            if kind not in ("COUNTRY", "BATCH"):
                 continue
+            domestic_tick = None
             if message.startswith("BATCH mode="):
                 header = HEADER.fullmatch(message)
                 if schema or not header:
@@ -121,34 +185,95 @@ def native_counts(root, issues):
                 continue
             if not schema:
                 raise ValueError("Missing observer header before records")
-            kind, *tokens = message.split()
             bits = BITS + (["save", "proof"] if schema == 2 else [])
             keys = COUNTRY + bits if kind == "COUNTRY" else BATCH
             try:
                 raw = dict(token.split("=", 1) for token in tokens)
                 branch = raw.pop("branch")
-                if (len(tokens) != len(keys) + 1 or set(raw) != set(keys)
-                        or branch not in ("1", "N") or not all(v.isdecimal() for v in raw.values())):
+                if len(tokens) != len(keys) + 1 or set(raw) != set(keys) or branch not in ("1", "N"):
                     raise ValueError
-                row = {key: int(value) for key, value in raw.items()}
-                if kind == "COUNTRY" and any(row[key] > 1 for key in bits):
+                row = {key: unsigned(value, UINT64_MAX if key == "tick" else UINT32_MAX)
+                       for key, value in raw.items()}
+                if row["tick"] < 2 or (kind == "COUNTRY" and
+                        (row["country"] == UINT32_MAX or any(row[key] > 1 for key in bits))):
                     raise ValueError
             except (ValueError, KeyError):
                 issues.append(f"plugin.log line {line_no}: invalid {kind} record")
+                pending = None
                 continue
             tick = row["tick"]
             row["branch"] = branch
+            if last_batch is not None and tick <= last_batch:
+                issues.append(f"plugin.log line {line_no}: {kind} after a closed or later BATCH")
+            if open_tick is not None and tick != open_tick:
+                issues.append(f"plugin.log line {line_no}: COUNTRY tick {open_tick} not closed by its BATCH")
             if kind == "COUNTRY":
+                if pending is not None:
+                    at, payer, live, ticket = pending
+                    pending = None
+                    if (at != str(tick) or payer != str(row["country"]) or not row["order"]
+                            or live != ticket or int(live) not in PURPOSES):
+                        issues.append(f"tick {tick}: invalid or mismatched campaign mandate")
+                    else:
+                        row["purpose"] = PURPOSES[int(live)]
+                elif version and row["order"]:
+                    issues.append(f"tick {tick}: missing live motive for a script order")
+                open_tick = tick
                 rows[tick].append(row)
-            elif tick in batches:
-                issues.append(f"tick {tick}: duplicate BATCH")
             else:
-                batches[tick] = row
+                open_tick = None
+                if tick in batches:
+                    issues.append(f"tick {tick}: duplicate BATCH")
+                else:
+                    batches[tick] = row
+                    domestic_tick = tick
+                last_batch = max(last_batch or 0, tick)
     if not schema:
         raise ValueError("Missing observer header")
+    mandates["version"] = version
+    if pending is not None:
+        issues.append("Unterminated MANDATE")
+    if mode == "domestic-once" and not version:
+        issues.append("Trial without an independent campaign purpose record")
+    if open_tick is not None:
+        issues.append(f"tick {open_tick}: unterminated COUNTRY group")
     if not batches or next(iter(batches)) != 2:
         issues.append("Expected first BATCH at tick 2; tick alignment uncertain")
     return mode, schema, rows, batches, domestic
+
+
+def domestic_record(line):
+    match = re.fullmatch(r"tick=([0-9]+) country=([0-9]+) (.+)", line.partition("SIHAI DOMESTIC ")[2])
+    if not match:
+        raise ValueError
+    tick = unsigned(match[1], UINT64_MAX)
+    payer = unsigned(match[2], UINT32_MAX - 1)
+    event = match[3]
+    skip = re.fullmatch(r"skip=([a-z_]+) grants=([0-9]+)", event)
+    if skip and skip[1] in SKIPS:
+        return tick, payer, "skip", (skip[1], unsigned(skip[2], 4096))
+    entry = re.fullmatch(r"attempt=1 before=0 entries=([1-9][0-9]*)", event)
+    if entry:
+        return tick, payer, "attempt", unsigned(entry[1], 4096)
+    pair = re.fullmatch(r"outcome=pending_pair design=([0-9]+) queue=([0-9]+) slot=([0-9]+)", event)
+    if pair:
+        return tick, payer, "pending_pair", {
+            "design": unsigned(pair[1], UINT32_MAX - 1),
+            "queue": unsigned(pair[2], UINT32_MAX - 1),
+            "slot": unsigned(pair[3], (1 << 31) - 1),
+        }
+    if event == "outcome=identity_changed":
+        return tick, payer, "identity_changed", None
+    result = re.fullmatch(r"outcome=(empty|unconfirmed) valid=([01]) after=([0-9]+) "
+                          r"builds=([0-9]+) pairs=([0-9]+)", event)
+    if result:
+        valid, total, builds, pairs = map(unsigned, result.groups()[1:])
+        # The exact two-command case has a dedicated receipt with identifiers.
+        if (pending_counts(valid, total, builds, pairs)
+                and (result[1] == "empty") == (valid == 1 and total == 0)
+                and (total, builds, pairs) != (2, 1, 1)):
+            return tick, payer, result[1], None
+    raise ValueError
 
 
 def planner_receipt(lines, mode, rows, batches, script, issues, unknown):
@@ -162,49 +287,50 @@ def planner_receipt(lines, mode, rows, batches, script, issues, unknown):
     recorded = set()
     spent_tick = None
     for line in lines:
-        raw = line.partition("SIHAI DOMESTIC ")[2]
-        match = re.fullmatch(r"tick=(\d+) country=(\d+) (.+)", raw)
-        if not match:
+        try:
+            tick, payer, event, data = domestic_record(line)
+        except ValueError:
             issues.append("Malformed domestic record")
             continue
-        tick, payer, event = int(match[1]), int(match[2]), match[3]
-        skip = re.fullmatch(r"skip=(\w+) grants=(\d+)", event)
-        if skip:
-            skipped[skip[1]] += 1
-            if (attempt or spent_tick is not None or tick in recorded or not int(skip[2])
-                    or batches.get(tick, {}).get("grants") != int(skip[2])):
-                issues.append(f"tick {tick}: duplicate or inconsistent domestic skip")
-            recorded.add(tick)
-            if skip[1] == "permission_spent_or_missing":
-                spent_tick = tick
-            continue
-        entry = re.fullmatch(r"attempt=1 before=0 entries=([1-9]\d*)", event)
-        if entry:
-            if attempt is not None or spent_tick is not None or tick in recorded:
-                issues.append("Multiple domestic attempts")
+        if event not in ("skip", "attempt"):
+            if attempt != (tick, payer) or outcome is not None:
+                issues.append("Unexpected or unmatched domestic result")
                 continue
-            recorded.add(tick)
-            attempt = (tick, payer)
-            actor = [r for r in rows.get(tick, []) if r["country"] == payer]
-            if (int(entry[1]) > 4096 or len(actor) != 1 or not actor[0]["grant"] or not actor[0]["valid"]
-                    or actor[0]["original_pending"] or actor[0]["branch"] != "1"
-                    or batches.get(tick, {}).get("grants") != 1
+            outcome, pending = event, data
+            continue
+        if attempt is not None or spent_tick is not None or tick in recorded:
+            issues.append(f"tick {tick}: duplicate domestic decision or permission already claimed")
+            continue
+        countries = rows.get(tick, [])
+        batch = batches.get(tick)
+        granted = [r for r in countries if r["grant"]]
+        # The native loop overwrites bid.payer on each grant. On multiple
+        # grants only the last is named in the refusal, none can be attempted.
+        if (not batch or not granted or granted[-1]["country"] != payer
+                or batch["grants"] != len(granted)
+                or any(r["branch"] != batch["branch"] for r in countries)):
+            issues.append(f"tick {tick}: domestic decision lacks matching batch and payer")
+            continue
+        context = batch["branch"] == "1" and batch["main"] == 1
+        ambiguous = (len(granted) != 1 or batch["count"] != batch["ai"] or batch["sets"] != batch["ai"]
+                     or any(r["probe"] != r["proof"] or r["order"] != r["grant"]
+                            or (r["save"] and r["push"]) or not r["valid"]
+                            or not r["minister"] or r["wars"] for r in countries))
+        if event == "skip":
+            reason, count = data
+            if count != len(granted) or (reason != "context" and
+                    (not context or (reason == "ambiguous_batch") != ambiguous)):
+                issues.append(f"tick {tick}: inconsistent domestic skip")
+                continue
+            skipped[reason] += 1
+            if reason == "permission_spent_or_missing":
+                spent_tick = tick
+        else:
+            if (not context or ambiguous or granted[0]["original_pending"]
                     or script.get(tick, {}).get("AUTHORIZE1") != 1):
                 issues.append("Attempt lacks a unique authorization or empty-inbox observation")
-            continue
-        if attempt != (tick, payer) or outcome is not None:
-            issues.append("Unexpected or unmatched domestic result")
-            continue
-        pair = re.fullmatch(r"outcome=pending_pair design=(\d+) queue=(\d+) slot=(\d+)", event)
-        if pair:
-            outcome = "pending_pair"
-            pending = dict(zip(("design", "queue", "slot"), map(int, pair.groups())))
-        elif event == "outcome=identity_changed":
-            outcome = "identity_changed"
-        elif re.fullmatch(r"outcome=(empty|unconfirmed) valid=[01] after=\d+ builds=\d+ pairs=\d+", event):
-            outcome = event.split()[0].split("=")[1]
-        else:
-            issues.append("Malformed domestic result")
+            attempt = (tick, payer)
+        recorded.add(tick)
     if attempt is not None and outcome is None:
         unknown.append("Attempt recorded without matching return; never replay")
     # Once claimed, all later grants are deliberately ignored by the plugin.
@@ -233,7 +359,14 @@ def report(root):
     script, holds, pushes = script_counts(root, issues)
     if any(p["state"] == "unexplained" for p in pushes):
         unknown.append("Mobilization sample without an authorization or a recorded reason")
-    mode, schema, rows, batches, domestic = native_counts(root, issues)
+    mandates = {}
+    mode, schema, rows, batches, domestic = native_counts(root, issues, mandates)
+    script_motives = defaultdict(Counter)
+    for push in pushes:
+        if push["state"] == "authorized" and push["purpose"]:
+            script_motives[push["tick"]][push["purpose"]] += 1
+    if script_motives and not mandates["version"]:
+        issues.append("Script purposes without native mandate support")
     compare = MARKERS if schema == 2 else {"PROBE1": "probe"}
     fields = [*compare.values(), "proof", "grant"] if schema == 2 else ["probe"]
     if schema == 1:
@@ -259,15 +392,17 @@ def report(root):
                     issues.append(f"{key}: incomplete sh166_* flag read (proof=0)")
                 if row["save"] and not row["conflict"]:
                     issues.append(f"{key}: save without conflict")
+                if row["save"] and row["push"]:
+                    issues.append(f"{key}: simultaneous save and push")
                 if row["grant"] != row["order"] or (row["grant"] and
                         (not row["push"] or not row["deadline"] or row["conflict"])):
                     issues.append(f"{key}: inconsistent authorization flags")
             pairs = row["original_pairs"]
             builds = row["original_builds"]
-            if not row["valid"]:
-                unknown.append(f"{key}: unreadable pending list")
-            elif not (pairs <= builds and builds + pairs <= row["original_pending"] <= 256):
+            if not pending_counts(row["valid"], row["original_pending"], builds, pairs):
                 issues.append(f"{key}: invalid pending counts")
+            elif not row["valid"]:
+                unknown.append(f"{key}: unreadable pending list")
             elif pairs:
                 samples.append({k: row[k] for k in ("tick", "country", "original_pairs")})
         totals.update(observed)
@@ -276,18 +411,31 @@ def report(root):
         if not batch:
             issues.append(f"tick {tick}: missing BATCH")
         else:
-            # BATCH also includes Stellar countries without a COUNTRY line.
+            # Only unreported Stellar countries can add ministers or pairs.
+            # Every grant already accounts for one reported Stellar country.
+            extra = min(batch["sets"] - len(countries), batch["stellar"] - batch["grants"])
+            ministers = sum(r["minister"] for r in countries)
+            pairs = sum(r["original_pairs"] for r in countries)
+            if (not 1 <= batch["count"] <= 4096 or batch["stellar"] > batch["sets"]
+                    or not batch["sets"] <= batch["resolved"] <= batch["ai"] <= batch["count"]
+                    or batch["grants"] > batch["probe"] or batch["names"] > 65535
+                    or (not batch["names"] and (countries or batch["stellar"]))):
+                issues.append(f"tick {tick}: impossible BATCH counts")
             if (any(r["branch"] != batch["branch"] for r in countries)
                     or batch["probe"] != observed["probe"]
                     or batch["grants"] != sum(r["grant"] for r in countries)
-                    or batch["original_pairs"] < sum(r["original_pairs"] for r in countries)
-                    or batch["ministers"] < sum(r["minister"] for r in countries)):
+                    or not pairs <= batch["original_pairs"] <= pairs + 128 * extra
+                    or not ministers <= batch["ministers"] <= ministers + extra):
                 issues.append(f"tick {tick}: BATCH disagrees with COUNTRY records")
             if (batch["main"] != 1 or batch["ai"] != batch["resolved"]
                     or batch["resolved"] != batch["sets"]):
                 issues.append(f"tick {tick}: off main thread or incomplete country reads")
         differences = {mark: {"script": expected[mark], "native": observed[field]}
                        for mark, field in compare.items() if expected[mark] != observed[field]}
+        if mandates["version"]:
+            reasons = Counter(row["purpose"] for row in countries if row["grant"] and "purpose" in row)
+            if reasons != script_motives[tick] or sum(reasons.values()) != expected["AUTHORIZE1"]:
+                differences["purposes"] = {"script": dict(script_motives[tick]), "native": dict(reasons)}
         if differences:
             mismatches.append({"tick": tick, "differences": differences})
 
@@ -296,6 +444,11 @@ def report(root):
         unknown.append("No positive script authorization sample")
     receipt = planner_receipt(domestic, mode, rows, batches, script, issues, unknown)
     if receipt is not None:
+        receipt["purpose"] = None
+        if receipt["attempt_tick_country"] and not (issues or mismatches):
+            tick, payer = receipt["attempt_tick_country"]
+            receipt["purpose"] = next((r.get("purpose") for r in rows[tick]
+                                       if r["country"] == payer and r["grant"]), None)
         # Even a complete handoff only documents the pending list, never
         # submission to a yard. Other log issues invalidate cross-log claims.
         if issues or mismatches or schema != 2 or receipt["unexplained_grant_ticks"]:
@@ -309,7 +462,8 @@ def report(root):
         else:
             receipt["evidence"] = "no_confirmed_pair"
     return {
-        "mode": mode, "schema": schema, "exit_code": exit_code, "batches": len(batches),
+        "mode": mode, "schema": schema, "mandate_version": mandates["version"],
+        "exit_code": exit_code, "batches": len(batches),
         "country_rows": sum(map(len, rows.values())), "script": script_totals,
         "native": {field: totals[field] for field in fields},
         "compared": list(compare), "marker_mismatches": mismatches,
