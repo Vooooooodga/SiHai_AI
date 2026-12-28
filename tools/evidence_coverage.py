@@ -3,7 +3,10 @@ from collections import Counter, defaultdict
 from decimal import Decimal
 import re
 
-import evidence_personality
+if __package__:
+    from . import evidence_personality
+else:
+    import evidence_personality
 
 
 def _difficulty(counts):
@@ -391,6 +394,74 @@ def _save_waits(rows, events, totals):
             f"未见恢复即结束 {ended} 次，结果未确认 {waits-recovered-ended} 次。"]
 
 
+def reserve_lots(rows):
+    """Match a market invocation in the original stream, before filtering by topic."""
+    hold_reason = {'runtime':'四海未就绪', 'budget':'预算通道不符', 'safety':'安全或财政限制',
+                   'policy':'国家任务冲突', 'income':'收入余量不足', 'motive':'原动机失效',
+                   'yard':'船坞不可用', 'plan':'储备状态或时限不符'}
+    held = Counter()
+    reason = 'SIHAI142 NAVY reason reserve'
+    paid = re.compile(r'SIHAI142 NAVY paid (alloys|food|minerals) country=([^\[\]=\x00-\x1f]+)')
+    decision = re.compile(r'SIHAI195 LOT (promote|short|held) country=(.+)')
+    observed = any(msg == 'SIHAI147 OBS ready' for _, msg in rows)
+    # A second receipt for the same display name and day cannot be
+    # disambiguated. The market's supply cooldown precludes a second lot.
+    receipts = Counter((day, msg.partition(' country=')[2]) for day, msg in rows
+                       if msg.startswith('SIHAI195 LOT '))
+    starts = [(i, day) for i, (day, msg) in enumerate(rows) if msg == reason]
+    if not starts and not receipts:
+        return []
+    counts = Counter()
+    for i, day in starts:
+        if i+1 >= len(rows) or rows[i+1][0] != day:
+            continue
+        payment = paid.fullmatch(rows[i+1][1])
+        if not payment:
+            continue
+        good, country = payment.groups()
+        if country.strip() != country or country in ('不明帝国', 'Unknown Empire', '<gone>'):
+            continue
+        counts['paid'] += 1
+        suffix = ' country='+country
+        j = i+2
+        snapshot = None
+        if j < len(rows) and rows[j][1].startswith('SIHAI142 NAVY reserve '):
+            snapshot = rows[j]
+            j += 1
+        if j >= len(rows) or rows[j][0] != day or receipts[day, country] != 1:
+            continue
+        lot = decision.fullmatch(rows[j][1])
+        if not lot or lot[2] != country:
+            continue
+        action = lot[1]
+        result = 'short' if action == 'short' else 'reached'
+        if (observed or snapshot) and snapshot != (day, 'SIHAI142 NAVY reserve '+result+suffix):
+            continue
+        if action == 'held':
+            cause = next((label for key, label in hold_reason.items()
+                          if j+1 < len(rows) and rows[j+1] == (day, 'SIHAI195 HOLD '+key+suffix)), '未定位')
+            held[cause] += 1
+        if action == 'promote':
+            if j+1 >= len(rows) or rows[j+1] != (day, 'SIHAI166 PUSH'+suffix):
+                continue
+            counts[good] += 1
+            if j+2 < len(rows) and rows[j+2][0] == day:
+                prefix = 'SIHAI166 FOLLOW push'+suffix+' target='
+                note = rows[j+2][1]
+                if note.startswith(prefix) and _pair(country+' / '+note[len(prefix):]):
+                    counts['defence'] += 1
+        counts[action] += 1
+    linked = sum(counts[k] for k in ('promote', 'short', 'held'))
+    out = [f"储备补缺记录 {len(starts)} 条，紧邻同日付款 {counts['paid']} 条。"
+           f"付款后立即转动员 {counts['promote']} 次（合金 {counts['alloys']}、食物 {counts['food']}、矿物 {counts['minerals']}），"
+           f"其中具名防御回读 {counts['defence']} 次。仍未达线 {counts['short']} 次，达线暂缓 {counts['held']} 次。",
+           f"补缺记录中证据不全或冲突 {len(starts)-linked} 条，另有未配对的购后复核回执 {sum(receipts.values())-linked} 条。"
+           "两项可能重合。旧版可能没有购后复核记录。转动员已计入动员总数，不能证明下单或造舰。"]
+    if held:
+        out.append('购后暂缓，首个记录的限制　'+'，'.join(f'{label} {n}' for label,n in held.items())+'。')
+    return out
+
+
 def _mobilization(rows, observed):
     """Keep directed evidence and domestic decisions separate, even on the same day."""
     labels = {
@@ -485,8 +556,9 @@ def _mobilization(rows, observed):
             track[-1] = (first, day, action, None, count+1)
         else:
             track.append((day, day, action, target, 1))
+    lots = reserve_lots(rows)
     if not histories and not invalid:
-        return ['动员跟踪　未见具名记录，无法判断是否启用或触发。']
+        return ['动员跟踪　未见具名计划记录，无法判断是否启用或触发。'] + lots
 
     out = ['动员跟踪　'+'，'.join(f'{labels[k]} {totals[k]}' for k in
                             ('WATCH','ALERT','SAVE','PUSH','END'))+'。']
@@ -528,11 +600,12 @@ def _mobilization(rows, observed):
     if totals['DEFER priority'] or totals['WAIT priority']:
         out.append(f"预算让位或不适用　未新开计划 {totals['DEFER priority']} 次，"
                    f"恢复储备或动员仍需等待预算 {totals['WAIT priority']} 次。")
+    out.extend(lots)
     out.extend(_save_waits(rows, reserve, totals))
     if decisions or totals['REOPEN'] or totals['HANDOFF save'] or totals['HANDOFF push'] or totals['FOLLOW push']:
         out.append(f"月检重新提交仍有效的警戒 {totals['REOPEN']} 次，不代表已获预算。"
                    f"复议及月检合计回读具名防御计划　储备 {totals['HANDOFF save']}，直接动员 {totals['HANDOFF push']}。"
-                   f"月度防御储备转入动员 {totals['FOLLOW push']}，含年度评议的计划。"
+                   f"防御储备转入动员回读 {totals['FOLLOW push']}，含月检和购后复核。"
                    "与国家总数重复，不代表已下单。")
     if observed or totals['READ save'] or totals['READ push']:
         if observed:

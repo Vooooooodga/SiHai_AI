@@ -279,7 +279,7 @@ def trace_reserve_lot(mod, text):
 def trace_market(mod):
     # Count the live ticket at the actual purchase call. Exclude markers
     # from other months and separate normal priority from a missed request.
-    from prepare_market133 import MARKET, NAVAL, TICKETS
+    from prepare_market133 import MARKET, NAVAL, TICKETS, RECEIPT, reserve_receipt
     f=mod/MARKET
     src=f.read_text(encoding='utf-8')
     gate='  if = {\n    limit = {\n      '+TICKETS+'\n'
@@ -389,17 +389,20 @@ def trace_market(mod):
     for good in ('alloys','food','minerals'):
         receipt = 'log = "SIHAI142 NAVY paid '+good+r' country=\\[Root.GetName]"'
         need(text.count(receipt)==1, 'Missing paid receipt for '+good)
-        # Both stock deltas already matched in this exact purchase. A filled
-        # reserve still needs to pass the next independent monthly review.
-        traces = [r'''
-    if = {
-     limit = { check_variable = { which = sh142_bid value = 10 } }
-     if = {
+        # Observe the same confirmed primary material, before core review
+        # can change the mandate. Stock reaching the target is not a release.
+        handoff = reserve_receipt(good)
+        receipt_line = '     '+RECEIPT
+        need(text.count(handoff) == handoff.count(receipt_line) == 1 and
+             text.index(receipt) < text.index(handoff), 'Review reserve handoff '+good)
+        witness = r'''     if = {
       limit = { sh166_ready = yes }
       log = "SIHAI142 NAVY reserve reached country=\\[Root.GetName]"
      }
      else = { log = "SIHAI142 NAVY reserve short country=\\[Root.GetName]" }
-    }''']
+'''
+        text = text.replace(handoff, handoff.replace(receipt_line, witness+receipt_line))
+        traces = []
         for bid, kind, stamp, ttl in ((2,'muster','sh_w30_target',150), (4,'truce','sh_arm43_chosen',120),
                                       (8,'preflight','sh_w142_review',190)):
             target = 'root = { has_country_flag = '+stamp+'@prev }'

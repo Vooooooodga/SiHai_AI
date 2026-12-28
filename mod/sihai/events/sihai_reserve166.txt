@@ -224,25 +224,7 @@ country_event = {
             if = {
                 limit = { has_country_flag = sh166_save sh166_ready = yes }
                 sh166_release = yes
-                # Monthly decisions have no FROM. Identify only the live
-                # defence peer at release, including annual defence plans.
-                if = {
-                    limit = {
-                        has_country_flag = sh166_response
-                        has_country_flag = sh166_push
-                        has_country_flag = sh166_deadline
-                        NOT = { has_country_flag = sh166_save }
-                    }
-                    every_neighbor_country = {
-                        limit = {
-                            root = { has_country_flag = sh166_alert@prev }
-                            sh166_chosen = yes
-                            sh166_contact = yes
-                            sh166_danger = yes
-                        }
-                        log = "SIHAI166 FOLLOW push country=[Root.GetName] target=[This.GetName]"
-                    }
-                }
+                sh195_follow = yes
             }
         }
     }

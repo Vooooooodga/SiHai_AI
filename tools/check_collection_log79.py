@@ -182,7 +182,7 @@ def report_war_windows(records, start, last):
                   *(navy['reason '+k] for k in ('refit','muster','warning','truce','secret','alarm','intel','preflight','recovery','reserve')))
             if any(k.startswith('reserve ') for k in navy):
                 print('储备补缺，确认收支后达标、确认收支后仍缺、未成交、无采购前记录',
-                      *(navy['reserve '+k] for k in ('reached','short','no_deal','no_snapshot')), '达标仍须等月度动员复核。')
+                      *(navy['reserve '+k] for k in ('reached','short','no_deal','no_snapshot')), '库存达标不能证明已转入动员。')
             skipped = {k[8:]: v for k, v in navy.items() if k.startswith('blocked ')}
             if skipped:
                 print('进入舰材采购流程但未选中补缺，各轮首个未满足条件', skipped)
@@ -370,6 +370,15 @@ def report_windows122(records):
                 flips[axis,phase,before or 'ambiguous',state]+=1
     print('同名同资源观察至复核天数',dict(delays),'遏制抽选与延后',dict(pressure))
     print('同向双方情报变化（不归因于行动）',dict(flips))
+
+
+def report_lots195(records):
+    if __package__:
+        from .evidence_coverage import reserve_lots
+    else:
+        from evidence_coverage import reserve_lots
+    for line in reserve_lots(records):
+        print(line)
 
 
 def report_probes122(records):
@@ -725,6 +734,7 @@ def review_log(path):
     editions=[msg.removeprefix('SIHAI COLLECTION ') for _,msg in segment if msg.startswith('SIHAI COLLECTION ')]
     print('合集标识',editions[0] if len(editions)==1 else '未记录或不唯一，无法确认候选编号')
     report_war_windows(segment,segment[0][0],segment[-1][0])
+    report_lots195(segment)
     report_outcomes130(segment,segment[-1][0])
     report_probes122(segment)
 
@@ -766,7 +776,8 @@ def last_campaign(game, version, edition=None):
             last_master = date
         # Preserve breaks between callback lines. The intent filter drops
         # intervening messages, which could falsely join separate decisions.
-        if message.startswith(('SIHAI120 PROBE ', 'SIHAI122 OP ', 'SIHAI166 ', 'SIHAI169 ', 'SIHAI170 ', 'SIHAI NATIVE ')):
+        if message.startswith(('SIHAI120 PROBE ', 'SIHAI122 OP ', 'SIHAI166 ', 'SIHAI169 ', 'SIHAI170 ', 'SIHAI NATIVE ',
+                               'SIHAI142 NAVY ', 'SIHAI147 OBS ready', 'SIHAI195 LOT ', 'SIHAI195 HOLD ')):
             probe_records.append((date,message))
         elif probe_records and probe_records[-1][1]:
             probe_records.append((date,''))
@@ -966,6 +977,7 @@ def last_campaign(game, version, edition=None):
     if not reversal:
         report_outcomes130(intent_records,last)
         coverage118(intent_records)
+        report_lots195(probe_records)
         report_probes122(probe_records)
         report_windows122(intent_records)
         report_views123(intent_records)

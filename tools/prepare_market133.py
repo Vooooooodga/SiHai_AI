@@ -114,6 +114,26 @@ else = {{ log = "SIHAI133 MARKET unconfirmed {good}" }}"""
     return 'limit = {\n' + indent(guard(good), '  ') + '\n}\n' + body
 
 
+def settle_reserve(src):
+    # The fourth scripted effect is the release itself. Return from the
+    # ship buyer first to keep that call within the engine's nesting limit.
+    # Do not insert a decision in a skipped purchase, or after market_finish.
+    refill = block(src, 'stellarai_market_refill_buffers')
+    calls = list(re.finditer(r'\b'+SHIP_BUY+r'\s*=\s*yes\b', masked(refill)))
+    need(len(calls) == 1 and compact(src).count(SHIP_BUY+'=yes') == 1 and
+         'sh195_' not in src and compact(refill).endswith(
+             'check_variable={which=stellarai_market_purchase_countvalue<@stellarai_market_purchase_limit}}'
+             +SHIP_BUY+'=yes}}'), '请复核舰材采购的唯一结算位置')
+    at = calls[0].end()
+    settle = '''
+  if = {
+   limit = { is_variable_set = sh195_receipt }
+   sh195_filled = yes
+   clear_variable = sh195_receipt
+  }'''
+    return src.replace(refill, refill[:at]+settle+refill[at:], 1)
+
+
 def prepare(root):
     src = read(root, MARKET)
     entry = compact(block(src, 'stellarai_run_monthly_market'))
@@ -157,7 +177,7 @@ sh_mode30_supply = yes"""
     choice += '  sh_tight140_consume = yes\n'
     need(src.count(original) == 1 and 'sh133_market_' not in src and 'SIHAI133' not in src,
          '采购补丁重复')
-    return src.replace(cover, routines+cover.replace(original, choice))
+    return settle_reserve(src.replace(cover, routines+cover.replace(original, choice)))
 
 
 def committed_lots(body, root, targets):
@@ -325,13 +345,26 @@ def reserve_terms(targets):
     yield 'gap', 'OR = { '+' '.join(choices)+' }'
     yield 'budget', 'sh166_bid_open = yes'
     yield 'mandate', 'sh166_save_live = yes'
-    # This purchase can be released only at the next monthly review.
+    # Keep the next monthly review covered even if the paid lot falls short.
     yield 'horizon', 'OR = { NOT = { has_country_flag = sh166_response } sh191_alert_span = yes }'
     yield 'frontier_horizon', 'OR = { NOT = { has_country_flag = sh166_expansion } sh166_frontier = { DAYS = 30 } }'
 
 
 def reserve_lot(targets):
     return '\n   '.join(term for _, term in reserve_terms(targets))
+
+
+RECEIPT = 'set_variable = { which = sh195_receipt value = 1 }'
+
+
+def reserve_receipt(good):
+    """Certify the lot before snapshots expire. The caller reviews it on return."""
+    kind = next(kind for _, item, kind, _, _ in INPUTS if item == good)
+    single = ' sh166_needs_minerals = no' if good == 'food' else ''
+    return f'''    if = {{
+     limit = {{ check_variable = {{ which = sh142_bid value = 10 }} sh166_{kind} = yes{single} }}
+     {RECEIPT}
+    }}'''
 
 
 RESERVE_PROBE = ' # SIHAI142 before naval material purchase\n'
@@ -379,7 +412,8 @@ def ship_market(root, core):
         report.append(f'  {arm} = {{ limit = {{ check_variable = {{ which = sh142_bid value = {i} }} }} '
                       f'log = "SIHAI142 NAVY reason {why}" }}')
     original_gate = reasons.strip()
-    extra = ''' if = { limit = { is_variable_set = sh142_bid } clear_variable = sh142_bid }
+    extra = ''' if = { limit = { is_variable_set = sh195_receipt } clear_variable = sh195_receipt }
+ if = { limit = { is_variable_set = sh142_bid } clear_variable = sh142_bid }
  if = {
   limit = {
    is_same_value = root
@@ -445,6 +479,11 @@ def ship_market(root, core):
 '''
     for i, good in enumerate(MATERIALS):
         arm = 'if' if i == 0 else 'else_if'
+        # Reject ambiguous receipts before crediting any bid. A previous
+        # purchase has no old snapshot and cannot be a competing transition.
+        unique = '\n'.join(
+            f'     NAND = {{ is_variable_set = sh142_old_{other} check_variable = {{ which = stellarai_market_bought_{other} value = 1 }} }}'
+            for other in MATERIALS if other != good)
         finish += f'''  {arm} = {{
    limit = {{ is_variable_set = sh142_old_{good} check_variable = {{ which = stellarai_market_bought_{good} value = 1 }} }}
    export_resource_stockpile_to_variable = {{ resource = {good} variable = sh142_received }}
@@ -454,8 +493,10 @@ def ship_market(root, core):
      is_variable_set = sh142_old_{good} is_variable_set = sh142_received
      check_variable = {{ which = sh142_paid value < sh142_old_trade }}
      check_variable = {{ which = sh142_received value > sh142_old_{good} }}
+{unique}
     }}
     log = "SIHAI142 NAVY paid {good} country=[Root.GetName]"
+{reserve_receipt(good)}
    }}
    else = {{ log = "SIHAI142 NAVY unconfirmed {good} country=[Root.GetName]" }}
   }}
@@ -549,24 +590,34 @@ def verify(base, root):
          '请复核战后复议前的单批舰材采购')
     need(gates.count('if={limit={'+compact(reserve_lot(reserve_targets(core)))+'}set_variable={which=sh142_bidvalue=10}}') == 1
          and gates.count('which=sh142_bidvalue=10}}remove_country_flag=sh166_last_lot') == 1
-         and 'sh166_release=' not in gates,
-         '请复核仅补足一批的储备采购及月度复核权限')
+         and gates.startswith(SHIP_BUY+'={if={limit={is_variable_set=sh195_receipt}clear_variable=sh195_receipt}')
+         and gates.count('sh195_receipt') == 2 + len(MATERIALS)
+         and gates.count('set_variable={which=sh195_receiptvalue=1}') == len(MATERIALS)
+         and 'sh195_filled=' not in gates and 'sh166_release=' not in gates,
+         '请复核末批储备采购及转交核心复核的权限')
     for good,threshold in (('alloys',450),('food',650),('minerals',650)):
         need(gates.count(f'which=sh142_bidvalue=8}}has_resource={{type={good}amount>{threshold}}}') == 1,
              '请复核待审动员所缺的舰材 '+good)
         before='limit={check_variable={which=stellarai_market_bought_'+good+'value=0}}export_resource_stockpile_to_variable={resource='+good+'variable=sh142_old_'+good+'}'
         after='limit={is_variable_set=sh142_old_'+good+'check_variable={which=stellarai_market_bought_'+good+'value=1}}'
         charge='script=stellarai/market_ship_resourceRESOURCE='+good
+        receipt = 'log = "SIHAI142 NAVY paid '+good+r' country=\\[Root.GetName]"'
+        need(naval.count(receipt+'\n'+reserve_receipt(good)) == 1,
+             '仅本笔已确认、与主材相符的末批采购可转交核心 '+good)
+        confirmation = gates.split(after, 1)[-1].split('}log=', 1)[0]
         need(all(gates.count(test)==1 for test in (before, after, charge))
              and gates.index(before)<gates.index(charge)<gates.index(after)
-             and 'which=sh142_paidvalue<sh142_old_trade' in gates
-             and 'which=sh142_receivedvalue>sh142_old_'+good in gates,
+             and 'which=sh142_paidvalue<sh142_old_trade' in confirmation
+             and 'which=sh142_receivedvalue>sh142_old_'+good in confirmation
+             and all('NAND={is_variable_set=sh142_old_'+other+'check_variable={which=stellarai_market_bought_'+other+'value=1}}'
+                     in confirmation for other in MATERIALS if other != good),
              '请复核本月先买过的物资与本次舰材交易是否分开 '+good)
     book = read(base, MARKET)
-    need(compact(book).count(SHIP_BUY+'=yes') == 1 and
+    need(compact(book).count(SHIP_BUY+'=yes') == 1 and compact(book).count('sh195_filled=yes') == 1 and
          compact(block(book, 'stellarai_market_refill_buffers')).endswith(
              'check_variable={which=stellarai_market_purchase_countvalue<@stellarai_market_purchase_limit}}'
-             +SHIP_BUY+'=yes}}') and
+             +SHIP_BUY+'=yesif={limit={is_variable_set=sh195_receipt}'
+             'sh195_filled=yesclear_variable=sh195_receipt}}}') and
          'set_variable={which=stellarai_market_strategic_donevalue=0}' in compact(block(book, 'stellarai_market_begin')),
          '请复核民需之后的舰船采购位置')
     for suffix in ('marks_reset', 'buy_need', 'buy_need_lot', 'buy_by_war_state', 'buy_shortage',

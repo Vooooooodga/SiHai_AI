@@ -22,6 +22,7 @@ sys.path.insert(0, str(ROOT / "tools"))
 from prepare_dpe46 import block, compact, need as require, read
 from prepare_eed80 import event_spans
 from observe_reserve166 import render_reserve
+from prepare_market133 import MARKET, MATERIALS, NAVAL, RECEIPT, SHIP_BUY
 from prepare_reserve166 import reserve_targets
 
 
@@ -41,7 +42,7 @@ PERMISSION = ("sh_native_order1", *TICKETS)
 # only in the generated fragments, never across the input observer.
 RUN_MARKER = "shrun_RUN_ID"
 SAMPLE_FLAGS = ("sh_native_probe1", "sh166_proof2", RUN_MARKER, "sh169_idle", *PERMISSION)
-# STOP revokes the sample immediately. Keep the separate one-day limit
+# STOP and a paid SAVE-to-PUSH transition revoke the sample. Keep the one-day limit
 # until expiry so a new review cannot create a second sample that day.
 SESSION_FLAGS = (*SAMPLE_FLAGS, "sh169_sampled")
 SLOTS = tuple(f"{i:02d}" for i in range(1, 65))
@@ -328,9 +329,24 @@ def observer_scripts(source):
     # Keep any additional observation-only logging in the input event bodies.
     for name in ("common/on_actions/sihai_reserve166.txt",
                  "common/scripted_triggers/sihai_warning166.txt",
-                 "common/scripted_triggers/sihai_reserve166.txt", EFFECTS):
+                 "common/scripted_triggers/sihai_reserve166.txt"):
         require(compact(read(mod, name)) == compact(read(ROOT / "mod/sihai", name)),
                 "Review reserve rules: " + name)
+    # compact() masks quoted log strings, including scripted-effect escapes.
+    effects = read(mod, EFFECTS)
+    require(effects == read(ROOT / "mod/sihai", EFFECTS),
+            "Regenerate the observer with current reserve effects and purchase receipts")
+    # The observer may insert receipt diagnostics. Require the current
+    # per-material handoffs and the single post-purchase review nonetheless.
+    naval = compact(read(mod, NAVAL))
+    market = compact(read(mod, MARKET))
+    post_purchase = (SHIP_BUY+"=yesif={limit={is_variable_set=sh195_receipt}"
+                     "sh195_filled=yesclear_variable=sh195_receipt}")
+    require(naval.count(compact(RECEIPT)) == len(MATERIALS)
+            and "clear_variable=sh195_receipt" in naval
+            and "sh195_filled=" not in naval and market.count(SHIP_BUY+"=yes") == 1
+            and market.count("sh195_filled=") == 1 and post_purchase in market,
+            "Review reserve purchase receipt and single market handoff")
     # The observer adds diagnostics to assessment and report, but the
     # assignment of a dated A/B selection must match the actual mod.
     warning = "common/scripted_effects/sihai_warning166.txt"
@@ -351,7 +367,7 @@ def observer_scripts(source):
     expected = render_reserve(mod, read(ROOT / "mod/sihai", EVENTS))
     observed = read(mod, EVENTS)
     require(observed == expected, "Regenerate the RC29 observer with current reserve diagnostics")
-    return observed, read(mod, EFFECTS), start
+    return observed, effects, start
 
 
 def fresh_session(start, run_id):
@@ -435,6 +451,18 @@ def overrides(events, effects, start_events, run_id):
                                     "has_country_flag = sh166_push }", 1)
         at = start + body.index(immediate) + len(immediate) - 1
         events = events[:at].rstrip(" \t\n") + sample + "\n    " + events[at:]
+    # The market can finish a SAVE after today's sample. Preserve the
+    # promote / PUSH / optional FOLLOW sequence before withdrawing it.
+    # Never run SAMPLE here or spend an unsampled country's daily slot.
+    filled = block(effects, "sh195_filled")
+    follow = "sh195_follow = yes"
+    logic = compact(filled)
+    require(filled.count(follow) == 1 and logic.count("sh166_release=yes") == 1
+            and logic.count("sh195_follow=yes") == 1 and "log=sh166_release=yessh195_follow=yes" in logic,
+            "Review paid reserve release and follow-up")
+    withdraw = revoke_sample(12).replace(RUN_MARKER, "shrun_" + run_id)
+    at = effects.index(filled) + filled.index(follow) + len(follow)
+    effects = effects[:at] + "\n            " + withdraw + effects[at:]
     end_effect = block(effects, "sh166_end")
     require("remove_country_flag=sh166_pushremove_country_flag=sh166_deadline"
             in compact(end_effect), "Review sh166_end")

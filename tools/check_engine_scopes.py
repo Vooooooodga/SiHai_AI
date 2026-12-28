@@ -1193,8 +1193,19 @@ def check_scopes(mod, docs, base, profile=None, collection=None):
         merged_effects=table(folder/'scripted_effects')
         effect_paths=literal_chains(table(base/'scripted_effects'),merged_effects)
         market_path=effect_paths['stellarai_run_monthly_market']
-        if len(market_path)>4 or market_path[1:2]!=('stellarai_market_cover_deficits',):
+        cover, refill = 'stellarai_market_cover_deficits', 'stellarai_market_refill_buffers'
+        # A filled reserve can tie the deficit route for longest chain.
+        # Prove both paths exist and stay within four levels independently.
+        if (len(market_path)>4 or market_path[1:2] not in ((cover,), (refill,))
+                or any(CALL.findall(merged_effects['stellarai_run_monthly_market']).count(k) != 1
+                       or len(effect_paths[k]) > 3 for k in (cover, refill))):
             raise ValueError('Check purchase call depth: '+' -> '.join(market_path))
+        if 'sh195_filled' in merged_effects:
+            handoff = ''.join(merged_effects[refill].split())
+            if (handoff.count('stellarai_ship_resource_market_purchase=yesif={limit={is_variable_set=sh195_receipt}'
+                              'sh195_filled=yesclear_variable=sh195_receipt}') != 1
+                    or handoff.count('sh195_filled=') != 1 or len(effect_paths['sh195_filled']) > 2):
+                raise ValueError('Review synchronous ship purchase receipt and release depth')
         print('Monthly market literal effect depth:',len(market_path))
         changes.update(merged_effects)
         documented.update(conditions | changes)

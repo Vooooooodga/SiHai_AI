@@ -145,6 +145,7 @@ END {
     prep130=follow130=seen130=miss130=rest130=terms130=mail130=reply130=invite130=0
     war131=review131=locked131=expired131=grants131=0
     for (k132 in note132) delete note132[k132]
+    row195=starts195=window195=0
     for (k137 in refit137) delete refit137[k137]
     for (key131 in checks131) delete checks131[key131]
     start=($0 ~ /\. SIHAI START 1\.1\.0 single player$/)
@@ -203,6 +204,25 @@ END {
     checks131[key131]++
   }
   if (!segment) next
+  # Preserve adjacency across all recognized campaign records. Only
+  # materialize the short receipt window following a reserve purchase.
+  row195++
+  if (/Log effect, .*\. SIHAI142 NAVY reason reserve$/) {
+    starts195++
+    note132["start195 " starts195]=row195
+    window195=row195+5
+  }
+  if (row195<=window195 || /\. SIHAI195 LOT /) {
+    text195=$0
+    sub(/^.*\] Log (effect|trigger), .*\.[ ]SIHAI/,"SIHAI",text195)
+    note132["row195 " row195]=text195
+    note132["date195 " row195]=day
+    if (text195 ~ /^SIHAI195 LOT /) {
+      sub(/^SIHAI195 LOT [a-z_]+ country=/,"",text195)
+      note132["seen195 " day SUBSEP text195]++
+      note132["lots195"]++
+    }
+  }
   if (/\. SIHAI134 MINE / || /\. SIHAI JOURNAL field /) {
     k132=$0
     sub(/^.*\. SIHAI(134| JOURNAL) /,"",k132)
@@ -642,7 +662,7 @@ END {
     if (note132["sight166"])
       printf "缺报关注期间，本国可见军力触发复议 %d 次，不代表谍报结案。逐次配对见调查与派遣。\n",note132["sight166"]
     if (note132["review166"] || note132["reopen166"] || note132["follow166"] || note132["save166"] || note132["push166"])
-      printf "各来源防御复议 %d，直接交预算评议 %d，月检重新提交警戒 %d。复议及月检合计回读具名储备 %d、直接动员 %d。月度防御储备转动员 %d（含年度计划）。不能当作订单。\n",note132["review166"],note132["refer166"],note132["reopen166"],note132["save166"],note132["push166"],note132["follow166"]
+      printf "各来源防御复议 %d，直接交预算评议 %d，月检重新提交警戒 %d。复议及月检合计回读具名储备 %d、直接动员 %d。防御储备转动员回读 %d（含月检和购后复核）。不能当作订单。\n",note132["review166"],note132["refer166"],note132["reopen166"],note132["save166"],note132["push166"],note132["follow166"]
     if (note132["reuse166"] || note132["clear166"])
       printf "复议沿用结案后已有判断 %d，来源未定。新判断撤销原警戒 %d，含调查外的复核。\n",note132["reuse166"],note132["clear166"]
     if (note132["return166"] || note132["spacing166"])
@@ -805,9 +825,58 @@ END {
     printf "动员复核前尝试采购 %d 次，同一目标已购合金 %d，食物 %d，矿物 %d，买前无法绑定 %d，购后无法绑定 %d。与正式动员分开统计。\n",note132["preflight150 before"],note132["preflight150 paid_alloys"],note132["preflight150 paid_food"],note132["preflight150 paid_minerals"],note132["preflight150 unbound_before"],note132["preflight150 unbound_paid"]
     printf "复核前已购入材料的提议，复核通过 %d，被打断 %d，目标不再合格 %d，仍未准备好 %d。失联和未到期可能缺少结果。\n",note132["preflight150 resumed"],note132["preflight150 preempted"],note132["preflight150 invalid"],note132["preflight150 unready"]
   }
+  if (starts195 || note132["lots195"]) {
+    for (k195=1;k195<=starts195;k195++) {
+      i195=note132["start195 " k195]
+      date195=note132["date195 " i195]
+      payer195=note132["row195 " (i195+1)]
+      if (note132["date195 " (i195+1)]!=date195 || !sub(/^SIHAI142 NAVY paid (alloys|food|minerals) country=/,"",payer195)) continue
+      if (!length(payer195) || payer195 ~ /(^[[:space:]]|[[:space:]]$|[[:cntrl:]=]|\[|\]|^(不明帝国|Unknown Empire|<gone>)$)/) continue
+      paid195++
+      j195=i195+2
+      snapshot195=note132["row195 " j195]
+      if (snapshot195 ~ /^SIHAI142 NAVY reserve /) {
+        if (note132["date195 " j195]!=date195) continue
+        j195++
+      } else if (note132["obs147"]) continue
+      else snapshot195=""
+      if (note132["date195 " j195]!=date195 || note132["seen195 " date195 SUBSEP payer195]!=1) continue
+      action195=note132["row195 " j195]
+      suffix195=" country=" payer195
+      if (action195==("SIHAI195 LOT short" suffix195)) {
+        if (snapshot195!="" && snapshot195!=("SIHAI142 NAVY reserve short" suffix195)) continue
+        short195++
+      } else {
+        if (snapshot195!="" && snapshot195!=("SIHAI142 NAVY reserve reached" suffix195)) continue
+        if (action195==("SIHAI195 LOT held" suffix195)) {
+          held195++
+          line195=note132["row195 " (j195+1)]
+          split(line195,fields195," ")
+          key195=fields195[3]
+          if (note132["date195 " (j195+1)]!=date195 || key195 !~ /^(runtime|budget|safety|policy|income|motive|yard|plan)$/ || line195!=("SIHAI195 HOLD " key195 suffix195)) key195="unknown"
+          note132["held195 " key195]++
+        } else if (action195==("SIHAI195 LOT promote" suffix195) && note132["date195 " (j195+1)]==date195 && note132["row195 " (j195+1)]==("SIHAI166 PUSH" suffix195)) {
+          promote195++
+          split(note132["row195 " (i195+1)],fields195," ")
+          note132["promote195 " fields195[4]]++
+          line195=note132["row195 " (j195+2)]
+          prefix195="SIHAI166 FOLLOW push" suffix195 " target="
+          if (note132["date195 " (j195+2)]==date195 && index(line195,prefix195)==1) {
+            peer195=substr(line195,length(prefix195)+1)
+            if (length(peer195) && peer195!=payer195 && peer195 !~ /(^[[:space:]]|[[:space:]]$|[[:cntrl:]=]|\[|\]|^(不明帝国|Unknown Empire|<gone>)$)/) defence195++
+          }
+        }
+      }
+    }
+    linked195=short195+held195+promote195
+    if (held195) printf "购后暂缓的首个限制，四海未就绪 %d，预算通道 %d，安全或财政 %d，任务冲突 %d，收入余量 %d，原动机 %d，船坞 %d，储备状态或时限 %d，未定位 %d。\n",note132["held195 runtime"],note132["held195 budget"],note132["held195 safety"],note132["held195 policy"],note132["held195 income"],note132["held195 motive"],note132["held195 yard"],note132["held195 plan"],note132["held195 unknown"]
+    printf "储备补缺记录 %d 条，紧邻同日付款 %d 条。立即转动员 %d 次，仍未达线 %d 次，达线暂缓 %d 次。转动员已计入总数，不证明下单或造舰。\n",starts195,paid195,promote195,short195,held195
+    if (promote195) printf "立即转动员按所购材料计，合金 %d、食物 %d、矿物 %d 次。其中具名防御回读 %d 次。\n",note132["promote195 alloys"],note132["promote195 food"],note132["promote195 minerals"],defence195
+    printf "补缺记录中证据不全或冲突 %d 条，未配对的购后复核回执 %d 条。两项可能重合，旧版可能没有购后复核记录。\n",starts195-linked195,note132["lots195"]-linked195
+  }
   if (note132["navy142"]) {
     printf "战后请求战略重算 %d 次。每次采购只计最终原因，补舰 %d，动员 %d，玩家预警 %d，战后戒备 %d，潜伏者 %d，警报 %d，常规军情 %d，动员复核前 %d，战后复核前 %d，储备补缺 %d。\n",note132["navy142 refresh requested"],note132["navy142 reason refit"],note132["navy142 reason muster"],note132["navy142 reason warning"],note132["navy142 reason truce"],note132["navy142 reason secret"],note132["navy142 reason alarm"],note132["navy142 reason intel"],note132["navy142 reason preflight"],note132["navy142 reason recovery"],note132["navy142 reason reserve"]
-    if (note132["navy142 reason reserve"] || note132["navy142 reserve no_deal"] || note132["navy142 reserve no_snapshot"]) printf "储备补缺，确认收支后达标 %d，确认收支后仍缺 %d，未成交 %d，无采购前记录 %d。达标仍须等月度复核。\n",note132["navy142 reserve reached"],note132["navy142 reserve short"],note132["navy142 reserve no_deal"],note132["navy142 reserve no_snapshot"]
+    if (note132["navy142 reason reserve"] || note132["navy142 reserve no_deal"] || note132["navy142 reserve no_snapshot"]) printf "观察版储备补缺回执，确认收支后达标 %d，确认收支后仍缺 %d，未成交 %d，无采购前记录 %d。库存达标不能证明已转入动员。\n",note132["navy142 reserve reached"],note132["navy142 reserve short"],note132["navy142 reserve no_deal"],note132["navy142 reserve no_snapshot"]
     if (note132["navy142 blocked"]) printf "未选补缺，机会已用或到期 %d，其他承诺 %d，待复核 %d，舰材不匹配 %d，缺口超过一批 %d，预算 %d，警戒依据剩余有效期不超过 30 天 %d，计划失效 %d，冷却 %d，其他市场条件 %d。\n",note132["navy142 blocked window"],note132["navy142 blocked priority"],note132["navy142 blocked review"],note132["navy142 blocked navy"],note132["navy142 blocked gap"],note132["navy142 blocked budget"],note132["navy142 blocked horizon"],note132["navy142 blocked mandate"],note132["navy142 blocked cooldown"],note132["navy142 blocked market"]
     printf "贸易减少且材料增加，合金 %d，食物 %d，矿物 %d。收支未证实 %d，观察版无采购前记录 %d，进入采购但未成交 %d。均非造舰订单。\n",note132["navy142 paid alloys"],note132["navy142 paid food"],note132["navy142 paid minerals"],note132["navy142 unknown"],note132["navy142 waiting no_snapshot"],note132["navy142 waiting no_deal"]
   }

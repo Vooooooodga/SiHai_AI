@@ -233,8 +233,8 @@ sh166_save_live = {
     NOT = { has_country_flag = sh190_wait }
     NOT = { has_country_flag = sh166_rest }
     sh166_room = yes
-    # Retain the target until the monthly decision releases it. Dropping
-    # it on the first crossing invites spending before the review runs.
+    # Keep saving until a monthly review or a confirmed final lot releases
+    # it. Crossing the threshold between decisions is not approval.
     sh166_still = yes
     sh150_muster_yard = yes
 }

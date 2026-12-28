@@ -250,6 +250,23 @@ def check_fleet_evidence(route, budgets):
          'Review monthly pause, original deadline and resumed spending')
     for transition in ('sh166_end', 'sh166_release'):
         contains(one(release, transition), 'remove_country_flag = sh190_spare remove_country_flag = sh190_wait')
+    # All three buyer branches return to the same country synchronously.
+    # The receipt can accelerate a qualified SAVE, never open a new plan.
+    settled = compact(one(release, 'sh195_filled'))
+    contains(settled, 'is_same_value = root is_variable_set = sh195_receipt '
+             'check_variable = { which = sh195_receipt value = 1 } NOT = { has_country_flag = sh166_last_lot }',
+             'limit = { sh166_ready = no }',
+             'else_if = { limit = { has_global_flag = sh_runtime40_ready sh166_bid_open = yes sh166_save_live = yes }',
+             'sh166_release = yes sh195_follow = yes')
+    need(settled.count('sh166_release = yes') == 1
+         and settled.index('sh166_ready = no') < settled.index('sh166_save_live = yes') < settled.index('sh166_release = yes')
+         and not any(x in settled for x in ('country_event', 'set_timed_country_flag', 'set_variable', 'sh166_assess')),
+         'Do not renew, reassign or reschedule a paid reserve')
+    contains(review, 'sh166_release = yes sh195_follow = yes')
+    contains(one(release, 'sh195_follow'),
+             'has_country_flag = sh166_response has_country_flag = sh166_push has_country_flag = sh166_deadline '
+             'NOT = { has_country_flag = sh166_save }',
+             'every_neighbor_country = { limit = { sh166_alert_peer = yes }')
     alert = source(CORE,'common/scripted_triggers/sihai_warning166.txt')
     # A consumed blind probe no longer has its sh166_human flag. The
     # selection's own role and A/B pair must agree for *every* use.

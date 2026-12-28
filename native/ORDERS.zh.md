@@ -64,6 +64,8 @@
 |`before_call_only` 与 `evaluation_returned`|前者只见调用前标记，后者还见到返回记录。`strategy_entries_before` 是策略条目数。`pending_counts_after` 保留返回后的列表读数，`valid=false` 表示不可读。|
 |`planner.stages`|待处理请求、船坞入队、付款和交付分别记录。当前回调只观察到待处理列表，后三项均缺少同一订单的交接证据。|
 
+隔离覆盖版中，市场补缺付款后若原储备当场转入动员，先保留 `LOT promote`、`PUSH` 和可能出现的具名 `FOLLOW push`。当天已有储备样本时，随后用原编号记录 `WITHDRAW1`，当天不再采样或签发许可。市场本身不采样、不授权。尚未采样的国家仍可在后续常规月检接受复核。补缺付款只证明采购舰材，不能证明船坞已收款。
+
 每日样本号 `slot` 与 `existing_pair.demand_slot` 用途不同。后者是舰型需求槽，对应 `pending_identifiers.slot`。即使日期、付款国、队列和设计吻合，也不能把游戏自行下达的订单认领为四海的新订单。
 
 `planner` 只在单次评估模式下提供。调用没有返回时保留 `attempt_without_return`。只有两端记录一致且原生回调报告新增了请求和需求扣减，才列 `pending_list_only`，设计、队列及需求槽标识留供追踪。它不能证明已提交船坞、已扣款或已交付。退出码缺失单列。新版报告工具尚未运行。

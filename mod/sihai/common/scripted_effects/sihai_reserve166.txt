@@ -21,3 +21,84 @@ sh166_release = {
     set_timed_country_flag = { flag = sh166_deadline days = 150 }
     log = "SIHAI166 PUSH country=\\[Root.GetName]"
 }
+
+# Read back a released defence plan from the same country. Neither the
+# monthly pulse nor a purchase carries the original neighbour in FROM.
+sh195_follow = {
+    if = {
+        limit = {
+            has_country_flag = sh166_response
+            has_country_flag = sh166_push
+            has_country_flag = sh166_deadline
+            NOT = { has_country_flag = sh166_save }
+        }
+        every_neighbor_country = {
+            limit = { sh166_alert_peer = yes }
+            log = "SIHAI166 FOLLOW push country=\\[Root.GetName] target=\\[This.GetName]"
+        }
+    }
+}
+
+# Called synchronously when the market returns a verified single-material
+# purchase. The buyer clears the receipt on entry and the caller clears it
+# again on return. A market cooldown cannot authorize a naval decision.
+sh195_filled = {
+    if = {
+        limit = {
+            is_same_value = root
+            is_variable_set = sh195_receipt
+            check_variable = { which = sh195_receipt value = 1 }
+            NOT = { has_country_flag = sh166_last_lot }
+        }
+        if = {
+            limit = { sh166_ready = no }
+            log = "SIHAI195 LOT short country=\\[Root.GetName]"
+        }
+        else_if = {
+            # Re-evaluate the country after payment. Do not rerun the
+            # annual motive draw or let a paused/expired reserve spend.
+            limit = {
+                has_global_flag = sh_runtime40_ready
+                sh166_bid_open = yes
+                sh166_save_live = yes
+            }
+            log = "SIHAI195 LOT promote country=\\[Root.GetName]"
+            sh166_release = yes
+            sh195_follow = yes
+        }
+        else = {
+            # The sale has already settled. Record the first disqualifying
+            # condition without re-opening the purchase or resetting time.
+            log = "SIHAI195 LOT held country=\\[Root.GetName]"
+            if = {
+                limit = { NOT = { has_global_flag = sh_runtime40_ready } }
+                log = "SIHAI195 HOLD runtime country=\\[Root.GetName]"
+            }
+            else_if = {
+                limit = { sh166_bid_open = no }
+                log = "SIHAI195 HOLD budget country=\\[Root.GetName]"
+            }
+            else_if = {
+                limit = { sh190_safety = no }
+                log = "SIHAI195 HOLD safety country=\\[Root.GetName]"
+            }
+            else_if = {
+                limit = { sh_mode30_civil = no sh166_edge_gap = no }
+                log = "SIHAI195 HOLD policy country=\\[Root.GetName]"
+            }
+            else_if = {
+                limit = { sh190_income = no }
+                log = "SIHAI195 HOLD income country=\\[Root.GetName]"
+            }
+            else_if = {
+                limit = { sh166_still = no }
+                log = "SIHAI195 HOLD motive country=\\[Root.GetName]"
+            }
+            else_if = {
+                limit = { sh150_muster_yard = no }
+                log = "SIHAI195 HOLD yard country=\\[Root.GetName]"
+            }
+            else = { log = "SIHAI195 HOLD plan country=\\[Root.GetName]" }
+        }
+    }
+}
