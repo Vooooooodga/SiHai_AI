@@ -1,7 +1,7 @@
 namespace = sihaiwater
 
 # Only one pending purpose. An observation can justify inquiry, never a
-# defensive spend without additional evidence. Do not refresh a live peer.
+# defensive spend without additional evidence. Never redate a reading.
 country_event = {
     id = sihaiwater.16601
     hide_window = yes
@@ -38,6 +38,15 @@ country_event = {
         # Preserve a verified alert delivered between annual reviews.
         # A report may not draw another target or renew its own evidence.
         if = { limit = { is_same_value = from sh166_alert_live = no } sh166_assess = yes }
+        else_if = {
+            limit = {
+                is_same_value = from
+                is_subject = no
+                NOR = { has_country_flag = sh166_recent has_country_flag = sh166_rest }
+                sh166_alert_live = yes
+            }
+            sh166_renew = yes
+        }
         if = {
             limit = {
                 NOT = { has_country_flag = sh166_rest }
@@ -167,6 +176,7 @@ country_event = {
                     log = "SIHAI166 WAIT income country=[Root.GetName]"
                 }
                 else = { log = "SIHAI166 WAIT both country=[Root.GetName]" }
+                sh197_interrupt = { WHY = pause }
             }
             else = {
                 if = {
@@ -208,11 +218,22 @@ country_event = {
         else_if = {
             limit = {
                 has_country_flag = sh166_save
-                OR = { sh166_ready = yes has_country_flag = sh190_wait }
+                OR = {
+                    sh166_ready = yes
+                    has_country_flag = sh190_wait
+                    has_country_flag = sh197_track_alloy
+                    has_country_flag = sh197_track_food
+                    has_country_flag = sh197_track_mineral
+                }
                 sh166_bid_open = no
             }
-            # Keep the original expiry and do not displace a higher priority.
-            log = "SIHAI166 WAIT priority country=[Root.GetName]"
+            # Below target, the lost savings share also matters, even
+            # though no release or resumption was due this month.
+            if = {
+                limit = { OR = { sh166_ready = yes has_country_flag = sh190_wait } }
+                log = "SIHAI166 WAIT priority country=[Root.GetName]"
+            }
+            sh197_interrupt = { WHY = priority }
         }
         else_if = {
             limit = { has_country_flag = sh166_push sh166_floor = no }
@@ -222,6 +243,9 @@ country_event = {
         else = {
             if = {
                 limit = { has_country_flag = sh166_save has_country_flag = sh190_wait }
+                # A pause already in progress on an older save can still
+                # carry the original tracking flag into its first review.
+                sh197_interrupt = { WHY = pause }
                 remove_country_flag = sh190_wait
                 log = "SIHAI166 RESUME save country=[Root.GetName]"
             }

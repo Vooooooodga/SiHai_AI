@@ -242,8 +242,17 @@ def check_fleet_evidence(route, budgets):
              'set_timed_country_flag = { flag = sh190_spare days = 325 }')
     contains(review, 'limit = { sh190_can_wait = yes } remove_country_flag = sh190_spare '
              'set_timed_country_flag = { flag = sh190_wait days = 360 }',
-             'OR = { sh166_ready = yes has_country_flag = sh190_wait } sh166_bid_open = no',
-             'limit = { has_country_flag = sh166_save has_country_flag = sh190_wait } remove_country_flag = sh190_wait')
+             'OR = { sh166_ready = yes has_country_flag = sh190_wait has_country_flag = sh197_track_alloy '
+             'has_country_flag = sh197_track_food has_country_flag = sh197_track_mineral } sh166_bid_open = no',
+             'limit = { has_country_flag = sh166_save has_country_flag = sh190_wait } '
+             'sh197_interrupt = { WHY = pause } remove_country_flag = sh190_wait')
+    interrupt = compact(one(release, 'sh197_interrupt'))
+    need(review.count('sh197_interrupt = { WHY = pause }') == 2
+         and review.count('sh197_interrupt = { WHY = priority }') == 1
+         and interrupt.count('remove_country_flag') == 3
+         and all('remove_country_flag = sh197_track_'+good in interrupt for good in ('alloy','food','mineral'))
+         and not any(term in interrupt for term in ('sh197_retry', 'sh166_', 'set_timed_country_flag')),
+         'Interrupt only the current shortfall observation, never the running budget or prior lesson')
     need(review.count('set_timed_country_flag') == 1 and review.count('sh166_release = yes') == 1
          and review.index('NOT = { has_country_flag = sh166_deadline }') < review.index('sh166_bid_open = no')
          < review.index('remove_country_flag = sh190_wait') < review.index('sh166_release = yes'),
@@ -313,13 +322,31 @@ def check_fleet_evidence(route, budgets):
     contains(one(alert, 'sh166_watch_live'), '$PEER$ = { sh166_chosen = yes if = {')
     need(compact(one(alert,'sh166_alert_peer')) ==
          'prev = { has_country_flag = sh166_alert@prev } sh166_chosen = yes '
-         'sh166_contact = yes sh166_danger = yes', 'Review identity and evidence for defence')
+         'sh166_contact = yes sh166_danger = { DAYS = 0 }', 'Review identity and evidence for defence')
+    contains(one(alert, 'sh166_danger'), 'OR = { sh166_fleet = { DAYS = $DAYS$ } '
+             'sh166_pressure = { DAYS = $DAYS$ } sh200_contest = { DAYS = $DAYS$ } }')
+    contest = one(alert, 'sh200_contest')
+    contains(contest, 'is_militarist = yes is_pacifist = no has_country_flag = sh_parity@prev',
+             'has_country_flag = sh_hurt28_relief@prev has_country_flag = sh_aid28_proven@prev',
+             'has_rival = prev has_country_flag = sh_incoming_claim@prev',
+             'relative_power = { who = prev category = fleet value = equivalent }')
+    for key in ('sh200_contest', 'sh166_pressure', 'sh166_fleet', 'sh166_danger'):
+        rule = one(alert, key)
+        for flag in re.findall(r'has_country_flag = (sh_\w+@prev)', compact(rule)):
+            # Relief, own losses and aid are current vetoes, not evidence
+            # borrowed from the future. Exclude the pressure parity veto.
+            if flag in ('sh_hurt28_relief@prev','sh_aid28_proven@prev','sh_trend69_cut@prev') or (
+                    key == 'sh166_pressure' and flag == 'sh_parity@prev') or (
+                    key == 'sh200_contest' and flag in ('sh_defend@prev','sh_outmatched@prev')):
+                continue
+            contains(rule, 'timed_flag_days_left = { flag = '+flag+' value > $DAYS$ }')
     contains(one(alert,'sh166_alert_live'), 'any_neighbor_country = { sh166_alert_peer = yes }')
     span = one(alert, 'sh191_alert_span')
     peer = one(span, 'any_neighbor_country')
     scoped = one(peer, 'prev')
     contains(span, 'has_country_flag = sh166_alert timed_flag_days_left = { flag = sh166_alert value > 30 }')
-    contains(peer, 'sh166_alert_peer = yes prev = {')
+    contains(peer, 'sh166_chosen = yes sh166_contact = yes sh166_danger = { DAYS = 30 } '
+             'prev = { has_country_flag = sh166_alert@prev')
     for key in ('sh166_alert@prev', 'sh143_navy@prev', 'sh_read_mid@prev'):
         contains(scoped, 'timed_flag_days_left = { flag = '+key+' value > 30 }')
     need(compact(one(scoped, 'OR')) ==
@@ -439,7 +466,7 @@ def check_fleet_evidence(route, budgets):
              'NOT = { timed_flag_days_left = { flag = sh166_watch value > 30 } } '
              'timed_flag_days_left = { flag = sh143_navy@from value > 238 } } from = { sh166_stamp = yes }',
              'limit = { sh166_ready = no sh191_alert_span = no }')
-    need(report.index('sh166_danger = no') < report.index('sh166_stamp = yes') <
+    need(report.index('NOT = { sh166_danger = { DAYS = 0 } }') < report.index('sh166_stamp = yes') <
          report.rindex('sh166_stamp = yes') < report.index('flag = sh166_alert@from days = 240')
          < report.index('sh166_bid_open = no') < report.index('sh191_alert_span = no')
          < report.index('id = sihaiwater.16601')
@@ -450,7 +477,7 @@ def check_fleet_evidence(route, budgets):
          'Review fresh late evidence and alternating selection intervals')
     contains(assess, 'sh_trend_observe = yes if = { limit = { has_country_flag = sh166_alert '
              'has_country_flag = sh166_alert@from from = { sh166_chosen = yes '
-             'OR = { sh166_contact = no sh166_danger = no } } } '
+             'OR = { sh166_contact = no NOT = { sh166_danger = { DAYS = 0 } } } } } '
              'remove_country_flag = sh166_alert@from remove_country_flag = sh166_alert')
     # A blind watch may be answered before a spy is posted. Only the
     # original observer can refer the fresh reading, never both channels.
@@ -476,7 +503,17 @@ def check_fleet_evidence(route, budgets):
              'remove_country_flag = sh166_human@from } else_if = { limit = { sh196_selected_watch = yes '
              'timed_flag_days_left = { flag = sh166_watch value < 385 } sh193_reserved = no '
              'NOR = { has_country_flag = sh166_save has_country_flag = sh166_push } '
-             'from = { sh166_contact = yes sh166_danger = yes } }')
+             'from = { sh166_contact = yes sh166_danger = { DAYS = 0 } } }')
+    contains(opening, 'is_same_value = from is_subject = no NOR = { has_country_flag = sh166_recent '
+             'has_country_flag = sh166_rest } sh166_alert_live = yes } sh166_renew = yes')
+    renew = one(warnings, 'sh166_renew')
+    contains(renew, 'count_neighbor_country = { count = 1 limit = { sh166_alert_peer = yes } }',
+             'sh166_alert_peer = yes sh166_danger = { DAYS = 30 } root = { '
+             'timed_flag_days_left = { flag = sh143_navy@prev value > 30 }',
+             'sh166_stamp = yes root = { remove_country_flag = sh166_alert')
+    need(renew.count('sh166_stamp') == 1 and renew.count('set_timed_country_flag') == 2
+         and all(k not in renew for k in ('sh_assess_visible', 'random_neighbor_country', 'country_event')),
+         'A renewal keeps the original peer and cannot create new fleet evidence')
     contains(one(warnings,'sh166_assess'),
              'country_event = { id = sihaiwater.16605 days = 120 scopes = { from = prev } }')
     look = event(CORE, 'sihaiwater.16605')
@@ -502,8 +539,10 @@ def check_fleet_evidence(route, budgets):
              'relative_power = { who = prev category = fleet value <= equivalent }')
     contains(one(route,'sh128_disadvantage'), 'sh128_pair = yes prev = { has_country_flag = sh_defend@prev '
              'relative_power = { who = prev category = fleet value < equivalent } }')
-    contains(one(route,'sh128_weaker'), 'any_neighbor_country = { sh128_disadvantage = yes }')
-    contains(one(route,'sh128_alarm'), 'sh_intel123_rearm = yes any_neighbor_country = { sh128_disadvantage = yes '
+    need(compact(one(route,'sh128_weaker')) ==
+         'any_neighbor_country = { sh128_pair = yes prev = { relative_power = { who = prev category = fleet value < equivalent } } }',
+         'Review current fleet disadvantage on the assessed neighbour')
+    contains(one(route,'sh128_alarm'), 'has_country_flag = sh_defend sh_intel123_rearm = yes any_neighbor_country = { sh128_disadvantage = yes '
              'prev = { OR = { has_country_flag = sh_incoming_claim@prev AND = { '
              'has_country_flag = sh_hurt28_invaded@prev NOT = { has_country_flag = sh_hurt28_relief@prev }')
     contains(one(route,'sh128_ship_bias'), 'sh_intel123_rearm = yes', 'sh128_alarm = no', 'sh132_dispatch = no',
@@ -567,7 +606,7 @@ def check_fleet_evidence(route, budgets):
                      and b.startswith('factor = '+b.split()[2]+' stellarai_'+currency+'_navy = yes ') for b in factors)
              and factors[0].endswith('sh128_ship_bias = yes sh159_patrol = no sh159_ports = no')
              and all('sh159_patrol' not in b for b in factors[1:])
-             and factors[-1].endswith('has_country_flag = sh_defend sh128_ship_bias = yes sh128_weaker = yes sh159_ports = no'),
+             and factors[-1] == 'factor = 1.10 stellarai_'+currency+'_navy = yes sh128_ship_bias = yes sh128_weaker = yes sh159_ports = no',
              'Review military assessment modifiers in '+key)
         if key == 'stellarai_food_routine_ships':
             contains(one(ships,'potential'), 'stellarai_food_navy = yes NOT = { stellarai_war_fleet_push = yes } '

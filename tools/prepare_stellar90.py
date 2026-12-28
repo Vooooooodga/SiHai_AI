@@ -152,7 +152,7 @@ def intel_factors(navy, guard=''):
         ('1.06', 'is_fanatic_militarist = yes sh128_ship_bias = yes'),
         ('1.04', 'OR = { is_imperial_authority = yes is_dictatorial_authority = yes } sh128_ship_bias = yes'),
         ('1.08', 'OR = { has_valid_civic = civic_distinguished_admiralty has_valid_civic = civic_nationalistic_zeal } sh128_ship_bias = yes'),
-        ('1.10', 'has_country_flag = sh_defend sh128_ship_bias = yes sh128_weaker = yes'),
+        ('1.10', 'sh128_ship_bias = yes sh128_weaker = yes'),
     )
     # A patrol replaces only the general military preference. Keep the
     # response to a disadvantage and the empire's independent personality.
@@ -479,8 +479,13 @@ sh128_disadvantage = {
         relative_power = { who = prev category = fleet value < equivalent }
     }
 }
+# A recent assessment at parity can turn adverse before the next report.
+# The ordinary weight follows today's visible comparison on that same pair.
 sh128_weaker = {
-    any_neighbor_country = { sh128_disadvantage = yes }
+    any_neighbor_country = {
+        sh128_pair = yes
+        prev = { relative_power = { who = prev category = fleet value < equivalent } }
+    }
 }
 # Only a fresh disadvantage plus a concrete bilateral threat can switch
 # on Stellar's strong readiness. It never stacks with our routine bias.

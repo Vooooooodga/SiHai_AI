@@ -17,6 +17,23 @@ sh197_clear_run = {
     remove_country_flag = sh197_retry_food
     remove_country_flag = sh197_retry_mineral
 }
+# A missed monthly funding opportunity invalidates only this run's
+# shortfall evidence. An earlier lesson keeps its original expiry.
+sh197_interrupt = {
+    if = {
+        limit = {
+            OR = {
+                has_country_flag = sh197_track_alloy
+                has_country_flag = sh197_track_food
+                has_country_flag = sh197_track_mineral
+            }
+        }
+        remove_country_flag = sh197_track_alloy
+        remove_country_flag = sh197_track_food
+        remove_country_flag = sh197_track_mineral
+        log = "SIHAI197 INTERRUPT $WHY$ country=\\[Root.GetName]"
+    }
+}
 sh197_begin = {
     set_timed_country_flag = { flag = sh197_track_$NAVY$ days = 390 }
     if = {

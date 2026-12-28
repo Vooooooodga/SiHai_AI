@@ -124,8 +124,8 @@ def _gaps(rows, intel):
 
 
 _MOBILIZATION = re.compile(
-    r'SIHAI166 (WATCH|ALERT|SIGHT|ESCALATE|REUSE|RETURN|REBIND|CLEAR|WEIGH|PROBE|INQUIRY|DRY|BID (?:security|inquiry)|'
-    r'CLUE (?:local_loss|race|fleet|industry|unknown|stale|pressure)|MOTIVE (?:response|hidden|frontier)|'
+    r'SIHAI166 (WATCH|ALERT|SIGHT|ESCALATE|REUSE|RETURN|REBIND|RENEW|CLEAR|WEIGH|PROBE|INQUIRY|DRY|BID (?:security|inquiry)|'
+    r'CLUE (?:local_loss|race|fleet|industry|unknown|stale|pressure|contest)|MOTIVE (?:response|hidden|frontier)|'
     r'LOOK (?:reserved|unknown|incomparable)|REVIEW [a-z_]+|REOPEN|HANDOFF (?:save|push)|FOLLOW push|DEFER (?:blocked|horizon|frontier_horizon)|(?:WAIT|DEFER) priority|'
     r'WAIT (?:yard|income|both)|RESUME save|RETAIN (?:save|push)|'
     r'PATH [a-z_]+|STOP (?:changed|timeout|floor|war|sync|capacity|yard|motive|state|shortage)|GAP|SAVE|PUSH|END|READ (?:save|push))'
@@ -296,7 +296,7 @@ def _stop_details(rows, reserve=None, stocks=None):
         'route_material':'两套预算的造舰材料不一致', 'route_managed':'不适用 Stellar 计划',
         'route_energy':'能源告急', 'route_crisis':'经济危机',
         'route_war_fleet':'战时造舰优先', 'route_alarm':'既有军情警报优先',
-        'view_strength':'未确认军力恶化或有额外压力的军力劣势',
+        'view_strength':'军力变化、落后时的外部压力或势均力敌时的领土争端均未达到警戒条件',
         'view_dated':'缺少可用于海军预算的近期判断',
         'view_loss':'近期本国战损干扰比较', 'view_peace':'互不侵犯条约',
         'view_trade':'商业协定', 'view_research':'科研协定',
@@ -471,11 +471,24 @@ def _reserve_retries(rows, observed):
     if not any(msg.startswith('SIHAI197 ') for _, msg in rows):
         return []
     tag = re.compile(r'SIHAI197 (MISS|RETRY|READ) (alloys|food|minerals) country=([^\[\]=\x00-\x1f]+)')
+    interrupt = re.compile(r'SIHAI197 INTERRUPT (pause|priority) country=([^\[\]=\x00-\x1f]+)')
     memory, active, plans = {}, {}, {}
     counts = Counter()
     evaluated, detached = set(), set()
     for i, (day, msg) in enumerate(rows):
         if msg.startswith('SIHAI197 '):
+            held = interrupt.fullmatch(msg)
+            if held:
+                if held[2].strip() != held[2] or held[2] in ('不明帝国', 'Unknown Empire', '<gone>'):
+                    continue
+                # Only disqualify the lesson from this run. Keep observing
+                # its current retry and any subsequent mobilization.
+                if held[2] in plans and 0 <= day-plans[held[2]][0] < 390:
+                    plans.pop(held[2])
+                    counts[held[1]] += 1
+                else:
+                    counts['unlinked'] += 1
+                continue
             m = tag.fullmatch(msg)
             if not m or m[3].strip() != m[3] or m[3] in ('不明帝国', 'Unknown Empire', '<gone>'):
                 continue
@@ -552,6 +565,10 @@ def _reserve_retries(rows, observed):
     linked = counts['alloys']+counts['food']+counts['minerals']
     out = [f"储备到期未达线并留下记录 {counts['miss']} 次，再次启动储备加权 {counts['start']} 次。"
            f"能核对上次同国、同动机、同材料记录 {linked} 次（合金 {counts['alloys']}、食物 {counts['food']}、矿物 {counts['minerals']}）。"]
+    if counts['pause'] or counts['priority'] or counts['unlinked']:
+        out.append(f"本次储备不再用于推断下次加权。因船坞或收入暂停 {counts['pause']} 次，"
+                   f"因预算让位 {counts['priority']} 次，未对应到储备起点 {counts['unlinked']} 条。"
+                   "原计划仍可继续。")
     if linked:
         out.append(f"已配对的储备转动员 {counts['push']} 笔，再次中止 {counts['stop']} 笔，"
                    f"结果未确认 {linked-counts['push']-counts['stop']} 笔。")
@@ -679,9 +696,11 @@ def _mobilization(rows, observed):
         'CLUE fleet':'相对军力变化', 'CLUE industry':'相对经济变化',
         'CLUE unknown':'未掌握邻国军情', 'CLUE stale':'邻国军情过期',
         'CLUE pressure':'军力劣势且有宣称压力或未缓和的宿敌关系',
+        'CLUE contest':'军国帝国与同一邻国舰力相当且存在领土争端',
         'REUSE':'沿用结案后已有的同一邻国判断', 'CLEAR':'新判断撤销原警戒',
         'RETURN':'原关注结束后因调查复议转入新警戒', 'REVIEW spacing':'尚在两次选择的最短间隔内',
         'REBIND':'原关注仍有效，依据核实报告重新选定同一邻国',
+        'RENEW':'年审保留同一警戒对象，军情有效期不变',
         'REVIEW horizon':'库存未达线，警戒依据剩余有效期不超过 30 天',
         'REVIEW rest':'休整中，已记录警戒，未提交预算',
         'REVIEW rest_horizon':'休整期覆盖剩余军情有效期，未新增警戒',
@@ -728,7 +747,7 @@ def _mobilization(rows, observed):
             invalid += 1
             continue
         action, country, target = match.groups()
-        directed = action.startswith(('WATCH', 'ALERT', 'SIGHT', 'ESCALATE', 'LOOK ', 'REUSE', 'RETURN', 'REBIND', 'CLEAR', 'WEIGH', 'PROBE', 'INQUIRY', 'DRY', 'BID ', 'CLUE ', 'PATH ',
+        directed = action.startswith(('WATCH', 'ALERT', 'SIGHT', 'ESCALATE', 'LOOK ', 'REUSE', 'RETURN', 'REBIND', 'RENEW', 'CLEAR', 'WEIGH', 'PROBE', 'INQUIRY', 'DRY', 'BID ', 'CLUE ', 'PATH ',
                                       'REVIEW ', 'REOPEN', 'HANDOFF ', 'FOLLOW '))
         if (action not in labels or directed != bool(target) or target == country or
                 any(name.strip() != name or name in ('不明帝国', 'Unknown Empire', '<gone>') or
@@ -742,6 +761,9 @@ def _mobilization(rows, observed):
                 continue
             reads.add(key)
         totals[action] += 1
+        if action == 'CLUE contest' and i+1 < len(rows) and rows[i+1] == (
+                day, f'SIHAI166 ALERT country={country} target={target}'):
+            totals['contest_alert'] += 1
         if (action.startswith(('MOTIVE ', 'STOP ', 'WAIT ')) or
                 action in ('SAVE', 'RESUME save', 'END', 'PUSH', 'HANDOFF push', 'FOLLOW push')):
             reserve[country].append((i, action))
@@ -796,6 +818,11 @@ def _mobilization(rows, observed):
                    f"保留动员 {totals['RETAIN push']} 次。仅计申请让位，不计为新订单。")
     if totals['REBIND']:
         out.append(f"原关注仍有效，原选择将在 30 天内到期，间隔满 193 天后按核实报告重新选定同一邻国 {totals['REBIND']} 次。")
+    if totals['CLUE contest']:
+        out.append(f"军国帝国在舰力相当时因领土争端复议 {totals['CLUE contest']} 次，"
+                   f"紧接同一邻国警戒记录 {totals['contest_alert']} 次。警戒不代表获批造舰。")
+    if totals['RENEW']:
+        out.append(f"年度复议沿用同一警戒对象 {totals['RENEW']} 次。没有延长旧军情有效期。")
     if totals['DEFER horizon'] or totals['blocked horizon']:
         out.append(f"警戒依据剩余有效期不超过 30 天，年度评议暂缓储备 {totals['DEFER horizon']} 次，"
                    f"未选储备补缺采购 {totals['blocked horizon']} 次。分环节计数，其他采购仍可能发生。")

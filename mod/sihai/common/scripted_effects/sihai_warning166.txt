@@ -35,11 +35,23 @@ sh166_stamp = {
 sh166_bind = {
     sh166_stamp = yes
     if = {
-        limit = { sh166_pressure = yes sh166_fleet = no sh166_danger = yes }
+        limit = {
+            sh166_pressure = { DAYS = 0 }
+            NOT = { sh166_fleet = { DAYS = 0 } }
+            sh166_danger = { DAYS = 0 }
+        }
         log = "SIHAI166 CLUE pressure country=\\[Root.GetName] target=\\[This.GetName]"
     }
     else_if = {
-        limit = { sh166_fleet = no }
+        limit = {
+            sh200_contest = { DAYS = 0 }
+            NOT = { sh166_fleet = { DAYS = 0 } }
+            sh166_danger = { DAYS = 0 }
+        }
+        log = "SIHAI166 CLUE contest country=\\[Root.GetName] target=\\[This.GetName]"
+    }
+    else_if = {
+        limit = { NOT = { sh166_fleet = { DAYS = 0 } } }
         log = "SIHAI166 CLUE industry country=\\[Root.GetName] target=\\[This.GetName]"
     }
     else_if = {
@@ -98,7 +110,7 @@ sh166_report = {
             log = "SIHAI166 REVIEW protected country=\\[Root.GetName] target=\\[From.GetName]"
         }
         else_if = {
-            limit = { from = { sh166_danger = no } }
+            limit = { from = { NOT = { sh166_danger = { DAYS = 0 } } } }
             log = "SIHAI166 REVIEW insufficient country=\\[Root.GetName] target=\\[From.GetName]"
         }
         else_if = {
@@ -150,6 +162,17 @@ sh166_report = {
             remove_country_flag = sh166_alert@from
             set_timed_country_flag = { flag = sh166_alert days = 240 }
             set_timed_country_flag = { flag = sh166_alert@from days = 240 }
+            # Only identify parity as decisive if an existing downward
+            # trend could not have raised the alert independently.
+            if = {
+                limit = {
+                    from = {
+                        sh200_contest = { DAYS = 0 }
+                        NOT = { sh166_fleet = { DAYS = 0 } }
+                    }
+                }
+                log = "SIHAI166 CLUE contest country=\\[Root.GetName] target=\\[From.GetName]"
+            }
             log = "SIHAI166 ALERT country=\\[Root.GetName] target=\\[From.GetName]"
             # The normal allocator owns every SAVE, PUSH and native sample.
             # Do not call it if the same plan cannot still be admitted.
@@ -188,6 +211,46 @@ sh166_report = {
     else = { log = "SIHAI166 REVIEW unselected country=\\[Root.GetName] target=\\[From.GetName]" }
 }
 
+# Annual self-review only. A new reading can outlast the old selection.
+# Rebind its sole live peer without drawing another or redating intel.
+sh166_renew = {
+    if = {
+        limit = { count_neighbor_country = { count = 1 limit = { sh166_alert_peer = yes } } }
+        every_neighbor_country = {
+            limit = {
+                sh166_alert_peer = yes
+                sh166_danger = { DAYS = 30 }
+                root = {
+                    timed_flag_days_left = { flag = sh143_navy@prev value > 30 }
+                    timed_flag_days_left = { flag = sh_read_mid@prev value > 30 }
+                    OR = {
+                        timed_flag_days_left = { flag = sh166_alert value < 31 }
+                        timed_flag_days_left = { flag = sh166_alert@prev value < 31 }
+                        AND = {
+                            has_country_flag = sh166_b
+                            OR = {
+                                timed_flag_days_left = { flag = sh166_b value < 31 }
+                                timed_flag_days_left = { flag = sh166_b@prev value < 31 }
+                            }
+                        }
+                        AND = {
+                            NOT = { has_country_flag = sh166_b }
+                            timed_flag_days_left = { flag = sh166_a@prev value < 31 }
+                        }
+                    }
+                }
+            }
+            sh166_stamp = yes
+            root = {
+                remove_country_flag = sh166_alert
+                set_timed_country_flag = { flag = sh166_alert days = 385 }
+                set_timed_country_flag = { flag = sh166_alert@prev days = 385 }
+            }
+            log = "SIHAI166 RENEW country=\\[Root.GetName] target=\\[This.GetName]"
+        }
+    }
+}
+
 # Once per annual review. Minimum spacing also protects A/B reuse if
 # multiple callbacks occur after a load. 2 x 193 > 385 game days.
 sh166_assess = {
@@ -220,7 +283,7 @@ sh166_assess = {
         if = {
             limit = { has_country_flag = sh_any_assessment is_at_war = no is_nomadic = no }
             random_neighbor_country = {
-                limit = { sh166_contact = yes sh166_danger = yes }
+                limit = { sh166_contact = yes sh166_danger = { DAYS = 0 } }
                 sh166_bind = yes
                 root = {
                     set_timed_country_flag = { flag = sh166_alert days = 385 }
@@ -233,7 +296,7 @@ sh166_assess = {
                 random_neighbor_country = {
                     limit = {
                         sh166_contact = yes
-                        OR = { sh166_fleet = yes sh166_industry = yes }
+                        OR = { sh166_fleet = { DAYS = 0 } sh166_industry = yes }
                         root = { sh189_window = yes }
                     }
                     sh166_bind = yes

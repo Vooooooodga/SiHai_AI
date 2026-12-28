@@ -389,9 +389,12 @@ def _danger_vetoes(warning):
     pacifist may still have claims or invasion history, so report a failed
     alternatives group, never a veto inferred from one ethic.
     """
-    strength, observer = _terms(block(warning, 'sh166_danger'))
+    # A current assessment uses today's horizon. Never leak an unbound
+    # trigger parameter into the isolated event tracing that assessment.
+    strength, observer = _terms(block(warning, 'sh166_danger').replace('$DAYS$', '0'))
     dated, exclusions, reasons = _terms(observer)
-    need(strength == 'OR = { sh166_fleet = yes sh166_pressure = yes }'
+    need(strength in ('OR = { sh166_fleet = yes sh166_pressure = yes }',
+                      'OR = { sh166_fleet = { DAYS = 0 } sh166_pressure = { DAYS = 0 } sh200_contest = { DAYS = 0 } }')
          and observer.startswith('prev = {') and dated == 'has_country_flag = sh143_navy@prev'
          and exclusions.startswith('NOR = {') and reasons.startswith('OR = {')
          and 'has_country_flag = sh_incoming_claim@prev' in reasons and 'is_pacifist = no' in reasons,

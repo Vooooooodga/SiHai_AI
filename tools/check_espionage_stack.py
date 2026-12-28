@@ -90,7 +90,7 @@ def check_watch_choice(core):
         f'timed_flag_days_left = {{ flag = {flag}@prev value > 384 }} }}'
         for flag in ('sh_cancel', 'sh_empty', 'sh_burned', 'sh79_defer', 'sh130_pause_fleet'))
     if (window != 'NOR = { '+pauses+' }' or 'sh189_window' in defence or
-            not known.startswith('limit = { sh166_contact = yes OR = { sh166_fleet = yes sh166_industry = yes } '
+            not known.startswith('limit = { sh166_contact = yes OR = { sh166_fleet = { DAYS = 0 } sh166_industry = yes } '
                                  'root = { sh189_window = yes } } sh166_bind = yes ') or
             'flag = sh166_watch days = 385' not in known):
         raise ValueError('Review the defence and inquiry selection windows')

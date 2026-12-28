@@ -86,23 +86,35 @@ sh166_uncertain = {
 # Only call after sh166_contact. An old favourable reading plus a fresh
 # disadvantage works at any rank. A flip counts only in the adverse
 # direction. The upper ranks also remember losing a lead down to parity.
+# DAYS is the time until the next required decision. Keep the duration
+# inside each alternative so a short-lived clue cannot veto a longer one.
 sh166_fleet = {
     prev = {
         OR = {
             AND = {
                 relative_power = { who = prev category = fleet value < equivalent }
                 OR = {
-                    has_country_flag = sh_parity@prev
-                    has_country_flag = sh_trend_fleet_gap@prev
+                    AND = {
+                        has_country_flag = sh_parity@prev
+                        timed_flag_days_left = { flag = sh_parity@prev value > $DAYS$ }
+                    }
+                    AND = {
+                        has_country_flag = sh_trend_fleet_gap@prev
+                        timed_flag_days_left = { flag = sh_trend_fleet_gap@prev value > $DAYS$ }
+                    }
                     AND = {
                         has_country_flag = sh_fleet_flip@prev
                         has_country_flag = sh_outmatched@prev
                         has_country_flag = sh_defend@prev
+                        timed_flag_days_left = { flag = sh_fleet_flip@prev value > $DAYS$ }
+                        timed_flag_days_left = { flag = sh_outmatched@prev value > $DAYS$ }
+                        timed_flag_days_left = { flag = sh_defend@prev value > $DAYS$ }
                     }
                 }
             }
             AND = {
                 has_country_flag = sh_trend_fleet_slip@prev
+                timed_flag_days_left = { flag = sh_trend_fleet_slip@prev value > $DAYS$ }
                 relative_power = { who = prev category = fleet value <= equivalent }
             }
         }
@@ -130,12 +142,19 @@ sh166_pressure = {
         has_country_flag = sh_defend@prev
         has_country_flag = sh_outmatched@prev
         NOT = { has_country_flag = sh_parity@prev }
+        timed_flag_days_left = { flag = sh_defend@prev value > $DAYS$ }
+        timed_flag_days_left = { flag = sh_outmatched@prev value > $DAYS$ }
         OR = {
-            has_country_flag = sh_repeated_claim@prev
+            AND = {
+                has_country_flag = sh_repeated_claim@prev
+                timed_flag_days_left = { flag = sh_repeated_claim@prev value > $DAYS$ }
+            }
             AND = {
                 has_country_flag = sh_incoming_claim@prev
                 has_country_flag = sh_hurt28_invaded@prev
                 NOT = { has_country_flag = sh_hurt28_relief@prev }
+                timed_flag_days_left = { flag = sh_incoming_claim@prev value > $DAYS$ }
+                timed_flag_days_left = { flag = sh_hurt28_invaded@prev value > $DAYS$ }
             }
             AND = {
                 has_rival = prev
@@ -149,10 +168,44 @@ sh166_pressure = {
     }
 }
 
+# A militarist can react on the first report of parity if the same
+# neighbour repeatedly claims territory or is a rival making a claim.
+# sh_parity also covers superiority, so a live exact comparison is essential.
+sh200_contest = {
+    prev = {
+        is_militarist = yes
+        is_pacifist = no
+        has_country_flag = sh_parity@prev
+        timed_flag_days_left = { flag = sh_parity@prev value > $DAYS$ }
+        NOR = {
+            has_country_flag = sh_outmatched@prev
+            has_country_flag = sh_defend@prev
+            has_country_flag = sh_hurt28_relief@prev
+            has_country_flag = sh_aid28_proven@prev
+        }
+        OR = {
+            AND = {
+                has_country_flag = sh_repeated_claim@prev
+                timed_flag_days_left = { flag = sh_repeated_claim@prev value > $DAYS$ }
+            }
+            AND = {
+                has_rival = prev
+                has_country_flag = sh_incoming_claim@prev
+                timed_flag_days_left = { flag = sh_incoming_claim@prev value > $DAYS$ }
+            }
+        }
+        relative_power = { who = prev category = fleet value = equivalent }
+    }
+}
+
 # A shift after our own losses is ambiguous. Past relief mitigates an
 # invasion memory. Cautious governments require a second bilateral reason.
 sh166_danger = {
-    OR = { sh166_fleet = yes sh166_pressure = yes }
+    OR = {
+        sh166_fleet = { DAYS = $DAYS$ }
+        sh166_pressure = { DAYS = $DAYS$ }
+        sh200_contest = { DAYS = $DAYS$ }
+    }
     prev = {
         has_country_flag = sh143_navy@prev
         NOR = {
@@ -162,24 +215,37 @@ sh166_danger = {
             has_research_agreement = prev
         }
         OR = {
-            has_country_flag = sh_incoming_claim@prev
-            has_country_flag = sh_repeated_claim@prev
+            AND = {
+                has_country_flag = sh_incoming_claim@prev
+                timed_flag_days_left = { flag = sh_incoming_claim@prev value > $DAYS$ }
+            }
+            AND = {
+                has_country_flag = sh_repeated_claim@prev
+                timed_flag_days_left = { flag = sh_repeated_claim@prev value > $DAYS$ }
+            }
             AND = {
                 has_country_flag = sh_hurt28_invaded@prev
                 NOT = { has_country_flag = sh_hurt28_relief@prev }
+                timed_flag_days_left = { flag = sh_hurt28_invaded@prev value > $DAYS$ }
             }
             AND = {
                 is_pacifist = no
                 is_democratic_authority = no
                 NOT = { has_country_flag = sh_aid28_proven@prev }
                 OR = {
-                    has_country_flag = sh_trend69_race@prev
+                    AND = {
+                        has_country_flag = sh_trend69_race@prev
+                        timed_flag_days_left = { flag = sh_trend69_race@prev value > $DAYS$ }
+                    }
                     is_militarist = yes
                     AND = {
                         is_xenophobe = yes
                         OR = {
                             has_valid_civic = civic_police_state
-                            has_country_flag = sh_watch79@prev
+                            AND = {
+                                has_country_flag = sh_watch79@prev
+                                timed_flag_days_left = { flag = sh_watch79@prev value > $DAYS$ }
+                            }
                             has_rival = prev
                         }
                     }
@@ -254,7 +320,7 @@ sh166_alert_peer = {
     prev = { has_country_flag = sh166_alert@prev }
     sh166_chosen = yes
     sh166_contact = yes
-    sh166_danger = yes
+    sh166_danger = { DAYS = 0 }
 }
 sh166_alert_live = {
     has_country_flag = sh166_alert
@@ -271,8 +337,11 @@ sh191_alert_span = {
     has_country_flag = sh166_alert
     timed_flag_days_left = { flag = sh166_alert value > 30 }
     any_neighbor_country = {
-        sh166_alert_peer = yes
+        sh166_chosen = yes
+        sh166_contact = yes
+        sh166_danger = { DAYS = 30 }
         prev = {
+            has_country_flag = sh166_alert@prev
             timed_flag_days_left = { flag = sh166_alert@prev value > 30 }
             timed_flag_days_left = { flag = sh143_navy@prev value > 30 }
             timed_flag_days_left = { flag = sh_read_mid@prev value > 30 }
@@ -314,7 +383,7 @@ sh166_watch_live = {
         }
         else = {
             sh166_contact = yes
-            OR = { sh166_fleet = yes sh166_industry = yes }
+            OR = { sh166_fleet = { DAYS = 0 } sh166_industry = yes }
         }
     }
 }

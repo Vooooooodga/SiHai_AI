@@ -63,7 +63,7 @@ sh_assess_visible = {
                 has_country_flag = sh166_alert@from
                 from = {
                     sh166_chosen = yes
-                    OR = { sh166_contact = no sh166_danger = no }
+                    OR = { sh166_contact = no NOT = { sh166_danger = { DAYS = 0 } } }
                 }
             }
             remove_country_flag = sh166_alert@from
@@ -93,7 +93,7 @@ sh_assess_visible = {
                 timed_flag_days_left = { flag = sh166_watch value < 385 }
                 sh193_reserved = no
                 NOR = { has_country_flag = sh166_save has_country_flag = sh166_push }
-                from = { sh166_contact = yes sh166_danger = yes }
+                from = { sh166_contact = yes sh166_danger = { DAYS = 0 } }
             }
             log = "SIHAI166 ESCALATE country=\\[Root.GetName] target=\\[From.GetName]"
             sh166_report = yes
