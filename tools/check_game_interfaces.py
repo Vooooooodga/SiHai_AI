@@ -231,6 +231,8 @@ def check_naval(base, local, events, links, ids, docs):
             ('on_ship_upgraded',189,'ship'), ('on_ship_destroyed_victim',186,'country'),
             ('on_ship_destroyed_victim',280,'country'), ('on_ship_destroyed_victim',7103,'country'),
             ('on_war_beginning',16603,'country'), ('on_war_entered',16603,'country'),
+            ('on_war_entered',20901,'country'), ('on_ship_destroyed_victim',489,'country'),
+            ('on_ship_built',490,'ship'),
             ('on_war_exited',128,'country'),
             ('on_war_entered',8,'country'), ('on_space_battle_lost',227,'country')]:
         name = 'sihaiwater.' + str(num)
@@ -950,12 +952,39 @@ def check_vigilance(base, events, effects, triggers):
         'add_resource =','add_modifier =','set_policy =','declare_war =','queue_actions =','set_closed_borders =',
         'set_country_flag = sh_start','any_country =','any_relation =')), 'Civilian objective must be voluntary and local')
     require(events[487],'sh_028_active = yes','is_war_participant = { who = root side = defenders }',
-            'is_war_participant = { who = root side = attackers }', 'sh_front41_war@root days = 540')
-    require(events[489], 'sh_refit28_own = { COUNTRY = root }', 'has_communications = from',
-            'has_war_flag = sh_front41_war@root sh_campaign_opposed = yes')
-    require(events[490], 'sh_refit28_own = { COUNTRY = root.owner }', 'remove_country_flag = sh_front41_build')
+            'is_war_participant = { who = root side = attackers }', 'sh_front209_free = yes',
+            'from = { sh_front209_begin = yes }')
+    ordered(events[20901], 'exists = from is_at_war_with = from', 'sh_front209_free = yes',
+            'count_war = { count = 1 limit = { sh_front209_leader = yes } }',
+            'random_war = { limit = { sh_front209_leader = yes } sh_front209_begin = yes')
+    require(triggers['sh_front209_leader'], 'sh_campaign_opposed = yes',
+            'who = root side = defenders } exists = attacker attacker = { is_same_value = from }',
+            'who = root side = attackers } exists = defender defender = { is_same_value = from }')
+    require(triggers['sh_front209_free'], 'is_difficulty > 2', 'is_nomadic = no',
+            'NOR = { has_country_flag = sh_front41_rest has_country_flag = sh_front41_watch has_country_flag = sh_front41_build }')
+    start = effects['sh_front209_begin']
+    require(start, 'sh_front41_clear = yes', 'sh_front41_watch days = 540',
+            'sh_front41_rest days = 720', 'sh_front41_war@root days = 540',
+            'sh_front64_defender@prev days = 540', 'sh_front64_attacker@prev days = 540',
+            'defender = { is_same_value = root }', 'sh_front41_defence days = 540',
+            'id = sihaiwater.488 days = 90', 'id = sihaiwater.488 days = 45')
+    expect('from =' not in start and 'sh_w30_bind' not in events[20901],
+           'Never interpret a late opposing leader as a war or certify an opening')
+    vote = 'sh_front41_review = yes sh_front209_route = yes'
+    require(events[488], 'sh_front41_retry days = 500','id = sihaiwater.488 days = 210')
+    require(events[489], 'sh_front209_own = { COUNTRY = root }', 'has_communications = from',
+            'has_war_flag = sh_front41_war@root sh_campaign_opposed = yes',
+            'count_war = { count = 1 limit = { sh_campaign_opposed = yes } }',
+            'flag = sh_front41_retry value > 291','id = sihaiwater.488 days = 1')
+    ordered(events[488], 'sh_front41_live = yes', 'NOT = { has_country_flag = sh_front209_decided }',
+            vote, 'flag = sh_front209_decided days = 540','sh_front41_choose = yes')
+    require(effects['sh_front41_clear'], 'remove_country_flag = sh_front209_decided',
+            'remove_country_flag = sh_front209_uncertain')
+    require(events[490], 'sh_front209_own = { COUNTRY = root.owner }', 'remove_country_flag = sh_front41_build',
+            'flag = sh_front209_uncertain days = 150')
     require(events[491], 'has_war_flag = sh_front41_war@root','sh_front41_clear = yes')
-    require(events[492], 'sh_front41_live = yes', 'sh_front41_funded = yes', 'sh150_muster_yard = yes')
+    require(events[492], 'sh_front41_live = yes', 'sh_front41_funded = yes', 'sh150_muster_yard = yes',
+            'sh_front209_route = yes', 'NOT = { has_country_flag = sh_front209_uncertain }')
     require(triggers['sh_front41_review'], 'sh_front41_live = yes', 'sh_front41_funded = yes',
             'sh150_muster_yard = yes')
     require(triggers['sh_front41_funded'],'is_at_war = yes','sh_rationing = no','sh_exhausted = no')
@@ -2789,9 +2818,17 @@ def check_reports(base, local, events, links, ids, docs):
            'set_country_flag = preferred_starbase_weapon_explosive set_ai_starbase_weapon_preference = weapon_type_explosive')
     # The shipyard builds the first stage of a biological hull. Later
     # growth must not close dispatch, readiness or covert bids.
-    for event in (283,438,490,499,565,6393):
+    for event in (283,438,499,565,6393):
         pieces(bodies[event], 'sh_refit28_own = { COUNTRY = root.owner }', 'sh_refit68_new_hull = yes')
-    pieces(bodies[490], 'sh_refit68_new_hull = yes', 'has_war_flag = sh_front41_war@prev',
+    pieces(triggers['sh_front209_own'], 'sh_refit28_own = { COUNTRY = $COUNTRY$ }',
+           'is_ship_size = crisis_corvette', 'is_ship_size = crisis_destroyer', 'is_ship_size = crisis_cruiser',
+           'ship_uses_space_fauna_computers = yes', 'has_ship_owner_type = country',
+           'is_owned_by = $COUNTRY$ is_controlled_by = $COUNTRY$ exists = fleet',
+           'fleet = { sh_refit28_national = { COUNTRY = $COUNTRY$ } }')
+    pieces(triggers['sh_front209_new_hull'], 'sh_refit68_new_hull = yes', 'ship_uses_space_fauna_computers = no',
+           'is_ship_size = space_amoeba', 'is_ship_size = space_whale_3', 'is_ship_size = voidworms_small',
+           'is_ship_size = crystal_ship_small_blue', 'is_ship_size = cutholoids_hatchling')
+    pieces(bodies[490], 'sh_front209_new_hull = yes', 'has_war_flag = sh_front41_war@prev',
            'limit = { has_country_flag = sh_front41_unfilled } remove_country_flag = sh_front41_unfilled')
     pieces(triggers['sh_war39_decline_front'],
            'AND = { has_country_flag = sh_front41_watch has_country_flag = sh_front41_unfilled }')
@@ -3173,7 +3210,10 @@ def check_reports(base, local, events, links, ids, docs):
     pieces(triggers['sh_war76_prepared'],'sh_loss53 = no','sh_posture42_reserve = yes')
     pieces(triggers['sh_posture42_hold'],'has_country_flag = sh_posture42_prepare sh_war76_prepared = no','sh_posture42_can_hold = yes')
     pieces(triggers['sh_posture42_can_repair'],'sh_loss53 = yes')
-    pieces(triggers['sh_loss53'],'sh_front41_loss','sh_refit28_due','sh_refit28_build')
+    pieces(triggers['sh_loss53'],'sh_front41_loss_live = yes','sh_refit28_due','sh_refit28_build')
+    pieces(triggers['sh_war39_keep_support'],'sh_front41_loss_live = yes')
+    pieces(triggers['sh_front41_loss_live'], 'has_country_flag = sh_front41_loss has_country_flag = sh_front41_watch',
+           'has_war_flag = sh_front41_war@prev', 'who = prev side = defenders', 'who = prev side = attackers')
     pieces(war,'sh_posture42_front = no','sh_posture42_accept = { AXIS = guard }')
     # A declined call cannot turn into a new appeal later in the quarter.
     pieces(war,'has_country_flag = sh_aid28_delivery has_country_flag = sh_call44_wait sh_front64_free = yes',

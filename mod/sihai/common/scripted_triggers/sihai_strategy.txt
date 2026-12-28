@@ -351,7 +351,13 @@ sh_fortify = {
             NOR = {
                 has_country_flag = sh_supply_call
                 has_country_flag = sh_service28_replace
-                has_country_flag = sh_front41_build
+                AND = {
+                    has_country_flag = sh_front41_build
+                    sh_front209_route = yes
+                    sh_front41_live = yes
+                    sh_front41_funded = yes
+                    sh150_muster_yard = yes
+                }
                 has_country_flag = sh_hazard39_exposed
                 has_country_flag = sh_posture42_press
                 has_country_flag = sh_posture42_relief

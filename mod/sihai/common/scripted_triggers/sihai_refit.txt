@@ -74,6 +74,42 @@ sh_refit28_own = {
     exists = fleet
     fleet = { sh_refit28_national = { COUNTRY = $COUNTRY$ } }
 }
+# Ship scope, .489 and .490 only. The front accepts national losses of
+# all sizes in the five cloneable fauna families and the three Nemesis
+# mineral ships. Keep these out of postwar same-family receipts.
+sh_front209_own = {
+    OR = {
+        sh_refit28_own = { COUNTRY = $COUNTRY$ }
+        AND = {
+            is_ship_class = shipclass_military
+            OR = {
+                is_ship_size = crisis_corvette
+                is_ship_size = crisis_destroyer
+                is_ship_size = crisis_cruiser
+                ship_uses_space_fauna_computers = yes
+            }
+            has_ship_owner_type = country
+            is_owned_by = $COUNTRY$
+            is_controlled_by = $COUNTRY$
+            exists = fleet
+            fleet = { sh_refit28_national = { COUNTRY = $COUNTRY$ } }
+        }
+    }
+}
+# On ship completion, after sh_front209_own. A larger clone can share
+# its size with a naturally grown animal. Count only the first age band
+# of each family, including the destroyer-sized cutholoid hatchling.
+sh_front209_new_hull = {
+    sh_refit68_new_hull = yes
+    OR = {
+        ship_uses_space_fauna_computers = no
+        is_ship_size = space_amoeba
+        is_ship_size = space_whale_3
+        is_ship_size = voidworms_small
+        is_ship_size = crystal_ship_small_blue
+        is_ship_size = cutholoids_hatchling
+    }
+}
 sh_refit28_command = {
     OR = {
         has_fleet_order = upgrade_design_at_starbase_fleet_order

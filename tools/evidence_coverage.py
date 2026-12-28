@@ -1061,18 +1061,52 @@ def _combat(rows):
 
 def _wartime_front(rows):
     """Match an isolated priority to nearby reads, never infer a ship order."""
-    if not any(msg.startswith(('SIHAI208 FRONT ', 'SIHAI155 READ front_')) for _, msg in rows):
+    if not any(msg.startswith(('SIHAI208 FRONT ', 'SIHAI155 READ front_', 'SIHAI209 ')) for _, msg in rows):
         return []
     actor = r'([^\[\]=\x00-\x1f]+)'
     pick = re.compile('SIHAI FRONT ship priority '+actor)
     snapshot = re.compile('SIHAI208 FRONT (sync|unmanaged|energy|economy|no_push|open) country='+actor)
     read = re.compile('SIHAI155 READ front_(alloys|food|food_war|minerals) country='+actor)
-    close = re.compile('SIHAI FRONT (launch during priority|no launch observed|review uncertain|exit) '+actor)
+    # .491 logs a generic exit for *each* war. Only the extra witness
+    # under the original war flag may close this particular observation.
+    close = re.compile('(?:SIHAI FRONT (launch during priority|no launch observed|review uncertain) '
+                       '|SIHAI209 FRONT watched exit country=)'+actor)
+    decision_log = re.compile('SIHAI209 (BLOCK|FRONT) ([a-z_ ]+) country='+actor)
+    reasons = {
+        'interest':'本土或同盟依据', 'exhaustion':'停止进攻', 'mode':'战时姿态',
+        'recovery':'休整期', 'inactive':'四海未接管', 'nomadic':'游牧', 'war':'战争结束',
+        'difficulty':'难度', 'capacity':'舰容占用', 'energy_income':'能源收入',
+        'energy_stock':'能源库存', 'fatigue':'厌战', 'rationing':'配给', 'runway':'库存续航',
+        'reserve':'已有任务或重置', 'alloys':'合金', 'food':'食物', 'minerals':'矿物',
+        'front':'原战事失效', 'yard':'船坞', 'busy':'另有行动', 'cooldown':'战略冷却',
+        'delivered':'已有交付', 'need':'未满足战损或舰容条件', 'sync':'未同步',
+        'unmanaged':'Stellar 未接管', 'energy':'能源告急', 'economy':'经济危机',
+        'no_push':'未启动战时增产',
+    }
+    decisions, rejected = Counter(), Counter()
+    last_block = None
+    orphan = 0
     pending, starts, gates = {}, {}, Counter()
     observed, delivered = set(), set()
     missing = unmatched = overlap = 0
     for i, (day, msg) in enumerate(rows):
-        if not msg.startswith(('SIHAI FRONT ', 'SIHAI155 READ front_')):
+        if msg.startswith('SIHAI209 '):
+            marker = decision_log.fullmatch(msg)
+            if marker:
+                section, key, country = marker.groups()
+                if section == 'FRONT':
+                    decisions[key] += 1
+                elif key in ('initial', 'revisit'):
+                    decisions[key] += 1
+                    last_block = (day, country, i)
+                elif key.startswith('reason_'):
+                    reason = key[7:]
+                    if last_block != (day, country, i-1) or reason not in reasons:
+                        orphan += 1
+                    else:
+                        rejected[reasons[reason]] += 1
+                        last_block = (day, country, i)
+        if not msg.startswith(('SIHAI FRONT ', 'SIHAI155 READ front_', 'SIHAI209 FRONT watched exit ')):
             continue
         decision = pick.fullmatch(msg)
         lookup = read.fullmatch(msg)
@@ -1113,7 +1147,13 @@ def _wartime_front(rows):
             if (current and day-current[0] < 150 and current[1] in observed
                     and terminal[1] == 'launch during priority'):
                 delivered.add(current[1])
-    return [
+    lines = []
+    if decisions or orphan:
+        lines.append(f"战场归属　参战回调匹配唯一战场 {decisions['joined']}，无法唯一确认 {decisions['unbound']}。战损提前复议 {decisions['loss review']}，提前检查仍需等待 {decisions['still waiting']}。太空生物成长或完工难区分 {decisions['ambiguous fauna']}。")
+        lines.append(f"未进入选择　首议 {decisions['initial']}，复查 {decisions['revisit']}。各项原因可重合，未关联 {orphan} 条。")
+        if rejected:
+            lines.append('未满足条件　'+'、'.join(f'{label} {n}' for label,n in rejected.most_common())+'。')
+    return lines + [
         f"战时补舰　决定时可随 Stellar 增产 {gates['open']}，未见战时增产 {gates['no_push']}，能源或经济告急 {gates['energy']+gates['economy']}，未同步或未接管 {gates['sync']+gates['unmanaged']}，缺少相邻记录 {missing}。",
         f"按国名关联　前 32 天读到预算的决定 {len(observed)} 次，其中随后在优先期内有军舰完工 {len(delivered)} 次。同名窗口重叠 {overlap} 次，未关联读取 {unmatched} 条。完工可能来自旧订单。"
     ]

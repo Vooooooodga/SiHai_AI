@@ -2241,7 +2241,14 @@ sh_posture42_can_guard = {
     check_variable = { which = sh_mode30 value = 5 }
 }
 sh_loss53 = {
-    OR = { has_country_flag = sh_front41_loss AND = { is_at_war = yes has_country_flag = sh_war39_rebuild } has_country_flag = sh_refit28_loss has_country_flag = sh_refit28_due has_country_flag = sh_refit28_upgrade has_country_flag = sh_refit28_build }
+    OR = {
+        sh_front41_loss_live = yes
+        AND = { is_at_war = yes has_country_flag = sh_war39_rebuild }
+        has_country_flag = sh_refit28_loss
+        has_country_flag = sh_refit28_due
+        has_country_flag = sh_refit28_upgrade
+        has_country_flag = sh_refit28_build
+    }
 }
 sh_posture42_front = {
     sh_war_load = no

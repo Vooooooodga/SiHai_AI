@@ -116,6 +116,8 @@
 
 `script_push_samples[].deferred_review` 只认紧挨同日同国编号样本的 `SIHAI207 REVIEW market` 或 `final`。不从前一天的记录推断今日的防御对象。普通日期若所有样本已明确撤销，原生端可能省略空批次，`script_withdrawals[].batch_recorded` 保留是否见到批次。若整局只有撤销且没有原生样本，`run_check.status=no_native_sample` 表示无法核对两端身份，不作跨日志归属。
 
+下一批待处理请求的复查要同时核对付款国、当批国家数量、待处理请求和配对总数。`RECHECK` 与同批 `COUNTRY` 或 `BATCH` 矛盾时不认定交接成功。两次已记录的批次之间若缺少开局或年度必记批次，单列为未知。缺记录无法判断订单去向。
+
 每日样本号 `slot` 与 `existing_pair.demand_slot` 用途不同。后者是舰型需求槽，对应 `pending_identifiers.slot`。即使日期、付款国、队列和设计吻合，也不能把游戏自行下达的订单认领为四海的新订单。
 
 `planner` 只在单次评估模式下提供。调用没有返回时保留 `attempt_without_return`。只有两端记录一致且原生回调报告新增了请求和需求扣减，才列 `pending_list_only`，设计、队列及需求槽标识留供追踪。它不能证明已提交船坞、已扣款或已交付。退出码缺失单列。新版报告工具尚未运行。

@@ -128,11 +128,19 @@ FRONT_BUDGETS = (
     ('stellarai_wartime_food_budget', 'food_war', 'stellarai_wartime_food_ships', 'food'),
 )
 FRONT_LIMITS = (
+    ('sync', 'has_country_flag = sh_stellar79'),
     ('unmanaged', 'stellarai_managed_empire = yes'),
     ('energy', 'stellarai_energy_critical = no'),
     ('economy', 'stellarai_economic_crisis = no'),
     ('no_push', 'stellarai_war_fleet_push = yes'),
 )
+
+
+def front_route():
+    # Open only when the four billable entries are installed together.
+    # The same admission applies to spending, approval and the day-145
+    # review. A failed review cannot become a lesson about productivity.
+    return 'sh_front209_route = {\n    '+'\n    '.join(rule for _, rule in FRONT_LIMITS)+'\n}'
 
 
 def front_modifier(navy):
@@ -141,12 +149,11 @@ def front_modifier(navy):
     # Requiring it to stop would make the front bid unreachable. Its
     # routine readiness boost already excludes war push. Both active food
     # rows share this bid: 1.25*(base + wartime), not two multipliers.
-    limits = ' '.join(term for _, term in FRONT_LIMITS)
     return ('modifier = { factor = 1.25 has_country_flag = sh_front41_build '
-            'has_global_flag = sh_runtime40_ready has_country_flag = sh_stellar79 '
+            'has_global_flag = sh_runtime40_ready '
             'is_ai = yes is_same_value = root is_at_war = yes '
             'NOT = { has_country_flag = sh_front41_delivered } '
-            f'stellarai_{navy}_navy = yes {limits} '
+            f'stellarai_{navy}_navy = yes sh_front209_route = yes '
             'sh_front41_live = yes sh_front41_funded = yes sh150_muster_yard = yes }')
 
 
@@ -260,6 +267,7 @@ def prepare(base):
         source = raw.decode('utf-8-sig').replace('\r\n', '\n')
         if rel == ROUTE:
             need(source.count('sh166_') == 1 and
+                 compact(block(source, 'sh_front209_route')) == 'sh_front209_route={always=no}' and
                  compact(block(source, 'sh166_bid_open')) == 'sh166_bid_open={always=no}',
                  'Review reserve admission before installing budgets')
         else:
@@ -307,7 +315,8 @@ def prepare(base):
              'stellarai_mineral_navy=yes' in mineral_push
          and 'sh166_push_live=yes' in mineral_push,
          'Review the single reserve and secondary mineral spending gate')
-    stage(ROUTE, (('sh166_bid_open', lambda old: rules.rstrip()),))
+    stage(ROUTE, (('sh166_bid_open', lambda old: rules.rstrip()),
+                  ('sh_front209_route', lambda old: front_route())))
     for leaf, resource, key, navy in FRONT_BUDGETS:
         data = updates[base/'common/ai_budget'/(leaf+'.txt')].decode('utf-8-sig')
         ships = block(data, key)

@@ -261,6 +261,34 @@ sh_front64_interest = {
     }
 }
 
+# Opening and late participation share one national watch and cooldown.
+sh_front209_free = {
+    is_difficulty > 2
+    is_nomadic = no
+    NOR = {
+        has_country_flag = sh_front41_rest
+        has_country_flag = sh_front41_watch
+        has_country_flag = sh_front41_build
+    }
+}
+# WAR during on_war_entered. FROM is a country. An enemy participating
+# in another war as an ally is not its opposing leader.
+sh_front209_leader = {
+    sh_campaign_opposed = yes
+    OR = {
+        AND = {
+            is_war_participant = { who = root side = defenders }
+            exists = attacker
+            attacker = { is_same_value = from }
+        }
+        AND = {
+            is_war_participant = { who = root side = attackers }
+            exists = defender
+            defender = { is_same_value = from }
+        }
+    }
+}
+
 # National ship eligibility and yard availability are checked at the
 # decision. The selected war and relationship can change before delivery.
 sh_front41_funded = {
@@ -677,6 +705,20 @@ sh_war39_decline_front = {
     }
 }
 
+# A late loss can outlast the opening watch. Game rules supply THIS,
+# so bind the war to the country entering any_war, even when ROOT differs.
+sh_front41_loss_live = {
+    has_country_flag = sh_front41_loss
+    has_country_flag = sh_front41_watch
+    any_war = {
+        has_war_flag = sh_front41_war@prev
+        OR = {
+            is_war_participant = { who = prev side = defenders }
+            is_war_participant = { who = prev side = attackers }
+        }
+    }
+}
+
 # Restrict early withdrawal only during a live bilateral aid watch.
 # No target is supplied, so ambiguity (more than one war) releases the
 # veto. A fresh home threat, loss or supply problem releases it too.
@@ -704,7 +746,7 @@ sh_war39_keep_support = {
         has_country_flag = sh_home_breached
         has_country_flag = sh_hazard39_exposed
         has_country_flag = sh_war39_rebuild
-        has_country_flag = sh_front41_loss
+        sh_front41_loss_live = yes
         has_country_flag = sh_hit_unknown
         has_country_flag = sh_edge_gap
         sh_special_danger = yes

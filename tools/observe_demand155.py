@@ -7,7 +7,7 @@ samples a minimum must never execute the reader attached to ai_ship_data.
 from collections import Counter
 import re
 
-from prepare_dpe46 import block, need
+from prepare_dpe46 import block, compact, need, read
 from prepare_hull138 import SOURCES, CAPITAL, _modifier
 from prepare_stellar90 import intel_factors, patrol_factor
 
@@ -95,11 +95,65 @@ def front_decision(mod):
          and 'SIHAI208 FRONT ' not in text, 'Review original front decision')
     def note(reason):
         return 'log = "SIHAI208 FRONT '+reason+r' country=\\[Root.GetName]"'
-    gates = (('sync', 'has_country_flag = sh_stellar79'), *FRONT_LIMITS)
     cases = ['if = { limit = { NOT = { '+rule+' } } '+note(key)+' }'
-             for key, rule in gates]
+             for key, rule in FRONT_LIMITS]
     trace = '\n            else_'.join(cases)+'\n            else = { '+note('open')+' }'
     path.write_text(text.replace(mark, mark+'\n            '+trace, 1), encoding='utf-8')
+
+
+def front_blockers(mod):
+    """Explain failed hearings using the actual conditions, with no extra vote."""
+    from observe_reserve166 import _terms
+    from prepare_eed80 import event_spans
+    from prepare_reserve166 import FRONT_LIMITS, ROUTE, front_route
+    path = mod/'events/sihai_campaign.txt'
+    text = read(mod, 'events/sihai_campaign.txt')
+    if 'sihaiwater.20901' not in text:
+        return
+    rules = read(mod, 'common/scripted_triggers/sihai_campaign.txt')
+    need(path.stat().st_nlink == 1 and 'SIHAI209 BLOCK ' not in text and
+         compact(block(read(mod, ROUTE), 'sh_front209_route')) == compact(front_route()),
+         'Review installed wartime conditions')
+    # Each top-level clause must have exactly one label. Read the amounts,
+    # thresholds and logical groups from the assembled campaign itself.
+    labels = {
+        'OR={has_country_flag=sh_ground_alert': 'interest', 'sh_front39_limit=': 'exhaustion',
+        'sh_mode30_war=': 'mode', 'OR={NOT={has_country_flag=sh_stage48_recover': 'recovery',
+        'sh_028_active=': 'inactive', 'is_nomadic=': 'nomadic', 'is_at_war=': 'war',
+        'is_difficulty>': 'difficulty', 'used_naval_capacity_percent<': 'capacity',
+        'resource_income_compare={resource=energy': 'energy_income',
+        'has_resource={type=energy': 'energy_stock', 'sh_exhausted=': 'fatigue',
+        'sh_rationing=': 'rationing', 'OR={AND={has_country_flag=sh_ground_alert': 'runway',
+        'NOR={has_country_flag=sh_reset': 'reserve', 'OR={sh166_alloy=': 'alloys',
+        'OR={sh166_food=': 'food', 'OR={sh166_needs_minerals=': 'minerals',
+        'sh_front41_live=': 'front', 'sh150_muster_yard=': 'yard', 'sh_free=': 'busy',
+        'NOT={has_country_flag=sh_strategy_rest': 'cooldown',
+        'NOT={has_country_flag=sh_front41_delivered': 'delivered',
+        'OR={has_country_flag=sh_front41_loss': 'need',
+    }
+    terms = _terms(block(rules, 'sh_front41_review'))
+    need(terms.count('sh_front41_funded = yes') == 1, 'Review war funding source')
+    failures = []
+    for term in [s for s in terms if s != 'sh_front41_funded = yes'] + _terms(block(rules, 'sh_front41_funded')):
+        keys = [k for k in labels if compact(term).startswith(k)]
+        need(len(keys) == 1, 'Unclassified war funding rule '+term)
+        failures.append((labels.pop(keys[0]), term))
+    need(not labels, 'Missing war funding rules '+str(labels))
+    condition = 'sh_front41_review = yes sh_front209_route = yes'
+    [(a,b)] = [(a,b) for key,_,a,b in event_spans(text) if key == 'sihaiwater.488']
+    body = text[a:b]
+    need(body.count(condition) == 1 and body.count('immediate = {') == 1,
+         'Review wartime hearing')
+    trace = ['if = { limit = { NAND = { '+condition+' } }',
+             '    if = { limit = { has_country_flag = sh_front41_retry } '
+             'log = "SIHAI209 BLOCK revisit country=[Root.GetName]" }',
+             '    else = { log = "SIHAI209 BLOCK initial country=[Root.GetName]" }']
+    for reason, predicate in failures + list(FRONT_LIMITS):
+        trace.append('    if = { limit = { NOT = { '+predicate+' } } '
+                     'log = "SIHAI209 BLOCK reason_'+reason+' country=[Root.GetName]" }')
+    trace.append('}')
+    body = body.replace('immediate = {', 'immediate = {\n        '+'\n        '.join(trace), 1)
+    path.write_text(text[:a]+body+text[b:], encoding='utf-8')
 
 
 def expansion_sites(text, life):
@@ -213,6 +267,7 @@ def instrument(mod):
     fronts=front_sites(mod, reserve)
     refit=(('sh_refit28_build',90),)
     if fronts:
+        front_blockers(mod)
         front_decision(mod)
         for leaf, (label, _, marker, windows) in fronts.items():
             path = common/'ai_budget'/(leaf+'.txt')

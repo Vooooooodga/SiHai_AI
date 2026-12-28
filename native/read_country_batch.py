@@ -668,6 +668,40 @@ def planner_receipt(lines, mode, rows, batches, script, issues, unknown, schema=
             "skipped": dict(skipped), "refusals": refusals, "unexplained_grant_ticks": missing}
 
 
+def unreported_stellar_limit(batch, countries):
+    # Only Stellar countries can contribute pairs or ministers without a
+    # COUNTRY row. Each grant already accounts for one Stellar country.
+    return min(batch["sets"] - len(countries), batch["stellar"] - batch["grants"])
+
+
+def recheck_country(batch, countries, payer, missing, pairs):
+    """Account for the payer in the same pass that produced the batch."""
+    if missing in ("gap", "context"):
+        return None
+    reported = [r for r in countries if r["country"] == payer]
+    remaining = batch["sets"] - len(countries)
+    if missing == "payer":
+        # The native count was zero OR greater than one. Only a full
+        # roster rules out another occurrence of the handle.
+        if len(reported) == 1 and remaining == 0:
+            raise ValueError
+        return None
+    if len(reported) > 1 or (not reported and remaining <= 0):
+        raise ValueError
+    if reported:
+        if missing == "unreadable" and reported[0]["valid"]:
+            raise ValueError
+        return reported[0]
+    if missing != "witness":
+        # A witnessed read without a probe consumed one unreported
+        # Stellar position. An unreadable list contributes zero pairs.
+        extra = unreported_stellar_limit(batch, countries) - 1
+        known = sum(r["original_pairs"] for r in countries) + pairs
+        if not known <= batch["original_pairs"] <= known + 128 * extra:
+            raise ValueError
+    return None
+
+
 def next_inbox(receipt, message, schema, rows, batches, issues, unknown):
     """Compare the immediate subsequent sample only. Never infer settlement."""
     if not receipt or receipt["returned"] != "pending_pair":
@@ -694,6 +728,8 @@ def next_inbox(receipt, message, schema, rows, batches, issues, unknown):
                     or batch["sets"] != batch["count"] else None)
         if expected != (mark[4] if mark[4] in ("gap", "context") else None):
             raise ValueError
+        counts = None if mark[4] else tuple(map(unsigned, mark.groups()[7:12]))
+        row = recheck_country(batch, rows.get(tick, []), payer, mark[4], counts[2] if counts else 0)
         if mark[4]:
             unknown.append(f"tick {tick}: next inbox unavailable ({mark[4]})")
             return {"tick": tick, "status": "unavailable", "reason": mark[4]}
@@ -702,17 +738,13 @@ def next_inbox(receipt, message, schema, rows, batches, issues, unknown):
         if (len(origin) != 1 or origin[0].get("run") != mark[13]
                 or key != receipt["pending_identifiers"]):
             raise ValueError
-        total, builds, pairs, similar, exact = map(unsigned, mark.groups()[7:12])
+        total, builds, pairs, similar, exact = counts
         if (not pending_counts(True, total, builds, pairs) or pairs > batch["original_pairs"]
                 or not exact <= similar <= builds or exact > pairs):
             raise ValueError
         # A new script sample is not required. If there is one, both
         # records came from exactly the same read and must agree.
-        known_other = 0
-        for row in rows.get(tick, []):
-            if row["country"] != payer:
-                known_other += row["original_pairs"]
-                continue
+        if row is not None:
             if (not row["valid"] or (total, builds, pairs) !=
                     (row["original_pending"], row["original_builds"], row["original_pairs"])):
                 raise ValueError
@@ -722,8 +754,6 @@ def next_inbox(receipt, message, schema, rows, batches, issues, unknown):
                 if (exact != int(design_match and existing["demand_slot"] == key["slot"])
                         or not int(design_match) <= similar <= builds - int(not design_match)):
                     raise ValueError
-        if pairs + known_other > batch["original_pairs"]:
-            raise ValueError
         status = ("empty" if not total else "no_matching_build" if not similar else
                   "repeated_design_queue" if similar > 1 else
                   "matching_pair" if exact else "build_without_matching_pair")
@@ -832,16 +862,19 @@ def report(root):
         if bool(p.get("peer_ticket")) != (mandates["version"] in (2, 3) and p["purpose"] == "response"):
             issues.append(f"tick {p['tick']} slot {p['slot']}: missing or unexpected defence ticket")
     script, probes, withdrawals = outstanding(issued, probes, rows, issues)
-    closed_ticks = set()
+    closed_slots = set()
     for withdrawal in withdrawals:
         withdrawal["batch_recorded"] = withdrawal["tick"] in batches
         if not withdrawal["conflict"]:
-            closed_ticks.add(withdrawal["tick"])
+            closed_slots.add((withdrawal["tick"], withdrawal["slot"]))
+    closed_ticks = {tick for tick, _ in closed_slots}
     if any(p["state"] == "unexplained" for p in pushes):
         unknown.append("Mobilization sample without an authorization or a recorded reason")
     script_motives = defaultdict(Counter)
+    # A contested withdrawal stays outstanding, including its purpose.
     for push in pushes:
-        if push["state"] == "authorized" and push["purpose"] and not push["withdrawn"]:
+        if (push["state"] == "authorized" and push["purpose"]
+                and (push["tick"], push["slot"]) not in closed_slots):
             script_motives[push["tick"]][push["purpose"]] += 1
     if script_motives and not mandates["version"]:
         issues.append("Script purposes without native mandate support")
@@ -861,7 +894,22 @@ def report(root):
     samples, vetoes = [], []
     totals = Counter()
     mismatches = []
-    for tick in sorted(set(script) | set(rows) | set(batches)):
+    ticks = sorted(set(script) | set(rows) | set(batches))
+    # A silent tick between batches may mean the callback never ran.
+    # Report holes in the early/annual series without extending the run
+    # or iterating over a potentially very large native tick interval.
+    if batches:
+        first, last = min(batches), max(batches)
+        for left, right in zip(ticks, ticks[1:]):
+            if left < first or right > last:
+                continue
+            early = max(0, min(12, right) - left - 1)
+            annual = (right - 1) // 360 - left // 360
+            if early or annual:
+                start = left + 1 if early else (left // 360 + 1) * 360
+                unknown.append(f"tick {start}: missing BATCH in gap between ticks {left} and {right}"
+                               f" ({early} early, {annual} annual)")
+    for tick in ticks:
         countries = rows.get(tick, [])
         batch = batches.get(tick)
         expected = script.get(tick, Counter())
@@ -913,9 +961,7 @@ def report(root):
                     or countries or any(expected.values())):
                 issues.append(f"tick {tick}: missing BATCH")
         else:
-            # Only unreported Stellar countries can add ministers or pairs.
-            # Every grant already accounts for one reported Stellar country.
-            extra = min(batch["sets"] - len(countries), batch["stellar"] - batch["grants"])
+            extra = unreported_stellar_limit(batch, countries)
             ministers = sum(r["minister"] for r in countries)
             pairs = sum(r["original_pairs"] for r in countries)
             if (not 1 <= batch["count"] <= 4096 or batch["stellar"] > batch["sets"]

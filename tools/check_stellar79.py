@@ -939,8 +939,8 @@ def check_private(entries,order):
     route=entries['mod/sihai_local80/'+ROUTE].decode()
     for layer in paths:
         staged=masked(entries['mod/'+layer+'/'+ROUTE].decode('utf-8-sig'))
-        need(compact(one(staged,'sh166_bid_open')) == 'always = no',
-             'Reserve admission requires the final ship and buffer budgets in '+layer)
+        need(all(compact(one(staged,key)) == 'always = no' for key in ('sh166_bid_open','sh_front209_route')),
+             'Naval admission requires the final ship and buffer budgets in '+layer)
     check_fleet_evidence(route, {path[len('mod/sihai_local80/'):]:data.decode('utf-8-sig')
                                  for path,data in entries.items()
                                  if path.startswith('mod/sihai_local80/'+BUDGET+'/') and path.endswith('.txt')})

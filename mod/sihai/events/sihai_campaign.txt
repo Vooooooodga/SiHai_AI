@@ -171,9 +171,7 @@ country_event = {
         else = { log = "SIHAI FRONT unknown role [Root.GetName]" }
         if = {
             limit = {
-                is_difficulty > 2
-                is_nomadic = no
-                NOT = { has_country_flag = sh_front41_rest }
+                sh_front209_free = yes
                 from = {
                     OR = {
                         is_war_participant = { who = root side = defenders }
@@ -181,49 +179,77 @@ country_event = {
                     }
                 }
             }
-            sh_front41_clear = yes
-            # The previous yard review is useful during recovery only.
-            # It is not evidence of a failure on this new front.
-            remove_country_flag = sh_front41_unfilled
-            from = { set_timed_war_flag = { flag = sh_front41_war@root days = 540 } }
-            set_timed_country_flag = { flag = sh_front41_watch days = 540 }
-            set_timed_country_flag = { flag = sh_front41_rest days = 720 }
-            if = {
-                limit = { exists = from.defender from = { is_war_participant = { who = root side = defenders } } }
-                from.defender = { from = { set_timed_war_flag = { flag = sh_front64_defender@prev days = 540 } } }
-                if = {
-                    limit = { is_same_value = from.defender }
-                    set_timed_country_flag = { flag = sh_front41_defence days = 540 }
-                }
-            }
-            else_if = {
-                limit = { exists = from.attacker from = { is_war_participant = { who = root side = attackers } } }
-                from.attacker = { from = { set_timed_war_flag = { flag = sh_front64_attacker@prev days = 540 } } }
-            }
-            if = {
-                limit = { OR = { is_democratic_authority = yes has_valid_civic = civic_parliamentary_system } }
-                country_event = { id = sihaiwater.488 days = 90 }
-            }
-            else = { country_event = { id = sihaiwater.488 days = 45 } }
+            from = { sh_front209_begin = yes }
         }
     }
 }
+# Unlike .487, this hook identifies an opposing leader, not a war.
+# Joining an ongoing conflict never certifies a planned declaration.
+country_event = {
+    id = sihaiwater.20901
+    hide_window = yes
+    is_triggered_only = yes
+    trigger = {
+        sh_028_active = yes
+        exists = from
+        is_at_war_with = from
+    }
+    immediate = {
+        remove_country_flag = sh_restore39_due
+        remove_country_flag = sh_restore64_due
+        if = {
+            limit = { sh_front209_free = yes }
+            if = {
+                limit = { count_war = { count = 1 limit = { sh_front209_leader = yes } } }
+                random_war = {
+                    limit = { sh_front209_leader = yes }
+                    sh_front209_begin = yes
+                    log = "SIHAI209 FRONT joined country=[Root.GetName]"
+                }
+            }
+            else = { log = "SIHAI209 FRONT unbound country=[Root.GetName]" }
+        }
+    }
+}
+# Keep the original 210-day callback and its 500-day marker, including
+# in existing saves. At the scheduled review 290 days are left. An earlier
+# callback can only come from a first loss after the initial hearing.
 country_event = {
     id = sihaiwater.488
     hide_window = yes
     is_triggered_only = yes
-    trigger = { has_global_flag = sh_runtime40_ready sh_front41_live = yes }
+    trigger = {
+        has_global_flag = sh_runtime40_ready
+        sh_front41_live = yes
+        NOT = { has_country_flag = sh_front209_decided }
+        NOT = { has_country_flag = sh_front41_delivered }
+    }
     immediate = {
-        if = { limit = { sh_front41_review = yes } sh_front41_choose = yes }
-        else_if = {
-            limit = {
-                NOT = { has_country_flag = sh_front41_retry }
-                NOT = { has_country_flag = sh_front41_delivered }
-                is_difficulty > 3
+        if = {
+            limit = { sh_front41_review = yes sh_front209_route = yes }
+            if = {
+                limit = {
+                    has_country_flag = sh_front41_retry
+                    timed_flag_days_left = { flag = sh_front41_retry value > 290 }
+                }
+                log = "SIHAI209 FRONT loss review country=[Root.GetName]"
             }
+            # A decision to keep the old allocation also consumes the vote.
+            set_timed_country_flag = { flag = sh_front209_decided days = 540 }
+            sh_front41_choose = yes
+        }
+        else_if = {
+            limit = { NOT = { has_country_flag = sh_front41_retry } is_difficulty > 3 }
             set_timed_country_flag = { flag = sh_front41_retry days = 500 }
             country_event = { id = sihaiwater.488 days = 210 }
             log = "SIHAI FRONT revisit once [Root.GetName]"
+        }
+        else_if = {
+            limit = {
+                has_country_flag = sh_front41_retry
+                timed_flag_days_left = { flag = sh_front41_retry value > 290 }
+            }
+            log = "SIHAI209 FRONT still waiting country=[Root.GetName]"
         }
         else = { log = "SIHAI FRONT no opening [Root.GetName]" }
     }
@@ -238,7 +264,7 @@ country_event = {
         NOT = { has_country_flag = sh_front41_loss }
         sh_028_active = yes
         exists = fromfrom
-        fromfrom = { sh_refit28_own = { COUNTRY = root } }
+        fromfrom = { sh_front209_own = { COUNTRY = root } }
         exists = from
         has_communications = from
         is_at_war_with = from
@@ -250,6 +276,20 @@ country_event = {
     immediate = {
         set_timed_country_flag = { flag = sh_front41_loss days = 540 }
         log = "SIHAI FRONT national hull lost [Root.GetName] / [From.GetName]"
+        if = {
+            limit = {
+                is_difficulty > 3
+                has_country_flag = sh_front41_retry
+                timed_flag_days_left = { flag = sh_front41_retry value > 291 }
+                NOR = {
+                    has_country_flag = sh_front209_decided
+                    has_country_flag = sh_front41_delivered
+                    has_country_flag = sh_front41_build
+                }
+            }
+            # Do not inspect the yard or draw a bid inside a destruction callback.
+            country_event = { id = sihaiwater.488 days = 1 }
+        }
     }
 }
 ship_event = {
@@ -273,11 +313,24 @@ ship_event = {
             }
             sh_028_active = yes
         }
-        sh_refit28_own = { COUNTRY = root.owner }
-        sh_refit68_new_hull = yes
+        sh_front209_own = { COUNTRY = root.owner }
+        OR = {
+            sh_front209_new_hull = yes
+            AND = {
+                ship_uses_space_fauna_computers = yes
+                owner = { has_country_flag = sh_front41_build NOT = { has_country_flag = sh_front209_uncertain } }
+            }
+        }
     }
     immediate = {
-        owner = {
+        # Direct cloning of an older animal can look like growth. Neither
+        # award a delivery nor later penalize a possible unobserved launch.
+        if = {
+            limit = { sh_front209_new_hull = no }
+            owner = { set_timed_country_flag = { flag = sh_front209_uncertain days = 150 } }
+            log = "SIHAI209 FRONT ambiguous fauna country=[Root.Owner.GetName]"
+        }
+        else = { owner = {
             # The front tracks national output of any military family.
             # Only .283 can record a replacement of the lost family.
             if = {
@@ -306,7 +359,7 @@ ship_event = {
                 }
                 else = { log = "SIHAI FRONT launch outside priority [Root.Owner.GetName]" }
             }
-        }
+        } }
     }
 }
 country_event = {
@@ -362,6 +415,7 @@ country_event = {
             # The leader markers are shared by that side. Leaving removes
             # only this participant's watch, never an ally's authority.
             from = { remove_war_flag = sh_front41_war@root }
+            log = "SIHAI209 FRONT watched exit country=[Root.GetName]"
             sh_front41_clear = yes
         }
     }
@@ -374,7 +428,11 @@ country_event = {
     immediate = {
         remove_country_flag = sh_front41_build
         if = {
-            limit = { is_difficulty > 3 sh_front41_funded = yes sh150_muster_yard = yes }
+            limit = {
+                is_difficulty > 3 sh_front41_funded = yes sh150_muster_yard = yes
+                sh_front209_route = yes
+                NOT = { has_country_flag = sh_front209_uncertain }
+            }
             set_timed_country_flag = { flag = sh_front41_unfilled days = 1800 }
             log = "SIHAI FRONT no launch observed [Root.GetName]"
         }

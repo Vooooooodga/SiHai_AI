@@ -198,10 +198,43 @@ sh_campaign_observe = {
 sh_front41_clear = {
     remove_country_flag = sh_front41_watch
     remove_country_flag = sh_front41_retry
+    remove_country_flag = sh_front209_decided
     remove_country_flag = sh_front41_defence
     remove_country_flag = sh_front41_loss
     remove_country_flag = sh_front41_build
     remove_country_flag = sh_front41_delivered
+    remove_country_flag = sh_front209_uncertain
+}
+# WAR with country ROOT in both entry hooks. Do not use FROM here:
+# opening and later joining supply different types. Record the current
+# principal on the participant's side without giving the ally its role.
+sh_front209_begin = {
+    root = {
+        sh_front41_clear = yes
+        remove_country_flag = sh_front41_unfilled
+        set_timed_country_flag = { flag = sh_front41_watch days = 540 }
+        set_timed_country_flag = { flag = sh_front41_rest days = 720 }
+    }
+    set_timed_war_flag = { flag = sh_front41_war@root days = 540 }
+    if = {
+        limit = { exists = defender is_war_participant = { who = root side = defenders } }
+        defender = { prev = { set_timed_war_flag = { flag = sh_front64_defender@prev days = 540 } } }
+        if = {
+            limit = { defender = { is_same_value = root } }
+            root = { set_timed_country_flag = { flag = sh_front41_defence days = 540 } }
+        }
+    }
+    else_if = {
+        limit = { exists = attacker is_war_participant = { who = root side = attackers } }
+        attacker = { prev = { set_timed_war_flag = { flag = sh_front64_attacker@prev days = 540 } } }
+    }
+    root = {
+        if = {
+            limit = { OR = { is_democratic_authority = yes has_valid_civic = civic_parliamentary_system } }
+            country_event = { id = sihaiwater.488 days = 90 }
+        }
+        else = { country_event = { id = sihaiwater.488 days = 45 } }
+    }
 }
 sh_front41_choose = {
     if = {
@@ -235,7 +268,6 @@ sh_front41_choose = {
             modifier = { factor = 1.2 is_imperial_authority = yes }
             modifier = { factor = 1.25 is_pacifist = yes has_country_flag = sh_front41_defence }
             modifier = { factor = 0.6 is_subject = yes NOT = { has_country_flag = sh_front41_defence } }
-            modifier = { factor = 0.55 is_difficulty > 3 has_country_flag = sh_front41_unfilled }
             sh_strategy_spend = yes
             set_timed_country_flag = { flag = sh_front41_build days = 150 }
             country_event = { id = sihaiwater.492 days = 145 }

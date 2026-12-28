@@ -1384,6 +1384,10 @@ def check_scopes(mod, docs, base, profile=None, collection=None):
                 raise ValueError('No verified market write/read for '+marker)
             absent.discard(item)
         trend_checks={'sh159_clear','sh159_ports','sh159_patrol'}
+        if 'sh_front209_free' in defs:
+            # The core trigger is a stub. Inspect the actual Stellar
+            # conditions used for admission, spending and the yard review.
+            trend_checks.add('sh_front209_route')
         for name,body,_ in statements(folder/'scripted_triggers','sihai_mask80_route.txt'):
             if name.startswith('sh149_') or name in trend_checks:
                 trend_checks.discard(name)
