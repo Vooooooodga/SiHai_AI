@@ -110,6 +110,76 @@ def _valid(name):
     return name and not any(c in name for c in '[]\r\n') and ' / ' not in name
 
 
+def _prewar_votes(rows):
+    """One ordered assessment and vote per directed pair and game day."""
+    assessments = dict(caution='谨慎降权', opening='机会加权', neutral='未调整', unknown='协定情报不明')
+    votes = dict(commit='确认动员计划', defer='延后复核', decline='放弃')
+    categories = {'ASSESS': assessments, 'VOTE': votes}
+    terms, groups = {}, defaultdict(list)
+    invalid = 0
+    for i, (day, msg) in enumerate(rows):
+        if i and msg.startswith(('SIHAI START ', 'SIHAI NATIVE RESUME ')):
+            # The normal reader already selects the last campaign segment.
+            terms.clear()
+            groups.clear()
+            invalid = 0
+            continue
+        if not msg.startswith(('SIHAI198 ', 'SIHAI130 TERMS ')):
+            continue
+        fields = msg.split(' ', 3)
+        pair = tuple(fields[-1].split(' / '))
+        if (len(fields) != 4 or len(pair) != 2 or pair[0] == pair[1] or
+                any(not _valid(n) or n.strip() != n or n in ('<gone>', '不明帝国', 'Unknown Empire') for n in pair)):
+            invalid += msg.startswith('SIHAI198 ')
+            continue
+        source, kind, state, _ = fields
+        if source == 'SIHAI130':
+            if state == 'current':
+                terms[pair] = day, i
+            elif state in ('still_unknown', 'ineligible', 'deferred', 'cancelled'):
+                terms.pop(pair, None)
+            continue
+        # Snapshot before assessment. A later same-day review must not be
+        # attributed backwards, or replace a withdrawn report mid-vote.
+        groups[day, pair].append((kind, state, terms.get(pair)))
+    if not groups and not invalid:
+        return []
+    results = defaultdict(Counter)
+    missing_assess = missing_vote = ambiguous = 0
+    recent, examples = Counter(), {}
+    for (day, pair), records in groups.items():
+        kinds = [kind for kind, _, _ in records]
+        if any(state not in categories.get(kind, ()) for kind,state,_ in records):
+            ambiguous += 1
+        elif kinds == ['ASSESS']:
+            missing_vote += 1
+        elif kinds == ['VOTE']:
+            missing_assess += 1
+        elif kinds != ['ASSESS', 'VOTE']:
+            ambiguous += 1
+        else:
+            (_, assessment, before), (_, vote, after) = records
+            results[assessment][vote] += 1
+            reviewed = before and before == after and 0 <= day-before[0] < 360
+            if reviewed:
+                recent[assessment] += 1
+            # Keep the first example of each condition, preferring one
+            # with a recent named review over one with an unknown source.
+            if assessment not in examples or (reviewed and recent[assessment] == 1):
+                notes = f'，{_date(before[0])} 有同向调查复核' if reviewed else ''
+                examples[assessment] = f'{_date(day)} {pair[0]} → {pair[1]}，{votes[vote]}{notes}'
+    lines = [f'战前表决按同日同向唯一记录配对。缺评估 {missing_assess} 组，缺表决 {missing_vote} 组，'
+             f'重复、顺序或类别有歧义 {ambiguous} 组，格式或身份不明 {invalid} 条。']
+    for key, label in assessments.items():
+        if key in results:
+            lines.append('战前评估　'+label+'　'+_counts({v: results[key][k] for k,v in votes.items()})
+                         +f'。其中近期复核 {recent[key]} 次。例　{examples[key]}。')
+    if results:
+        lines.append('近期复核指评估前不足 360 天，同向调查曾确认协定情报有效。国名可能重复或更改。'
+                     '表决时情报可能已过期。不能据此确认情报来源、调查改变了表决结果或实际开战。')
+    return lines
+
+
 def _defence(rows):
     """Pair decisions only within this campaign. Reads identify the country,
     not the neighbour. They cannot be assigned when its windows overlap."""
@@ -427,5 +497,6 @@ def report(rows: list[tuple[int, str]]) -> list[str]:
     if evidence:
         lines.append('年度快照仅表示当时状态。逐邻国初检和复查各记首项障碍，同一次筛选可在两处出现。')
     lines.extend(ship_targets(msg for _, msg in rows))
+    lines.extend(_prewar_votes(rows))
     lines.extend(_defence(rows))
     return lines

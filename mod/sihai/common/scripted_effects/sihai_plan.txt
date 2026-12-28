@@ -1419,6 +1419,10 @@ sh_w30_plan = {
                             }
                         }
                         modifier = { factor = 0.45 has_country_flag = sh_w30_costly@prev }
+                        # One read at the vote. Neither candidate selection nor
+                        # a later funding review repeats this adjustment.
+                        modifier = { factor = 0.75 sh198_caution = yes }
+                        modifier = { factor = 1.25 sh198_opening = yes }
                         if = {
                             limit = { sh_w30_ready = yes }
                             sh_w98_commit = yes

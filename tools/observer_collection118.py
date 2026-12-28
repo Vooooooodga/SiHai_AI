@@ -566,6 +566,32 @@ def trace_delivery(mod):
                 }}''')
 
 
+def trace_vote198(vote):
+    # Enter ROOT from the selected neighbour for the assessment. Keep
+    # the original ROOT -> random_list entry intact for the draw itself.
+    need(vote.count('sh198_caution = yes')==vote.count('sh198_opening = yes')==1,
+         'Review treaty modifiers in the muster vote')
+    pair=r'\\[Root.GetName] / \\[Prev.GetName]'
+    assessment=f'''            root = {{
+                if = {{ limit = {{ sh198_caution = yes }} log = "SIHAI198 ASSESS caution {pair}" }}
+                else_if = {{ limit = {{ sh198_opening = yes }} log = "SIHAI198 ASSESS opening {pair}" }}
+                else_if = {{ limit = {{ sh_trend_fresh = {{ PEER = prev INTEL = diplomatic_pacts }} }} log = "SIHAI198 ASSESS neutral {pair}" }}
+                else = {{ log = "SIHAI198 ASSESS unknown {pair}" }}
+            }}
+'''
+    # Missing flags in the 38 branch are unconfirmed, never a decline.
+    commit='sh_mode30_enter = { CODE = 4 }'
+    defer=r'log = "SIHAI98 MUSTER deferred \\[This.GetName] / \\[Prev.GetName]"'
+    decline=r'62 = { log = "SIHAI MUSTER declined \\[This.GetName]"'
+    need(vote.count(commit)==vote.count(defer)==vote.count(decline)==1,
+         'Review muster vote outcomes')
+    vote=vote.replace(commit,commit+f'''
+                            if = {{ limit = {{ has_country_flag = sh_w30_target@prev sh_mode30_muster = yes }} log = "SIHAI198 VOTE commit {pair}" }}''')
+    vote=vote.replace(defer,defer+f'''
+                            if = {{ limit = {{ has_country_flag = sh_w142_review@prev has_country_flag = sh_w98_wait }} log = "SIHAI198 VOTE defer {pair}" }}''')
+    return assessment, vote.replace(decline,decline+f' log = "SIHAI198 VOTE decline {pair}"')
+
+
 def trace_conquest(mod):
     # Count actual failed calls only, before any selector or budget runs.
     # A country has exactly one outcome per .125, including existing eligible.
@@ -653,6 +679,12 @@ def trace_conquest(mod):
             }
             else = { log = "SIHAI150 FRONTIER existing \\[Root.GetName] / \\[This.GetName]" }
 '''
+    if 'sh198_' in plan:
+        vote=block(plan,'random_list')
+        need(s.count(vote)==1,'Review selected muster vote')
+        assessment, annotated=trace_vote198(vote)
+        trace+=assessment
+        s=s.replace(vote,annotated)
     s=s.replace(choice,trace+choice)
     p.write_text(s.replace(marker,probe.replace('[',chr(92)*2+'[')+marker))
 

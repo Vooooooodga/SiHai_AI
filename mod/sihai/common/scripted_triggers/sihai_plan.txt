@@ -1666,6 +1666,38 @@ sh150_frontier_interest = {
 # The collection replaces this with the matching Stellar conquest veto.
 # A standalone campaign has no Stellar goal provider to mirror.
 sh_w145_viable = { exists = $PEER$ }
+
+# ROOT is weighing one eligible neighbour (PREV). A defence agreement is
+# evidence of possible support, never evidence of another fleet's strength.
+# Scope into the neighbour only while the proposer can see its treaties.
+sh198_caution = {
+    OR = { is_democratic_authority = yes has_country_flag = sh_temper31_careful }
+    relative_power = { who = prev category = fleet value = equivalent }
+    if = {
+        limit = { sh_trend_fresh = { PEER = prev INTEL = diplomatic_pacts } }
+        prev = { OR = { num_defensive_pacts > 0 has_federation = yes } }
+    }
+    else = { always = no }
+}
+# Target scope, only behind current treaty intel. Shared with the local
+# conquest score so that subjects are not treated as independent there.
+sh198_no_bloc = {
+    NOR = {
+        num_defensive_pacts > 0
+        has_federation = yes
+        is_overlord = yes
+        is_subject = yes
+    }
+}
+sh198_opening = {
+    OR = { is_militarist = yes has_country_flag = sh_temper31_enterprising }
+    if = {
+        limit = { sh_trend_fresh = { PEER = prev INTEL = diplomatic_pacts } }
+        prev = { sh198_no_bloc = yes }
+    }
+    else = { always = no }
+}
+
 # THIS is a neighbour. ROOT is the decision maker. Only a claim that
 # ROOT itself holds may become an offensive objective. No enemy orders.
 sh_w30_contact = {

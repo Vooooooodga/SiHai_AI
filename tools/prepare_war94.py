@@ -54,6 +54,9 @@ def _viable_rule():
 def check_viable(text):
     need(compact(block(text,'^sh_w145_viable'))==compact(_viable_rule()),
          'Conquest veto not mirrored by target selection')
+    need(compact(block(text,'^sh198_no_bloc'))==
+         'sh198_no_bloc={NOR={num_defensive_pacts>0has_federation=yesis_overlord=yesis_subject=yes}}',
+         'Missing relationship checks shared by muster and conquest')
 
 
 def check_renunciation(base):
@@ -175,8 +178,8 @@ def conquest(stellar):
         need(soft.count(old)==1,'Unexpected conquest economy layout')
         soft=soft.replace(old,new,1)
     _check_economy(soft,True)
-    # Do not penalise or inspect an unobserved coalition. The solo
-    # opportunity bonus must likewise not reveal classified treaty data.
+    # Unknown pacts still get Stellar's ordinary solo assumption. With
+    # current evidence both stages use the same four relationship checks.
     ally = 'factor = @stellarai_war_goal_allied_target_factor'
     easy = 'factor = @stellarai_war_goal_easy_target_factor'
     known = 'sh_trend_fresh = { PEER = from INTEL = diplomatic_pacts }'
@@ -185,8 +188,10 @@ def conquest(stellar):
     solo = block(soft.split(easy,1)[1], 'from')
     need(compact(solo)=='from={NOR={has_federation=yesnum_defensive_pacts>0is_overlord=yes}}',
          'Review isolated target branch')
-    soft = soft.replace(solo, '\t\t\tOR = {\n\t\t\t\tNOT = { '+known+' }\n'
-                        '\t\t\t\tAND = { '+known+'\n'+solo+'\n\t\t\t\t}\n\t\t\t}', 1)
+    need(soft.count(solo)==1, 'Ambiguous isolated target branch')
+    indent=solo[:len(solo)-len(solo.lstrip())]
+    soft = soft.replace(solo, indent+'if = { limit = { '+known+' } from = { sh198_no_bloc = yes } }\n'
+                        +indent+'else = { always = yes }', 1)
     line,=[line for line in weight.splitlines() if 'inline_script' in line]
     extra=preference()
     adjusted=weight.replace(line,soft.rstrip())[:-1]+extra+'}'
@@ -205,6 +210,10 @@ def check_war_files(files):
     weight=block(block(files[GOALS],'wg_conquest'),'ai_weight')
     (_,body),=top(masked(weight))
     _check_economy(body,True)
+    need(compact(weight).count('if={limit={sh_trend_fresh={PEER=fromINTEL=diplomatic_pacts}}'
+                               'from={sh198_no_bloc=yes}}else={always=yes}')==1
+         and 'sh198_caution' not in weight and 'sh198_opening' not in weight,
+         'Review treaty visibility or repeated muster modifiers in conquest scoring')
     # Pact changes between the monthly muster check and scoring apply
     # immediately to SiHai's preference, without vetoing the base goal.
     extra=preference()
