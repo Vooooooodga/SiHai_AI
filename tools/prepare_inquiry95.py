@@ -36,6 +36,19 @@ def special_inquiry_slots(text, names):
     return text
 
 
+def watch_network_terms():
+    """The observer locates this exact predicate inside the real network score."""
+    # WATCH may keep a growing network or suggest an idle envoy. Only the
+    # operation policy tests level and spy power. Check the live pair before
+    # funding, and keep these calls inline within the trigger depth budget.
+    return ('sh166_verify = yes sh114_context = yes is_running_espionage_operation = no '
+             'owner = { sh_observer28_pair = { PEER = prev.target } '
+             'NOT = { sh_probe62_pause = { PEER = prev.target } } sh78_funded = yes } '
+             'OR = { sh_probe28_station = yes AND = { NOT = { exists = leader } '
+             'owner = { sh79_clear = yes sh79_post_spare = yes '
+             'NOT = { any_envoy = { has_envoy_task = { task = spy_network target = prevprev.target } } } } } }')
+
+
 def network_preference(strategy, probe, partner):
     """Score one network once, before a peaceful menu chooses an operation."""
     # Only count hostile bids with an actual operation slot in this menu.
@@ -43,12 +56,19 @@ def network_preference(strategy, probe, partner):
     bids = ['AND = { has_spynetwork_flag = sh86_bid_'+name+' sh78_'+name+' = yes }'
             for name, (_, _, menus) in BID_SLOTS.items() if strategy in menus]
     need(bids, 'Review peaceful espionage menu '+strategy)
+    watch = watch_network_terms()
+    # A lapsed fleet report can also qualify under the original invasion
+    # memory. Include it in the same multiplier even when both apply.
+    invader = ('exists = owner exists = target owner = { sh_mask121_invader = { PEER = prev.target } '
+               'NOT = { sh_trend_fresh = { PEER = prev.target INTEL = relative_fleet } } }')
     return ('\n\t\tmodifier = {\n'
             '\t\t\tOR = {\n'
             '\t\t\t\tAND = { '+partner+' }\n'
             '\t\t\t\tAND = { '+probe+' }\n'
             '\t\t\t\tAND = { has_spynetwork_flag = sh78_nominated sh78_live = yes OR = { '+
             ' '.join(bids)+' } }\n'
+            '\t\t\t\tAND = { '+watch+' }\n'
+            '\t\t\t\tAND = { '+invader+' }\n'
             '\t\t\t}\n'
             '\t\t\tfactor = 2\n'
             '\t\t}\n\t')
@@ -213,16 +233,11 @@ sh114_can_probe = {
 # Verify only this network's WATCH. A rotating pair protects against a
 # former neighbour carrying an older, still unexpired target mark.
 sh166_verify = {
+    exists = owner
+    exists = target
     owner = {
-        has_country_flag = sh166_watch
-        has_country_flag = sh166_watch@prev.target
         NOT = { has_country_flag = sh130_pause_fleet@prev.target }
-        is_neighbor_of = prev.target
-        OR = {
-            AND = { has_country_flag = sh166_b has_country_flag = sh166_b@prev.target }
-            AND = { NOT = { has_country_flag = sh166_b } has_country_flag = sh166_a@prev.target }
-        }
-        sh166_watch_live = yes
+        sh166_watch_live = { PEER = prev.target }
     }
 }
 """
@@ -238,7 +253,6 @@ sh166_verify = {
                        '        modifier = { sh114_context = yes sh114_current = yes sh166_verify = no factor = 0.5 }\n    }\n}\n').encode()
     # Multipliers leave an upstream zero score at zero. No change to the
     # separate partner selector, budgets, operation costs or target_value.
-    invader = '\n\t\tmodifier = { exists = owner exists = target owner = { sh_mask121_invader = { PEER = prev.target } NOT = { sh_trend_fresh = { PEER = prev.target INTEL = relative_fleet } } } factor = 2 }\n\t'
     for filename,names in PEACE.items():
         path=PREFIX+STRATEGIES+'/'+filename
         before=after=entries[path].decode()
@@ -248,7 +262,7 @@ sh166_verify = {
             need('is_at_war=no' in compact(block(strategy,'strategy_weight')),
                  'Unexpected wartime strategy '+name)
             network=block(strategy,'network_weight')
-            adjustment=network_preference(name,live,pair+partner)+invader
+            adjustment=network_preference(name,live,pair+partner)
             new=strategy.replace(network,network[:-1]+adjustment+'}',1)
             gather = block(strategy, 'operation_gather_information')
             need(compact(gather) == 'operation_gather_information={operation_policy=fix_chance_10target_value={min=1}}',
@@ -261,7 +275,7 @@ sh166_verify = {
         restored=after
         for new,strategy in edits:
             restored=restored.replace(new,strategy,1)
-        need(after.count(invader)==len(names) and after.count(score)==len(names) and restored==before,
+        need(after.count('sh166_verify = yes')==len(names) and after.count(score)==len(names) and restored==before,
              'Only the specified network scores and gather policies may change')
         entries[path]=after.encode()
     paid_recruitment(entries)

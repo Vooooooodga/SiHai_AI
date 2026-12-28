@@ -119,6 +119,22 @@ espionage_operation_event = {
                 }
                 set_espionage_operation_flag = sh120_gap@root.spynetwork.target
                 spynetwork.target = { log = "SIHAI120 PROBE opened [Root.Owner.GetName] / [This.GetName]" }
+                # Only a real gather on the same missing-report WATCH spends
+                # this preference. Its outcome remains on the operation's
+                # ordinary sh120_gap receipt, never counted as a nominated bid.
+                if = {
+                    limit = {
+                        owner = { has_country_flag = sh166_blind@root.spynetwork.target }
+                        spynetwork = { sh166_verify = yes }
+                    }
+                    owner = {
+                        set_timed_country_flag = { flag = sh166_asked@root.spynetwork.target days = 540 }
+                        remove_country_flag = sh166_watch@root.spynetwork.target
+                        remove_country_flag = sh166_blind@root.spynetwork.target
+                        remove_country_flag = sh166_human@root.spynetwork.target
+                    }
+                    spynetwork.target = { log = "SIHAI166 INQUIRY country=[Root.Owner.GetName] target=[This.GetName]" }
+                }
             }
             # Preserve the selected question on the operation. Matching
             # a ticket does not identify the selector that gave the order.

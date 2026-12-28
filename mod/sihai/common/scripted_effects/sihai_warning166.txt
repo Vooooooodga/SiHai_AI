@@ -1,17 +1,24 @@
 # ROOT observer, THIS neighbour. No changes on the candidate. Calling
 # scopes use the dated report, never create a fresh intel observation.
-sh166_bind = {
+sh166_stamp = {
     root = {
         remove_country_flag = sh166_a@prev
         remove_country_flag = sh166_b@prev
         remove_country_flag = sh166_watch@prev
         remove_country_flag = sh166_alert@prev
+        remove_country_flag = sh166_blind@prev
+        remove_country_flag = sh166_human@prev
         if = {
             limit = { has_country_flag = sh166_b }
             set_timed_country_flag = { flag = sh166_b@prev days = 385 }
         }
         else = { set_timed_country_flag = { flag = sh166_a@prev days = 385 } }
     }
+}
+
+# Only an existing, live report permits the relative-power classification.
+sh166_bind = {
+    sh166_stamp = yes
     if = {
         limit = { sh166_fleet = no }
         log = "SIHAI166 CLUE industry country=\\[Root.GetName] target=\\[This.GetName]"
@@ -45,6 +52,8 @@ sh166_assess = {
                 root = {
                     remove_country_flag = sh166_alert@prev
                     remove_country_flag = sh166_watch@prev
+                    remove_country_flag = sh166_blind@prev
+                    remove_country_flag = sh166_human@prev
                     remove_country_flag = sh166_a@prev
                     remove_country_flag = sh166_b@prev
                 }
@@ -83,6 +92,34 @@ sh166_assess = {
                     }
                     log = "SIHAI166 WATCH country=\\[Root.GetName] target=\\[This.GetName]"
                 }
+            }
+        }
+        # Remaining slot only. A country without a prior assessment may
+        # have a reason to ask. Bind the pair without calling sh166_fleet.
+        if = {
+            limit = {
+                is_at_war = no
+                is_nomadic = no
+                NOR = { has_country_flag = sh166_alert has_country_flag = sh166_watch }
+            }
+            random_neighbor_country = {
+                limit = { sh166_uncertain = yes }
+                sh166_stamp = yes
+                root = {
+                    set_timed_country_flag = { flag = sh166_watch days = 385 }
+                    set_timed_country_flag = { flag = sh166_watch@prev days = 385 }
+                    set_timed_country_flag = { flag = sh166_blind@prev days = 385 }
+                    if = {
+                        limit = { prev = { is_ai = no } }
+                        set_timed_country_flag = { flag = sh166_human@prev days = 385 }
+                    }
+                }
+                if = {
+                    limit = { root = { has_stale_intel = { who = prev intel = relative_fleet } } }
+                    log = "SIHAI166 CLUE stale country=\\[Root.GetName] target=\\[This.GetName]"
+                }
+                else = { log = "SIHAI166 CLUE unknown country=\\[Root.GetName] target=\\[This.GetName]" }
+                log = "SIHAI166 WATCH country=\\[Root.GetName] target=\\[This.GetName]"
             }
         }
     }

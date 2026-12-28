@@ -323,7 +323,12 @@ def _probe_snapshot(rows, stamp, stage):
     if i < 3 or any(d != day for d, _ in rows[i-3:i]):
         return ''
     target = rows[i][1].split(' ', 3)[3]
-    if rows[i-3][1] != f'SIHAI122 OP {stage}_probe {target}':
+    # A WATCH hit adds exactly one message between OP and the two views.
+    # Do not search past a different country, an extra callback or a day change.
+    op = i-3
+    if stage == 'created' and rows[op][1] == 'SIHAI166 PROBE country='+target.replace(' / ', ' target=', 1):
+        op -= 1
+    if op < 0 or rows[op] != (day, f'SIHAI122 OP {stage}_probe {target}'):
         return ''
     values = []
     for offset, field in ((2, 'relative_fleet'), (1, 'diplomatic_pacts')):
@@ -347,6 +352,12 @@ def _inquiries(data, last, issues, rows):
         source = {'nominated':'提名匹配', 'partner':'伙伴匹配', 'outside':'提名外', 'pair_only':'仅对象吻合'}
         route = source.get(same_day[0],'未明') if len(same_day) == 1 else '来源未明'
         text = f'{_date(start[0])} 军情调查（{route}）'
+        # The in-game receipt is adjacent to the opening, on this operation.
+        # This says the same peer was being watched, not why the engine chose it.
+        day, i = start
+        pair = rows[i][1].split(' ', 3)[3].replace(' / ', ' target=', 1)
+        if i+1 < len(rows) and rows[i+1] == (day, 'SIHAI166 INQUIRY country='+pair):
+            text += '，与缺报关注对象一致'
         snapshot = _probe_snapshot(rows, start, 'created')
         if snapshot:
             text += '，创建时'+snapshot

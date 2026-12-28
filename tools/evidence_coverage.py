@@ -114,8 +114,8 @@ def _gaps(rows, intel):
 
 
 _MOBILIZATION = re.compile(
-    r'SIHAI166 (WATCH|ALERT|PROBE|CLUE (?:local_loss|race|fleet|industry)|MOTIVE (?:response|hidden|frontier)|'
-    r'STOP (?:changed|timeout|floor|war|sync|capacity|yard|motive|state|shortage)|GAP|SAVE|PUSH|END|READ (?:save|push))'
+    r'SIHAI166 (WATCH|ALERT|WEIGH|PROBE|INQUIRY|CLUE (?:local_loss|race|fleet|industry|unknown|stale)|MOTIVE (?:response|hidden|frontier)|'
+    r'PATH [a-z_]+|STOP (?:changed|timeout|floor|war|sync|capacity|yard|motive|state|shortage)|GAP|SAVE|PUSH|END|READ (?:save|push))'
     r' country=(.+?)(?: target=(.+))?')
 
 
@@ -198,6 +198,8 @@ def _mobilization(rows, observed):
     labels = {
         'WATCH':'观察', 'ALERT':'警戒', 'SAVE':'储备', 'PUSH':'动员', 'END':'结束',
         'PROBE':'同一对象已启动调查',
+        'WEIGH':'间谍网评分读到关注条件',
+        'INQUIRY':'缺报关注与实际调查对象一致',
         'GAP':'为边境计划补足材料', 'STOP sync':'未见近期经济更新', 'STOP yard':'失去可用船坞',
         'STOP capacity':'舰容接近用满', 'STOP motive':'原理由失效', 'STOP state':'国家计划限制',
         'STOP shortage':'财政或物资不足',
@@ -205,7 +207,16 @@ def _mobilization(rows, observed):
         'STOP changed':'条件变化', 'STOP timeout':'到期', 'STOP floor':'库存见底', 'STOP war':'参战',
         'CLUE local_loss':'本国战损', 'CLUE race':'军备竞争迹象',
         'CLUE fleet':'相对军力变化', 'CLUE industry':'相对经济变化',
+        'CLUE unknown':'未掌握邻国军情', 'CLUE stale':'邻国军情过期',
         'READ save':'储备预算求值', 'READ push':'造舰预算求值',
+        'PATH closed':'关注已撤销或消耗', 'PATH paused':'军情调查暂停',
+        'PATH changed':'对象或依据已改变', 'PATH busy':'已有行动',
+        'PATH influence':'影响力不足', 'PATH energy':'能量或月收入不足',
+        'PATH funding':'经费或国内条件未通过', 'PATH absent':'未见对应网络',
+        'PATH context':'另有任务或限制', 'PATH personnel':'无驻员且无可用特使',
+        'PATH excluded':'其他选网条件未通过', 'PATH posting':'符合派驻条件',
+        'PATH level':'渗透等级不足', 'PATH power':'可用谍报点不足',
+        'PATH ready':'符合调查条件', 'PATH unknown':'原因未明',
     }
     histories = defaultdict(list)
     totals, reads = Counter(), set()
@@ -218,15 +229,15 @@ def _mobilization(rows, observed):
             invalid += 1
             continue
         action, country, target = match.groups()
-        directed = action.startswith(('WATCH', 'ALERT', 'PROBE', 'CLUE '))
-        if (directed != bool(target) or target == country or
+        directed = action.startswith(('WATCH', 'ALERT', 'WEIGH', 'PROBE', 'INQUIRY', 'CLUE ', 'PATH '))
+        if (action not in labels or directed != bool(target) or target == country or
                 any(name.strip() != name or name in ('不明帝国', 'Unknown Empire', '<gone>') or
                     re.search(r'[\[\]=\x00-\x1f]', name) for name in (country, target) if name)):
             invalid += 1
             continue
-        if action.startswith('READ '):
+        if action.startswith('READ ') or action == 'WEIGH':
             # A trigger may be evaluated repeatedly. Count actor-days, not executions.
-            key = (country, action, day)
+            key = (country, target, action, day)
             if key in reads:
                 continue
             reads.add(key)
@@ -245,7 +256,16 @@ def _mobilization(rows, observed):
 
     out = ['动员跟踪　'+'，'.join(f'{labels[k]} {totals[k]}' for k in
                             ('WATCH','ALERT','SAVE','PUSH','END'))+'。']
-    if observed or reads:
+    if totals['CLUE unknown'] or totals['CLUE stale'] or totals['INQUIRY']:
+        out.append(f"缺报关注　未知 {totals['CLUE unknown']}，过期 {totals['CLUE stale']}，"
+                   f"有效期内同对象开启调查 {totals['INQUIRY']}。与观察记录可能重合，不相加。")
+    if totals['WEIGH']:
+        out.append(f"关注前 32 天内间谍网评分读到条件 {totals['WEIGH']} 对次，同方向同日只计一次。"
+                   "评分可能来自预览，不能证明已派出特使或成功获取情报。")
+    paths = [f'{labels[k]} {totals[k]}' for k in labels if k.startswith('PATH ') and totals[k]]
+    if paths:
+        out.append('关注后第 30 天　'+'，'.join(paths)+'。每次仅列当日首项，不能推断整个期间的情况。')
+    if observed or totals['READ save'] or totals['READ push']:
         if observed:
             out.append(f"观察期间对同一邻国实际发起调查 {totals['PROBE']} 次。无法据此确定是哪项权重促成，也不代表行动成功。")
         out.append(f"前 32 天预算求值　储备 {totals['READ save']}，造舰 {totals['READ push']}。"

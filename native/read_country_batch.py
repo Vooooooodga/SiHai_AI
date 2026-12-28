@@ -36,12 +36,14 @@ def script_counts(root, issues):
     counts = defaultdict(Counter)
     starts = []
     holds = []
+    decisions = defaultdict(Counter)
+    previous = 0
     with log_path(root, "user/logs/game.log").open(encoding="utf-8-sig") as log:
         for line_no, line in enumerate(log, 1):
-            if ". SIHAI169 HOLD " in line:
-                holds.append(line.rstrip("\r\n"))
+            if not line.endswith("\n"):
+                issues.append("Incomplete final line in game.log; ignored")
                 continue
-            if ". SIHAI START " not in line and ". SIHAI NATIVE " not in line:
+            if not any(key in line for key in (". SIHAI169 HOLD ", ". SIHAI START ", ". SIHAI NATIVE ")):
                 continue
             date = DATE.search(line)
             if not date:
@@ -53,16 +55,44 @@ def script_counts(root, issues):
                     issues.append("Reloaded game; cannot align a fresh-game tick sequence")
                 starts.append((year, month, day))
                 continue
-            marker = re.search(r"\. SIHAI NATIVE (\w+) country=.+", line)
-            if (not marker or marker[1] not in MARKERS or year < 2200
+            marker = re.search(r"\. (SIHAI NATIVE|SIHAI169 HOLD) (\w+) country=(.+)$", line)
+            if (not marker or year < 2200
                     or not 1 <= month <= 12 or not 1 <= day <= 30):
                 issues.append(f"game.log line {line_no}: invalid marker or date")
                 continue
             tick = 2 + 360 * (year - 2200) + 30 * (month - 1) + day - 1
-            counts[tick][marker[1]] += 1
+            if not starts or tick < previous:
+                issues.append(f"game.log line {line_no}: marker outside a continuous timeline")
+            previous = tick
+            kind, label, name = marker.groups()
+            if kind == "SIHAI169 HOLD":
+                holds.append(line.rstrip("\r\n"))
+                decisions[tick, name]["hold:"+label] += 1
+            elif label in MARKERS:
+                counts[tick][label] += 1
+                decisions[tick, name][label] += 1
+            else:
+                issues.append(f"game.log line {line_no}: unknown marker")
     if starts != [(2200, 1, 1)]:
         issues.append("Expected exactly one SIHAI START at 2200.1.1; tick alignment uncertain")
-    return counts, holds
+    # Only compare names inside the same script day. Never use their order
+    # to identify native countries. Multiple failed gates can share one PUSH.
+    pushes = []
+    for (tick, name), marks in decisions.items():
+        reasons = sorted(k[5:] for k in marks if k.startswith("hold:"))
+        if not (marks["PUSH1"] or marks["AUTHORIZE1"] or reasons):
+            continue
+        if (name in {"不明帝国", "Unknown Empire", "<gone>"} or "[" in name
+                or marks["PROBE1"] != 1 or marks["PUSH1"] != 1 or max(marks.values()) > 1
+                or marks["SAVE1"] or (marks["AUTHORIZE1"] and (reasons or not marks["DEADLINE1"]))):
+            state = "ambiguous"
+            issues.append(f"tick {tick}: conflicting or unidentifiable script decision")
+        elif marks["AUTHORIZE1"]:
+            state = "authorized"
+        else:
+            state = "held" if reasons else "unexplained"
+        pushes.append({"tick": tick, "script_name": name, "state": state, "failed_checks": reasons})
+    return counts, holds, pushes
 
 
 def native_counts(root, issues):
@@ -72,6 +102,9 @@ def native_counts(root, issues):
     batches = {}
     with log_path(root, "plugin.log").open(encoding="utf-8-sig") as log:
         for line_no, line in enumerate(log, 1):
+            if not line.endswith("\n"):
+                issues.append("Incomplete final line in plugin.log; ignored")
+                continue
             _, sep, message = line.rstrip().partition("SIHAI ")
             if sep and message.startswith("DOMESTIC "):
                 domestic.append(line.rstrip("\r\n"))
@@ -124,8 +157,10 @@ def planner_receipt(lines, mode, rows, batches, script, issues, unknown):
         if lines:
             issues.append("Unexpected domestic trial in an observation-only run")
         return None
-    attempt = outcome = None
+    attempt = outcome = pending = None
     skipped = Counter()
+    recorded = set()
+    spent_tick = None
     for line in lines:
         raw = line.partition("SIHAI DOMESTIC ")[2]
         match = re.fullmatch(r"tick=(\d+) country=(\d+) (.+)", raw)
@@ -133,19 +168,25 @@ def planner_receipt(lines, mode, rows, batches, script, issues, unknown):
             issues.append("Malformed domestic record")
             continue
         tick, payer, event = int(match[1]), int(match[2]), match[3]
-        skip = re.fullmatch(r"skip=(\w+) grants=\d+", event)
+        skip = re.fullmatch(r"skip=(\w+) grants=(\d+)", event)
         if skip:
             skipped[skip[1]] += 1
-            if attempt:
-                issues.append("Unexpected second decision after one-shot attempt")
+            if (attempt or spent_tick is not None or tick in recorded or not int(skip[2])
+                    or batches.get(tick, {}).get("grants") != int(skip[2])):
+                issues.append(f"tick {tick}: duplicate or inconsistent domestic skip")
+            recorded.add(tick)
+            if skip[1] == "permission_spent_or_missing":
+                spent_tick = tick
             continue
-        if re.fullmatch(r"attempt=1 before=0 entries=[1-9]\d*", event):
-            if attempt is not None:
+        entry = re.fullmatch(r"attempt=1 before=0 entries=([1-9]\d*)", event)
+        if entry:
+            if attempt is not None or spent_tick is not None or tick in recorded:
                 issues.append("Multiple domestic attempts")
                 continue
+            recorded.add(tick)
             attempt = (tick, payer)
             actor = [r for r in rows.get(tick, []) if r["country"] == payer]
-            if (len(actor) != 1 or not actor[0]["grant"] or not actor[0]["valid"]
+            if (int(entry[1]) > 4096 or len(actor) != 1 or not actor[0]["grant"] or not actor[0]["valid"]
                     or actor[0]["original_pending"] or actor[0]["branch"] != "1"
                     or batches.get(tick, {}).get("grants") != 1
                     or script.get(tick, {}).get("AUTHORIZE1") != 1):
@@ -154,8 +195,10 @@ def planner_receipt(lines, mode, rows, batches, script, issues, unknown):
         if attempt != (tick, payer) or outcome is not None:
             issues.append("Unexpected or unmatched domestic result")
             continue
-        if re.fullmatch(r"outcome=pending_pair design=\d+ queue=\d+ slot=\d+", event):
+        pair = re.fullmatch(r"outcome=pending_pair design=(\d+) queue=(\d+) slot=(\d+)", event)
+        if pair:
             outcome = "pending_pair"
+            pending = dict(zip(("design", "queue", "slot"), map(int, pair.groups())))
         elif event == "outcome=identity_changed":
             outcome = "identity_changed"
         elif re.fullmatch(r"outcome=(empty|unconfirmed) valid=[01] after=\d+ builds=\d+ pairs=\d+", event):
@@ -164,7 +207,14 @@ def planner_receipt(lines, mode, rows, batches, script, issues, unknown):
             issues.append("Malformed domestic result")
     if attempt is not None and outcome is None:
         unknown.append("Attempt recorded without matching return; never replay")
-    return {"attempt_tick_country": attempt, "returned": outcome, "skipped": dict(skipped)}
+    # Once claimed, all later grants are deliberately ignored by the plugin.
+    cutoff = attempt[0] if attempt else spent_tick
+    missing = [tick for tick,batch in batches.items() if batch["grants"] and tick not in recorded
+               and (cutoff is None or tick <= cutoff)]
+    if missing:
+        unknown.append("Native grant without a skip or attempt record; never infer execution")
+    return {"attempt_tick_country": attempt, "returned": outcome, "pending_identifiers": pending,
+            "skipped": dict(skipped), "unexplained_grant_ticks": missing}
 
 
 def report(root):
@@ -180,7 +230,9 @@ def report(root):
     if exit_code not in (0, None):
         issues.append(f"Nonzero exit code {exit_code}")
 
-    script, holds = script_counts(root, issues)
+    script, holds, pushes = script_counts(root, issues)
+    if any(p["state"] == "unexplained" for p in pushes):
+        unknown.append("Mobilization sample without an authorization or a recorded reason")
     mode, schema, rows, batches, domestic = native_counts(root, issues)
     compare = MARKERS if schema == 2 else {"PROBE1": "probe"}
     fields = [*compare.values(), "proof", "grant"] if schema == 2 else ["probe"]
@@ -243,6 +295,19 @@ def report(root):
     if not script_totals["AUTHORIZE1"]:
         unknown.append("No positive script authorization sample")
     receipt = planner_receipt(domestic, mode, rows, batches, script, issues, unknown)
+    if receipt is not None:
+        # Even a complete handoff only documents the pending list, never
+        # submission to a yard. Other log issues invalidate cross-log claims.
+        if issues or mismatches or schema != 2 or receipt["unexplained_grant_ticks"]:
+            receipt["evidence"] = "inconsistent_or_incomplete"
+        elif not receipt["attempt_tick_country"]:
+            receipt["evidence"] = "no_attempt_recorded"
+        elif receipt["returned"] is None:
+            receipt["evidence"] = "attempt_without_return"
+        elif receipt["returned"] == "pending_pair":
+            receipt["evidence"] = "pending_list_only"
+        else:
+            receipt["evidence"] = "no_confirmed_pair"
     return {
         "mode": mode, "schema": schema, "exit_code": exit_code, "batches": len(batches),
         "country_rows": sum(map(len, rows.values())), "script": script_totals,
@@ -250,7 +315,8 @@ def report(root):
         "compared": list(compare), "marker_mismatches": mismatches,
         "pending_domestic_pair_samples": samples,
         "batch_pending_pair_sum_including_unprobed": sum(b["original_pairs"] for b in batches.values()),
-        "script_hold_lines": holds, "planner": receipt, "domestic_log_lines": domestic,
+        "script_hold_lines": holds, "script_push_samples": pushes,
+        "planner": receipt, "domestic_log_lines": domestic,
         "issues": issues, "unknown": unknown,
     }
 

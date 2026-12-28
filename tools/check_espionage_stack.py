@@ -374,15 +374,25 @@ def check_final_menus(game, root, order):
     partner = ('exists=ownerexists=targetowner={has_country_flag=sh79_partnerhas_country_flag=sh79_peer@prev.target}'
                'sh79_network=yesOR={sh_probe28_station=yesAND={NOT={exists=leader}'
                'owner={has_country_flag=sh79_postsh79_post_spare=yes}}}')
+    watch = ('sh166_verify=yessh114_context=yesis_running_espionage_operation=no'
+             'owner={sh_observer28_pair={PEER=prev.target}NOT={sh_probe62_pause={PEER=prev.target}}sh78_funded=yes}'
+             'OR={sh_probe28_station=yesAND={NOT={exists=leader}owner={sh79_clear=yessh79_post_spare=yes'
+             'NOT={any_envoy={has_envoy_task={task=spy_networktarget=prevprev.target}}}}}}')
+    invader = ('exists=ownerexists=targetowner={sh_mask121_invader={PEER=prev.target}'
+               'NOT={sh_trend_fresh={PEER=prev.targetINTEL=relative_fleet}}}')
     strategies = dict(rows(tables[STRATEGIES]))
+    if Counter(name for name,body in rows(tables[STRATEGIES])
+               for _ in re.finditer(r'\bsh166_\w+',body)) != Counter(peace):
+        raise ValueError('Expected exactly one WATCH reference per peaceful strategy and none elsewhere')
     for name in peace:
         network, = [body for key,body in top(strategies[name]) if key == 'network_weight']
         modifiers = [''.join(body.split()) for key,body in top(network)
-                     if key == 'modifier' and re.search(r'\b(?:sh86_bid_\w+|sh79_network|sh78_live)\b', body)]
+                     if key == 'modifier' and re.search(
+                         r'\b(?:sh86_bid_\w+|sh79_network|sh78_live|sh166_\w+|sh_mask121_invader)\b', body)]
         bids = ''.join('AND={has_spynetwork_flag=sh86_bid_'+k+'sh78_'+k+'=yes}'
                        for k,(_,_,names) in BID_SLOTS.items() if name in names)
         if modifiers != ['OR={AND={'+partner+'}AND={'+probe+'}AND={has_spynetwork_flag=sh78_nominated'
-                         'sh78_live=yesOR={'+bids+'}}}factor=2']:
+                         'sh78_live=yesOR={'+bids+'}}AND={'+watch+'}AND={'+invader+'}}factor=2']:
             raise ValueError('Review single live network multiplier for '+name)
     gather = ''.join(policies['sh106_gather'].split())
     if gather != ('weight={base=10modifier={'+probe+'factor=3}'
@@ -400,8 +410,21 @@ def check_final_menus(game, root, order):
 
 
 def check_direct_pauses(source):
-    """Validate the generated gather boosts after ordinary nominations expire."""
+    """Validate shared network eligibility and the separate gather requirements."""
     rules = {name: ' '.join(body.split()) for name, body in top(source)}
+    if rules.get('sh114_context') != (
+            'exists = owner exists = target NOT = { has_spynetwork_flag = sh78_nominated } '
+            'owner = { sh_028_active = yes has_communications = prev.target is_at_war = no '
+            'OR = { is_neighbor_of = prev.target has_rival = prev.target has_country_flag = sh_incoming_claim@prev.target } '
+            'sh78_focus = { PEER = prev.target } NOR = { has_country_flag = sh78_window has_country_flag = sh79_partner '
+            'has_country_flag = sh79_defer@prev.target has_country_flag = sh_cancel@prev.target '
+            'has_country_flag = sh_empty@prev.target has_country_flag = sh78_rest has_country_flag = sh_probe_spacing '
+            'sh_no_reentry = { PEER = prev.target } } }'):
+        raise ValueError('Review shared eligibility, mandate priority and target-specific exclusions')
+    if rules.get('sh114_can_probe') != (
+            'sh114_context = yes sh_probe28_station = yes is_running_espionage_operation = no '
+            'is_spynetwork_level >= 10 has_available_spy_power >= 10 owner = { sh_deficit = no sh_mode30_alarm = no }'):
+        raise ValueError('A prospective posting must not qualify for an operation boost')
     guards = []
     for name, question, intel in (('sh114_security', 'fleet', 'relative_fleet'),
                                   ('sh114_market', 'treaties', 'diplomatic_pacts')):
@@ -414,11 +437,8 @@ def check_direct_pauses(source):
                               +' '.join(guards)+' } }'):
         raise ValueError('Fallback must honor each pause independently')
     if rules.get('sh166_verify') != (
-            'owner = { has_country_flag = sh166_watch has_country_flag = sh166_watch@prev.target '
-            'NOT = { has_country_flag = sh130_pause_fleet@prev.target } is_neighbor_of = prev.target '
-            'OR = { AND = { has_country_flag = sh166_b has_country_flag = sh166_b@prev.target } '
-            'AND = { NOT = { has_country_flag = sh166_b } has_country_flag = sh166_a@prev.target } } '
-            'sh166_watch_live = yes }'):
+            'exists = owner exists = target owner = { NOT = { has_country_flag = sh130_pause_fleet@prev.target } '
+            'sh166_watch_live = { PEER = prev.target } }'):
         raise ValueError('Verify the observer, contact, generation and fleet question pause')
     if any('sh130_pause_' in rules[key] for key in ('sh114_context','sh114_can_probe','sh79_network')):
         raise ValueError('Ordinary investigation pause applied to a shared gate')
@@ -470,7 +490,8 @@ def check_receipts(adapter, creation=False, *, operation_root=None):
         raise ValueError('Interruption must first preserve observations and never issue orders or reset cooldowns')
     expect(resume,'id = sihaicovert.8','has_country_flag = sh79_annual } sh78_funded = yes }',
            'country_event = { id = sihaicovert.1 }')
-    expect(gates['sh78_funded'],'is_running_espionage_operation = no','has_country_flag = sh78_rest')
+    expect(gates['sh78_funded'],'sh_028_active = yes has_nemesis = yes is_at_war = no '
+           'is_running_espionage_operation = no', 'has_country_flag = sh78_rest')
     if (release.count('country_event =')!=1 or resume.count('country_event =')!=1
             or release.count('set_timed_country_flag') != 1 or 'set_timed_country_flag' in resume or 'sihaicovert.7' in chapter):
         raise ValueError('A deferred review cannot reschedule itself')
@@ -561,6 +582,12 @@ def check_receipts(adapter, creation=False, *, operation_root=None):
             return ' '.join(events[0].split())
 
         create = event('sihai_operation92.txt','sihaioperation92.1',operation_root or adapter)
+        expect(create,
+               'set_espionage_operation_flag = sh120_gap@root.spynetwork.target',
+               'owner = { has_country_flag = sh166_blind@root.spynetwork.target } '
+               'spynetwork = { sh166_verify = yes } } owner = { '
+               'set_timed_country_flag = { flag = sh166_asked@root.spynetwork.target days = 540 } '
+               'remove_country_flag = sh166_watch@root.spynetwork.target')
         assign = event('sihai_operation92.txt','sihaioperation92.7',operation_root or adapter)
         expect(create,'has_nemesis = yes','spynetwork = { sh114_context = yes }',
                'set_espionage_operation_flag = sh146_owner@root.owner',

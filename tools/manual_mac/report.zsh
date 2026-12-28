@@ -99,7 +99,7 @@ END {
   if(!(core && stellar && cco)) { print "尚未确认三项注册，请先不要进局。"; exit 1 }
 }' "$logs/setup.log" || result=1
 /usr/bin/awk '
-/\[[0-9]+\.[0-9]+\.[0-9]+\] Log effect, .*\. SIHAI[0-9]* / || /\[[0-9]+\.[0-9]+\.[0-9]+\] Log trigger, .*\. SIHAI(155|166) READ / {
+/\[[0-9]+\.[0-9]+\.[0-9]+\] Log effect, .*\. SIHAI[0-9]* / || /\[[0-9]+\.[0-9]+\.[0-9]+\] Log trigger, .*\. SIHAI((155|166) READ|166 WEIGH) / {
   sub(/\r$/, "")
   match($0, /\[[0-9]+\.[0-9]+\.[0-9]+\] Log (effect|trigger),/)
   day=substr($0,RSTART+1,RLENGTH-1); sub(/\].*/, "", day)
@@ -177,7 +177,16 @@ END {
   }
   if (/\. SIHAI130 CLAIM observed /) seen130++
   if (/\. SIHAI130 WINDOW unmatched /) miss130++
-  if (/\. SIHAI130 RETRY /) rest130++
+  if (/\. SIHAI130 RETRY (fleet|treaties) confirmed /) {
+    pair130=$0
+    sub(/^.*\. SIHAI130 RETRY (fleet|treaties) confirmed /,"",pair130)
+    if (split(pair130,peers130," / ")==2 && peers130[1]!=peers130[2] &&
+        peers130[1] !~ /^(|不明帝国|Unknown Empire|<gone>)$/ && peers130[2] !~ /^(|不明帝国|Unknown Empire|<gone>)$/ &&
+        pair130 !~ /[][]/ && peers130[1] !~ /^ | $/ && peers130[2] !~ /^ | $/) rest130++
+    else note132["retryLegacy"]++
+  }
+  else if (/\. SIHAI130 RETRY_MISSING /) note132["retryMissing"]++
+  else if (/\. SIHAI130 RETRY/ && !/\. SIHAI130 RETRY cancelled_(fleet|treaties) /) note132["retryLegacy"]++
   if (/\. SIHAI130 TERMS current /) terms130++
   if (/\. SIHAI BORDER130 delivered /) mail130++
   if (/\. SIHAI BORDER130 reply /) reply130++
@@ -225,7 +234,8 @@ END {
   if (/\. SIHAI155 READ patrol_(alloys|minerals|food|food_base) country=./) readPatrol159++
   if (/\. SIHAI155 READ ports_alloys country=./) readPorts159++
   if (/\. SIHAI155 READ share_[a-z0-9_]+ country=./) readRatio155++
-  if (/\. SIHAI166 (WATCH|ALERT|PROBE|SAVE|PUSH|END) country=./) {
+  if (/Log trigger, .*\. SIHAI166 WEIGH country=.+ target=./) note132["watchReads"]++
+  if (/\. SIHAI166 (WATCH|ALERT|PROBE|INQUIRY|SAVE|PUSH|END) country=./) {
     row166=$0
     sub(/^.*\. SIHAI166 /,"",row166)
     sub(/ country=.*/,"",row166)
@@ -589,6 +599,8 @@ END {
   if (!segment) { print "未记录四海开局或读档，尚无局内行为证据。"; exit }
   if (segment!=1) print "有多个战局起点，不作单局验收。"
   if (edition=="1.1.0 RC28" || edition=="1.1.0 RC29") {
+    if (note132["watchReads"] || note132["INQUIRY"])
+      printf "间谍网评分读到关注条件 %d 行。缺报关注与调查对象吻合 %d 次，可能与同一目标发起调查重合。\n",note132["watchReads"],note132["INQUIRY"]
     printf "和平期记录　观察 %d，同一目标发起调查 %d，预警 %d，储备 %d，动员 %d，结束 %d。储备与动员的预算日志各 %d、%d 行，不能当作订单。\n", note132["WATCH"],note132["PROBE"],note132["ALERT"],note132["SAVE"],note132["PUSH"],note132["END"],note132["saveRead"],note132["pushRead"]
   }
   if (edition=="1.1.0 RC26" || edition=="1.1.0 RC27" || edition=="1.1.0 RC28" || edition=="1.1.0 RC29") {
@@ -674,7 +686,7 @@ END {
       print "具名与匿名复议日志条数不一致。请查决策报告按双方和日期配对的记录。"
   }
   printf "动员落空后的提名 %d，观察入选 %d，绑定宣称回读 %d（独立统计）。\n",prep130,follow130,seen130
-  printf "调查到期仍缺资料且未匹配 %d，分项暂停 %d，结案后条约情报有效 %d。\n",miss130,rest130,terms130
+  printf "调查到期仍缺资料且未匹配 %d，暂停已回读 %d，未确认 %d，旧格式或不明 %d，结案后条约情报有效 %d。\n",miss130,rest130,note132["retryMissing"],note132["retryLegacy"],terms130
   if (note132["route146"]) {
     print "谍报线人。TRY 是派遣请求，VERIFIED 表示同一行动确认类型和数量，END 区分结案与取消。报告标记仍需核对情报更新。"
     for (k146 in note132) if (k146 ~ /^146 /) printf "  %s %d\n",substr(k146,5),note132[k146]

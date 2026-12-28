@@ -56,6 +56,24 @@ sh86_observe = {
     }
 }
 
+# Keep question names literal in logs. Both questions can be pending for
+# the same pair, so dispatch by the question just written, not by which
+# pause flags happen to be present.
+sh130_retry_fleet = {
+    if = {
+        limit = { has_country_flag = sh130_pause_fleet@from }
+        log = "SIHAI130 RETRY fleet confirmed \\[Root.GetName] / \\[From.GetName]"
+    }
+    else = { log = "SIHAI130 RETRY_MISSING fleet \\[Root.GetName] / \\[From.GetName]" }
+}
+sh130_retry_treaties = {
+    if = {
+        limit = { has_country_flag = sh130_pause_treaties@from }
+        log = "SIHAI130 RETRY treaties confirmed \\[Root.GetName] / \\[From.GetName]"
+    }
+    else = { log = "SIHAI130 RETRY_MISSING treaties \\[Root.GetName] / \\[From.GetName]" }
+}
+
 # Country scope, FROM = original target. A second unresolved window in
 # three years rests only this question. Nothing here renews the offer.
 sh130_check_gap = {
@@ -69,7 +87,7 @@ sh130_check_gap = {
             limit = { has_country_flag = sh130_miss_$QUESTION$@from }
             remove_country_flag = sh130_miss_$QUESTION$@from
             set_timed_country_flag = { flag = sh130_pause_$QUESTION$@from days = 900 }
-            log = "SIHAI130 RETRY $QUESTION$ \\[Root.GetName] / \\[From.GetName]"
+            sh130_retry_$QUESTION$ = yes
         }
         else = { set_timed_country_flag = { flag = sh130_miss_$QUESTION$@from days = 1080 } }
     }

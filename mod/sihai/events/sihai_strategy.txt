@@ -9,6 +9,13 @@ country_event = {
     immediate = {
         sh_refresh_outlook = yes
         sh_kin28_watch = yes
+        # .10 can request a border report due in 60 days. Review after it,
+        # within the existing 240-day authority, even if .10 had no candidate.
+        # At delivery .16601 rechecks registration, peace and pending work.
+        if = {
+            limit = { has_country_flag = sh_campaign_028 }
+            country_event = { id = sihaiwater.16601 days = 75 }
+        }
         if = {
             limit = {
                 is_difficulty > 1

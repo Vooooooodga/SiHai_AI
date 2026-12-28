@@ -8,8 +8,8 @@ import re
 
 # A trigger is never evidence of a completed effect. Only accept the
 # dedicated read marker from a trigger, not a general event or receipt.
-EFFECT = re.compile(r'\[(\d+)\.(\d+)\.(\d+)\] Log (?:effect, .*?\. (?!SIHAI166 READ )|'
-                    r'trigger, .*?\. (?=SIHAI(?:155|166) READ ))(SIHAI(?:\d+)? .+)$')
+EFFECT = re.compile(r'\[(\d+)\.(\d+)\.(\d+)\] Log (?:effect, .*?\. (?!SIHAI166 (?:READ|WEIGH) )|'
+                    r'trigger, .*?\. (?=SIHAI(?:(?:155|166) READ|166 WEIGH) ))(SIHAI(?:\d+)? .+)$')
 WORKSHOP = re.compile(
     r'\[dlc\.cpp:1847\]: Could not find files for mod:\s+.*[/\\]steamapps[/\\]workshop'
     r'[/\\]content[/\\]281990[/\\]\d+[/\\]?\s*$', re.I)
@@ -570,6 +570,11 @@ def report_outcomes130(records, last):
         y,m,d=stamp
         return y*360+(m-1)*30+d-1
 
+    def valid_pair(pair):
+        names=pair.split(' / ')
+        return (len(names)==2 and names[0]!=names[1] and not re.search(r'[\[\]\x00-\x1f]',pair)
+                and all(n.strip()==n and n not in ('','不明帝国','Unknown Empire','<gone>') for n in names))
+
     totals=Counter()
     bids=Counter()
     pending={}
@@ -579,6 +584,22 @@ def report_outcomes130(records, last):
     carry=0
     wait=0
     for stamp,msg in records:
+        if msg.startswith('SIHAI130 RETRY'):
+            # Older builds printed the question before any readback and
+            # sometimes joined it to RETRY. Never group by a raw name.
+            receipt=re.fullmatch(r'SIHAI130 RETRY (fleet|treaties) confirmed (.+)',msg)
+            missing=re.fullmatch(r'SIHAI130 RETRY_MISSING (fleet|treaties) (.+)',msg)
+            cancelled=re.fullmatch(r'SIHAI130 RETRY (cancelled_fleet|cancelled_treaties) (.+)',msg)
+            if receipt and valid_pair(receipt[2]):
+                label=receipt[1]
+            elif missing and valid_pair(missing[2]):
+                label='missing_'+missing[1]
+            elif cancelled and valid_pair(cancelled[2]):
+                label=cancelled[1]
+            else:
+                label='legacy_or_invalid'
+            totals['SIHAI130 RETRY '+label]+=1
+            continue
         parts=msg.split()
         if len(parts)<3:
             continue
@@ -587,8 +608,7 @@ def report_outcomes130(records, last):
         if not msg.startswith(('SIHAI117 BID operation ', 'SIHAI117 BID hostile ', 'SIHAI92 CREATE nominated ')):
             continue
         pair=msg.split(' ',3)[3]
-        names=pair.split(' / ')
-        if len(names)!=2 or not all(n.strip() for n in names) or names[0]==names[1] or '[' in pair:
+        if not valid_pair(pair):
             ambiguity+=1
             continue
         today=day(stamp)
@@ -658,6 +678,9 @@ def report_outcomes130(records, last):
     if any(k.startswith(('SIHAI130 ','SIHAI BORDER130 ')) for k in totals):
         for namespace in ('WINDOW','RETRY','TERMS','MUSTER blocked','PREP','FOLLOW','EDGE','CLAIM'):
             print(namespace,groups('SIHAI130 '+namespace+' '))
+        if groups('SIHAI130 RETRY '):
+            print('RETRY 仅 fleet 和 treaties 表示在原目标上回读到对应暂停标记。'
+                  'missing 为回读未确认，cancelled 为取消记录，legacy_or_invalid 为旧格式或无法核对的记录。')
         print('玩家边境来函',groups('SIHAI BORDER130 '))
     print('按日志条数统计。国名可重复或变更，未满期单列。行动匹配不能证明由四海促成。动员障碍按邻国记录，参战回调不等于战争数。')
     report_execution(records)

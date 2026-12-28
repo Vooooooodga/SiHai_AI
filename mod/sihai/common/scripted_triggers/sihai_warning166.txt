@@ -15,6 +15,46 @@ sh166_contact = {
     }
 }
 
+# A separate, inquiry-only route. Absence of information is not evidence
+# of military superiority. Never inspect the target's ships or resources.
+sh166_uncertain = {
+    OR = { sh_active = yes sh_player28 = yes }
+    has_communications = prev
+    prev = {
+        has_communications = prev
+        NOR = {
+            sh_trend_fresh = { PEER = prev INTEL = relative_fleet }
+            has_country_flag = sh130_pause_fleet@prev
+            has_country_flag = sh166_asked@prev
+            has_truce = prev
+            is_in_federation_with = prev
+            has_defensive_pact = prev
+            is_overlord_to = prev
+            has_overlord = prev
+        }
+        OR = {
+            has_country_flag = sh_incoming_claim@prev
+            has_country_flag = sh_repeated_claim@prev
+            has_rival = prev
+            AND = {
+                has_country_flag = sh_hurt28_invaded@prev
+                NOT = { has_country_flag = sh_hurt28_relief@prev }
+            }
+            AND = {
+                is_militarist = yes
+                OR = { has_country_flag = sh_aim31_edge has_claim = prev }
+            }
+            AND = {
+                OR = { is_xenophobe = yes has_valid_civic = civic_shadow_council }
+                OR = {
+                    has_country_flag = sh_watch79@prev
+                    has_stale_intel = { who = prev intel = relative_fleet }
+                }
+            }
+        }
+    }
+}
+
 # Only call after sh166_contact. An old favourable reading plus a fresh
 # disadvantage works at any rank. A flip counts only in the adverse
 # direction. The upper ranks also remember losing a lead down to parity.
@@ -117,16 +157,29 @@ sh166_alert_live = {
         sh166_danger = yes
     }
 }
+# The network already supplies a specific peer. Do not enumerate other
+# neighbours or let one candidate satisfy another candidate's test.
 sh166_watch_live = {
     has_country_flag = sh166_watch
+    has_country_flag = sh166_watch@$PEER$
     NOT = { has_country_flag = sh166_alert }
     sh_028_active = yes
     is_at_war = no
     is_nomadic = no
-    any_neighbor_country = {
-        prev = { has_country_flag = sh166_watch@prev }
+    is_neighbor_of = $PEER$
+    $PEER$ = {
         sh166_chosen = yes
-        sh166_contact = yes
-        OR = { sh166_fleet = yes sh166_industry = yes }
+        if = {
+            limit = { prev = { has_country_flag = sh166_blind@prev } }
+            OR = {
+                AND = { is_ai = no prev = { has_country_flag = sh166_human@prev } }
+                AND = { is_ai = yes prev = { NOT = { has_country_flag = sh166_human@prev } } }
+            }
+            sh166_uncertain = yes
+        }
+        else = {
+            sh166_contact = yes
+            OR = { sh166_fleet = yes sh166_industry = yes }
+        }
     }
 }

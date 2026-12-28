@@ -219,6 +219,79 @@ def trace(events, source, plan):
     return opening+review+events[end:]
 
 
+def trace_watch_networks(mod):
+    """Record evaluations at the actual strategy, never replay its decision."""
+    from prepare_inquiry95 import PEACE, STRATEGIES, watch_network_terms
+    marker = 'AND = { '+watch_network_terms()+' }'
+    # Same neutral OR as for budget reads. No extra weight, event or flag.
+    witness = (' OR = { NOT = { owner = { timed_flag_days_left = { flag = sh166_watch value > 353 } } } '
+               'log = "SIHAI166 WEIGH country=[This.Owner.GetName] target=[This.Target.GetName]" '
+               'always = yes }')
+    for file, names in PEACE.items():
+        name = STRATEGIES+'/'+file
+        source = read(mod, name)
+        need((mod/name).stat().st_nlink == 1 and 'SIHAI166 WEIGH' not in source
+             and source.count(marker) == len(names), 'Review isolated WATCH menu '+name)
+        for strategy in names:
+            network = block(block(source, strategy), 'network_weight')
+            need(network.count(marker) == 1, 'Review WATCH placement '+strategy)
+        (mod/name).write_text(source.replace(marker, marker[:-1]+witness+' }'), encoding='utf-8')
+
+
+def trace_watch_followup(mod):
+    """One diagnostic snapshot. Keep the original peer, never a network pointer."""
+    from prepare_inquiry95 import watch_network_terms
+    name = 'common/scripted_effects/sihai_warning166.txt'
+    source = read(mod, name)
+    marker = r'log = "SIHAI166 WATCH country=\\[Root.GetName] target=\\[This.GetName]"'
+    need(source.count(marker) == 2 and (mod/name).stat().st_nlink == 1
+         and 'sihaiobserve166' not in source, 'Review the two WATCH sources')
+    schedule = 'root = { country_event = { id = sihaiobserve166.1 days = 30 scopes = { from = prev } } }'
+
+    def network(condition):
+        return ('any_spynetwork = { exists = owner owner = { is_same_value = root } '
+                'exists = target target = { is_same_value = from } '+condition+' }')
+
+    # First observed obstacle, not a claim about what happened before or
+    # after this day. A missing network may still be created later.
+    eligibility = watch_network_terms()
+    checks = [
+        ('closed', 'NOT = { has_country_flag = sh166_watch@from }'),
+        ('paused', 'has_country_flag = sh130_pause_fleet@from'),
+        ('changed', 'NOT = { sh166_watch_live = { PEER = from } }'),
+        ('busy', 'is_running_espionage_operation = yes'),
+        ('influence', 'NOT = { has_resource = { type = influence amount >= 20 } }'),
+        ('energy', 'NAND = { has_resource = { type = energy amount >= 400 } has_monthly_income = { resource = energy value >= 4 } }'),
+        ('funding', 'sh78_funded = no'),
+        ('absent', 'NOT = { '+network('')+' }'),
+        ('context', 'NOT = { '+network('sh114_context = yes')+' }'),
+        ('personnel', 'NOT = { '+network('sh_probe28_station = yes')+' } sh79_post_spare = no'),
+        ('excluded', 'NOT = { '+network(eligibility)+' }'),
+        ('posting', network('NOT = { exists = leader }')),
+        ('level', network('sh_probe28_station = yes is_spynetwork_level < 10')),
+        ('power', network('sh_probe28_station = yes has_available_spy_power < 10')),
+        ('ready', network('sh114_can_probe = yes')),
+    ]
+    def note(reason):
+        return 'log = "SIHAI166 PATH '+reason+' country=[Root.GetName] target=[From.GetName]"'
+
+    lines = [('else_if' if i else 'if')+' = { limit = { '+condition+' } '+note(reason)+' }'
+             for i,(reason,condition) in enumerate(checks)]
+    lines.append('else = { '+note('unknown')+' }')
+    event = """namespace = sihaiobserve166
+country_event = {
+    id = sihaiobserve166.1
+    is_triggered_only = yes
+    hide_window = yes
+    trigger = { sh_028_active = yes exists = from }
+    immediate = {
+        """+'\n        '.join(lines)+'\n    }\n}\n'
+    need(event.count('{') == event.count('}'), 'Review WATCH follow-up predicates')
+    with (mod/'events/sihaiobserve166.txt').open('x', encoding='utf-8') as f:
+        f.write(event)
+    (mod/name).write_text(source.replace(marker, marker+'\n                '+schedule), encoding='utf-8')
+
+
 def instrument(mod):
     start = read(mod, 'events/sihai_start.txt')
     if 'SIHAI COLLECTION 1.1.0 RC29"' not in start:
@@ -228,6 +301,9 @@ def instrument(mod):
          and 'SIHAI147 OBS ready' in start and (mod/name).stat().st_nlink == 1,
          'Require an isolated decision observer')
     triggers = 'common/scripted_triggers/'
+    if 'sh166_uncertain' in read(mod, triggers+'sihai_warning166.txt'):
+        trace_watch_networks(mod)
+        trace_watch_followup(mod)
     output = trace(read(mod, name), read(mod, triggers+'sihai_reserve166.txt'),
                    read(mod, triggers+'sihai_plan.txt'))
     (mod/name).write_text(output, encoding='utf-8')

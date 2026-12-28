@@ -11,6 +11,12 @@ sh_erase_assessment = {
     remove_country_flag = sh_verify_position@$PARTY$
     remove_country_flag = sh_read_short@$PARTY$
     remove_country_flag = sh143_navy@$PARTY$
+    remove_country_flag = sh166_a@$PARTY$
+    remove_country_flag = sh166_b@$PARTY$
+    remove_country_flag = sh166_alert@$PARTY$
+    remove_country_flag = sh166_watch@$PARTY$
+    remove_country_flag = sh166_blind@$PARTY$
+    remove_country_flag = sh166_human@$PARTY$
     remove_country_flag = sh_read_mid@$PARTY$
     remove_country_flag = sh_parity@$PARTY$
     remove_country_flag = sh_outmatched@$PARTY$
@@ -27,6 +33,14 @@ sh_erase_assessment = {
 }
 # Called only inside the fresh branch, after comparing the previous direction.
 sh_date_assessment = {
+    # Close this question on an actual fresh report, even if it was
+    # obtained outside espionage. Its expiry cannot revive the same ticket.
+    if = {
+        limit = { has_country_flag = sh166_blind@from }
+        remove_country_flag = sh166_watch@from
+        remove_country_flag = sh166_blind@from
+        remove_country_flag = sh166_human@from
+    }
     remove_country_flag = sh_read_short@from
     remove_country_flag = sh_read_mid@from
     remove_country_flag = sh_any_assessment
@@ -55,13 +69,15 @@ sh_date_assessment = {
 # Existing interruption hooks only. No per-day, monthly or all-country traversal.
 sh_forget_fleet_views = {
     if = {
-        limit = { OR = { has_country_flag = sh_any_assessment has_country_flag = sh_position_history has_country_flag = sh_prior_outstanding has_country_flag = sh_est28_history } }
+        limit = { OR = { has_country_flag = sh_any_assessment has_country_flag = sh_position_history has_country_flag = sh_prior_outstanding has_country_flag = sh_est28_history has_country_flag = sh166_watch has_country_flag = sh166_alert } }
         every_relation = {
             limit = {
                 root = {
                     OR = {
                         has_country_flag = sh_parity@prev
                         has_country_flag = sh143_navy@prev
+                        has_country_flag = sh166_watch@prev
+                        has_country_flag = sh166_alert@prev
                         has_country_flag = sh_outmatched@prev
                         has_country_flag = sh_economy_even@prev
                         has_country_flag = sh_science_even@prev
