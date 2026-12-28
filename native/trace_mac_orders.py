@@ -93,8 +93,10 @@ class FleetImage:
     @lru_cache(None)
     def table(self, name):
         where = self.sections[b"__TEXT", b"__const"]
-        string = one(self.locations(name.encode()+b"\0", where), name)
-        typeinfo = one(self.references(string), name + " RTTI") - 8
+        # A pointer type may end with the same bytes as its pointee.
+        # Demand an actual RTTI reference to the start of the requested name.
+        strings = self.locations(name.encode()+b"\0", where)
+        typeinfo = one((p for s in strings for p in self.references(s)), name + " RTTI") - 8
         return one((p+8 for p in self.references(typeinfo)
                     if self.word(p-8) == self.word(p-4) == 0
                     and self.word(p+8) in self.entries), name + " primary table")
@@ -232,8 +234,8 @@ def crosscheck_cost_path(g, target):
         for step in g.edges(insert):
             calls = g.edges(step)
             if len(calls) == 5 and len(set(calls[:4])) == 1 and len(g.edges(calls[-1])) == 1:
-                candidates.append((insert, step, calls[0], g.edges(calls[-1])[0]))
-    insert, step, size, account = one(candidates, "queue item resource processing")
+                candidates.append((insert, step, calls[0], calls[-1], g.edges(calls[-1])[0]))
+    insert, step, size, debit, account = one(candidates, "queue item resource processing")
     need(len(g.edges(insert)) >= 3 and g.edges(insert)[-3] == step
          and g.edges(account)[:2] == (size, size),
          "resource table path during insertion")
@@ -249,8 +251,10 @@ def crosscheck_cost_path(g, target):
     get, put = (g.method(economy, i) for i in (20, 21))
     need(get != put and {20*8, 21*8} <= g.accesses(account, 0xf9400000, 8, 8),
          "resource read and write slots")
-    one(g.accesses(get, 0xf9400000, 8, 8) & g.accesses(put, 0xf9400000, 8, 24),
-        "shared stock table")
+    stock = one(g.accesses(get, 0xf9400000, 8, 8) & g.accesses(put, 0xf9400000, 8, 24),
+                "shared stock table")
+    need(stock == 40 and 0x2e28 in g.accesses(debit, 0xf9400000, 8)
+         and 16 in g.accesses(account, 0xf9400000, 8), "standard economy and stock view")
     need(len(set(g.edges(get)) & set(g.edges(account))) == 1,
          "resource index operation")
     print("Queue insertion reaches resource processing and account access. No live debit inferred.")
@@ -325,12 +329,76 @@ def trace(g):
     crosscheck_dispatch(g, button, handoff)
     crosscheck_command_lifetime(g, queue, target)
     crosscheck_cost_path(g, target)
+    calls = button, execute, build, make, issue, screen, handoff, evaluate, plain, normal, strategy
+    ordinary = domestic_ship_layout(g, calls)
     print("Static evidence only. No game command, payment or delivery observed.")
-    return button, execute, build, make, issue, screen, handoff
+    return calls[:7], ordinary
 
 
-def mac_trial_layout(g, path, calls):
+def domestic_ship_layout(g, calls):
+    """Validate the domestic order and its separate demand adjustment together."""
+    _, execute, build, make, issue, screen, handoff, evaluate, plain, normal, strategy = calls
+    minister = "19CAIInteriorMinister"
+    implementation = "25CShipDesignImplementation"
+    ai = "10CCountryAI"
+    command = "27CAddBuildableToQueueCommand"
+    daily = one((x for x in g.edges(g.method(minister, 7)) if evaluate in g.edges(x)),
+                "daily ship planner")
+    candidates = g.edges(evaluate)
+    order = g.edges(issue)
+    destroy = g.method(command, 0)
+    need(g.edges(daily).count(evaluate) == 3 and candidates.count(issue) == 1
+         and {normal, make} <= set(candidates) and not {execute, build} & set(candidates)
+         and order[1] == candidates[0]
+         and order[2:] == (plain, screen, strategy, handoff, destroy, destroy),
+         "ordinary ship winner and paired handoff")
+    count = g.edges(g.method(command, 9))[0]
+    budget = one((set(g.edges(screen)) & set(candidates)) - {count}, "shared AI budget")
+    need(g.edges(screen)[7] == budget and g.edges(screen)[9] == handoff
+         and g.word(g.method(ai, 7)) == 0xd65f03c0, "country and checked AI posting")
+    # Domestic = 0, federation = size count, community = twice that count.
+    offset = candidates[4]
+    need(tuple(g.word(offset+i) for i in range(0, 24, 4)) == (
+        0x531f7808, 0x7100043f, 0x1a8013e9, 0x7100083f, 0x1a890100, 0xd65f03c0),
+        "owner-specific slot offset")
+    # The same slot flows from list 9's positive demand through winner
+    # selection to CAIAddStrategyCommand(list=9, slot, secondary=0, delta=-1).
+    need(all(g.word(evaluate+i) == w for i, w in (
+        (924, 0xb9800b17), (932, 0x0b1b02e2), (940, 0xf9401508), (944, 0x52800121),
+        (948, 0xb900be62), (952, 0x52800003), (956, 0xd63f0100), (964, 0x7100041f),
+        (3812, 0xf9004677), (3816, 0xb940be68), (3820, 0xb9008668),
+        (784, 0x911a8261), (792, 0xf9404662), (796, 0xb9408663))),
+        "size demand and selected design, queue and slot")
+    need(all(g.word(issue+i) == w for i, w in (
+        (52, 0xf9400680), (100, 0xb94022a0), (140, 0x340001a0),
+        (160, 0x52800122), (168, 0x52800004), (172, 0x12800005)))
+        and all(g.word(strategy+i) == w for i, w in (
+            (36, 0x2903081f), (40, 0x29041003), (44, 0xb9002805),
+            (52, 0xb9402028), (56, 0xb9002c08))), "strategy fields and rejection branch")
+    stage, can_build = candidates[27:29]
+    resolve = g.method(implementation, 3)
+    need(candidates.count(stage) == 2 and 44 in g.accesses(stage, 0xb9400000, 4)
+         and g.word(evaluate+1900) == 0xf9400408 and g.word(evaluate+2040) == 0xd2800003
+         and g.accesses(g.edges(normal)[0], 0xb9400000, 4) == {0x114}
+         and 0x52c in g.accesses(order[0], 0xb9400000, 4)
+         and {0x530, 16} <= g.accesses(resolve, 0xb9400000, 4)
+         and g.has_type(normal, implementation) and g.word(normal+312) == 0xf9000688
+         and g.word(normal+316) == 0xf9429aa8 and g.word(normal+320) == 0xf9029e88,
+         "design stage, size, owner kind and embedded design reference")
+    print("Domestic orders use a selected ship design and queue, then a separate list-9 decrease.")
+    return dict(minister=g.table(minister), country=g.table("8CCountry"),
+                economy=g.table("29CStandardEconomyCountryModule"),
+                implementation=g.table(implementation), design=g.table("11CShipDesign"),
+                yardQueue=g.table("18CConstructionQueue"), size=g.table("9CShipSize"),
+                ship=g.table("14CBuildableShip"), adjustment=g.table("21CAIAddStrategyCommand"),
+                ownerCountry=order[1], validDesign=order[0], baseDesign=resolve,
+                stageAt=stage, canBuild=can_build, demand=g.method(ai, 5),
+                ordinaryFactory=plain, postShip=issue)
+
+
+def mac_trial_layout(g, path, result):
     """Generate only a local compile input for the one supported test build."""
+    calls, ordinary = result
     button, execute, build, make, issue, screen, handoff = calls
     command = "27CAddBuildableToQueueCommand"
     ai = "10CCountryAI"
@@ -363,6 +431,7 @@ def mac_trial_layout(g, path, calls):
                   construct=build, destroy=destroy, quote=quote,
                   resourceCount=count, backing=g.table(backing),
                   offer=screen, fleetOwner=owner, fleetTemplate=formation)
+    fields.update(ordinary)
     with path.open("x", encoding="ascii") as out:
         out.write("// Generated locally for Stellaris Mac 4.6.2 (9281) only.\n")
         for key, value in fields.items():

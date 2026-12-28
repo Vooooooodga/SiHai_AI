@@ -1,6 +1,8 @@
 // Experimental, local Stellaris 4.6.2 (9281) Apple Silicon ONLY.
 // No detours, loader, input emulation, remote process or executable writes.
 #include "mac_reinforcement.hpp"
+#include "mac_shipbuilding.hpp"
+#include <algorithm>
 #include <array>
 #include <cstring>
 #include <fcntl.h>
@@ -22,7 +24,6 @@ namespace layout {
 }
 using Word = std::uint32_t;
 using Address = std::uintptr_t;
-struct Queue;
 struct Formation;
 
 // The game's own factory returns this 48-byte temporary indirectly on
@@ -103,6 +104,31 @@ struct Release {
     }
 };
 
+bool quoted(Address base, const Command& c, std::span<const Cost> costs,
+            Step& step) noexcept {
+    const Word n = reinterpret_cast<ResourceCount>(base + layout::resourceCount)();
+    if (n == 0 || n > maxItems || costs.size() != n) return false;
+    std::array<std::int64_t, maxItems> prices{};
+    Quote q{nullptr, {prices.data(), n, n, nullptr}, base + layout::backing,
+            prices.data(), n};
+    q.view = &q.local;
+    q.local.backing = &q.allocator;
+    if (!reinterpret_cast<Check>(base + layout::quote)(&c, &q, nullptr)) return false;
+    step = Step::quoteMismatch;
+    if (q.view != &q.local || q.local.items != prices.data() ||
+        q.local.capacity != n || q.local.count != n || q.local.backing != &q.allocator ||
+        q.allocator != base + layout::backing || q.storage != prices.data() ||
+        q.length != n) return false;
+    std::array<bool, maxItems> seen{};
+    for (const auto& cost : costs) {
+        if (!cost.resource || cost.resource > n || seen[cost.resource - 1] ||
+            prices[cost.resource - 1] != cost.price)
+            return false;
+        seen[cost.resource - 1] = true;
+    }
+    return true;
+}
+
 class MacHost final : public Host {
     const Evaluation& e_;
     Step& step_;
@@ -115,27 +141,6 @@ class MacHost final : public Host {
         const auto* ship = field<const void*>(c, 32);
         return ship && field<Address>(ship, 0) == base_ + layout::reinforcement &&
                key(field<Word>(ship, 0x55c)) == m.formation;
-    }
-
-    bool quoted(const Command& c, std::span<const Cost> costs) const noexcept {
-        const Word n = reinterpret_cast<ResourceCount>(base_ + layout::resourceCount)();
-        if (n == 0 || n > maxItems || costs.size() != n) return false;
-        std::array<std::int64_t, maxItems> prices{};
-        Quote q{nullptr, {prices.data(), n, n, nullptr}, base_ + layout::backing,
-                prices.data(), n};
-        q.view = &q.local;
-        q.local.backing = &q.allocator;
-        if (!reinterpret_cast<Check>(base_ + layout::quote)(&c, &q, nullptr)) return false;
-        step_ = Step::quoteMismatch;
-        if (q.view != &q.local || q.local.items != prices.data() ||
-            q.local.capacity != n || q.local.count != n || q.local.backing != &q.allocator ||
-            q.allocator != base_ + layout::backing || q.storage != prices.data() ||
-            q.length != n) return false;
-        // assess already established distinct, non-zero resource keys.
-        for (const auto& cost : costs)
-            if (!cost.resource || cost.resource > n || prices[cost.resource - 1] != cost.price)
-                return false;
-        return true;
     }
 
 public:
@@ -163,13 +168,15 @@ public:
         const auto& r = e_.review;
         if (!e_.verifiedSingleOffer || e_.lines != 1 || day != r.day ||
             p != r.plan || assess(m, r) != Result::ready) return no;
+        std::size_t positive = 0;
         for (const Cost& cost : r.costs) {
             if (!cost.price) continue;
-            if (approved.empty() || approved.front() != Charge{cost.resource, cost.price})
+            ++positive;
+            if (std::find(approved.begin(), approved.end(),
+                          Charge{cost.resource, cost.price}) == approved.end())
                 return no;
-            approved = approved.subspan(1);
         }
-        if (!approved.empty()) return no;
+        if (positive != approved.size()) return no;
 
         step_ = Step::actor;
         const auto* ai = &e_.actor;
@@ -194,7 +201,7 @@ public:
         step_ = Step::payload;
         if (!matches(cmd.get(), m, p)) return no;
         step_ = Step::eligibility;
-        if (!quoted(*cmd, r.costs)) return no;
+        if (!quoted(base_, *cmd, r.costs, step_)) return no;
 
         // First trial requires an empty AI inbox (not an empty galaxy or
         // construction queue). Never infer identity from a matching ship.
@@ -207,7 +214,6 @@ public:
         const auto* payload = field<const void*>(cmd.get(), 32);
         const bool returned = reinterpret_cast<Offer>(base_ + layout::offer)(&e_.actor, cmd.get());
         const Word n = field<Word>(ai, 0x54c);
-        if (!returned && !n) { step_ = Step::refused; return no; }
         step_ = Step::unconfirmed;
         if (!n) return {};
         const auto* entries = field<const Command* const*>(ai, 0x540);
@@ -232,4 +238,186 @@ Result Trial::submit(const Evaluation& evaluation) noexcept {
     MacHost host(evaluation, step_);
     return replacement_.tryOnce(host);
 }
+
+namespace domestic {
+namespace {
+struct Country;
+struct Design;
+struct DesignStage;
+using OwnerCountry = const Country* (*)(const CountryAI*);
+using Valid = bool (*)(const Implementation*);
+using Resolve = const Design* (*)(const Implementation*);
+using StageAt = const DesignStage* (*)(const Design*, Word);
+using CanBuild = bool (*)(const Design*, const Country*, Word, void*);
+using Demand = std::int32_t (*)(const CountryAI*, Word, Word, Word);
+using OrdinaryFactory = Command (*)(Word, const Queue*, const Implementation*);
+using Post = void (*)(InteriorMinister*, const Implementation*, const Queue*, Word);
+constexpr Word naval = 9;
+
+bool allowed(const Authorization& a, const Opportunity& o) noexcept {
+    if (o.active != Fact::yes || o.withinDeadline != Fact::yes ||
+        !o.navalRoom || !o.noOtherSubmission) return false;
+    for (Fact f : o.incompatible)
+        if (f != Fact::no) return false;
+    // First domestic trial: only the five conventional alloy hulls.
+    return std::find(families.begin(), families.begin()+5, o.sizeName) != families.begin()+5 &&
+           a.stage < 0x80000000U;
+}
+
+bool affordable(const Authorization& a, const Opportunity& o) noexcept {
+    if (!o.completeCosts || o.costs.empty() || o.costs.size() > maxItems) return false;
+    bool alloy = false;
+    for (const Cost& c : o.costs) {
+        if (c.reserved < 0 || c.price < 0 || c.available < c.reserved ||
+            c.available - c.reserved < c.price) return false;
+        if (c.resource == a.alloy && c.price > 0) alloy = true;
+    }
+    return alloy;
+}
+
+// Compare the actor's standard stock account with the approved snapshot
+// after quotation, in raw resource units. Never write to the account.
+bool sameStock(Address base, const Country* owner, std::span<const Cost> costs) noexcept {
+    const auto* economy = field<const void*>(owner, 0x2e28);
+    if (!economy || field<Address>(economy, 0) != base + layout::economy ||
+        field<const Country*>(economy, 16) != owner) return false;
+    const auto* view = field<const void*>(economy, 40);
+    if (!view || field<Word>(view, 12) != costs.size()) return false;
+    const auto* amounts = field<const void*>(view, 0);
+    if (!amounts) return false;
+    for (const Cost& c : costs) {
+        if (!c.resource || c.resource > costs.size() ||
+            field<std::int64_t>(amounts, (c.resource-1)*sizeof(std::int64_t)) != c.available)
+            return false;
+    }
+    return true;
+}
+
+bool sameShip(Address base, const void* command, const Authorization& a) noexcept {
+    if (!command || field<Address>(command, 0) != base + layout::queueCommand ||
+        key(field<Word>(command, 40)) != a.country || key(field<Word>(command, 44)) != a.queue)
+        return false;
+    const auto* item = field<const void*>(command, 32);
+    // The implementation starts eight bytes into a plain buildable. The
+    // preceding stage is not the design reference, even when both are 0.
+    return item && field<Address>(item, 0) == base + layout::ship &&
+           field<Address>(item, 8) == base + layout::implementation &&
+           field<Word>(item, 0x534) == a.stage && key(field<Word>(item, 0x538)) == a.design;
+}
+
+bool sameSlot(Address base, const void* command, Word slot) noexcept {
+    return command && field<Address>(command, 0) == base + layout::adjustment &&
+           field<Word>(command, 28) == naval && field<Word>(command, 32) == slot &&
+           field<Word>(command, 36) == 0;
+}
+
+// A planner can already have unrelated commands (including in the real
+// RC26 trace). Never keep a pointer to the list itself across a resize.
+struct Inbox {
+    std::array<const void*, maxItems> prefix{};
+
+    bool capture(Address base, const CountryAI* ai, Word slot, Report& r) noexcept {
+        r.before = field<Word>(ai, 0x54c);
+        const auto* p = field<const void* const*>(ai, 0x540);
+        if (r.before > maxItems-2 || (r.before && !p)) return false;
+        for (Word i = 0; i < r.before; ++i) {
+            if (!p[i] || field<Address>(p[i], 0) == base + layout::queueCommand ||
+                sameSlot(base, p[i], slot)) return false;
+            prefix[i] = p[i];
+        }
+        return true;
+    }
+
+    void check(Address base, const CountryAI* ai, Word slot,
+               const Authorization& a, Report& r) const noexcept {
+        r.after = field<Word>(ai, 0x54c);
+        const auto* p = field<const void* const*>(ai, 0x540);
+        if (r.after < r.before || r.after > maxItems || (r.after && !p)) return;
+        for (Word i = 0; i < r.before; ++i)
+            if (p[i] != prefix[i]) return;
+        r.prefixIntact = true;
+        if (r.after == r.before) return;
+        const auto* first = p[r.before];
+        r.shipPending = sameShip(base, first, a);
+        if (r.after > r.before+2) return;
+        const auto* last = p[r.after-1];
+        r.adjustmentPending = sameSlot(base, last, slot) &&
+                              field<Word>(last, 40) == UINT32_MAX &&
+                              key(field<Word>(last, 44)) == a.country;
+        if (r.after == r.before+2 && r.shipPending && r.adjustmentPending)
+            r.status = Status::aiPending;
+    }
+};
+} // namespace
+
+Report submitOne(const Authorization& a, const Opportunity& o) noexcept {
+    Report r;
+    if (!o.exclusiveAiTask || !o.ownerThread || !pthread_equal(pthread_self(), o.ownerThread) ||
+        o.trialDirectory < 0 || !o.singlePlayer || !o.nonIronman ||
+        !o.independentComputerEmpire) return r;
+    const Address base = localImage();
+    if (!base) return {Status::unsupported};
+    if (!a.session || !a.decision || !a.country || !a.design || !a.yard || !a.queue ||
+        !a.size || !a.alloy || a != o.current) return {Status::mandate};
+    if (!allowed(a, o)) return {Status::policy};
+    if (!affordable(a, o)) return {Status::funds};
+
+    if (field<Address>(&o.minister, 0) != base + layout::minister) return {Status::country};
+    const auto* ai = field<const CountryAI*>(&o.minister, 8);
+    if (!ai || field<Address>(ai, 0) != base + layout::countryAI) return {Status::country};
+    const Word payer = field<Word>(ai, 0x3a0);
+    const auto* owner = reinterpret_cast<OwnerCountry>(base + layout::ownerCountry)(ai);
+    if (key(payer) != a.country || !owner || field<Address>(owner, 0) != base + layout::country ||
+        field<Word>(owner, 0x20) != payer) return {Status::country};
+    if (!o.yardAndQueueVerified || field<Address>(&o.queue, 0) != base + layout::yardQueue ||
+        key(field<Word>(&o.queue, 8)) != a.queue || field<Word>(&o.queue, 44) != 0)
+        return {Status::yard};
+    const auto* ship = &o.design;
+    if (field<Address>(ship, 0) != base + layout::implementation ||
+        key(field<Word>(ship, 0x530)) != a.design || field<Word>(ship, 0x52c) != a.stage ||
+        !reinterpret_cast<Valid>(base + layout::validDesign)(ship)) return {Status::design};
+    const auto* design = reinterpret_cast<Resolve>(base + layout::baseDesign)(ship);
+    if (!design || field<Address>(design, 0) != base + layout::design ||
+        key(field<Word>(design, 16)) != a.design || field<Word>(design, 0x114) != 0 ||
+        a.stage >= field<Word>(design, 44)) return {Status::design};
+    const auto* stage = reinterpret_cast<StageAt>(base + layout::stageAt)(design, a.stage);
+    if (!stage || field<const ShipSize*>(stage, 8) != &o.size ||
+        field<Address>(&o.size, 0) != base + layout::size ||
+        !reinterpret_cast<CanBuild>(base + layout::canBuild)(design, owner, a.stage, nullptr))
+        return {Status::design};
+    // Owner type zero has no federation/community offset in list 9.
+    const Word slot = field<Word>(&o.size, 8);
+    if (slot > INT32_MAX || key(slot) != a.size) return {Status::design};
+    r.status = Status::demand;
+    r.wanted = reinterpret_cast<Demand>(base + layout::demand)(ai, naval, slot, 0);
+    if (r.wanted <= 0) return r;
+    {
+        // Own and discard a quote only. The engine creates its own order
+        // and checks eligibility, the AI budget and upkeep again at post.
+        std::unique_ptr<Command, Release> quote{
+            new (std::nothrow) Command(reinterpret_cast<OrdinaryFactory>(
+                base + layout::ordinaryFactory)(payer, &o.queue, ship)),
+            Release{reinterpret_cast<Destroy>(base + layout::destroy)}};
+        r.status = Status::payload;
+        if (!sameShip(base, quote.get(), a)) return r;
+        Step step = Step::eligibility;
+        if (!quoted(base, *quote, o.costs, step)) {
+            r.status = step == Step::quoteMismatch ? Status::quoteMismatch : Status::eligibility;
+            return r;
+        }
+    }
+    r.status = Status::accountChanged;
+    if (!sameStock(base, owner, o.costs)) return r;
+    Inbox inbox;
+    r.status = Status::competing;
+    if (!inbox.capture(base, ai, slot, r)) return r;
+    r.status = Status::permission;
+    if (!consume(o.trialDirectory)) return r;
+    r.status = Status::unconfirmed;
+    r.attempted = true;
+    reinterpret_cast<Post>(base + layout::postShip)(&o.minister, ship, &o.queue, slot);
+    inbox.check(base, ai, slot, a, r);
+    return r;
+}
+} // namespace domestic
 } // namespace sihai::navy::mac
