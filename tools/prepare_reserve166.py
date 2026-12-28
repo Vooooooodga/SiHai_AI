@@ -148,10 +148,10 @@ def prepare(base):
     prior = ('sh_refit28_build', 'sh_refit28_upgrade', 'sh_w30_ship', 'sh_arm43_ready',
              'sh_dispatch28_fund', 'sh_mask80_orders', 'sh_trend_patrol', 'sh_trend_ports')
     need(all('has_country_flag='+flag in safety for flag in prior)
-         and 'NOT={has_country_flag=sh190_wait}' in compact(block(core,'sh166_save_live'))
          and all(check in compact(block(core, 'sh166_'+stage+'_live'))
                  for stage in ('save', 'push')
-                 for check in ('sh166_room=yes', 'has_country_flag=sh166_deadline'))
+                 for check in ('sh166_room=yes', 'has_country_flag=sh166_deadline',
+                               'NOT={has_country_flag=sh190_wait}', 'NOT={has_country_flag=sh166_rest}'))
          and 'sh166_ready=no' not in compact(block(core, 'sh166_save_live')),
          'Review naval priority before mobilization')
     updates = {}

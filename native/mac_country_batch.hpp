@@ -36,6 +36,7 @@ inline bool enabled() noexcept { return running.load(std::memory_order_acquire);
 
 #if defined(SIHAI_MAC_DOMESTIC_TRIAL) && SIHAI_MAC_DOMESTIC_TRIAL == 1
 inline constinit bool domesticTrial{};
+inline constinit std::uint64_t expectedRun{};
 inline constinit std::atomic_flag claimed{};
 #endif
 
@@ -46,6 +47,10 @@ inline bool begin(Address image, mts::mac::MacLogFn log) noexcept {
 #if defined(SIHAI_MAC_DOMESTIC_TRIAL) && SIHAI_MAC_DOMESTIC_TRIAL == 1
         if (std::strcmp(mode, "domestic-once") != 0 ||
             image != ::sihai::trial::localImage()) return false;
+        // A missing or invalid ID can still produce diagnostics but cannot
+        // consume the one-shot permission, even with a matching daily slot.
+        const auto* expected = std::getenv("SIHAI_RC29_RUN");
+        expectedRun = expected ? policy::Run::parse(expected) : 0;
         domesticTrial = true;
 #else
         return false;
@@ -53,7 +58,7 @@ inline bool begin(Address image, mts::mac::MacLogFn log) noexcept {
     }
     base = image;
     record = log;
-    log("SIHAI BATCH mode=%s version=9281 schema=3", mode);
+    log("SIHAI BATCH mode=%s version=9281 schema=4", mode);
     log("SIHAI MANDATE version=1");
     running.store(true, std::memory_order_release);
     return true;
@@ -86,7 +91,9 @@ static_assert(sizeof(View) == 16);
 struct Flags {
     bool valid{}, probe{}, proof{}, order{}, deadline{}, save{}, push{}, stellar{}, conflict{};
     policy::Decision motive{};
+    policy::Context context{};
     policy::Sample sample{};
+    policy::Run run{};
     bool idle{}, sampled{};
     Word sampleSlot() const noexcept {
         const bool active = save || push;
@@ -95,6 +102,9 @@ struct Flags {
     // Keep the observed script grant distinct from native admission.
     bool granted() const noexcept {
         return valid && probe && proof && order && deadline && push && stellar && !save && !conflict;
+    }
+    policy::Veto veto() const noexcept {
+        return order ? context.veto(motive.confirmed()) : policy::Veto::none;
     }
 };
 
@@ -113,6 +123,7 @@ inline Flags readFlags(const void* country, View names) noexcept {
         if (length > 22) continue;
         if (key[length] != '\0') return {};
         const std::string_view name(key, length);
+        flags.context.see(name);
         if (name == "sh_native_probe1") flags.probe = true;
         else if (name == "sh166_proof2") flags.proof = true;
         else if (name == "sh_native_order1") flags.order = true;
@@ -121,12 +132,13 @@ inline Flags readFlags(const void* country, View names) noexcept {
         else if (name == "sh169_sampled") flags.sampled = true;
         else if (name == "sh169_idle") flags.idle = true;
         else if (name == "sh_stellar79") flags.stellar = true;
-        else if (name.starts_with("sh166_") || name.starts_with("sh169_")) {
-            if (name == "sh166_save") flags.save = flags.conflict = true;
-            else if (name.starts_with(policy::Sample::prefix)) flags.sample.see(name);
-            else flags.motive.see(name);
-        }
-        else if (name.starts_with("sh_") && policy::conflicting(name)) flags.conflict = true;
+        else if (name.starts_with(policy::Run::prefix)) flags.run.see(name);
+        else if (name.starts_with(policy::Sample::prefix)) flags.sample.see(name);
+        else if (policy::conflicting(name)) {
+            flags.conflict = true;
+            if (name == "sh166_save") flags.save = true;
+        } else if (name.starts_with("sh166_") || name.starts_with("sh169_"))
+            flags.motive.see(name);
     }
     flags.valid = true;
     return flags;
@@ -207,8 +219,9 @@ struct DomesticBid {
     Word payer{UINT32_MAX};
     Word slot{};
     std::uint64_t seen{};
-    bool unnumbered{};
+    bool unnumbered{}, wrongRun{};
     policy::Purpose purpose{policy::Purpose::none};
+    policy::Veto veto{policy::Veto::none};
     bool inconsistent{};
 
     template<typename Resolve>
@@ -229,7 +242,9 @@ struct DomesticBid {
             return decline("ambiguous_batch");
         // Require traceability in the single-use trial, in addition to
         // the existing mandate. The slot never chooses an AI or a payer.
+        if (!expectedRun || wrongRun) return decline("run");
         if (unnumbered || !slot) return decline("sample");
+        if (veto != policy::Veto::none) return decline("drift");
         const auto* ai = countries[index];
         const auto* country = resolve(payer);
         if (!matches(ai, layout::countryAI) ||
@@ -243,9 +258,12 @@ struct DomesticBid {
         const auto names = value<View>(reinterpret_cast<const void*>(base + layout::flagNames), 8);
         const auto fresh = readFlags(country, names);
         if (!fresh.granted()) return decline("mandate");
+        if (fresh.run.id() != expectedRun) return decline("run");
         if (fresh.sampleSlot() != slot) return decline("sample");
         if (purpose == policy::Purpose::none || purpose != fresh.motive.confirmed())
             return decline("reason");
+        if (const auto now = fresh.veto(); now != policy::Veto::none)
+            return decline(policy::changed(now));
         const auto before = pending(ai, payer);
         if (!before.valid) return decline("unknown_inbox");
         if (before.total) return decline("occupied_inbox");
@@ -324,6 +342,7 @@ void observe(std::uint64_t tick, char path, void* const* countries, int end,
         if (flags.probe != flags.proof || flags.order != flags.granted() ||
             (flags.save && flags.push) || !before.valid || !minister || wars)
             bid.inconsistent = true;
+        if (!flags.run.id() || flags.run.id() != expectedRun) bid.wrongRun = true;
         const auto slot = flags.sampleSlot();
         if (slot) {
             const auto bit = std::uint64_t{1} << (slot - 1);
@@ -335,6 +354,7 @@ void observe(std::uint64_t tick, char path, void* const* countries, int end,
             bid.payer = id;
             bid.slot = slot;
             bid.purpose = flags.motive.confirmed();
+            bid.veto = flags.veto();
         }
 #endif
         if (flags.order || flags.motive.ticket)
@@ -342,12 +362,13 @@ void observe(std::uint64_t tick, char path, void* const* countries, int end,
                    seq, id, flags.motive.live, flags.motive.ticket);
         record("SIHAI COUNTRY tick=%llu branch=%c country=%u probe=%u proof=%u order=%u save=%u push=%u "
                "deadline=%u conflict=%u grant=%u minister=%u wars=%u valid=%u "
-               "original_pending=%u original_builds=%u original_pairs=%u slot=%u",
+               "original_pending=%u original_builds=%u original_pairs=%u veto=%u slot=%u run=%llu",
                seq, path, id, unsigned(flags.probe), unsigned(flags.proof), unsigned(flags.order),
                unsigned(flags.save), unsigned(flags.push),
                unsigned(flags.deadline), unsigned(flags.conflict), unsigned(flags.granted()),
                unsigned(minister != nullptr), wars, unsigned(before.valid),
-               before.total, before.builds, before.domesticPairs, flags.sampleSlot());
+               before.total, before.builds, before.domesticPairs, Word(flags.veto()), flags.sampleSlot(),
+               static_cast<unsigned long long>(flags.run.id()));
     }
     if (tick < 12 || tick % 360 == 0 || total.probes || total.grants)
         record("SIHAI BATCH tick=%llu branch=%c main=%d count=%d ai=%u resolved=%u sets=%u "

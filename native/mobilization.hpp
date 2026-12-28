@@ -8,6 +8,36 @@
 namespace sihai::navy::mobilization {
 using Bits = std::uint32_t;
 
+// A preparation ID, not an authorization or a persistent game identity.
+// Do not accept partial numbers, duplicate flags or a different encoding
+// in the one-shot configuration and the script.
+struct Run {
+    static constexpr std::string_view prefix{"shrun_"};
+    static constexpr unsigned digits = 16;
+    std::uint64_t number{};
+    bool invalid{};
+    [[nodiscard]] static constexpr std::uint64_t parse(std::string_view text) noexcept {
+        if (text.size() != digits || text.front() == '0') return 0;
+        std::uint64_t result{};
+        for (char digit : text) {
+            if (digit < '0' || digit > '9') return 0;
+            result = result * 10 + static_cast<unsigned>(digit - '0');
+        }
+        return result;
+    }
+    constexpr void see(std::string_view name) noexcept {
+        if (!name.starts_with(prefix)) return;
+        if (number || invalid) {
+            invalid = true;
+            return;
+        }
+        number = parse(name.substr(prefix.size()));
+        invalid = !number;
+    }
+    [[nodiscard]] constexpr std::uint64_t id() const noexcept { return invalid ? 0 : number; }
+};
+static_assert(Run::prefix.size() + Run::digits <= 22);
+
 // Diagnostic join key, unique only inside one day's probes. Never turn a
 // malformed or duplicated token into a valid observation by taking the last.
 struct Sample {
@@ -66,4 +96,73 @@ constexpr bool conflicting(std::string_view name) noexcept {
         if (name == flag) return true;
     return false;
 }
+
+// A one-day script approval may outlive its basis. These values are also
+// recorded in observation-only mode. They never create an approval.
+enum class Veto : Bits {
+    none = 0, campaign = 1, pause = 2, priority = 3, alert = 4,
+    exposed = 5, frontier = 6, reason = 7
+};
+
+constexpr const char* changed(Veto veto) noexcept {
+    switch (veto) {
+        case Veto::campaign: return "recheck_campaign";
+        case Veto::pause: return "recheck_pause";
+        case Veto::priority: return "recheck_priority";
+        case Veto::alert: return "recheck_alert";
+        case Veto::exposed: return "recheck_exposed";
+        case Veto::frontier: return "recheck_frontier";
+        default: return "recheck_reason";
+    }
+}
+
+// Additional unconditional country-flag exclusions in sh190_safety.
+// The refit checks already belong to conflicts. Dynamic conditions such
+// as yard ownership, peer identity and affordability stay in the script.
+inline constexpr std::string_view priorityFlags[]{
+    "sh_reset", "sh_w30_ship", "sh_w30_hold", "sh_w30_committed", "sh_arm43_ready",
+    "sh_trend_ports", "sh_trend_patrol", "sh_dispatch28_fund", "sh_mask80_orders",
+    "sh_mask99_standby", "sh_mask45_surge", "sh_mask45_buffer", "sh_stage48_recover",
+    "sh_stage48_defend", "sh_after_war", "sh_joint_reserve", "sh_supply_call",
+    "sh_hazard", "sh_front41_build", "sh_war39_rebuild", "sh_posture42_hold"
+};
+
+struct Context {
+    bool start{}, campaign{}, retired{}, paused{}, priority{};
+    bool alert{}, watching{}, cast{}, exposed{}, edge{};
+
+    constexpr void see(std::string_view name) noexcept {
+        if (name == "sh_start") start = true;
+        else if (name == "sh_campaign_028") campaign = true;
+        else if (name == "sh_retired" || name == "sihai_l3_initial_ai" ||
+                 name == "sihai_l4_initial") retired = true;
+        else if (name == "sh190_wait" || name == "sh166_rest") paused = true;
+        else if (name == "sh166_alert") alert = true;
+        else if (name == "sh166_watch") watching = true;
+        else if (name == "sh_mask80_cast") cast = true;
+        else if (name == "sh_mask80_exposed") exposed = true;
+        else if (name == "sh_aim31_edge") edge = true;
+        else if (name == "declared_crisis") priority = true;
+        else if (!priority && name.starts_with("sh_")) {
+            for (auto flag : priorityFlags) {
+                if (name == flag) {
+                    priority = true;
+                    break;
+                }
+            }
+        }
+    }
+
+    [[nodiscard]] constexpr Veto veto(Purpose purpose) const noexcept {
+        if (!start || !campaign || retired) return Veto::campaign;
+        if (paused) return Veto::pause;
+        if (priority) return Veto::priority;
+        switch (purpose) {
+            case Purpose::response: return alert && !watching ? Veto::none : Veto::alert;
+            case Purpose::hidden: return cast && !exposed ? Veto::none : Veto::exposed;
+            case Purpose::frontier: return edge && !cast ? Veto::none : Veto::frontier;
+            default: return Veto::reason;
+        }
+    }
+};
 } // namespace sihai::navy::mobilization

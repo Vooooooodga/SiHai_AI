@@ -11,6 +11,7 @@ native country for reporting. It never selects a payer or conveys authority.
 import argparse
 import json
 from pathlib import Path
+import secrets
 import sys
 
 # Use the same comment-aware script parser as the observer builder. Keep the
@@ -36,7 +37,10 @@ PURPOSES = (("sh166_response", "sh169_response", "response"),
             ("sh166_expansion", "sh169_frontier", "frontier"))
 TICKETS = tuple(short for _, short, _ in PURPOSES)
 PERMISSION = ("sh_native_order1", *TICKETS)
-SAMPLE_FLAGS = ("sh_native_probe1", "sh166_proof2", "sh169_idle", *PERMISSION)
+# A staging copy, not a process, owns this diagnostic ID. Substitute it
+# only in the generated fragments, never across the input observer.
+RUN_MARKER = "shrun_RUN_ID"
+SAMPLE_FLAGS = ("sh_native_probe1", "sh166_proof2", RUN_MARKER, "sh169_idle", *PERMISSION)
 # STOP revokes the sample immediately. Keep the separate one-day limit
 # until expiry so a new review cannot create a second sample that day.
 SESSION_FLAGS = (*SAMPLE_FLAGS, "sh169_sampled")
@@ -46,6 +50,19 @@ OWNER_KEYS = tuple("sh169_slot"+slot for slot in SLOTS)
 
 def clear(names, spaces):
     return ("\n"+" "*spaces).join("remove_country_flag = "+key for key in names)
+
+
+def revoke_sample(spaces):
+    # A revoked idle probe has already consumed a daily number. Close
+    # its unused activation window without renewing a spent one or
+    # releasing the slot. Reload performs a separate complete reset.
+    return ("\n" + " " * spaces).join((
+        "if = {",
+        "    limit = { has_country_flag = sh_native_probe1 NOT = { has_country_flag = sh169_sampled } }",
+        "    set_timed_country_flag = { flag = sh169_sampled days = 1 }",
+        "}",
+        clear(SAMPLE_FLAGS, spaces),
+    ))
 
 
 def number_probes():
@@ -138,11 +155,12 @@ def hold_reasons():
         ("purpose", "NOR = { "+" ".join("AND = { "+sole_live(key)+" }"
                                          for key, _, _ in PURPOSES)+" }"),
         ("sample", "NOT = { has_country_flag = sh169_sampled }"),
-        ("missing_proof", "NOT = { has_country_flag = sh166_proof2 }"),
+        ("missing_proof", "NAND = { has_country_flag = sh166_proof2 has_country_flag = shrun_RUN_ID }"),
         ("deadline", "NOT = { has_country_flag = sh166_deadline }"),
         ("nonstandard", "uses_standard_ship_sizes = no"),
         ("other_material", "sh166_alloy = no"),
         ("saving", "has_country_flag = sh166_save"),
+        ("cooldown", "has_country_flag = sh166_rest"),
         ("refit", "OR = { " + " ".join("has_country_flag = sh_refit28_" + name
                    for name in ("build", "upgrade", "due", "watch", "loss")) + " }"),
         ("response", "has_country_flag = sh_mask121_response"),
@@ -163,10 +181,13 @@ APPROVAL = """
                     has_country_flag = sh169_sampled
                     has_country_flag = sh_native_probe1
                     has_country_flag = sh166_proof2
+                    has_country_flag = shrun_RUN_ID
                     has_country_flag = sh166_push
                     has_country_flag = sh166_deadline
                     uses_standard_ship_sizes = yes
                     NOR = {
+                        has_country_flag = sh190_wait
+                        has_country_flag = sh166_rest
                         has_country_flag = sh166_save
                         has_country_flag = sh_refit28_build
                         has_country_flag = sh_refit28_upgrade
@@ -203,6 +224,7 @@ SAMPLE = """
                             has_country_flag = sh169_idle
                             has_country_flag = sh_native_probe1
                             has_country_flag = sh166_proof2
+                            has_country_flag = shrun_RUN_ID
                             NOT = { has_country_flag = sh_native_order1 }
                             OR = { has_country_flag = sh166_save has_country_flag = sh166_push }
                         }
@@ -217,6 +239,7 @@ SAMPLE = """
                 else = {
                     set_timed_country_flag = { flag = sh_native_probe1 days = 1 }
                     set_timed_country_flag = { flag = sh166_proof2 days = 1 }
+                    set_timed_country_flag = { flag = shrun_RUN_ID days = 1 }
                     if = { limit = { has_country_flag = sh_native_probe1 } sh169_number = yes }
                 }
                 if = {
@@ -234,6 +257,13 @@ SAMPLE = """
                         limit = { has_country_flag = sh166_push }
                         log = "SIHAI NATIVE PUSH1 country=[Root.GetName]"
 """ + hold_reasons() + """
+                    }
+                    if = {
+                        limit = {
+                            has_country_flag = sh190_wait
+                            OR = { has_country_flag = sh166_save has_country_flag = sh166_push }
+                        }
+                        log = "SIHAI169 HOLD paused country=[Root.GetName]"
                     }
                     if = {
                         limit = { has_country_flag = sh166_deadline }
@@ -257,10 +287,10 @@ SAMPLE = """
             }
         }
         else = {
-            """ + clear(SAMPLE_FLAGS, 12) + """
+            """ + revoke_sample(12) + """
         }"""
 
-REVOKE = "\n    " + clear(SAMPLE_FLAGS, 4)
+REVOKE = "\n    " + revoke_sample(4)
 
 
 def observer_scripts(source):
@@ -298,7 +328,8 @@ def observer_scripts(source):
         raw = path.read_bytes()
         require(not any(key.encode() in raw for key in (*SESSION_FLAGS, "sh_native_fresh2",
                                                          "sh169_number", "sh169_activate",
-                                                         "sh169_slot", "sh169_used")),
+                                                         "sh169_slot", "sh169_used",
+                                                         "shrun_", "SIHAI NATIVE RUN")),
                 "Existing native markers in " + str(path))
     # An early observer carried the right version and budget logs but was
     # missing the STOP witnesses. Require the entire current instrumented
@@ -309,7 +340,7 @@ def observer_scripts(source):
     return observed, read(mod, EFFECTS), start
 
 
-def fresh_session(start):
+def fresh_session(start, run_id):
     # .221 is entered from on_game_start_country. A single-player reload
     # may carry one-day flags, including on the exact day of approval.
     new = 'log = "SIHAI START 1.1.0 single player"'
@@ -318,14 +349,15 @@ def fresh_session(start):
             start.index('id = sihaiwater.221') < start.index(new) < start.index('id = sihaiwater.222')
             and start.index('id = sihaiwater.550') < start.index(load),
             "Review new-game and reload events")
-    start = start.replace(new, new + """
-        if = {
-            limit = { is_multiplayer = no is_ironman = no }
+    start = start.replace(new, new + f"""
+        if = {{
+            limit = {{ is_multiplayer = no is_ironman = no NOT = {{ has_global_flag = sh_native_fresh2 }} }}
+            log = "SIHAI NATIVE RUN id={run_id}"
             set_global_flag = sh_native_fresh2
-        }""")
+        }}""")
     # Numbering is instrumentation only. A saved slot must not carry
     # evidence into a different timeline, even on a same-day reload.
-    reset = (*SESSION_FLAGS, *OWNER_KEYS)
+    reset = tuple(key.replace(RUN_MARKER, "shrun_" + run_id) for key in SESSION_FLAGS) + OWNER_KEYS
     return start.replace(load, load + """
         remove_global_flag = sh_native_fresh2
         """ + "\n        ".join("remove_global_flag = sh169_used"+slot for slot in SLOTS) + """
@@ -339,7 +371,7 @@ def fresh_session(start):
         }""")
 
 
-def overrides(events, effects, start_events):
+def overrides(events, effects, start_events, run_id):
     # Both reviewed immediate blocks end immediately before the event brace.
     # War entry revokes through sh166_end. A deferred alert goes back
     # through .16601 and must not create another independent sample.
@@ -364,10 +396,12 @@ def overrides(events, effects, start_events):
                    else "limit={has_country_flag=sh166_savesh166_ready=yes}sh166_release=yes")
         require(logic.count("sh166_release=yes") == 1 and release in logic,
                 "Review release in " + key)
-        sample = SAMPLE
+        sample = SAMPLE.replace(RUN_MARKER, "shrun_" + run_id)
         if key == "sihaiwater.16602":
             require(logic.count("sh166_end=yes") == 3 and
                     "NOT={has_country_flag=sh166_deadline}" in logic and
+                    "set_timed_country_flag={flag=sh190_waitdays=360}" in logic and
+                    "remove_country_flag=sh190_wait" in logic and
                     "has_country_flag=sh166_pushsh166_floor=no" in logic,
                     "Review monthly cancellation")
             # Never recreate the probe just cleared by a monthly STOP.
@@ -381,8 +415,9 @@ def overrides(events, effects, start_events):
     require("remove_country_flag=sh166_pushremove_country_flag=sh166_deadline"
             in compact(end_effect), "Review sh166_end")
     at = effects.index(end_effect) + end_effect.index("{") + 1
-    return {EVENTS: events, EFFECTS: effects[:at] + REVOKE + effects[at:] + number_probes(),
-            START: fresh_session(start_events)}
+    revoke = REVOKE.replace(RUN_MARKER, "shrun_" + run_id)
+    return {EVENTS: events, EFFECTS: effects[:at] + revoke + effects[at:] + number_probes(),
+            START: fresh_session(start_events, run_id)}
 
 
 def stage(source, out):
@@ -393,13 +428,15 @@ def stage(source, out):
     require(not any(p.samefile(source) for p in out.parents)
             and not out.exists() and not out.is_symlink(),
             "Overlay must be new and outside the input")
-    files = overrides(*observer_scripts(source))
+    run_id = str(secrets.randbelow(9_000_000_000_000_000) + 1_000_000_000_000_000)
+    files = overrides(*observer_scripts(source), run_id)
     out.mkdir(mode=0o700)
     for name, text in files.items():
         target = out / MOD / name
         target.parent.mkdir(parents=True, exist_ok=True)
         with target.open("xb") as handle:
             handle.write(text.encode("utf-8"))
+    print("SIHAI_RC29_RUN=" + run_id)
 
 
 if __name__ == "__main__":

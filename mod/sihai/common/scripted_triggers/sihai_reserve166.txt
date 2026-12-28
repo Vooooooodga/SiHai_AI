@@ -200,6 +200,7 @@ sh166_save_live = {
     has_country_flag = sh166_deadline
     NOT = { has_country_flag = sh166_push }
     NOT = { has_country_flag = sh190_wait }
+    NOT = { has_country_flag = sh166_rest }
     sh166_room = yes
     # Retain the target until the monthly decision releases it. Dropping
     # it on the first crossing invites spending before the review runs.
@@ -210,6 +211,10 @@ sh166_push_live = {
     has_country_flag = sh166_push
     has_country_flag = sh166_deadline
     NOT = { has_country_flag = sh166_save }
+    # A release clears the wait marker. No budget may spend through a
+    # partial transition, including after a reload or before monthly review.
+    NOT = { has_country_flag = sh190_wait }
+    NOT = { has_country_flag = sh166_rest }
     sh166_room = yes
     sh166_floor = yes
     sh166_still = yes
