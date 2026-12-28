@@ -186,12 +186,12 @@ sh_mask81_slot = {
         has_country_flag = sh_mask81_rest
         has_country_flag = sh_n71_committed
     }
-    # Opening another construction window would cancel the same hidden
-    # programme at its next review. Only protect a usable budget. At 85%
-    # and above the meeting can still nominate an existing fleet.
+    # Both a construction window and standby at 85% or above would
+    # invalidate a live naval budget. Paused or unfunded plans yield.
+    # Inline sh194_naval_first at this depth. Check the same country,
+    # including when FROM is the partner in the delayed treaty review.
     NAND = {
-        has_country_flag = sh166_hidden
-        used_naval_capacity_percent < 0.85
+        has_country_flag = sh166_deadline
         OR = { sh166_save_live = yes sh166_push_live = yes }
         sh166_bid_open = yes
     }

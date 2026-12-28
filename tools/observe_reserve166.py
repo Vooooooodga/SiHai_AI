@@ -460,18 +460,24 @@ def render_reserve(mod, events):
 
 
 def trace_duplicate_bid(mod):
-    """Distinguish a retained hidden plan from other reasons for yielding."""
+    """Separate an existing budget from earlier reasons to decline a new bid."""
     slot = block(read(mod, 'common/scripted_triggers/sihai_mask80.txt'), 'sh_mask81_slot')
-    if 'sh166_hidden' not in slot:
+    if 'sh166_hidden' not in slot and 'sh166_deadline' not in slot:
         return
     # The enclosing event has already declined the proposal. If all the
     # earlier predicates hold, only the final exclusion can have failed.
     # Do not evaluate the ship or market budget again for diagnostics.
     *prior, exclusion = _terms(slot)
-    need(len(prior) == 3 and compact(exclusion) ==
-         'NAND={has_country_flag=sh166_hiddenused_naval_capacity_percent<0.85'
-         'OR={sh166_save_live=yessh166_push_live=yes}sh166_bid_open=yes}',
-         'Review hidden construction arbitration')
+    legacy = ('NAND={has_country_flag=sh166_hiddenused_naval_capacity_percent<0.85'
+              'OR={sh166_save_live=yessh166_push_live=yes}sh166_bid_open=yes}')
+    if 'sh166_deadline' in slot:
+        source = read(mod, 'common/scripted_triggers/sihai_reserve166.txt')
+        claim = compact(block(source, 'sh194_naval_first'))
+        expected = claim.replace('sh194_naval_first=', 'NAND=', 1)
+    else:
+        expected = legacy
+    need(len(prior) == 3 and compact(exclusion) == expected,
+         'Review covert preparation and standby arbitration')
     for path, note, extra in (
             ('events/sihai_plan.txt', '81 MASK annual preempted', ''),
             ('events/sihai_mask80.txt', '99 MASK preempted', 'sh_mask80_ready = yes ')):

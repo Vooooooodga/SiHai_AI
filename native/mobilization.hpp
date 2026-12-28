@@ -101,7 +101,7 @@ constexpr bool conflicting(std::string_view name) noexcept {
 // recorded in observation-only mode. They never create an approval.
 enum class Veto : Bits {
     none = 0, campaign = 1, pause = 2, priority = 3, alert = 4,
-    exposed = 5, frontier = 6, reason = 7, peer = 8
+    exposed = 5, frontier = 6, reason = 7, peer = 8, peerTicket = 9
 };
 
 constexpr const char* changed(Veto veto) noexcept {
@@ -113,6 +113,7 @@ constexpr const char* changed(Veto veto) noexcept {
         case Veto::exposed: return "recheck_exposed";
         case Veto::frontier: return "recheck_frontier";
         case Veto::peer: return "recheck_peer";
+        case Veto::peerTicket: return "recheck_ticket";
         default: return "recheck_reason";
     }
 }
@@ -142,6 +143,9 @@ struct Context {
     bool alert{}, watching{}, cast{}, exposed{}, edge{};
     bool selectedAI{}, selectedPlayer{}, secondWindow{};
     bool modeValid{}, planLive{}, midpoint{}, committed{};
+    // Snapshot issued with the defence decision, before the first native
+    // observation. 0 is absent. 7 is malformed or ambiguous and stays so.
+    Bits peerTicket{};
 
     // The script binds a single A/B selection to its controller. These
     // local witnesses cannot identify a foreign empire or read its data.
@@ -152,7 +156,15 @@ struct Context {
     }
 
     constexpr void see(std::string_view name) noexcept {
-        if (name == "sh_start") start = true;
+        if (name.starts_with("sh169_peer")) {
+            if (peerTicket) peerTicket = 7;
+            else if (name == "sh169_peer1") peerTicket = 1;
+            else if (name == "sh169_peer2") peerTicket = 2;
+            else if (name == "sh169_peer5") peerTicket = 5;
+            else if (name == "sh169_peer6") peerTicket = 6;
+            else peerTicket = 7;
+        }
+        else if (name == "sh_start") start = true;
         else if (name == "sh_campaign_028") campaign = true;
         else if (name == "sh_retired" || name == "sihai_l3_initial_ai" ||
                  name == "sihai_l4_initial") retired = true;
@@ -187,10 +199,12 @@ struct Context {
         // A single lingering project flag cannot establish that conjunction.
         // The actual sh_mode30 variable remains a script-side check.
         if (priority || !modeValid || (committed && planLive && midpoint)) return Veto::priority;
+        if (purpose != Purpose::response && peerTicket) return Veto::peerTicket;
         switch (purpose) {
             case Purpose::response:
                 if (!alert || watching) return Veto::alert;
-                return selection() ? Veto::none : Veto::peer;
+                if (!selection()) return Veto::peer;
+                return selection() == peerTicket ? Veto::none : Veto::peerTicket;
             case Purpose::hidden: return cast && !exposed ? Veto::none : Veto::exposed;
             case Purpose::frontier: return edge && !cast ? Veto::none : Veto::frontier;
             default: return Veto::reason;

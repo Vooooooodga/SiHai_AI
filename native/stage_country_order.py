@@ -37,7 +37,14 @@ PURPOSES = (("sh166_response", "sh169_response", "response"),
             ("sh166_hidden", "sh169_hidden", "hidden"),
             ("sh166_expansion", "sh169_frontier", "frontier"))
 TICKETS = tuple(short for _, short, _ in PURPOSES)
-PERMISSION = ("sh_native_order1", *TICKETS)
+# Copy only the selected neighbour's controller and A/B generation. The live
+# alert still checks the actual neighbour before a response can qualify.
+PEER_STAMPS = (("sh169_peer1", "sh192_selected_ai", False),
+               ("sh169_peer2", "sh192_selected_player", False),
+               ("sh169_peer5", "sh192_selected_ai", True),
+               ("sh169_peer6", "sh192_selected_player", True))
+PEER_TICKETS = tuple(key for key, _, _ in PEER_STAMPS)
+PERMISSION = ("sh_native_order1", *TICKETS, *PEER_TICKETS)
 # A staging copy, not a process, owns this diagnostic ID. Substitute it
 # only in the generated fragments, never across the input observer.
 RUN_MARKER = "shrun_RUN_ID"
@@ -110,22 +117,54 @@ def sole_live(live):
     return only_flag(live, (key for key, _, _ in PURPOSES))
 
 
+def peer_stamps():
+    for key, controller, slot_b in PEER_STAMPS:
+        owner = only_flag(controller, ("sh192_selected_ai", "sh192_selected_player"))
+        slot = "has_country_flag = sh166_b" if slot_b else "NOT = { has_country_flag = sh166_b }"
+        yield key, owner+" "+slot
+
+
+def same_peer(label):
+    if label != "response":
+        return "NOR = { "+" ".join("has_country_flag = "+key for key in PEER_TICKETS)+" }"
+    return "OR = { "+" ".join(
+        "AND = { "+condition+" "+only_flag(key, PEER_TICKETS)+" }"
+        for key, condition in peer_stamps())+" }"
+
+
 def purpose_branches():
     # sh166_alloy_push already requires sh166_still. Keep the one-motive
     # requirement explicit on the actual admission path as well.
     branches = []
     for live, ticket, label in PURPOSES:
+        stamp = ""
+        receipt = f'log = "SIHAI169 PURPOSE {label} country=[Root.GetName]"'
+        if label == "response":
+            stamp = "\n                        " + "\n                        else_".join(
+                f"if = {{ limit = {{ {condition} }} set_timed_country_flag = {{ flag = {key} days = 1 }} }}"
+                for key, condition in peer_stamps())
+            # Log the actual one-day copy. A later sample must not reconstruct
+            # a missing ticket from the observer's current A/B generation.
+            receipt = "\n                                else_".join(
+                f'if = {{ limit = {{ has_country_flag = {key} }} '
+                f'log = "SIHAI169 PURPOSE response peer={key[-1]} country=[Root.GetName]" }}'
+                for key in PEER_TICKETS)
         branches.append(f"""if = {{
                         limit = {{ {sole_live(live)} }}
-                        set_timed_country_flag = {{ flag = {ticket} days = 1 }}
+                        set_timed_country_flag = {{ flag = {ticket} days = 1 }}{stamp}
                         if = {{
-                            limit = {{ has_country_flag = {ticket} }}
+                            limit = {{ {only_flag(ticket, TICKETS)} {same_peer(label)} }}
                             set_timed_country_flag = {{ flag = sh_native_order1 days = 1 }}
                             if = {{
                                 limit = {{ has_country_flag = sh_native_order1 }}
-                                log = "SIHAI169 PURPOSE {label} country=[Root.GetName]"
+                                {receipt}
                                 log = "SIHAI NATIVE AUTHORIZE1 country=[Root.GetName]"
                             }}
+                        }}
+                        if = {{
+                            limit = {{ NOT = {{ has_country_flag = sh_native_order1 }} }}
+                            {clear(PERMISSION, 28)}
+                            log = "SIHAI169 HOLD ticket country=[Root.GetName]"
                         }}
                     }}""")
     return "\n                    else_".join(branches)
@@ -133,8 +172,8 @@ def purpose_branches():
 
 def same_purpose():
     return "OR = { "+" ".join(
-        "AND = { "+sole_live(live)+" "+only_flag(ticket, TICKETS)+" }"
-        for live, ticket, _ in PURPOSES)+" }"
+        "AND = { "+sole_live(live)+" "+only_flag(ticket, TICKETS)+" "+same_peer(label)+" }"
+        for live, ticket, label in PURPOSES)+" }"
 
 # The local collection generates this country trigger after merging Stellar.
 # A similarly named country flag would not be an equivalent condition.
@@ -358,10 +397,14 @@ def observer_scripts(source):
                  "common/scripted_triggers/sihai_reserve166.txt"):
         require(compact(read(mod, name)) == compact(read(ROOT / "mod/sihai", name)),
                 "Review reserve rules: " + name)
-    plan = "common/scripted_triggers/sihai_plan.txt"
-    require(compact(block(read(mod, plan), "sh_mode30_civil")) ==
-            compact(block(read(ROOT / "mod/sihai", plan), "sh_mode30_civil")),
-            "Review the civil mandate in the observer")
+    # Older RC29 observers could let an optional covert bid cancel an
+    # approved defence budget. Do not compare that behaviour with this build.
+    for path, key in (("common/scripted_triggers/sihai_plan.txt", "sh_mode30_civil"),
+                      ("common/scripted_triggers/sihai_mask80.txt", "sh_mask81_slot"),
+                      ("common/scripted_effects/sihai_campaign.txt", "sh_mask45_review")):
+        require(compact(block(read(mod, path), key)) ==
+                compact(block(read(ROOT / "mod/sihai", path), key)),
+                "Review naval priority in the observer: " + key)
     # compact() masks quoted log strings, including scripted-effect escapes.
     effects = read(mod, EFFECTS)
     require(effects == read(ROOT / "mod/sihai", EFFECTS),
@@ -388,7 +431,7 @@ def observer_scripts(source):
         raw = path.read_bytes()
         require(not any(key.encode() in raw for key in (*SESSION_FLAGS, "sh_native_fresh2",
                                                          "sh169_number", "sh169_activate", "sh169_withdraw",
-                                                         "sh169_slot", "sh169_used",
+                                                         "sh169_slot", "sh169_used", "sh169_peer",
                                                          "shrun_", "SIHAI NATIVE RUN")),
                 "Existing native markers in " + str(path))
     # An early observer carried the right version and budget logs but was

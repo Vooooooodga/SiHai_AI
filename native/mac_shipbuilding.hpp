@@ -34,7 +34,8 @@ struct Authorization {
     std::optional<std::uint32_t> day{};
     std::size_t resourceCount{};
     std::array<std::int64_t, maxItems> prices{};
-    // Set only after a complete country flag read at approval.
+    // Set only after a complete country flag read at approval. A defensive
+    // authorization includes the one-day controller and selection stamp.
     std::optional<policy::Context> approvedContext{};
 };
 

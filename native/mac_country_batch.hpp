@@ -59,7 +59,7 @@ inline bool begin(Address image, mts::mac::MacLogFn log) noexcept {
     base = image;
     record = log;
     log("SIHAI BATCH mode=%s version=9281 schema=5", mode);
-    log("SIHAI MANDATE version=1");
+    log("SIHAI MANDATE version=2");
     running.store(true, std::memory_order_release);
     return true;
 }
@@ -372,9 +372,10 @@ void observe(std::uint64_t tick, char path, void* const* countries, int end,
             bid.veto = flags.veto();
         }
 #endif
-        if (flags.order || flags.motive.ticket)
-            record("SIHAI MANDATE tick=%llu country=%u live=%u ticket=%u",
-                   seq, id, flags.motive.live, flags.motive.ticket);
+        if (flags.order || flags.motive.ticket || flags.context.peerTicket)
+            record("SIHAI MANDATE tick=%llu country=%u live=%u ticket=%u selected=%u peer_ticket=%u",
+                   seq, id, flags.motive.live, flags.motive.ticket,
+                   flags.context.selection(), flags.context.peerTicket);
         record("SIHAI COUNTRY tick=%llu branch=%c country=%u probe=%u proof=%u order=%u save=%u push=%u "
                "deadline=%u conflict=%u grant=%u minister=%u wars=%u valid=%u "
                "original_pending=%u original_builds=%u original_pairs=%u veto=%u slot=%u run=%llu",

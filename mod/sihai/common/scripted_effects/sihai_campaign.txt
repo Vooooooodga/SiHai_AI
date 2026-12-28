@@ -278,6 +278,10 @@ sh_mask45_review = {
                 NOT = { has_country_flag = sh_strategy_rest }
                 sh_mask45_funded = yes
                 sh_yard_alternative = yes
+                # Both a new buffer and the later surge would cancel a
+                # live naval plan. Protect it here, not in the budget
+                # predicate used to pay for commitments already made.
+                sh194_naval_first = no
             }
             if = {
                 limit = {

@@ -24,12 +24,15 @@ BASELINE = re.compile(r"BASELINE tick=([0-9]+) country=([0-9]+) design=([0-9]+) 
                       r"queue=([0-9]+) demand_slot=([0-9]+)")
 RUN_ID = re.compile(r"[1-9][0-9]{15}")
 MARKER = re.compile(r"(SIHAI NATIVE|SIHAI169 HOLD|SIHAI169 PURPOSE) (\w+)"
-                    r"(?: slot=([0-5][0-9]|6[0-4]))? country=(.+)")
+                    r"(?: slot=([0-5][0-9]|6[0-4]))?(?: peer=([1256]))? country=(.+)")
 PURPOSES = {1: "response", 2: "hidden", 4: "frontier"}
 VETOES = {0: "none", 1: "sihai_ineligible", 2: "paused_or_cooldown",
           3: "other_priority", 4: "defence_alert_withdrawn", 5: "no_longer_hidden",
-          6: "frontier_direction_invalid", 7: "invalid_motive", 8: "defence_peer_invalid"}
+          6: "frontier_direction_invalid", 7: "invalid_motive", 8: "defence_peer_invalid",
+          9: "defence_ticket_mismatch"}
 MANDATE = re.compile(r"MANDATE tick=([0-9]+) country=([0-9]+) live=([0-7]) ticket=([0-7])")
+MANDATE_PEER = re.compile(MANDATE.pattern + r" selected=([01256]) peer_ticket=([012567])")
+PEERS = {0: None, 1: "A_ai", 2: "A_player", 5: "B_ai", 6: "B_player", 7: "invalid"}
 BITS = "probe order push deadline conflict grant minister valid".split()
 COUNTRY = "tick country wars original_pending original_builds original_pairs".split()
 BATCH = ("tick main count ai resolved sets names stellar probe grants ministers "
@@ -40,7 +43,8 @@ SKIPS = {"context", "ambiguous_batch", "sample", "owner_or_war", "minister", "ma
          "unknown_inbox", "occupied_inbox", "unknown_strategy_list", "no_strategy_entries",
          "permission_spent_or_missing", "run", "drift",
          "recheck_campaign", "recheck_pause", "recheck_priority", "recheck_alert",
-         "recheck_exposed", "recheck_frontier", "recheck_reason", "recheck_peer", "prior_inbox"}
+         "recheck_exposed", "recheck_frontier", "recheck_reason", "recheck_peer", "prior_inbox",
+         "recheck_ticket"}
 
 
 def unsigned(text, maximum=UINT32_MAX):
@@ -73,6 +77,7 @@ def script_counts(root, issues, probes=None, runs=None, schema=None):
     starts = []
     holds = []
     decisions = defaultdict(Counter)
+    peer_tickets = {}
     current = None
     activated = set()
     withdrawn = set()
@@ -115,7 +120,10 @@ def script_counts(root, issues, probes=None, runs=None, schema=None):
             if not starts or tick < previous:
                 issues.append(f"game.log line {line_no}: marker outside a continuous timeline")
             previous = tick
-            kind, label, number, name = marker.groups()
+            kind, label, number, peer, name = marker.groups()
+            if peer and (kind, label) != ("SIHAI169 PURPOSE", "response"):
+                issues.append(f"game.log line {line_no}: unexpected defence ticket")
+                continue
             if kind == "SIHAI NATIVE" and label == "WITHDRAW1":
                 key = (tick, int(number) if number else None, name)
                 # A STOP can arrive after another empire's sample. Never
@@ -149,6 +157,8 @@ def script_counts(root, issues, probes=None, runs=None, schema=None):
             elif kind == "SIHAI169 PURPOSE":
                 if label not in PURPOSES.values():
                     issues.append(f"game.log line {line_no}: unrecognized campaign purpose")
+                if peer:
+                    peer_tickets[current] = PEERS[int(peer)]
                 decisions[current]["purpose:"+label] += 1
             elif label in MARKERS:
                 counts[tick][label] += 1
@@ -170,6 +180,7 @@ def script_counts(root, issues, probes=None, runs=None, schema=None):
         if probes is not None:
             probes.append({"tick": tick, "slot": slot, "script_name": name,
                            "marks": marks, "purpose": purpose, "after_idle": after_idle,
+                           "peer_ticket": peer_tickets.get((tick, slot, name)),
                            "withdrawn": (tick, slot, name) in withdrawn,
                            "paused_save": paused_save})
         if paused_save:
@@ -251,6 +262,27 @@ def outstanding(script, probes, rows, issues):
     return expected, active, closed
 
 
+def check_peer(row, selected, ticket, issues):
+    # The ticket was set at approval. Both fields are read by the native
+    # observer. They identify a selection window, never a country handle.
+    defence = row["purpose"] == "response"
+    if defence or ticket:
+        row["peer_window"] = {"approval": PEERS[ticket], "initial": PEERS[selected]}
+    # Campaign, pause and priority preempt the purpose checks. A withdrawn
+    # defensive alert also wins before the selection is considered.
+    veto = row["veto"]
+    if veto in (1, 2, 3) or (defence and veto == 4):
+        return
+    if defence:
+        valid = {8 if not selected else (9 if selected != ticket else 0)}
+    elif ticket:
+        valid = {9}
+    else:
+        valid = {0, 5} if row["purpose"] == "hidden" else {0, 6}
+    if veto not in valid:
+        issues.append(f"tick {row['tick']} country {row['country']}: inconsistent defence ticket veto")
+
+
 def native_counts(root, issues, mandates=None):
     mode = schema = None
     domestic = []
@@ -292,12 +324,14 @@ def native_counts(root, issues, mandates=None):
                 baseline_for = None
             if kind == "MANDATE":
                 domestic_tick = None
-                if message == "MANDATE version=1":
-                    if version or schema not in (2, 3, 4, 5) or rows or batches or domestic:
+                if message in ("MANDATE version=1", "MANDATE version=2"):
+                    new_version = int(message[-1])
+                    if (version or schema not in (2, 3, 4, 5) or rows or batches or domestic
+                            or (new_version == 2 and schema != 5)):
                         issues.append(f"plugin.log line {line_no}: misordered mandate header")
-                    version = 1
+                    version = new_version
                     continue
-                mark = MANDATE.fullmatch(message)
+                mark = (MANDATE_PEER if version == 2 else MANDATE).fullmatch(message)
                 if not version or not mark:
                     issues.append(f"plugin.log line {line_no}: missing header or malformed mandate")
                     continue
@@ -342,7 +376,8 @@ def native_counts(root, issues, mandates=None):
                 row = {key: unsigned(value, UINT64_MAX if key == "tick" else UINT32_MAX)
                        for key, value in raw.items()}
                 if "veto" in row and (row["veto"] not in VETOES or not tokens[-2].startswith("veto=")
-                                      or (row["veto"] == 8 and schema < 5)):
+                                      or (row["veto"] == 8 and schema < 5)
+                                      or (row["veto"] == 9 and version != 2)):
                     raise ValueError
                 if row["tick"] < 2 or (kind == "COUNTRY" and
                         (row["country"] == UINT32_MAX or row.get("slot", 0) > 64
@@ -362,13 +397,15 @@ def native_counts(root, issues, mandates=None):
                 if schema >= 4:
                     row["run"] = run
                 if pending is not None:
-                    at, payer, live, ticket = pending
+                    at, payer, live, ticket, *peer = pending
                     pending = None
                     if (at != str(tick) or payer != str(row["country"]) or not row["order"]
                             or live != ticket or int(live) not in PURPOSES):
                         issues.append(f"tick {tick}: invalid or mismatched campaign mandate")
                     else:
                         row["purpose"] = PURPOSES[int(live)]
+                        if peer and schema == 5:
+                            check_peer(row, int(peer[0]), int(peer[1]), issues)
                 elif version and row["order"]:
                     issues.append(f"tick {tick}: missing live motive for a script order")
                 open_tick = tick
@@ -496,7 +533,7 @@ def planner_receipt(lines, mode, rows, batches, script, issues, unknown, schema=
                     issues.append(f"tick {tick}: refusal disagrees with original inbox")
                 if reason == "recheck_peer" and granted[0].get("purpose") != "response":
                     issues.append(f"tick {tick}: peer check outside a defensive decision")
-            elif reason in {"prior_inbox", "recheck_peer"}:
+            elif reason in {"prior_inbox", "recheck_peer", "recheck_ticket"}:
                 issues.append(f"tick {tick}: unsupported refusal for this observer version")
             skipped[reason] += 1
             # With simultaneous approvals the printed payer was just the
@@ -552,6 +589,8 @@ def link_probes(probes, rows, mismatches):
         differences = [key for key, field in MARKERS.items() if marks[key] != row[field]]
         if p["purpose"] != row.get("purpose"):
             differences.append("purpose")
+        if p.get("peer_ticket") != row.get("peer_window", {}).get("approval"):
+            differences.append("peer_ticket")
         if not row["proof"] or row["grant"] != marks["AUTHORIZE1"]:
             differences.append("native_admission")
         if differences:
@@ -564,6 +603,7 @@ def link_probes(probes, rows, mismatches):
             "paused_save": p.get("paused_save", False),
             "after_idle": p["after_idle"], "purpose": p["purpose"], "grant": row["grant"],
             "initial_veto": VETOES[row["veto"]] if row.get("veto") else None,
+            "peer_window": row.get("peer_window"),
             "original_pending": row["original_pending"] if row["valid"] else None,
             "original_builds": row["original_builds"] if row["valid"] else None,
             "original_pairs": row["original_pairs"] if row["valid"] else None,
@@ -611,6 +651,9 @@ def report(root):
     mode, schema, rows, batches, domestic = native_counts(root, issues, mandates)
     probes, runs = [], []
     issued, holds, pushes = script_counts(root, issues, probes, runs, schema)
+    for p in probes:
+        if bool(p.get("peer_ticket")) != (mandates["version"] == 2 and p["purpose"] == "response"):
+            issues.append(f"tick {p['tick']} slot {p['slot']}: missing or unexpected defence ticket")
     script, probes, withdrawals = outstanding(issued, probes, rows, issues)
     if any(p["state"] == "unexplained" for p in pushes):
         unknown.append("Mobilization sample without an authorization or a recorded reason")
@@ -718,6 +761,11 @@ def report(root):
     if not live_totals["AUTHORIZE1"]:
         unknown.append("No outstanding positive script authorization sample")
     receipt = planner_receipt(domestic, mode, rows, batches, script, issues, unknown, schema)
+    if mandates["version"] != 2:
+        if any(r.get("purpose") == "response" for countries in rows.values() for r in countries):
+            unknown.append("No approval-time defence selection in legacy records")
+        if receipt and receipt["skipped"].get("recheck_ticket"):
+            issues.append("Defence ticket refusal without ticket support")
     run_check = check_run(schema, runs, rows, mandates, receipt, issues, unknown)
     aligned = (run_check["status"] == "matched" and bool(matched)
                and not (issues or mismatches or slot_mismatches))
@@ -731,6 +779,8 @@ def report(root):
             push["country"] = owners[push["tick"], push["slot"]]
             key = push["tick"], push["country"]
             push["initial_veto"] = matched[key]["initial_veto"]
+            if matched[key]["peer_window"]:
+                push["peer_window"] = matched[key]["peer_window"]
             if push["state"] != "authorized":
                 continue
             # Preserve the distinction between an observed decision, an

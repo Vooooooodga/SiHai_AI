@@ -428,7 +428,8 @@ def check_concealment(base, events, effects, triggers):
     need(triggers['sh_mask45_contact'], 'has_communications = prev', 'sh_trend_fresh = { PEER = prev INTEL = relative_fleet }')
     need(triggers['sh_mask45_actor'],'sh_028_active = yes','is_at_war = no',
          'civic_hive_devouring_swarm','civic_machine_terminator','civic_fanatic_purifiers','ap_become_the_crisis')
-    need(effects['sh_mask45_review'],'flag = sh_mask45_buffer days = 120',
+    need(effects['sh_mask45_review'],'sh_mask45_funded = yes sh_yard_alternative = yes sh194_naval_first = no',
+         'flag = sh_mask45_buffer days = 120',
          'flag = sh_mask45_low days = 330','sh_veil45_candidate = yes',
          'id = sihaiwater.510 days = 322 scopes = { from = prev }')
     need(events[510], 'sh_executive_room = yes','has_first_contact_dlc = yes',
@@ -1875,8 +1876,7 @@ def check_reports(base, local, events, links, ids, docs):
            'if = { limit = { NOT = { has_country_flag = sh_mask80_orders } } sh_mask99_nominate = yes }')
     pieces(triggers['sh_mask81_slot'],'sh_mode30_civil = yes sh_urgent_front = no',
            'NOR = { has_country_flag = sh_mask80_orders has_country_flag = sh_mask81_rest has_country_flag = sh_n71_committed }',
-           'NAND = { has_country_flag = sh166_hidden used_naval_capacity_percent < 0.85 '
-           'OR = { sh166_save_live = yes sh166_push_live = yes } sh166_bid_open = yes }')
+           'NAND = { '+triggers['sh194_naval_first']+' }')
     expect(not any(x in triggers['sh_mask81_slot'] for x in ('sh_risk46', 'sh_plan_live', 'sh_debate', 'sh_n71_hearing')),
             'Duplicate forecast or discussion veto in covert admission')
     pieces(triggers['sh_bill_ready'],'NOT = { has_country_flag = sh_mask80_orders }')

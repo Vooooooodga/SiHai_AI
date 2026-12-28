@@ -685,8 +685,8 @@ def _mobilization(rows, observed):
         'blocked horizon':'警戒依据剩余有效期不超过 30 天，未选储备补缺',
         'DEFER frontier_horizon':'边疆目标或宣称时限不足，暂缓储备',
         'blocked frontier_horizon':'边疆目标或宣称时限不足，未选储备补缺',
-        'RETAIN save':'拒绝重复秘密造舰，保留现有储备',
-        'RETAIN push':'拒绝重复秘密造舰，保留现有动员',
+        'RETAIN save':'秘密备战让位，保留现有储备',
+        'RETAIN push':'秘密备战让位，保留现有动员',
         'REVIEW unselected':'非本期关注邻国', 'REVIEW occupied':'已有任务或当前不适用',
         'REVIEW protected':'关系或情报条件不符', 'REVIEW insufficient':'证据不足以追加防御',
         'REVIEW expired':'警戒未通过复核', 'REVIEW blocked':'财政或计划未通过',
@@ -779,7 +779,7 @@ def _mobilization(rows, observed):
     if totals['RETURN']:
         out.append(f"原关注结束后因调查复议转入新警戒 {totals['RETURN']} 次。")
     if totals['RETAIN save'] or totals['RETAIN push']:
-        out.append(f"潜伏者未另开造舰计划，保留储备 {totals['RETAIN save']} 次，"
+        out.append(f"潜伏者暂缓新一轮秘密备战，保留储备 {totals['RETAIN save']} 次，"
                    f"保留动员 {totals['RETAIN push']} 次。仅计申请让位，不计为新订单。")
     if totals['REBIND']:
         out.append(f"原关注仍有效，原选择将在 30 天内到期，间隔满 193 天后按核实报告重新选定同一邻国 {totals['REBIND']} 次。")

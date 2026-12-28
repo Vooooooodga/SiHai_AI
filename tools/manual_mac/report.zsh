@@ -706,7 +706,7 @@ END {
     if (note132["reviewRest166"] || note132["reviewRestHorizon166"])
       printf "休整中记录警戒但未提交预算 %d 次，休整期覆盖剩余军情有效期而未新增警戒 %d 次。\n",note132["reviewRest166"],note132["reviewRestHorizon166"]
     if (note132["keepSave166"] || note132["keepPush166"])
-      printf "潜伏者未重复申请造舰，保留储备 %d 次，保留动员 %d 次。不能当作实际订单。\n",note132["keepSave166"],note132["keepPush166"]
+      printf "潜伏者暂缓新一轮秘密备战，保留储备 %d 次，保留动员 %d 次。不能当作实际订单。\n",note132["keepSave166"],note132["keepPush166"]
     if (note132["watchReads"] || note132["INQUIRY"])
       printf "间谍网评分读到关注条件 %d 行。缺报关注与调查对象吻合 %d 次，可能与同一目标发起调查重合。\n",note132["watchReads"],note132["INQUIRY"]
     printf "和平期记录　观察 %d，同一目标发起调查 %d，预警 %d，储备 %d，动员 %d，结束 %d。储备与动员的预算日志各 %d、%d 行，不能当作订单。\n", note132["WATCH"],note132["PROBE"],note132["ALERT"],note132["SAVE"],note132["PUSH"],note132["END"],note132["saveRead"],note132["pushRead"]
