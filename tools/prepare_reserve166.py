@@ -4,17 +4,33 @@ Run on the freshly generated profile after verifying the base food and hull
 edits. 4.6.2 common/ai_budget/00_README.txt describes desired_min as a target
 and weight as a relative share. Neither is an order or a payment.
 """
+import re
 from prepare_dpe46 import block, compact, need
 from prepare_stellar90 import intel_factors
 
 
-# resource, Stellar predicate prefix, native buffer state and extra target
+# Resource, Stellar predicate prefix, native buffer state and weight.
 INPUTS = (
-    ('01_alloys_budget', 'alloys', 'alloy', 'no', '0.0', 150),
-    ('00_food_budget', 'food', 'food', 'yes', '0.3', 225),
-    ('00_minerals_budget', 'minerals', 'mineral', 'yes', '0.05', 225),
+    ('01_alloys_budget', 'alloys', 'alloy', 'no', '0.0'),
+    ('00_food_budget', 'food', 'food', 'yes', '0.3'),
+    ('00_minerals_budget', 'minerals', 'mineral', 'yes', '0.05'),
 )
 ROUTE = 'common/scripted_triggers/sihai_mask80_route.txt'
+
+
+def reserve_targets(core):
+    """Read the actual release criteria. The stock goal is not a resource grant."""
+    rule = compact(block(core, 'sh166_ready'))
+    targets = {}
+    for _, resource, navy, _, _ in INPUTS:
+        pattern = (r'AND=\{sh166_' + navy + r'=yeshas_resource=\{type=' +
+                   resource + r'amount>=([1-9][0-9]*)\}\}')
+        found = re.findall(pattern, rule)
+        need(len(found) == 1, 'Review release rule for ' + resource)
+        targets[navy] = int(found[0])
+        rule = re.sub(pattern, '', rule)
+    need(rule == 'sh166_ready={OR={}}', 'Review other release conditions')
+    return targets
 
 
 def _rules(navy, stage):
@@ -90,6 +106,7 @@ def prepare(base):
     # sh166_room is the single owner of cross-module priority. If it ever
     # changes, check the resulting stack before generating a player build.
     core = (base/'common/scripted_triggers/sihai_reserve166.txt').read_text(encoding='utf-8-sig')
+    targets = reserve_targets(core)
     room = compact(block(core, 'sh166_room'))
     gap = compact(block(core, 'sh166_edge_gap'))
     need('OR={sh_mode30_civil=yessh166_edge_gap=yes}' in room
@@ -103,8 +120,11 @@ def prepare(base):
     prior = ('sh_refit28_build', 'sh_refit28_upgrade', 'sh_w30_ship', 'sh_arm43_ready',
              'sh_dispatch28_fund', 'sh_mask80_orders', 'sh_trend_patrol', 'sh_trend_ports')
     need(all('has_country_flag='+flag in room for flag in prior)
-         and all('sh166_room=yes' in compact(block(core, 'sh166_'+stage+'_live'))
-                 for stage in ('save', 'push')), 'Review naval priority before mobilization')
+         and all(check in compact(block(core, 'sh166_'+stage+'_live'))
+                 for stage in ('save', 'push')
+                 for check in ('sh166_room=yes', 'has_country_flag=sh166_deadline'))
+         and 'sh166_ready=no' not in compact(block(core, 'sh166_save_live')),
+         'Review naval priority before mobilization')
     updates = {}
 
     def stage(rel, edits):
@@ -132,7 +152,8 @@ def prepare(base):
         updates[path] = result
 
     rules = ''
-    for leaf, resource, navy, active, weight, amount in INPUTS:
+    for leaf, resource, navy, active, weight in INPUTS:
+        amount = targets[navy]
         rules += _rules(navy, 'save') + _rules(navy, 'push')
         stage('common/ai_budget/'+leaf+'.txt', (
             (resource+'_expenditure_buffer',

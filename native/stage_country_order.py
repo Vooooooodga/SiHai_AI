@@ -1,0 +1,299 @@
+"""Stage three script overrides for a fresh, unlaunched RC29 decision observer.
+
+    python3 -B native/stage_country_order.py FRESH_OBSERVER --out NEW_OVERLAY
+
+Only the overlay is created. It has the same relative paths as the observer.
+No installation, game access, profile edits or native commands. Game log dates
+and names are diagnostic only. The consumer still needs a live country ID,
+same-day revalidation and exclusive submission rights.
+"""
+
+import argparse
+import json
+from pathlib import Path
+import sys
+
+# Use the same comment-aware script parser as the observer builder. Keep the
+# tools directory read-only even when invoked without the -B option.
+ROOT = Path(__file__).resolve().parents[1]
+sys.dont_write_bytecode = True
+sys.path.insert(0, str(ROOT / "tools"))
+from prepare_dpe46 import block, compact, need as require, read
+from prepare_eed80 import event_spans
+from observe_reserve166 import trace as reserve_observations
+from prepare_reserve166 import reserve_targets
+
+
+MOD = Path("mod/sihai_collection_462")
+START = "events/sihai_start.txt"
+EVENTS = "events/sihai_reserve166.txt"
+EFFECTS = "common/scripted_effects/sihai_reserve166.txt"
+
+# The local collection generates this country trigger after merging Stellar.
+# A similarly named country flag would not be an equivalent condition.
+ALLOY_RULE = """
+sh166_alloy_push = {
+    has_country_flag = sh166_push
+    is_ai = yes
+    is_at_war = no
+    NOT = { has_country_flag = sh_mask121_response }
+    sh166_alloy = yes
+    stellarai_alloy_navy = yes
+    stellarai_managed_empire = yes
+    stellarai_energy_critical = no
+    stellarai_economic_crisis = no
+    stellarai_war_fleet_push = no
+    sh128_alarm = no
+    sh166_push_live = yes
+}
+"""
+
+
+def hold_reasons():
+    # Diagnostic only. Report all failed predicates for an actual PUSH.
+    # Do not change the generated budget weight or the underlying triggers.
+    checks = (
+        ("missing_proof", "NOT = { has_country_flag = sh166_proof2 }"),
+        ("deadline", "NOT = { has_country_flag = sh166_deadline }"),
+        ("nonstandard", "uses_standard_ship_sizes = no"),
+        ("other_material", "sh166_alloy = no"),
+        ("saving", "has_country_flag = sh166_save"),
+        ("refit", "OR = { " + " ".join("has_country_flag = sh_refit28_" + name
+                   for name in ("build", "upgrade", "due", "watch", "loss")) + " }"),
+        ("response", "has_country_flag = sh_mask121_response"),
+        ("other_navy", "stellarai_alloy_navy = no"),
+        ("unmanaged", "stellarai_managed_empire = no"),
+        ("energy", "stellarai_energy_critical = yes"),
+        ("economy", "stellarai_economic_crisis = yes"),
+        ("wartime", "stellarai_war_fleet_push = yes"),
+        ("alarm", "sh128_alarm = yes"),
+        ("expired_plan", "sh166_push_live = no"),
+    )
+    return "\n".join('                        if = { limit = { ' + rule +
+                     ' } log = "SIHAI169 HOLD ' + label + ' country=[Root.GetName]" }'
+                     for label, rule in checks)
+
+
+# ROOT remains the paying country. The independent, more frequent probe also
+# samples countries with no bid. Neither its presence nor its log grants a bid.
+# An annual and monthly pulse can share a date. Do not extend or re-log a
+# surviving mark, but always reconsider whether it must be revoked.
+SAMPLE = """
+        if = {
+            limit = {
+                is_multiplayer = no
+                is_ironman = no
+                has_global_flag = sh_native_fresh2
+                is_ai = yes
+                is_country_type = default
+                is_subject = no
+                is_nomadic = no
+                is_at_war = no
+                sh_028_active = yes
+                has_country_flag = sh_stellar79
+            }
+            if = {
+                limit = { NOT = { has_country_flag = sh_native_probe1 } }
+                set_timed_country_flag = { flag = sh_native_probe1 days = 1 }
+                set_timed_country_flag = { flag = sh166_proof2 days = 1 }
+                if = {
+                    limit = { has_country_flag = sh_native_probe1 }
+                    log = "SIHAI NATIVE PROBE1 country=[Root.GetName]"
+                    if = {
+                        limit = { has_country_flag = sh166_save }
+                        log = "SIHAI NATIVE SAVE1 country=[Root.GetName]"
+                    }
+                    if = {
+                        limit = { has_country_flag = sh166_push }
+                        log = "SIHAI NATIVE PUSH1 country=[Root.GetName]"
+""" + hold_reasons() + """
+                    }
+                    if = {
+                        limit = { has_country_flag = sh166_deadline }
+                        log = "SIHAI NATIVE DEADLINE1 country=[Root.GetName]"
+                    }
+                }
+            }
+            if = {
+                limit = {
+                    has_country_flag = sh_native_probe1
+                    has_country_flag = sh166_proof2
+                    has_country_flag = sh166_push
+                    has_country_flag = sh166_deadline
+                    uses_standard_ship_sizes = yes
+                    NOR = {
+                        has_country_flag = sh166_save
+                        has_country_flag = sh_refit28_build
+                        has_country_flag = sh_refit28_upgrade
+                        has_country_flag = sh_refit28_due
+                        has_country_flag = sh_refit28_watch
+                        has_country_flag = sh_refit28_loss
+                    }
+                    sh166_alloy_push = yes
+                }
+                if = {
+                    limit = { NOT = { has_country_flag = sh_native_order1 } }
+                    set_timed_country_flag = { flag = sh_native_order1 days = 1 }
+                    if = {
+                        limit = { has_country_flag = sh_native_order1 }
+                        log = "SIHAI NATIVE AUTHORIZE1 country=[Root.GetName]"
+                    }
+                }
+            }
+            else = { remove_country_flag = sh_native_order1 }
+        }
+        else = {
+            remove_country_flag = sh_native_order1
+            remove_country_flag = sh_native_probe1
+            remove_country_flag = sh166_proof2
+        }"""
+
+REVOKE = """
+    remove_country_flag = sh_native_order1
+    remove_country_flag = sh_native_probe1
+    remove_country_flag = sh166_proof2"""
+
+
+def observer_scripts(source):
+    require({p.name for p in source.iterdir()} - {".DS_Store"} == {"dlc_load.json", "mod"},
+            "Expected a fresh observer root without runtime data")
+    require(not any(p.is_symlink() for p in source.rglob("*")), "Linked observer input")
+    profile = json.loads((source / "dlc_load.json").read_text(encoding="utf-8-sig"))
+    require(profile == {"enabled_mods": ["mod/sihai_collection_462.mod"], "disabled_dlcs": []},
+            "Expected the isolated single-mod profile")
+    mod = source / MOD
+    start = read(mod, START)
+    budget = read(mod, "common/ai_budget/01_alloys_budget.txt")
+    ships = block(budget, "alloys_expenditure_ships")
+    buffer = block(budget, "alloys_expenditure_buffer")
+    target = str(reserve_targets(read(mod, "common/scripted_triggers/sihai_reserve166.txt"))["alloy"])
+    require(start.count('log = "SIHAI COLLECTION 1.1.0 RC29"') == 2 and
+            start.count('log = "SIHAI147 OBS ready"') == 2 and
+            compact(buffer).count("add=" + target + "sh166_alloy_save=yes") == 1 and
+            "desired_max={base=" + target + "}" in compact(buffer) and
+            buffer.count('log = "SIHAI166 READ save country=[This.GetName]"') == 1 and
+            compact(ships).count("factor=1.45sh166_alloy_push=yes") == 1 and
+            ships.count('log = "SIHAI166 READ push country=[This.GetName]"') == 1,
+            "Only the RC29 decision observer is supported")
+    route = read(mod, "common/scripted_triggers/sihai_mask80_route.txt")
+    require(compact(block(route, "sh166_alloy_push")) == compact(ALLOY_RULE),
+            "Review the generated alloy trigger")
+    # Compare the actual rules and pulse bindings with the unmodified source.
+    # Keep any additional observation-only logging in the input event bodies.
+    for name in ("common/on_actions/sihai_reserve166.txt",
+                 "common/scripted_triggers/sihai_reserve166.txt", EFFECTS):
+        require(compact(read(mod, name)) == compact(read(ROOT / "mod/sihai", name)),
+                "Review reserve rules: " + name)
+    for path in mod.rglob("*.txt"):
+        raw = path.read_bytes()
+        require(not any(key in raw for key in
+                        (b"sh_native_order1", b"sh_native_probe1", b"sh166_proof2", b"sh_native_fresh2")),
+                "Existing native markers in " + str(path))
+    # An early observer carried the right version and budget logs but was
+    # missing the STOP witnesses. Require the entire current instrumented
+    # event, not merely its revision name or the presence of a log string.
+    expected = reserve_observations(
+        read(ROOT / "mod/sihai", EVENTS),
+        read(mod, "common/scripted_triggers/sihai_reserve166.txt"),
+        read(mod, "common/scripted_triggers/sihai_plan.txt"))
+    observed = read(mod, EVENTS)
+    require(observed == expected, "Regenerate the RC29 observer with current reserve diagnostics")
+    return observed, read(mod, EFFECTS), start
+
+
+def fresh_session(start):
+    # .221 is entered from on_game_start_country. A single-player reload
+    # may carry one-day flags, including on the exact day of approval.
+    new = 'log = "SIHAI START 1.1.0 single player"'
+    load = 'log = "SIHAI NATIVE RESUME 1.1.0"'
+    require(start.count(new) == start.count(load) == 1 and
+            start.index('id = sihaiwater.221') < start.index(new) < start.index('id = sihaiwater.222')
+            and start.index('id = sihaiwater.550') < start.index(load),
+            "Review new-game and reload events")
+    start = start.replace(new, new + """
+        if = {
+            limit = { is_multiplayer = no is_ironman = no }
+            set_global_flag = sh_native_fresh2
+        }""")
+    return start.replace(load, load + """
+        remove_global_flag = sh_native_fresh2
+        every_country = {
+            limit = {
+                OR = {
+                    has_country_flag = sh_native_probe1
+                    has_country_flag = sh166_proof2
+                    has_country_flag = sh_native_order1
+                }
+            }
+            remove_country_flag = sh_native_probe1
+            remove_country_flag = sh166_proof2
+            remove_country_flag = sh_native_order1
+        }""")
+
+
+def overrides(events, effects, start_events):
+    # Both reviewed immediate blocks end immediately before the event brace.
+    # Keep .16603 unchanged. Its existing sh166_end also revokes on war entry.
+    entries = list(event_spans(events))
+    expected = ("sihaiwater.16601", "sihaiwater.16602", "sihaiwater.16603")
+    require([(key, kind) for key, kind, _, _ in entries] ==
+            [(key, "country_event") for key in expected], "Review country events")
+    for key, _, start, end in reversed(entries):
+        body = events[start:end]
+        immediate = block(body, "immediate")
+        logic = compact(immediate)
+        if key == "sihaiwater.16603":
+            require(logic.count("sh166_end=yes") == 1 and "SIHAI166 STOP war" in immediate,
+                    "Review war cancellation")
+            continue
+        release = ("limit={sh166_ready=yes}sh166_release=yes" if key == "sihaiwater.16601"
+                   else "limit={has_country_flag=sh166_savesh166_ready=yes}sh166_release=yes")
+        require(logic.count("sh166_release=yes") == 1 and release in logic,
+                "Review release in " + key)
+        sample = SAMPLE
+        if key == "sihaiwater.16602":
+            require(logic.count("sh166_end=yes") == 3 and
+                    "NOT={has_country_flag=sh166_deadline}" in logic and
+                    "has_country_flag=sh166_pushsh166_floor=no" in logic,
+                    "Review monthly cancellation")
+            # Never recreate the probe just cleared by a monthly STOP.
+            sample = sample.replace("                sh_028_active = yes",
+                                    "                sh_028_active = yes\n"
+                                    "                OR = { has_country_flag = sh166_save "
+                                    "has_country_flag = sh166_push }", 1)
+        at = start + body.index(immediate) + len(immediate) - 1
+        events = events[:at].rstrip(" \t\n") + sample + "\n    " + events[at:]
+    end_effect = block(effects, "sh166_end")
+    require("remove_country_flag=sh166_pushremove_country_flag=sh166_deadline"
+            in compact(end_effect), "Review sh166_end")
+    at = effects.index(end_effect) + end_effect.index("{") + 1
+    return {EVENTS: events, EFFECTS: effects[:at] + REVOKE + effects[at:],
+            START: fresh_session(start_events)}
+
+
+def stage(source, out):
+    require(not source.is_symlink(), "Expected an unlinked observer root")
+    source = source.resolve(strict=True)
+    require(out.name not in {"", ".", ".."}, "Expected a new overlay directory")
+    out = out.parent.resolve(strict=True) / out.name
+    require(not any(p.samefile(source) for p in out.parents)
+            and not out.exists() and not out.is_symlink(),
+            "Overlay must be new and outside the input")
+    files = overrides(*observer_scripts(source))
+    out.mkdir(mode=0o700)
+    for name, text in files.items():
+        target = out / MOD / name
+        target.parent.mkdir(parents=True, exist_ok=True)
+        with target.open("xb") as handle:
+            handle.write(text.encode("utf-8"))
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("observer", type=Path)
+    parser.add_argument("--out", required=True, type=Path)
+    args = parser.parse_args()
+    try:
+        stage(args.observer, args.out)
+    except (OSError, ValueError) as error:
+        parser.error(str(error))

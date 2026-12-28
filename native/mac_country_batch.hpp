@@ -1,0 +1,325 @@
+#pragma once
+
+// Source extension to TrueMultiThreadingStellaris v1.2.0's existing Mac
+// country batches. The default build does not call any game function.
+// No files are polled, no callback is registered by static initialization.
+#include "opt_mac_ai.h"
+#include <array>
+#include <atomic>
+#include <cstddef>
+#include <cstdint>
+#include <cstdlib>
+#include <cstring>
+#include <pthread.h>
+#include <string_view>
+#if defined(SIHAI_MAC_DOMESTIC_TRIAL) && SIHAI_MAC_DOMESTIC_TRIAL == 1
+#include "mac_trial_guard.hpp"
+#endif
+
+namespace sihai::batch {
+namespace layout {
+#include "mac_462.inc"
+}
+namespace mt = mts::mac::mac_ai_rva;
+using Word = std::uint32_t;
+using Address = std::uintptr_t;
+static_assert(sizeof(Address) == 8 && layout::countryPool == mt::kGlobalCountryPoolPtr);
+static_assert(mt::kAiCountryHandleOffset == 0x3a0 && mt::kCountryHandleOffset == 0x20);
+
+inline constinit Address base{};
+inline constinit mts::mac::MacLogFn record{};
+inline constinit std::atomic_flag busy{};
+inline constinit std::atomic<bool> running{false};
+inline bool enabled() noexcept { return running.load(std::memory_order_acquire); }
+
+#if defined(SIHAI_MAC_DOMESTIC_TRIAL) && SIHAI_MAC_DOMESTIC_TRIAL == 1
+inline constinit bool domesticTrial{};
+inline constinit std::atomic_flag claimed{};
+#endif
+
+inline bool begin(Address image, mts::mac::MacLogFn log) noexcept {
+    const auto* mode = std::getenv("SIHAI_RC29_BATCH");
+    if (!log || !image || !mode || enabled()) return false;
+    if (std::strcmp(mode, "observe") != 0) {
+#if defined(SIHAI_MAC_DOMESTIC_TRIAL) && SIHAI_MAC_DOMESTIC_TRIAL == 1
+        if (std::strcmp(mode, "domestic-once") != 0 ||
+            image != ::sihai::trial::localImage()) return false;
+        domesticTrial = true;
+#else
+        return false;
+#endif
+    }
+    base = image;
+    record = log;
+    log("SIHAI BATCH mode=%s version=9281 schema=2", mode);
+    running.store(true, std::memory_order_release);
+    return true;
+}
+
+template<typename T>
+T value(const void* object, std::size_t offset) noexcept {
+    T result{};
+    std::memcpy(&result, static_cast<const std::byte*>(object) + offset, sizeof(T));
+    return result;
+}
+inline bool matches(const void* object, Address table) noexcept {
+    return object && value<Address>(object, 0) == base + table;
+}
+
+// CPdxArray has the same metadata for flag keys, ministers and commands.
+// Do not retain its buffer, or any country object, beyond this callback.
+struct View {
+    const void* data;
+    Word capacity, count;
+    bool valid(Word limit) const noexcept {
+        return count <= capacity && count <= limit && (!count || data);
+    }
+    const void* item(Word i) const noexcept {
+        return i < count ? value<const void*>(data, sizeof(void*)*i) : nullptr;
+    }
+};
+static_assert(sizeof(View) == 16);
+
+struct Flags {
+    bool valid{}, probe{}, proof{}, order{}, deadline{}, save{}, push{}, stellar{}, conflict{};
+    bool granted() const noexcept {
+        return valid && probe && proof && order && deadline && push && stellar && !save && !conflict;
+    }
+};
+
+inline Flags readFlags(const void* country, View names) noexcept {
+    const auto ids = value<View>(country, 0x1e20 + 0x10);
+    if (!ids.valid(8192) || !names.valid(65535)) return {};
+    Flags flags{};
+    for (Word i = 0; i < ids.count; ++i) {
+        const auto id = value<std::uint16_t>(ids.data, 2U*i);
+        if (id >= names.count) return {};
+        // All keys of interest are short. Never follow a string's heap data.
+        const auto* key = static_cast<const char*>(names.data) + 40U*id;
+        const auto length = static_cast<unsigned char>(key[23]);
+        // Both sh_* and sh166_* are live country keys. Only skip long
+        // strings. Every decision below uses an exact short-name match.
+        if (length > 22) continue;
+        if (key[length] != '\0') return {};
+        const std::string_view name(key, length);
+        if (name == "sh_native_probe1") flags.probe = true;
+        else if (name == "sh166_proof2") flags.proof = true;
+        else if (name == "sh_native_order1") flags.order = true;
+        else if (name == "sh166_push") flags.push = true;
+        else if (name == "sh166_deadline") flags.deadline = true;
+        else if (name == "sh_stellar79") flags.stellar = true;
+        else if (name == "sh166_save") flags.save = flags.conflict = true;
+        else if (name == "sh_refit28_build" ||
+                 name == "sh_refit28_upgrade" || name == "sh_refit28_due" ||
+                 name == "sh_refit28_watch" || name == "sh_refit28_loss" ||
+                 name == "sh_mask121_response") flags.conflict = true;
+    }
+    flags.valid = true;
+    return flags;
+}
+
+inline const void* interior(const void* ai) noexcept {
+    const auto list = value<View>(ai, 0x348);
+    if (!list.valid(64)) return nullptr;
+    const void* result = nullptr;
+    for (Word i = 0; i < list.count; ++i) {
+        const auto* m = list.item(i);
+        if (!matches(m, layout::minister)) continue;
+        if (result || value<const void*>(m, 8) != ai) return nullptr;
+        result = m;
+    }
+    return result;
+}
+
+struct Pending {
+    bool valid{};
+    Word total{}, builds{}, domesticPairs{};
+    Word design{UINT32_MAX}, queue{UINT32_MAX}, slot{UINT32_MAX};
+};
+
+inline Pending pending(const void* ai, Word payer) noexcept {
+    const auto items = value<View>(ai, 0x540);
+    if (!items.valid(256)) return {};
+    Pending result{true, items.count};
+    for (Word i = 0; i < items.count; ++i) {
+        const auto* cmd = items.item(i);
+        if (!cmd) return {};
+        if (!matches(cmd, layout::queueCommand)) continue;
+        ++result.builds;
+        const auto* item = value<const void*>(cmd, 32);
+        if (value<Word>(cmd, 40) != payer || value<Word>(cmd, 44) == UINT32_MAX ||
+            !matches(item, layout::ship) ||
+            value<Address>(item, 8) != base+layout::implementation ||
+            value<Word>(item, 0x538) == UINT32_MAX) continue;
+        const auto* next = items.item(i+1);
+        if (matches(next, layout::adjustment) && value<Word>(next, 28) == 9 &&
+            value<Word>(next, 32) <= INT32_MAX &&
+            value<Word>(next, 36) == 0 && value<Word>(next, 40) == UINT32_MAX &&
+            value<Word>(next, 44) == payer) {
+            ++result.domesticPairs;
+            result.design = value<Word>(item, 0x538);
+            result.queue = value<Word>(cmd, 44);
+            result.slot = value<Word>(next, 32);
+        }
+    }
+    return result;
+}
+
+struct Totals {
+    Word actors{}, resolved{}, sets{}, stellar{}, probes{}, grants{}, ministers{}, pairs{};
+};
+
+#if defined(SIHAI_MAC_DOMESTIC_TRIAL) && SIHAI_MAC_DOMESTIC_TRIAL == 1
+// Only the developer build contains this branch. A private trial directory,
+// an explicit empty permit in that directory, and a new in-game decision
+// are all necessary. consume() is shared with both existing order paths.
+inline bool spendTrial() noexcept {
+    const char* path = std::getenv("SIHAI_RC29_TRIAL_DIR");
+    if (!path || *path != '/') return false;
+    const int fd = open(path, O_DIRECTORY | O_RDONLY | O_NOFOLLOW | O_CLOEXEC);
+    if (fd < 0) return false;
+    struct stat token{};
+    const bool ok = fstatat(fd, "sihai-domestic-once.allow", &token, AT_SYMLINK_NOFOLLOW) == 0 &&
+                    S_ISREG(token.st_mode) && token.st_nlink == 1 && token.st_size == 0 &&
+                    token.st_uid == geteuid() && (token.st_mode & 0777) == 0600 &&
+                    ::sihai::trial::consume(fd);
+    return close(fd) == 0 && ok;
+}
+
+// Retain only within the current synchronous outer batch. No pending
+// request, name, country pointer or approval survives to the next day.
+struct DomesticBid {
+    int index{-1};
+    Word payer{UINT32_MAX};
+    bool inconsistent{};
+
+    template<typename Resolve>
+    void finish(unsigned long long tick, char path, const Totals& totals, int end,
+                void* const* countries, Resolve resolve) const noexcept {
+        if (!domesticTrial || claimed.test(std::memory_order_acquire) || !totals.grants)
+            return;
+        auto decline = [=, this](const char* reason) {
+            record("SIHAI DOMESTIC tick=%llu country=%u skip=%s grants=%u",
+                   tick, payer, reason, totals.grants);
+        };
+        // Branch 1 is the only outer path observed in our first local run.
+        // Never choose arbitrarily between two eligible empires in a pilot.
+        if (path != '1' || !pthread_main_np() || base != ::sihai::trial::localImage())
+            return decline("context");
+        if (inconsistent || totals.grants != 1 || index < 0 || index >= end ||
+            totals.actors != static_cast<Word>(end) || totals.sets != totals.actors)
+            return decline("ambiguous_batch");
+        const auto* ai = countries[index];
+        const auto* country = resolve(payer);
+        if (!matches(ai, layout::countryAI) ||
+            value<Word>(ai, mt::kAiCountryHandleOffset) != payer ||
+            !matches(country, layout::country) ||
+            value<Word>(country, mt::kCountryHandleOffset) != payer ||
+            value<Word>(country, mt::kCountryWarsCntOffset) != 0)
+            return decline("owner_or_war");
+        const auto* minister = interior(ai);
+        if (!minister) return decline("minister");
+        const auto names = value<View>(reinterpret_cast<const void*>(base + layout::flagNames), 8);
+        if (!readFlags(country, names).granted()) return decline("mandate");
+        const auto before = pending(ai, payer);
+        if (!before.valid) return decline("unknown_inbox");
+        if (before.total) return decline("occupied_inbox");
+        // Check only whether list 9 has entries. The game alone selects a
+        // ship type with positive domestic demand and a valid design/yard.
+        const auto needs = value<View>(ai, 0x10 + 9 * 24);
+        if (!needs.valid(4096)) return decline("unknown_strategy_list");
+        if (!needs.count) return decline("no_strategy_entries");
+        if (claimed.test_and_set(std::memory_order_acq_rel)) return;
+        if (!spendTrial()) return decline("permission_spent_or_missing");
+        record("SIHAI DOMESTIC tick=%llu country=%u attempt=1 before=0 entries=%u",
+               tick, payer, needs.count);
+        // One evaluation with owner type 0, no forced design, demand,
+        // budget bypass or manual deduction. Calling the planner does not
+        // guarantee an order. Never retry, including on an empty return.
+        using PlanOwnShips = void (*)(void*, Word);
+        reinterpret_cast<PlanOwnShips>(base + layout::planDomestic)(
+            const_cast<void*>(minister), 0);
+        if (countries[index] != ai || resolve(payer) != country ||
+            !matches(ai, layout::countryAI) ||
+            value<Word>(ai, mt::kAiCountryHandleOffset) != payer ||
+            interior(ai) != minister) {
+            record("SIHAI DOMESTIC tick=%llu country=%u outcome=identity_changed", tick, payer);
+            return;
+        }
+        const auto after = pending(ai, payer);
+        if (after.valid && after.total == 2 && after.builds == 1 && after.domesticPairs == 1) {
+            record("SIHAI DOMESTIC tick=%llu country=%u outcome=pending_pair "
+                   "design=%u queue=%u slot=%u", tick, payer, after.design, after.queue, after.slot);
+        } else {
+            record("SIHAI DOMESTIC tick=%llu country=%u outcome=%s valid=%u after=%u builds=%u pairs=%u",
+                   tick, payer, after.valid && !after.total ? "empty" : "unconfirmed",
+                   unsigned(after.valid), after.total, after.builds, after.domesticPairs);
+        }
+    }
+};
+#endif
+
+template<typename Resolve>
+void observe(std::uint64_t tick, char path, void* const* countries, int end,
+             Resolve resolve) noexcept {
+    if (!enabled() || !countries || end < 1 || end > 4096 ||
+        busy.test_and_set(std::memory_order_acquire)) return;
+    struct Unlock { ~Unlock() { busy.clear(std::memory_order_release); } } unlock;
+    const auto seq = static_cast<unsigned long long>(tick);
+    const auto names = value<View>(reinterpret_cast<const void*>(base + layout::flagNames), 8);
+    const int main = pthread_main_np();
+    Totals total{};
+#if defined(SIHAI_MAC_DOMESTIC_TRIAL) && SIHAI_MAC_DOMESTIC_TRIAL == 1
+    DomesticBid bid{};
+#endif
+    for (int i = 0; i < end; ++i) {
+        const auto* ai = countries[i];
+        if (!matches(ai, layout::countryAI)) continue;
+        ++total.actors;
+        const auto id = value<Word>(ai, mt::kAiCountryHandleOffset);
+        if (id == UINT32_MAX) continue;
+        const auto* country = resolve(id);
+        if (!matches(country, layout::country) || value<Word>(country, mt::kCountryHandleOffset) != id)
+            continue;
+        ++total.resolved;
+        const auto flags = readFlags(country, names);
+        if (!flags.valid) continue;
+        ++total.sets;
+        total.stellar += flags.stellar;
+        if (!flags.stellar && !flags.probe && !flags.order && !flags.proof) continue;
+        const auto* minister = interior(ai);
+        total.ministers += minister != nullptr;
+        const auto before = pending(ai, id);
+        total.pairs += before.domesticPairs;
+        if (!flags.probe && !flags.order && !flags.proof) continue;
+        total.probes += flags.probe;
+        total.grants += flags.granted();
+        const auto wars = value<Word>(country, mt::kCountryWarsCntOffset);
+#if defined(SIHAI_MAC_DOMESTIC_TRIAL) && SIHAI_MAC_DOMESTIC_TRIAL == 1
+        if (flags.probe != flags.proof || flags.order != flags.granted() ||
+            (flags.save && flags.push) || !before.valid || !minister || wars)
+            bid.inconsistent = true;
+        if (flags.granted()) {
+            bid.index = i;
+            bid.payer = id;
+        }
+#endif
+        record("SIHAI COUNTRY tick=%llu branch=%c country=%u probe=%u proof=%u order=%u save=%u push=%u "
+               "deadline=%u conflict=%u grant=%u minister=%u wars=%u valid=%u "
+               "original_pending=%u original_builds=%u original_pairs=%u",
+               seq, path, id, unsigned(flags.probe), unsigned(flags.proof), unsigned(flags.order),
+               unsigned(flags.save), unsigned(flags.push),
+               unsigned(flags.deadline), unsigned(flags.conflict), unsigned(flags.granted()),
+               unsigned(minister != nullptr), wars, unsigned(before.valid),
+               before.total, before.builds, before.domesticPairs);
+    }
+    if (tick < 12 || tick % 360 == 0 || total.probes || total.grants)
+        record("SIHAI BATCH tick=%llu branch=%c main=%d count=%d ai=%u resolved=%u sets=%u "
+               "names=%u stellar=%u probe=%u grants=%u ministers=%u original_pairs=%u",
+               seq, path, main, end, total.actors, total.resolved, total.sets, names.count,
+               total.stellar, total.probes, total.grants, total.ministers, total.pairs);
+#if defined(SIHAI_MAC_DOMESTIC_TRIAL) && SIHAI_MAC_DOMESTIC_TRIAL == 1
+    bid.finish(seq, path, total, end, countries, resolve);
+#endif
+}
+} // namespace sihai::batch

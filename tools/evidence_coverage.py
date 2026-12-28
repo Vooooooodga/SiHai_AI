@@ -119,6 +119,28 @@ _MOBILIZATION = re.compile(
     r' country=(.+?)(?: target=(.+))?')
 
 
+def _reserve_stocks(rows):
+    """Display reported balances. Never infer an order from a declining balance."""
+    labels = {'alloys': '合金', 'food': '食物', 'minerals': '矿物'}
+    samples = []
+    bad = 0
+    for day, msg in rows:
+        if not msg.startswith('SIHAI169 STOCK '):
+            continue
+        m = re.fullmatch(r'SIHAI169 STOCK (save|review) (alloys|food|minerals) ([1-9][0-9]*) '
+                         r'(unavailable|[0-9]+(?:\.[0-9]+)?) country=([^\[\]=\x00-\x1f]+)', msg)
+        if not m or m[5] in ('不明帝国', 'Unknown Empire', '<gone>'):
+            bad += 1
+            continue
+        stage = '开始储备' if m[1] == 'save' else '月度复查'
+        stock = '不可读' if m[4] == 'unavailable' else m[4]
+        samples.append(f'{_date(day)} {m[5]}　{stage}　{labels[m[2]]} {stock}，动员线 {m[3]}。')
+    if not samples and not bad:
+        return []
+    return [f'储备库存共 {len(samples)} 条，另有 {bad} 条无法识别。列出最近 16 条，余额不能证明支出去向。',
+            *samples[-16:]]
+
+
 def _stop_details(rows):
     """No nearest-neighbour joins. A witness must be inside the same STOP/END."""
     if not any(msg.startswith('SIHAI168 ') for _, msg in rows):
@@ -126,7 +148,8 @@ def _stop_details(rows):
     labels = {
         'sh_mask80_orders':'潜伏备战占用', 'task_live':'其他项目执行中',
         'prepare_short':'准备期缺口', 'policy':'当前计划不允许储备',
-        'timeout':'储备期限已到', 'floor':'动员库存跌破下限',
+        'timeout':'期限已到，旧记录未区分阶段', 'floor':'动员库存已到停止线',
+        'save_elapsed':'储备到期仍未达到动员线', 'push_elapsed':'动员期正常结束',
         'sync':'经济更新缺失', 'motive':'原动机失效', 'yard':'船坞条件不满足',
         'capacity':'舰容占用过高', 'overlap':'同时储备和动员',
         'at_war':'战争中', 'energy_stock':'能源库存不足',
@@ -158,10 +181,14 @@ def _stop_details(rows):
                 or j >= len(rows) or rows[j] != (day, 'SIHAI166 END'+suffix)
                 or ready not in (['READY yes'], ['READY no']) or not material
                 or not failures or len(set(failures)) != len(evidence)-2
-                or (stop[1] == 'STOP timeout' and (ready != ['READY no'] or failures != ['timeout']))):
+                or (stop[1] == 'STOP timeout' and (
+                    failures not in (['timeout'], ['save_elapsed'], ['push_elapsed'])
+                    or (failures == ['save_elapsed'] and ready != ['READY no'])))
+                or (stop[1] != 'STOP timeout' and
+                    any(k in ('timeout', 'save_elapsed', 'push_elapsed') for k in failures))):
             out.append(prefix+'中止记录缺失或有冲突，不作归因。')
             continue
-        out.append(prefix+materials[material[1]]+('达到' if ready == ['READY yes'] else '未达')+
+        out.append(prefix+materials[material[1]]+('达到动员线 ' if ready == ['READY yes'] else '未达动员线 ')+
                    material[2]+'。'+ '、'.join(labels.get(k, k) for k in failures)+'。')
     return out
 
@@ -227,6 +254,7 @@ def _mobilization(rows, observed):
         out.append('未确认预算观测已开启，不统计求值次数。')
     if invalid:
         out.append(f'未识别或对象不明 {invalid} 条，已排除。')
+    out.extend(_reserve_stocks(rows))
     out.extend(_stop_details(rows))
     if histories:
         out.append('按显示名列出最近八组记录。箭头只标明观察对象，线索不证明对方意图。本国预算没有目标国，不能归给前一邻国。')

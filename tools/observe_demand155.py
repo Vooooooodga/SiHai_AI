@@ -39,14 +39,18 @@ def reserve_sites(mod):
     start = (mod/'events/sihai_start.txt').read_text(encoding='utf-8-sig')
     if not any('SIHAI COLLECTION 1.1.0 RC'+rc+'"' in start for rc in ('28','29')):
         return {}
+    from prepare_reserve166 import INPUTS, reserve_targets
+    targets = {'alloy': 150, 'food': 225, 'mineral': 225}
+    if 'SIHAI COLLECTION 1.1.0 RC29"' in start:
+        core = (mod/'common/scripted_triggers/sihai_reserve166.txt').read_text(encoding='utf-8-sig')
+        if 'has_country_flag=sh166_deadline' in ''.join(block(core, 'sh166_save_live').split()):
+            targets = reserve_targets(core)
     sites = {
         leaf: {
-            'save': ('modifier = { add = '+amount+' sh166_'+material+'_save = yes }',390),
+            'save': ('modifier = { add = '+str(targets[material])+' sh166_'+material+'_save = yes }',390),
             'push': ('modifier = { factor = 1.45 sh166_'+material+'_push = yes }',180),
         }
-        for leaf,material,amount in (('01_alloys_budget','alloy','150'),
-                                     ('00_food_budget','food','225'),
-                                     ('00_minerals_budget','mineral','225'))
+        for leaf,_,material,_,_ in INPUTS
     }
     sites['stellarai_strategy_budgets'] = {'push': sites['00_food_budget']['push']}
     return sites

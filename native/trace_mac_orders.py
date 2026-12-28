@@ -190,6 +190,13 @@ def crosscheck_command_lifetime(g, queue, execute):
     # Field roles corroborated on this build. These are different virtual
     # methods even when they all read the same owned buildable.
     destroy, copy, write, read = (g.method(queue, i) for i in (1, 13, 21, 22))
+    # The original stack temporary uses slot 0. Slot 1 additionally
+    # releases the outer allocation and may not be paired with delete.
+    temporary = g.method(queue, 0)
+    need(all(g.word(temporary+i) == g.word(destroy+i) == w
+             for i, w in ((28, 0xf9401000), (60, 0xf9400508), (64, 0xd63f0100)))
+         and g.word(temporary+80) == 0xd65f03c0
+         and g.word(destroy+80) >> 26 == 5, "separate temporary and deleting destructors")
     need(len({destroy, copy, write, read, execute}) == 5, "queue command roles")
     fields = g.accesses(write, 0x91000000, 1, 2)
     need(len(fields) == 2 and fields == g.accesses(read, 0x91000000, 1, 1)
@@ -335,6 +342,58 @@ def trace(g):
     return calls[:7], ordinary
 
 
+def planning_layout(g, daily, evaluate, handoff):
+    """Only the 9281 CPU AI batch, country flags and domestic ship planning."""
+    # Same array metadata as the game's append operation. Check its base
+    # register, not just a collection of field offsets across functions.
+    append = g.edges(handoff)[2]
+    need([g.word(append+i) for i in (40, 44, 48)] ==
+         [0x29426408, 0x93407f39, 0x6b08033f], "pending capacity and count")
+    dispatch = g.edges(g.method("10CCountryAI", 10))[7]
+    need(all(g.word(dispatch+i) == w for i, w in (
+        (44, 0xb9435408), (76, 0xb9835669), (92, 0xf941a668), (96, 0xf8766900),
+        (100, 0xf9400008), (104, 0xf9401d08), (108, 0xd63f0100))), "minister list")
+    need(g.word(daily+340) == 0xaa1303e0 and g.word(daily+344) == 0x52800001
+         and g.word(daily+360) == (0x14000000 | (((evaluate-daily-360)//4) & 0x3ffffff))
+         and g.word(evaluate+36) == 0xb900ce61 and g.word(evaluate+40) == 0xaa0003fc,
+         "domestic owner selection")
+    lookup = g.method("10CCountryAI", 5)
+    need(all(g.word(lookup+i) == w for i, w in (
+        (0, 0x52800308), (4, 0x9ba80029), (8, 0xb9401d28), (20, 0xf9400929),
+        (52, 0xb940094b), (64, 0xb940054b), (108, 0xb9400140))),
+        "AI demand records and selector fields")
+    # Only read live, already-registered short flag names. Never call
+    # the parser/intern function, which can allocate and mutate the table.
+    flag = "15CHasCountryFlag"
+    test, parse = g.method(flag, 4), g.method(flag, 5)
+    scope, = g.edges(g.method(flag, 32))
+    pool = 0x35a9f68
+    need(pool in g.scan(scope)[1] and pool in g.scan(g.method("10CCountryAI", 10))[1]
+         and all(g.word(scope+i) == w for i, w in (
+             (1712, 0xf00183e8), (1716, 0x913da108), (1764, 0xb940210a),
+             (1788, 0x5283c409), (1792, 0x8b090100)))
+         and all(g.word(test+i) == w for i, w in (
+             (80, 0x7943f295), (88, 0xf9408108), (104, 0xb9401c08),
+             (120, 0xf940080a), (124, 0x7869794b), (128, 0x6b35217f))),
+         "country flag set and 16-bit flag ids")
+    intern = g.edges(parse)[4]
+    push = g.edges(intern)[5]
+    need(g.word(parse+156) == 0x7903f260 and g.word(intern+264) == 0xb9401401
+         and g.word(intern+268) == 0xaa1303e2 and all(g.word(push+i) == w for i, w in (
+             (40, 0x29422009), (176, 0xf9400669), (180, 0x5280050a),
+             (184, 0x9b0a2515), (244, 0xf100581f), (252, 0x39005eb7))),
+         "reverse flag name table and short-string length")
+    adrp, add = g.word(intern+256), g.word(intern+260)
+    need(adrp & 0x9f00001f == 0x90000000 and add & 0xffc003ff == 0x91000000,
+         "flag name table reference")
+    pages = ((adrp >> 3 & 0x1ffffc) | (adrp >> 29 & 3))
+    pages -= 0x200000 if pages & 0x100000 else 0
+    names = ((intern+256) & ~4095) + pages*4096 + (add >> 10 & 4095)
+    need(names in g.scan(intern)[1] and names == 0x35c6420, "flag names")
+    print("AI batch inputs: country flag names, minister dispatch, domestic owner and inbox layout.")
+    return dict(countryPool=pool, flagNames=names, planDomestic=evaluate)
+
+
 def domestic_ship_layout(g, calls):
     """Validate the domestic order and its separate demand adjustment together."""
     _, execute, build, make, issue, screen, handoff, evaluate, plain, normal, strategy = calls
@@ -393,7 +452,8 @@ def domestic_ship_layout(g, calls):
                 ship=g.table("14CBuildableShip"), adjustment=g.table("21CAIAddStrategyCommand"),
                 ownerCountry=order[1], validDesign=order[0], baseDesign=resolve,
                 stageAt=stage, canBuild=can_build, demand=g.method(ai, 5),
-                ordinaryFactory=plain, postShip=issue)
+                ordinaryFactory=plain, postShip=issue,
+                **planning_layout(g, daily, evaluate, handoff))
 
 
 def mac_trial_layout(g, path, result):

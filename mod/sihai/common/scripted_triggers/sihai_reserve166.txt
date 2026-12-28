@@ -88,6 +88,7 @@ sh166_room = {
     }
 }
 
+# The collection also uses these stock targets for the temporary buffer.
 # The threshold to start a push differs from the floor that stops it.
 # Using the opening price again after every purchase would cut a run short.
 sh166_ready = {
@@ -153,14 +154,17 @@ sh166_still = {
 }
 sh166_save_live = {
     has_country_flag = sh166_save
+    has_country_flag = sh166_deadline
     NOT = { has_country_flag = sh166_push }
     sh166_room = yes
-    sh166_ready = no
+    # Retain the target until the monthly decision releases it. Dropping
+    # it on the first crossing invites spending before the review runs.
     sh166_still = yes
     sh150_muster_yard = yes
 }
 sh166_push_live = {
     has_country_flag = sh166_push
+    has_country_flag = sh166_deadline
     NOT = { has_country_flag = sh166_save }
     sh166_room = yes
     sh166_floor = yes

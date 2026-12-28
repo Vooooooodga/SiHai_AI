@@ -1,5 +1,6 @@
-"""Read-only STOP witnesses for the isolated RC29 observer."""
+"""Reserve stock snapshots and STOP witnesses for the isolated RC29 observer."""
 import re
+from textwrap import indent
 
 from check_engine_scopes import ASSIGN
 from prepare_dpe46 import block, compact, masked, need, read
@@ -117,13 +118,46 @@ def _gates(source, plan, edge=False):
         yield '}'
 
 
+def _stock(stage, choices):
+    """Read only the current ship input. Never overwrite a pre-existing variable."""
+    branches = []
+    for which, good, target in choices:
+        prefix = f'SIHAI169 STOCK {stage} {good} {target}'
+        unavailable = f'log = "{prefix} unavailable country=[Root.GetName]"'
+        # Use the fleet observer's economy guard. An uninitialised ledger
+        # can return zero even when the stockpile has not been read.
+        branches.append(f"""if = {{
+    limit = {{ {which} }}
+    if = {{
+        limit = {{
+            sh_028_active = yes
+            NOT = {{ is_variable_set = sh169_stock }}
+            OR = {{
+                resource_expenses_compare = {{ resource = energy value > 0 }}
+                resource_expenses_compare = {{ resource = minerals value > 0 }}
+                resource_expenses_compare = {{ resource = food value > 0 }}
+            }}
+        }}
+        set_variable = {{ which = sh169_stock value = value:sh_stock46|GOOD|{good}| }}
+        if = {{
+            limit = {{ is_variable_set = sh169_stock check_variable = {{ which = sh169_stock value >= 0 }} }}
+            log = "{prefix} [This.sh169_stock] country=[Root.GetName]"
+        }}
+        else = {{ {unavailable} }}
+        if = {{ limit = {{ is_variable_set = sh169_stock }} clear_variable = sh169_stock }}
+    }}
+    else = {{ {unavailable} }}
+}}""")
+    return '\nelse_'.join(branches)
+
+
 def trace(events, source, plan):
-    """Keep the original STOP and END receipts. No evaluation on SAVE/PUSH success."""
+    """Keep STOP through END contiguous and sample before any monthly decision."""
     (start, end), = [(a, b) for key, kind, a, b in event_spans(events)
                      if key == 'sihaiwater.16602' and kind == 'country_event']
     review = events[start:end]
     marker = '            sh166_end = yes'
-    need('SIHAI168 ' not in events and review.count(marker) == 3,
+    need('SIHAI168 ' not in events and 'SIHAI169 ' not in events and review.count(marker) == 3,
          'Review reserve STOP cleanup')
     outer = block(review, r'OR(?=\s*=\s*\{\s*NOT\s*=)')
     tests = _terms(outer)
@@ -141,25 +175,48 @@ def trace(events, source, plan):
     ]
     # Do not infer the material at cancellation from a budget read months ago.
     alternatives, = _terms(block(source, 'sh166_ready'))
+    choices = []
     for option in _terms(alternatives):
         which, threshold = _terms(option)
         match = re.fullmatch(r'has_resource=\{type=(food|minerals|alloys)amount>=(\d+)\}', compact(threshold))
         need(match and which.endswith(' = yes'), 'Review release stock threshold')
+        choices.append((which, match[1], match[2]))
         ready.append('if = { limit = { '+which+' } log = "SIHAI168 MATERIAL '+
                      match[1]+' '+match[2]+' country=[Root.GetName]" }')
     need(len(ready) == 5, 'Review release stock choices')
+    # The SAVE receipt is in .16601. A .16602 visit can release or end
+    # the mandate immediately, so take the last sample before either action.
+    opening = events[:start]
+    save = '                    log = "SIHAI166 SAVE country=[Root.GetName]"'
+    immediate = '    immediate = {'
+    need(opening.count(save) == 1 and review.count(immediate) == 1,
+         'Review reserve stock observation points')
+    opening = opening.replace(save, save+'\n'+indent(_stock('save', choices), ' '*20))
+    sample = ('        if = {\n'
+              '            limit = { has_country_flag = sh166_save NOT = { has_country_flag = sh166_push } }\n'
+              +indent(_stock('review', choices), ' '*12)+'\n        }')
+    review = review.replace(immediate, immediate+'\n'+sample)
     for label in ('changed', 'timeout', 'floor'):
         site = 'log = "SIHAI166 STOP '+label+' country=[Root.GetName]"'
         anchor = site+(' }' if label == 'changed' else '')+'\n'+marker
         need(review.count(anchor) == 1, 'Review STOP '+label)
-        rows = extra if label == 'changed' else [
-            'log = "SIHAI168 FAIL '+label+' country=[Root.GetName]"']
+        if label == 'changed':
+            rows = extra
+        elif label == 'timeout':
+            # The same deadline also ends a normal five-month PUSH.
+            rows = [
+                'if = { limit = { has_country_flag = sh166_push } '
+                'log = "SIHAI168 FAIL push_elapsed country=[Root.GetName]" }',
+                'else = { log = "SIHAI168 FAIL save_elapsed country=[Root.GetName]" }',
+            ]
+        else:
+            rows = ['log = "SIHAI168 FAIL floor country=[Root.GetName]"']
         insert = ''.join('            '+line+'\n' for line in ready+rows)
         review = review.replace(anchor, anchor.replace(marker, insert+marker))
     labels = re.findall(r'SIHAI168 FAIL (\w+) ', review)
     need(set(_GATES.values()) <= set(labels) and len(labels) == len(set(labels))
          and review.count('{') == review.count('}'), 'Incomplete reserve observation')
-    return events[:start]+review+events[end:]
+    return opening+review+events[end:]
 
 
 def instrument(mod):

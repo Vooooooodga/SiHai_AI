@@ -1,5 +1,6 @@
 #pragma once
 #include "mac_reinforcement.hpp"
+#include <optional>
 #include <pthread.h>
 
 namespace sihai::navy::mac {
@@ -18,13 +19,21 @@ inline constexpr std::array<std::string_view, 5> conflicts{
     "sh_refit28_due", "sh_refit28_watch"
 };
 
-// Approval for exactly one domestic design, not a loss or fleet template.
-// All ids use key(). Day is the game day of this approval, not the first
-// day of the potentially much longer mobilization.
-struct Authorization {
+// Exactly one domestic design. All ids use key().
+struct Selection {
     Id session{}, decision{}, country{}, design{}, yard{}, queue{}, size{}, alloy{};
-    std::uint32_t day{}, stage{};
-    bool operator==(const Authorization&) const = default;
+    std::uint32_t stage{};
+    bool operator==(const Selection&) const = default;
+};
+
+// Own the approved quote from the decision, independently of the live task.
+// Include every resource, even free ones. prices[resource key - 1] uses raw
+// fixed-point units. Day zero is valid, an absent approval day is not.
+struct Authorization {
+    Selection selection{};
+    std::optional<std::uint32_t> day{};
+    std::size_t resourceCount{};
+    std::array<std::int64_t, maxItems> prices{};
 };
 
 // Borrowed in one exclusive AI planning task. A producer must establish
@@ -35,7 +44,9 @@ struct Opportunity {
     const Implementation& design;
     const Queue& queue;
     const ShipSize& size;
-    Authorization current{};
+    // Read these and costs independently from the current planning task.
+    Selection current{};
+    std::optional<std::uint32_t> currentDay{};
     pthread_t ownerThread{};
     int trialDirectory{-1};
     bool exclusiveAiTask{}, singlePlayer{}, nonIronman{}, independentComputerEmpire{};

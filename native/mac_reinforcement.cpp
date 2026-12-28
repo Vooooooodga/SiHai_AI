@@ -2,6 +2,7 @@
 // No detours, loader, input emulation, remote process or executable writes.
 #include "mac_reinforcement.hpp"
 #include "mac_shipbuilding.hpp"
+#include "mac_trial_guard.hpp"
 #include <algorithm>
 #include <array>
 #include <cstring>
@@ -53,29 +54,8 @@ using Offer = bool (*)(CountryAI*, const Command*);
 using Owner = Word (*)(const Fleet*);
 using Template = const Formation* (*)(const Fleet*);
 
-Address localImage() noexcept {
-    constexpr std::uint8_t id[] = {
-        0x71,0x87,0x79,0x1d,0x52,0x27,0x3b,0x7c,
-        0xa4,0xd1,0xe3,0x97,0x60,0xed,0x1d,0xa2
-    };
-    const auto* h = reinterpret_cast<const mach_header_64*>(_dyld_get_image_header(0));
-    if (!h || h->magic != MH_MAGIC_64 || h->cputype != CPU_TYPE_ARM64 ||
-        h->filetype != MH_EXECUTE) return 0;
-    const auto* p = reinterpret_cast<const std::byte*>(h + 1);
-    auto left = h->sizeofcmds;
-    for (Word i = 0; i < h->ncmds; ++i) {
-        if (left < sizeof(load_command)) return 0;
-        const auto* c = reinterpret_cast<const load_command*>(p);
-        if (c->cmdsize < sizeof(*c) || c->cmdsize > left) return 0;
-        if (c->cmd == LC_UUID && c->cmdsize == sizeof(uuid_command)) {
-            const auto* u = reinterpret_cast<const uuid_command*>(p);
-            return std::memcmp(u->uuid, id, sizeof(id)) == 0 ? reinterpret_cast<Address>(h) : 0;
-        }
-        left -= c->cmdsize;
-        p += c->cmdsize;
-    }
-    return 0;
-}
+using ::sihai::trial::localImage;
+using ::sihai::trial::consume;
 
 template<class T> T field(const void* obj, std::size_t offset) noexcept {
     T value{};
@@ -83,17 +63,12 @@ template<class T> T field(const void* obj, std::size_t offset) noexcept {
     return value;
 }
 
-// One non-reusable permission per isolated trial, even on reload or
-// an ambiguous return. No personal profile lookup. Never remove a marker.
-bool consume(int directory) noexcept {
-    struct stat s{};
-    if (directory < 0 || fstat(directory, &s) || !S_ISDIR(s.st_mode) ||
-        s.st_uid != geteuid() || (s.st_mode & 0077) != 0) return false;
-    const int fd = openat(directory, "sihai-reinforcement.spent",
-                          O_CREAT | O_EXCL | O_NOFOLLOW | O_WRONLY | O_CLOEXEC, 0600);
-    if (fd == -1) return false;
-    const bool ok = fsync(fd) == 0;
-    return close(fd) == 0 && ok && fsync(directory) == 0;
+// The inbox stores native command pointers. Copy one pointer representation
+// at a time, without indexing the storage as an array of a different type.
+template<class T = void>
+const T* inboxEntry(const void* entries, std::size_t index) noexcept {
+    if (!entries || index >= maxItems) return nullptr;
+    return field<const T*>(entries, index * sizeof(const T*));
 }
 
 struct Release {
@@ -216,16 +191,18 @@ public:
         const Word n = field<Word>(ai, 0x54c);
         step_ = Step::unconfirmed;
         if (!n) return {};
-        const auto* entries = field<const Command* const*>(ai, 0x540);
-        if (n != 1 || !entries || !*entries || *entries == cmd.get() ||
-            field<Address>(*entries, 0) != base_ + layout::queueCommand ||
-            field<const void*>(*entries, 32) == payload) {
+        const auto* entry = n == 1 && n <= field<Word>(ai, 0x548)
+                                ? inboxEntry<Command>(field<const void*>(ai, 0x540), 0)
+                                   : nullptr;
+        if (!entry || entry == cmd.get() ||
+            field<Address>(entry, 0) != base_ + layout::queueCommand ||
+            field<const void*>(entry, 32) == payload) {
             // ABI mismatch. Never free state the game may still reference.
             // At most this one candidate can be quarantined per trial.
             (void)cmd.release();
             return {};
         }
-        if (!returned || !matches(*entries, m, p)) return {};
+        if (!returned || !matches(entry, m, p)) return {};
         step_ = Step::pending;
         // A local correlation key for the single loss. This is NOT an
         // engine order number and cannot prove dispatch or settlement.
@@ -254,7 +231,7 @@ using OrdinaryFactory = Command (*)(Word, const Queue*, const Implementation*);
 using Post = void (*)(InteriorMinister*, const Implementation*, const Queue*, Word);
 constexpr Word naval = 9;
 
-bool allowed(const Authorization& a, const Opportunity& o) noexcept {
+bool allowed(const Selection& a, const Opportunity& o) noexcept {
     if (o.active != Fact::yes || o.withinDeadline != Fact::yes ||
         !o.navalRoom || !o.noOtherSubmission) return false;
     for (Fact f : o.incompatible)
@@ -264,10 +241,21 @@ bool allowed(const Authorization& a, const Opportunity& o) noexcept {
            a.stage < 0x80000000U;
 }
 
-bool affordable(const Authorization& a, const Opportunity& o) noexcept {
-    if (!o.completeCosts || o.costs.empty() || o.costs.size() > maxItems) return false;
+bool approvedPrices(const Authorization& approval, std::span<const Cost> costs) noexcept {
+    if (costs.empty() || costs.size() > maxItems || costs.size() != approval.resourceCount)
+        return false;
+    std::array<bool, maxItems> seen{};
+    for (const Cost& c : costs) {
+        if (!c.resource || c.resource > costs.size() || seen[c.resource - 1] ||
+            c.price != approval.prices[c.resource - 1]) return false;
+        seen[c.resource - 1] = true;
+    }
+    return true;
+}
+
+bool affordable(const Selection& a, std::span<const Cost> costs) noexcept {
     bool alloy = false;
-    for (const Cost& c : o.costs) {
+    for (const Cost& c : costs) {
         if (c.reserved < 0 || c.price < 0 || c.available < c.reserved ||
             c.available - c.reserved < c.price) return false;
         if (c.resource == a.alloy && c.price > 0) alloy = true;
@@ -293,7 +281,7 @@ bool sameStock(Address base, const Country* owner, std::span<const Cost> costs) 
     return true;
 }
 
-bool sameShip(Address base, const void* command, const Authorization& a) noexcept {
+bool sameShip(Address base, const void* command, const Selection& a) noexcept {
     if (!command || field<Address>(command, 0) != base + layout::queueCommand ||
         key(field<Word>(command, 40)) != a.country || key(field<Word>(command, 44)) != a.queue)
         return false;
@@ -318,29 +306,32 @@ struct Inbox {
 
     bool capture(Address base, const CountryAI* ai, Word slot, Report& r) noexcept {
         r.before = field<Word>(ai, 0x54c);
-        const auto* p = field<const void* const*>(ai, 0x540);
-        if (r.before > maxItems-2 || (r.before && !p)) return false;
+        const auto* p = field<const void*>(ai, 0x540);
+        if (r.before > maxItems-2 || r.before > field<Word>(ai, 0x548) ||
+            (r.before && !p)) return false;
         for (Word i = 0; i < r.before; ++i) {
-            if (!p[i] || field<Address>(p[i], 0) == base + layout::queueCommand ||
-                sameSlot(base, p[i], slot)) return false;
-            prefix[i] = p[i];
+            const auto* entry = inboxEntry(p, i);
+            if (!entry || field<Address>(entry, 0) == base + layout::queueCommand ||
+                sameSlot(base, entry, slot)) return false;
+            prefix[i] = entry;
         }
         return true;
     }
 
     void check(Address base, const CountryAI* ai, Word slot,
-               const Authorization& a, Report& r) const noexcept {
+               const Selection& a, Report& r) const noexcept {
         r.after = field<Word>(ai, 0x54c);
-        const auto* p = field<const void* const*>(ai, 0x540);
-        if (r.after < r.before || r.after > maxItems || (r.after && !p)) return;
+        const auto* p = field<const void*>(ai, 0x540);
+        if (r.after < r.before || r.after > maxItems || r.after > field<Word>(ai, 0x548) ||
+            (r.after && !p)) return;
         for (Word i = 0; i < r.before; ++i)
-            if (p[i] != prefix[i]) return;
+            if (inboxEntry(p, i) != prefix[i]) return;
         r.prefixIntact = true;
         if (r.after == r.before) return;
-        const auto* first = p[r.before];
+        const auto* first = inboxEntry(p, r.before);
         r.shipPending = sameShip(base, first, a);
         if (r.after > r.before+2) return;
-        const auto* last = p[r.after-1];
+        const auto* last = inboxEntry(p, r.after-1);
         r.adjustmentPending = sameSlot(base, last, slot) &&
                               field<Word>(last, 40) == UINT32_MAX &&
                               key(field<Word>(last, 44)) == a.country;
@@ -350,17 +341,27 @@ struct Inbox {
 };
 } // namespace
 
-Report submitOne(const Authorization& a, const Opportunity& o) noexcept {
+Report submitOne(const Authorization& grant, const Opportunity& o) noexcept {
     Report r;
     if (!o.exclusiveAiTask || !o.ownerThread || !pthread_equal(pthread_self(), o.ownerThread) ||
         o.trialDirectory < 0 || !o.singlePlayer || !o.nonIronman ||
         !o.independentComputerEmpire) return r;
     const Address base = localImage();
     if (!base) return {Status::unsupported};
+    const Authorization approval = grant;
+    const auto& a = approval.selection;
     if (!a.session || !a.decision || !a.country || !a.design || !a.yard || !a.queue ||
-        !a.size || !a.alloy || a != o.current) return {Status::mandate};
+        !a.size || !a.alloy || a != o.current || !approval.day ||
+        approval.day != o.currentDay) return {Status::mandate};
     if (!allowed(a, o)) return {Status::policy};
-    if (!affordable(a, o)) return {Status::funds};
+    if (!o.completeCosts || o.costs.empty() || o.costs.size() > maxItems)
+        return {Status::funds};
+    // Keep a fixed snapshot across the native calls, including quotation.
+    std::array<Cost, maxItems> snapshot{};
+    std::copy(o.costs.begin(), o.costs.end(), snapshot.begin());
+    const std::span<const Cost> costs{snapshot.data(), o.costs.size()};
+    if (!approvedPrices(approval, costs)) return {Status::quoteMismatch};
+    if (!affordable(a, costs)) return {Status::funds};
 
     if (field<Address>(&o.minister, 0) != base + layout::minister) return {Status::country};
     const auto* ai = field<const CountryAI*>(&o.minister, 8);
@@ -401,13 +402,13 @@ Report submitOne(const Authorization& a, const Opportunity& o) noexcept {
         r.status = Status::payload;
         if (!sameShip(base, quote.get(), a)) return r;
         Step step = Step::eligibility;
-        if (!quoted(base, *quote, o.costs, step)) {
+        if (!quoted(base, *quote, costs, step)) {
             r.status = step == Step::quoteMismatch ? Status::quoteMismatch : Status::eligibility;
             return r;
         }
     }
     r.status = Status::accountChanged;
-    if (!sameStock(base, owner, o.costs)) return r;
+    if (!sameStock(base, owner, costs)) return r;
     Inbox inbox;
     r.status = Status::competing;
     if (!inbox.capture(base, ai, slot, r)) return r;

@@ -2,7 +2,7 @@
 
 [当前证据与待测项目](research/CANDIDATE-110.zh.md) · [可操作的游戏接口和其他作者的做法](research/ENGINE-110.zh.md)
 
-**RC29 已在 Mac 生成，未进局验证。** [RC28 隔离观察](research/DECISIONS-110.zh.md)已见储备预算求值。最新修订调整[边境计划储备条件](research/MOBILIZATION.zh.md)和哈宾特转换思潮的顺序。保留 RC27 的议会时长和建设容量修订。[原生订单取证](native/ORDERS.zh.md)只能证明受观察的游戏订单。
+**[RC29 隔离观察](research/DECISIONS-110.zh.md)已进局，未出现集中动员。** [Mac 原生观察](native/ORDERS.zh.md)已在游戏主线程读到国家标记。后续源码调整了[储备目标](research/MOBILIZATION.zh.md)，补充了逐月库存记录和单次原生造舰评估候选。这些修改尚未编译、测试或打进下载包。
 
 ## 此前的 1.0.0 记录
 
