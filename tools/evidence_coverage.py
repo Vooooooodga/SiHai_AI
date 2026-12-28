@@ -119,6 +119,53 @@ _MOBILIZATION = re.compile(
     r' country=(.+?)(?: target=(.+))?')
 
 
+def _stop_details(rows):
+    """No nearest-neighbour joins. A witness must be inside the same STOP/END."""
+    if not any(msg.startswith('SIHAI168 ') for _, msg in rows):
+        return []
+    labels = {
+        'sh_mask80_orders':'潜伏备战占用', 'task_live':'其他项目执行中',
+        'prepare_short':'准备期缺口', 'policy':'当前计划不允许储备',
+        'timeout':'储备期限已到', 'floor':'动员库存跌破下限',
+        'sync':'经济更新缺失', 'motive':'原动机失效', 'yard':'船坞条件不满足',
+        'capacity':'舰容占用过高', 'overlap':'同时储备和动员',
+        'at_war':'战争中', 'energy_stock':'能源库存不足',
+        'energy_income':'能源收入不足', 'minerals_income':'矿物收入不足',
+        'primary_alloys_income':'合金收入不足',
+    }
+    materials = {'alloys':'合金', 'food':'食物', 'minerals':'矿物'}
+    out = ['逐次中止原因　同一行可有多个条件。gap 项说明未获边境储备例外。']
+    for i, (day, message) in enumerate(rows):
+        stop = _MOBILIZATION.fullmatch(message)
+        if not stop or not stop[1].startswith('STOP ') or stop[1] == 'STOP war':
+            continue
+        name = stop[2]
+        suffix = ' country='+name
+        j = i + 1
+        evidence = []
+        while j < len(rows) and rows[j][0] == day and rows[j][1].startswith('SIHAI168 '):
+            msg = rows[j][1]
+            if not msg.endswith(suffix):
+                break
+            evidence.append(msg[9:-len(suffix)])
+            j += 1
+        prefix = _date(day)+' '+name+'　'
+        ready = evidence[:1]
+        material = re.fullmatch(r'MATERIAL (alloys|food|minerals) (\d+)', evidence[1] if len(evidence)>1 else '')
+        failures = [s[5:] for s in evidence[2:] if re.fullmatch(r'FAIL \w+', s)]
+        if (stop[3] or not name.strip() or re.search(r'[\[\]=\x00-\x1f]', name)
+                or name in ('不明帝国', 'Unknown Empire', '<gone>')
+                or j >= len(rows) or rows[j] != (day, 'SIHAI166 END'+suffix)
+                or ready not in (['READY yes'], ['READY no']) or not material
+                or not failures or len(set(failures)) != len(evidence)-2
+                or (stop[1] == 'STOP timeout' and (ready != ['READY no'] or failures != ['timeout']))):
+            out.append(prefix+'中止记录缺失或有冲突，不作归因。')
+            continue
+        out.append(prefix+materials[material[1]]+('达到' if ready == ['READY yes'] else '未达')+
+                   material[2]+'。'+ '、'.join(labels.get(k, k) for k in failures)+'。')
+    return out
+
+
 def _mobilization(rows, observed):
     """Keep directed evidence and domestic decisions separate, even on the same day."""
     labels = {
@@ -180,6 +227,7 @@ def _mobilization(rows, observed):
         out.append('未确认预算观测已开启，不统计求值次数。')
     if invalid:
         out.append(f'未识别或对象不明 {invalid} 条，已排除。')
+    out.extend(_stop_details(rows))
     if histories:
         out.append('按显示名列出最近八组记录。箭头只标明观察对象，线索不证明对方意图。本国预算没有目标国，不能归给前一邻国。')
     for country, events in sorted(histories.items()):

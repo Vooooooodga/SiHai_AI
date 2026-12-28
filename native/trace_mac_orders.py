@@ -326,15 +326,61 @@ def trace(g):
     crosscheck_command_lifetime(g, queue, target)
     crosscheck_cost_path(g, target)
     print("Static evidence only. No game command, payment or delivery observed.")
+    return button, execute, build, make, issue, screen, handoff
+
+
+def mac_trial_layout(g, path, calls):
+    """Generate only a local compile input for the one supported test build."""
+    button, execute, build, make, issue, screen, handoff = calls
+    command = "27CAddBuildableToQueueCommand"
+    ai = "10CCountryAI"
+    owner, formation = g.edges(button)[:2]
+    destroy = g.method(command, 0)
+    # The single-item factory comes from the reinforcement loop. Never
+    # substitute the ordinary ship constructor or the UI's bulk executor.
+    need(g.edges(execute).count(build) == 2 and destroy in g.edges(execute)
+         and destroy in g.edges(issue), "temporary queue command lifetime")
+    need(g.accesses(execute, 0xf9400000, 8, 1) == {0x538}
+         and g.accesses(make, 0xb9000000, 4, 20) == {0x55c}
+         and g.accesses(g.method(command, 21), 0x91000000, 1, 2) == {40, 44}
+         and 32 in g.accesses(g.method(command, 13), 0xf9400000, 8),
+         "queue, template and owned reinforcement layout")
+    need(g.accesses(owner, 0xb9400000, 4) == {0x438}
+         and 0x3c8 in g.accesses(formation, 0xb9400000, 4)
+         and 0x3a0 in g.accesses(g.edges(issue)[1], 0xb9400000, 4)
+         and g.accesses(handoff, 0xb9400000, 4, 1) == {0x54c}
+         and 0x538 in g.accesses(handoff, 0x91000000, 1, 0),
+         "AI payer, pending orders and fleet template")
+    need(g.edges(screen).count(handoff) == 1 and screen in g.edges(issue)
+         and g.method(command, 9) in g.edges(execute), "AI checked submission")
+    backing = "N13NExperimental25CPdxPreAllocatedAllocatorI11CFixedPointiEE"
+    count, again, quote = g.edges(g.method(command, 9))
+    need(count == again and (count, count, quote) == g.edges(screen)[:3]
+         and g.has_type(g.method(command, 9), backing) and g.has_type(screen, backing)
+         and g.mentions(quote, "CONSTRUCTION_NOT_OWNER"), "shared order quotation")
+    fields = dict(countryAI=g.table(ai), queueCommand=g.table(command),
+                  reinforcement=g.table("27CBuildableShipReinforcement"),
+                  construct=build, destroy=destroy, quote=quote,
+                  resourceCount=count, backing=g.table(backing),
+                  offer=screen, fleetOwner=owner, fleetTemplate=formation)
+    with path.open("x", encoding="ascii") as out:
+        out.write("// Generated locally for Stellaris Mac 4.6.2 (9281) only.\n")
+        for key, value in fields.items():
+            out.write(f"inline constexpr std::uintptr_t {key} = {value:#x};\n")
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("executable", type=Path)
+    parser.add_argument("--mac-trial-layout", type=Path, metavar="NEW_FILE",
+                        help="write a local build input for mac_reinforcement.cpp")
     args = parser.parse_args()
     try:
         with args.executable.open("rb") as f, mmap.mmap(f.fileno(), 0, access=mmap.ACCESS_READ) as image:
-            trace(FleetImage(image))
+            game = FleetImage(image)
+            calls = trace(game)
+            if args.mac_trial_layout:
+                mac_trial_layout(game, args.mac_trial_layout, calls)
     except (OSError, ValueError, IndexError, KeyError, struct.error) as error:
         parser.exit(1, f"Unconfirmed: {error}\n")
 

@@ -1,6 +1,7 @@
 .DS_Store
 *.sav
 *.dylib
+mac_462.inc
 *.zip
 !playtest/SihaiAI-playtest.zip
 !playtest/SihaiAI-0.25.0-content.zip

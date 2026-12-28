@@ -1,0 +1,176 @@
+"""Read-only STOP witnesses for the isolated RC29 observer."""
+import re
+
+from check_engine_scopes import ASSIGN
+from prepare_dpe46 import block, compact, masked, need, read
+from prepare_eed80 import event_spans
+
+
+def _terms(group):
+    """Split direct predicates only. Keep comparisons and nested ORs intact."""
+    body = masked(group).split('{', 1)[1].rsplit('}', 1)[0]
+    parts = []
+    depth = end = 0
+    for match in ASSIGN.finditer(body):
+        depth += (match[3] == '{') - bool(match[4])
+        need(depth >= 0, 'Unbalanced reserve conditions')
+        if not depth:
+            parts.append(' '.join(body[end:match.end()].split()))
+            end = match.end()
+    need(parts and not depth and not body[end:].strip(), 'Incomplete reserve conditions')
+    return parts
+
+
+def _fail(key, condition):
+    return (f'if = {{ limit = {{ {condition} }} '
+            f'log = "SIHAI168 FAIL {key} country=[Root.GetName]" }}')
+
+
+# Label predicates by their source keys, never by numeric thresholds.
+_GATES = {
+    'has_country_flag=sh_stellar79': 'sync', 'sh_028_active=yes': 'active',
+    'is_at_war=no': 'at_war', 'recently_lost_war=no': 'recently_lost_war',
+    'is_nomadic=no': 'is_nomadic', 'is_subject=no': 'is_subject',
+    'used_naval_capacity_percent<': 'capacity',
+    'OR={sh_mode30_civil=yessh166_edge_gap=yes}': 'policy',
+    'has_resource={type=energyamount': 'energy_stock',
+    'resource_income_compare={resource=energyvalue': 'energy_income',
+    'resource_income_compare={resource=mineralsvalue': 'minerals_income',
+    'OR={country_uses_food=no': 'food_income',
+    'OR={country_uses_consumer_goods=no': 'consumer_goods_income',
+    'OR={uses_fauna_ship_sizes=no': 'fauna_minerals',
+    'has_country_flag=sh_mode30_valid': 'mode_invalid',
+    'check_variable={which=sh_mode30value=': 'not_develop',
+    'has_country_flag=sh_stage48_prepare': 'gap_not_prepare',
+    'has_country_flag=sh_aim31_edge': 'gap_not_edge',
+    'sh_d35_hold=no': 'hold', 'sh_peace39_clear=yes': 'peace',
+    'sh_task290_live=no': 'task_live', 'sh_treasury=yes': 'gap_treasury',
+}
+
+
+def _material(term, edge):
+    # The OR must actually fail, then identify the active material. Don't
+    # report unselected alternatives as shortages.
+    choices = []
+    for branch in _terms(term):
+        selector, test = _terms(branch)
+        material = {'sh166_food': 'food', 'sh166_mineral': 'minerals',
+                    'sh166_alloy': 'alloys'}[selector.split()[0]]
+        need(material in test and selector.endswith(' = yes'), 'Review ship inputs')
+        key = 'gap_'+material if edge else 'primary_'+material+'_income'
+        choices.append(_fail(key, selector))
+    need(len(choices) == 3, 'Review primary material choices')
+    missing = 'gap_missing' if edge else 'primary_missing'
+    yield 'if = {'
+    yield '    limit = { NOT = { '+term+' } }'
+    for i, choice in enumerate(choices):
+        yield '    '+('else_' if i else '')+choice
+    yield '    else = { log = "SIHAI168 FAIL '+missing+' country=[Root.GetName]" }'
+    yield '}'
+
+
+def _vetoes(term):
+    for veto in _terms(term):
+        if veto.startswith('has_country_flag = '):
+            key = veto.split()[-1]
+        elif veto.startswith('sh_risk46 ='):
+            key = 'gap_risk'
+        else:
+            need(veto in ('sh_special_danger = yes', 'sh_rationing = yes'),
+                 'Review reserve veto '+veto)
+            key = veto.split()[0]
+        yield _fail(key, veto)
+
+
+def _gates(source, plan, edge=False):
+    """Invert each actual requirement, preserving exemptions and the active material."""
+    for term in _terms(block(source, 'sh166_edge_gap' if edge else 'sh166_room')):
+        if term.startswith('NOR ='):
+            yield from _vetoes(term)
+            continue
+        if term.startswith('OR = { AND ='):
+            yield from _material(term, edge)
+            continue
+        shape = compact(term)
+        names = [label for prefix, label in _GATES.items() if shape.startswith(prefix)]
+        need(len(names) == 1, 'Review reserve requirement '+term)
+        key = names[0]
+        condition = 'NOT = { '+term+' }'
+        if key == 'not_develop':
+            # Don't evaluate an uninitialised state variable.
+            condition = 'has_country_flag = sh_mode30_valid '+condition
+        if key != 'policy':
+            yield _fail(key, condition)
+            continue
+        # If neither branch admitted the bid, unpack the shared checks,
+        # the exception, and the civil-only preparation veto.
+        need(not edge, 'Unexpected policy fallback')
+        prepare, = _terms(block(block(plan, 'sh_mode30_civil'), 'NOT'))
+        need('sh_stage48_prepare' in prepare and 'sh_course48_short' in prepare,
+             'Review civil preparation gate')
+        yield 'if = {'
+        yield '    limit = { '+condition+' }'
+        yield '    log = "SIHAI168 FAIL policy country=[Root.GetName]"'
+        yield '    '+_fail('prepare_short', prepare)
+        for line in _gates(source, plan, edge=True):
+            yield '    '+line
+        yield '}'
+
+
+def trace(events, source, plan):
+    """Keep the original STOP and END receipts. No evaluation on SAVE/PUSH success."""
+    (start, end), = [(a, b) for key, kind, a, b in event_spans(events)
+                     if key == 'sihaiwater.16602' and kind == 'country_event']
+    review = events[start:end]
+    marker = '            sh166_end = yes'
+    need('SIHAI168 ' not in events and review.count(marker) == 3,
+         'Review reserve STOP cleanup')
+    outer = block(review, r'OR(?=\s*=\s*\{\s*NOT\s*=)')
+    tests = _terms(outer)
+    need([compact(t) for t in tests] == [
+        'NOT={has_global_flag=sh_runtime40_ready}', 'sh166_room=no', 'sh166_still=no',
+        'sh150_muster_yard=no', 'AND={has_country_flag=sh166_savehas_country_flag=sh166_push}'],
+        'Review monthly STOP predicates')
+    extra = [_fail(key, tests[i]) for key,i in
+             (('runtime',0), ('motive',2), ('yard',3), ('overlap',4))]
+    extra += ['if = {', '    limit = { '+tests[1]+' }',
+              *('    '+line for line in _gates(source, plan)), '}']
+    ready = [
+        'if = { limit = { sh166_ready = yes } log = "SIHAI168 READY yes country=[Root.GetName]" }',
+        'else = { log = "SIHAI168 READY no country=[Root.GetName]" }',
+    ]
+    # Do not infer the material at cancellation from a budget read months ago.
+    alternatives, = _terms(block(source, 'sh166_ready'))
+    for option in _terms(alternatives):
+        which, threshold = _terms(option)
+        match = re.fullmatch(r'has_resource=\{type=(food|minerals|alloys)amount>=(\d+)\}', compact(threshold))
+        need(match and which.endswith(' = yes'), 'Review release stock threshold')
+        ready.append('if = { limit = { '+which+' } log = "SIHAI168 MATERIAL '+
+                     match[1]+' '+match[2]+' country=[Root.GetName]" }')
+    need(len(ready) == 5, 'Review release stock choices')
+    for label in ('changed', 'timeout', 'floor'):
+        site = 'log = "SIHAI166 STOP '+label+' country=[Root.GetName]"'
+        anchor = site+(' }' if label == 'changed' else '')+'\n'+marker
+        need(review.count(anchor) == 1, 'Review STOP '+label)
+        rows = extra if label == 'changed' else [
+            'log = "SIHAI168 FAIL '+label+' country=[Root.GetName]"']
+        insert = ''.join('            '+line+'\n' for line in ready+rows)
+        review = review.replace(anchor, anchor.replace(marker, insert+marker))
+    labels = re.findall(r'SIHAI168 FAIL (\w+) ', review)
+    need(set(_GATES.values()) <= set(labels) and len(labels) == len(set(labels))
+         and review.count('{') == review.count('}'), 'Incomplete reserve observation')
+    return events[:start]+review+events[end:]
+
+
+def instrument(mod):
+    start = read(mod, 'events/sihai_start.txt')
+    if 'SIHAI COLLECTION 1.1.0 RC29"' not in start:
+        return
+    name = 'events/sihai_reserve166.txt'
+    need(mod.name == 'sihai_collection_462' and not mod.is_symlink()
+         and 'SIHAI147 OBS ready' in start and (mod/name).stat().st_nlink == 1,
+         'Require an isolated decision observer')
+    triggers = 'common/scripted_triggers/'
+    output = trace(read(mod, name), read(mod, triggers+'sihai_reserve166.txt'),
+                   read(mod, triggers+'sihai_plan.txt'))
+    (mod/name).write_text(output, encoding='utf-8')

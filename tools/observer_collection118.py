@@ -73,6 +73,8 @@ def prepare(game, source, dest):
     diplomacy(dest/mod)
     inquiry(dest/mod)
     decisions(dest/mod)
+    from observe_reserve166 import instrument as observe_reserve
+    observe_reserve(dest/mod)
     trace_quantity_targets(dest/mod)
     trace_transfers(dest/mod)
     trace_transitions(dest/mod)
