@@ -58,7 +58,7 @@ inline bool begin(Address image, mts::mac::MacLogFn log) noexcept {
     }
     base = image;
     record = log;
-    log("SIHAI BATCH mode=%s version=9281 schema=5", mode);
+    log("SIHAI BATCH mode=%s version=9281 schema=6", mode);
     log("SIHAI MANDATE version=3");
     running.store(true, std::memory_order_release);
     return true;
@@ -88,12 +88,14 @@ struct View {
 };
 static_assert(sizeof(View) == 16);
 
+inline constexpr std::string_view witnessTag{"shobs_"};
+static_assert(witnessTag.size() + policy::Run::digits <= 22);
 struct Flags {
     bool valid{}, probe{}, proof{}, order{}, deadline{}, save{}, push{}, stellar{}, conflict{};
     policy::Decision motive{};
     policy::Context context{};
     policy::Sample sample{};
-    policy::Run run{};
+    policy::Run run{}, witness{};
     bool idle{}, sampled{};
     Word sampleSlot() const noexcept {
         const bool active = save || push;
@@ -133,6 +135,7 @@ inline Flags readFlags(const void* country, View names) noexcept {
         else if (name == "sh169_idle") flags.idle = true;
         else if (name == "sh_stellar79") flags.stellar = true;
         else if (name.starts_with(policy::Run::prefix)) flags.run.see(name);
+        else if (name.starts_with(witnessTag)) flags.witness.see(name, witnessTag);
         else if (name.starts_with(policy::Sample::prefix)) flags.sample.see(name);
         else if (policy::conflicting(name)) {
             flags.conflict = true;
@@ -161,9 +164,13 @@ struct Pending {
     bool valid{};
     Word total{}, builds{}, domesticPairs{};
     Word design{UINT32_MAX}, queue{UINT32_MAX}, slot{UINT32_MAX};
+    Word sameBuilds{}, samePairs{};
 };
 
-inline Pending pending(const void* ai, Word payer) noexcept {
+// A repeated design/queue/slot is not a unique order ID. Count every
+// occurrence, including a matching build without a matching adjustment.
+struct Signature { Word design, queue, slot; };
+inline Pending pending(const void* ai, Word payer, const Signature* compare = nullptr) noexcept {
     const auto items = value<View>(ai, 0x540);
     if (!items.valid(256)) return {};
     Pending result{true, items.count};
@@ -173,19 +180,24 @@ inline Pending pending(const void* ai, Word payer) noexcept {
         if (!matches(cmd, layout::queueCommand)) continue;
         ++result.builds;
         const auto* item = value<const void*>(cmd, 32);
-        if (value<Word>(cmd, 40) != payer || value<Word>(cmd, 44) == UINT32_MAX ||
+        const auto queue = value<Word>(cmd, 44);
+        if (value<Word>(cmd, 40) != payer || queue == UINT32_MAX ||
             !matches(item, layout::ship) ||
-            value<Address>(item, 8) != base+layout::implementation ||
-            value<Word>(item, 0x538) == UINT32_MAX) continue;
+            value<Address>(item, 8) != base+layout::implementation) continue;
+        const auto design = value<Word>(item, 0x538);
+        if (design == UINT32_MAX) continue;
+        const bool same = compare && compare->design == design && compare->queue == queue;
+        if (same) ++result.sameBuilds;
         const auto* next = items.item(i+1);
         if (matches(next, layout::adjustment) && value<Word>(next, 28) == 9 &&
             value<Word>(next, 32) <= INT32_MAX &&
             value<Word>(next, 36) == 0 && value<Word>(next, 40) == UINT32_MAX &&
             value<Word>(next, 44) == payer) {
             ++result.domesticPairs;
-            result.design = value<Word>(item, 0x538);
-            result.queue = value<Word>(cmd, 44);
+            result.design = design;
+            result.queue = queue;
             result.slot = value<Word>(next, 32);
+            if (same && compare->slot == result.slot) ++result.samePairs;
         }
     }
     return result;
@@ -211,6 +223,15 @@ inline bool spendTrial() noexcept {
                     ::sihai::trial::consume(fd);
     return close(fd) == 0 && ok;
 }
+
+// Only this numeric observation survives one batch. It is never used as
+// authority to issue or repeat a request. Guarded by observe()'s busy flag.
+struct Recheck {
+    unsigned long long source{};
+    Word payer{};
+    Signature key{};
+};
+inline constinit Recheck nextBatch{};
 
 // Retain only within the current synchronous outer batch. No pending
 // request, name, country pointer or approval survives to the next day.
@@ -305,6 +326,7 @@ struct DomesticBid {
         if (after.valid && after.total == 2 && after.builds == 1 && after.domesticPairs == 1) {
             record("SIHAI DOMESTIC tick=%llu country=%u outcome=pending_pair "
                    "design=%u queue=%u slot=%u", tick, payer, after.design, after.queue, after.slot);
+            nextBatch = {tick, payer, {after.design, after.queue, after.slot}};
         } else {
             record("SIHAI DOMESTIC tick=%llu country=%u outcome=%s valid=%u after=%u builds=%u pairs=%u",
                    tick, payer, after.valid && !after.total ? "empty" : "unconfirmed",
@@ -327,6 +349,11 @@ void observe(std::uint64_t tick, char path, void* const* countries, int end,
     bool emittedCountry = false;
 #if defined(SIHAI_MAC_DOMESTIC_TRIAL) && SIHAI_MAC_DOMESTIC_TRIAL == 1
     DomesticBid bid{};
+    const auto check = nextBatch;
+    nextBatch = {};
+    Word seenPayer{};
+    std::uint64_t witness{};
+    Pending sampled{};
 #endif
     for (int i = 0; i < end; ++i) {
         const auto* ai = countries[i];
@@ -334,6 +361,13 @@ void observe(std::uint64_t tick, char path, void* const* countries, int end,
         ++total.actors;
         const auto id = value<Word>(ai, mt::kAiCountryHandleOffset);
         if (id == UINT32_MAX) continue;
+        const Signature* compare = nullptr;
+#if defined(SIHAI_MAC_DOMESTIC_TRIAL) && SIHAI_MAC_DOMESTIC_TRIAL == 1
+        if (check.source && id == check.payer) {
+            ++seenPayer;
+            compare = &check.key;
+        }
+#endif
         const auto* country = resolve(id);
         if (!matches(country, layout::country) || value<Word>(country, mt::kCountryHandleOffset) != id)
             continue;
@@ -345,8 +379,14 @@ void observe(std::uint64_t tick, char path, void* const* countries, int end,
         if (!flags.stellar && !flags.probe && !flags.order && !flags.proof) continue;
         const auto* minister = interior(ai);
         total.ministers += minister != nullptr;
-        const auto before = pending(ai, id);
+        const auto before = pending(ai, id, compare);
         total.pairs += before.domesticPairs;
+#if defined(SIHAI_MAC_DOMESTIC_TRIAL) && SIHAI_MAC_DOMESTIC_TRIAL == 1
+        if (compare) {
+            witness = flags.witness.id();
+            sampled = before;
+        }
+#endif
         if (!flags.probe && !flags.order && !flags.proof) continue;
         emittedCountry = true;
         total.probes += flags.probe;
@@ -397,12 +437,35 @@ void observe(std::uint64_t tick, char path, void* const* countries, int end,
     }
     // A proof or order without a probe is a disagreement, not an empty
     // batch. Close its COUNTRY records even if no complete grant exists.
-    if (tick < 12 || tick % 360 == 0 || emittedCountry)
+#if defined(SIHAI_MAC_DOMESTIC_TRIAL) && SIHAI_MAC_DOMESTIC_TRIAL == 1
+    const bool rechecking = check.source != 0;
+#else
+    constexpr bool rechecking = false;
+#endif
+    if (tick < 12 || tick % 360 == 0 || emittedCountry || rechecking)
         record("SIHAI BATCH tick=%llu branch=%c main=%d count=%d ai=%u resolved=%u sets=%u "
                "names=%u stellar=%u probe=%u grants=%u ministers=%u original_pairs=%u",
                seq, path, main, end, total.actors, total.resolved, total.sets, names.count,
                total.stellar, total.probes, total.grants, total.ministers, total.pairs);
 #if defined(SIHAI_MAC_DOMESTIC_TRIAL) && SIHAI_MAC_DOMESTIC_TRIAL == 1
+    if (rechecking) {
+        // Inspect only the first subsequent callback, even on a gap or
+        // an ambiguous sample. Do not query any additional game objects.
+        const char* missing = seq <= check.source || seq - check.source != 1 ? "gap"
+            : path != '1' || !main || total.sets != Word(end) ? "context"
+            : seenPayer != 1 ? "payer"
+            : !witness || witness != expectedRun ? "witness"
+            : !sampled.valid ? "unreadable" : nullptr;
+        if (missing)
+            record("SIHAI RECHECK source=%llu tick=%llu country=%u missing=%s",
+                   check.source, seq, check.payer, missing);
+        else
+            record("SIHAI RECHECK source=%llu tick=%llu country=%u design=%u queue=%u slot=%u "
+                   "total=%u builds=%u pairs=%u same_builds=%u same_pairs=%u run=%llu",
+                   check.source, seq, check.payer, check.key.design, check.key.queue, check.key.slot,
+                   sampled.total, sampled.builds, sampled.domesticPairs, sampled.sameBuilds,
+                   sampled.samePairs, static_cast<unsigned long long>(witness));
+    }
     bid.finish(seq, path, total, end, countries, resolve);
 #endif
 }

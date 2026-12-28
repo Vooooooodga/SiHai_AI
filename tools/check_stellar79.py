@@ -265,6 +265,10 @@ def check_fleet_evidence(route, budgets):
              'country_event = { id = sihaiwater.16607 days = 359 }')
     closing = event(CORE, 'sihaiwater.16607')
     last = compact(one(closing, 'immediate'))
+    material_check = compact(one(release, 'sh197_review_material'))
+    contains(material_check, 'has_country_flag = sh166_save', 'sh197_interrupt = { WHY = material }')
+    contains(review, 'sh197_review_material = yes if = { limit = { has_country_flag = sh166_save sh166_ready = yes }')
+    contains(last, 'limit = { sh166_ready = no } sh197_review_material = yes')
     need(opening.count('id = sihaiwater.16607') == 1
          and compact(one(closing, 'trigger')) ==
          'has_country_flag = sh166_save has_country_flag = sh166_deadline '
@@ -286,6 +290,7 @@ def check_fleet_evidence(route, budgets):
     contains(one(release, 'sh197_shortfall'), 'flag = sh197_miss_$NAVY$ days = 1080')
     for material, good in (('alloy','alloys'), ('food','food'), ('mineral','minerals')):
         args = ' = { NAVY = '+material+' GOOD = '+good+' }'
+        contains(material_check, 'has_country_flag = sh197_track_'+material+' sh166_'+material+' = no')
         contains(one(release, 'sh197_start'), 'sh197_begin'+args)
         contains(one(release, 'sh197_elapsed'), 'has_country_flag = sh197_track_'+material+
                  ' sh166_'+material+' = yes } sh197_shortfall'+args)

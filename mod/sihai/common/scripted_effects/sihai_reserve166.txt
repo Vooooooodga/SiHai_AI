@@ -34,6 +34,22 @@ sh197_interrupt = {
         log = "SIHAI197 INTERRUPT $WHY$ country=\\[Root.GetName]"
     }
 }
+# The plan can still qualify against today's full mobilization threshold.
+# Do not learn a year-long shortfall on one primary input if another
+# material took its place during a funded monthly or closing review.
+sh197_review_material = {
+    if = {
+        limit = {
+            has_country_flag = sh166_save
+            OR = {
+                AND = { has_country_flag = sh197_track_alloy sh166_alloy = no }
+                AND = { has_country_flag = sh197_track_food sh166_food = no }
+                AND = { has_country_flag = sh197_track_mineral sh166_mineral = no }
+            }
+        }
+        sh197_interrupt = { WHY = material }
+    }
+}
 sh197_begin = {
     set_timed_country_flag = { flag = sh197_track_$NAVY$ days = 390 }
     if = {

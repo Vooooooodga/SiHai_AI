@@ -25,13 +25,13 @@ struct Run {
         }
         return result;
     }
-    constexpr void see(std::string_view name) noexcept {
-        if (!name.starts_with(prefix)) return;
+    constexpr void see(std::string_view name, std::string_view tag = prefix) noexcept {
+        if (!name.starts_with(tag)) return;
         if (number || invalid) {
             invalid = true;
             return;
         }
-        number = parse(name.substr(prefix.size()));
+        number = parse(name.substr(tag.size()));
         invalid = !number;
     }
     [[nodiscard]] constexpr std::uint64_t id() const noexcept { return invalid ? 0 : number; }

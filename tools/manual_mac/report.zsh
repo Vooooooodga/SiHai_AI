@@ -220,12 +220,15 @@ END {
     }
   }
   if (/Log effect, .*\. SIHAI197 (MISS|RETRY) (alloys|food|minerals) country=[^=]+$/ ||
-      /Log effect, .*\. SIHAI197 INTERRUPT (pause|priority|final) country=[^=]+$/ ||
+      /Log effect, .*\. SIHAI197 INTERRUPT (pause|priority|final|material) country=[^=]+$/ ||
       /Log trigger, .*\. SIHAI197 READ (alloys|food|minerals) country=[^=]+$/) {
     actor197=$0
     sub(/^.*\. SIHAI197 /,"",actor197)
     action197=substr(actor197,1,index(actor197," ")-1)
-    if (action197=="INTERRUPT") action197=(actor197 ~ /^INTERRUPT pause / ? "pause" : (actor197 ~ /^INTERRUPT final / ? "final" : "priority"))
+    if (action197=="INTERRUPT") {
+      sub(/^INTERRUPT /,"",actor197)
+      action197=substr(actor197,1,index(actor197," ")-1)
+    }
     sub(/^.* country=/,"",actor197)
     if (actor197 !~ /[][]/ && actor197 !~ /^(Unknown Empire|不明帝国|<gone>)$/ &&
         !note132["seen197 " action197 SUBSEP day SUBSEP actor197]++)
@@ -709,8 +712,8 @@ END {
     printf "动员次日请求重算 %d，过期 %d，资格失效 %d，预算让位 %d。读到合金造舰免降权 %d 个国家日，动员期本国军舰完工 %d 次。各项独立统计，可能含旧订单。\n",note132["count199 REFRESH requested"],note132["count199 REFRESH expired"],note132["count199 REFRESH ineligible"],note132["count199 REFRESH priority"],note132["count199 EXEMPT"],note132["hulls199"]
   if (note132["count197 MISS"] || note132["count197 RETRY"] || note132["count197 READ"])
     printf "储备到期未达标并记下经验 %d，后续储备采用经验 %d，读取调整后权重 %d。各项按同国同日去重，读取不代表实际支出。\n",note132["count197 MISS"],note132["count197 RETRY"],note132["count197 READ"]
-  if (note132["count197 pause"] || note132["count197 priority"] || note132["count197 final"])
-    printf "停止评估本次储备力度，因收入或船坞条件暂停 %d，因预算让路 %d，到期前资格失效 %d。保留原计划期限。\n",note132["count197 pause"],note132["count197 priority"],note132["count197 final"]
+  if (note132["count197 pause"] || note132["count197 priority"] || note132["count197 final"] || note132["count197 material"])
+    printf "停止评估本次储备力度，因收入或船坞条件暂停 %d，因预算让路 %d，到期前资格失效 %d，主材料改变 %d。保留原计划期限。\n",note132["count197 pause"],note132["count197 priority"],note132["count197 final"],note132["count197 material"]
   if (note132["span202"])
     printf "年审库存不足时优先选择持续威胁 %d 次，尚需审批。\n",note132["span202"]
   if (note132["confirm204"])

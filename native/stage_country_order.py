@@ -48,10 +48,13 @@ PERMISSION = ("sh_native_order1", *TICKETS, *PEER_TICKETS)
 # A staging copy, not a process, owns this diagnostic ID. Substitute it
 # only in the generated fragments, never across the input observer.
 RUN_MARKER = "shrun_RUN_ID"
+# Diagnostic only. The next day's inspection must not extend a live order,
+# reuse yesterday's daily slot or depend on another approval today.
+WITNESS = "shobs_RUN_ID"
 SAMPLE_FLAGS = ("sh_native_probe1", "sh166_proof2", RUN_MARKER, "sh169_idle", *PERMISSION)
 # STOP and a paid SAVE-to-PUSH transition revoke the sample. Keep the one-day limit
 # until expiry so a new review cannot create a second sample that day.
-SESSION_FLAGS = (*SAMPLE_FLAGS, "sh169_sampled")
+SESSION_FLAGS = (*SAMPLE_FLAGS, "sh169_sampled", WITNESS)
 SLOTS = tuple(f"{i:02d}" for i in range(1, 65))
 OWNER_KEYS = tuple("sh169_slot"+slot for slot in SLOTS)
 
@@ -157,6 +160,7 @@ def purpose_branches():
                             set_timed_country_flag = {{ flag = sh_native_order1 days = 1 }}
                             if = {{
                                 limit = {{ has_country_flag = sh_native_order1 }}
+                                set_timed_country_flag = {{ flag = {WITNESS} days = 2 }}
                                 {receipt}
                                 log = "SIHAI NATIVE AUTHORIZE1 country=[Root.GetName]"
                             }}
@@ -433,7 +437,7 @@ def observer_scripts(source):
         require(not any(key.encode() in raw for key in (*SESSION_FLAGS, "sh_native_fresh2",
                                                          "sh169_number", "sh169_activate", "sh169_withdraw",
                                                          "sh169_slot", "sh169_used", "sh169_peer",
-                                                         "shrun_", "SIHAI NATIVE RUN")),
+                                                         "shrun_", "shobs_", "SIHAI NATIVE RUN")),
                 "Existing native markers in " + str(path))
     # An early observer carried the right version and budget logs but was
     # missing the STOP witnesses. Require the entire current instrumented
@@ -461,7 +465,7 @@ def fresh_session(start, run_id):
         }}""")
     # Numbering is instrumentation only. A saved slot must not carry
     # evidence into a different timeline, even on a same-day reload.
-    reset = tuple(key.replace(RUN_MARKER, "shrun_" + run_id) for key in SESSION_FLAGS) + OWNER_KEYS
+    reset = tuple(key.replace("RUN_ID", run_id) for key in SESSION_FLAGS) + OWNER_KEYS
     return start.replace(load, load + """
         remove_global_flag = sh_native_fresh2
         """ + "\n        ".join("remove_global_flag = sh169_used"+slot for slot in SLOTS) + """
@@ -477,7 +481,8 @@ def fresh_session(start, run_id):
 
 def overrides(events, effects, start_events, run_id):
     reasons = hold_reasons(read(ROOT / "mod/sihai", "common/scripted_triggers/sihai_reserve166.txt"))
-    probe = SAMPLE.replace("HOLD_REASONS", reasons).replace(RUN_MARKER, "shrun_" + run_id)
+    probe = (SAMPLE.replace("HOLD_REASONS", reasons).replace(RUN_MARKER, "shrun_" + run_id)
+             .replace(WITNESS, "shobs_" + run_id))
     # Both reviewed immediate blocks end immediately before the event brace.
     # War entry revokes through sh166_end. A deferred alert goes back
     # through .16601 and must not create another independent sample.
@@ -500,6 +505,7 @@ def overrides(events, effects, start_events, run_id):
                      "timed_flag_days_left={flag=sh166_savevalue<33}"
                      "timed_flag_days_left={flag=sh166_deadlinevalue<3}"
                      "NOR={has_country_flag=sh166_pushhas_country_flag=sh166_rest}sh_028_active=yes}")
+                    and "limit={sh166_ready=no}sh197_review_material=yes" in logic
                     and logic.count("sh166_release=yes") == 1 and immediate.count(marker) == 1
                     and logic.endswith("else={log=sh166_release=yessh195_follow=yes}}")
                     and logic.index("sh166_save_live=no") < logic.index("sh166_bid_open=no")
@@ -553,6 +559,7 @@ def overrides(events, effects, start_events, run_id):
                     "NOT={has_country_flag=sh166_deadline}" in logic and
                     "set_timed_country_flag={flag=sh190_waitdays=360}" in logic and
                     "remove_country_flag=sh190_wait" in logic and
+                    "sh197_review_material=yesif={limit={has_country_flag=sh166_savesh166_ready=yes}" in logic and
                     "sh203_same_input=no" in logic and
                     "has_country_flag=sh166_pushsh166_floor=no" in logic,
                     "Review monthly cancellation")

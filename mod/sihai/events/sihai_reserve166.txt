@@ -262,6 +262,7 @@ country_event = {
                 remove_country_flag = sh190_wait
                 log = "SIHAI166 RESUME save country=[Root.GetName]"
             }
+            sh197_review_material = yes
             if = {
                 limit = { has_country_flag = sh166_save sh166_ready = yes }
                 sh166_release = yes
@@ -439,6 +440,7 @@ country_event = {
         }
         else_if = {
             limit = { sh166_ready = no }
+            sh197_review_material = yes
             log = "SIHAI166 FINAL short country=[Root.GetName]"
         }
         else = {

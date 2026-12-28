@@ -54,16 +54,33 @@ def _gaps(rows, intel):
     cases = defaultdict(list)
     history = {}
     actions = defaultdict(list)
+    defence = defaultdict(dict)
     current = defaultdict(list)
     pending, stops = {}, {}
     texts = {'fresh':'有效', 'missing':'缺失', 'stale':'过期'}
+    stages = {'WATCH':'关注', 'PROBE':'关注期间创建调查', 'ALERT':'警戒',
+              'save':'防御储备', 'response':'同目标军情复核', 'push':'防御动员'}
     follow = {
         'SIHAI117 BID post': '申请派驻', 'SIHAI117 BID operation': '提名调查',
+        'SIHAI122 OP created_probe': '同一对象调查创建',
         'SIHAI92 CREATE nominated': '提名匹配的调查创建', 'SIHAI92 CREATE partner': '伙伴调查创建',
         'SIHAI147 PAIR claim': '宣称回调', 'SIHAI MUSTER objective': '选定动员目标',
         'SIHAI147 PAIR conquest': '征服战开战', 'SIHAI162 VIEW tier': '新军情评估',
     }
     for pos, (day, msg) in enumerate(rows):
+        # The reserve events use country=... target=..., not A / B.
+        # Only a named handoff can tie a domestic SAVE or PUSH to a peer.
+        if msg.startswith(('SIHAI166 ', 'SIHAI204 ')):
+            named = re.fullmatch(
+                r'SIHAI(?:166 (WATCH|PROBE|ALERT|(?:ANNUAL|HANDOFF) (?:save|push)|FOLLOW push)'
+                r'|204 (CONFIRM response)) country=([^=]+) target=([^=]+)', msg)
+            if named:
+                pair = _pair(named[3]+' / '+named[4])
+                if (pair == (named[3], named[4]) and pair in pending
+                        and 0 <= day-rows[pending[pair]][0] < 360):
+                    action = named[1] or named[2]
+                    defence[pending[pair]].setdefault(action.split()[-1], day)
+            continue
         parts = msg.split(' ', 3)
         if len(parts) != 4:
             continue
@@ -91,7 +108,8 @@ def _gaps(rows, intel):
             actions[pair].append((pos, day, follow[tag]))
     out = []
     if cases:
-        out.append('军情与动员　逐邻国初筛时先缺军情的记录。其他条件仍可能不通过。后续只列同方向、对该邻国下次初筛前且在 360 天内的首个相关记录。')
+        out.append('军情与动员　逐邻国初筛时先缺军情的记录。只追踪同方向、下次初筛前且在 360 天内的首项情报或征服记录。'
+                   '另列同期具名防御各阶段的首次记录。时间先后不能证明因果，未具名的国家预算不归给邻国。')
     results = []
     for (day, pair), stamps in reversed(cases.items()):
         pos, prior = stamps[0]
@@ -116,7 +134,8 @@ def _gaps(rows, intel):
                     else '观察未满 360 天' if rows[-1][0]-day < 360 else '360 天内未见后续')
         later = next((f'{_date(d)} {what}' for i, d, what in actions[pair]
                       if pos < i < stop and d-day < 360), fallback)
-        results.append(f'{label}　{info}。{later}。')
+        timeline = '，'.join(f'{_date(stamp)} {stages[key]}' for key,stamp in defence[pos].items())
+        results.append(f'{label}　{info}。情报或征服　{later}。'+('具名防御　'+timeline+'。' if timeline else ''))
     out.extend(reversed(results[:12]))
     if len(results)>12:
         out.append(f'另有 {len(results)-12} 组未展开。')
@@ -190,9 +209,7 @@ def _reserve_stocks(rows, stocks=None):
         if not m or m[5] in ('不明帝国', 'Unknown Empire', '<gone>'):
             bad += 1
             continue
-        # A closing check can share a date with the normal monthly pulse.
-        # Do not count it as another monthly balance or timeout witness.
-        if stocks is not None and m[1] != 'final':
+        if stocks is not None:
             stocks[m[5]][i] = m.groups()[:4]
         stage = {'save':'开始储备', 'review':'月度复查', 'final':'到期前复查'}[m[1]]
         stock = '不可读' if m[4] == 'unavailable' else m[4]
@@ -236,7 +253,23 @@ def _timeout_stock(rows, i, material, ready, events, stocks):
             (prior and prior[1] != 'END' and opened-rows[prior[0]][0] < 390) or
             any(j > start and not action.startswith(('WAIT ', 'RESUME ')) for j, action in active)):
         return uncertain
-    series = [(j, sample) for j, sample in stocks.items() if start < j < i]
+    # The day-359 callback can coincide with a monthly pulse. Keep its
+    # result separate so it cannot inflate the monthly peak or hit count.
+    series = [(j, sample) for j, sample in stocks.items() if start < j < i and sample[0] != 'final']
+    closing = [(j, sample) for j, sample in stocks.items() if start < j < i and sample[0] == 'final']
+    # Even a temporary change breaks the comparison if the empire later
+    # switches back. A closing check reports the switch before FINAL short.
+    for j, sample in series + closing:
+        date = rows[j][0]
+        if j+1 < i and rows[j+1] == (date, 'SIHAI197 INTERRUPT material'+suffix):
+            if (sample[0] == 'final' and len(closing) == 1 and date-opened == 359 and j+2 < i
+                    and rows[j+2] == (date, 'SIHAI166 FINAL short'+suffix)):
+                if sample[3] != 'unavailable' and Decimal(sample[3]) >= Decimal(sample[2]):
+                    return summary+'第 359 天主材料改变，库存与不足回执冲突，不跨材料比较。'
+                return summary+'第 359 天复查记录主材料已改变、库存不足，不跨材料比较。'
+            return summary+'复查记录主材料已改变，不跨材料比较。'
+    if any(sample[1:3] != last[1:3] for _, sample in closing):
+        return uncertain
     if len(series) < 2:
         return uncertain
     first, opening = series[0]
@@ -249,6 +282,29 @@ def _timeout_stock(rows, i, material, ready, events, stocks):
     initial = '不可读' if opening[3] == 'unavailable' else opening[3]
     reviews = [(j, Decimal(s[3])) for j, s in series[1:-1] if s[3] != 'unavailable']
     text = f'{_date(opened)} 开始储备，库存 {initial}。'+summary
+    if closing:
+        j, snapshot = closing[0]
+        date = rows[j][0]
+        k = j+1
+        interrupted = k < i and rows[k] in ((date, 'SIHAI197 INTERRUPT final'+suffix),
+                                             (date, 'SIHAI197 INTERRUPT priority'+suffix))
+        if interrupted:
+            k += 1
+        reasons = {'short':'库存不足', 'paused':'仍在暂停', 'safety':'本国条件不符',
+                   'state':'国家计划限制', 'income':'收入不足', 'motive':'原理由失效',
+                   'yard':'船坞不可用', 'priority':'预算让位', 'ineligible':'其他条件不符'}
+        key = next((key for key in reasons if k < i and rows[k] == (date, 'SIHAI166 FINAL '+key+suffix)), None)
+        expected = 'priority' if key == 'priority' else 'final'
+        if (len(closing) != 1 or date-opened != 359
+                or not key or snapshot[3] == 'unavailable' or (interrupted and (
+                    key == 'short' or rows[j+1] != (date, 'SIHAI197 INTERRUPT '+expected+suffix)))):
+            text += '未能独立核对第 359 天库存与暂缓原因。'
+        else:
+            stock = Decimal(snapshot[3])
+            if stock >= threshold and key == 'short':
+                text += '第 359 天的库存与不足回执冲突。'
+            else:
+                text += f'第 359 天库存 {stock}（{"达线" if stock >= threshold else "未达线"}），当时暂缓原因为{reasons[key]}。'
     if opening[3] != 'unavailable' and final is not None:
         text += f'首末库存净变化 {final-Decimal(opening[3]):+f}。'
     if not reviews:
@@ -522,7 +578,7 @@ def _reserve_retries(rows, observed):
     if not any(msg.startswith('SIHAI197 ') for _, msg in rows):
         return []
     tag = re.compile(r'SIHAI197 (MISS|RETRY|READ) (alloys|food|minerals) country=([^\[\]=\x00-\x1f]+)')
-    interrupt = re.compile(r'SIHAI197 INTERRUPT (pause|priority|final) country=([^\[\]=\x00-\x1f]+)')
+    interrupt = re.compile(r'SIHAI197 INTERRUPT (pause|priority|final|material) country=([^\[\]=\x00-\x1f]+)')
     memory, active, plans = {}, {}, {}
     counts = Counter()
     evaluated, detached = set(), set()
@@ -532,8 +588,10 @@ def _reserve_retries(rows, observed):
             if held:
                 if held[2].strip() != held[2] or held[2] in ('不明帝国', 'Unknown Empire', '<gone>'):
                     continue
-                # Only disqualify the lesson from this run. Keep observing
-                # its current retry and any subsequent mobilization.
+                # A material switch also breaks attribution to the prior
+                # retry, even in a player log without STOCK observations.
+                if held[1] == 'material':
+                    active.pop(held[2], None)
                 if held[2] in plans and 0 <= day-plans[held[2]][0] < 390:
                     plans.pop(held[2])
                     counts[held[1]] += 1
@@ -616,10 +674,10 @@ def _reserve_retries(rows, observed):
     linked = counts['alloys']+counts['food']+counts['minerals']
     out = [f"储备到期未达线并留下记录 {counts['miss']} 次，再次启动储备加权 {counts['start']} 次。"
            f"能核对上次同国、同动机、同材料记录 {linked} 次（合金 {counts['alloys']}、食物 {counts['food']}、矿物 {counts['minerals']}）。"]
-    if counts['pause'] or counts['priority'] or counts['final'] or counts['unlinked']:
+    if counts['pause'] or counts['priority'] or counts['final'] or counts['material'] or counts['unlinked']:
         out.append(f"本次储备不再用于推断下次加权。因船坞或收入暂停 {counts['pause']} 次，"
                    f"因预算让位 {counts['priority']} 次，到期前资格失效 {counts['final']} 次，"
-                   f"未对应到储备起点 {counts['unlinked']} 条。"
+                   f"主材料改变 {counts['material']} 次，未对应到储备起点 {counts['unlinked']} 条。"
                    "原计划仍可继续。")
     if linked:
         out.append(f"已配对的储备转动员 {counts['push']} 笔，再次中止 {counts['stop']} 笔，"
