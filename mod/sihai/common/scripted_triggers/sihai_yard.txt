@@ -88,7 +88,7 @@ sh_yard_destroyed = {
 sh_yard_alternative = {
     any_owned_starbase = { sh_yard68_operating = yes }
 }
-# Country ROOT, general mobilization and truce watch only. The iterator
+# Country ROOT, mobilization, truce watch and wartime ship review. The iterator
 # returns primary bases, so the system test checks the very same station's
 # controller, fleet, relief flag, sensors and visible threats. Keep the
 # existing regular yard test for all other navies, including bioships.

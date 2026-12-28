@@ -54,7 +54,11 @@ WITNESS = "shobs_RUN_ID"
 SAMPLE_FLAGS = ("sh_native_probe1", "sh166_proof2", RUN_MARKER, "sh169_idle", *PERMISSION)
 # STOP and a paid SAVE-to-PUSH transition revoke the sample. Keep the one-day limit
 # until expiry so a new review cannot create a second sample that day.
-SESSION_FLAGS = (*SAMPLE_FLAGS, "sh169_sampled", WITNESS)
+# A paid release cannot sample inside the market. A day-359 promotion
+# can also collide with an earlier SAVE sample. These two-day flags carry
+# a reason to review tomorrow, never a probe, ticket or permission.
+DEFERRED = ("sh207_market", "sh207_final")
+SESSION_FLAGS = (*SAMPLE_FLAGS, "sh169_sampled", WITNESS, *DEFERRED)
 SLOTS = tuple(f"{i:02d}" for i in range(1, 65))
 OWNER_KEYS = tuple("sh169_slot"+slot for slot in SLOTS)
 
@@ -79,6 +83,66 @@ def revoke_sample(spaces):
         "}",
         clear(SAMPLE_FLAGS, spaces),
     ))
+
+
+def defer_review(source):
+    """Remember an unsampled PUSH for the existing next-day refresh only."""
+    mark = "sh207_" + source
+    require(mark in DEFERRED, "Unknown deferred review")
+    return f"""if = {{
+                limit = {{
+                    has_global_flag = sh_native_fresh2
+                    has_country_flag = sh166_push
+                    has_country_flag = sh166_deadline
+                    has_country_flag = sh203_alloy
+                    NOR = {{ has_country_flag = sh_native_order1 has_country_flag = sh166_save
+                            has_country_flag = sh207_final has_country_flag = sh207_market }}
+                }}
+                set_timed_country_flag = {{ flag = {mark} days = 2 }}
+            }}"""
+
+
+def deferred_review(probe):
+    # Called AFTER the game's regular strategic refresh returns. The exact
+    # ages require yesterday's release. Use the same probe as on a monthly
+    # review, including its live eligibility, HOLD reasons and one-day cap.
+    # Report the source only inside the branch that will allocate a sample.
+    point = "# Source of this sample"
+    require(probe.count(point) == 1, "Review the first daily sample")
+    origin = """if = {
+                    limit = { has_country_flag = sh207_market }
+                    log = "SIHAI207 REVIEW market country=[Root.GetName]"
+                }
+                else = { log = "SIHAI207 REVIEW final country=[Root.GetName]" }"""
+    sample = probe.replace(point, origin, 1)
+    return """
+            if = {
+                limit = {
+                    has_global_flag = sh_runtime40_ready
+                    has_country_flag = sh166_push
+                    has_country_flag = sh166_deadline
+                    timed_flag_days_left = { flag = sh166_deadline value = 149 }
+                    NOR = {
+                        is_variable_set = sh195_receipt
+                        has_country_flag = sh169_sampled
+                        has_country_flag = sh_native_order1
+                        has_country_flag = sh166_save
+                    }
+                    OR = {
+                        AND = {
+                            has_country_flag = sh207_market
+                            NOT = { has_country_flag = sh207_final }
+                            timed_flag_days_left = { flag = sh207_market value = 1 }
+                        }
+                        AND = {
+                            has_country_flag = sh207_final
+                            NOT = { has_country_flag = sh207_market }
+                            timed_flag_days_left = { flag = sh207_final value = 1 }
+                        }
+                    }
+                }""" + sample + """
+            }
+            """ + clear(DEFERRED, 12)
 
 
 def number_probes():
@@ -198,6 +262,11 @@ sh166_alloy_push = {
 }
 """
 
+# Matching an A/B generation and controller type cannot distinguish two
+# live neighbours. Require a unique target when issuing or retaining a
+# defence ticket. This neither picks a target nor opens a new budget.
+ONE_PEER = "count_neighbor_country = { count = 1 limit = { sh166_alert_peer = yes } }"
+
 
 def hold_reasons(source):
     # Diagnostic only. Report all failed predicates for an actual PUSH.
@@ -223,6 +292,7 @@ def hold_reasons(source):
         ("wartime", "stellarai_war_fleet_push = yes"),
         ("alarm", "sh128_alarm = yes"),
         ("material_changed", "sh203_same_input = no"),
+        ("peer_count", "has_country_flag = sh166_response NOT = { "+ONE_PEER+" }"),
         ("floor", "sh166_floor = no"),
         ("yard", "sh150_muster_yard = no"),
         *(("motive_"+label, sole_live(live)+" sh166_still = no")
@@ -273,7 +343,8 @@ APPROVAL = """
                         has_country_flag = sh_refit28_watch
                         has_country_flag = sh_refit28_loss
                     }
-                    sh166_alloy_push = yes"""
+                    sh166_alloy_push = yes
+                    OR = { NOT = { has_country_flag = sh166_response } """+ONE_PEER+""" }"""
 
 # ROOT remains the paying country. An empty annual review observes the
 # owner but does not spend the first actionable review. A later same-day
@@ -309,6 +380,7 @@ SAMPLE = """
                     }
                 }
                 """ + clear(PERMISSION, 16) + """
+                # Source of this sample
                 if = {
                     limit = { has_country_flag = sh169_idle }
                     remove_country_flag = sh169_idle
@@ -333,6 +405,10 @@ SAMPLE = """
                     }
                     if = {
                         limit = { has_country_flag = sh166_push }
+                        # A regular review already covers this PUSH, even
+                        # when the current state results in a HOLD.
+                        remove_country_flag = sh207_market
+                        remove_country_flag = sh207_final
                         log = "SIHAI NATIVE PUSH1 country=[Root.GetName]"
 HOLD_REASONS
                     }
@@ -368,7 +444,7 @@ HOLD_REASONS
             """ + revoke_sample(12) + """
         }"""
 
-REVOKE = "\n    " + revoke_sample(4)
+REVOKE = "\n    " + clear(DEFERRED, 4) + "\n    " + revoke_sample(4)
 
 
 def observer_scripts(source):
@@ -534,14 +610,14 @@ def overrides(events, effects, start_events, run_id):
             at = start + body.index(immediate) + immediate.index(marker) + len(marker)
             withdraw = revoke_sample(16).replace(RUN_MARKER, "shrun_" + run_id)
             final = ("\n            if = {\n                limit = { has_country_flag = sh169_sampled }\n"
-                     "                " + withdraw + "\n            }\n            else = {"
+                     "                " + defer_review("final") + "\n                " + withdraw
+                     + "\n            }\n            else = {"
                      + probe + "\n            }")
             events = events[:at] + final + events[at:]
             continue
         if key == "sihaiwater.16606":
-            # The normal script asks the engine to reconsider its own plans.
-            # Preserve the event unchanged. Never create another native
-            # observation or grant as a side effect of that request.
+            # A refresh alone can never qualify. Only a deferred promotion
+            # that has not already had its own review can get a first look.
             require(compact(block(body, "trigger")) == "trigger={sh_028_active=yes}" and
                     logic == ("immediate={if={limit={NAND={has_country_flag=sh166_push"
                               "has_country_flag=sh166_deadline"
@@ -550,6 +626,10 @@ def overrides(events, effects, start_events, run_id):
                               "else_if={limit={sh166_bid_open=no}log=}"
                               "else={log=run_ai_strategic_data=yes}}"),
                     "Review one-day strategic refresh")
+            refresh = "run_ai_strategic_data = yes"
+            require(immediate.count(refresh) == 1, "Expected one strategic refresh")
+            at = start + body.index(immediate) + immediate.index(refresh) + len(refresh)
+            events = events[:at] + deferred_review(probe) + events[at:]
             continue
         if key == "sihaiwater.16605":
             # This is an intel refresh, not another native probe or an order.
@@ -606,7 +686,8 @@ def overrides(events, effects, start_events, run_id):
             "Review paid reserve release and follow-up")
     withdraw = revoke_sample(12).replace(RUN_MARKER, "shrun_" + run_id)
     at = effects.index(filled) + filled.index(follow) + len(follow)
-    effects = effects[:at] + "\n            " + withdraw + effects[at:]
+    effects = (effects[:at] + "\n            " + defer_review("market") +
+               "\n            " + withdraw + effects[at:])
     end_effect = block(effects, "sh166_end")
     require("remove_country_flag=sh166_pushremove_country_flag=sh166_deadline"
             in compact(end_effect), "Review sh166_end")

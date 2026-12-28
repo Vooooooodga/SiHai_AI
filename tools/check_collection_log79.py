@@ -8,7 +8,7 @@ import re
 
 # A trigger is never evidence of a completed effect. Only accept the
 # dedicated read marker from a trigger, not a general event or receipt.
-EFFECT = re.compile(r'\[(\d+)\.(\d+)\.(\d+)\] Log (?:effect, .*?\. (?!SIHAI(?:97 READ|166 (?:READ|WEIGH|BID)|197 READ|199 EXEMPT) )|'
+EFFECT = re.compile(r'\[(\d+)\.(\d+)\.(\d+)\] Log (?:effect, .*?\. (?!SIHAI155 READ front_)(?!SIHAI(?:97 READ|166 (?:READ|WEIGH|BID)|197 READ|199 EXEMPT) )|'
                     r'trigger, .*?\. (?=SIHAI(?:(?:97|155|166|197) READ|166 (?:WEIGH|BID)|199 EXEMPT) ))(SIHAI(?:\d+)? .+)$')
 WORKSHOP = re.compile(
     r'\[dlc\.cpp:1847\]: Could not find files for mod:\s+.*[/\\]steamapps[/\\]workshop'
@@ -37,7 +37,7 @@ def ship_targets(messages):
             if mark and mark[2].strip() == mark[2] and mark[2] not in ('不明帝国','Unknown Empire','<gone>'):
                 exemptions[mark[1]] += 1
             continue
-        read = re.fullmatch(r'SIHAI155 READ (intel|commit|refit|share|min|patrol|ports)_([a-z0-9_]+) country=.+', msg)
+        read = re.fullmatch(r'SIHAI155 READ (intel|commit|refit|share|min|patrol|ports|front)_([a-z0-9_]+) country=.+', msg)
         if read:
             reads[read[1]] += 1
         elif re.fullmatch(r'SIHAI155 READ min_(colonizer|titan|bio_titan|cosmo_crisis_titan) source=ship_minimum', msg):
@@ -51,6 +51,8 @@ def ship_targets(messages):
                   % tuple(reads[k] for k in ('intel','commit','refit','share','min')))
         if reads['patrol'] or reads['ports']:
             detail += '、机动防御 %d、星堡防御 %d' % (reads['patrol'],reads['ports'])
+        if reads['front']:
+            detail += '、战时补舰 %d' % reads['front']
         lines.append(detail+'。同一国家可以反复求值，可能包含预览，不计为下单。')
     if seen['REFIT paid_partial'] or seen['REFIT paid_missing']:
         lines.append('已付费补料中，战损两艘只补回一艘 %d 次，之前交付的舰已不在役 %d 次。'

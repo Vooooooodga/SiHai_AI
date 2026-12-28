@@ -82,10 +82,17 @@ sh_cp46_short = {
 sh_campaign_peril = {
     OR = {
         sh_due46 = { GOOD = energy MONTHS = 12 }
-        AND = { country_uses_bio_ships = yes sh_due46 = { GOOD = food MONTHS = 12 } }
-        AND = { country_uses_bio_ships = yes has_resource = { type = food amount < 500 } }
+        # A fauna or mixed crisis fleet can run out of either input.
         AND = {
-            country_uses_bio_ships = no
+            sh166_food = yes
+            OR = { sh_due46 = { GOOD = food MONTHS = 12 } has_resource = { type = food amount < 500 } }
+        }
+        AND = {
+            sh166_needs_minerals = yes
+            OR = { sh_due46 = { GOOD = minerals MONTHS = 12 } has_resource = { type = minerals amount < 500 } }
+        }
+        AND = {
+            sh166_alloy = yes
             OR = {
                 has_monthly_income = { resource = alloys value < 6 }
                 has_resource = { type = alloys amount < 350 }
@@ -96,7 +103,7 @@ sh_campaign_peril = {
         sh_exhausted = yes
         used_naval_capacity_percent < 0.45
         AND = {
-            has_intel = { who = from intel = relative_fleet }
+            sh_trend_fresh = { PEER = from INTEL = relative_fleet }
             relative_power = { who = from category = fleet value < equivalent }
         }
     }
@@ -164,16 +171,16 @@ sh_campaign_move = {
     OR = { sh_war_load = yes has_country_flag = sh_many_fronts }
     sh_exhausted = no
     OR = {
-        AND = {
-            country_uses_bio_ships = yes
-            has_resource = { type = food amount > 650 }
-            resource_income_compare = { resource = food value > 6 }
-        }
-        AND = {
-            country_uses_bio_ships = no
-            has_resource = { type = alloys amount > 500 }
-            resource_income_compare = { resource = alloys value > 5 }
-        }
+        sh166_alloy = no
+        AND = { has_resource = { type = alloys amount > 500 } resource_income_compare = { resource = alloys value > 5 } }
+    }
+    OR = {
+        sh166_food = no
+        AND = { has_resource = { type = food amount > 650 } resource_income_compare = { resource = food value > 6 } }
+    }
+    OR = {
+        sh166_needs_minerals = no
+        AND = { has_resource = { type = minerals amount > 650 } resource_income_compare = { resource = minerals value > 6 } }
     }
     used_naval_capacity_integer > 25
     can_set_policy = { policy = war_doctrine option = rapid_deployment_doctrine }
@@ -294,17 +301,19 @@ sh_front41_funded = {
         has_country_flag = sh_service28_replace
         has_country_flag = sh_supply_call
     }
+    # Keep a national replacement bid conditional on *all* current
+    # inputs, including the second material of a mixed fleet.
     OR = {
-        AND = {
-            country_uses_bio_ships = yes
-            has_resource = { type = food amount > 500 }
-            resource_income_compare = { resource = food value > 0 }
-        }
-        AND = {
-            country_uses_bio_ships = no
-            has_resource = { type = alloys amount > 350 }
-            resource_income_compare = { resource = alloys value > 0 }
-        }
+        sh166_alloy = no
+        AND = { has_resource = { type = alloys amount > 350 } resource_income_compare = { resource = alloys value > 0 } }
+    }
+    OR = {
+        sh166_food = no
+        AND = { has_resource = { type = food amount > 500 } resource_income_compare = { resource = food value > 0 } }
+    }
+    OR = {
+        sh166_needs_minerals = no
+        AND = { has_resource = { type = minerals amount > 500 } resource_income_compare = { resource = minerals value > 0 } }
     }
 }
 sh_front41_live = {
@@ -361,7 +370,7 @@ sh_front30_ready = {
 sh_front41_review = {
     sh_front41_live = yes
     sh_front41_funded = yes
-    sh_yard_alternative = yes
+    sh150_muster_yard = yes
     sh_free = yes
     NOT = { has_country_flag = sh_strategy_rest }
     NOT = { has_country_flag = sh_front41_delivered }
@@ -686,10 +695,9 @@ sh_war39_keep_support = {
     used_naval_capacity_percent >= 0.65
     sh_rationing = no
     has_monthly_income = { resource = energy value > 0 }
-    OR = {
-        AND = { country_uses_bio_ships = no has_monthly_income = { resource = alloys value > 0 } }
-        AND = { country_uses_bio_ships = yes has_monthly_income = { resource = food value > 0 } }
-    }
+    OR = { sh166_alloy = no has_monthly_income = { resource = alloys value > 0 } }
+    OR = { sh166_food = no has_monthly_income = { resource = food value > 0 } }
+    OR = { sh166_needs_minerals = no has_monthly_income = { resource = minerals value > 0 } }
     NOR = {
         has_country_flag = sh_reset
         has_country_flag = sh_ground_alert

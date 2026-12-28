@@ -72,6 +72,36 @@ def retry_sites(mod, reserve):
     return sites
 
 
+def front_sites(mod, reserve):
+    """Older observers and the extra readiness-only food row have no wartime bid."""
+    if not reserve:
+        return {}
+    from prepare_reserve166 import FRONT_BUDGETS, front_modifier
+    campaign = (mod/'common/scripted_triggers/sihai_campaign.txt').read_text(encoding='utf-8-sig')
+    if 'sh150_muster_yard = yes' not in block(campaign, 'sh_front41_review'):
+        return {}
+    return {leaf: (label, key, front_modifier(navy), (('sh_front41_build', 150),))
+            for leaf, label, key, navy in FRONT_BUDGETS}
+
+
+def front_decision(mod):
+    """Snapshot only Stellar's response at selection, not an engine budget read."""
+    from prepare_reserve166 import FRONT_LIMITS
+    path = mod/'common/scripted_effects/sihai_campaign.txt'
+    mark = r'log = "SIHAI FRONT ship priority \\[Root.GetName]"'
+    text = path.read_text(encoding='utf-8-sig')
+    need(not path.is_symlink() and path.stat().st_nlink == 1 and
+         block(text, 'sh_front41_choose').count(mark) == text.count(mark) == 1
+         and 'SIHAI208 FRONT ' not in text, 'Review original front decision')
+    def note(reason):
+        return 'log = "SIHAI208 FRONT '+reason+r' country=\\[Root.GetName]"'
+    gates = (('sync', 'has_country_flag = sh_stellar79'), *FRONT_LIMITS)
+    cases = ['if = { limit = { NOT = { '+rule+' } } '+note(key)+' }'
+             for key, rule in gates]
+    trace = '\n            else_'.join(cases)+'\n            else = { '+note('open')+' }'
+    path.write_text(text.replace(mark, mark+'\n            '+trace, 1), encoding='utf-8')
+
+
 def expansion_sites(text, life):
     """Observe only the last veto of each otherwise applicable discount."""
     from prepare_stellar90 import expansion_discounts
@@ -104,10 +134,12 @@ def expansion_sites(text, life):
 def check_sites(mod):
     reserve=reserve_sites(mod)
     retries=retry_sites(mod, reserve)
+    fronts=front_sites(mod, reserve)
     retry_reads=0
     reserve_reads=0
     exemptions=0
     expected={'share_'+name for _,hulls in SOURCES.values() for name in hulls}
+    expected.update('front_'+item[0] for item in fronts.values())
     expected.update('min_'+name for name in ('colonizer',*(item[0] for item in CAPITAL.values())))
     for tag,materials in (('commit','alloys minerals food'),('intel','alloys minerals food food_base'),
                           ('patrol','alloys minerals food food_base'),('ports','alloys'),
@@ -146,6 +178,13 @@ def check_sites(mod):
             continue
         text=raw.decode('utf-8-sig')
         section=path.parent.name
+        if 'SIHAI155 READ front_' in text:
+            need(path.parent == mod/'common/ai_budget' and path.stem in fronts,
+                 'Misplaced wartime fleet observation')
+            good, key, marker, windows = fronts[path.stem]
+            ships = block(text, key)
+            need(block(ships, 'weight').count(observed(marker, witness('front_'+good, windows))) == 1,
+                 'Read the existing wartime ship weight only for '+good)
         for name in re.findall(r'\bsh155_read_(\w+)',text):
             need(section in ('script_values','ship_sizes'),'Unexpected engine formula reader')
             refs[section,name]+=1
@@ -171,7 +210,16 @@ def instrument(mod):
     common=mod/'common'
     reserve=reserve_sites(mod)
     retries=retry_sites(mod, reserve)
+    fronts=front_sites(mod, reserve)
     refit=(('sh_refit28_build',90),)
+    if fronts:
+        front_decision(mod)
+        for leaf, (label, _, marker, windows) in fronts.items():
+            path = common/'ai_budget'/(leaf+'.txt')
+            need(not path.is_symlink() and path.stat().st_nlink == 1,
+                 'Review isolated wartime budget '+leaf)
+            text = path.read_text(encoding='utf-8')
+            path.write_text(insert(text,marker,'front_'+label,windows),encoding='utf-8')
     commit=(('sh_w30_ship',150),('sh_arm43_ready',120))
     intel=(('sh_any_assessment',735),)
     # Each reader is appended only after the existing predicate. Supply

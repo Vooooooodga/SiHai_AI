@@ -102,6 +102,20 @@ def adjacent_defence(lines, stamp, actor):
     return {"marker": handoff[1], "script_target_name": handoff[3]}
 
 
+def adjacent_review(line, stamp, actor):
+    """Today's fresh review, not yesterday's approval or defence target."""
+    dated = EFFECT.search(line)
+    if not dated or tuple(map(int, dated.groups())) != stamp:
+        return None
+    match = re.fullmatch(r"SIHAI207 REVIEW (market|final) country=([^=]+)",
+                         line[dated.end():].rstrip("\r\n"))
+    if (not match or match[2] != actor or actor.strip() != actor
+            or actor in {"不明帝国", "Unknown Empire", "<gone>"}
+            or re.search(r"[\[\]\x00-\x1f]", actor)):
+        return None
+    return match[1]
+
+
 def script_counts(root, issues, probes=None, runs=None, schema=None):
     counts = defaultdict(Counter)
     starts = []
@@ -109,6 +123,7 @@ def script_counts(root, issues, probes=None, runs=None, schema=None):
     decisions = defaultdict(Counter)
     peer_tickets = {}
     nearby = {}
+    deferred = {}
     last = ("", "")
     current = None
     activated = set()
@@ -175,6 +190,7 @@ def script_counts(root, issues, probes=None, runs=None, schema=None):
                 # adjacent name is available. No search by displayed name.
                 if slot:
                     nearby[current] = adjacent_defence(preceding, (year, month, day), name)
+                    deferred[current] = adjacent_review(preceding[-1], (year, month, day), name)
                 if current in withdrawn:
                     issues.append(f"game.log line {line_no}: revived a withdrawn sample")
                 if label == "ACTIVATE1":
@@ -250,6 +266,8 @@ def script_counts(root, issues, probes=None, runs=None, schema=None):
         push = {"tick": tick, "slot": slot, "script_name": name, "state": state,
                 "withdrawn": probe["withdrawn"], "after_idle": after_idle,
                 "failed_checks": reasons, "purpose": purpose}
+        if deferred.get(key):
+            push["deferred_review"] = deferred[key]
         if (probe["withdrawn"] and state == "authorized" and purpose == "response"
                 and probe["peer_ticket"]):
             # A closed slot has no native match. Keep only what this script
@@ -766,7 +784,7 @@ def link_probes(probes, rows, mismatches):
     return matched
 
 
-def check_run(schema, runs, rows, mandates, receipt, issues, unknown):
+def check_run(schema, runs, rows, mandates, receipt, issues, unknown, *, withdrawn_only=False):
     native = Counter(row["run"] for countries in rows.values() for row in countries
                      if row.get("run") is not None)
     if schema < 4:
@@ -774,6 +792,11 @@ def check_run(schema, runs, rows, mandates, receipt, issues, unknown):
         unknown.append("Legacy logs lack isolated copy verification; no cross-log attribution")
     elif len(runs) != 1 or runs[0] is None:
         status = "missing_or_invalid_script_id"
+    elif withdrawn_only and not rows and not mandates.get("invalid_run"):
+        # Only COUNTRY carries the native sample's copy ID. If nothing
+        # survived until the callback we cannot compare the two IDs.
+        status = "no_native_sample"
+        unknown.append("No native sample for copy verification; no cross-log attribution")
     elif not native or mandates.get("invalid_run"):
         status = "missing_or_invalid_native_id"
     elif set(native) != {runs[0]}:
@@ -782,7 +805,7 @@ def check_run(schema, runs, rows, mandates, receipt, issues, unknown):
         status = "native_rejected"
     else:
         status = "matched"
-    if schema >= 4 and status != "matched":
+    if schema >= 4 and status not in ("matched", "no_native_sample"):
         issues.append(f"Isolated copy verification failed: {status}")
     return {"status": status, "script_ids": runs, "native_counts": dict(native),
             "scope": "Isolated copy only; cannot distinguish repeated launches of the same copy"}
@@ -809,6 +832,11 @@ def report(root):
         if bool(p.get("peer_ticket")) != (mandates["version"] in (2, 3) and p["purpose"] == "response"):
             issues.append(f"tick {p['tick']} slot {p['slot']}: missing or unexpected defence ticket")
     script, probes, withdrawals = outstanding(issued, probes, rows, issues)
+    closed_ticks = set()
+    for withdrawal in withdrawals:
+        withdrawal["batch_recorded"] = withdrawal["tick"] in batches
+        if not withdrawal["conflict"]:
+            closed_ticks.add(withdrawal["tick"])
     if any(p["state"] == "unexplained" for p in pushes):
         unknown.append("Mobilization sample without an authorization or a recorded reason")
     script_motives = defaultdict(Counter)
@@ -876,7 +904,14 @@ def report(root):
         if len({r["country"] for r in countries}) != len(countries):
             issues.append(f"tick {tick}: duplicate country")
         if not batch:
-            issues.append(f"tick {tick}: missing BATCH")
+            # The observer logs early and annual batches unconditionally.
+            # On ordinary days revoking the last probe *before* the native
+            # callback can leave no COUNTRY and therefore no BATCH. Keep
+            # the script withdrawal without treating silence as a receipt.
+            # A requested next-inbox observation is checked independently.
+            if (tick < 12 or tick % 360 == 0 or tick not in closed_ticks
+                    or countries or any(expected.values())):
+                issues.append(f"tick {tick}: missing BATCH")
         else:
             # Only unreported Stellar countries can add ministers or pairs.
             # Every grant already accounts for one reported Stellar country.
@@ -926,7 +961,9 @@ def report(root):
             unknown.append("No approval-time defence selection in legacy records")
         if receipt and receipt["skipped"].get("recheck_ticket"):
             issues.append("Defence ticket refusal without ticket support")
-    run_check = check_run(schema, runs, rows, mandates, receipt, issues, unknown)
+    withdrawn_only = bool(withdrawals) and not probes and not any(live_totals.values())
+    run_check = check_run(schema, runs, rows, mandates, receipt, issues, unknown,
+                          withdrawn_only=withdrawn_only)
     aligned = (run_check["status"] == "matched" and bool(matched)
                and not (issues or mismatches or slot_mismatches))
     if aligned:

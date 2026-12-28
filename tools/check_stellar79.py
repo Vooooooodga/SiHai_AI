@@ -835,6 +835,29 @@ def check_naval_inputs(entries, layers):
     plan=provider('sihai_plan','sihai')
     peace=provider('sihai_peace','sihai')
     trend=provider('sihai_trend','sihai')
+    campaign=provider('sihai_campaign','sihai')
+    front=one(campaign,'sh_front41_funded')
+    move=one(campaign,'sh_campaign_move')
+    leave=one(campaign,'sh_war39_keep_support')
+    danger=one(campaign,'sh_campaign_peril')
+    home=one(trend,'sh_trend69_keep_home')
+    contains(one(campaign,'sh_front41_review'),
+             'sh_front41_live = yes sh_front41_funded = yes sh150_muster_yard = yes')
+    contains(danger,'sh_trend_fresh = { PEER = from INTEL = relative_fleet } '
+             'relative_power = { who = from category = fleet value < equivalent }')
+    for gate,good,stock,rapid,net in (('sh166_alloy','alloys',350,500,5),
+                                    ('sh166_food','food',500,650,6),
+                                    ('sh166_needs_minerals','minerals',500,650,6)):
+        start='OR = { '+gate+' = no '
+        income='resource_income_compare = { resource = '+good+' value '
+        contains(home,'AND = { '+gate+' = yes '+income+'<= 0 } }')
+        contains(leave,start+'has_monthly_income = { resource = '+good+' value > 0 } }')
+        contains(danger,gate+' = yes OR = {', 'sh_due46 = { GOOD = '+good+' MONTHS = 12 }')
+        for body,limit,balance in ((front,stock,0),(move,rapid,net)):
+            contains(body,start+'AND = { has_resource = { type = '+good+' amount > '+str(limit)+
+                     ' } '+income+'> '+str(balance)+' } } }')
+    need(all('country_uses_bio_ships' not in body for body in (front,move,leave,danger,home)),
+         'Review wartime hull costs, especially mineral and mixed fleets')
     means=one(trend,'sh_trend_means')
     contains(means, 'is_difficulty > 4 is_subject = no', 'has_country_flag = sh_refit28_build',
              'has_country_flag = sh_w30_committed')

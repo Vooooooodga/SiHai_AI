@@ -123,12 +123,52 @@ def _alloy_expansion(weight):
     return weight
 
 
+FRONT_BUDGETS = (
+    *((leaf, good, good+'_expenditure_ships', navy) for leaf, good, navy, _, _ in INPUTS),
+    ('stellarai_wartime_food_budget', 'food_war', 'stellarai_wartime_food_ships', 'food'),
+)
+FRONT_LIMITS = (
+    ('unmanaged', 'stellarai_managed_empire = yes'),
+    ('energy', 'stellarai_energy_critical = no'),
+    ('economy', 'stellarai_economic_crisis = no'),
+    ('no_push', 'stellarai_war_fleet_push = yes'),
+)
+
+
+def front_modifier(navy):
+    """Scale the current Stellar war allocation once, never upkeep or upgrades."""
+    # Below the 85% fleet floor Stellar ALWAYS requests a war push.
+    # Requiring it to stop would make the front bid unreachable. Its
+    # routine readiness boost already excludes war push. Both active food
+    # rows share this bid: 1.25*(base + wartime), not two multipliers.
+    limits = ' '.join(term for _, term in FRONT_LIMITS)
+    return ('modifier = { factor = 1.25 has_country_flag = sh_front41_build '
+            'has_global_flag = sh_runtime40_ready has_country_flag = sh_stellar79 '
+            'is_ai = yes is_same_value = root is_at_war = yes '
+            'NOT = { has_country_flag = sh_front41_delivered } '
+            f'stellarai_{navy}_navy = yes {limits} '
+            'sh_front41_live = yes sh_front41_funded = yes sh150_muster_yard = yes }')
+
+
+def _wartime_food(entry):
+    need(compact(entry) == 'stellarai_wartime_food_ships={resource=foodtype=expenditurecategory=ships'
+         'potential={stellarai_war_fleet_push=yesOR={country_uses_bio_ships=yesuses_fauna_ship_sizes=yes}}'
+         'weight={weight=@stellarai_war_food_ship_budget_weight}}',
+         'Review additive wartime food spending before scaling the ship category')
+    weight = block(entry, 'weight')
+    return entry.replace(weight, weight[:-1].rstrip()+'\n        '+front_modifier('food')+'\n    }', 1)
+
+
 def _ships(entry, navy, routine=False):
     # Food has an additional Stellar readiness budget. Its normal intelligence
     # multipliers and those of the base budget are complementary. Scale both
     # additive rows once: 1.45*(base+routine). Scaling only the smaller base
     # while removing the routine bonus can reduce the aggregate ship weight.
     weight = block(entry, 'weight')
+    if navy in ('alloy', 'mineral'):
+        need(compact(weight).count('modifier={factor=@stellarai_war_ship_budget_factor'
+                                   'stellarai_war_fleet_push=yes}') == 1,
+             'Review Stellar war allocation for '+navy)
     need('type=expenditurecategory=ships' in compact(entry)
          and weight.count('sh128_ship_bias = yes') == 5,
          'Review ship spending for '+navy)
@@ -138,10 +178,12 @@ def _ships(entry, navy, routine=False):
     for marker in intel_factors(navy, guard):
         need(revised.count(marker) == 1, 'Review ordinary intelligence share '+navy)
         revised = revised.replace(marker, marker[:-1]+'sh166_'+navy+'_push = no }', 1)
+    front = '' if routine else '    '+front_modifier(navy)+'\n'
     revised = (revised[:-1]+'    modifier = { factor = 1.45 sh166_'+navy+
-               '_push = yes }\n    }')
+               '_push = yes }\n'+front+'    }')
     need(revised.count('sh166_'+navy+'_push = no') == (8 if navy == 'alloy' else 5) and
-         revised.count('sh166_'+navy+'_push = yes') == 1,
+         revised.count('sh166_'+navy+'_push = yes') == 1 and
+         revised.count('sh_front41_build') == int(not routine),
          'Overlapping mobilization shares '+navy)
     return entry.replace(weight, revised, 1)
 
@@ -153,6 +195,11 @@ def prepare(base):
     # Only the monthly decision may keep an unfunded intent through an
     # interruption. Every budget calculation still needs the full margin.
     core = (base/'common/scripted_triggers/sihai_reserve166.txt').read_text(encoding='utf-8-sig')
+    campaign = (base/'common/scripted_triggers/sihai_campaign.txt').read_text(encoding='utf-8-sig')
+    need('sh_front41_live=yessh_front41_funded=yessh150_muster_yard=yes' in
+         compact(block(campaign, 'sh_front41_review')) and
+         'has_war_flag=sh_front41_war@root' in compact(block(campaign, 'sh_front41_live')),
+         'Review the marked wartime front and the current shipyard before using its bid')
     targets = reserve_targets(core)
     room = compact(block(core, 'sh166_room'))
     safety = compact(block(core, 'sh190_safety'))
@@ -246,6 +293,9 @@ def prepare(base):
     stage('common/ai_budget/stellarai_strategy_budgets.txt', (
         ('stellarai_food_routine_ships', lambda old: _ships(old, 'food', routine=True)),
     ))
+    stage('common/ai_budget/stellarai_wartime_food_budget.txt', (
+        ('stellarai_wartime_food_ships', _wartime_food),
+    ))
     # The secondary input must never create a second saving target or
     # independently qualify a country for the plan.
     mineral_save = compact(block(rules, 'sh166_mineral_save'))
@@ -258,6 +308,12 @@ def prepare(base):
          and 'sh166_push_live=yes' in mineral_push,
          'Review the single reserve and secondary mineral spending gate')
     stage(ROUTE, (('sh166_bid_open', lambda old: rules.rstrip()),))
+    for leaf, resource, key, navy in FRONT_BUDGETS:
+        data = updates[base/'common/ai_budget'/(leaf+'.txt')].decode('utf-8-sig')
+        ships = block(data, key)
+        need(data.count('sh_front41_build') == 1 and
+             block(ships, 'weight').count(front_modifier(navy)) == 1,
+             'Review the wartime fleet supplement for '+resource)
     for path, data in updates.items():
         path.write_bytes(data)
         need(path.read_bytes() == data, 'Unexpected reserve output '+path.name)

@@ -1059,6 +1059,66 @@ def _combat(rows):
         for (victim,other,system),n in names.most_common(8)]
 
 
+def _wartime_front(rows):
+    """Match an isolated priority to nearby reads, never infer a ship order."""
+    if not any(msg.startswith(('SIHAI208 FRONT ', 'SIHAI155 READ front_')) for _, msg in rows):
+        return []
+    actor = r'([^\[\]=\x00-\x1f]+)'
+    pick = re.compile('SIHAI FRONT ship priority '+actor)
+    snapshot = re.compile('SIHAI208 FRONT (sync|unmanaged|energy|economy|no_push|open) country='+actor)
+    read = re.compile('SIHAI155 READ front_(alloys|food|food_war|minerals) country='+actor)
+    close = re.compile('SIHAI FRONT (launch during priority|no launch observed|review uncertain|exit) '+actor)
+    pending, starts, gates = {}, {}, Counter()
+    observed, delivered = set(), set()
+    missing = unmatched = overlap = 0
+    for i, (day, msg) in enumerate(rows):
+        if not msg.startswith(('SIHAI FRONT ', 'SIHAI155 READ front_')):
+            continue
+        decision = pick.fullmatch(msg)
+        lookup = read.fullmatch(msg)
+        terminal = close.fullmatch(msg)
+        if not (decision or lookup or terminal):
+            continue
+        name = (decision or lookup or terminal).groups()[-1]
+        if name.strip() != name or name in ('不明帝国', 'Unknown Empire', '<gone>'):
+            missing += int(bool(decision))
+            unmatched += int(bool(lookup))
+            continue
+        if decision:
+            # A second decision within the same flag lifetime may mean
+            # two empires share a display name. Don't join either episode.
+            previous = starts.get(name)
+            starts[name] = (day, i)
+            pending.pop(name, None)
+            snap = (snapshot.fullmatch(rows[i+1][1])
+                    if i+1 < len(rows) and rows[i+1][0] == day else None)
+            if snap and snap[2] == name:
+                gates[snap[1]] += 1
+            else:
+                missing += 1
+            if previous and day-previous[0] < 150:
+                overlap += 1
+                observed.discard(previous[1])
+                delivered.discard(previous[1])
+            elif snap and snap[2] == name:
+                pending[name] = (day, i)
+        elif lookup:
+            current = pending.get(name)
+            if current and day-current[0] < 32:
+                observed.add(current[1])
+            else:
+                unmatched += 1
+        elif terminal:
+            current = pending.pop(name, None)
+            if (current and day-current[0] < 150 and current[1] in observed
+                    and terminal[1] == 'launch during priority'):
+                delivered.add(current[1])
+    return [
+        f"战时补舰　决定时可随 Stellar 增产 {gates['open']}，未见战时增产 {gates['no_push']}，能源或经济告急 {gates['energy']+gates['economy']}，未同步或未接管 {gates['sync']+gates['unmanaged']}，缺少相邻记录 {missing}。",
+        f"按国名关联　前 32 天读到预算的决定 {len(observed)} 次，其中随后在优先期内有军舰完工 {len(delivered)} 次。同名窗口重叠 {overlap} 次，未关联读取 {unmatched} 条。完工可能来自旧订单。"
+    ]
+
+
 def report(rows) -> list[str]:
     """Use only the segment selected by review_decisions.read_campaign."""
     if not rows:
@@ -1164,4 +1224,4 @@ def report(rows) -> list[str]:
         f"潜伏者现役待命　舰容使用率至少 85% 时选中 {hits('SIHAI99 MASK standby selected ')}，放弃 {counts['SIHAI99 MASK standby declined']}，无合适舰队 {counts['SIHAI99 MASK standby no available line']}。90 天复查仍符合 {hits('SIHAI99 MASK standby line observed ')}，条件改变 {hits('SIHAI99 MASK standby conditions changed ')}，舰队不可用 {hits('SIHAI99 MASK standby line unavailable ')}，中断 {counts['SIHAI99 MASK standby interrupted']}。待命不计作造舰或出击。",
         f"补舰　请求合编 {hits('SIHAI156 JOIN request country=')}，回读合编命令 {hits('SIHAI156 JOIN order country=')}，复查确认归队 {hits('SIHAI156 JOIN returned country=')}。游戏日志无法串起原生请求、订单和付款。",
     ])
-    return lines + mobilization + _gaps(rows, intel)
+    return lines + mobilization + _wartime_front(rows) + _gaps(rows, intel)

@@ -955,7 +955,9 @@ def check_vigilance(base, events, effects, triggers):
             'has_war_flag = sh_front41_war@root sh_campaign_opposed = yes')
     require(events[490], 'sh_refit28_own = { COUNTRY = root.owner }', 'remove_country_flag = sh_front41_build')
     require(events[491], 'has_war_flag = sh_front41_war@root','sh_front41_clear = yes')
-    require(events[492], 'sh_front41_live = yes', 'sh_front41_funded = yes', 'sh_yard_alternative = yes')
+    require(events[492], 'sh_front41_live = yes', 'sh_front41_funded = yes', 'sh150_muster_yard = yes')
+    require(triggers['sh_front41_review'], 'sh_front41_live = yes', 'sh_front41_funded = yes',
+            'sh150_muster_yard = yes')
     require(triggers['sh_front41_funded'],'is_at_war = yes','sh_rationing = no','sh_exhausted = no')
     require(triggers['sh_hedge28_spending'],'has_country_flag = sh_hedge28_live','has_country_flag = sh_edge_gap',
             'sh_hedge28_means = yes')

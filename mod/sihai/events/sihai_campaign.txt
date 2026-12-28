@@ -374,7 +374,7 @@ country_event = {
     immediate = {
         remove_country_flag = sh_front41_build
         if = {
-            limit = { is_difficulty > 3 sh_front41_funded = yes sh_yard_alternative = yes }
+            limit = { is_difficulty > 3 sh_front41_funded = yes sh150_muster_yard = yes }
             set_timed_country_flag = { flag = sh_front41_unfilled days = 1800 }
             log = "SIHAI FRONT no launch observed [Root.GetName]"
         }

@@ -105,7 +105,7 @@ END {
   day=substr($0,RSTART+1,RLENGTH-1); sub(/\].*/, "", day)
   if (/\. SIHAI (START |NATIVE RESUME )/) {
     intake81=clear81=regime81=eligible81=evidence81=links81=defer81=busy81=0
-    readBudget155=readPatrol159=readPorts159=readRatio155=readMin155=paidPartial155=paidMissing155=0
+    readBudget155=readPatrol159=readPorts159=readFront155=readRatio155=readMin155=paidPartial155=paidMissing155=0
     start=draw=cast=plan=expose=queue=vote=stellar=ver=dpe=veto=cancelled=reversed=fork=clash=0
     peer81=withdraw81=review81=running81=0
     waitEnd=released=resumed=closedCase=withdrawn=0
@@ -283,6 +283,7 @@ END {
   if (/\. SIHAI155 READ (intel|commit|refit)_[a-z0-9_]+ country=./) readBudget155++
   if (/\. SIHAI155 READ patrol_(alloys|minerals|food|food_base) country=./) readPatrol159++
   if (/\. SIHAI155 READ ports_alloys country=./) readPorts159++
+  if (/Log trigger, .*\. SIHAI155 READ front_(alloys|minerals|food|food_war) country=./) readFront155++
   if (/\. SIHAI155 READ share_[a-z0-9_]+ country=./) readRatio155++
   if (/Log trigger, .*\. SIHAI166 (WEIGH|BID (security|inquiry)) country=[^=]+ target=[^=]+$/ ||
       /Log effect, .*\. SIHAI166 DRY country=[^=]+ target=[^=]+$/) {
@@ -996,8 +997,8 @@ END {
     printf "科研船考察立项 %d、首次抵达 %d、连续性失效 %d、半年中断 %d、年末中断 %d、未抵达 %d、完成 %d。\n",note132["field selected"],note132["field arrival"],note132["field continuity lost"],note132["field interrupted at half year"],note132["field interrupted at year end"],note132["field no arrival"],note132["field completed"]
   }
   printf "玩家边境来函 %d，答复记录 %d，欢迎后通行邀请送达 %d。纯观察者阶段不验收玩家收件。\n",mail130,reply130,invite130
-  if(readBudget155+readPatrol159+readPorts159+readRatio155+readMin155)
-    printf "配置求值记录，常规舰船预算 %d、机动防御 %d、星堡防御 %d、舰种比例 %d、数量基数 %d。含重复求值或预览，无法据此确认订单。\n",readBudget155,readPatrol159,readPorts159,readRatio155,readMin155
+  if(readBudget155+readPatrol159+readPorts159+readFront155+readRatio155+readMin155)
+    printf "配置求值记录，常规舰船预算 %d、机动防御 %d、星堡防御 %d、战时补舰 %d、舰种比例 %d、数量基数 %d。含重复求值或预览，无法据此确认订单。\n",readBudget155,readPatrol159,readPorts159,readFront155,readRatio155,readMin155
   if(paidPartial155+paidMissing155)
     printf "付费补料中，损失两艘补回一艘 %d、已交付但不在役 %d。\n",paidPartial155,paidMissing155
   printf "战局重算请求 %d，配装复查排期 %d、复查未通过 %d、偏好与冷却回读 %d。无法由此推断舰队调动或造舰订单。\n",war131,review131,expired131,locked131
