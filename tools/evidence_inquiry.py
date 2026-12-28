@@ -368,6 +368,7 @@ def _probe_decision(rows, pair, day, review, verdict, handoffs, alerts):
     elif alerts:
         return ''
     steps = []
+    numbered = False
     for d, msg in rows[j+1:verdict]:
         step, _, recipient = msg.partition(' country=')
         directed = step.startswith(('SIHAI166 HANDOFF ', 'SIHAI170 '))
@@ -375,7 +376,9 @@ def _probe_decision(rows, pair, day, review, verdict, handoffs, alerts):
             return ''
         # An idle annual probe may be reused by the first actual plan
         # later that day. Only the native report can verify its slot.
-        if re.fullmatch(r'SIHAI NATIVE (?:PROBE1|ACTIVATE1) slot=(?:[0-5]\d|6[0-4])', step):
+        slot = re.fullmatch(r'SIHAI NATIVE (?:PROBE1|ACTIVATE1) slot=([0-5][0-9]|6[0-4])', step)
+        if slot:
+            numbered = slot[1] != '00'
             step = 'SIHAI NATIVE PROBE1'
         steps.append(step)
     if reason != 'referred':
@@ -425,6 +428,16 @@ def _probe_decision(rows, pair, day, review, verdict, handoffs, alerts):
         if tail[:2] != ['SIHAI NATIVE PROBE1','SIHAI NATIVE PUSH1']:
             return ''
         after = tail[2:]
+        # The current script stamps the controller and A/B selection only
+        # on a defensive approval. The value is not a country identifier.
+        if (len(after) == 3 and after[0] == 'SIHAI NATIVE DEADLINE1'
+                and re.fullmatch(r'SIHAI169 PURPOSE response peer=[1256]', after[1])
+                and after[2] == 'SIHAI NATIVE AUTHORIZE1'):
+            if numbered:
+                return '已交预算评议，进入动员，脚本已批准防御评估，原生调用待另核'
+            return '已交预算评议，进入动员，无法按编号核对原生样本'
+        if after == ['SIHAI NATIVE DEADLINE1','SIHAI169 HOLD ticket']:
+            return '已交预算评议，进入动员，未能签发防御许可'
         if after not in (['SIHAI NATIVE DEADLINE1','SIHAI NATIVE AUTHORIZE1'],
                          ['SIHAI NATIVE DEADLINE1','SIHAI169 PURPOSE response','SIHAI NATIVE AUTHORIZE1']):
             if (not after or after[-1] != 'SIHAI NATIVE DEADLINE1' or len(set(after)) != len(after)

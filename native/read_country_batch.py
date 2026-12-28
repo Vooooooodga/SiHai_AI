@@ -72,18 +72,44 @@ def log_path(root, name):
     return path
 
 
+def adjacent_defence(lines, stamp, actor):
+    """Read just PUSH -> named handoff immediately before this probe.
+
+    A monthly recheck with no new handoff has no known target here. Never
+    carry a neighbour forward from an earlier decision by the same empire.
+    """
+    messages = []
+    for line in lines:
+        dated = EFFECT.search(line)
+        if not dated or tuple(map(int, dated.groups())) != stamp:
+            return None
+        messages.append(line[dated.end():].rstrip("\r\n"))
+    if messages[0] != "SIHAI166 PUSH country="+actor:
+        return None
+    handoff = re.fullmatch(r"SIHAI166 (HANDOFF|FOLLOW) push country=([^=]+) target=([^=]+)", messages[1])
+    if not handoff or handoff[2] != actor or handoff[3] == actor:
+        return None
+    if any(s.strip() != s or s in {"不明帝国", "Unknown Empire", "<gone>"} or
+           re.search(r"[\[\]\x00-\x1f]", s) for s in handoff.groups()[1:]):
+        return None
+    return {"marker": handoff[1], "script_target_name": handoff[3]}
+
+
 def script_counts(root, issues, probes=None, runs=None, schema=None):
     counts = defaultdict(Counter)
     starts = []
     holds = []
     decisions = defaultdict(Counter)
     peer_tickets = {}
+    nearby = {}
+    last = ("", "")
     current = None
     activated = set()
     withdrawn = set()
     previous = 0
     with log_path(root, "user/logs/game.log").open(encoding="utf-8-sig") as log:
         for line_no, line in enumerate(log, 1):
+            preceding, last = last, (last[1], line)
             if not line.endswith("\n"):
                 issues.append("Incomplete final line in game.log; ignored")
                 continue
@@ -138,6 +164,10 @@ def script_counts(root, issues, probes=None, runs=None, schema=None):
             if kind == "SIHAI NATIVE" and label in ("PROBE1", "ACTIVATE1"):
                 slot = int(number) if number is not None else None
                 current = (tick, slot, name)
+                # ACTIVATE1 replaces today's idle context, even when no
+                # adjacent name is available. No search by displayed name.
+                if slot:
+                    nearby[current] = adjacent_defence(preceding, (year, month, day), name)
                 if current in withdrawn:
                     issues.append(f"game.log line {line_no}: revived a withdrawn sample")
                 if label == "ACTIVATE1":
@@ -181,6 +211,8 @@ def script_counts(root, issues, probes=None, runs=None, schema=None):
             probes.append({"tick": tick, "slot": slot, "script_name": name,
                            "marks": marks, "purpose": purpose, "after_idle": after_idle,
                            "peer_ticket": peer_tickets.get((tick, slot, name)),
+                           "adjacent_defence": (nearby.get((tick, slot, name)) if purpose == "response"
+                                                and (tick, slot, name) in peer_tickets else None),
                            "withdrawn": (tick, slot, name) in withdrawn,
                            "paused_save": paused_save})
         if paused_save:
@@ -604,6 +636,7 @@ def link_probes(probes, rows, mismatches):
             "after_idle": p["after_idle"], "purpose": p["purpose"], "grant": row["grant"],
             "initial_veto": VETOES[row["veto"]] if row.get("veto") else None,
             "peer_window": row.get("peer_window"),
+            "adjacent_defence": p.get("adjacent_defence"),
             "original_pending": row["original_pending"] if row["valid"] else None,
             "original_builds": row["original_builds"] if row["valid"] else None,
             "original_pairs": row["original_pairs"] if row["valid"] else None,
@@ -781,6 +814,7 @@ def report(root):
             push["initial_veto"] = matched[key]["initial_veto"]
             if matched[key]["peer_window"]:
                 push["peer_window"] = matched[key]["peer_window"]
+                push["adjacent_defence"] = matched[key]["adjacent_defence"]
             if push["state"] != "authorized":
                 continue
             # Preserve the distinction between an observed decision, an

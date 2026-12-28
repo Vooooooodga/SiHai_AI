@@ -295,6 +295,8 @@ struct DomesticBid {
         if (countries[index] != ai || resolve(payer) != country ||
             !matches(ai, layout::countryAI) ||
             value<Word>(ai, mt::kAiCountryHandleOffset) != payer ||
+            !matches(country, layout::country) ||
+            value<Word>(country, mt::kCountryHandleOffset) != payer ||
             interior(ai) != minister) {
             record("SIHAI DOMESTIC tick=%llu country=%u outcome=identity_changed", tick, payer);
             return;
@@ -322,6 +324,7 @@ void observe(std::uint64_t tick, char path, void* const* countries, int end,
     const auto names = value<View>(reinterpret_cast<const void*>(base + layout::flagNames), 8);
     const int main = pthread_main_np();
     Totals total{};
+    bool emittedCountry = false;
 #if defined(SIHAI_MAC_DOMESTIC_TRIAL) && SIHAI_MAC_DOMESTIC_TRIAL == 1
     DomesticBid bid{};
 #endif
@@ -345,6 +348,7 @@ void observe(std::uint64_t tick, char path, void* const* countries, int end,
         const auto before = pending(ai, id);
         total.pairs += before.domesticPairs;
         if (!flags.probe && !flags.order && !flags.proof) continue;
+        emittedCountry = true;
         total.probes += flags.probe;
         total.grants += flags.granted();
         const auto wars = value<Word>(country, mt::kCountryWarsCntOffset);
@@ -391,7 +395,9 @@ void observe(std::uint64_t tick, char path, void* const* countries, int end,
             record("SIHAI BASELINE tick=%llu country=%u design=%u queue=%u demand_slot=%u",
                    seq, id, before.design, before.queue, before.slot);
     }
-    if (tick < 12 || tick % 360 == 0 || total.probes || total.grants)
+    // A proof or order without a probe is a disagreement, not an empty
+    // batch. Close its COUNTRY records even if no complete grant exists.
+    if (tick < 12 || tick % 360 == 0 || emittedCountry)
         record("SIHAI BATCH tick=%llu branch=%c main=%d count=%d ai=%u resolved=%u sets=%u "
                "names=%u stellar=%u probe=%u grants=%u ministers=%u original_pairs=%u",
                seq, path, main, end, total.actors, total.resolved, total.sets, names.count,
