@@ -65,7 +65,7 @@ sh189_rotate = {
 }
 
 # Both a verified operation and an independent fresh reading use this
-# review. A direct sighting can only spend the original blind WATCH.
+# review. A direct reading can only spend the original live WATCH.
 # A paid investigation may finish after the selection which started it.
 # Only the original question can request a new decision in an empty slot.
 sh166_report = {

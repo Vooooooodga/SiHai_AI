@@ -213,13 +213,12 @@ sh166_chosen = {
         }
     }
 }
-# ROOT observer, FROM original neighbour. A fresh reading makes
-# sh166_uncertain false; check identity, not continued lack of intel.
-sh193_question = {
+# ROOT observer, FROM original neighbour. Both kinds of WATCH must
+# still match the selection slot and controller at the moment of review.
+sh196_selected_watch = {
     exists = from
     has_country_flag = sh166_watch
     has_country_flag = sh166_watch@from
-    has_country_flag = sh166_blind@from
     NOT = { has_country_flag = sh166_alert }
     has_country_flag = sh_stellar79
     sh_028_active = yes
@@ -229,6 +228,12 @@ sh193_question = {
     is_neighbor_of = from
     sh_observer28_pair = { PEER = from }
     from = { sh166_chosen = yes }
+}
+
+# New intel can clear sh166_uncertain. Use the original question instead.
+sh193_question = {
+    sh196_selected_watch = yes
+    has_country_flag = sh166_blind@from
 }
 
 # The operation callback holds contact through the end of its review.

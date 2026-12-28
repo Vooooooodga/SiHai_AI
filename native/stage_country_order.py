@@ -21,7 +21,7 @@ sys.dont_write_bytecode = True
 sys.path.insert(0, str(ROOT / "tools"))
 from prepare_dpe46 import block, compact, need as require, read
 from prepare_eed80 import event_spans
-from observe_reserve166 import render_reserve
+from observe_reserve166 import _gates, render_reserve
 from prepare_market133 import MARKET, MATERIALS, NAVAL, RECEIPT, SHIP_BUY
 from prepare_reserve166 import reserve_targets
 
@@ -156,7 +156,7 @@ sh166_alloy_push = {
 """
 
 
-def hold_reasons():
+def hold_reasons(source):
     # Diagnostic only. Report all failed predicates for an actual PUSH.
     # Do not change the generated budget weight or the underlying triggers.
     checks = (
@@ -169,8 +169,9 @@ def hold_reasons():
         ("other_material", "sh166_alloy = no"),
         ("saving", "has_country_flag = sh166_save"),
         ("cooldown", "has_country_flag = sh166_rest"),
-        ("refit", "OR = { " + " ".join("has_country_flag = sh_refit28_" + name
-                   for name in ("build", "upgrade", "due", "watch", "loss")) + " }"),
+        # Build and upgrade are already named by sh190_safety below.
+        *(("sh_refit28_"+name, "has_country_flag = sh_refit28_"+name)
+          for name in ("due", "watch", "loss")),
         ("response", "has_country_flag = sh_mask121_response"),
         ("other_navy", "stellarai_alloy_navy = no"),
         ("unmanaged", "stellarai_managed_empire = no"),
@@ -178,11 +179,36 @@ def hold_reasons():
         ("economy", "stellarai_economic_crisis = yes"),
         ("wartime", "stellarai_war_fleet_push = yes"),
         ("alarm", "sh128_alarm = yes"),
-        ("expired_plan", "sh166_push_live = no"),
+        ("floor", "sh166_floor = no"),
+        ("yard", "sh150_muster_yard = no"),
+        *(("motive_"+label, sole_live(live)+" sh166_still = no")
+          for live, _, label in PURPOSES),
     )
-    return "\n".join('                        if = { limit = { ' + rule +
-                     ' } log = "SIHAI169 HOLD ' + label + ' country=[Root.GetName]" }'
-                     for label, rule in checks)
+    def note(label, rule):
+        return ('if = { limit = { '+rule+' } log = "SIHAI169 HOLD '+label+' country=[Root.GetName]" }')
+
+    lines = [note(label, rule) for label, rule in checks]
+    # SAMPLE is managed and non-nomadic. Only explain the civil refusal
+    # when the edge exception failed as well. Failing the exception alone
+    # is normal for an empire which can already afford to build.
+    lines.append("if = { limit = { NOR = { sh_mode30_civil = yes sh166_edge_gap = yes } }")
+    for label, rule in (
+            ("policy_hold", "sh_d35_hold = yes"),
+            ("policy_peace", "sh_peace39_clear = no"),
+            ("policy_missing", "NOT = { has_country_flag = sh_mode30_valid }"),
+            ("policy_mode", "has_country_flag = sh_mode30_valid NOT = { check_variable = { which = sh_mode30 value = 0 } }"),
+            ("policy_task", "sh_task290_live = yes"),
+            ("policy_short", "has_country_flag = sh_stage48_prepare sh_course48_short = yes")):
+        lines.append("    "+note(label, rule))
+    lines.append("}")
+    # Invert the actual domestic vetoes and account checks. Neither section
+    # needs the civil plan or the rejected edge-exception alternatives.
+    for section in ("sh190_safety", "sh190_income"):
+        lines.append("if = { limit = { "+section+" = no }")
+        lines.extend("    "+line.replace("SIHAI168 FAIL ", "SIHAI169 HOLD ")
+                     for line in _gates(source, None, section=section))
+        lines.append("}")
+    return "\n".join(" "*24+line for line in lines)
 
 
 APPROVAL = """
@@ -264,7 +290,7 @@ SAMPLE = """
                     if = {
                         limit = { has_country_flag = sh166_push }
                         log = "SIHAI NATIVE PUSH1 country=[Root.GetName]"
-""" + hold_reasons() + """
+HOLD_REASONS
                     }
                     if = {
                         limit = {
@@ -332,6 +358,10 @@ def observer_scripts(source):
                  "common/scripted_triggers/sihai_reserve166.txt"):
         require(compact(read(mod, name)) == compact(read(ROOT / "mod/sihai", name)),
                 "Review reserve rules: " + name)
+    plan = "common/scripted_triggers/sihai_plan.txt"
+    require(compact(block(read(mod, plan), "sh_mode30_civil")) ==
+            compact(block(read(ROOT / "mod/sihai", plan), "sh_mode30_civil")),
+            "Review the civil mandate in the observer")
     # compact() masks quoted log strings, including scripted-effect escapes.
     effects = read(mod, EFFECTS)
     require(effects == read(ROOT / "mod/sihai", EFFECTS),
@@ -402,6 +432,8 @@ def fresh_session(start, run_id):
 
 
 def overrides(events, effects, start_events, run_id):
+    reasons = hold_reasons(read(ROOT / "mod/sihai", "common/scripted_triggers/sihai_reserve166.txt"))
+    probe = SAMPLE.replace("HOLD_REASONS", reasons).replace(RUN_MARKER, "shrun_" + run_id)
     # Both reviewed immediate blocks end immediately before the event brace.
     # War entry revokes through sh166_end. A deferred alert goes back
     # through .16601 and must not create another independent sample.
@@ -436,7 +468,7 @@ def overrides(events, effects, start_events, run_id):
                    else "limit={has_country_flag=sh166_savesh166_ready=yes}sh166_release=yes")
         require(logic.count("sh166_release=yes") == 1 and release in logic,
                 "Review release in " + key)
-        sample = SAMPLE.replace(RUN_MARKER, "shrun_" + run_id)
+        sample = probe
         if key == "sihaiwater.16602":
             require(logic.count("sh166_end=yes") == 3 and
                     "NOT={has_country_flag=sh166_deadline}" in logic and

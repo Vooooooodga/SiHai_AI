@@ -84,6 +84,20 @@ sh_assess_visible = {
             remove_country_flag = sh166_blind@from
             remove_country_flag = sh166_human@from
         }
+        # An industry or fleet trend was inconclusive at selection. On
+        # a later independent comparison, only a real military threat
+        # may use that same slot. Never extend it or close a paid inquiry.
+        else_if = {
+            limit = {
+                sh196_selected_watch = yes
+                timed_flag_days_left = { flag = sh166_watch value < 385 }
+                sh193_reserved = no
+                NOR = { has_country_flag = sh166_save has_country_flag = sh166_push }
+                from = { sh166_contact = yes sh166_danger = yes }
+            }
+            log = "SIHAI166 ESCALATE country=\\[Root.GetName] target=\\[From.GetName]"
+            sh166_report = yes
+        }
     }
 }
 

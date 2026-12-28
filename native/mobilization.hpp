@@ -117,7 +117,8 @@ constexpr const char* changed(Veto veto) noexcept {
     }
 }
 
-// Additional unconditional country-flag exclusions in sh190_safety.
+// Additional unconditional country-flag exclusions in sh190_safety and
+// both sh166_room paths for a managed, non-nomadic empire.
 // The refit checks already belong to conflicts. Dynamic conditions such
 // as yard ownership, peer identity and affordability stay in the script.
 inline constexpr std::string_view priorityFlags[]{
@@ -125,13 +126,22 @@ inline constexpr std::string_view priorityFlags[]{
     "sh_trend_ports", "sh_trend_patrol", "sh_dispatch28_fund", "sh_mask80_orders",
     "sh_mask99_standby", "sh_mask45_surge", "sh_mask45_buffer", "sh_stage48_recover",
     "sh_stage48_defend", "sh_after_war", "sh_joint_reserve", "sh_supply_call",
-    "sh_hazard", "sh_front41_build", "sh_war39_rebuild", "sh_posture42_hold"
+    "sh_hazard", "sh_front41_build", "sh_war39_rebuild", "sh_posture42_hold",
+    // sh_special_danger. sh_hit_crisis also fails sh_peace39_clear.
+    "sh_alarm", "sh_hit_crisis", "sh_hit_raid", "sh_fire_crisis", "sh_fire_raid",
+    "sh_home_breached", "sh_ground_alert", "sh_mode30_rebuild"
 };
+static_assert([] {
+    for (auto flag : priorityFlags)
+        if (flag.size() > 22 || !flag.starts_with("sh_")) return false;
+    return true;
+}());
 
 struct Context {
     bool start{}, campaign{}, retired{}, paused{}, priority{};
     bool alert{}, watching{}, cast{}, exposed{}, edge{};
     bool selectedAI{}, selectedPlayer{}, secondWindow{};
+    bool modeValid{}, planLive{}, midpoint{}, committed{};
 
     // The script binds a single A/B selection to its controller. These
     // local witnesses cannot identify a foreign empire or read its data.
@@ -147,6 +157,10 @@ struct Context {
         else if (name == "sh_retired" || name == "sihai_l3_initial_ai" ||
                  name == "sihai_l4_initial") retired = true;
         else if (name == "sh190_wait" || name == "sh166_rest") paused = true;
+        else if (name == "sh_mode30_valid") modeValid = true;
+        else if (name == "sh_plan_live") planLive = true;
+        else if (name == "sh_plan_midpoint") midpoint = true;
+        else if (name == "sh_task290_active" || name == "sh_n71_committed") committed = true;
         else if (name == "sh166_alert") alert = true;
         else if (name == "sh166_watch") watching = true;
         else if (name == "sh192_selected_ai") selectedAI = true;
@@ -169,7 +183,10 @@ struct Context {
     [[nodiscard]] constexpr Veto veto(Purpose purpose) const noexcept {
         if (!start || !campaign || retired) return Veto::campaign;
         if (paused) return Veto::pause;
-        if (priority) return Veto::priority;
+        // sh_mode30_civil and sh166_edge_gap both exclude sh_task290_live.
+        // A single lingering project flag cannot establish that conjunction.
+        // The actual sh_mode30 variable remains a script-side check.
+        if (priority || !modeValid || (committed && planLive && midpoint)) return Veto::priority;
         switch (purpose) {
             case Purpose::response:
                 if (!alert || watching) return Veto::alert;

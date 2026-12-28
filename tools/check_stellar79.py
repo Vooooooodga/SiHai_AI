@@ -422,21 +422,29 @@ def check_fleet_evidence(route, budgets):
              'remove_country_flag = sh166_alert@from remove_country_flag = sh166_alert')
     # A blind watch may be answered before a spy is posted. Only the
     # original observer can refer the fresh reading, never both channels.
-    contains(one(alert, 'sh193_question'),
+    contains(one(alert, 'sh196_selected_watch'),
              'exists = from has_country_flag = sh166_watch has_country_flag = sh166_watch@from '
-             'has_country_flag = sh166_blind@from NOT = { has_country_flag = sh166_alert }',
+             'NOT = { has_country_flag = sh166_alert }',
              'is_neighbor_of = from sh_observer28_pair = { PEER = from } from = { sh166_chosen = yes }')
+    contains(one(alert, 'sh193_question'),
+             'sh196_selected_watch = yes has_country_flag = sh166_blind@from')
     contains(one(alert, 'sh193_reserved'),
              'OR = { has_country_flag = sh120_contact@from has_country_flag = sh189_follow@from '
              'has_country_flag = sh_returned@from has_country_flag = sh_probe28_complete@from sh_own_operation = yes }')
-    need('sh166_blind' not in one(age,'sh_date_assessment') and assess.count('sh166_report') == 1
+    need('sh166_blind' not in one(age,'sh_date_assessment') and assess.count('sh166_report') == 2
          and assess.index('remove_country_flag = sh166_alert@from') < assess.index('sh193_question')
          < assess.index('sh166_report') < assess.index('remove_country_flag = sh166_blind@from')
+         < assess.index('sh196_selected_watch') < assess.rindex('sh166_report')
          and follow.index('sh166_report') < follow.index('remove_country_flag = sh120_contact@from'),
          'Keep the selection and operation identity through defence review')
     contains(assess, 'limit = { has_country_flag = sh166_blind@from } '
              'if = { limit = { sh193_question = yes sh193_reserved = no }',
              'sh166_report = yes remove_country_flag = sh166_watch } remove_country_flag = sh166_watch@from')
+    contains(assess,
+             'remove_country_flag = sh166_human@from } else_if = { limit = { sh196_selected_watch = yes '
+             'timed_flag_days_left = { flag = sh166_watch value < 385 } sh193_reserved = no '
+             'NOR = { has_country_flag = sh166_save has_country_flag = sh166_push } '
+             'from = { sh166_contact = yes sh166_danger = yes } }')
     contains(one(warnings,'sh166_assess'),
              'country_event = { id = sihaiwater.16605 days = 120 scopes = { from = prev } }')
     look = event(CORE, 'sihaiwater.16605')

@@ -202,6 +202,28 @@ def script_counts(root, issues, probes=None, runs=None, schema=None):
     return counts, holds, pushes
 
 
+def script_hold_summary(pushes):
+    """Count decisions at sample time, independently of subsequent withdrawals."""
+    counts = Counter()
+    held = concurrent = legacy = legacy_only = 0
+    for push in pushes:
+        if push["state"] != "held":
+            continue
+        held += 1
+        checks = set(push["failed_checks"])
+        # Older overlays emitted this for any failure of sh166_push_live,
+        # often alongside a specific HOLD. It does not establish expiry.
+        if "expired_plan" in checks:
+            checks.remove("expired_plan")
+            legacy += 1
+            legacy_only += not checks
+        counts.update(sorted(checks))
+        concurrent += len(checks) > 1
+    return {"held_pushes": held, "by_check": dict(sorted(counts.items())),
+            "multiple_specific_checks": concurrent,
+            "legacy_push_live_failed": legacy, "legacy_only": legacy_only}
+
+
 def outstanding(script, probes, rows, issues):
     """Reconcile an explicitly closed slot only if no native row contests it.
 
@@ -771,6 +793,7 @@ def report(root):
         "pending_domestic_pair_samples": samples,
         "batch_pending_pair_sum_including_unprobed": sum(b["original_pairs"] for b in batches.values()),
         "script_hold_lines": holds, "script_push_samples": pushes,
+        "script_hold_summary": script_hold_summary(pushes),
         "script_paused_saves": [{k: p[k] for k in ("tick", "slot", "script_name", "after_idle")}
                                 for p in probes if p["paused_save"]],
         "planner": receipt, "domestic_log_lines": domestic,

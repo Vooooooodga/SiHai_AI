@@ -257,6 +257,7 @@ END {
   if (/Log trigger, .*\. SIHAI166 WEIGH country=.+ target=./) note132["watchReads"]++
   if (/Log effect, .*\. SIHAI166 REVIEW [a-z_]+ country=.+ target=./) note132["review166"]++
   if (/Log effect, .*\. SIHAI166 SIGHT country=.+ target=./) note132["sight166"]++
+  if (/Log effect, .*\. SIHAI166 ESCALATE country=.+ target=./) note132["escalate166"]++
   if (/Log effect, .*\. SIHAI166 LOOK reserved country=.+ target=./) note132["reserved193"]++
   if (/Log effect, .*\. SIHAI166 LOOK unknown country=.+ target=./) note132["unknown193"]++
   if (/Log effect, .*\. SIHAI166 LOOK incomparable country=.+ target=./) note132["incomparable193"]++
@@ -661,6 +662,8 @@ END {
       printf "缺报关注后第 120 天未独立复议　已有调查或回执 %d，仍缺有效军情 %d，无法比较军力 %d。\n",note132["reserved193"],note132["unknown193"],note132["incomparable193"]
     if (note132["sight166"])
       printf "缺报关注期间，本国可见军力触发复议 %d 次，不代表谍报结案。逐次配对见调查与派遣。\n",note132["sight166"]
+    if (note132["escalate166"])
+      printf "已关注邻国的新军情触发威胁复议 %d 次。是否进入储备或动员见调查与派遣。\n",note132["escalate166"]
     if (note132["review166"] || note132["reopen166"] || note132["follow166"] || note132["save166"] || note132["push166"])
       printf "各来源防御复议 %d，直接交预算评议 %d，月检重新提交警戒 %d。复议及月检合计回读具名储备 %d、直接动员 %d。防御储备转动员回读 %d（含月检和购后复核）。不能当作订单。\n",note132["review166"],note132["refer166"],note132["reopen166"],note132["save166"],note132["push166"],note132["follow166"]
     if (note132["reuse166"] || note132["clear166"])

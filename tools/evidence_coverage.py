@@ -124,7 +124,7 @@ def _gaps(rows, intel):
 
 
 _MOBILIZATION = re.compile(
-    r'SIHAI166 (WATCH|ALERT|SIGHT|REUSE|RETURN|REBIND|CLEAR|WEIGH|PROBE|INQUIRY|CLUE (?:local_loss|race|fleet|industry|unknown|stale|pressure)|MOTIVE (?:response|hidden|frontier)|'
+    r'SIHAI166 (WATCH|ALERT|SIGHT|ESCALATE|REUSE|RETURN|REBIND|CLEAR|WEIGH|PROBE|INQUIRY|CLUE (?:local_loss|race|fleet|industry|unknown|stale|pressure)|MOTIVE (?:response|hidden|frontier)|'
     r'LOOK (?:reserved|unknown|incomparable)|REVIEW [a-z_]+|REOPEN|HANDOFF (?:save|push)|FOLLOW push|DEFER (?:blocked|horizon|frontier_horizon)|(?:WAIT|DEFER) priority|'
     r'WAIT (?:yard|income|both)|RESUME save|RETAIN (?:save|push)|'
     r'PATH [a-z_]+|STOP (?:changed|timeout|floor|war|sync|capacity|yard|motive|state|shortage)|GAP|SAVE|PUSH|END|READ (?:save|push))'
@@ -468,6 +468,7 @@ def _mobilization(rows, observed):
         'WATCH':'观察', 'ALERT':'警戒', 'SAVE':'储备', 'PUSH':'动员', 'END':'结束',
         'PROBE':'同一对象已启动调查',
         'SIGHT':'本国可见军力触发复议',
+        'ESCALATE':'原有关注转为威胁复议',
         'LOOK reserved':'已有调查或回执',
         'LOOK unknown':'仍缺有效军情',
         'LOOK incomparable':'仍无法比较军力',
@@ -530,7 +531,7 @@ def _mobilization(rows, observed):
             invalid += 1
             continue
         action, country, target = match.groups()
-        directed = action.startswith(('WATCH', 'ALERT', 'SIGHT', 'LOOK ', 'REUSE', 'RETURN', 'REBIND', 'CLEAR', 'WEIGH', 'PROBE', 'INQUIRY', 'CLUE ', 'PATH ',
+        directed = action.startswith(('WATCH', 'ALERT', 'SIGHT', 'ESCALATE', 'LOOK ', 'REUSE', 'RETURN', 'REBIND', 'CLEAR', 'WEIGH', 'PROBE', 'INQUIRY', 'CLUE ', 'PATH ',
                                       'REVIEW ', 'REOPEN', 'HANDOFF ', 'FOLLOW '))
         if (action not in labels or directed != bool(target) or target == country or
                 any(name.strip() != name or name in ('不明帝国', 'Unknown Empire', '<gone>') or
@@ -577,6 +578,8 @@ def _mobilization(rows, observed):
     decisions = [f'{labels[k]} {totals[k]}' for k in labels if k.startswith('REVIEW ') and totals[k]]
     if totals['SIGHT']:
         out.append(f"缺报关注期间，本国可见军力触发复议 {totals['SIGHT']} 次，不代表谍报结案。配对结果见调查与派遣。")
+    if totals['ESCALATE']:
+        out.append(f"已关注邻国的新军情触发威胁复议 {totals['ESCALATE']} 次。是否进入储备或动员见调查与派遣。")
     if decisions:
         out.append('防御复议（各来源合计）　'+'，'.join(decisions)+'。')
     if totals['RETURN']:

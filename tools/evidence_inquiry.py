@@ -436,7 +436,7 @@ def probe_followups(rows, sight_notes=None):
                 ambiguous.add(pair)
             probes[pair].append(((day,i),phase))
         elif msg.startswith('SIHAI166 '):
-            m = re.fullmatch(r'SIHAI166 (REVIEW \w+|HANDOFF \w+|ALERT|REUSE|RETURN|REBIND|SIGHT) country=([^=]+) target=([^=]+)', msg)
+            m = re.fullmatch(r'SIHAI166 (REVIEW \w+|HANDOFF \w+|ALERT|REUSE|RETURN|REBIND|SIGHT|ESCALATE) country=([^=]+) target=([^=]+)', msg)
             if m:
                 key = ((m[2].strip(),m[3].strip()),day)
                 if m[1].startswith('REVIEW '):
@@ -447,8 +447,8 @@ def probe_followups(rows, sight_notes=None):
                     reused[key].append(i)
                 elif m[1] in ('RETURN', 'REBIND'):
                     selections[key].append((i, m[1]))
-                elif m[1] == 'SIGHT':
-                    sights[key].append(i)
+                elif m[1] in ('SIGHT', 'ESCALATE'):
+                    sights[key].append((i, m[1]))
                 else:
                     handoffs[key].append(i)
     # A direct reading has no SIHAI120 terminal marker. Stop at its own
@@ -461,14 +461,18 @@ def probe_followups(rows, sight_notes=None):
                 sight_notes.append('可见军力复议对象不明，未配对。')
                 continue
             note = ''
+            first, kind = starts[0]
+            label = '原有关注转为威胁复议' if kind == 'ESCALATE' else '可见军力复议'
+            if len(starts) != 1:
+                label = '同日多次军力复议'
             if (len(starts) == len(reviews[key]) == 1 and not selections[key] and not reused[key]
-                    and rows[starts[0]][1] == f'SIHAI166 SIGHT country={actor} target={peer}'):
+                    and rows[first][1] == f'SIHAI166 {kind} country={actor} target={peer}'):
                 j, reason = reviews[key][0]
-                if j == starts[0]+1+alerts[key]:
+                if j == first+1+alerts[key]:
                     end = handoffs[key][0]+1 if reason == 'referred' and handoffs[key] else j+1
                     note = _probe_decision(rows, (actor, peer), day, (j, reason), end,
                                            len(handoffs[key]), alerts[key])
-            sight_notes.append(f'{actor} → {peer}　{_date(day)} 可见军力复议，'+(note or '记录缺失或有歧义，未配对'))
+            sight_notes.append(f'{actor} → {peer}　{_date(day)} {label}，'+(note or '记录缺失或有歧义，未配对'))
     out = {}
     for pair, events in probes.items():
         if (pair in ambiguous or len(pair) != 2 or pair[0] == pair[1] or
@@ -487,7 +491,7 @@ def probe_followups(rows, sight_notes=None):
             review = reviews[pair,day][0]
             origin = review[0]-1-alerts[pair,day]
             if (origin >= 0 and rows[origin][0] == day and
-                    rows[origin][1].startswith('SIHAI166 SIGHT')):
+                    rows[origin][1].startswith(('SIHAI166 SIGHT', 'SIHAI166 ESCALATE'))):
                 # Even a damaged or contradictory address prevents attribution.
                 continue
             late = selections[pair,day]
