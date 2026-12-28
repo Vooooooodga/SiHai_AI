@@ -99,7 +99,7 @@ END {
   if(!(core && stellar && cco)) { print "尚未确认三项注册，请先不要进局。"; exit 1 }
 }' "$logs/setup.log" || result=1
 /usr/bin/awk '
-/\[[0-9]+\.[0-9]+\.[0-9]+\] Log effect, .*\. SIHAI[0-9]* / || /\[[0-9]+\.[0-9]+\.[0-9]+\] Log trigger, .*\. SIHAI((97|155|166|197) READ|166 WEIGH) / {
+/\[[0-9]+\.[0-9]+\.[0-9]+\] Log effect, .*\. SIHAI[0-9]* / || /\[[0-9]+\.[0-9]+\.[0-9]+\] Log trigger, .*\. SIHAI((97|155|166|197) READ|166 WEIGH|199 EXEMPT) / {
   sub(/\r$/, "")
   match($0, /\[[0-9]+\.[0-9]+\.[0-9]+\] Log (effect|trigger),/)
   day=substr($0,RSTART+1,RLENGTH-1); sub(/\].*/, "", day)
@@ -204,6 +204,21 @@ END {
     checks131[key131]++
   }
   if (!segment) next
+  if (/Log effect, .*\. SIHAI199 HULL completed country=./) note132["hulls199"]++
+  if (/Log effect, .*\. SIHAI199 REFRESH (requested|expired|ineligible|priority) country=[^=]+$/ ||
+      /Log trigger, .*\. SIHAI199 EXEMPT (ordinary|machine|militant) country=[^=]+$/) {
+    actor199=$0
+    sub(/^.*\. SIHAI199 /,"",actor199)
+    action199=actor199
+    sub(/ country=.*/,"",action199)
+    sub(/^.* country=/,"",actor199)
+    if (action199 ~ /^EXEMPT /) action199="EXEMPT"
+    if (actor199 !~ /[][]/ && actor199 !~ /^(Unknown Empire|不明帝国|<gone>)$/ &&
+        !note132["seen199 " action199 SUBSEP day SUBSEP actor199]++) {
+      note132["count199 " action199]++
+      note132["has199"]=1
+    }
+  }
   if (/Log effect, .*\. SIHAI197 (MISS|RETRY) (alloys|food|minerals) country=[^=]+$/ ||
       /Log trigger, .*\. SIHAI197 READ (alloys|food|minerals) country=[^=]+$/) {
     actor197=$0
@@ -661,6 +676,8 @@ END {
 END {
   if (!segment) { print "未记录四海开局或读档，尚无局内行为证据。"; exit }
   if (segment!=1) print "有多个战局起点，不作单局验收。"
+  if (note132["has199"] || note132["hulls199"])
+    printf "动员次日请求重算 %d，过期 %d，资格失效 %d，预算让位 %d。读到合金造舰免降权 %d 个国家日，动员期本国军舰完工 %d 次。各项独立统计，可能含旧订单。\n",note132["count199 REFRESH requested"],note132["count199 REFRESH expired"],note132["count199 REFRESH ineligible"],note132["count199 REFRESH priority"],note132["count199 EXEMPT"],note132["hulls199"]
   if (note132["count197 MISS"] || note132["count197 RETRY"] || note132["count197 READ"])
     printf "储备到期未达标并记下经验 %d，后续储备采用经验 %d，读取调整后权重 %d。各项按同国同日去重，读取不代表实际支出。\n",note132["count197 MISS"],note132["count197 RETRY"],note132["count197 READ"]
   if (edition=="1.1.0 RC28" || edition=="1.1.0 RC29") {

@@ -315,3 +315,36 @@ country_event = {
         }
     }
 }
+
+# A one-shot request, never a monthly order. The deadline and live
+# budget must still belong to a just-released push on the following day.
+country_event = {
+    id = sihaiwater.16606
+    hide_window = yes
+    is_triggered_only = yes
+    trigger = { sh_028_active = yes }
+    immediate = {
+        if = {
+            limit = {
+                NAND = {
+                    has_country_flag = sh166_push
+                    has_country_flag = sh166_deadline
+                    timed_flag_days_left = { flag = sh166_deadline value > 148 }
+                }
+            }
+            log = "SIHAI199 REFRESH expired country=[Root.GetName]"
+        }
+        else_if = {
+            limit = { sh166_push_live = no }
+            log = "SIHAI199 REFRESH ineligible country=[Root.GetName]"
+        }
+        else_if = {
+            limit = { sh166_bid_open = no }
+            log = "SIHAI199 REFRESH priority country=[Root.GetName]"
+        }
+        else = {
+            log = "SIHAI199 REFRESH requested country=[Root.GetName]"
+            run_ai_strategic_data = yes
+        }
+    }
+}

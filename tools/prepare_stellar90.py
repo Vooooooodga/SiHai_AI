@@ -178,26 +178,38 @@ def trend_ports(source):
     return source.replace(entry, entry.replace(weight, weight[:-1]+extra+'}'))
 
 
-def muster_expansion(weight):
-    """Suspend only the colony discount on an active alloy fleet muster."""
+EXPANSION_OPPORTUNITY = 'NOT = { stellarai_opportunity_ready = yes }'
+MUSTER_EXEMPT = 'NAND = { stellarai_alloy_navy = yes sh149_muster = yes }'
+
+
+def expansion_discounts(weight, *, with_muster):
+    """Read the same three Stellar rows at both stages of collection assembly."""
     phase = 'stellarai_expansion_phase=yes'
-    opportunity = 'NOT = { stellarai_opportunity_ready = yes }'
-    exempt = 'NAND = { stellarai_alloy_navy = yes sh149_muster = yes }'
+    tail = compact((MUSTER_EXEMPT if with_muster else '')+EXPANSION_OPPORTUNITY)
     pressure = 'NOT={stellarai_militant_pressure=yes}'
     rules = (
         ('', 'is_machine_empire=no'+pressure),
         ('machine_', 'is_machine_empire=yesNOT={has_valid_civic=civic_machine_terminator}'+pressure),
         ('militant_', 'OR={has_valid_civic=civic_machine_terminatorstellarai_militant_pressure=yes}'),
     )
-    need(compact(weight).count(phase) == len(rules) and 'sh149_' not in masked(weight),
+    need(compact(weight).count(phase) == len(rules) and
+         (with_muster or 'sh149_' not in masked(weight)),
          'Review Stellar expansion ship discounts')
+    discounts = {}
     for variant, condition in rules:
         factor = '@stellarai_expansion_'+variant+'ship_factor'
         modifier = block(weight, r'modifier(?=\s*=\s*\{\s*factor\s*=\s*'+factor+r'\b)')
-        expected = 'modifier={factor='+factor+phase+condition+compact(opportunity)+'}'
-        need(compact(modifier) == expected and modifier.count(opportunity) == 1,
+        expected = 'modifier={factor='+factor+phase+condition+tail+'}'
+        need(compact(modifier) == expected and modifier.count(EXPANSION_OPPORTUNITY) == 1,
              'Review Stellar ship discount '+factor)
-        guarded = modifier.replace(opportunity, exempt+'\n\t\t\t'+opportunity)
+        discounts[variant.rstrip('_') or 'ordinary'] = modifier
+    return discounts
+
+
+def muster_expansion(weight):
+    """Suspend only the colony discount on an active alloy fleet muster."""
+    for modifier in expansion_discounts(weight, with_muster=False).values():
+        guarded = modifier.replace(EXPANSION_OPPORTUNITY, MUSTER_EXEMPT+'\n\t\t\t'+EXPANSION_OPPORTUNITY)
         weight = weight.replace(modifier, guarded, 1)
     return weight
 

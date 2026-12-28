@@ -560,6 +560,100 @@ def _reserve_retries(rows, observed):
     return out
 
 
+def _push_refresh(rows, reserve):
+    """Keep raw read order: the first read of the day may precede the request."""
+    if not any(msg.startswith('SIHAI199 ') for _, msg in rows):
+        return []
+    trace = defaultdict(list)
+    invalid = observers = 0
+    for i, (day, msg) in enumerate(rows):
+        if msg == 'SIHAI199 OBS ready':
+            observers += 1
+            continue
+        if not msg.startswith(('SIHAI199 ', 'SIHAI166 READ push ')):
+            continue
+        m = re.fullmatch(r'(?:SIHAI199 (REFRESH (?:requested|expired|ineligible|priority)|'
+                         r'HULL completed|EXEMPT (?:ordinary|machine|militant))|SIHAI166 READ push) country=([^\[\]=\x00-\x1f]+)', msg)
+        if not m or m[2].strip() != m[2] or m[2] in ('不明帝国', 'Unknown Empire', '<gone>'):
+            invalid += msg.startswith('SIHAI199 ')
+            continue
+        trace[m[2]].append((i, m[1] or 'READ push'))
+    counts, exemptions = Counter(), defaultdict(set)
+    reads, same_day, detached = set(), set(), set()
+    delivered = set()
+    if observers > 1:
+        return ['本局动员观察标记重复，不按国名关联重算、求值与完工。']
+    if not trace and not invalid and not any(
+            action == 'PUSH' for events in reserve.values() for _, action in events):
+        return []
+    for name in sorted(trace.keys() | reserve.keys()):
+        events = trace[name]
+        events.extend((i, a) for i,a in reserve.get(name, ())
+                      if a in ('PUSH', 'SAVE', 'END') or a.startswith(('MOTIVE ', 'STOP ')))
+        pushes = Counter(rows[i][0] for i,a in events if a == 'PUSH')
+        decisions = Counter(rows[i][0] for i,a in events if a.startswith('REFRESH '))
+        for day, n in pushes.items():
+            if not decisions[day+1]:
+                counts['pending' if rows[-1][0] <= day+1 else 'missing'] += n
+        opened = request = previous_push = None
+        for i, action in sorted(events):
+            day = rows[i][0]
+            if action.startswith('REFRESH '):
+                request = None
+                if opened == day-1 and decisions[day] == 1:
+                    counts[action.split()[1]] += 1
+                    if action == 'REFRESH requested':
+                        request = i
+                else:
+                    counts['unmatched'] += 1
+            elif action == 'HULL completed':
+                # Count a launch only after a real observed budget read,
+                # never an earlier ship on the same day or in another plan.
+                counts['hulls'] += 1
+                if request in reads and day-opened < 150:
+                    delivered.add(request)
+            elif action == 'READ push' or action.startswith('EXEMPT '):
+                if request is not None and day-opened < 32:
+                    if action == 'READ push':
+                        reads.add(request)
+                        if day == rows[request][0]:
+                            same_day.add(request)
+                    else:
+                        exemptions[request].add(action.split()[1])
+                elif action.startswith('EXEMPT '):
+                    detached.add((day, name))
+            else:
+                # A new motive, SAVE, STOP or END closes this observation.
+                request = None
+                opened = None
+                if action == 'PUSH':
+                    if pushes[day] == 1 and (previous_push is None or day-previous_push >= 180):
+                        opened = day
+                    previous_push = day
+                elif action == 'END' or action.startswith('STOP '):
+                    previous_push = None
+    out = [f"同国动员次日核对　请求战略重算 {counts['requested']} 次，已过期 {counts['expired']} 次，"
+           f"条件失效 {counts['ineligible']} 次，预算让位 {counts['priority']} 次。"
+           f"未能唯一配对的复核 {counts['unmatched']} 条，格式或身份不明 {invalid} 条。"]
+    if counts['pending'] or counts['missing']:
+        out.append(f"未见次日复核的动员中，记录尚未越过复核日 {counts['pending']} 次，"
+                   f"已过复核日 {counts['missing']} 次。无法仅凭缺失判断原因。")
+    if not observers:
+        out.append("未见本局动员观察标记，无法判断扩张降权、造舰预算求值或军舰完工。")
+        return out
+    if counts['requested'] or detached:
+        kinds = Counter(next(iter(s)) if len(s) == 1 else 'mixed' for s in exemptions.values())
+        out.append(f"动员开始后的首 32 天内，请求后读到造舰预算 {len(reads)} 笔（其中请求当天 {len(same_day)} 笔），"
+                   f"读到扩张期合金豁免 {len(exemptions)} 笔"
+                   f"（普通 {kinds['ordinary']}、智械 {kinds['machine']}、强硬 {kinds['militant']}、多类 {kinds['mixed']}），"
+                   f"两者均有 {len(reads.intersection(exemptions))} 笔。每个计划只计一次，未配对豁免按同国同日计 {len(detached)} 条。"
+                   "请求不能证明引擎已重算，求值可能来自预览，不能证明已经下单造舰。")
+    if counts['hulls'] or reads:
+        out.append(f"动员期观察到本国军舰完工 {counts['hulls']} 次。有 {len(delivered)} 个计划依次出现"
+                   "次日重算请求、造舰预算求值和期内完工。旧订单也可能在此时完工。")
+    return out
+
+
 def _mobilization(rows, observed):
     """Keep directed evidence and domestic decisions separate, even on the same day."""
     labels = {
@@ -657,6 +751,7 @@ def _mobilization(rows, observed):
             track.append((day, day, action, target, 1))
     lots = reserve_lots(rows)
     lots.extend(_reserve_retries(rows, observed))
+    lots.extend(_push_refresh(rows, reserve))
     if not histories and not invalid:
         return ['动员跟踪　未见具名计划记录，无法判断是否启用或触发。'] + lots
 

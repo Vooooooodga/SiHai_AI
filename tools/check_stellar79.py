@@ -267,6 +267,17 @@ def check_fleet_evidence(route, budgets):
                  ' sh166_'+material+' = yes } sh197_shortfall'+args)
     contains(one(release, 'sh166_end'), 'sh197_clear_run = yes')
     contains(one(release, 'sh166_release'), compact(one(release, 'sh197_clear_run')))
+    contains(one(release, 'sh166_release'), 'country_event = { id = sihaiwater.16606 days = 1 }')
+    refresh = event(CORE, 'sihaiwater.16606')
+    refresh_body = compact(one(refresh, 'immediate'))
+    need(compact(one(refresh, 'trigger')) == 'sh_028_active = yes'
+         and release.count('id = sihaiwater.16606') == 1
+         and refresh_body.count('run_ai_strategic_data = yes') == 1
+         and all(key not in refresh_body for key in ('country_event', 'set_timed_country_flag',
+                                                       'sh166_release', 'sh166_assess')),
+         'A strategic refresh cannot renew, redirect or reissue a release')
+    contains(refresh_body, 'timed_flag_days_left = { flag = sh166_deadline value > 148 }',
+             'sh166_push_live = no', 'sh166_bid_open = no')
     contains(opening, 'limit = { sh166_ready = yes } sh166_release = yes sh197_forget = yes')
     contains(one(release, 'sh197_start'), 'sh197_forget = yes')
     contains(one(event(CORE, 'sihaiwater.16603'), 'immediate'),

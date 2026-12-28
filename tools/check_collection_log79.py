@@ -8,8 +8,8 @@ import re
 
 # A trigger is never evidence of a completed effect. Only accept the
 # dedicated read marker from a trigger, not a general event or receipt.
-EFFECT = re.compile(r'\[(\d+)\.(\d+)\.(\d+)\] Log (?:effect, .*?\. (?!SIHAI(?:97 READ|166 (?:READ|WEIGH)|197 READ) )|'
-                    r'trigger, .*?\. (?=SIHAI(?:(?:97|155|166|197) READ|166 WEIGH) ))(SIHAI(?:\d+)? .+)$')
+EFFECT = re.compile(r'\[(\d+)\.(\d+)\.(\d+)\] Log (?:effect, .*?\. (?!SIHAI(?:97 READ|166 (?:READ|WEIGH)|197 READ|199 EXEMPT) )|'
+                    r'trigger, .*?\. (?=SIHAI(?:(?:97|155|166|197) READ|166 WEIGH|199 EXEMPT) ))(SIHAI(?:\d+)? .+)$')
 WORKSHOP = re.compile(
     r'\[dlc\.cpp:1847\]: Could not find files for mod:\s+.*[/\\]steamapps[/\\]workshop'
     r'[/\\]content[/\\]281990[/\\]\d+[/\\]?\s*$', re.I)
@@ -30,7 +30,13 @@ def ship_targets(messages):
     """Report observations independently. Sample windows can cross a reload."""
     seen = Counter()
     reads = Counter()
+    exemptions = Counter()
     for msg in messages:
+        if msg.startswith('SIHAI199 EXEMPT '):
+            mark = re.fullmatch(r'SIHAI199 EXEMPT (ordinary|machine|militant) country=([^\[\]=\x00-\x1f]+)', msg)
+            if mark and mark[2].strip() == mark[2] and mark[2] not in ('不明帝国','Unknown Empire','<gone>'):
+                exemptions[mark[1]] += 1
+            continue
         read = re.fullmatch(r'SIHAI155 READ (intel|commit|refit|share|min|patrol|ports)_([a-z0-9_]+) country=.+', msg)
         if read:
             reads[read[1]] += 1
@@ -62,6 +68,10 @@ def ship_targets(messages):
             lines.append(f'{label}，读到目标基数为二 {samples} 次，在观察期内首次看到完工 {deliveries} 次{detail}。')
     if lines:
         lines.append('数量目标是当时的取值。观察可能跨读档或尚未结束，完工可能来自旧订单，无法据此断定由四海下单。')
+    if exemptions:
+        lines.append('动员期间免除扩张期合金造舰折扣的求值记录，普通 %d 行、机械 %d 行、激进 %d 行。'
+                     '可能重复或来自预览，不能证明实际支出。'
+                     % tuple(exemptions[k] for k in ('ordinary','machine','militant')))
     return lines
 
 
@@ -782,7 +792,7 @@ def last_campaign(game, version, edition=None):
         elif probe_records and probe_records[-1][1]:
             probe_records.append((date,''))
         if message.startswith(('SIHAI156 JOIN ', 'SIHAI156 REFIT ', 'SIHAI FRONT entered ', 'SIHAI FRONT national hull lost ', 'SIHAI142 NAVY ', 'SIHAI143 NAVY ',
-                               'SIHAI157 MUSTER ', 'SIHAI155 READ ', 'SIHAI152 REFIT ', 'SIHAI153 ', 'SIHAI151 RELIEF ', 'SIHAI149 NAVY ', 'SIHAI149 PURCHASE ', 'SIHAI150 DELIVERY ', 'SIHAI150 PREFLIGHT ', 'SIHAI150 FRONTIER ', 'SIHAI ARM own launch during watch ', 'SIHAI MUSTER own launch observed ',
+                               'SIHAI157 MUSTER ', 'SIHAI155 READ ', 'SIHAI199 EXEMPT ', 'SIHAI152 REFIT ', 'SIHAI153 ', 'SIHAI151 RELIEF ', 'SIHAI149 NAVY ', 'SIHAI149 PURCHASE ', 'SIHAI150 DELIVERY ', 'SIHAI150 PREFLIGHT ', 'SIHAI150 FRONTIER ', 'SIHAI ARM own launch during watch ', 'SIHAI MUSTER own launch observed ',
                                'SIHAI141 STATION ', 'SIHAI141 REFIT ', 'SIHAI139 FOOD ', 'SIHAI139 REFIT ', 'SIHAI137 REFIT ', 'SIHAI137 DEFER ', 'SIHAI REFIT ', 'SIHAI FRONT late launch cleared warning ',
                                'SIHAI85 PEACE ', 'SIHAI PEACE ', 'SIHAI WAR repeated home loss ')):
             war_records.append((date, message))

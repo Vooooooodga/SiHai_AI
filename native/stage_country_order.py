@@ -439,13 +439,26 @@ def overrides(events, effects, start_events, run_id):
     # through .16601 and must not create another independent sample.
     entries = list(event_spans(events))
     expected = ("sihaiwater.16601", "sihaiwater.16602", "sihaiwater.16603", "sihaiwater.16604",
-                "sihaiwater.16605")
+                "sihaiwater.16605", "sihaiwater.16606")
     require([(key, kind) for key, kind, _, _ in entries] ==
             [(key, "country_event") for key in expected], "Review country events")
     for key, _, start, end in reversed(entries):
         body = events[start:end]
         immediate = block(body, "immediate")
         logic = compact(immediate)
+        if key == "sihaiwater.16606":
+            # The normal script asks the engine to reconsider its own plans.
+            # Preserve the event unchanged. Never create another native
+            # observation or grant as a side effect of that request.
+            require(compact(block(body, "trigger")) == "trigger={sh_028_active=yes}" and
+                    logic == ("immediate={if={limit={NAND={has_country_flag=sh166_push"
+                              "has_country_flag=sh166_deadline"
+                              "timed_flag_days_left={flag=sh166_deadlinevalue>148}}}log=}"
+                              "else_if={limit={sh166_push_live=no}log=}"
+                              "else_if={limit={sh166_bid_open=no}log=}"
+                              "else={log=run_ai_strategic_data=yes}}"),
+                    "Review one-day strategic refresh")
+            continue
         if key == "sihaiwater.16605":
             # This is an intel refresh, not another native probe or an order.
             require(compact(block(body, "trigger")) ==

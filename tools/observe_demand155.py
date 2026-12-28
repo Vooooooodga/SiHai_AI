@@ -72,11 +72,41 @@ def retry_sites(mod, reserve):
     return sites
 
 
+def expansion_sites(text, life):
+    """Observe only the last veto of each otherwise applicable discount."""
+    from prepare_stellar90 import expansion_discounts
+    weight = block(block(text, 'alloys_expenditure_ships'), 'weight')
+    gate = 'sh166_alloy_push = no'
+    # Five ordinary intel modifiers also use this gate. Never instrument
+    # those, or introduce an exemption into an older player profile.
+    if weight.count(gate) <= 5:
+        return {}
+    variants = (('ordinary',''), ('machine','machine_'), ('militant','militant_'))
+    discounts = [block(weight, r'modifier(?=\s*=\s*\{\s*factor\s*=\s*'
+                       r'@stellarai_expansion_'+variant+r'ship_factor\b)')
+                 for _,variant in variants]
+    sites = {}
+    for (label,_), site in zip(variants, discounts):
+        # The first OR branch preserves the original discount. Only a live
+        # PUSH reaches the second branch. It stays false for either log result.
+        probe = ('OR = { '+gate+' AND = { timed_flag_days_left = { flag = sh166_push value > '
+                 +str(life-32)+' } log = "SIHAI199 EXEMPT '+label+' country=[This.GetName]" always = no } }')
+        original = site.replace(probe, gate)
+        need(original.count(gate) == 1 and original.split(gate)[1].strip() == '}',
+             'Review final expansion exemption '+label)
+        sites[original] = original.replace(gate, probe)
+    clean = '\n'.join(site.replace(gate, '') for site in sites)
+    need(list(expansion_discounts(clean, with_muster=True)) == [label for label,_ in variants],
+         'Review expansion conditions before the mobilization exemption')
+    return sites
+
+
 def check_sites(mod):
     reserve=reserve_sites(mod)
     retries=retry_sites(mod, reserve)
     retry_reads=0
     reserve_reads=0
+    exemptions=0
     expected={'share_'+name for _,hulls in SOURCES.values() for name in hulls}
     expected.update('min_'+name for name in ('colonizer',*(item[0] for item in CAPITAL.values())))
     for tag,materials in (('commit','alloys minerals food'),('intel','alloys minerals food food_base'),
@@ -87,6 +117,15 @@ def check_sites(mod):
     refs=Counter()
     for path in mod.rglob('*.txt'):
         raw=path.read_bytes()
+        if reserve and path == mod/'common/ai_budget/01_alloys_budget.txt':
+            text = raw.decode('utf-8-sig')
+            sites = expansion_sites(text, reserve[path.stem]['push'][1])
+            need(text.count('SIHAI199 EXEMPT ') == len(sites) and
+                 all(text.count(probe) == 1 for probe in sites.values()),
+                 'Missing or misplaced alloy expansion evidence')
+            exemptions = len(sites)
+        else:
+            need(b'SIHAI199 EXEMPT ' not in raw, 'Unexpected expansion evidence '+str(path))
         if b'SIHAI197 READ ' in raw:
             need(path.parent == mod/'common/ai_budget' and path.stem in retries
                  and raw.count(b'SIHAI197 READ ')==1, 'Misplaced reserve retry evidence')
@@ -123,7 +162,9 @@ def check_sites(mod):
                        for key in expected if key.startswith('min_')), 'Repeated or missing ship target reader')
     need(reserve_reads==sum(map(len,reserve.values())),'Missing reserve or mobilization budget read sites')
     need(retry_reads==len(retries), 'Missing reserve retry budget read sites')
-    return len(expected)+reserve_reads+retry_reads
+    current = 'SIHAI199 OBS ready' in (mod/'events/sihai_start.txt').read_text(encoding='utf-8-sig')
+    need(exemptions == (3 if current else 0), 'Review mobilization observer and expansion discounts together')
+    return len(expected)+reserve_reads+retry_reads+exemptions
 
 
 def instrument(mod):
@@ -143,6 +184,9 @@ def instrument(mod):
     ):
         path=common/'ai_budget'/(leaf+'.txt')
         text=path.read_text(encoding='utf-8')
+        if material == 'alloys' and leaf in reserve:
+            for original, probe in expansion_sites(text, reserve[leaf]['push'][1]).items():
+                text = text.replace(original, probe, 1)
         for stage,(marker,life) in reserve.get(leaf,{}).items():
             text=insert(text,marker,stage,(('sh166_'+stage,life),),prefix='SIHAI166')
         if leaf in retries:

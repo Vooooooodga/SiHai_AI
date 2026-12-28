@@ -496,6 +496,37 @@ def trace_duplicate_bid(mod):
         (mod/path).write_text(body.replace(anchor, anchor+witness), encoding='utf-8')
 
 
+def trace_push_delivery(mod, start):
+    # Reuse the real on_ship_built callback. No tally on the country, no
+    # new poll and no inference about who commissioned the completed hull.
+    path = mod/'events/sihai_watch120.txt'
+    text = read(mod, 'events/sihai_watch120.txt')
+    audience = 'OR = { has_country_flag = sh_mask80_cast has_country_flag = sh_any_assessment }'
+    before = '        if = { limit = { owner = { has_country_flag = sh_mask80_cast } } log = "SIHAI120 NAVY built'
+    marker = 'log = "SIHAI147 OBS ready"'
+    need(text.count(audience) == text.count(before) == 1 and
+         'sh_refit28_own = { COUNTRY = root.owner }' in text.split(before)[0] and
+         start.count(marker) == 2 and 'SIHAI199 ' not in start+text,
+         'Review campaign marker and ship delivery callback')
+    receipt = '''        if = {
+            limit = {
+                owner = {
+                    has_country_flag = sh166_push
+                    has_country_flag = sh166_deadline
+                    is_at_war = no
+                    NOR = { has_country_flag = sh166_rest has_country_flag = sh166_save has_country_flag = sh190_wait }
+                }
+                sh_refit68_new_hull = yes
+            }
+            log = "SIHAI199 HULL completed country=[Root.Owner.GetName]"
+        }
+'''
+    text = text.replace(audience, audience[:-1]+'has_country_flag = sh166_push }')
+    path.write_text(text.replace(before, receipt+before), encoding='utf-8')
+    (mod/'events/sihai_start.txt').write_text(
+        start.replace(marker, marker+'\n        log = "SIHAI199 OBS ready"'), encoding='utf-8')
+
+
 def instrument(mod):
     start = read(mod, 'events/sihai_start.txt')
     if 'SIHAI COLLECTION 1.1.0 RC29"' not in start:
@@ -506,6 +537,8 @@ def instrument(mod):
          'Require an isolated decision observer')
     triggers = 'common/scripted_triggers/'
     events = read(mod, name)
+    if 'id = sihaiwater.16606' in events:
+        trace_push_delivery(mod, start)
     output = render_reserve(mod, events)
     if 'sh166_uncertain' in read(mod, triggers+'sihai_warning166.txt'):
         source = read(mod, triggers+'sihai_reserve166.txt')

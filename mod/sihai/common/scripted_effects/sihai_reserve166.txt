@@ -121,6 +121,9 @@ sh166_release = {
     set_timed_country_flag = { flag = sh166_push days = 180 }
     set_timed_country_flag = { flag = sh166_deadline days = 150 }
     log = "SIHAI166 PUSH country=\\[Root.GetName]"
+    # All three routes share this transition. Leave the market callback
+    # and its temporary payment record before requesting an AI refresh.
+    country_event = { id = sihaiwater.16606 days = 1 }
 }
 
 # Read back a released defence plan from the same country. Neither the

@@ -6,7 +6,7 @@ and weight as a relative share. Neither is an order or a payment.
 """
 import re
 from prepare_dpe46 import block, compact, need
-from prepare_stellar90 import intel_factors
+from prepare_stellar90 import EXPANSION_OPPORTUNITY, expansion_discounts, intel_factors
 
 
 # Resource, Stellar predicate prefix, native buffer state and weight.
@@ -114,6 +114,15 @@ def _buffer(entry, resource, navy, active, weight, amount):
 """ + cap + '}'
 
 
+def _alloy_expansion(weight):
+    # Only the full collection has the live peacetime PUSH predicate.
+    for row in expansion_discounts(weight, with_muster=True).values():
+        updated = row.replace(EXPANSION_OPPORTUNITY,
+                              EXPANSION_OPPORTUNITY+'\n\t\t\tsh166_alloy_push = no')
+        weight = weight.replace(row, updated, 1)
+    return weight
+
+
 def _ships(entry, navy, routine=False):
     # Food has an additional Stellar readiness budget. Its normal intelligence
     # multipliers and those of the base budget are complementary. Scale both
@@ -125,13 +134,13 @@ def _ships(entry, navy, routine=False):
          'Review ship spending for '+navy)
     guard = ('has_country_flag = sh_any_assessment stellarai_war_fleet_push = no '
              'stellarai_fleet_readiness_focus = no ') if navy == 'food' and not routine else ''
-    revised = weight
+    revised = _alloy_expansion(weight) if navy == 'alloy' else weight
     for marker in intel_factors(navy, guard):
         need(revised.count(marker) == 1, 'Review ordinary intelligence share '+navy)
         revised = revised.replace(marker, marker[:-1]+'sh166_'+navy+'_push = no }', 1)
     revised = (revised[:-1]+'    modifier = { factor = 1.45 sh166_'+navy+
                '_push = yes }\n    }')
-    need(revised.count('sh166_'+navy+'_push = no') == 5 and
+    need(revised.count('sh166_'+navy+'_push = no') == (8 if navy == 'alloy' else 5) and
          revised.count('sh166_'+navy+'_push = yes') == 1,
          'Overlapping mobilization shares '+navy)
     return entry.replace(weight, revised, 1)
