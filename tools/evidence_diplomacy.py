@@ -6,6 +6,7 @@ import re
 
 
 _RECORD = re.compile(r'SIHAI118 (GATE|WEIGHT|BLOCK|RESULT) (\w+) (.+)')
+_PACT_READ = re.compile(r'SIHAI97 READ (trade|research) (.+)')
 _FOLLOW = re.compile(
     r'SIHAI (?:ARM (earlier pressure|earlier contact|no early signal|review|reciprocal access)'
     r'|BOND (observation opened)) (.+)')
@@ -85,6 +86,33 @@ def _with_trace(text, plan):
     return text.replace(anchor+' }', traced, 1)
 
 
+def _treaty_reads(mod):
+    """Witness only the new operand of the two constructive treaty scores."""
+    from prepare_dpe46 import block, compact, need, read
+    from prepare_treaties97 import FILE, GATES
+    text = read(mod, FILE)
+    if 'sh97_ratified' not in text:
+        return  # Older collection, no complementary preference.
+    need(compact(text) == compact(GATES) and 'SIHAI97 READ' not in text,
+         '请复核贸易与科研的评分入口')
+    updated = text
+    for kind, label in (('commercial_pact', 'trade'), ('research_agreement', 'research')):
+        rule = block(text, 'sh97_'+kind)
+        # Place the diagnostic *after* all conditions in the last AND.
+        # Repeat the earlier alternatives as a short circuit, so an
+        # ordinary positive disposition does not produce a read receipt.
+        _, sep, reasons = rule.partition('    OR = {')
+        first, split, last = reasons.partition('        AND = {\n            has_country_flag = sh_ratify89_')
+        marker = 'sh97_ratified = yes'
+        need(sep and split and first.strip() and last.count(marker) == rule.count(marker) == 1
+             and compact(last).endswith('sh97_ratified=yes}}}'), '复核协定偏好 '+kind)
+        witness = (' OR = { '+' '.join(first.split())+' log = "SIHAI97 READ '+label
+                   +r' \\[This.GetName] / \\[From.GetName]" always = yes }')
+        updated = updated.replace(rule, rule.replace(marker, marker+witness), 1)
+    need(updated.count('SIHAI97 READ ') == 2, '协定评分记录不完整')
+    (mod/FILE).write_text(updated, encoding='utf-8')
+
+
 def instrument(mod: Path):
     """Add diagnostics only to the isolated observer after trace_conquest."""
     from prepare_dpe46 import need, read
@@ -98,6 +126,7 @@ def instrument(mod: Path):
     updated = _with_trace(text, read(mod, 'common/scripted_triggers/sihai_plan.txt'))
     if updated != text:
         (mod/name).write_text(updated, encoding='utf-8')
+    _treaty_reads(mod)
 
 
 _GATES = {
@@ -209,7 +238,7 @@ def _hearings(events, last):
     lines = [
         f"民主制复议有 {stats['observed']} 次通行观察，贸易送审 {stats['memory_trade_submit']} 次，"
         f"科研送审 {stats['memory_research_submit']} 次。按同一方向和 75 天期限配对，{summary}，"
-        f"其中可追到最初观察的有 {stats['linked']} 次。内部批准仅取得信用认可，不能据此认定新签了条约。"
+        f"其中可追到最初观察的有 {stats['linked']} 次。内部批准不等于签约。"
     ]
     stats['early'] = sum(last - start < 180 for start in observed.values())
     stats['unresolved'] = len(observed) - stats['early']
@@ -288,6 +317,57 @@ def _draws(events):
     return lines + list(examples.values())[:4]
 
 
+def _complementary(events):
+    """Pair the specific follow-up, never a generic vote or anonymous signature."""
+    approved = 'hearing_democracy_approved_after_review'
+    terms = {'trade':'商约', 'research':'科研协定'}
+    gates = Counter((d,p) for d,p,k,v in events if k == 'GATE' and v in ('eligible_trade','eligible_research'))
+    votes = Counter((d,p) for d,p,k,v in events if k == 'RESULT' and v == approved)
+    pending, live, samples = {}, {}, {}
+    stats = Counter()
+    first_read, reads = {}, set()
+    for day, pair, kind, key in events:
+        if kind == 'GATE' and key in ('eligible_trade','eligible_research'):
+            pending.pop(pair,None)
+            live.pop(pair,None)
+            if gates[day,pair] == votes[day,pair] == 1:
+                pending[pair] = day, key[9:]
+            else:
+                stats['uncertain'] += 1
+        elif kind == 'RESULT' and key == approved:
+            grant = pending.pop(pair,None)
+            if grant and grant[0] == day:
+                live[pair] = grant
+                stats['granted'] += 1
+        elif kind == 'READ' or (kind == 'RESULT' and key in ('signed_trade','signed_research')):
+            term = key if kind == 'READ' else key[7:]
+            grant = live.get(pair)
+            if not grant or grant[1] != term or not 0 <= day-grant[0] < 285:
+                stats['uncertain'] += 1
+                continue
+            token = pair,grant
+            if kind == 'READ':
+                reads.add((token,day))
+                first_read.setdefault(token,day)
+                continue
+            del live[pair]
+            stats['signed'] += 1
+            earlier = first_read.get(token)
+            if earlier is not None:
+                stats['both'] += 1
+            step = f'，{_date(earlier)} 读到偏好' if earlier is not None else '，未见此前评分记录'
+            samples.setdefault(term, f'{_names(pair)}，{_date(grant[0])} 通过后可考虑{terms[term]}'
+                                +step+f'，{_date(day)} 收到签约回调。')
+    if not stats and not pending:
+        return []
+    lines = [f"同一伙伴的后续协议　获准考虑 {stats['granted']} 次，读到新增偏好 {len(reads)} 次（同向同日去重），"
+             f"有效期内签约 {stats['signed']} 对次，其中此前也读到偏好 {stats['both']} 对次。"
+             "评分可能来自预览。双方各有批准时可各计一次，不能据此确定谁提议或是哪一项促成。"]
+    if stats['uncertain'] or pending:
+        lines.append(f"另有 {stats['uncertain']+len(pending)} 条缺少唯一同向批准记录，未归属。")
+    return lines + list(samples.values())
+
+
 def _reviews(events):
     first, reviews, blocked = defaultdict(list), Counter(), defaultdict(list)
     detail = defaultdict(list)
@@ -346,6 +426,8 @@ def report(rows: list[tuple[int, str]]) -> list[str]:
         entry = _RECORD.fullmatch(msg)
         if entry:
             kind, key, names = entry.groups()
+        elif (entry := _PACT_READ.fullmatch(msg)):
+            kind, key, names = 'READ', entry[1], entry[2]
         elif (entry := _TRACE.fullmatch(msg)):
             kind, key, names = 'CIVIL', entry[1], entry[2]
         else:
@@ -354,13 +436,15 @@ def report(rows: list[tuple[int, str]]) -> list[str]:
                 continue
             kind, key, names = 'FOLLOW', entry[1] or entry[2], entry[3]
         pair = tuple(x.strip() for x in names.split(' / '))
-        if len(pair) != 2 or not all(pair) or pair[0] == pair[1] or '.GetName]' in names:
+        if (len(pair) != 2 or not all(pair) or pair[0] == pair[1] or
+                any(s in ('不明帝国','Unknown Empire','<gone>') or re.search(r'[\[\]\x00-\x1f]', s)
+                    for s in pair)):
             invalid += 1
             continue
         events.append((day, pair, kind, key))
     if not events:
         return ['没有可辨认双方的外交事件，无法核对性格与记忆对行动的影响。']
-    lines = _hearings(events, rows[-1][0]) + _reviews(events) + _draws(events)
+    lines = _hearings(events, rows[-1][0]) + _complementary(events) + _reviews(events) + _draws(events)
     if invalid:
         lines.append(f'另有 {invalid} 条记录缺少可区分的双方，未参与配对。')
     lines.append('仅按国名、方向、事项和游戏日期配对。无法识别同名或改名，匿名记录不归给具体国家。')

@@ -55,6 +55,21 @@ sh_assess_visible = {
         sh_review_prior_choice = yes
         sh_date_assessment = yes
         sh_trend_observe = yes
+        # A return to parity can still be a fresh loss of a lead. Only
+        # withdraw after updating the trend, for this exact alert source.
+        if = {
+            limit = {
+                has_country_flag = sh166_alert
+                has_country_flag = sh166_alert@from
+                from = {
+                    sh166_chosen = yes
+                    OR = { sh166_contact = no sh166_danger = no }
+                }
+            }
+            remove_country_flag = sh166_alert@from
+            remove_country_flag = sh166_alert
+            log = "SIHAI166 CLEAR country=\\[Root.GetName] target=\\[From.GetName]"
+        }
     }
 }
 

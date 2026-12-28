@@ -37,6 +37,7 @@ def check_reconnect(stock, actions, country, gates, effects):
         'sh151_relief_rest', 'sh151_unverified_cost', 'join_war_contract_active', 'hired_nomad_merc')),
         'Reconnecting to an old operator must not release another hire or bypass payment checks')
     peer_flags = {'sh_ratify79_'+name for name in ('hearing','vote','contract','partner','record')}
+    peer_flags.update(('sh_ratify97_pending','sh_ratify97_passed'))
     peer_flags.update(('sh_ratify81_deferred','sh_ratify88_passage','sh_ratify88_rest','sh_ratify89_trade','sh_ratify89_science','sh_ratify80_archive','sh_read79','sh_watch79','sh_pause80'))
     for flag in peer_flags:
         has(gates['sh_contact_memory'],'has_country_flag = '+flag+'@$PEER$')
@@ -135,15 +136,38 @@ def check(game):
              *['else_if = { limit = { NOT = { '+name+' = { PEER = from } } }'
                for name in ('sh_ratify79_clear','sh_ratify80_evidence','sh_ratify79_links')],
              'else_if = { limit = { NOR = { has_country_flag = sh_vote_open has_country_flag = sh_counting } } set_timed_country_flag = { flag = sh_ratify79_vote@from days = 1080 }',
+             'if = { limit = { has_country_flag = sh_ratify97_pending@from '
+             'NAND = { has_commercial_pact = from has_research_agreement = from } '
+             'NAND = { has_country_flag = sh_ratify89_trade@from has_country_flag = sh_ratify89_science@from } OR = { '
+             'AND = { has_country_flag = sh_ratify89_trade@from has_commercial_pact = from } '
+             'AND = { has_country_flag = sh_ratify89_science@from has_research_agreement = from } } '
+             'sh_ratify89_open = { PEER = from } sh_pass37_consent = { PEER = from } } '
+             'set_timed_country_flag = { flag = sh_ratify97_passed@from days = 285 }',
              'else_if = { limit = { NOT = { has_country_flag = sh_ratify81_deferred@from } } '
              'set_timed_country_flag = { flag = sh_ratify81_deferred@from days = 90 } '
              'set_timed_country_flag = { flag = sh_ratify79_hearing@from days = 90 } '
              'country_event = { id = sihaiwater.7901 days = 75 scopes = { from = from } }',
-             'if = { limit = { NOT = { has_country_flag = sh_ratify79_hearing@from } } remove_country_flag = sh_ratify81_deferred@from']
+             'if = { limit = { NOT = { has_country_flag = sh_ratify79_hearing@from } } '
+             'remove_country_flag = sh_ratify81_deferred@from remove_country_flag = sh_ratify97_pending@from']
     has(hearing,*steps)
     expect([hearing.index(x) for x in steps] == sorted(hearing.index(x) for x in steps)
-           and hearing.count('country_event =') == 1 and hearing.count('set_timed_country_flag =') == 3,
+           and hearing.count('country_event =') == 1 and hearing.count('set_timed_country_flag =') == 4,
            'Only an election may defer an otherwise eligible pair, once without renewing evidence')
+    for number, hook, source_kind, original in (
+            (9701,'on_sign_commercial_pact','science','research_agreement'),
+            (9702,'on_sign_research_pact','trade','commercial_pact'),
+            (9703,'on_commercial_pact_broken',None,None)):
+        has(actions, hook+' = { events = { sihaiwater.'+str(number)+' } }')
+        has(country[number], 'trigger = { sh_ratify97_pair = yes }', 'sh_ratify97_close = yes }')
+        if source_kind:
+            for peer in ('from','root'):
+                has(country[number], 'sh_ratify97_follow = { PEER = '+peer+' SOURCE = '
+                    +source_kind+' } has_'+original+' = '+peer)
+    for peer in ('from','root'):
+        has(effects['sh_ratify97_close'], 'remove_country_flag = sh_ratify97_pending@'+peer,
+            'remove_country_flag = sh_ratify97_passed@'+peer)
+    has(gates['sh_ratify97_follow'], 'has_country_flag = sh_ratify97_passed@$PEER$',
+        'has_country_flag = sh_ratify89_$SOURCE$@$PEER$')
     mutual=effects['sh_route39_mutual']
     actual='set_timed_country_flag = { flag = sh_access_both@from days = 1440 }'
     expect(mutual.index('sh_route39_endorse = yes') < mutual.index(actual) < mutual.index('sh_ratify79 =')
@@ -177,7 +201,11 @@ def check(game):
         'is_within_borders_of = from','sh_ratify89_submit = yes')
     has(country[147], 'has_country_flag = sh_access89_closed', 'has_country_flag = sh_granted@from',
         'sh_ratify89_intake = yes')
-    has(effects['sh_ratify89_submit'], 'flag = sh_ratify88_rest@from days = 1800','sh_ratify79 = { PEER = from }')
+    has(submit, 'remove_country_flag = sh_ratify97_pending@$PEER$')
+    has(effects['sh_ratify89_submit'], 'remove_country_flag = sh_ratify97_passed@from',
+        'flag = sh_ratify88_rest@from days = 1800','sh_ratify79 = { PEER = from } '
+        'if = { limit = { has_country_flag = sh_ratify79_hearing@from } } '
+        'set_timed_country_flag = { flag = sh_ratify97_pending@from days = 165 }')
     expect(source.count('sh_ratify79 = { PEER = ')==4,'Unexpected basis for approval')
     for credit in ('sh_credit35','sh_aid35_credit'):
         has(gates[credit],'sh_anchor79_credit = { PEER = $PEER$ }','has_country_flag = sh_d35_ready')

@@ -622,6 +622,20 @@ country_event = {
                     }
                 }
             }
+            # A first-hand reading during the wait (e.g. sihaiwater.18
+            # on day one) already did the comparison. Do not date it
+            # again. Only the same live WATCH may use that reading here.
+            # The naval stamp lasts 240 days, so >238 at day two excludes
+            # readings made on or before the day the operation finished.
+            if = {
+                limit = {
+                    has_country_flag = sh166_watch
+                    from = { sh166_chosen = yes }
+                    timed_flag_days_left = { flag = sh143_navy@from value > 238 }
+                }
+                log = "SIHAI166 REUSE country=[Root.GetName] target=[From.GetName]"
+                sh166_report = yes
+            }
             log = "SIHAI120 PROBE recent [Root.GetName] / [From.GetName]"
         }
         else = {

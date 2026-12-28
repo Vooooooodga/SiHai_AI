@@ -123,12 +123,28 @@ sh97_non_aggression_pact = {
         AND = { has_valid_civic = civic_diplomatic_corps has_embassy = from }
     }
 }
+# The original agreement is still active. Use the recipient's own vote
+# only for a complementary pact with the same partner. The existing
+# constructive row already checks sh_ratify79_clear and all prior vetoes.
+sh97_ratified = {
+    has_country_flag = sh_ratify97_passed@from
+    is_democratic_authority = yes
+    has_country_flag = sh_ratify79_vote@from
+    sh_ratify89_open = { PEER = from }
+    sh_pass37_consent = { PEER = from }
+}
 sh97_commercial_pact = {
     OR = {
         is_megacorp = yes
         has_valid_civic = civic_merchant_guilds
         sh_style79_trade = yes
         AND = { is_oligarchic_authority = yes has_country_flag = sh_aim31_exchange }
+        AND = {
+            has_country_flag = sh_ratify89_science@from
+            has_research_agreement = from
+            OR = { is_xenophile = yes has_valid_civic = civic_diplomatic_corps }
+            sh97_ratified = yes
+        }
     }
 }
 sh97_research_agreement = {
@@ -136,6 +152,12 @@ sh97_research_agreement = {
         has_valid_civic = civic_technocracy
         sh_style79_science = yes
         AND = { is_materialist = yes has_country_flag = sh_aim31_lab }
+        AND = {
+            has_country_flag = sh_ratify89_trade@from
+            has_commercial_pact = from
+            sh_direction34_lab_support = yes
+            sh97_ratified = yes
+        }
     }
 }
 """

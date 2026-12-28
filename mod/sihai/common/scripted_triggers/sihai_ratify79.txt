@@ -255,3 +255,28 @@ sh_ratify89_intake = {
         has_country_flag = sh_ratify80_cancelled@from
     }
 }
+
+# Both signatories can have their own review. These keys are separate
+# from the general vote, the 1800-day intake cooldown and the pact journal.
+sh_ratify97_pair = {
+    is_multiplayer = no
+    exists = from
+    NOT = { is_same_value = from }
+    OR = {
+        has_country_flag = sh_ratify97_pending@from
+        has_country_flag = sh_ratify97_passed@from
+        from = {
+            OR = {
+                has_country_flag = sh_ratify97_pending@root
+                has_country_flag = sh_ratify97_passed@root
+            }
+        }
+    }
+}
+sh_ratify97_follow = {
+    sh_028_active = yes
+    is_democratic_authority = yes
+    has_country_flag = sh_ratify97_passed@$PEER$
+    has_country_flag = sh_ratify79_vote@$PEER$
+    has_country_flag = sh_ratify89_$SOURCE$@$PEER$
+}

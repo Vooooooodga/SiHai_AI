@@ -89,6 +89,17 @@ def check(game, docs):
     treaties=overlay[FILE]
     require('is_megacorp=yes' in compact(block(treaties,'sh97_commercial_pact')),
             'Missing standalone corporate preference')
+    require(compact(block(treaties,'sh97_ratified')) ==
+            'sh97_ratified={has_country_flag=sh_ratify97_passed@fromis_democratic_authority=yes'
+            'has_country_flag=sh_ratify79_vote@fromsh_ratify89_open={PEER=from}sh_pass37_consent={PEER=from}}',
+            'Review the deciding democracy and its current bilateral approval')
+    for name, evidence, pact, interest in (
+            ('commercial_pact', 'science', 'research_agreement', 'OR={is_xenophile=yeshas_valid_civic=civic_diplomatic_corps}'),
+            ('research_agreement', 'trade', 'commercial_pact', 'sh_direction34_lab_support=yes')):
+        reason = ('AND={has_country_flag=sh_ratify89_'+evidence+'@fromhas_'+pact+'=from'+interest+'sh97_ratified=yes}')
+        require(compact(block(treaties,'sh97_'+name)).endswith(reason+'}}'),
+                'Check the source agreement and domestic interest for '+name)
+    require(compact(treaties).count('sh97_ratified=yes')==2,'Reused a treaty vote outside its two civil motives')
     security=compact(block(treaties,'sh97_security_caution'))
     require('OR={sh97_caution=yessh_reserve79={PEER=from}AND={is_neighbor_of=fromis_militarist=yes' in security
             and 'OR={sh_style79_hegemony=yeshas_valid_civic=civic_nationalistic_zeal' in security

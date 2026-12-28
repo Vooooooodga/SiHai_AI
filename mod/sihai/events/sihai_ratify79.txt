@@ -38,6 +38,28 @@ country_event = {
         else_if = {
             limit = { NOR = { has_country_flag = sh_vote_open has_country_flag = sh_counting } }
             set_timed_country_flag = { flag = sh_ratify79_vote@from days = 1080 }
+            # Aid or an unrelated vote can satisfy the general review.
+            # Only this submission can endorse a complementary agreement.
+            if = {
+                limit = {
+                    has_country_flag = sh_ratify97_pending@from
+                    NAND = { has_commercial_pact = from has_research_agreement = from }
+                    NAND = { has_country_flag = sh_ratify89_trade@from has_country_flag = sh_ratify89_science@from }
+                    OR = {
+                        AND = { has_country_flag = sh_ratify89_trade@from has_commercial_pact = from }
+                        AND = { has_country_flag = sh_ratify89_science@from has_research_agreement = from }
+                    }
+                    sh_ratify89_open = { PEER = from }
+                    sh_pass37_consent = { PEER = from }
+                }
+                # The original 360-day evidence must also be live at scoring.
+                set_timed_country_flag = { flag = sh_ratify97_passed@from days = 285 }
+                if = {
+                    limit = { has_country_flag = sh_ratify89_trade@from }
+                    log = "SIHAI118 GATE eligible_research [Root.GetName] / [From.GetName]"
+                }
+                else = { log = "SIHAI118 GATE eligible_trade [Root.GetName] / [From.GetName]" }
+            }
             log = "SIHAI118 RESULT hearing_democracy_approved_after_review [Root.GetName] / [From.GetName]"
             log = "SIHAI80 RATIFY democracy approved after review"
         }
@@ -56,8 +78,59 @@ country_event = {
         if = {
             limit = { NOT = { has_country_flag = sh_ratify79_hearing@from } }
             remove_country_flag = sh_ratify81_deferred@from
+            remove_country_flag = sh_ratify97_pending@from
         }
     }
+}
+
+# Record the observer first, not the inferred proposer. A signature is
+# not proof that the AI read the preference or that it decided the result.
+country_event = {
+    id = sihaiwater.9701
+    hide_window = yes
+    is_triggered_only = yes
+    trigger = { sh_ratify97_pair = yes }
+    immediate = {
+        if = {
+            limit = { sh_ratify97_follow = { PEER = from SOURCE = science } has_research_agreement = from }
+            log = "SIHAI118 RESULT signed_trade [Root.GetName] / [From.GetName]"
+        }
+        from = {
+            if = {
+                limit = { sh_ratify97_follow = { PEER = root SOURCE = science } has_research_agreement = root }
+                log = "SIHAI118 RESULT signed_trade [This.GetName] / [Root.GetName]"
+            }
+        }
+        sh_ratify97_close = yes
+    }
+}
+country_event = {
+    id = sihaiwater.9702
+    hide_window = yes
+    is_triggered_only = yes
+    trigger = { sh_ratify97_pair = yes }
+    immediate = {
+        if = {
+            limit = { sh_ratify97_follow = { PEER = from SOURCE = trade } has_commercial_pact = from }
+            log = "SIHAI118 RESULT signed_research [Root.GetName] / [From.GetName]"
+        }
+        from = {
+            if = {
+                limit = { sh_ratify97_follow = { PEER = root SOURCE = trade } has_commercial_pact = root }
+                log = "SIHAI118 RESULT signed_research [This.GetName] / [Root.GetName]"
+            }
+        }
+        sh_ratify97_close = yes
+    }
+}
+# No general research-termination hook in 4.6.2. The live agreement
+# is required at scoring and .9702 invalidates any later re-signature.
+country_event = {
+    id = sihaiwater.9703
+    hide_window = yes
+    is_triggered_only = yes
+    trigger = { sh_ratify97_pair = yes }
+    immediate = { sh_ratify97_close = yes }
 }
 
 # on_ruler_removed: country, FROM = former ruler. Leave the old pair

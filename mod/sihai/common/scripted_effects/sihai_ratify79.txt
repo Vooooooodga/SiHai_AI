@@ -14,6 +14,8 @@ sh_ratify79 = {
             }
             set_timed_country_flag = { flag = sh_ratify79_hearing@$PEER$ days = 90 }
             country_event = { id = sihaiwater.7901 days = 75 scopes = { from = $PEER$ } }
+            # A new hearing cannot inherit an interrupted treaty submission.
+            remove_country_flag = sh_ratify97_pending@$PEER$
             log = "SIHAI80 RATIFY democracy queued 75d"
         }
         else_if = {
@@ -51,10 +53,27 @@ sh_ratify79 = {
     }
 }
 
+# Called from the original pair only. No break or signature can transfer
+# a positive preference to a replacement agreement between the same two.
+sh_ratify97_close = {
+    remove_country_flag = sh_ratify97_pending@from
+    remove_country_flag = sh_ratify97_passed@from
+    from = {
+        remove_country_flag = sh_ratify97_pending@root
+        remove_country_flag = sh_ratify97_passed@root
+    }
+}
+
 sh_ratify89_submit = {
+    remove_country_flag = sh_ratify97_passed@from
     set_timed_country_flag = { flag = sh_ratify88_rest@from days = 1800 }
     log = "SIHAI89 RATIFY recipient submitted"
     sh_ratify79 = { PEER = from }
+    # Intake excludes any earlier hearing. Cover the one election deferral.
+    if = {
+        limit = { has_country_flag = sh_ratify79_hearing@from }
+        set_timed_country_flag = { flag = sh_ratify97_pending@from days = 165 }
+    }
 }
 
 # A signed agreement alone is not evidence. Observe an active treaty and

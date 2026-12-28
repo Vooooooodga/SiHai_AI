@@ -257,7 +257,13 @@ def check_fleet_evidence(route, budgets):
              'has_country_flag = sh_outmatched@from NOT = { has_country_flag = sh_parity@from } '+weaker+
              ' } AND = { has_country_flag = sh_parity@from NOR = { has_country_flag = sh_defend@from '
              'has_country_flag = sh_outmatched@from } '+holding+' } } }')
-    contains(one(follow, 'else'), 'sh_assess_visible = yes')
+    contains(one(follow, 'else'), 'sh_assess_visible = yes sh166_report = yes')
+    contains(follow, 'has_country_flag = sh166_watch from = { sh166_chosen = yes } '
+             'timed_flag_days_left = { flag = sh143_navy@from value > 238 }')
+    contains(assess, 'sh_trend_observe = yes if = { limit = { has_country_flag = sh166_alert '
+             'has_country_flag = sh166_alert@from from = { sh166_chosen = yes '
+             'OR = { sh166_contact = no sh166_danger = no } } } '
+             'remove_country_flag = sh166_alert@from remove_country_flag = sh166_alert')
     need(follow.count('sh_read_short@from') == 1 and follow.count('sh_assess_visible') == 1,
          'Review early exits and repeated fleet assessments')
     route = masked(route)

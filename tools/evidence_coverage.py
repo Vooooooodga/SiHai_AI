@@ -114,7 +114,7 @@ def _gaps(rows, intel):
 
 
 _MOBILIZATION = re.compile(
-    r'SIHAI166 (WATCH|ALERT|WEIGH|PROBE|INQUIRY|CLUE (?:local_loss|race|fleet|industry|unknown|stale|pressure)|MOTIVE (?:response|hidden|frontier)|'
+    r'SIHAI166 (WATCH|ALERT|REUSE|CLEAR|WEIGH|PROBE|INQUIRY|CLUE (?:local_loss|race|fleet|industry|unknown|stale|pressure)|MOTIVE (?:response|hidden|frontier)|'
     r'REVIEW [a-z_]+|HANDOFF (?:save|push)|FOLLOW push|DEFER blocked|(?:WAIT|DEFER) priority|'
     r'PATH [a-z_]+|STOP (?:changed|timeout|floor|war|sync|capacity|yard|motive|state|shortage)|GAP|SAVE|PUSH|END|READ (?:save|push))'
     r' country=(.+?)(?: target=(.+))?')
@@ -257,6 +257,7 @@ def _mobilization(rows, observed):
         'CLUE fleet':'相对军力变化', 'CLUE industry':'相对经济变化',
         'CLUE unknown':'未掌握邻国军情', 'CLUE stale':'邻国军情过期',
         'CLUE pressure':'军力劣势且遭反复宣称或旧敌再度宣称',
+        'REUSE':'沿用结案后已有的同一邻国判断', 'CLEAR':'新判断撤销原警戒',
         'REVIEW unselected':'非本期关注邻国', 'REVIEW occupied':'已有任务或当前不适用',
         'REVIEW protected':'关系或情报条件不符', 'REVIEW insufficient':'证据不足以追加防御',
         'REVIEW expired':'警戒未通过复核', 'REVIEW blocked':'财政或计划未通过',
@@ -287,7 +288,7 @@ def _mobilization(rows, observed):
             invalid += 1
             continue
         action, country, target = match.groups()
-        directed = action.startswith(('WATCH', 'ALERT', 'WEIGH', 'PROBE', 'INQUIRY', 'CLUE ', 'PATH ',
+        directed = action.startswith(('WATCH', 'ALERT', 'REUSE', 'CLEAR', 'WEIGH', 'PROBE', 'INQUIRY', 'CLUE ', 'PATH ',
                                       'REVIEW ', 'HANDOFF ', 'FOLLOW '))
         if (action not in labels or directed != bool(target) or target == country or
                 any(name.strip() != name or name in ('不明帝国', 'Unknown Empire', '<gone>') or
@@ -326,7 +327,10 @@ def _mobilization(rows, observed):
         out.append('关注后第 30 天　'+'，'.join(paths)+'。每次仅列当日首项，不能推断整个期间的情况。')
     decisions = [f'{labels[k]} {totals[k]}' for k in labels if k.startswith('REVIEW ') and totals[k]]
     if decisions:
-        out.append('调查后形成新军力判断　'+'，'.join(decisions)+'。')
+        out.append('调查后防御复议　'+'，'.join(decisions)+'。')
+    if totals['REUSE'] or totals['CLEAR']:
+        out.append(f"复议沿用结案后已有判断 {totals['REUSE']} 次，来源可能是其他渠道。"
+                   f"新判断撤销原警戒 {totals['CLEAR']} 次，含调查之外的复核。")
     if totals['DEFER blocked']:
         out.append(f"年度评议有备战理由，未通过冷却、财政、计划或船坞条件 {totals['DEFER blocked']} 次。")
     if totals['DEFER priority'] or totals['WAIT priority']:

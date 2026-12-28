@@ -99,7 +99,7 @@ END {
   if(!(core && stellar && cco)) { print "尚未确认三项注册，请先不要进局。"; exit 1 }
 }' "$logs/setup.log" || result=1
 /usr/bin/awk '
-/\[[0-9]+\.[0-9]+\.[0-9]+\] Log effect, .*\. SIHAI[0-9]* / || /\[[0-9]+\.[0-9]+\.[0-9]+\] Log trigger, .*\. SIHAI((155|166) READ|166 WEIGH) / {
+/\[[0-9]+\.[0-9]+\.[0-9]+\] Log effect, .*\. SIHAI[0-9]* / || /\[[0-9]+\.[0-9]+\.[0-9]+\] Log trigger, .*\. SIHAI((97|155|166) READ|166 WEIGH) / {
   sub(/\r$/, "")
   match($0, /\[[0-9]+\.[0-9]+\.[0-9]+\] Log (effect|trigger),/)
   day=substr($0,RSTART+1,RLENGTH-1); sub(/\].*/, "", day)
@@ -236,6 +236,8 @@ END {
   if (/\. SIHAI155 READ share_[a-z0-9_]+ country=./) readRatio155++
   if (/Log trigger, .*\. SIHAI166 WEIGH country=.+ target=./) note132["watchReads"]++
   if (/Log effect, .*\. SIHAI166 REVIEW [a-z_]+ country=.+ target=./) note132["review166"]++
+  if (/Log effect, .*\. SIHAI166 REUSE country=.+ target=./) note132["reuse166"]++
+  if (/Log effect, .*\. SIHAI166 CLEAR country=.+ target=./) note132["clear166"]++
   if (/Log effect, .*\. SIHAI166 REVIEW referred country=.+ target=./) note132["refer166"]++
   if (/Log effect, .*\. SIHAI166 HANDOFF save country=.+ target=./) note132["save166"]++
   if (/Log effect, .*\. SIHAI166 HANDOFF push country=.+ target=./) note132["push166"]++
@@ -364,6 +366,9 @@ END {
   if (/\. SIHAI118 GATE memory_trade_submit .+ \/ .+$/) note132["trade118"]++
   if (/\. SIHAI118 GATE memory_research_submit .+ \/ .+$/) note132["science118"]++
   if (/\. SIHAI118 RESULT hearing_democracy_approved_after_review .+ \/ .+$/) note132["vote118"]++
+  if (/Log effect, .*\. SIHAI118 GATE eligible_(research|trade) .+ \/ .+$/) note132["eligible97"]++
+  if (/Log trigger, .*\. SIHAI97 READ (research|trade) .+ \/ .+$/) note132["read97"]++
+  if (/Log effect, .*\. SIHAI118 RESULT signed_(research|trade) .+ \/ .+$/) note132["signed97"]++
   if (/\. SIHAI106 ASSEMBLY interrupted$/) abort106++
   if (/\. SIHAI106 ASSEMBLY treaty lost$/) lost106++
   if (/\. SIHAI106 MASK existing fleet only$/) fleet106++
@@ -612,7 +617,9 @@ END {
     if (note132["defer166"] || note132["wait166"])
       printf "预算让位或不适用　未新开计划 %d 次，库存达标仍暂缓 %d 次。\n",note132["defer166"],note132["wait166"]
     if (note132["review166"] || note132["follow166"])
-      printf "调查后新判断 %d，交预算评议 %d，回读储备 %d、立即动员 %d。月度防御转动员 %d（含年度计划）。不能当作订单。\n",note132["review166"],note132["refer166"],note132["save166"],note132["push166"],note132["follow166"]
+      printf "调查后复议 %d，交预算评议 %d，回读储备 %d、立即动员 %d。月度防御转动员 %d（含年度计划）。不能当作订单。\n",note132["review166"],note132["refer166"],note132["save166"],note132["push166"],note132["follow166"]
+    if (note132["reuse166"] || note132["clear166"])
+      printf "复议沿用结案后已有判断 %d，来源未定。新判断撤销原警戒 %d，含调查外的复核。\n",note132["reuse166"],note132["clear166"]
     if (note132["watchReads"] || note132["INQUIRY"])
       printf "间谍网评分读到关注条件 %d 行。缺报关注与调查对象吻合 %d 次，可能与同一目标发起调查重合。\n",note132["watchReads"],note132["INQUIRY"]
     printf "和平期记录　观察 %d，同一目标发起调查 %d，预警 %d，储备 %d，动员 %d，结束 %d。储备与动员的预算日志各 %d、%d 行，不能当作订单。\n", note132["WATCH"],note132["PROBE"],note132["ALERT"],note132["SAVE"],note132["PUSH"],note132["END"],note132["saveRead"],note132["pushRead"]
@@ -694,6 +701,8 @@ END {
   printf "民主制收到履约记录 %d，通过资格和证据检查 %d。重复提交不一定重新排队。\n",intake81,clear81
   printf "民主复议因选举延期 %d，再遇选举结束 %d，政体变化 %d，资格失效 %d，履约证据失效 %d，缺少旁证 %d。\n",defer81,busy81,regime81,eligible81,evidence81,links81
   printf "本版新局 %d，首个 AI 登记 %d，民主复议匿名记录，排队 %d、批准 %d。\n",start,registerAI,queue,vote
+  if (note132["eligible97"] || note132["read97"] || note132["signed97"])
+    printf "后续商约或科研协定，可考虑 %d，评分读取 %d，批准期内同一伙伴的签约回调 %d。按方向计，读取可能重复，未作因果归属。\n",note132["eligible97"],note132["read97"],note132["signed97"]
   if (note132["trade118"]+note132["science118"]+note132["vote118"]) {
     printf "民主复议具名记录，贸易送审 %d，科研送审 %d，内部批准 %d。与匿名记录不相加，批准不表示签约。\n",note132["trade118"],note132["science118"],note132["vote118"]
     if (vote!=note132["vote118"] || trade106!=note132["trade118"] || science106!=note132["science118"])

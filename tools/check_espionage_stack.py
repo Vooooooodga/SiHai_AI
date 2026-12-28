@@ -651,10 +651,17 @@ def check_receipts(adapter, creation=False, *, operation_root=None):
         expect(follow,'exists = fromfrom is_same_value = fromfrom has_country_flag = sh120_review@from } '
                'immediate = { remove_country_flag = sh120_review@from',
                'NOT = { has_country_flag = sh120_contact@from } NOT = { sh130_same = { PEER = from HUMAN = sh120_human } }',
+               'if = { limit = { has_country_flag = sh166_watch from = { sh166_chosen = yes } '
+               'timed_flag_days_left = { flag = sh143_navy@from value > 238 } }',
                'sh_assess_visible = yes sh166_report = yes')
+        # .4 can either reuse a comparison made during the wait or perform
+        # a new one. Never invoke both paths or refresh an old impression.
+        prior, fresh = follow.split('sh_assess_visible = yes')
         if ('sihaioperation92.4' in chapter + cancel or finish.count('sihaioperation92.4') != 1
-                or follow.count('sh166_report = yes') != 1):
-            raise ValueError('Only one completed gathering may deliver a fresh report')
+                or prior.count('sh166_report = yes') != 1 or fresh.count('sh166_report = yes') != 1
+                or not prior.endswith('else { ')
+                or prior.index('sh166_report = yes') < prior.index('flag = sh143_navy@from value > 238')):
+            raise ValueError('Keep fresh and reused assessments mutually exclusive')
         expect(follow.split('sh_assess_visible')[0],
                'OR = { has_non_aggression_pact = from has_commercial_pact = from '
                'has_defensive_pact = from is_in_federation_with = from }')

@@ -361,6 +361,8 @@ def _probe_decision(rows, pair, day, review, verdict, handoffs, alerts):
     if reason in ('expired','blocked','yard','priority','referred'):
         if alerts != 1 or not j or rows[j-1] != (day, 'SIHAI166 ALERT country='+address):
             return ''
+    elif alerts:
+        return ''
     steps = []
     for d, msg in rows[j+1:verdict]:
         step, _, recipient = msg.partition(' country=')
@@ -413,7 +415,7 @@ def probe_followups(rows):
     """Index by opening row, only for one unambiguous run through the day-two review."""
     probes, reviews = defaultdict(list), defaultdict(list)
     ambiguous = set()
-    handoffs, alerts = Counter(), Counter()
+    handoffs, alerts, reused = Counter(), Counter(), defaultdict(list)
     for i, (day,msg) in enumerate(rows):
         if msg.startswith('SIHAI120 PROBE '):
             phase, _, names = msg[len('SIHAI120 PROBE '):].partition(' ')
@@ -421,14 +423,16 @@ def probe_followups(rows):
             if ' / '.join(pair) != names:
                 ambiguous.add(pair)
             probes[pair].append(((day,i),phase))
-        elif msg.startswith(('SIHAI166 REVIEW ', 'SIHAI166 HANDOFF ', 'SIHAI166 ALERT ')):
-            m = re.fullmatch(r'SIHAI166 (REVIEW \w+|HANDOFF \w+|ALERT) country=([^=]+) target=([^=]+)', msg)
+        elif msg.startswith(('SIHAI166 REVIEW ', 'SIHAI166 HANDOFF ', 'SIHAI166 ALERT ', 'SIHAI166 REUSE ')):
+            m = re.fullmatch(r'SIHAI166 (REVIEW \w+|HANDOFF \w+|ALERT|REUSE) country=([^=]+) target=([^=]+)', msg)
             if m:
                 key = ((m[2].strip(),m[3].strip()),day)
                 if m[1].startswith('REVIEW '):
                     reviews[key].append((i,m[1].split()[1]))
                 elif m[1] == 'ALERT':
                     alerts[key] += 1
+                elif m[1] == 'REUSE':
+                    reused[key].append(i)
                 else:
                     handoffs[key] += 1
     out = {}
@@ -442,13 +446,24 @@ def probe_followups(rows):
         counts = Counter((t[0],p if p in ('opened','finished','cancelled') else 'review') for t,p in events)
         # Another start during the two-day delay also breaks the association.
         for (start,_),(end,_),((day,i),result) in zip(events,events[1:],events[2:]):
-            if (runs.get(start) != end or day != end[0]+2 or result not in ('defend','hold')
+            if (runs.get(start) != end or day != end[0]+2 or result not in ('defend','hold','recent')
                     or counts[start[0],'opened'] != 1 or counts[end[0],'finished'] != 1
                     or counts[day,'review'] != 1 or len(reviews[pair,day]) != 1):
                 continue
-            note = _probe_decision(rows, pair, day, reviews[pair,day][0], i, handoffs[pair,day], alerts[pair,day])
+            review = reviews[pair,day][0]
+            if result == 'recent':
+                # Only the exact REUSE [ALERT] REVIEW sequence can credit
+                # the review. Earlier recent readings can have no handoff.
+                slot = review[0] - 1 - alerts[pair,day]
+                if (alerts[pair,day] > 1 or reused[pair,day] != [slot] or
+                        rows[slot] != (day, 'SIHAI166 REUSE country='+pair[0]+' target='+pair[1])):
+                    continue
+            elif reused[pair,day]:
+                continue
+            note = _probe_decision(rows, pair, day, review, i, handoffs[pair,day], alerts[pair,day])
             if note:
-                out[start[1]] = '。同次复查显示，'+note
+                link = '。复查沿用结案后已有的判断，情报来源未定，' if result == 'recent' else '。同次复查显示，'
+                out[start[1]] = link+note
     return out
 
 
