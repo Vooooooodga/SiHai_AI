@@ -230,6 +230,7 @@ def check_naval(base, local, events, links, ids, docs):
             ('on_ship_built',188,'ship'), ('on_ship_built',283,'ship'),
             ('on_ship_upgraded',189,'ship'), ('on_ship_destroyed_victim',186,'country'),
             ('on_ship_destroyed_victim',280,'country'), ('on_ship_destroyed_victim',7103,'country'),
+            ('on_war_beginning',16603,'country'), ('on_war_entered',16603,'country'),
             ('on_war_exited',128,'country'),
             ('on_war_entered',8,'country'), ('on_space_battle_lost',227,'country')]:
         name = 'sihaiwater.' + str(num)

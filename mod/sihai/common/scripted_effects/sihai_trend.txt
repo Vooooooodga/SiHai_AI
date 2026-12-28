@@ -116,11 +116,25 @@ sh_trend69_measure = {
 sh_trend69_suspend = {
     sh_mask45_clear = yes
     sh_trend69_release = yes
+    # A war ends the peacetime inquiry mandate, even if the report
+    # arrives after peace and the original observation has expired.
+    remove_country_flag = sh166_alert
+    remove_country_flag = sh166_watch
     if = {
-        limit = { has_country_flag = sh_any_assessment }
+        limit = {
+            OR = {
+                has_country_flag = sh_any_assessment
+                any_relation = { prev = { has_country_flag = sh189_follow@prev } }
+            }
+        }
         every_relation = {
-            limit = { prev = { has_country_flag = sh143_navy@prev } }
-            prev = { remove_country_flag = sh143_navy@prev }
+            limit = {
+                prev = { OR = { has_country_flag = sh143_navy@prev has_country_flag = sh189_follow@prev } }
+            }
+            prev = {
+                remove_country_flag = sh143_navy@prev
+                remove_country_flag = sh189_follow@prev
+            }
         }
     }
     remove_country_flag = sh_trend_ports

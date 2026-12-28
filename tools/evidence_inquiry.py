@@ -378,7 +378,8 @@ def _probe_decision(rows, pair, day, review, verdict, handoffs, alerts):
     if reason != 'referred':
         # The isolated observer can interpose a complete set of vetoes.
         if steps:
-            if (reason not in ('blocked','priority') or steps[-1] != 'SIHAI170 DONE'
+            if (reason not in ('blocked','priority','yard') or steps[-1] != 'SIHAI170 DONE'
+                    or (reason == 'yard' and (len(steps) != 2 or not steps[0].startswith('SIHAI170 BLOCK yard_')))
                     or len(steps) < 2 or len(set(steps)) != len(steps)
                     or any(not re.fullmatch(r'SIHAI170 BLOCK [a-z0-9_]+', s)
                            or s.startswith('SIHAI170 BLOCK route_') != (reason == 'priority')

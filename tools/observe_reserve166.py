@@ -83,9 +83,48 @@ def _vetoes(term):
         yield _fail(key, veto)
 
 
-def _gates(source, plan, edge=False):
+def _yard_witness(source):
+    """Explain a failed live check using progressively narrower sets of bases.
+
+    All predicates in a step must hold at one base. An intact anchorage
+    cannot mask an occupied shipyard. No station or fleet is modified.
+    """
+    if 'sh190_can_wait' not in source:
+        return [_fail('yard', 'sh150_muster_yard = no')]
+    site = block(block(source, 'sh190_can_wait'), 'any_owned_starbase')
+    control, size, fleet, system, module = _terms(site)
+    need([control, size, fleet, system] == [
+        'is_controlled_by = root', 'has_starbase_size >= starbase_starport',
+        'exists = fleet', 'exists = solar_system'] and
+        module.startswith('OR = {') and 'beastport' in module and 'shipyard' in module,
+        'Review reserve yard diagnostics')
+    steps = [
+        ('module', size+' '+module),
+        ('control', control),
+        ('objects', fleet+' '+system),
+        ('disabled', 'fleet = { is_disabled = no }'),
+        ('combat', 'fleet = { is_in_combat = no }'),
+        ('relief', 'fleet = { NOT = { has_fleet_flag = sh_relief_site@root } }'),
+        ('sensor', 'solar_system = { is_in_sensor_range_of_country = root }'),
+    ]
+    rules = ['if = {', '    limit = { sh150_muster_yard = no }']
+    prefix = ''
+    for i, (reason, term) in enumerate(steps):
+        prefix += ' '+term
+        clause = _fail('yard_'+reason, 'NOT = { any_owned_starbase = {'+prefix+' } }')
+        rules.append('    '+('else_' if i else '')+clause)
+    # This includes the extra system and border checks for beastports.
+    # Never infer a particular hostile fleet from a failed system check.
+    rules.extend(['    else = { log = "SIHAI168 FAIL yard_system country=[Root.GetName]" }', '}'])
+    return rules
+
+
+def _gates(source, plan, edge=False, section='sh166_room'):
     """Invert each actual requirement, preserving exemptions and the active material."""
-    for term in _terms(block(source, 'sh166_edge_gap' if edge else 'sh166_room')):
+    for term in _terms(block(source, 'sh166_edge_gap' if edge else section)):
+        if section == 'sh166_room' and not edge and term in ('sh190_safety = yes', 'sh190_income = yes'):
+            yield from _gates(source, plan, section=term.split()[0])
+            continue
         if term.startswith('NOR ='):
             yield from _vetoes(term)
             continue
@@ -156,7 +195,7 @@ def trace(events, source, plan):
     (start, end), = [(a, b) for key, kind, a, b in event_spans(events)
                      if key == 'sihaiwater.16602' and kind == 'country_event']
     review = events[start:end]
-    marker = '            sh166_end = yes'
+    marker = 'sh166_end = yes'
     need('SIHAI168 ' not in events and 'SIHAI169 ' not in events and review.count(marker) == 3,
          'Review reserve STOP cleanup')
     outer = block(review, r'OR(?=\s*=\s*\{\s*NOT\s*=)')
@@ -166,7 +205,8 @@ def trace(events, source, plan):
         'sh150_muster_yard=no', 'AND={has_country_flag=sh166_savehas_country_flag=sh166_push}'],
         'Review monthly STOP predicates')
     extra = [_fail(key, tests[i]) for key,i in
-             (('runtime',0), ('motive',2), ('yard',3), ('overlap',4))]
+             (('runtime',0), ('motive',2), ('overlap',4))]
+    extra += _yard_witness(source)
     extra += ['if = {', '    limit = { '+tests[1]+' }',
               *('    '+line for line in _gates(source, plan)), '}']
     ready = [
@@ -198,8 +238,11 @@ def trace(events, source, plan):
     review = review.replace(immediate, immediate+'\n'+sample)
     for label in ('changed', 'timeout', 'floor'):
         site = 'log = "SIHAI166 STOP '+label+' country=[Root.GetName]"'
-        anchor = site+(' }' if label == 'changed' else '')+'\n'+marker
-        need(review.count(anchor) == 1, 'Review STOP '+label)
+        before = site+(' }' if label == 'changed' else '')+'\n'
+        anchors = re.findall(re.escape(before)+r'( +)'+re.escape(marker), review)
+        need(len(anchors) == 1, 'Review STOP '+label)
+        padding = anchors[0]
+        anchor = before+padding+marker
         if label == 'changed':
             rows = extra
         elif label == 'timeout':
@@ -216,8 +259,8 @@ def trace(events, source, plan):
                             'log = "SIHAI168 FAIL save_elapsed_ready country=[Root.GetName]" }')
         else:
             rows = ['log = "SIHAI168 FAIL floor country=[Root.GetName]"']
-        insert = ''.join('            '+line+'\n' for line in ready+rows)
-        review = review.replace(anchor, anchor.replace(marker, insert+marker))
+        insert = ''.join(padding+line+'\n' for line in ready+rows)
+        review = review.replace(anchor, before+insert+padding+marker)
     labels = re.findall(r'SIHAI168 FAIL (\w+) ', review)
     need(set(_GATES.values()) <= set(labels) and len(labels) == len(set(labels))
          and review.count('{') == review.count('}'), 'Incomplete reserve observation')
@@ -292,19 +335,21 @@ def _admission(events, source, plan):
             """ + label + """
         }"""
     reasons = [_fail('rest', 'has_country_flag = sh166_rest'),
-               _fail('yard', 'sh150_muster_yard = no'),
+               *_yard_witness(source),
                'if = {', '    limit = { sh166_room = no }',
                *('    '+line for line in _gates(source, plan)), '}']
     return _blocked(events.replace(opening, opening+decline, 1), 'DEFER blocked', reasons)
 
 
-def trace_watch_followup(mod, gates, priority):
+def trace_watch_followup(mod, gates, priority, yard):
     """One diagnostic snapshot. Keep the original peer, never a network pointer."""
     from prepare_inquiry95 import watch_network_terms
     name = 'common/scripted_effects/sihai_warning166.txt'
     source = read(mod, name)
     if 'sh166_report = {' in source:
         source = _blocked(source, 'REVIEW blocked', gates, directed=True)
+        if yard:
+            source = _blocked(source, 'REVIEW yard', yard, directed=True)
         if priority:
             source = _blocked(source, 'REVIEW priority', priority, directed=True)
     marker = r'log = "SIHAI166 WATCH country=\\[Root.GetName] target=\\[This.GetName]"'
@@ -372,6 +417,11 @@ def render_reserve(mod, events):
         priority = _priority(mod)
         for stage in ('DEFER priority', 'WAIT priority'):
             output = _blocked(output, stage, priority)
+        if 'sh190_can_wait' in source:
+            yard = _yard_witness(source)
+            income = list(_gates(source, plan, section='sh190_income'))
+            for reason, checks in [('yard', yard), ('income', income), ('both', yard+income)]:
+                output = _blocked(output, 'WAIT '+reason, checks)
     return output
 
 
@@ -391,5 +441,6 @@ def instrument(mod):
         plan = read(mod, triggers+'sihai_plan.txt')
         priority = _priority(mod) if 'sh166_bid_open' in events else []
         trace_watch_networks(mod)
-        trace_watch_followup(mod, _gates(source, plan), priority)
+        yard = _yard_witness(source) if 'sh190_can_wait' in source else []
+        trace_watch_followup(mod, _gates(source, plan), priority, yard)
     (mod/name).write_text(output, encoding='utf-8')

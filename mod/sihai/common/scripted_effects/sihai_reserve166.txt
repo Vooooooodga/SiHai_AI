@@ -1,4 +1,6 @@
 sh166_end = {
+    remove_country_flag = sh190_spare
+    remove_country_flag = sh190_wait
     remove_country_flag = sh166_last_lot
     remove_country_flag = sh166_save
     remove_country_flag = sh166_push
@@ -10,6 +12,8 @@ sh166_end = {
     log = "SIHAI166 END country=\\[Root.GetName]"
 }
 sh166_release = {
+    remove_country_flag = sh190_spare
+    remove_country_flag = sh190_wait
     remove_country_flag = sh166_last_lot
     remove_country_flag = sh166_save
     remove_country_flag = sh166_deadline

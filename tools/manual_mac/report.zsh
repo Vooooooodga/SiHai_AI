@@ -247,6 +247,10 @@ END {
   if (/Log effect, .*\. SIHAI166 FOLLOW push country=.+ target=./) note132["follow166"]++
   if (/Log effect, .*\. SIHAI166 (DEFER|REVIEW) priority country=./) note132["defer166"]++
   if (/Log effect, .*\. SIHAI166 WAIT priority country=./) note132["wait166"]++
+  if (/Log effect, .*\. SIHAI166 WAIT yard country=./) note132["waitYard166"]++
+  if (/Log effect, .*\. SIHAI166 WAIT income country=./) note132["waitIncome166"]++
+  if (/Log effect, .*\. SIHAI166 WAIT both country=./) note132["waitBoth166"]++
+  if (/Log effect, .*\. SIHAI166 RESUME save country=./) note132["resumeSave166"]++
   if (/Log effect, .*\. SIHAI166 DEFER blocked country=./) note132["annualBlocked166"]++
   if (/\. SIHAI166 (WATCH|ALERT|PROBE|INQUIRY|SAVE|PUSH|END) country=./) {
     row166=$0
@@ -619,7 +623,9 @@ END {
     if (note132["annualBlocked166"])
       printf "年度评议有备战理由，但未通过冷却、财政、计划或船坞条件 %d 次。\n",note132["annualBlocked166"]
     if (note132["defer166"] || note132["wait166"])
-      printf "预算让位或不适用　未新开计划 %d 次，库存达标仍暂缓 %d 次。\n",note132["defer166"],note132["wait166"]
+      printf "预算让位或不适用　未新开计划 %d 次，恢复储备或动员仍需等待 %d 次。\n",note132["defer166"],note132["wait166"]
+    if (note132["waitYard166"] || note132["waitIncome166"] || note132["waitBoth166"] || note132["resumeSave166"])
+      printf "储备暂缓　船坞不可用 %d，净收入偏低 %d，两者兼有 %d。恢复回执 %d 条。按记录分别统计，未逐次配对。\n",note132["waitYard166"],note132["waitIncome166"],note132["waitBoth166"],note132["resumeSave166"]
     if (note132["review166"] || note132["reopen166"] || note132["follow166"])
       printf "调查后复议 %d，直接交评议 %d，月检重新提交警戒 %d。两类合计回读具名储备 %d、直接动员 %d。月度防御储备转动员 %d（含年度计划）。不能当作订单。\n",note132["review166"],note132["refer166"],note132["reopen166"],note132["save166"],note132["push166"],note132["follow166"]
     if (note132["reuse166"] || note132["clear166"])

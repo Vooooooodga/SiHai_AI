@@ -1,3 +1,6 @@
 # The annual review now runs once from .165, after the 60-day border report.
 on_monthly_pulse_country = { events = { sihaiwater.16602 sihaiwater.16604 } }
+# Founding participants and later entrants can arrive through different
+# hooks. The first cancellation consumes SAVE/PUSH, so a second is inert.
+on_war_beginning = { events = { sihaiwater.16603 } }
 on_war_entered = { events = { sihaiwater.16603 } }

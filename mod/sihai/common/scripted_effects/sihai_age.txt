@@ -70,7 +70,18 @@ sh_date_assessment = {
 # Existing interruption hooks only. No per-day, monthly or all-country traversal.
 sh_forget_fleet_views = {
     if = {
-        limit = { OR = { has_country_flag = sh_any_assessment has_country_flag = sh_position_history has_country_flag = sh_prior_outstanding has_country_flag = sh_est28_history has_country_flag = sh166_watch has_country_flag = sh166_alert } }
+        limit = {
+            OR = {
+                has_country_flag = sh_any_assessment
+                has_country_flag = sh_position_history
+                has_country_flag = sh_prior_outstanding
+                has_country_flag = sh_est28_history
+                has_country_flag = sh166_watch
+                has_country_flag = sh166_alert
+                # A pending investigation can outlast every impression.
+                any_relation = { root = { has_country_flag = sh189_follow@prev } }
+            }
+        }
         every_relation = {
             limit = {
                 root = {
@@ -79,6 +90,7 @@ sh_forget_fleet_views = {
                         has_country_flag = sh143_navy@prev
                         has_country_flag = sh166_watch@prev
                         has_country_flag = sh166_alert@prev
+                        has_country_flag = sh189_follow@prev
                         has_country_flag = sh166_a@prev
                         has_country_flag = sh166_b@prev
                         has_country_flag = sh_outmatched@prev

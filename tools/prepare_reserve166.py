@@ -117,13 +117,27 @@ def prepare(base):
     """Patch checked blocks in a new local profile and preserve every other byte."""
     need(not base.is_symlink() and not (base/'descriptor.mod').exists(),
          'Require a new, unregistered collection')
-    # sh166_room is the single owner of cross-module priority. If it ever
-    # changes, check the resulting stack before generating a player build.
+    # Only the monthly decision may keep an unfunded intent through an
+    # interruption. Every budget calculation still needs the full margin.
     core = (base/'common/scripted_triggers/sihai_reserve166.txt').read_text(encoding='utf-8-sig')
     targets = reserve_targets(core)
     room = compact(block(core, 'sh166_room'))
+    safety = compact(block(core, 'sh190_safety'))
+    margin = compact(block(core, 'sh190_income'))
+    pause = compact(block(core, 'sh190_can_wait'))
     gap = compact(block(core, 'sh166_edge_gap'))
-    need('OR={sh_mode30_civil=yessh166_edge_gap=yes}' in room
+    policy = 'OR={sh_mode30_civil=yessh166_edge_gap=yes}'
+    need(room == 'sh166_room={sh190_safety=yes'+policy+'sh190_income=yes}'
+         and policy in pause and 'sh190_safety=yes' in pause
+         and all('resource_income_compare={resource='+good+'value>' in margin
+                 for good in ('energy', 'food', 'minerals', 'alloys'))
+         and all(term in pause for term in ('has_country_flag=sh190_spare',
+                 'has_country_flag=sh166_save', 'has_global_flag=sh_runtime40_ready',
+                 'timed_flag_days_left={flag=sh166_deadlinevalue>30}', 'sh166_still=yes',
+                 'sh166_bid_open=yes', 'any_owned_starbase={is_controlled_by=root',
+                 'resource_income_compare={resource=energyvalue>=0}',
+                 'resource_income_compare={resource=alloysvalue>=0}',
+                 'resource_income_compare={resource=foodvalue>=0}'))
          and all(term in gap for term in ('has_country_flag=sh_aim31_edge',
              'check_variable={which=sh_mode30value=0}', 'sh_task290_live=no',
              'sh_treasury=yes','sh_risk46={MONTHS=12}', 'sh_peace39_clear=yes',
@@ -133,7 +147,8 @@ def prepare(base):
          'Review material-specific saving during frontier preparation')
     prior = ('sh_refit28_build', 'sh_refit28_upgrade', 'sh_w30_ship', 'sh_arm43_ready',
              'sh_dispatch28_fund', 'sh_mask80_orders', 'sh_trend_patrol', 'sh_trend_ports')
-    need(all('has_country_flag='+flag in room for flag in prior)
+    need(all('has_country_flag='+flag in safety for flag in prior)
+         and 'NOT={has_country_flag=sh190_wait}' in compact(block(core,'sh166_save_live'))
          and all(check in compact(block(core, 'sh166_'+stage+'_live'))
                  for stage in ('save', 'push')
                  for check in ('sh166_room=yes', 'has_country_flag=sh166_deadline'))

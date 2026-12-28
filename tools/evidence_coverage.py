@@ -122,6 +122,7 @@ def _gaps(rows, intel):
 _MOBILIZATION = re.compile(
     r'SIHAI166 (WATCH|ALERT|REUSE|RETURN|CLEAR|WEIGH|PROBE|INQUIRY|CLUE (?:local_loss|race|fleet|industry|unknown|stale|pressure)|MOTIVE (?:response|hidden|frontier)|'
     r'REVIEW [a-z_]+|REOPEN|HANDOFF (?:save|push)|FOLLOW push|DEFER blocked|(?:WAIT|DEFER) priority|'
+    r'WAIT (?:yard|income|both)|RESUME save|'
     r'PATH [a-z_]+|STOP (?:changed|timeout|floor|war|sync|capacity|yard|motive|state|shortage)|GAP|SAVE|PUSH|END|READ (?:save|push))'
     r' country=(.+?)(?: target=(.+))?')
 
@@ -152,7 +153,8 @@ def _blocked_details(rows, labels):
     """Do not ascribe a detached diagnostic to a nearby country or year."""
     stages = {'DEFER blocked':'年度评议有备战理由，未通过申请条件',
               'REVIEW blocked':'调查后预算未通过', 'REVIEW priority':'调查后另有优先任务或预算不适用',
-              'WAIT priority':'库存达标，暂缓动员', 'DEFER priority':'未开启新储备或动员'}
+              'REVIEW yard':'调查后船坞不可用', **_SAVE_WAITS,
+              'WAIT priority':'预算暂不允许恢复储备或转入动员', 'DEFER priority':'未开启新储备或动员'}
     out = []
     for i, (day, message) in enumerate(rows):
         start = _MOBILIZATION.fullmatch(message)
@@ -166,6 +168,9 @@ def _blocked_details(rows, labels):
         suffix = ' country='+actor+(' target='+peer if peer else '')
         prefix = _date(day)+' '+actor+(' → '+peer if peer else '')+'　'+stages[stage]+'。'
         j = i+1
+        if stage == 'REVIEW yard' and (j >= len(rows) or not rows[j][1].startswith('SIHAI170 ')):
+            # Older observer packages did not inspect the yard here.
+            continue
         failed = []
         while j < len(rows) and rows[j][0] == day:
             m = re.fullmatch(r'SIHAI170 BLOCK ([a-z0-9_]+)'+re.escape(suffix), rows[j][1])
@@ -173,7 +178,13 @@ def _blocked_details(rows, labels):
                 break
             failed.append(m[1])
             j += 1
+        yard = [k for k in failed if k.startswith('yard_')]
+        income = [k for k in failed if k == 'energy_income' or k.startswith('primary_')]
+        detailed = stage in _SAVE_WAITS or stage == 'REVIEW yard'
         if (not failed or len(failed) != len(set(failed)) or j == len(rows)
+                or (detailed and (len(yard) != int(stage != 'WAIT income')
+                                  or bool(income) != (stage in ('WAIT income', 'WAIT both'))
+                                  or len(yard)+len(income) != len(failed)))
                 or rows[j] != (day, 'SIHAI170 DONE'+suffix)):
             out.append(prefix+'证据不完整，不作归因。')
         else:
@@ -192,6 +203,10 @@ def _stop_details(rows):
         'save_elapsed':'储备到期仍未达到动员线', 'push_elapsed':'动员期正常结束',
         'save_elapsed_ready':'复查时已达标，但储备期限已过',
         'sync':'经济更新缺失', 'motive':'原动机失效', 'yard':'船坞条件不满足',
+        'yard_module':'无满足等级和所需造舰模块的基地', 'yard_control':'适用基地均不受本国控制',
+        'yard_objects':'受控船坞缺少基地舰队或星系记录', 'yard_disabled':'可核对的受控船坞均已瘫痪',
+        'yard_combat':'未瘫痪的船坞都在交战', 'yard_relief':'其余合格船坞均有协防标记',
+        'yard_sensor':'其余合格船坞的星系均不在传感范围内', 'yard_system':'未通过其余星系安全或控制条件',
         'capacity':'舰容占用过高', 'overlap':'同时储备和动员',
         'at_war':'战争中', 'energy_stock':'能源库存不足',
         'energy_income':'能源收入不足', 'minerals_income':'矿物收入不足',
@@ -247,6 +262,56 @@ def _stop_details(rows):
     return out
 
 
+_SAVE_WAITS = {'WAIT yard':'储备暂缓，船坞不可用', 'WAIT income':'储备暂缓，净收入偏低',
+               'WAIT both':'储备暂缓，船坞与净收入均未达标'}
+
+
+def _save_waits(rows, events, totals):
+    """Only an explicit RESUME can close a wait as recovered."""
+    waits = sum(totals[k] for k in _SAVE_WAITS)
+    if not waits and not totals['RESUME save']:
+        return []
+    recovered = released = ended = 0
+    for country, track in events.items():
+        opened = waiting = None
+        suffix = ' country='+country
+        for i, action in track:
+            day = rows[i][0]
+            # A SAVE has a 360-day deadline and 30 more days for cleanup.
+            # Overlapping openings under one display name are ambiguous.
+            if action == 'SAVE':
+                opened = day if opened is None or day >= opened+390 else None
+                waiting = None
+            elif action in _SAVE_WAITS:
+                if opened is None or waiting is not None or day >= opened+360:
+                    opened = waiting = None
+                else:
+                    waiting = day
+            elif action == 'RESUME save':
+                if waiting is not None and waiting < day < opened+360:
+                    recovered += 1
+                    if i+1 < len(rows) and rows[i+1] == (day, 'SIHAI166 PUSH'+suffix):
+                        released += 1
+                opened = waiting = None
+            elif action.startswith('STOP '):
+                # STOP can interpose diagnostics before END. A detached
+                # END or a later activation is not evidence for this wait.
+                if waiting is not None and day < opened+390 and action != 'STOP floor':
+                    j = i+1
+                    while (j < len(rows) and rows[j][0] == day and
+                           re.fullmatch(r'SIHAI168 [^=]+'+re.escape(suffix), rows[j][1])):
+                        j += 1
+                    if j < len(rows) and rows[j] == (day, 'SIHAI166 END'+suffix):
+                        ended += 1
+                opened = waiting = None
+            elif action != 'WAIT priority':
+                opened = waiting = None
+    return [f"储备短暂延后 {waits} 次，船坞不可用 {totals['WAIT yard']}，净收入偏低 {totals['WAIT income']}，"
+            f"两者兼有 {totals['WAIT both']}。恢复回执 {totals['RESUME save']} 条。",
+            f"从同国储备开始核对，暂缓后确认恢复 {recovered} 次，其中当次转动员 {released} 次。"
+            f"未见恢复即结束 {ended} 次，结果未确认 {waits-recovered-ended} 次。"]
+
+
 def _mobilization(rows, observed):
     """Keep directed evidence and domestic decisions separate, even on the same day."""
     labels = {
@@ -271,7 +336,8 @@ def _mobilization(rows, observed):
         'REVIEW yard':'船坞不可用', 'REVIEW referred':'交由现有预算评议',
         'REVIEW priority':'已有优先任务或预算不适用',
         'DEFER blocked':'年度评议有动机但未通过申请条件',
-        'DEFER priority':'暂不接受新计划', 'WAIT priority':'库存达标但动员暂缓',
+        'DEFER priority':'暂不接受新计划', 'WAIT priority':'预算暂不允许恢复储备或转入动员',
+        **_SAVE_WAITS, 'RESUME save':'储备恢复',
         'REOPEN':'月检重新提交同一警戒对象',
         'HANDOFF save':'针对该邻国进入储备', 'HANDOFF push':'针对该邻国直接动员',
         'FOLLOW push':'对该邻国的防御储备转入动员',
@@ -286,9 +352,10 @@ def _mobilization(rows, observed):
         'PATH ready':'符合调查条件', 'PATH unknown':'原因未明',
     }
     histories = defaultdict(list)
+    reserve = defaultdict(list)
     totals, reads = Counter(), set()
     invalid = 0
-    for day, msg in rows:
+    for i, (day, msg) in enumerate(rows):
         if not msg.startswith('SIHAI166 ') or msg.startswith('SIHAI166 SKIP '):
             continue
         match = _MOBILIZATION.fullmatch(msg)
@@ -310,6 +377,9 @@ def _mobilization(rows, observed):
                 continue
             reads.add(key)
         totals[action] += 1
+        if (action.startswith(('MOTIVE ', 'STOP ', 'WAIT ')) or
+                action in ('SAVE', 'RESUME save', 'END', 'PUSH', 'HANDOFF push', 'FOLLOW push')):
+            reserve[country].append((i, action))
         track = histories[country]
         # Do not let many read-days hide the decision. Bound the range by
         # the same 32-day gate and break it at any intervening country event.
@@ -345,7 +415,8 @@ def _mobilization(rows, observed):
         out.append(f"年度评议有备战理由，未通过冷却、财政、计划或船坞条件 {totals['DEFER blocked']} 次。")
     if totals['DEFER priority'] or totals['WAIT priority']:
         out.append(f"预算让位或不适用　未新开计划 {totals['DEFER priority']} 次，"
-                   f"库存达标仍暂缓 {totals['WAIT priority']} 次。")
+                   f"恢复储备或动员仍需等待预算 {totals['WAIT priority']} 次。")
+    out.extend(_save_waits(rows, reserve, totals))
     if decisions or totals['REOPEN'] or totals['HANDOFF save'] or totals['HANDOFF push'] or totals['FOLLOW push']:
         out.append(f"月检重新提交仍有效的警戒 {totals['REOPEN']} 次，不代表已获预算。"
                    f"调查及月检合计回读具名防御计划　储备 {totals['HANDOFF save']}，直接动员 {totals['HANDOFF push']}。"

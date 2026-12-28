@@ -232,6 +232,24 @@ def check_fleet_evidence(route, budgets):
     pulses = source(CORE,'common/on_actions/sihai_reserve166.txt')
     need(compact(one(one(pulses,'on_monthly_pulse_country'),'events')) ==
          'sihaiwater.16602 sihaiwater.16604', 'Review monthly naval scheduler')
+    for hook in ('on_war_beginning', 'on_war_entered'):
+        need(compact(one(one(pulses, hook), 'events')) == 'sihaiwater.16603',
+             'Review peace plan cancellation on '+hook)
+    opening = compact(one(event(CORE, 'sihaiwater.16601'), 'immediate'))
+    review = compact(one(event(CORE, 'sihaiwater.16602'), 'immediate'))
+    release = source(CORE, 'common/scripted_effects/sihai_reserve166.txt')
+    contains(opening, 'flag = sh166_save days = 390 } set_timed_country_flag = { flag = sh166_deadline days = 360 } '
+             'set_timed_country_flag = { flag = sh190_spare days = 325 }')
+    contains(review, 'limit = { sh190_can_wait = yes } remove_country_flag = sh190_spare '
+             'set_timed_country_flag = { flag = sh190_wait days = 360 }',
+             'OR = { sh166_ready = yes has_country_flag = sh190_wait } sh166_bid_open = no',
+             'limit = { has_country_flag = sh166_save has_country_flag = sh190_wait } remove_country_flag = sh190_wait')
+    need(review.count('set_timed_country_flag') == 1 and review.count('sh166_release = yes') == 1
+         and review.index('NOT = { has_country_flag = sh166_deadline }') < review.index('sh166_bid_open = no')
+         < review.index('remove_country_flag = sh190_wait') < review.index('sh166_release = yes'),
+         'Review monthly pause, original deadline and resumed spending')
+    for transition in ('sh166_end', 'sh166_release'):
+        contains(one(release, transition), 'remove_country_flag = sh190_spare remove_country_flag = sh190_wait')
     alert = source(CORE,'common/scripted_triggers/sihai_warning166.txt')
     need(compact(one(alert,'sh166_alert_peer')) ==
          'prev = { has_country_flag = sh166_alert@prev } sh166_chosen = yes '
@@ -265,7 +283,13 @@ def check_fleet_evidence(route, budgets):
     contains(one(age,'sh_erase_assessment'),'remove_country_flag = sh143_navy@$PARTY$')
     contains(one(watch,'sh_view28_fleet_end'),'remove_country_flag = sh143_navy@$PEER$')
     contains(one(source(CORE,'common/scripted_effects/sihai_trend.txt'),'sh_trend69_suspend'),
-             'prev = { remove_country_flag = sh143_navy@prev }')
+             'remove_country_flag = sh166_alert remove_country_flag = sh166_watch',
+             'any_relation = { prev = { has_country_flag = sh189_follow@prev } }',
+             'prev = { remove_country_flag = sh143_navy@prev remove_country_flag = sh189_follow@prev }')
+    contains(one(age, 'sh_forget_fleet_views'),
+             'any_relation = { root = { has_country_flag = sh189_follow@prev } }',
+             'has_country_flag = sh166_alert@prev has_country_flag = sh189_follow@prev')
+    contains(one(age, 'sh_erase_assessment'), 'remove_country_flag = sh189_follow@$PARTY$')
     contains(one(source(CORE,'common/scripted_triggers/sihai_stakes.txt'),'sh_contact_memory'),
              'has_country_flag = sh143_navy@$PEER$')
     # The operation template is attached later in collection assembly.
@@ -287,10 +311,11 @@ def check_fleet_evidence(route, budgets):
     report = compact(one(warnings, 'sh166_report'))
     contains(report, 'AND = { has_country_flag = sh166_watch from = { sh166_chosen = no } }',
              'NOT = { has_country_flag = sh166_watch } has_country_flag = sh166_recent',
-             'limit = { NOT = { has_country_flag = sh166_watch } } sh189_rotate = yes from = { sh166_stamp = yes }')
-    need(report.index('sh166_danger = no') < report.index('sh189_rotate = yes') <
+             'limit = { NOT = { has_country_flag = sh166_watch } } from = { sh166_stamp = yes }')
+    need(report.index('sh166_danger = no') < report.index('sh166_stamp = yes') <
          report.index('flag = sh166_alert@from days = 240') < report.index('sh166_bid_open = no')
-         and warnings.count('sh189_rotate = yes') == 2
+         and warnings.count('sh189_rotate = yes') == 1
+         and compact(one(one(warnings, 'sh166_stamp'), 'root')).startswith('sh189_rotate = yes ')
          and 'flag = sh166_recent days = 193' in compact(one(warnings, 'sh189_rotate')),
          'Review fresh late evidence and alternating selection intervals')
     contains(assess, 'sh_trend_observe = yes if = { limit = { has_country_flag = sh166_alert '

@@ -2,6 +2,9 @@
 # scopes use the dated report, never create a fresh intel observation.
 sh166_stamp = {
     root = {
+        # Advance only after a real selection. An empty annual draw must
+        # leave the slot available to a returning investigation.
+        sh189_rotate = yes
         remove_country_flag = sh166_a@prev
         remove_country_flag = sh166_b@prev
         remove_country_flag = sh166_watch@prev
@@ -94,7 +97,6 @@ sh166_report = {
         else = {
             if = {
                 limit = { NOT = { has_country_flag = sh166_watch } }
-                sh189_rotate = yes
                 from = { sh166_stamp = yes }
                 log = "SIHAI166 RETURN country=\\[Root.GetName] target=\\[From.GetName]"
             }
@@ -159,7 +161,6 @@ sh166_assess = {
             remove_country_flag = sh166_watch
             remove_country_flag = sh166_alert
         }
-        sh189_rotate = yes
         if = {
             limit = { has_country_flag = sh_any_assessment is_at_war = no is_nomadic = no }
             random_neighbor_country = {

@@ -38,7 +38,7 @@ sh166_edge_gap = {
 
 # Only a secondary peacetime bid. Existing urgent and already funded work
 # always wins. All checks here concern this country's own accounts.
-sh166_room = {
+sh190_safety = {
     has_country_flag = sh_stellar79
     sh_028_active = yes
     is_at_war = no
@@ -74,17 +74,60 @@ sh166_room = {
         sh_special_danger = yes
         sh_rationing = yes
     }
-    OR = { sh_mode30_civil = yes sh166_edge_gap = yes }
     has_resource = { type = energy amount > 350 }
-    resource_income_compare = { resource = energy value > 3 }
     resource_income_compare = { resource = minerals value >= 0 }
     OR = { country_uses_food = no resource_income_compare = { resource = food value >= 0 } }
     OR = { country_uses_consumer_goods = no resource_income_compare = { resource = consumer_goods value >= 0 } }
     OR = { uses_fauna_ship_sizes = no has_resource = { type = minerals amount > 650 } }
+}
+
+# A positive margin is required whenever the budget can spend, not
+# just when the annual decision was made.
+sh190_income = {
+    resource_income_compare = { resource = energy value > 3 }
     OR = {
         AND = { sh166_food = yes resource_income_compare = { resource = food value > 6 } }
         AND = { sh166_mineral = yes resource_income_compare = { resource = minerals value > 6 } }
         AND = { sh166_alloy = yes resource_income_compare = { resource = alloys value > 4 } }
+    }
+}
+
+sh166_room = {
+    sh190_safety = yes
+    OR = { sh_mode30_civil = yes sh166_edge_gap = yes }
+    sh190_income = yes
+}
+
+# Only used after a failed monthly check. A brief interruption may
+# preserve the original intent, never a permission to spend. Recheck
+# every hard condition, including a surviving yard of the right type.
+sh190_can_wait = {
+    has_country_flag = sh190_spare
+    has_country_flag = sh166_save
+    has_country_flag = sh166_deadline
+    timed_flag_days_left = { flag = sh166_deadline value > 30 }
+    has_global_flag = sh_runtime40_ready
+    NOR = { has_country_flag = sh166_push has_country_flag = sh166_rest has_country_flag = sh190_wait }
+    sh190_safety = yes
+    OR = { sh_mode30_civil = yes sh166_edge_gap = yes }
+    sh166_still = yes
+    sh166_bid_open = yes
+    resource_income_compare = { resource = energy value >= 0 }
+    OR = {
+        AND = { sh166_alloy = yes resource_income_compare = { resource = alloys value >= 0 } }
+        AND = { sh166_food = yes resource_income_compare = { resource = food value >= 0 } }
+        # Minerals are checked for all economies by sh190_safety.
+        sh166_mineral = yes
+    }
+    any_owned_starbase = {
+        is_controlled_by = root
+        has_starbase_size >= starbase_starport
+        exists = fleet
+        exists = solar_system
+        OR = {
+            AND = { root = { uses_fauna_ship_sizes = yes } has_starbase_module = beastport }
+            AND = { root = { uses_fauna_ship_sizes = no } has_starbase_module = shipyard }
+        }
     }
 }
 
@@ -156,6 +199,7 @@ sh166_save_live = {
     has_country_flag = sh166_save
     has_country_flag = sh166_deadline
     NOT = { has_country_flag = sh166_push }
+    NOT = { has_country_flag = sh190_wait }
     sh166_room = yes
     # Retain the target until the monthly decision releases it. Dropping
     # it on the first crossing invites spending before the review runs.
