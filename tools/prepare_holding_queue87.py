@@ -1,4 +1,4 @@
-"""Locally assembled full collection. Avoid concurrent orders of five common holdings.
+"""Locally assembled full collection. Avoid concurrent orders of six common holdings.
 
 4.6.2 common/buildings/00_example.txt distinguishes allow from cancellation
 and destruction. The engine still chooses, queues, pays and owns completion.
@@ -10,7 +10,8 @@ from prepare_owners80 import PREFIX, spans
 
 REL = 'common/buildings/15_overlord_holdings.txt'
 KINDS = ('holding_garrison','holding_orbital_assembly_complex',
-         'holding_propaganda_office','holding_satellite_campus','holding_emporium')
+         'holding_propaganda_office','holding_satellite_campus','holding_emporium',
+         'holding_aid_agency')
 
 
 ELIGIBLE = '''                exists = owner
@@ -32,7 +33,7 @@ def queued(key):
 
 def peer_tests(this):
     # The same order must not reject itself when construction is rechecked.
-    # All five have planet_limit=1. Leave same-type duplication to the game.
+    # All have planet_limit=1. Leave same-type duplication to the game.
     return '\n'.join('                    ' + queued(key)
                       for key in KINDS if key != this)
 
@@ -55,17 +56,18 @@ def prepare(game,entries,order):
          and not any(k.endswith('/'+REL) for k in entries),'Review holding provider')
     src=read(game,REL)
     rows=list(spans(src))
-    need(tuple(k for k,_,_ in rows[:5])==KINDS and len(rows)==30,'Review 4.6.2 holdings')
+    need(tuple(k for k,_,_ in rows[:len(KINDS)])==KINDS and len(rows)==30,'Review 4.6.2 holdings')
     changes=[]
     result=src
-    for key,start,end in reversed(rows[:5]):
+    for key,start,end in reversed(rows[:len(KINDS)]):
         block=src[start:end]
         body=masked(block)
         need('owner_type = subject_holding' in body and re.search(r'\bplanet_limit\s*=\s*1\b',body)
              and 'has_building_construction' not in body,'Review construction constraints '+key)
         offset=body.index('{')+1
         allows=[(i,j) for k,i,j in spans(body[offset:-1]) if k=='allow']
-        need(len(allows)==int(key=='holding_propaganda_office'),'Review existing allow '+key)
+        need(len(allows)==int(key in ('holding_propaganda_office','holding_aid_agency')),
+             'Review existing allow '+key)
         if allows:
             pos=start+offset+allows[0][1]-1
             new=guard(key)
@@ -81,4 +83,4 @@ def prepare(game,entries,order):
         check=check[:pos]+check[pos+len(new):]
     need(check==src,'Unexpected changes outside holding guard')
     entries[PREFIX+REL]=result.encode('utf-8')
-    print('Guard simultaneous AI orders for five common subject holdings on one colony')
+    print('Guard simultaneous AI orders for', len(KINDS), 'common subject holdings on one colony')

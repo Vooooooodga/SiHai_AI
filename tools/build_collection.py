@@ -1,6 +1,7 @@
 """Assemble one private launcher entry from installed 4.6.2 inputs, never install."""
 import argparse
 import json
+import re
 import tempfile
 from pathlib import Path, PureWindowsPath
 
@@ -15,7 +16,7 @@ from stage_collection79 import stage
 
 NAME = 'sihai_collection_462'
 LABEL = '四海 AI · 本地合集（单机）'
-EDITION = '1.1.0 RC26'
+EDITION = '1.1.0 RC27'
 
 
 def mark_collection(rel, raw, version):
@@ -160,6 +161,20 @@ def check_player_fixes(base):
     from prepare_dpe46 import block, compact
     from prepare_holding_queue87 import KINDS, REL, guard
     from prepare_residence82 import BUILDINGS, ADMISSION
+    from prepare_eed80 import event_spans
+    colony = read(base, 'events/on_action_events_1.txt')
+    cities = [compact(colony[i:j]) for name, kind, i, j in event_spans(colony)
+              if name == 'action.361' and kind == 'colony_event']
+    need(len(cities) == 1 and cities[0].count(
+        'count=owner.modifier:colony_start_urban_districts_add'
+        'if={limit={free_district_slots>0}add_district={district_type=district_city'
+        'type_conversion=yes}}') == 1, '核对新殖民地城市区划容量条件')
+    # Keep the native session and recess lengths by leaving them untouched.
+    for path in (base / 'common/defines').glob('*.txt'):
+        rules = read(base, 'common/defines/' + path.name)
+        need(not re.search(r'\b(?:RESOLUTION_VOTE_(?:PREMATURE_)?TIMER|SENATE_RECESS_TIMER)\s*=',
+                           re.sub(r'#[^\n]*', '', rules)),
+             '检查议会时长覆盖 ' + path.name)
     amenities = read(base, BUILDINGS)
     threshold = 'free_amenities<@amenity_ai_limit'
     for kind in ADMISSION:

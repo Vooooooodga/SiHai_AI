@@ -1,4 +1,4 @@
-"""One RC26 campaign. Report separate observations, never inferred orders."""
+"""One RC26 or RC27 campaign. Report separate observations, never inferred orders."""
 from collections import Counter, defaultdict
 import re
 
@@ -118,8 +118,8 @@ def report(rows) -> list[str]:
     if not rows:
         return ['未收到可核对的战局记录。']
     counts = Counter(msg for _, msg in rows)
-    if counts['SIHAI COLLECTION 1.1.0 RC26'] != 1:
-        return ['本项只核对 1.1.0 RC26，未对其他版本套用计数规则。']
+    if counts['SIHAI COLLECTION 1.1.0 RC26'] + counts['SIHAI COLLECTION 1.1.0 RC27'] != 1:
+        return ['本项只核对 1.1.0 RC26 和 RC27，未对其他版本套用计数规则。']
     if (sum(n for msg, n in counts.items()
             if msg.startswith(('SIHAI START ', 'SIHAI NATIVE RESUME '))) != 1
             or any(a[0] > b[0] for a, b in zip(rows, rows[1:]))):
@@ -210,7 +210,8 @@ def report(rows) -> list[str]:
         f"附庸　具名复核 {sum(reviews.values())}，其中同日同方向唯一对应协议检查 {checked}。待议标记 {hits('SIHAI117 VER petition ')}，不能当成改约。",
         f"国内政治　DPE 基线 {hits('SIHAI117 DPE baseline ')}，四海记录政治冲击 {hits('SIHAI117 DPE shock ')}。仍需确认后续政策。",
         f"经济与扩张　Stellar 启用或恢复 {hits('SIHAI79 STELLAR planning active ')}，海军预算读取 {hits('SIHAI155 READ intel_', 'SIHAI155 READ commit_', 'SIHAI155 READ refit_', 'SIHAI155 READ patrol_', 'SIHAI155 READ ports_')}。另有殖民开始 {hits('SIHAI119 FRONTIER started ')}、原国登陆标记仍在时定居 {hits('SIHAI119 FRONTIER settled ')}。预算读取不等于支出。",
-        f"潜伏者　开放备战窗口 {counts['SIHAI80 MASK preparation window opened']}，因储备未通过 {counts['SIHAI115 PREP reserves']}，窗口内首次见到本国军舰完工 {counts['SIHAI99 MASK own launch observed']}。船可能早已排队。",
+        f"潜伏者新增造舰　开放预算窗口 {counts['SIHAI80 MASK preparation window opened']}，储备检查未过 {counts['SIHAI115 PREP reserves']}，其中记录合金库存不足 {counts['SIHAI129 STOCK alloy_balance']}。窗口内首次观察到本国军舰完工 {counts['SIHAI99 MASK own launch observed']}，可能来自旧订单。",
+        f"潜伏者现役待命　舰容使用率至少 85% 时选中 {hits('SIHAI99 MASK standby selected ')}，放弃 {counts['SIHAI99 MASK standby declined']}，无合适舰队 {counts['SIHAI99 MASK standby no available line']}。90 天复查仍符合 {hits('SIHAI99 MASK standby line observed ')}，条件改变 {hits('SIHAI99 MASK standby conditions changed ')}，舰队不可用 {hits('SIHAI99 MASK standby line unavailable ')}，中断 {counts['SIHAI99 MASK standby interrupted']}。待命不计作造舰或出击。",
         f"补舰　请求合编 {hits('SIHAI156 JOIN request country=')}，回读合编命令 {hits('SIHAI156 JOIN order country=')}，复查确认归队 {hits('SIHAI156 JOIN returned country=')}。游戏日志无法串起原生请求、订单和付款。",
     ])
     return lines + _gaps(rows, intel)

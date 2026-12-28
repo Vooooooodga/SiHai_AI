@@ -580,7 +580,7 @@ END {
 END {
   if (!segment) { print "未记录四海开局或读档，尚无局内行为证据。"; exit }
   if (segment!=1) print "有多个战局起点，不作单局验收。"
-  if (edition=="1.1.0 RC26") {
+  if (edition=="1.1.0 RC26" || edition=="1.1.0 RC27") {
     split("平民 学员 少尉 上尉 准将 上将 元帅",levels," ")
     ranks=commodore+admiral+grandAdmiral
     if (ranks>1 || (commodore && observedLevel!=4) || (admiral && observedLevel!=5) ||

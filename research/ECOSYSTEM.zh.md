@@ -33,7 +33,7 @@
 | 22–23 | [Aggressive Crisis Engine](https://steamcommunity.com/sharedfiles/filedetails/?id=2268189539)面向危机自身 | 不同阶段、资源和地图下，普通帝国如何应对危机仍由四海负责 |
 | 24–28 | 原版通信与外交关系 | 询价、隐瞒、信用、节流、第三方预警与复核。相互友好仍可能存在独立利益冲突 |
 | 29–31 | EED、CCO 提供具体行动。另有[强化谍报效果](https://steamcommunity.com/sharedfiles/filedetails/?id=2617191468)，本组合未采用 | 动机、目标选择、损害与归因分离。未验证多国长期欺骗、伪装身份或真实发起率 |
-| 32–33 | 现行附庸协议与议会制度，可选快速议会包 | 边境兑现、宗主预警和忠诚复议。缩短议会周期不会自动实现联合拉票、联邦立法或代理战争 |
+| 32–33 | 现行附庸协议与议会制度，保留原版议会时长 | 边境兑现、宗主预警和忠诚复议。议会部分调整谴责与制裁的权重 |
 | 34–41 | 已按本机 0.21.8 接入 [Stellar AI](https://steamcommunity.com/workshop/filedetails/?id=3610149307)。[StarNet](https://steamcommunity.com/sharedfiles/filedetails/?id=1712760331)、[StarTech](https://steamcommunity.com/sharedfiles/filedetails/?id=2494712590)可参考。所查 [Ariphaos](https://steamcommunity.com/sharedfiles/filedetails/?id=1995601384) 标题是 4.2 | 暂保留四海独立路径。交接前核对预算、星球定位、区划和岗位写入者。以有人工作、实际增产且维护可承受为准。第 37 项未通过。没有 60% 性能收益的证据 |
 | 42–47 | [Stellar AI Ship Designs](https://steamcommunity.com/sharedfiles/filedetails/?id=3648445904)提供配装。[Separate Peace Treaties](https://steamcommunity.com/sharedfiles/filedetails/?id=2489137159)涉及次要参战方退出 | 战损记忆、协防授权和兑现复查。尚未接入外部舰船方案、强制断约、有限战争赔款或战略资源禁运 |
 | 48–51 | 上述项目与[已有同类比较](PEERS.zh.md) | 从结果修正行为，比较同等礼遇下各文明的竞争差异。未找到完整等价物，不能断言全工坊独有 |

@@ -33,6 +33,34 @@ def guard_focus_owner(game, entries):
     entries['mod/sihai_local80/'+rel] = original.replace(event, event.replace(trigger, guarded, 1), 1).encode()
 
 
+def guard_starting_city(game, entries):
+    """Recheck capacity on each iteration of action.361's regular colony bonus."""
+    from prepare_eed80 import event_spans
+    rel = 'events/on_action_events_1.txt'
+    key = 'mod/sihai_local80/' + rel
+    need(key in entries, 'Missing colony event overlay')
+    staged = entries[key].decode('utf-8')
+    def city_loop(source):
+        events = [source[i:j] for name, kind, i, j in event_spans(source)
+                  if name == 'action.361' and kind == 'colony_event']
+        need(len(events) == 1, 'Review action.361')
+        loops = list(re.finditer(
+            r'count\s*=\s*owner\.modifier:colony_start_urban_districts_add\s+'
+            r'(?P<add>add_district\s*=\s*\{\s*district_type\s*=\s*district_city\s+'
+            r'type_conversion\s*=\s*yes\s*\})', events[0]))
+        need(len(loops) == 1, 'Review starting city conversion')
+        return events[0], loops[0]
+    event, loop = city_loop(staged)
+    _, stock = city_loop(read(game, rel))
+    need(staged.count(event) == 1 and loop[0] == stock[0], 'Changed colony bonus')
+    # Keep validation and the capital request outside this check. Do not
+    # bypass the cap or change the habitat and ring-world bonus types.
+    checked = 'if = {\n\t\t\t\t\tlimit = { free_district_slots > 0 }\n\t\t\t\t\t' + (
+        loop['add'].replace('\n', '\n\t')) + '\n\t\t\t\t}'
+    updated = event[:loop.start('add')] + checked + event[loop.end('add'):]
+    entries[key] = staged.replace(event, updated, 1).encode('utf-8')
+
+
 def guard_mercenary_end(game, entries):
     # Apply only to the stock event. Do not displace a Workshop fix.
     rel='events/marauder_events.txt'
@@ -351,6 +379,7 @@ country_event = {
     if dpe_fix or trace_diplomacy:
         from prepare_holding_queue87 import prepare as queue_guard
         queue_guard(game,entries,order)
+        guard_starting_city(game,entries)
         guard_mercenary_end(game,entries)
         guard_focus_owner(game,entries)
     from prepare_operations92 import prepare as operation_receipts
