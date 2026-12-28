@@ -59,9 +59,16 @@ if /usr/bin/grep -qE '\. SIHAI NATIVE RESUME [0-9.]+' "$logs/game.log"; then
   print '本次进程曾载入旧局，以下统计不作独立新局验收。不要覆盖旧档。'
   result=1
 fi
+# Some engine messages are concatenated without a line break. Count headers
+# separately from nonempty lines. Do not hide a mixed line as a path warning.
 /usr/bin/awk -v ended="$ended" '
-/\[dlc.cpp:1847\]: Could not find files for mod: .*\/workshop\/content\/281990\/[0-9]+[[:space:]]*$/ { w++; next }
-/^\[[0-9][0-9]:[0-9][0-9]:[0-9][0-9]\]\[/ { diagnostic++ }
+{
+  sub(/\r$/, "")
+  buf=$0
+  headers=gsub(/\[[0-9][0-9]:[0-9][0-9]:[0-9][0-9]\]\[/,"",buf)
+  if (headers==1 && /^\[[0-9:]+\]\[dlc\.cpp:1847\]: Could not find files for mod: .*\/workshop\/content\/281990\/[0-9]+[[:space:]]*$/) { w++; next }
+  diagnostic+=headers
+}
 NF { if (++n<=3) print substr($0,1,250) }
 END {
   printf "工坊路径提示 %d 行，其他错误日志 %d 个带时间戳的条目，共 %d 个非空行。\n",w,diagnostic,n
@@ -198,7 +205,7 @@ END {
   if (/\. SIHAI155 READ patrol_(alloys|minerals|food|food_base) country=./) readPatrol159++
   if (/\. SIHAI155 READ ports_alloys country=./) readPorts159++
   if (/\. SIHAI155 READ share_[a-z0-9_]+ country=./) readRatio155++
-  if (/\. SIHAI155 READ min_[a-z0-9_]+ country=./) readMin155++
+  if (/\. SIHAI155 READ min_[a-z0-9_]+ (country=.|source=ship_minimum)/) readMin155++
   if (/\. SIHAI156 REFIT concurrent priority country=./) note132["parallel156"]++
   if (/\. SIHAI156 JOIN (delivery|already|unavailable|incompatible|interrupted|request|order|returned|unconfirmed) country=./) {
     j156=$0

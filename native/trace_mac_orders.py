@@ -184,6 +184,24 @@ def crosscheck_dispatch(g, button, handoff):
     print("Game tick -> country batch -> same dispatcher as the fleet button.")
 
 
+def crosscheck_command_lifetime(g, queue, execute):
+    # Field roles corroborated on this build. These are different virtual
+    # methods even when they all read the same owned buildable.
+    destroy, copy, write, read = (g.method(queue, i) for i in (1, 13, 21, 22))
+    need(len({destroy, copy, write, read, execute}) == 5, "queue command roles")
+    fields = g.accesses(write, 0x91000000, 1, 2)
+    need(len(fields) == 2 and fields == g.accesses(read, 0x91000000, 1, 1)
+         and fields <= g.accesses(execute, 0xb9400000, 4), "country and queue fields")
+    payload = one(set.intersection(*(g.accesses(x, 0xf9400000, 8, 0)
+                                     for x in (destroy, copy, write, read))),
+                  "command payload read")
+    need(payload in g.accesses(read, 0xf9000000, 8)
+         and payload in g.accesses(copy, 0xf9000000, 8)
+         and payload in g.accesses(execute, 0xf9000000, 8, 31),
+         "command payload transfer")
+    print("Serialization and destruction read the same payload. Neither proves insertion.")
+
+
 def trace(g):
     reinforce = "22CReinforceFleetCommand"
     queue = "27CAddBuildableToQueueCommand"
@@ -251,6 +269,7 @@ def trace(g):
     need(check not in g.edges(issue) and execute not in g.edges(issue), "unexpected direct call")
     print("Shared eligibility check and AI command path. CAIAddStrategyCommand is separate.")
     crosscheck_dispatch(g, button, handoff)
+    crosscheck_command_lifetime(g, queue, target)
     print("Static evidence only. No game command, payment or delivery observed.")
 
 

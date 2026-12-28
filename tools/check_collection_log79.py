@@ -33,6 +33,8 @@ def ship_targets(messages):
         read = re.fullmatch(r'SIHAI155 READ (intel|commit|refit|share|min|patrol|ports)_([a-z0-9_]+) country=.+', msg)
         if read:
             reads[read[1]] += 1
+        elif re.fullmatch(r'SIHAI155 READ min_(colonizer|titan|bio_titan|cosmo_crisis_titan) source=ship_minimum', msg):
+            reads['min'] += 1
         m = re.fullmatch(r'SIHAI(?:152 (REFIT [a-z0-9_]+)|153 ((?:BUILT|TARGET) [a-z0-9_]+)) country=.+',msg)
         if m:
             seen[m[1] or m[2]] += 1

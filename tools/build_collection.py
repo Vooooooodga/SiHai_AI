@@ -242,7 +242,8 @@ def build(game, ws, out):
             if alias not in bank and all('sound = '+v in bank and (voices.parent/(v+'.wav')).is_file() for v in sounds):
                 sound=base/'sound/sihai_humanoid.asset'
                 sound.parent.mkdir(exist_ok=True)
-                content=('soundeffect = {\n name = '+alias+'\n volume = 0.15\n sounds = {\n'
+                content=('category = {\n name = "Effects"\n soundeffects = { '+alias+' }\n}\n'
+                         +'soundeffect = {\n name = '+alias+'\n volume = 0.15\n sounds = {\n'
                          +''.join('  sound = '+v+'\n' for v in sounds)
                          +' }\n max_audible = 1\n max_audible_behaviour = fail\n}\n')
                 with sound.open('x',encoding='utf-8',newline='') as f:

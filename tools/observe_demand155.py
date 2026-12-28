@@ -17,8 +17,11 @@ def witness(label, windows):
     # time gate is evaluated first. No extra event, effect or flag writer.
     guards = ' '.join('timed_flag_days_left = { flag = %s value > %d }' %
                       (flag, life-32) for flag,life in windows)
+    # Script values parse square brackets as macro syntax, even in log strings.
+    # Count those evaluations without assigning them to an invented country.
+    scope = ' source=ship_minimum' if label.startswith('min_') else ' country=[This.GetName]'
     return (' OR = { NOR = { '+guards+' } log = "SIHAI155 READ '+label+
-            ' country=[This.GetName]" always = yes }')
+            scope+'" always = yes }')
 
 
 def observed(source, addition):
@@ -53,6 +56,9 @@ def check_sites(mod):
             site=label.partition('_')[0]
             required={'share':'ship_sizes','min':'script_values'}.get(site,'ai_budget')
             need(section==required,'Misplaced demand record '+label)
+            if site=='min':
+                need('SIHAI155 READ '+label+' source=ship_minimum"' in text and
+                     '[This.GetName]' not in text, 'Macro in ship minimum probe '+label)
             seen[label]+=1
     need(seen==Counter(expected),'Missing or duplicate naval read sites')
     need(refs==Counter((section,key[4:]) for section in ('script_values','ship_sizes')

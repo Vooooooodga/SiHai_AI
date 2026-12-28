@@ -34,6 +34,13 @@ ABSENT = {
     'has_any_replicator_zone': (3, 0),
     'miner_is_mineral_diver_trigger': (2, 0),
     'pd_is_pd_arcology': (1, 0),
+    # Expanded Base supplies a partial set of Planetary Diversity checks.
+    # Vanilla planet classes stay active in the neighbouring OR branches.
+    'pd_is_planet_class_gaia': (1, 0),
+    'pd_is_planet_class_hive_all': (1, 0),
+    'pd_is_planet_class_machine_all': (1, 0),
+    'pd_is_planet_class_nuked': (1, 0),
+    'pd_is_pc_hothouse': (1, 0),
     'is_exp_tree_caretaker': (14, 0),
     'is_exp_cooperative': (9, 2),
     'is_exp_private_auth': (4, 1),

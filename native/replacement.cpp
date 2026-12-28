@@ -45,6 +45,30 @@ bool distinct(std::span<const Row> rows, Key field) noexcept {
     }
     return true;
 }
+
+// An insertion may change position within a queue. Removing just the new
+// item must restore the entire old sequence, with no reuse or duplicates.
+Stage checkInsertion(const Receipt& r) noexcept {
+    const auto& change = r.insertion;
+    if (!change.complete || !change.request || !change.dispatchedCommand ||
+        !change.queue || !change.returnedOrder || change.after.size() > maxItems ||
+        change.before.size() >= maxItems) return Stage::unverified;
+    if (change.request != r.request || change.dispatchedCommand != r.command ||
+        change.queue != r.actual.constructionQueue || change.returnedOrder != r.order ||
+        change.after.size() != change.before.size() + 1) return Stage::conflicting;
+    std::size_t read = 0;
+    for (std::size_t i = 0; i < change.after.size(); ++i) {
+        const Id entry = change.after[i];
+        if (!entry) return Stage::unverified;
+        for (std::size_t j = 0; j < i; ++j)
+            if (change.after[j] == entry) return Stage::conflicting;
+        if (entry == r.order) continue;
+        if (read == change.before.size() || change.before[read] != entry)
+            return Stage::conflicting;
+        ++read;
+    }
+    return read == change.before.size() ? Stage::queued : Stage::conflicting;
+}
 }
 
 Result assess(const Mandate& m, const Review& r) noexcept {
@@ -122,13 +146,16 @@ Result Replacement::tryOnce(Host& host) noexcept {
 
 Stage Replacement::receiptStage(const Receipt& r) noexcept {
     if (!request_ || request_ != r.request || mandate_ != r.mandate) return Stage::unrelated;
-    if (!r.confirmedNewOrder || !r.queueReadback || !r.command || !r.order)
-        return Stage::unverified;
+    if (!r.command || !r.order) return Stage::unverified;
     if (r.actual != plan_ || r.payer != mandate_.country || r.orderFleet != mandate_.fleet ||
         (command_ && command_ != r.command) || (order_ && order_ != r.order))
         return Stage::conflicting;
-    command_ = r.command;
-    order_ = r.order;
+    if (!order_ || r.insertion.complete) {
+        const Stage verified = checkInsertion(r);
+        if (verified != Stage::queued) return verified;
+        command_ = r.command;
+        order_ = r.order;
+    }
     if (!r.paymentSettled) return Stage::queued;
     if (!r.completed || !r.ship) return Stage::paid;
     if (r.shipDesign != mandate_.design || (ship_ && r.ship != ship_)) return Stage::conflicting;

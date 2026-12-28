@@ -100,7 +100,7 @@ enum class Result {
 enum class Send { unknown, declined, aiPending };
 struct Submission {
     Send state{};
-    Id request{}; // host correlation for retained command, not an engine order id
+    Id request{}; // host correlation for retained command, never an address
 };
 struct Host {
     virtual bool ownerThread() const noexcept = 0;
@@ -129,14 +129,26 @@ public:
     [[nodiscard]] Stage receiptStage(const Receipt&) noexcept;
 };
 
+// Only needed when establishing the first queue receipt. The host has to
+// follow the retained request to its own dispatch record. The dispatch and
+// execution keys must come from both sides of the handoff independently.
+// Leave the keys zero if the only evidence is time, address, payer or design.
+// before/after bracket this insertion, not two different simulation ticks.
+struct QueueChange {
+    Id request{}, dispatchedCommand{}, queue{}, returnedOrder{};
+    std::span<const Id> before{}, after{};
+    bool complete{};
+};
+
 // Each receipt is a cumulative view of one linked order, on the owner thread.
-// The command's "adding" message occurs BEFORE the construction insertion.
+// command identifies the executing record, not the original C++ object.
 struct Receipt {
     Mandate mandate{};
     Id request{}, command{}, order{}, payer{}, orderFleet{};
     Plan actual{};
     Id ship{}, shipDesign{}, shipOwner{}, shipController{}, assignedFleet{};
-    bool confirmedNewOrder{}, queueReadback{}, paymentSettled{}, completed{}, rosterConfirmed{};
+    QueueChange insertion{};
+    bool paymentSettled{}, completed{}, rosterConfirmed{};
 };
 enum class Stage { unrelated, unverified, conflicting, queued, paid, built, joined };
 } // namespace sihai::navy
