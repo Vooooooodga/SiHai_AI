@@ -335,6 +335,9 @@ sh166_assess = {
                     root = {
                         set_timed_country_flag = { flag = sh166_watch days = 385 }
                         set_timed_country_flag = { flag = sh166_watch@prev days = 385 }
+                        # One new comparison after the 240-day sampling
+                        # interval, even if no independent event fires.
+                        country_event = { id = sihaiwater.16605 days = 241 scopes = { from = prev } }
                     }
                     log = "SIHAI166 WATCH country=\\[Root.GetName] target=\\[This.GetName]"
                 }

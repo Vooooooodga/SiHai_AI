@@ -534,10 +534,12 @@ def overrides(events, effects, start_events, run_id):
         if key == "sihaiwater.16605":
             # This is an intel refresh, not another native probe or an order.
             require(compact(block(body, "trigger")) ==
-                    "trigger={has_country_flag=sh166_recentsh193_question=yes}" and
+                    "trigger={OR={AND={has_country_flag=sh166_recentsh193_question=yes}sh205_trend_due=yes}}" and
                     logic == ("immediate={if={limit={sh193_reserved=yes}log=}"
                               "else_if={limit={NOT={sh_trend_fresh={PEER=fromINTEL=relative_fleet}}}log=}"
-                              "else={sh_assess_visible=yesif={limit={has_country_flag=sh166_blind@from}log=}}}"),
+                              "else_if={limit={NOR={relative_power={who=fromcategory=fleetvalue<equivalent}"
+                              "relative_power={who=fromcategory=fleetvalue>=equivalent}}}log=}"
+                              "else={if={limit={NOT={has_country_flag=sh166_blind@from}}log=}sh_assess_visible=yes}}"),
                     "Review named intel refresh")
             continue
         if key == "sihaiwater.16604":

@@ -302,6 +302,44 @@ sh193_question = {
     has_country_flag = sh166_blind@from
 }
 
+# A trend WATCH already had a visible fleet comparison. Wait for the
+# 240-day sampling interval and let any newer assessment take precedence.
+# A selection made after the original 193-day spacing cannot be this old.
+sh205_trend_due = {
+    sh196_selected_watch = yes
+    timed_flag_days_left = { flag = sh166_watch@from value < 193 }
+    NOR = {
+        has_country_flag = sh166_recent
+        has_country_flag = sh166_blind@from
+        has_country_flag = sh_read_short@from
+        has_country_flag = sh_trend_rest@from
+        has_country_flag = sh166_save
+        has_country_flag = sh166_push
+        has_truce = from
+        has_non_aggression_pact = from
+        has_defensive_pact = from
+        has_commercial_pact = from
+        has_research_agreement = from
+        is_in_federation_with = from
+        is_overlord_to = from
+        has_overlord = from
+    }
+}
+
+# Only inside the day-two operation review, after checking the original
+# controller, current visibility and a usable relative fleet comparison.
+# A reading dated on or before completion cannot answer the follow-up.
+# A different neighbour's WATCH must not refresh this country's view.
+sh205_earlier_report = {
+    has_country_flag = sh143_navy@from
+    has_country_flag = sh_read_short@from
+    timed_flag_days_left = { flag = sh143_navy@from value < 239 }
+    OR = {
+        has_country_flag = sh189_follow@from
+        sh196_selected_watch = yes
+    }
+}
+
 # The operation callback holds contact through the end of its review.
 # Do not attribute a paid answer to the independent visibility path.
 sh193_reserved = {

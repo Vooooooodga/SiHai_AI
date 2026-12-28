@@ -799,7 +799,8 @@ def last_campaign(game, version, edition=None):
         # Preserve breaks between callback lines. The intent filter drops
         # intervening messages, which could falsely join separate decisions.
         if message.startswith(('SIHAI120 PROBE ', 'SIHAI122 OP ', 'SIHAI166 ', 'SIHAI169 ', 'SIHAI170 ', 'SIHAI NATIVE ',
-                               'SIHAI142 NAVY ', 'SIHAI147 OBS ready', 'SIHAI195 LOT ', 'SIHAI195 HOLD ', 'SIHAI197 ')):
+                               'SIHAI142 NAVY ', 'SIHAI147 OBS ready', 'SIHAI195 LOT ', 'SIHAI195 HOLD ', 'SIHAI197 ',
+                               'SIHAI204 ', 'SIHAI205 ', 'SIHAI START ')):
             probe_records.append((date,message))
         elif probe_records and probe_records[-1][1]:
             probe_records.append((date,''))

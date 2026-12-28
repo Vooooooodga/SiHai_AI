@@ -454,6 +454,75 @@ def _contest(rows, pair, day, review, alerts):
             and rows[review-1] == (day, 'SIHAI166 ALERT'+address))
 
 
+def _named_releases(rows):
+    """Follow a directed SAVE only through the same country's dated alert.
+
+    An unlabelled PUSH may belong to a different plan. The script emits
+    FOLLOW immediately after PUSH only for one live defence target.
+    The caller separately verifies the review that originated the SAVE.
+    """
+    active, candidates = {}, {}
+    reuse = set()
+    counts = Counter()
+    for i, (day, msg) in enumerate(rows):
+        if i and day < rows[i-1][0]:
+            return {}
+        if msg.startswith(('SIHAI START ', 'SIHAI NATIVE RESUME ')):
+            active.clear()
+            reuse.clear()
+        if not msg.startswith(('SIHAI166 ', 'SIHAI204 ')):
+            continue
+        action, _, address = msg.partition(' country=')
+        actor, _, peer = address.partition(' target=')
+        if action in ('SIHAI166 SAVE', 'SIHAI166 HANDOFF save', 'SIHAI166 PUSH', 'SIHAI166 FOLLOW push'):
+            counts[day, actor, action] += 1
+        if action == 'SIHAI166 REUSE':
+            reuse.add((day, actor, peer))
+        if action == 'SIHAI166 HANDOFF save':
+            # The day-two check can reuse a day-one reading with only
+            # 239 days left. Don't silently grant the missing day back.
+            span = 239 if (day, actor, peer) in reuse else 240
+            active[actor] = i, peer, day, day + span
+            continue
+        if actor not in active:
+            continue
+        start, target, confirmed, expiry = active[actor]
+        opened = rows[start][0]
+        # Neither a monthly assessment nor an additional military report
+        # may grant a new 360-day savings period.
+        if day-opened >= 360 or day >= expiry:
+            active.pop(actor)
+        elif action == 'SIHAI204 CONFIRM response':
+            # A confirmation requires fewer than 240 days remaining.
+            # Another confirmation that same day is inconsistent.
+            if peer == target and day > confirmed:
+                active[actor] = start, target, day, day + 240
+            else:
+                active.pop(actor)
+        elif action == 'SIHAI166 PUSH':
+            active.pop(actor)
+            if (address == actor and i+1 < len(rows) and rows[i+1] == (
+                    day, f'SIHAI166 FOLLOW push country={actor} target={target}')):
+                candidates[start] = actor, opened, confirmed, day
+        elif action.startswith(('SIHAI166 STOP ', 'SIHAI166 MOTIVE ', 'SIHAI166 ANNUAL ',
+                                'SIHAI166 HANDOFF ', 'SIHAI166 FOLLOW ')) or action in (
+                'SIHAI166 SAVE', 'SIHAI166 END', 'SIHAI166 CLEAR', 'SIHAI166 ALERT',
+                'SIHAI166 WATCH', 'SIHAI166 RENEW', 'SIHAI166 REOPEN', 'SIHAI166 REBIND',
+                'SIHAI166 RETURN'):
+            active.pop(actor)
+    notes = {}
+    for start, (actor, opened, confirmed, released) in candidates.items():
+        if (counts[opened, actor, 'SIHAI166 SAVE'] != 1
+                or counts[opened, actor, 'SIHAI166 HANDOFF save'] != 1
+                or counts[released, actor, 'SIHAI166 PUSH'] != 1
+                or counts[released, actor, 'SIHAI166 FOLLOW push'] != 1):
+            continue
+        timing = '当天' if released == opened else f'{released-opened} 天后'
+        reread = '，期间再次确认同一目标的威胁' if confirmed > opened else ''
+        notes[start] = reread+f'。{timing}对该邻国的储备转为防御动员，尚不能证明造舰下单'
+    return notes
+
+
 def probe_followups(rows, sight_notes=None):
     """Index by opening row, only for one unambiguous run through the day-two review."""
     probes, reviews = defaultdict(list), defaultdict(list)
@@ -462,6 +531,7 @@ def probe_followups(rows, sight_notes=None):
     handoffs, alerts, reused = defaultdict(list), Counter(), defaultdict(list)
     sights = defaultdict(list)
     selections = defaultdict(list)
+    comparisons = defaultdict(list)
     for i, (day,msg) in enumerate(rows):
         if msg.startswith('SIHAI120 PROBE '):
             phase, _, names = msg[len('SIHAI120 PROBE '):].partition(' ')
@@ -469,6 +539,11 @@ def probe_followups(rows, sight_notes=None):
             if ' / '.join(pair) != names:
                 ambiguous.add(pair)
             probes[pair].append(((day,i),phase))
+        elif msg.startswith('SIHAI205 '):
+            m = re.fullmatch(r'SIHAI205 (COMPARE|TREND|QUIET) country=([^=]+) target=([^=]+)', msg)
+            if m:
+                bucket = sights if m[1] == 'QUIET' else comparisons
+                bucket[(m[2], m[3]), day].append((i, m[1]))
         elif msg.startswith(('SIHAI166 BID ', 'SIHAI166 DRY ')):
             m = re.fullmatch(r'SIHAI166 (BID security|BID inquiry|DRY) country=([^=]+) target=([^=]+)', msg)
             if m:
@@ -493,6 +568,7 @@ def probe_followups(rows, sight_notes=None):
                     sights[key].append((i, m[1]))
                 else:
                     handoffs[key].append(i)
+    releases = _named_releases(rows)
     # A direct reading has no SIHAI120 terminal marker. Stop at its own
     # REVIEW or named HANDOFF, never a later probe verdict or domestic PUSH.
     if sight_notes is not None:
@@ -504,17 +580,28 @@ def probe_followups(rows, sight_notes=None):
                 continue
             note = ''
             first, kind = starts[0]
-            label = '原有关注转为威胁复议' if kind == 'ESCALATE' else '可见军力复议'
+            label = {'SIGHT':'可见军力复议', 'ESCALATE':'原有关注转为威胁复议',
+                     'QUIET':'原有关注下的军力复查'}[kind]
+            prefix = 'SIHAI205' if kind == 'QUIET' else 'SIHAI166'
             if len(starts) != 1:
                 label = '同日多次军力复议'
             if (len(starts) == len(reviews[key]) == 1 and not selections[key] and not reused[key]
-                    and rows[first][1] == f'SIHAI166 {kind} country={actor} target={peer}'):
+                    and rows[first][1] == f'{prefix} {kind} country={actor} target={peer}'):
                 j, reason = reviews[key][0]
                 contest = _contest(rows, (actor, peer), day, j, alerts[key])
-                if j == first+1+alerts[key]+int(contest):
+                if (j == first+1+alerts[key]+int(contest)
+                        and (kind != 'QUIET' or (reason == 'insufficient' and not alerts[key]))):
                     end = handoffs[key][0]+1 if reason == 'referred' and handoffs[key] else j+1
                     note = _probe_decision(rows, (actor, peer), day, (j, reason), end,
                                            len(handoffs[key]), alerts[key])
+                    source = comparisons.get(key, [])
+                    if (note and kind in ('ESCALATE', 'QUIET') and len(source) == 1
+                            and source[0][1] == 'TREND' and source[0][0] < first
+                            and not any(t[0] == day for t, _ in probes.get(key[0], ()))):
+                        label = ('第 241 天重新比较后，同日转为威胁复议' if kind == 'ESCALATE'
+                                 else '第 241 天重新比较后，同日复议')
+                    if note and handoffs[key]:
+                        note += releases.get(handoffs[key][0], '')
                     if contest and note:
                         note = '军国帝国在舰力相当时因领土争端警戒，'+note
             sight_notes.append(f'{actor} → {peer}　{_date(day)} {label}，'+(note or '记录缺失或有歧义，未配对'))
@@ -551,7 +638,7 @@ def probe_followups(rows, sight_notes=None):
             contest = _contest(rows, pair, day, review[0], alerts[pair,day])
             origin = review[0]-1-alerts[pair,day]-int(contest)
             if (origin >= 0 and rows[origin][0] == day and
-                    rows[origin][1].startswith(('SIHAI166 SIGHT', 'SIHAI166 ESCALATE'))):
+                    rows[origin][1].startswith(('SIHAI166 SIGHT', 'SIHAI166 ESCALATE', 'SIHAI205 QUIET'))):
                 # Even a damaged or contradictory address prevents attribution.
                 continue
             late = selections[pair,day]
@@ -564,18 +651,26 @@ def probe_followups(rows, sight_notes=None):
                     continue
                 selection = ('原关注结束后按新证据复议，' if kind == 'RETURN' else
                              '原关注仍有效，原选择将在 30 天内到期，按核实报告重新选定该邻国，')
+            source = comparisons.get((pair,day), [])
             if result == 'recent':
                 # Only the exact REUSE [RETURN or REBIND] [CLUE] [ALERT] REVIEW sequence can credit
                 # the review. Earlier recent readings can have no handoff.
                 slot = origin - len(late)
-                if (slot < 0 or alerts[pair,day] > 1 or reused[pair,day] != [slot] or
+                if (source or slot < 0 or alerts[pair,day] > 1 or reused[pair,day] != [slot] or
                         rows[slot] != (day, 'SIHAI166 REUSE country='+pair[0]+' target='+pair[1])):
                     continue
             elif reused[pair,day]:
                 continue
+            elif source and (len(source) != 1 or source[0][1] != 'COMPARE'
+                             or not end[1] < source[0][0] <= origin-len(late)):
+                continue
             note = _probe_decision(rows, pair, day, review, i, len(handoffs[pair,day]), alerts[pair,day])
             if note:
+                if handoffs[pair,day]:
+                    note += releases.get(handoffs[pair,day][0], '')
                 link = '。复查沿用结案后已有的判断，情报来源未定，' if result == 'recent' else '。同次复查显示，'
+                if source:
+                    link = '。结案第 2 天用当时可见军情重查较早判断，情报来源未定，'
                 if contest:
                     link += '军国帝国在舰力相当时因领土争端警戒，'
                 out[start[1]] = out.get(start[1], '')+link+selection+note

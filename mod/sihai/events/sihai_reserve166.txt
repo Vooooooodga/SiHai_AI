@@ -328,13 +328,19 @@ country_event = {
     }
 }
 
-# A new intel tier need not generate a border event. Look once at the
-# named peer only. Missing or incomparable intelligence leaves WATCH live.
+# One check of the already selected neighbour. A missing-report WATCH
+# asks on day 120, a trend WATCH after the sampling cooldown on day 241.
+# Neither check grants intel, posts an envoy or renews the selection.
 country_event = {
     id = sihaiwater.16605
     hide_window = yes
     is_triggered_only = yes
-    trigger = { has_country_flag = sh166_recent sh193_question = yes }
+    trigger = {
+        OR = {
+            AND = { has_country_flag = sh166_recent sh193_question = yes }
+            sh205_trend_due = yes
+        }
+    }
     immediate = {
         if = {
             limit = { sh193_reserved = yes }
@@ -344,12 +350,21 @@ country_event = {
             limit = { NOT = { sh_trend_fresh = { PEER = from INTEL = relative_fleet } } }
             log = "SIHAI166 LOOK unknown country=[Root.GetName] target=[From.GetName]"
         }
-        else = {
-            sh_assess_visible = yes
-            if = {
-                limit = { has_country_flag = sh166_blind@from }
-                log = "SIHAI166 LOOK incomparable country=[Root.GetName] target=[From.GetName]"
+        else_if = {
+            limit = {
+                NOR = {
+                    relative_power = { who = from category = fleet value < equivalent }
+                    relative_power = { who = from category = fleet value >= equivalent }
+                }
             }
+            log = "SIHAI166 LOOK incomparable country=[Root.GetName] target=[From.GetName]"
+        }
+        else = {
+            if = {
+                limit = { NOT = { has_country_flag = sh166_blind@from } }
+                log = "SIHAI205 TREND country=[Root.GetName] target=[From.GetName]"
+            }
+            sh_assess_visible = yes
         }
     }
 }

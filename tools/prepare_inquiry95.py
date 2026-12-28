@@ -36,17 +36,21 @@ def special_inquiry_slots(text, names):
     return text
 
 
-def watch_network_terms():
-    """The observer locates this exact predicate inside the real network score."""
-    # WATCH may keep a growing network or suggest an idle envoy. Only the
+def _direct_network_terms():
+    # A direct bid may keep a growing network or suggest an idle envoy. Only the
     # operation policy tests level and spy power. Check the live pair before
     # funding, and keep these calls inline within the trigger depth budget.
-    return ('sh166_verify = yes sh114_context = yes is_running_espionage_operation = no '
+    return ('sh114_context = yes is_running_espionage_operation = no '
              'owner = { sh_observer28_pair = { PEER = prev.target } '
              'NOT = { sh_probe62_pause = { PEER = prev.target } } sh78_funded = yes } '
              'OR = { sh_probe28_station = yes AND = { NOT = { exists = leader } '
              'owner = { sh79_clear = yes sh79_post_spare = yes '
              'NOT = { any_envoy = { has_envoy_task = { task = spy_network target = prevprev.target } } } } } }')
+
+
+def watch_network_terms():
+    """The observer locates this exact predicate inside the real network score."""
+    return 'sh166_verify = yes ' + _direct_network_terms()
 
 
 def watch_gather_terms():
@@ -63,10 +67,14 @@ def network_preference(strategy, probe, partner):
             for name, (_, _, menus) in BID_SLOTS.items() if strategy in menus]
     need(bids, 'Review peaceful espionage menu '+strategy)
     watch = watch_network_terms()
-    # A lapsed fleet report can also qualify under the original invasion
-    # memory. Include it in the same multiplier even when both apply.
+    # Remembering the principal invader is an independent reason to seek
+    # fleet intel, not a second allocation channel. Honour a prior assessment
+    # on this pair and a competing live nomination before preferring the net.
     invader = ('exists = owner exists = target owner = { sh_mask121_invader = { PEER = prev.target } '
-               'NOT = { sh_trend_fresh = { PEER = prev.target INTEL = relative_fleet } } }')
+               'NOR = { has_country_flag = sh130_pause_fleet@prev.target '
+               'has_country_flag = sh120_reserved@prev.target has_country_flag = sh120_review@prev.target '
+               'sh_trend_fresh = { PEER = prev.target INTEL = relative_fleet } } } '
+               + _direct_network_terms())
     return ('\n\t\tmodifier = {\n'
             '\t\t\tOR = {\n'
             '\t\t\t\tAND = { '+partner+' }\n'

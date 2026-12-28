@@ -657,8 +657,11 @@ def watch_interfaces(mod, collection):
             raise ValueError('Review optional operation writer '+flag)
         writers.add(('country', flag+'@*'))
     report = at(immediate('country_event', 4), 'else')
-    if [(row[0], row.operator, row[1]) for row in report[:2]] != [
-            ('sh_assess_visible', '=', 'yes'), ('sh166_report', '=', 'yes')]:
+    marker = at(report, 'if')
+    if (not report or report[0][0] != 'if' or len(marker) != 2 or len(at(marker, 'limit')) != 1
+            or at(marker, 'limit', 'sh205_earlier_report') != 'yes' or at(marker, 'log') != 'Q'
+            or [(row[0], row.operator, row[1]) for row in report[1:3]] != [
+                ('sh_assess_visible', '=', 'yes'), ('sh166_report', '=', 'yes')]):
         raise ValueError('Review fresh assessment and warning order')
 
     # Without the adapter the core exports this trigger but never calls it.

@@ -486,11 +486,16 @@ def check_fleet_evidence(route, budgets):
     review, = [body for key,body in top(template) if key == 'country_event'
                and compact(body).startswith('id = sihaioperation92.4 ')]
     follow = one(review, 'immediate')
+    need(compact(one(alert, 'sh205_earlier_report')) ==
+         'has_country_flag = sh143_navy@from has_country_flag = sh_read_short@from '
+         'timed_flag_days_left = { flag = sh143_navy@from value < 239 } '
+         'OR = { has_country_flag = sh189_follow@from sh196_selected_watch = yes }',
+         'Only re-evaluate an earlier report for the same outstanding question')
     contains(one(one(follow, 'if'), 'limit'), 'NOT = { has_country_flag = sh120_contact@from } '
              'NOT = { sh130_same = { PEER = from HUMAN = sh120_human } }')
     contains(follow, 'NOT = { sh_trend_fresh = { PEER = from INTEL = relative_fleet } }',
              'NOR = { '+weaker+' '+holding+' } } sh_view28_fleet_end = { PEER = from }',
-             'has_country_flag = sh143_navy@from has_country_flag = sh_read_short@from OR = { AND = { has_country_flag = sh_defend@from '
+             'sh205_earlier_report = no has_country_flag = sh143_navy@from has_country_flag = sh_read_short@from OR = { AND = { has_country_flag = sh_defend@from '
              'has_country_flag = sh_outmatched@from NOT = { has_country_flag = sh_parity@from } '+weaker+
              ' } AND = { has_country_flag = sh_parity@from NOR = { has_country_flag = sh_defend@from '
              'has_country_flag = sh_outmatched@from } '+holding+' } } }')
@@ -591,7 +596,9 @@ def check_fleet_evidence(route, budgets):
              'remove_country_flag = sh166_human@from } else_if = { limit = { sh196_selected_watch = yes '
              'timed_flag_days_left = { flag = sh166_watch value < 385 } sh193_reserved = no '
              'NOR = { has_country_flag = sh166_save has_country_flag = sh166_push } '
-             'from = { sh166_contact = yes sh166_danger = { DAYS = 0 } } }')
+             'from = { sh166_contact = yes } } if = { limit = { from = { sh166_danger = { DAYS = 0 } } } '
+             'log = } else = { log = } sh166_report = yes')
+    contains(report, 'else_if = { limit = { from = { NOT = { sh166_danger = { DAYS = 0 } } } } log = }')
     contains(opening, 'is_same_value = from is_subject = no NOR = { has_country_flag = sh166_recent '
              'has_country_flag = sh166_rest } sh166_alert_live = yes } sh166_renew = yes')
     renew = one(warnings, 'sh166_renew')
@@ -604,6 +611,7 @@ def check_fleet_evidence(route, budgets):
          'A renewal keeps the original peer and cannot create new fleet evidence')
     annual = compact(one(warnings, 'sh166_assess'))
     contains(annual, 'country_event = { id = sihaiwater.16605 days = 120 scopes = { from = prev } }',
+             'country_event = { id = sihaiwater.16605 days = 241 scopes = { from = prev } }',
              'limit = { has_country_flag = sh_any_assessment is_at_war = no is_nomadic = no } '
              'if = { limit = { sh166_ready = no } random_neighbor_country = { limit = { root = { '
              'has_country_flag = sh143_navy@prev has_country_flag = sh_read_mid@prev '
@@ -615,15 +623,25 @@ def check_fleet_evidence(route, budgets):
              'limit = { sh166_contact = yes sh166_danger = { DAYS = 0 } } '
              'sh166_bind = yes sh202_annual_alert = yes } } '
              'if = { limit = { NOT = { has_country_flag = sh166_alert } } random_neighbor_country = {')
-    need(annual.count('sh202_annual_alert = yes') == 2 and annual.count('random_neighbor_country') == 4
+    need(annual.count('id = sihaiwater.16605') == 2
+         and annual.count('sh202_annual_alert = yes') == 2 and annual.count('random_neighbor_country') == 4
          and compact(one(one(warnings, 'sh202_annual_alert'), 'root')) ==
          'set_timed_country_flag = { flag = sh166_alert days = 385 } '
          'set_timed_country_flag = { flag = sh166_alert@prev days = 385 }',
          'Select at most one neighbour before considering a WATCH, preserving the original alert lifetime')
     look = event(CORE, 'sihaiwater.16605')
     read_back = compact(one(look, 'immediate'))
-    need(compact(one(look, 'trigger')) == 'has_country_flag = sh166_recent sh193_question = yes'
+    contains(one(alert, 'sh205_trend_due'),
+             'sh196_selected_watch = yes timed_flag_days_left = { flag = sh166_watch@from value < 193 } '
+             'NOR = { has_country_flag = sh166_recent has_country_flag = sh166_blind@from '
+             'has_country_flag = sh_read_short@from has_country_flag = sh_trend_rest@from '
+             'has_country_flag = sh166_save has_country_flag = sh166_push has_truce = from '
+             'has_non_aggression_pact = from has_defensive_pact = from has_commercial_pact = from '
+             'has_research_agreement = from is_in_federation_with = from is_overlord_to = from has_overlord = from }')
+    need(compact(one(look, 'trigger')) ==
+         'OR = { AND = { has_country_flag = sh166_recent sh193_question = yes } sh205_trend_due = yes }'
          and read_back.index('sh193_reserved = yes') < read_back.index('sh_trend_fresh = { PEER = from INTEL = relative_fleet }')
+         < read_back.index('NOR = { '+weaker+' '+holding+' }')
          < read_back.index('sh_assess_visible = yes') and read_back.count('sh_assess_visible') == 1
          and not any(k in read_back for k in ('country_event', 'sh166_report', 'sh166_release', 'set_timed_country_flag')),
          'Review one-shot visibility check on the original neighbour')

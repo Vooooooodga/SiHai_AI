@@ -792,6 +792,7 @@ def _mobilization(rows, observed):
         'LOOK reserved':'已有调查或回执',
         'LOOK unknown':'仍缺有效军情',
         'LOOK incomparable':'仍无法比较军力',
+        'TREND':'趋势关注定期复查', 'COMPARE':'调查结案后重查较早判断', 'QUIET':'重新比较后威胁依据不足',
         'WEIGH':'间谍网评分读到关注条件',
         'BID security':'调查行动评分读到安全背景 ×4',
         'BID inquiry':'调查行动评分读到缺报或兼有贸易背景 ×2.5',
@@ -863,6 +864,8 @@ def _mobilization(rows, observed):
             match = re.fullmatch(r'SIHAI202 (SELECT span) country=(.+?) target=(.+)', msg)
         elif msg.startswith('SIHAI204 CONFIRM '):
             match = re.fullmatch(r'SIHAI204 (CONFIRM response) country=(.+?) target=(.+)', msg)
+        elif msg.startswith('SIHAI205 '):
+            match = re.fullmatch(r'SIHAI205 (COMPARE|TREND|QUIET) country=(.+?) target=(.+)', msg)
         elif msg.startswith('SIHAI166 ') and not msg.startswith('SIHAI166 SKIP '):
             match = _MOBILIZATION.fullmatch(msg)
         else:
@@ -872,7 +875,7 @@ def _mobilization(rows, observed):
             continue
         action, country, target = match.groups()
         directed = action.startswith(('WATCH', 'ALERT', 'SIGHT', 'ESCALATE', 'LOOK ', 'REUSE', 'RETURN', 'REBIND', 'RENEW', 'CLEAR', 'WEIGH', 'PROBE', 'INQUIRY', 'DRY', 'BID ', 'CLUE ', 'PATH ',
-                                      'REVIEW ', 'REOPEN', 'ANNUAL ', 'HANDOFF ', 'FOLLOW ', 'SELECT ', 'CONFIRM '))
+                                      'REVIEW ', 'REOPEN', 'ANNUAL ', 'HANDOFF ', 'FOLLOW ', 'SELECT ', 'CONFIRM ', 'COMPARE', 'TREND', 'QUIET'))
         if (action not in labels or directed != bool(target) or target == country or
                 any(name.strip() != name or name in ('不明帝国', 'Unknown Empire', '<gone>') or
                     re.search(r'[\[\]=\x00-\x1f]', name) for name in (country, target) if name)):
@@ -946,12 +949,17 @@ def _mobilization(rows, observed):
         out.append('关注后第 30 天　'+'，'.join(paths)+'。每次仅列当日首项，不能推断整个期间的情况。')
     pending = [f'{labels[k]} {totals[k]}' for k in labels if k.startswith('LOOK ') and totals[k]]
     if pending:
-        out.append('缺报关注后第 120 天未独立复议　'+'，'.join(pending)+'。')
+        out.append('缺报第 120 天或趋势第 241 天未独立比较　'+'，'.join(pending)+'。')
+    if totals['TREND'] or totals['COMPARE']:
+        out.append(f"趋势关注第 241 天重新比较 {totals['TREND']} 次，调查结案后复查较早判断 {totals['COMPARE']} 次。"
+                   "仅计军力比较，是否改变计划须另查同一目标的复议。")
     decisions = [f'{labels[k]} {totals[k]}' for k in labels if k.startswith('REVIEW ') and totals[k]]
     if totals['SIGHT']:
         out.append(f"缺报关注期间，本国可见军力触发复议 {totals['SIGHT']} 次，不代表谍报结案。配对结果见调查与派遣。")
     if totals['ESCALATE']:
         out.append(f"已关注邻国的新军情触发威胁复议 {totals['ESCALATE']} 次。是否进入储备或动员见调查与派遣。")
+    if totals['QUIET']:
+        out.append(f"关注期间重新比较军力后，威胁依据不足 {totals['QUIET']} 次。包含提前取得情报的情况。")
     if decisions:
         out.append('防御复议（各来源合计）　'+'，'.join(decisions)+'。')
     if totals['RETURN']:

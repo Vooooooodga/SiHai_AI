@@ -666,6 +666,9 @@ country_event = {
         # a withdrawn warning. Skip only a consistent, unchanged direction.
         else_if = {
             limit = {
+                # With an outstanding question, only a comparison made
+                # AFTER completion can skip today's independent reading.
+                sh205_earlier_report = no
                 has_country_flag = sh143_navy@from
                 has_country_flag = sh_read_short@from
                 OR = {
@@ -702,6 +705,10 @@ country_event = {
             log = "SIHAI120 PROBE recent [Root.GetName] / [From.GetName]"
         }
         else = {
+            if = {
+                limit = { sh205_earlier_report = yes }
+                log = "SIHAI205 COMPARE country=[Root.GetName] target=[From.GetName]"
+            }
             sh_assess_visible = yes
             sh166_report = yes
             if = { limit = { has_country_flag = sh_defend@from } log = "SIHAI120 PROBE defend [Root.GetName] / [From.GetName]" }

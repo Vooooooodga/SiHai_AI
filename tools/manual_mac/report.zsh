@@ -305,6 +305,9 @@ END {
   if (/Log effect, .*\. SIHAI166 LOOK reserved country=.+ target=./) note132["reserved193"]++
   if (/Log effect, .*\. SIHAI166 LOOK unknown country=.+ target=./) note132["unknown193"]++
   if (/Log effect, .*\. SIHAI166 LOOK incomparable country=.+ target=./) note132["incomparable193"]++
+  if (/Log effect, .*\. SIHAI205 TREND country=.+ target=./) note132["trend205"]++
+  if (/Log effect, .*\. SIHAI205 QUIET country=.+ target=./) note132["quiet205"]++
+  if (/Log effect, .*\. SIHAI205 COMPARE country=.+ target=./) note132["compare205"]++
   if (/Log effect, .*\. SIHAI166 REUSE country=.+ target=./) note132["reuse166"]++
   if (/Log effect, .*\. SIHAI166 RETURN country=.+ target=./) note132["return166"]++
   if (/Log effect, .*\. SIHAI166 REBIND country=.+ target=./) note132["rebind166"]++
@@ -730,11 +733,15 @@ END {
     if (note132["waitYard166"] || note132["waitIncome166"] || note132["waitBoth166"] || note132["resumeSave166"])
       printf "储备暂缓　船坞不可用 %d，净收入偏低 %d，两者兼有 %d。恢复回执 %d 条。按记录分别统计，未逐次配对。\n",note132["waitYard166"],note132["waitIncome166"],note132["waitBoth166"],note132["resumeSave166"]
     if (note132["reserved193"] || note132["unknown193"] || note132["incomparable193"])
-      printf "缺报关注后第 120 天未独立复议　已有调查或回执 %d，仍缺有效军情 %d，无法比较军力 %d。\n",note132["reserved193"],note132["unknown193"],note132["incomparable193"]
+      printf "缺报第 120 天或趋势第 241 天未独立比较　已有调查或回执 %d，仍缺有效军情 %d，无法比较军力 %d。\n",note132["reserved193"],note132["unknown193"],note132["incomparable193"]
+    if (note132["trend205"] || note132["compare205"])
+      printf "趋势关注第 241 天重新比较 %d 次，调查结案后复查较早判断 %d 次。仅计军力比较。\n",note132["trend205"],note132["compare205"]
     if (note132["sight166"])
       printf "缺报关注期间，本国可见军力触发复议 %d 次，不代表谍报结案。逐次配对见调查与派遣。\n",note132["sight166"]
     if (note132["escalate166"])
       printf "已关注邻国的新军情触发威胁复议 %d 次。是否进入储备或动员见调查与派遣。\n",note132["escalate166"]
+    if (note132["quiet205"])
+      printf "关注期间重新比较后，威胁依据不足 %d 次。包含提前取得情报的情况。\n",note132["quiet205"]
     if (note132["annualSave166"] || note132["annualPush166"])
       printf "年度防御评议确认目标，储备 %d 次、直接动员 %d 次。已包含在国家计划总数中，不能据此确认实际造舰。\n",note132["annualSave166"],note132["annualPush166"]
     if (note132["review166"] || note132["reopen166"] || note132["follow166"] || note132["save166"] || note132["push166"])

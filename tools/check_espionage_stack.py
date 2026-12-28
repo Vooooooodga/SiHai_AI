@@ -100,6 +100,10 @@ def check_watch_choice(core):
             'set_timed_country_flag = { flag = sh166_watch@prev days = 385 } '
             'set_timed_country_flag = { flag = sh166_blind@prev days = 385 }'):
         raise ValueError('Review bilateral pauses and the missing-report WATCH lifetime')
+    for selection, delay in ((known, 241), (draw, 120)):
+        callback = 'country_event = { id = sihaiwater.16605 days = '+str(delay)+' scopes = { from = prev } }'
+        if selection.count('id = sihaiwater.16605') != 1 or callback not in selection:
+            raise ValueError('Each WATCH schedules its own one-shot comparison with the selected neighbour')
 
 
 def check_muster(core, adapter):
@@ -401,12 +405,15 @@ def check_final_menus(game, root, order):
     partner = ('exists=ownerexists=targetowner={has_country_flag=sh79_partnerhas_country_flag=sh79_peer@prev.target}'
                'sh79_network=yesOR={sh_probe28_station=yesAND={NOT={exists=leader}'
                'owner={has_country_flag=sh79_postsh79_post_spare=yes}}}')
-    watch = ('sh166_verify=yessh114_context=yesis_running_espionage_operation=no'
-             'owner={sh_observer28_pair={PEER=prev.target}NOT={sh_probe62_pause={PEER=prev.target}}sh78_funded=yes}'
-             'OR={sh_probe28_station=yesAND={NOT={exists=leader}owner={sh79_clear=yessh79_post_spare=yes'
-             'NOT={any_envoy={has_envoy_task={task=spy_networktarget=prevprev.target}}}}}}')
+    direct_net = ('sh114_context=yesis_running_espionage_operation=no'
+                  'owner={sh_observer28_pair={PEER=prev.target}NOT={sh_probe62_pause={PEER=prev.target}}sh78_funded=yes}'
+                  'OR={sh_probe28_station=yesAND={NOT={exists=leader}owner={sh79_clear=yessh79_post_spare=yes'
+                  'NOT={any_envoy={has_envoy_task={task=spy_networktarget=prevprev.target}}}}}}')
+    watch = 'sh166_verify=yes'+direct_net
     invader = ('exists=ownerexists=targetowner={sh_mask121_invader={PEER=prev.target}'
-               'NOT={sh_trend_fresh={PEER=prev.targetINTEL=relative_fleet}}}')
+               'NOR={has_country_flag=sh130_pause_fleet@prev.target'
+               'has_country_flag=sh120_reserved@prev.targethas_country_flag=sh120_review@prev.target'
+               'sh_trend_fresh={PEER=prev.targetINTEL=relative_fleet}}}'+direct_net)
     strategies = dict(rows(tables[STRATEGIES]))
     if Counter(name for name,body in rows(tables[STRATEGIES])
                for _ in re.finditer(r'\bsh166_\w+',body)) != Counter(peace):
@@ -707,12 +714,14 @@ def check_receipts(adapter, creation=False, *, operation_root=None):
                'has_commercial_pact = from } } set_timed_country_flag = { flag = sh130_pause_fleet@from days = 540 }')
         if follow.count('set_timed_country_flag = { flag = sh130_pause_') != 1:
             raise ValueError('Only an inconclusive WATCH may start one fleet pause at the second review')
-        # .4 can either reuse a comparison made during the wait or perform
-        # a new one. Never invoke both paths or refresh an old impression.
+        # .4 can reuse a comparison made during the two-day wait or perform
+        # a new one. A pre-completion report cannot swallow a live question.
+        expect(follow, 'else_if = { limit = { sh205_earlier_report = no '
+               'has_country_flag = sh143_navy@from has_country_flag = sh_read_short@from')
         prior, fresh = follow.split('sh_assess_visible = yes')
         if ('sihaioperation92.4' in chapter + cancel or finish.count('sihaioperation92.4') != 1
                 or prior.count('sh166_report = yes') != 1 or fresh.count('sh166_report = yes') != 1
-                or not prior.endswith('else { ')
+                or not re.search(r'else \{ if = \{ limit = \{ sh205_earlier_report = yes \} log =\s*\} $', prior)
                 or prior.index('sh166_report = yes') < prior.index('flag = sh143_navy@from value > 238')):
             raise ValueError('Keep fresh and reused assessments mutually exclusive')
         expect(follow.split('sh_assess_visible')[0],
