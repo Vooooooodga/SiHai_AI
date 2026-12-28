@@ -330,6 +330,13 @@ END {
   if (/Log effect, .*\. SIHAI166 FOLLOW push country=.+ target=./) note132["follow166"]++
   if (/Log effect, .*\. SIHAI202 SELECT span country=.+ target=./) note132["span202"]++
   if (/Log effect, .*\. SIHAI204 CONFIRM response country=.+ target=./) note132["confirm204"]++
+  if (/Log effect, .*\. SIHAI206 CHECK (reserved|unknown|incomparable|lapsed|blocked|retained|unconfirmed) country=.+ target=./) {
+    outcome206=$0
+    sub(/^.*\. SIHAI206 CHECK /,"",outcome206)
+    sub(/ country=.*/,"",outcome206)
+    note132["check206 " outcome206]++
+    note132["check206"]++
+  }
   if (/Log effect, .*\. SIHAI166 STOP material country=./) note132["material203"]++
   if (/Log effect, .*\. SIHAI166 FINAL (short|promote|priority|yard|income|state|paused|safety|motive|ineligible) country=./) {
     note132["final166"]++
@@ -721,6 +728,8 @@ END {
     printf "年审库存不足时优先选择持续威胁 %d 次，尚需审批。\n",note132["span202"]
   if (note132["confirm204"])
     printf "储备期间同一邻国的新军情继续支持警戒 %d 次，未另开预算。\n",note132["confirm204"]
+  if (note132["check206"])
+    printf "防御储备期内复查原邻国 %d 次，仍支持原警戒 %d，重读后未确认 %d。未重读的原因包括有调查或回执 %d，军情不足 %d，无法比较 %d，原依据失效 %d，计划受阻或目标不唯一 %d。与续期记录可能重合。\n",note132["check206"],note132["check206 retained"],note132["check206 unconfirmed"],note132["check206 reserved"],note132["check206 unknown"],note132["check206 incomparable"],note132["check206 lapsed"],note132["check206 blocked"]
   if (note132["material203"])
     printf "舰材组合改变或缺少原记录，停止旧动员 %d 次。\n",note132["material203"]
   if (note132["final166"])
@@ -967,7 +976,11 @@ END {
   if (note132["navy142"]) {
     printf "战后请求战略重算 %d 次。每次采购只计最终原因，补舰 %d，动员 %d，玩家预警 %d，战后戒备 %d，潜伏者 %d，警报 %d，常规军情 %d，动员复核前 %d，战后复核前 %d，储备补缺 %d。\n",note132["navy142 refresh requested"],note132["navy142 reason refit"],note132["navy142 reason muster"],note132["navy142 reason warning"],note132["navy142 reason truce"],note132["navy142 reason secret"],note132["navy142 reason alarm"],note132["navy142 reason intel"],note132["navy142 reason preflight"],note132["navy142 reason recovery"],note132["navy142 reason reserve"]
     if (note132["navy142 reason reserve"] || note132["navy142 reserve no_deal"] || note132["navy142 reserve no_snapshot"]) printf "观察版储备补缺回执，确认收支后达标 %d，确认收支后仍缺 %d，未成交 %d，无采购前记录 %d。库存达标不能证明已转入动员。\n",note132["navy142 reserve reached"],note132["navy142 reserve short"],note132["navy142 reserve no_deal"],note132["navy142 reserve no_snapshot"]
-    if (note132["navy142 blocked"]) printf "未选补缺，机会已用或到期 %d，其他承诺 %d，待复核 %d，舰材不匹配 %d，缺口超过一批 %d，预算 %d，警戒依据剩余有效期不超过 30 天 %d，计划失效 %d，冷却 %d，其他市场条件 %d。\n",note132["navy142 blocked window"],note132["navy142 blocked priority"],note132["navy142 blocked review"],note132["navy142 blocked navy"],note132["navy142 blocked gap"],note132["navy142 blocked budget"],note132["navy142 blocked horizon"],note132["navy142 blocked mandate"],note132["navy142 blocked cooldown"],note132["navy142 blocked market"]
+    if (note132["navy142 blocked"]) printf "未选补缺，机会已用或到期 %d，其他承诺 %d，待复核 %d，舰材不匹配 %d，缺口超过一批 %d，预算 %d，计划失效 %d，冷却 %d，其他市场条件 %d。\n",note132["navy142 blocked window"],note132["navy142 blocked priority"],note132["navy142 blocked review"],note132["navy142 blocked navy"],note132["navy142 blocked gap"],note132["navy142 blocked budget"],note132["navy142 blocked mandate"],note132["navy142 blocked cooldown"],note132["navy142 blocked market"]
+    if (note132["navy142 blocked horizon"] || note132["navy142 blocked frontier_horizon"])
+      printf "末批依据无法覆盖下次月检（旧规则），防御 %d，边疆 %d。\n",note132["navy142 blocked horizon"],note132["navy142 blocked frontier_horizon"]
+    if (note132["navy142 blocked refresh"] || note132["navy142 blocked frontier_refresh"])
+      printf "末批依据无法覆盖次日重算，防御 %d，边疆 %d。\n",note132["navy142 blocked refresh"],note132["navy142 blocked frontier_refresh"]
     printf "贸易减少且材料增加，合金 %d，食物 %d，矿物 %d。收支未证实 %d，观察版无采购前记录 %d，进入采购但未成交 %d。均非造舰订单。\n",note132["navy142 paid alloys"],note132["navy142 paid food"],note132["navy142 paid minerals"],note132["navy142 unknown"],note132["navy142 waiting no_snapshot"],note132["navy142 waiting no_deal"]
   }
   if (note132["station141"]) printf "星堡配装，安全条件未满足 %d，无可核对星堡 %d，请求重选 %d，同站首次读到该类部件 %d，未确认 %d，缺回读 %d。\n",note132["station141 blocked"],note132["station141 no_witness"],note132["station141 issued"],note132["station141 new_part"],note132["station141 unconfirmed"],note132["station141 issued"]-note132["station141 new_part"]-note132["station141 unconfirmed"]

@@ -172,7 +172,7 @@ sh166_floor = {
 
 # Separate defensive, covert and expansion motives. A plan cannot borrow
 # another motive when its original evidence or national policy has changed.
-# DAYS = 0 for a current decision, 30 for one that needs another review.
+# DAYS = 0 for today, 1 for tomorrow's refresh, 30 for another monthly review.
 # The aim is national. A qualifying neighbour must supply its own rivalry
 # or a claim with enough time left. Do not assume a rivalry will persist.
 sh166_frontier = {

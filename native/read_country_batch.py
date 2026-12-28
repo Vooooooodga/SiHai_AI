@@ -210,18 +210,19 @@ def script_counts(root, issues, probes=None, runs=None, schema=None):
     for (tick, slot, name), marks in decisions.items():
         reasons = sorted(k[5:] for k in marks if k.startswith("hold:"))
         purposes = [k for k in marks if k.startswith("purpose:")]
-        after_idle = (tick, slot, name) in activated
+        key = (tick, slot, name)
+        after_idle = key in activated
         purpose = purposes[0][8:] if len(purposes) == 1 else None
         paused_save = (list(marks) == ["PROBE1", "SAVE1", "hold:paused", "DEADLINE1"]
                        and max(marks.values()) == 1)
+        probe = {"tick": tick, "slot": slot, "script_name": name,
+                 "marks": marks, "purpose": purpose, "after_idle": after_idle,
+                 "peer_ticket": peer_tickets.get(key),
+                 "adjacent_defence": (nearby.get(key) if purpose == "response"
+                                      and key in peer_tickets else None),
+                 "withdrawn": key in withdrawn, "paused_save": paused_save}
         if probes is not None:
-            probes.append({"tick": tick, "slot": slot, "script_name": name,
-                           "marks": marks, "purpose": purpose, "after_idle": after_idle,
-                           "peer_ticket": peer_tickets.get((tick, slot, name)),
-                           "adjacent_defence": (nearby.get((tick, slot, name)) if purpose == "response"
-                                                and (tick, slot, name) in peer_tickets else None),
-                           "withdrawn": (tick, slot, name) in withdrawn,
-                           "paused_save": paused_save})
+            probes.append(probe)
         if paused_save:
             continue
         if slot is not None and (marks["PROBE1"] != 1 or max(marks.values()) > 1
@@ -246,9 +247,16 @@ def script_counts(root, issues, probes=None, runs=None, schema=None):
             state = "authorized"
         else:
             state = "held" if reasons else "unexplained"
-        pushes.append({"tick": tick, "slot": slot, "script_name": name, "state": state,
-                       "withdrawn": (tick, slot, name) in withdrawn,
-                       "after_idle": after_idle, "failed_checks": reasons, "purpose": purpose})
+        push = {"tick": tick, "slot": slot, "script_name": name, "state": state,
+                "withdrawn": probe["withdrawn"], "after_idle": after_idle,
+                "failed_checks": reasons, "purpose": purpose}
+        if (probe["withdrawn"] and state == "authorized" and purpose == "response"
+                and probe["peer_ticket"]):
+            # A closed slot has no native match. Keep only what this script
+            # approval recorded, including a null target on a later review.
+            probe["script_defence_at_approval"] = push["script_defence_at_approval"] = {
+                "peer_ticket": probe["peer_ticket"], "adjacent_defence": probe["adjacent_defence"]}
+        pushes.append(push)
     return counts, holds, pushes
 
 
@@ -290,8 +298,11 @@ def outstanding(script, probes, rows, issues):
             continue
         key = p["tick"], p["slot"]
         conflict = issued[key] != 1 or key in observed
-        closed.append({"tick": key[0], "slot": key[1], "script_name": p["script_name"],
-                       "markers": dict(p["marks"]), "conflict": conflict})
+        withdrawal = {"tick": key[0], "slot": key[1], "script_name": p["script_name"],
+                      "markers": dict(p["marks"]), "conflict": conflict}
+        if "script_defence_at_approval" in p:
+            withdrawal["script_defence_at_approval"] = p["script_defence_at_approval"]
+        closed.append(withdrawal)
         if conflict:
             issues.append(f"tick {key[0]} slot {key[1]}: withdrawal conflicts with another record")
             active.append(p)

@@ -376,20 +376,22 @@ def check_fleet_evidence(route, budgets):
                 continue
             contains(rule, 'timed_flag_days_left = { flag = '+flag+' value > $DAYS$ }')
     contains(one(alert,'sh166_alert_live'), 'any_neighbor_country = { sh166_alert_peer = yes }')
-    span = one(alert, 'sh191_alert_span')
+    need(compact(one(alert, 'sh191_alert_span')) == 'sh206_alert_for = { DAYS = 30 }',
+         'An unfunded decision that has to wait a month needs the full 30-day window')
+    span = one(alert, 'sh206_alert_for')
     peer = one(span, 'any_neighbor_country')
     scoped = one(peer, 'prev')
-    contains(span, 'has_country_flag = sh166_alert timed_flag_days_left = { flag = sh166_alert value > 30 }')
-    contains(peer, 'sh166_chosen = yes sh166_contact = yes sh166_danger = { DAYS = 30 } '
+    contains(span, 'has_country_flag = sh166_alert timed_flag_days_left = { flag = sh166_alert value > $DAYS$ }')
+    contains(peer, 'sh166_chosen = yes sh166_contact = yes sh166_danger = { DAYS = $DAYS$ } '
              'prev = { has_country_flag = sh166_alert@prev')
     for key in ('sh166_alert@prev', 'sh143_navy@prev', 'sh_read_mid@prev'):
-        contains(scoped, 'timed_flag_days_left = { flag = '+key+' value > 30 }')
+        contains(scoped, 'timed_flag_days_left = { flag = '+key+' value > $DAYS$ }')
     need(compact(one(scoped, 'OR')) ==
          'AND = { has_country_flag = sh166_b has_country_flag = sh166_b@prev '
-         'timed_flag_days_left = { flag = sh166_b value > 30 } '
-         'timed_flag_days_left = { flag = sh166_b@prev value > 30 } } '
+         'timed_flag_days_left = { flag = sh166_b value > $DAYS$ } '
+         'timed_flag_days_left = { flag = sh166_b@prev value > $DAYS$ } } '
          'AND = { NOT = { has_country_flag = sh166_b } has_country_flag = sh166_a@prev '
-         'timed_flag_days_left = { flag = sh166_a@prev value > 30 } }',
+         'timed_flag_days_left = { flag = sh166_a@prev value > $DAYS$ } }',
          'Review remaining time on the original neighbour selection')
     admissible = 'OR = { sh166_ready = yes sh191_alert_span = yes }'
     contains(opening, 'limit = { sh166_alert_live = yes '+admissible+' } '
@@ -441,7 +443,8 @@ def check_fleet_evidence(route, budgets):
              'limit = { OR = { sh166_ready = yes sh166_frontier = { DAYS = 30 } } } '
              'set_timed_country_flag = { flag = sh166_expansion days = 570 }')
     contains(one(reserve, 'sh166_still'), 'sh166_frontier = { DAYS = 0 }')
-    need(all('sh191_alert_span' not in one(reserve, key)
+    need(all(term not in one(reserve, key)
+             for term in ('sh191_alert_span', 'sh206_alert_for', 'sh166_frontier = { DAYS = 1 }')
              for key in ('sh166_still', 'sh166_push_live', 'sh166_save_live')),
          'A future-review margin cannot block current spending or release')
     revisit = event(CORE,'sihaiwater.16604')
@@ -483,9 +486,9 @@ def check_fleet_evidence(route, budgets):
              'has_country_flag = sh143_navy@$PEER$')
     # The operation template is attached later in collection assembly.
     template = source(ROOT, 'integrations/local_templates/sihai_operation92.txt')
-    review, = [body for key,body in top(template) if key == 'country_event'
-               and compact(body).startswith('id = sihaioperation92.4 ')]
-    follow = one(review, 'immediate')
+    operation_review, = [body for key,body in top(template) if key == 'country_event'
+                         and compact(body).startswith('id = sihaioperation92.4 ')]
+    follow = one(operation_review, 'immediate')
     need(compact(one(alert, 'sh205_earlier_report')) ==
          'has_country_flag = sh143_navy@from has_country_flag = sh_read_short@from '
          'timed_flag_days_left = { flag = sh143_navy@from value < 239 } '
@@ -572,6 +575,31 @@ def check_fleet_evidence(route, budgets):
          < assess.rindex('sh204_same_response') < assess.index('sh193_question')
          and all(k not in assess for k in ('sh166_stamp', 'sh166_release', 'sh166_deadline', 'sh189_rotate')),
          'Check the original authority before replacing evidence. Do not renew the selection or budget')
+    refresh = event(CORE, 'sihaiwater.16608')
+    refresh_body = compact(one(refresh, 'immediate'))
+    contains(review, 'has_country_flag = sh166_response has_country_flag = sh166_save '
+             'has_country_flag = sh166_deadline has_country_flag = sh166_alert has_global_flag = sh_runtime40_ready '
+             'NOR = { has_country_flag = sh166_push has_country_flag = sh190_wait } } '
+             'every_neighbor_country = { limit = { prev = { has_country_flag = sh166_alert@prev '
+             'has_country_flag = sh143_navy@prev timed_flag_days_left = { flag = sh143_navy@prev value < 240 } '
+             'OR = { timed_flag_days_left = { flag = sh143_navy@prev value < 31 } '
+             'timed_flag_days_left = { flag = sh166_alert@prev value < 31 } } } sh166_chosen = yes } '
+             'root = { country_event = { id = sihaiwater.16608 scopes = { from = prev } } }')
+    contains(one(refresh,'trigger'), 'exists = from is_neighbor_of = from sh_028_active = yes '
+             'sh_observer28_pair = { PEER = from } has_country_flag = sh166_response '
+             'has_country_flag = sh166_alert@from from = { sh166_chosen = yes }')
+    need(review.count('id = sihaiwater.16608') == 1
+         and review.index('id = sihaiwater.16608') < review.index('sh166_still = no')
+         and refresh_body == 'if = { limit = { sh193_reserved = yes } log = } '
+             'else_if = { limit = { NOT = { sh_trend_fresh = { PEER = from INTEL = relative_fleet } } } log = } '
+             'else_if = { limit = { NOR = { '+weaker+' '+holding+' } } log = } '
+             'else_if = { limit = { from = { sh166_alert_peer = no } } log = } '
+             'else_if = { limit = { OR = { sh166_save_live = no sh166_bid_open = no '
+             'NOT = { count_neighbor_country = { count = 1 limit = { sh166_alert_peer = yes } } } } } log = } '
+             'else = { sh_assess_visible = yes if = { limit = { has_country_flag = sh166_alert '
+             'timed_flag_days_left = { flag = sh143_navy@from value > 239 } '
+             'from = { sh166_alert_peer = yes } } log = } else = { log = } }',
+         'Check expiring observations on the sole defence peer before the original monthly decision')
     # A blind watch may be answered before a spy is posted. Only the
     # original observer can refer the fresh reading, never both channels.
     contains(one(alert, 'sh196_selected_watch'),

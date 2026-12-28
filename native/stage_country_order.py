@@ -488,13 +488,33 @@ def overrides(events, effects, start_events, run_id):
     # through .16601 and must not create another independent sample.
     entries = list(event_spans(events))
     expected = ("sihaiwater.16601", "sihaiwater.16602", "sihaiwater.16603", "sihaiwater.16604",
-                "sihaiwater.16605", "sihaiwater.16606", "sihaiwater.16607")
+                "sihaiwater.16605", "sihaiwater.16606", "sihaiwater.16607", "sihaiwater.16608")
     require([(key, kind) for key, kind, _, _ in entries] ==
             [(key, "country_event") for key in expected], "Review country events")
     for key, _, start, end in reversed(entries):
         body = events[start:end]
         immediate = block(body, "immediate")
         logic = compact(immediate)
+        if key == "sihaiwater.16608":
+            # The monthly approval remains at the end of .16602. This
+            # comparison can update the evidence but cannot issue a probe.
+            require(compact(block(body, "trigger")) == (
+                    "trigger={exists=fromis_neighbor_of=fromsh_028_active=yes"
+                    "sh_observer28_pair={PEER=from}has_country_flag=sh166_response"
+                    "has_country_flag=sh166_alert@fromfrom={sh166_chosen=yes}}") and
+                    logic == (
+                    "immediate={if={limit={sh193_reserved=yes}log=}"
+                    "else_if={limit={NOT={sh_trend_fresh={PEER=fromINTEL=relative_fleet}}}log=}"
+                    "else_if={limit={NOR={relative_power={who=fromcategory=fleetvalue<equivalent}"
+                    "relative_power={who=fromcategory=fleetvalue>=equivalent}}}log=}"
+                    "else_if={limit={from={sh166_alert_peer=no}}log=}"
+                    "else_if={limit={OR={sh166_save_live=nosh166_bid_open=no"
+                    "NOT={count_neighbor_country={count=1limit={sh166_alert_peer=yes}}}}}log=}"
+                    "else={sh_assess_visible=yesif={limit={has_country_flag=sh166_alert"
+                    "timed_flag_days_left={flag=sh143_navy@fromvalue>239}"
+                    "from={sh166_alert_peer=yes}}log=}else={log=}}}"),
+                    "Review defence evidence refresh before monthly approval")
+            continue
         if key == "sihaiwater.16607":
             # Observe a promotion at the same point as the monthly handoff.
             # A prior SAVE probe from today must be withdrawn, not relabelled
@@ -558,6 +578,9 @@ def overrides(events, effects, start_events, run_id):
         sample = probe
         if key == "sihaiwater.16602":
             require(logic.count("sh166_end=yes") == 4 and
+                    logic.count("country_event=") == 1 and
+                    "root={country_event={id=sihaiwater.16608scopes={from=prev}}}" in logic and
+                    logic.index("sihaiwater.16608") < logic.index("sh166_end=yes") and
                     "NOT={has_country_flag=sh166_deadline}" in logic and
                     "set_timed_country_flag={flag=sh190_waitdays=360}" in logic and
                     "remove_country_flag=sh190_wait" in logic and

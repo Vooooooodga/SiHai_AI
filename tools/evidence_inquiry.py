@@ -446,6 +446,33 @@ def _probe_decision(rows, pair, day, review, verdict, handoffs, alerts):
     return '已交预算评议，进入动员'
 
 
+def _direct_push_end(rows, day, actor, end):
+    """Extend a named PUSH only through its immediately adjacent numbered receipt."""
+    def step(index):
+        if index >= len(rows) or rows[index][0] != day:
+            return ''
+        label, _, country = rows[index][1].partition(' country=')
+        return label if country == actor else ''
+
+    if (not re.fullmatch(r'SIHAI NATIVE (?:PROBE1|ACTIVATE1) slot=(?:0[1-9]|[1-5][0-9]|6[0-4])', step(end))
+            or step(end+1) != 'SIHAI NATIVE PUSH1'
+            or step(end+2) != 'SIHAI NATIVE DEADLINE1'):
+        return end
+    if step(end+3) == 'SIHAI169 HOLD ticket':
+        stop = end+4
+    elif (re.fullmatch(r'SIHAI169 PURPOSE response peer=[1256]', step(end+3))
+          and step(end+4) == 'SIHAI NATIVE AUTHORIZE1'):
+        stop = end+5
+    else:
+        return end
+    # A second adjacent result or sample leaves only the scripted handoff certain.
+    if step(stop).startswith(('SIHAI NATIVE PROBE1', 'SIHAI NATIVE ACTIVATE1', 'SIHAI NATIVE PUSH1',
+                              'SIHAI NATIVE DEADLINE1', 'SIHAI NATIVE AUTHORIZE1',
+                              'SIHAI169 PURPOSE ', 'SIHAI169 HOLD ')):
+        return end
+    return stop
+
+
 def _contest(rows, pair, day, review, alerts):
     """One same-peer clue immediately before the alert and review."""
     address = ' country='+pair[0]+' target='+pair[1]
@@ -569,8 +596,8 @@ def probe_followups(rows, sight_notes=None):
                 else:
                     handoffs[key].append(i)
     releases = _named_releases(rows)
-    # A direct reading has no SIHAI120 terminal marker. Stop at its own
-    # REVIEW or named HANDOFF, never a later probe verdict or domestic PUSH.
+    # A direct reading has no SIHAI120 terminal marker. Only a named
+    # immediate PUSH can carry a receipt beyond its own HANDOFF.
     if sight_notes is not None:
         for key, starts in sights.items():
             (actor, peer), day = key
@@ -592,6 +619,9 @@ def probe_followups(rows, sight_notes=None):
                 if (j == first+1+alerts[key]+int(contest)
                         and (kind != 'QUIET' or (reason == 'insufficient' and not alerts[key]))):
                     end = handoffs[key][0]+1 if reason == 'referred' and handoffs[key] else j+1
+                    if (kind in ('SIGHT', 'ESCALATE') and reason == 'referred' and len(handoffs[key]) == 1
+                            and rows[end-1] == (day, f'SIHAI166 HANDOFF push country={actor} target={peer}')):
+                        end = _direct_push_end(rows, day, actor, end)
                     note = _probe_decision(rows, (actor, peer), day, (j, reason), end,
                                            len(handoffs[key]), alerts[key])
                     source = comparisons.get(key, [])

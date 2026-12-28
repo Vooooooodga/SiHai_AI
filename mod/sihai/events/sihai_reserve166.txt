@@ -157,6 +157,34 @@ country_event = {
     is_triggered_only = yes
     trigger = { OR = { has_country_flag = sh166_save has_country_flag = sh166_push } }
     immediate = {
+        # A dated comparison can expire before the next monthly pulse.
+        # Only revisit the original defence target. This synchronous
+        # review cannot issue another bid or postpone the SAVE deadline.
+        if = {
+            limit = {
+                has_country_flag = sh166_response
+                has_country_flag = sh166_save
+                has_country_flag = sh166_deadline
+                has_country_flag = sh166_alert
+                has_global_flag = sh_runtime40_ready
+                NOR = { has_country_flag = sh166_push has_country_flag = sh190_wait }
+            }
+            every_neighbor_country = {
+                limit = {
+                    prev = {
+                        has_country_flag = sh166_alert@prev
+                        has_country_flag = sh143_navy@prev
+                        timed_flag_days_left = { flag = sh143_navy@prev value < 240 }
+                        OR = {
+                            timed_flag_days_left = { flag = sh143_navy@prev value < 31 }
+                            timed_flag_days_left = { flag = sh166_alert@prev value < 31 }
+                        }
+                    }
+                    sh166_chosen = yes
+                }
+                root = { country_event = { id = sihaiwater.16608 scopes = { from = prev } } }
+            }
+        }
         if = {
             limit = {
                 OR = {
@@ -462,6 +490,70 @@ country_event = {
             log = "SIHAI166 FINAL promote country=[Root.GetName]"
             sh166_release = yes
             sh195_follow = yes
+        }
+    }
+}
+
+# Monthly SAVE review, called only by .16602. A long annual alert may
+# still have more than 240 days left when its original reading expires.
+# Recompare in that case too. Only sh204_same_response can renew a short
+# alert and it requires the old AND the new judgement to support it.
+country_event = {
+    id = sihaiwater.16608
+    hide_window = yes
+    is_triggered_only = yes
+    trigger = {
+        exists = from
+        is_neighbor_of = from
+        sh_028_active = yes
+        sh_observer28_pair = { PEER = from }
+        has_country_flag = sh166_response
+        has_country_flag = sh166_alert@from
+        from = { sh166_chosen = yes }
+    }
+    immediate = {
+        if = {
+            limit = { sh193_reserved = yes }
+            log = "SIHAI206 CHECK reserved country=[Root.GetName] target=[From.GetName]"
+        }
+        else_if = {
+            limit = { NOT = { sh_trend_fresh = { PEER = from INTEL = relative_fleet } } }
+            log = "SIHAI206 CHECK unknown country=[Root.GetName] target=[From.GetName]"
+        }
+        else_if = {
+            limit = {
+                NOR = {
+                    relative_power = { who = from category = fleet value < equivalent }
+                    relative_power = { who = from category = fleet value >= equivalent }
+                }
+            }
+            log = "SIHAI206 CHECK incomparable country=[Root.GetName] target=[From.GetName]"
+        }
+        else_if = {
+            limit = { from = { sh166_alert_peer = no } }
+            log = "SIHAI206 CHECK lapsed country=[Root.GetName] target=[From.GetName]"
+        }
+        else_if = {
+            limit = {
+                OR = {
+                    sh166_save_live = no
+                    sh166_bid_open = no
+                    NOT = { count_neighbor_country = { count = 1 limit = { sh166_alert_peer = yes } } }
+                }
+            }
+            log = "SIHAI206 CHECK blocked country=[Root.GetName] target=[From.GetName]"
+        }
+        else = {
+            sh_assess_visible = yes
+            if = {
+                limit = {
+                    has_country_flag = sh166_alert
+                    timed_flag_days_left = { flag = sh143_navy@from value > 239 }
+                    from = { sh166_alert_peer = yes }
+                }
+                log = "SIHAI206 CHECK retained country=[Root.GetName] target=[From.GetName]"
+            }
+            else = { log = "SIHAI206 CHECK unconfirmed country=[Root.GetName] target=[From.GetName]" }
         }
     }
 }

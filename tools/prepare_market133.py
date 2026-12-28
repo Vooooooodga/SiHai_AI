@@ -345,10 +345,10 @@ def reserve_terms(targets):
     yield 'gap', 'OR = { '+' '.join(choices)+' }'
     yield 'budget', 'sh166_bid_open = yes'
     yield 'mandate', 'sh166_save_live = yes'
-    # Still require a month's worth of evidence on directed purchases.
-    # The sale itself does not extend the remaining reserve deadline.
-    yield 'horizon', 'OR = { NOT = { has_country_flag = sh166_response } sh191_alert_span = yes }'
-    yield 'frontier_horizon', 'OR = { NOT = { has_country_flag = sh166_expansion } sh166_frontier = { DAYS = 30 } }'
+    # A confirmed final lot can release the SAVE immediately. The same
+    # motive must still cover the next day's strategic refresh (.16606).
+    yield 'refresh', 'OR = { NOT = { has_country_flag = sh166_response } sh206_alert_for = { DAYS = 1 } }'
+    yield 'frontier_refresh', 'OR = { NOT = { has_country_flag = sh166_expansion } sh166_frontier = { DAYS = 1 } }'
 
 
 def reserve_lot(targets):
@@ -589,6 +589,11 @@ def verify(base, root):
          'else={set_variable={which=stellarai_market_buffervalue=800}}' in gates
          and 'flag=sh142_supply_restdays=180' in gates,
          '请复核战后复议前的单批舰材采购')
+    need(gates.count('sh166_bid_open=yessh166_save_live=yes'
+                     'OR={NOT={has_country_flag=sh166_response}sh206_alert_for={DAYS=1}}'
+                     'OR={NOT={has_country_flag=sh166_expansion}sh166_frontier={DAYS=1}}'
+                     '}set_variable={which=sh142_bidvalue=10}}') == 1,
+         '请复核末批付款前的防御和拓疆依据是否覆盖次日刷新')
     need(gates.count('if={limit={'+compact(reserve_lot(reserve_targets(core)))+'}set_variable={which=sh142_bidvalue=10}}') == 1
          and gates.count('which=sh142_bidvalue=10}}remove_country_flag=sh166_last_lot') == 1
          and gates.startswith(SHIP_BUY+'={if={limit={is_variable_set=sh195_receipt}clear_variable=sh195_receipt}')

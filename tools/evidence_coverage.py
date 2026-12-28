@@ -827,6 +827,12 @@ def _mobilization(rows, observed):
         'blocked horizon':'警戒依据剩余有效期不超过 30 天，未选储备补缺',
         'DEFER frontier_horizon':'边疆目标或宣称时限不足，暂缓储备',
         'blocked frontier_horizon':'边疆目标或宣称时限不足，未选储备补缺',
+        'blocked refresh':'警戒依据不足以维持到次日，未选储备补缺',
+        'blocked frontier_refresh':'边疆依据不足以维持到次日，未选储备补缺',
+        'CHECK reserved':'已有调查或待处理的回执', 'CHECK unknown':'缺少有效军情',
+        'CHECK incomparable':'军力不可比', 'CHECK lapsed':'原警戒依据已失效',
+        'CHECK blocked':'储备或预算不可用，或警戒目标有歧义',
+        'CHECK retained':'新判断仍支持原警戒', 'CHECK unconfirmed':'重读后未确认原警戒',
         'RETAIN save':'秘密备战让位，保留现有储备',
         'RETAIN push':'秘密备战让位，保留现有动员',
         'REVIEW unselected':'非本期关注邻国', 'REVIEW occupied':'已有任务或当前不适用',
@@ -858,14 +864,17 @@ def _mobilization(rows, observed):
     totals, reads = Counter(), set()
     invalid = 0
     for i, (day, msg) in enumerate(rows):
-        if msg.startswith(('SIHAI142 NAVY blocked horizon ', 'SIHAI142 NAVY blocked frontier_horizon ')):
-            match = re.fullmatch(r'SIHAI142 NAVY (blocked (?:frontier_)?horizon) country=(.+?)(?: target=(.+))?', msg)
+        if msg.startswith(('SIHAI142 NAVY blocked horizon ', 'SIHAI142 NAVY blocked frontier_horizon ',
+                           'SIHAI142 NAVY blocked refresh ', 'SIHAI142 NAVY blocked frontier_refresh ')):
+            match = re.fullmatch(r'SIHAI142 NAVY (blocked (?:frontier_)?(?:horizon|refresh)) country=(.+?)(?: target=(.+))?', msg)
         elif msg.startswith('SIHAI202 SELECT '):
             match = re.fullmatch(r'SIHAI202 (SELECT span) country=(.+?) target=(.+)', msg)
         elif msg.startswith('SIHAI204 CONFIRM '):
             match = re.fullmatch(r'SIHAI204 (CONFIRM response) country=(.+?) target=(.+)', msg)
         elif msg.startswith('SIHAI205 '):
             match = re.fullmatch(r'SIHAI205 (COMPARE|TREND|QUIET) country=(.+?) target=(.+)', msg)
+        elif msg.startswith('SIHAI206 CHECK '):
+            match = re.fullmatch(r'SIHAI206 (CHECK [a-z_]+) country=(.+?) target=(.+)', msg)
         elif msg.startswith('SIHAI166 ') and not msg.startswith('SIHAI166 SKIP '):
             match = _MOBILIZATION.fullmatch(msg)
         else:
@@ -875,7 +884,7 @@ def _mobilization(rows, observed):
             continue
         action, country, target = match.groups()
         directed = action.startswith(('WATCH', 'ALERT', 'SIGHT', 'ESCALATE', 'LOOK ', 'REUSE', 'RETURN', 'REBIND', 'RENEW', 'CLEAR', 'WEIGH', 'PROBE', 'INQUIRY', 'DRY', 'BID ', 'CLUE ', 'PATH ',
-                                      'REVIEW ', 'REOPEN', 'ANNUAL ', 'HANDOFF ', 'FOLLOW ', 'SELECT ', 'CONFIRM ', 'COMPARE', 'TREND', 'QUIET'))
+                                      'REVIEW ', 'REOPEN', 'ANNUAL ', 'HANDOFF ', 'FOLLOW ', 'SELECT ', 'CONFIRM ', 'COMPARE', 'TREND', 'QUIET', 'CHECK '))
         if (action not in labels or directed != bool(target) or target == country or
                 any(name.strip() != name or name in ('不明帝国', 'Unknown Empire', '<gone>') or
                     re.search(r'[\[\]=\x00-\x1f]', name) for name in (country, target) if name)):
@@ -919,6 +928,10 @@ def _mobilization(rows, observed):
                             ('WATCH','ALERT','SAVE','PUSH','END'))+'。']
     if totals['SELECT span']:
         out.append(f"年审库存不足时优先选中可持续到下月的威胁 {totals['SELECT span']} 次。选择后还要核对预算。")
+    checks = [f'{labels[k]} {totals[k]}' for k in labels if k.startswith('CHECK ') and totals[k]]
+    if checks:
+        out.append('防御储备期内，军情或警戒将到期时复查原邻国　'+'，'.join(checks)+
+                   '。同一次复查可能也有警戒续期记录，不合计为两次。')
     if totals['CONFIRM response']:
         plans, releases, detached = _confirmed_defence(rows, defence)
         out.append(f"新军情维持原警戒 {totals['CONFIRM response']} 次，按双方显示名可关联防御储备 {plans} 笔，"
@@ -974,12 +987,14 @@ def _mobilization(rows, observed):
                    f"紧接同一邻国警戒记录 {totals['contest_alert']} 次。警戒不代表获批造舰。")
     if totals['RENEW']:
         out.append(f"年度复议沿用同一警戒对象 {totals['RENEW']} 次。没有延长旧军情有效期。")
-    if totals['DEFER horizon'] or totals['blocked horizon']:
-        out.append(f"警戒依据剩余有效期不超过 30 天，年度评议暂缓储备 {totals['DEFER horizon']} 次，"
-                   f"未选储备补缺采购 {totals['blocked horizon']} 次。分环节计数，其他采购仍可能发生。")
-    if totals['DEFER frontier_horizon'] or totals['blocked frontier_horizon']:
-        out.append(f"边疆目标或宣称剩余有效期不足以覆盖下次月检，年度评议暂缓储备 {totals['DEFER frontier_horizon']} 次，"
-                   f"未选储备补缺采购 {totals['blocked frontier_horizon']} 次。其他采购仍可能发生。")
+    if totals['DEFER horizon'] or totals['DEFER frontier_horizon']:
+        out.append(f"依据无法覆盖 30 天，年审暂缓防御储备 {totals['DEFER horizon']} 次，"
+                   f"暂缓边疆储备 {totals['DEFER frontier_horizon']} 次。")
+    for gate, duration in (('horizon', '下次月检（旧规则）'), ('refresh', '次日重算')):
+        defence_lot, border_lot = totals['blocked '+gate], totals['blocked frontier_'+gate]
+        if defence_lot or border_lot:
+            out.append(f"依据无法覆盖{duration}，未选末批补缺。防御 {defence_lot} 次，"
+                       f"边疆 {border_lot} 次。其他采购仍可能发生。")
     if totals['REUSE'] or totals['CLEAR']:
         out.append(f"复议沿用结案后已有判断 {totals['REUSE']} 次，来源可能是其他渠道。"
                    f"新判断撤销原警戒 {totals['CLEAR']} 次，含调查之外的复核。")

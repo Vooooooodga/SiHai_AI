@@ -388,32 +388,33 @@ sh204_same_response = {
     count_neighbor_country = { count = 1 limit = { sh166_alert_peer = yes } }
 }
 
-# Only for steps that require another monthly review. The ordinary
-# live check still decides whether to mobilize with stocks already in
-# hand. Never combine a long-lived reading on B with an alert about A.
-sh191_alert_span = {
+# Waiting for another monthly review needs 30 days of evidence. A
+# verified last-lot purchase can release today, so its next decision is
+# tomorrow's strategic refresh. Never borrow time from another target.
+sh191_alert_span = { sh206_alert_for = { DAYS = 30 } }
+sh206_alert_for = {
     has_country_flag = sh166_alert
-    timed_flag_days_left = { flag = sh166_alert value > 30 }
+    timed_flag_days_left = { flag = sh166_alert value > $DAYS$ }
     any_neighbor_country = {
         sh166_chosen = yes
         sh166_contact = yes
-        sh166_danger = { DAYS = 30 }
+        sh166_danger = { DAYS = $DAYS$ }
         prev = {
             has_country_flag = sh166_alert@prev
-            timed_flag_days_left = { flag = sh166_alert@prev value > 30 }
-            timed_flag_days_left = { flag = sh143_navy@prev value > 30 }
-            timed_flag_days_left = { flag = sh_read_mid@prev value > 30 }
+            timed_flag_days_left = { flag = sh166_alert@prev value > $DAYS$ }
+            timed_flag_days_left = { flag = sh143_navy@prev value > $DAYS$ }
+            timed_flag_days_left = { flag = sh_read_mid@prev value > $DAYS$ }
             OR = {
                 AND = {
                     has_country_flag = sh166_b
                     has_country_flag = sh166_b@prev
-                    timed_flag_days_left = { flag = sh166_b value > 30 }
-                    timed_flag_days_left = { flag = sh166_b@prev value > 30 }
+                    timed_flag_days_left = { flag = sh166_b value > $DAYS$ }
+                    timed_flag_days_left = { flag = sh166_b@prev value > $DAYS$ }
                 }
                 AND = {
                     NOT = { has_country_flag = sh166_b }
                     has_country_flag = sh166_a@prev
-                    timed_flag_days_left = { flag = sh166_a@prev value > 30 }
+                    timed_flag_days_left = { flag = sh166_a@prev value > $DAYS$ }
                 }
             }
         }
