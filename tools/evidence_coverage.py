@@ -274,6 +274,7 @@ def _stop_details(rows, reserve=None, stocks=None):
         'capacity':'舰容占用过高', 'overlap':'同时储备和动员',
         'at_war':'战争中', 'energy_stock':'能源库存不足',
         'energy_income':'能源收入不足', 'minerals_income':'矿物收入不足',
+        'fauna_minerals':'兽群舰队矿物储备不足', 'mixed_minerals':'双材料舰队矿物储备不足',
         'primary_alloys_income':'合金收入不足',
         'primary_food_income':'造舰用食物收入不足', 'primary_minerals_income':'造舰用矿物收入不足',
         'food_income':'食物赤字', 'consumer_goods_income':'消费品赤字',

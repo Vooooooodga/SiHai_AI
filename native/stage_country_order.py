@@ -58,6 +58,11 @@ def revoke_sample(spaces):
     # releasing the slot. Reload performs a separate complete reset.
     return ("\n" + " " * spaces).join((
         "if = {",
+        "    limit = { has_country_flag = sh_native_probe1 has_country_flag = sh166_proof2",
+        "              has_country_flag = shrun_RUN_ID }",
+        "    sh169_withdraw = yes",
+        "}",
+        "if = {",
         "    limit = { has_country_flag = sh_native_probe1 NOT = { has_country_flag = sh169_sampled } }",
         "    set_timed_country_flag = { flag = sh169_sampled days = 1 }",
         "}",
@@ -82,15 +87,17 @@ def number_probes():
         limit = {{ has_country_flag = sh169_slot{slot} }}
         log = "SIHAI NATIVE ACTIVATE1 slot={slot} country=\\[Root.GetName]"
     }}""")
+    # Reuse the exact same owner-to-number mapping on activation and
+    # withdrawal. Neither action allocates or frees a daily slot.
+    existing = "\n    else_".join(active) + r"""
+    else = { log = "SIHAI NATIVE ACTIVATE1 slot=00 country=\\[Root.GetName]" }
+}"""
     return ("\nsh169_number = {\n    " + "\n    else_".join(branches) +
             r"""
     else = { log = "SIHAI NATIVE PROBE1 slot=00 country=\\[Root.GetName]" }
 }
-""" + "\nsh169_activate = {\n    " + "\n    else_".join(active) +
-            r"""
-    else = { log = "SIHAI NATIVE ACTIVATE1 slot=00 country=\\[Root.GetName]" }
-}
-""")
+""" + "\nsh169_activate = {\n    " + existing +
+            "\nsh169_withdraw = {\n    " + existing.replace("ACTIVATE1", "WITHDRAW1") + "\n")
 
 
 def only_flag(current, choices):
@@ -283,7 +290,7 @@ SAMPLE = """
                         """ + same_purpose() + """
                     }
                 }
-                """ + clear(PERMISSION, 16) + """
+                """ + revoke_sample(16) + """
             }
         }
         else = {
@@ -324,10 +331,17 @@ def observer_scripts(source):
                  "common/scripted_triggers/sihai_reserve166.txt", EFFECTS):
         require(compact(read(mod, name)) == compact(read(ROOT / "mod/sihai", name)),
                 "Review reserve rules: " + name)
+    # The observer adds diagnostics to assessment and report, but the
+    # assignment of a dated A/B selection must match the actual mod.
+    warning = "common/scripted_effects/sihai_warning166.txt"
+    for name in ("sh166_stamp", "sh189_rotate"):
+        require(compact(block(read(mod, warning), name)) ==
+                compact(block(read(ROOT / "mod/sihai", warning), name)),
+                "Review defence selection: " + name)
     for path in mod.rglob("*.txt"):
         raw = path.read_bytes()
         require(not any(key.encode() in raw for key in (*SESSION_FLAGS, "sh_native_fresh2",
-                                                         "sh169_number", "sh169_activate",
+                                                         "sh169_number", "sh169_activate", "sh169_withdraw",
                                                          "sh169_slot", "sh169_used",
                                                          "shrun_", "SIHAI NATIVE RUN")),
                 "Existing native markers in " + str(path))

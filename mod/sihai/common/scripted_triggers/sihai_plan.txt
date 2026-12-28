@@ -1293,6 +1293,8 @@ sh_course48_feasible = {
         }
     }
 }
+# Check both inputs of a mixed fleet. Inline the alloy selector here
+# and in the execution check to keep the civilian call chain shallow.
 sh_course48_short = {
     OR = {
         NOT = { sh_treasury = yes }
@@ -1308,8 +1310,9 @@ sh_course48_short = {
         AND = {
             has_country_flag = sh_aim31_edge
             OR = {
-                AND = { country_uses_bio_ships = no has_resource = { type = alloys amount < 450 } }
-                AND = { country_uses_bio_ships = yes has_resource = { type = food amount < 650 } }
+                AND = { sh166_food = no sh166_needs_minerals = no has_resource = { type = alloys amount < 450 } }
+                AND = { sh166_food = yes has_resource = { type = food amount < 650 } }
+                AND = { sh166_needs_minerals = yes has_resource = { type = minerals amount < 650 } }
             }
         }
     }
@@ -1342,17 +1345,25 @@ sh_route50_pause = {
                 has_country_flag = sh_mask45_low
                 has_country_flag = sh_mask45_surge
                 AND = {
-                    country_uses_bio_ships = no
+                    sh166_food = no
+                    sh166_needs_minerals = no
                     OR = {
                         has_resource = { type = alloys amount < 450 }
                         sh_due46 = { GOOD = alloys MONTHS = 12 }
                     }
                 }
                 AND = {
-                    country_uses_bio_ships = yes
+                    sh166_food = yes
                     OR = {
                         has_resource = { type = food amount < 650 }
                         sh_due46 = { GOOD = food MONTHS = 12 }
+                    }
+                }
+                AND = {
+                    sh166_needs_minerals = yes
+                    OR = {
+                        has_resource = { type = minerals amount < 650 }
+                        sh_due46 = { GOOD = minerals MONTHS = 12 }
                     }
                 }
             }

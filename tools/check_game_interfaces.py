@@ -1958,8 +1958,13 @@ def check_reports(base, local, events, links, ids, docs):
         pieces(triggers[check],'sh_route50_pause = no')
     pieces(triggers['sh_bill_safe'],'sh_route50_pause = no')
     pieces(triggers['sh_route50_pause'],'sh_stage48_execute','sh_aim31_edge','sh_aim31_lab',
-           'sh_mask45_low','sh_mask45_surge','sh_due46 = { GOOD = alloys MONTHS = 12 }',
-           'country_uses_bio_ships = yes','country_uses_consumer_goods = yes')
+           'sh_mask45_low','sh_mask45_surge','country_uses_consumer_goods = yes')
+    for selector, good, floor in (('sh166_food = no sh166_needs_minerals = no','alloys',450),
+                                  ('sh166_food = yes','food',650), ('sh166_needs_minerals = yes','minerals',650)):
+        stock = 'has_resource = { type = '+good+' amount < '+str(floor)+' }'
+        pieces(triggers['sh_course48_short'], 'AND = { '+selector+' '+stock+' }')
+        pieces(triggers['sh_route50_pause'], 'AND = { '+selector+' OR = { '+stock+
+               ' sh_due46 = { GOOD = '+good+' MONTHS = 12 } } }')
     pieces(effects['sh_approach'],'sh_account50_partner = { PEER = prev }')
     pieces(triggers['sh_front41_funded'],'sh_stage48_recover','sh_home_breached','sh_front41_defence')
     pieces(triggers['sh_jobs50_room'],'is_at_war = no', *('resource = '+x+' value >= 0' for x in ('energy','alloys','minerals','food','consumer_goods')))

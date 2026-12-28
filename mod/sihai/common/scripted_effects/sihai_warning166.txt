@@ -5,6 +5,18 @@ sh166_stamp = {
         # Advance only after a real selection. An empty annual draw must
         # leave the slot available to a returning investigation.
         sh189_rotate = yes
+        # The observer has one selection. Its controller record is valid
+        # only with the dated A/B pair, even after the probe is consumed.
+        remove_country_flag = sh192_selected_ai
+        remove_country_flag = sh192_selected_player
+        if = {
+            limit = { prev = { is_ai = yes } }
+            set_timed_country_flag = { flag = sh192_selected_ai days = 385 }
+        }
+        else_if = {
+            limit = { prev = { is_ai = no } }
+            set_timed_country_flag = { flag = sh192_selected_player days = 385 }
+        }
         remove_country_flag = sh166_a@prev
         remove_country_flag = sh166_b@prev
         remove_country_flag = sh166_watch@prev
@@ -182,6 +194,8 @@ sh166_assess = {
             }
             remove_country_flag = sh166_watch
             remove_country_flag = sh166_alert
+            remove_country_flag = sh192_selected_ai
+            remove_country_flag = sh192_selected_player
         }
         if = {
             limit = { has_country_flag = sh_any_assessment is_at_war = no is_nomadic = no }

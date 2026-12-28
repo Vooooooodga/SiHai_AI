@@ -240,8 +240,9 @@ def frontier_inputs(text):
     short = block(text, '^sh_course48_short')
     old = '''            has_country_flag = sh_aim31_edge
             OR = {
-                AND = { country_uses_bio_ships = no has_resource = { type = alloys amount < 450 } }
-                AND = { country_uses_bio_ships = yes has_resource = { type = food amount < 650 } }
+                AND = { sh166_food = no sh166_needs_minerals = no has_resource = { type = alloys amount < 450 } }
+                AND = { sh166_food = yes has_resource = { type = food amount < 650 } }
+                AND = { sh166_needs_minerals = yes has_resource = { type = minerals amount < 650 } }
             }'''
     need(short.count(old) == 1, 'Review frontier preparation supplies')
     # This branch is reached through the deepest civilian eligibility chain.
@@ -254,17 +255,25 @@ def frontier_inputs(text):
 
     pause = block(text, '^sh_route50_pause')
     old = '''                AND = {
-                    country_uses_bio_ships = no
+                    sh166_food = no
+                    sh166_needs_minerals = no
                     OR = {
                         has_resource = { type = alloys amount < 450 }
                         sh_due46 = { GOOD = alloys MONTHS = 12 }
                     }
                 }
                 AND = {
-                    country_uses_bio_ships = yes
+                    sh166_food = yes
                     OR = {
                         has_resource = { type = food amount < 650 }
                         sh_due46 = { GOOD = food MONTHS = 12 }
+                    }
+                }
+                AND = {
+                    sh166_needs_minerals = yes
+                    OR = {
+                        has_resource = { type = minerals amount < 650 }
+                        sh_due46 = { GOOD = minerals MONTHS = 12 }
                     }
                 }'''
     need(pause.count(old) == 1, 'Review frontier interruption supplies')

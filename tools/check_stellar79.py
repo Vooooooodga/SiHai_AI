@@ -251,6 +251,17 @@ def check_fleet_evidence(route, budgets):
     for transition in ('sh166_end', 'sh166_release'):
         contains(one(release, transition), 'remove_country_flag = sh190_spare remove_country_flag = sh190_wait')
     alert = source(CORE,'common/scripted_triggers/sihai_warning166.txt')
+    # A consumed blind probe no longer has its sh166_human flag. The
+    # selection's own role and A/B pair must agree for *every* use.
+    need(compact(one(alert, 'sh166_chosen')) ==
+         'prev = { OR = { AND = { has_country_flag = sh166_b has_country_flag = sh166_b@prev } '
+         'AND = { NOT = { has_country_flag = sh166_b } has_country_flag = sh166_a@prev } } '
+         'OR = { AND = { has_country_flag = sh192_selected_ai '
+         'NOT = { has_country_flag = sh192_selected_player } prev = { is_ai = yes } } '
+         'AND = { has_country_flag = sh192_selected_player '
+         'NOT = { has_country_flag = sh192_selected_ai } prev = { is_ai = no } } } }',
+         'Review target and controller continuity on the original selection')
+    contains(one(alert, 'sh166_watch_live'), '$PEER$ = { sh166_chosen = yes if = {')
     need(compact(one(alert,'sh166_alert_peer')) ==
          'prev = { has_country_flag = sh166_alert@prev } sh166_chosen = yes '
          'sh166_contact = yes sh166_danger = yes', 'Review identity and evidence for defence')
@@ -273,6 +284,8 @@ def check_fleet_evidence(route, budgets):
     contains(opening, 'limit = { sh166_alert_live = yes '+admissible+' } '
              'set_timed_country_flag = { flag = sh166_response days = 570 }')
     reserve = source(CORE, 'common/scripted_triggers/sihai_reserve166.txt')
+    contains(one(reserve, 'sh166_still'), 'has_country_flag = sh166_response '
+             'NOR = { has_country_flag = sh166_hidden has_country_flag = sh166_expansion } sh166_alert_live = yes')
     contains(one(reserve, 'sh190_can_wait'),
              'OR = { NOT = { has_country_flag = sh166_response } sh191_alert_span = yes }')
     need(all('sh191_alert_span' not in one(reserve, key)
@@ -320,6 +333,8 @@ def check_fleet_evidence(route, budgets):
     review, = [body for key,body in top(template) if key == 'country_event'
                and compact(body).startswith('id = sihaioperation92.4 ')]
     follow = one(review, 'immediate')
+    contains(one(one(follow, 'if'), 'limit'), 'NOT = { has_country_flag = sh120_contact@from } '
+             'NOT = { sh130_same = { PEER = from HUMAN = sh120_human } }')
     contains(follow, 'NOT = { sh_trend_fresh = { PEER = from INTEL = relative_fleet } }',
              'NOR = { '+weaker+' '+holding+' } } sh_view28_fleet_end = { PEER = from }',
              'has_country_flag = sh143_navy@from has_country_flag = sh_read_short@from OR = { AND = { has_country_flag = sh_defend@from '
@@ -331,6 +346,15 @@ def check_fleet_evidence(route, budgets):
              'has_country_flag = sh189_follow@from } '
              'timed_flag_days_left = { flag = sh143_navy@from value > 238 }')
     warnings = source(CORE, 'common/scripted_effects/sihai_warning166.txt')
+    stamp = compact(one(one(warnings, 'sh166_stamp'), 'root'))
+    clear_role = 'remove_country_flag = sh192_selected_ai remove_country_flag = sh192_selected_player'
+    contains(stamp, 'sh189_rotate = yes '+clear_role+
+             ' if = { limit = { prev = { is_ai = yes } } set_timed_country_flag = { flag = sh192_selected_ai days = 385 } } '
+             'else_if = { limit = { prev = { is_ai = no } } set_timed_country_flag = { flag = sh192_selected_player days = 385 } }',
+             'flag = sh166_a@prev days = 385', 'flag = sh166_b@prev days = 385')
+    contains(one(warnings, 'sh166_assess'), 'remove_country_flag = sh166_watch remove_country_flag = sh166_alert '+clear_role)
+    need(warnings.count('flag = sh192_selected_ai days =') == warnings.count('flag = sh192_selected_player days =') == 1,
+         'Only a new selection may record the controller')
     report = compact(one(warnings, 'sh166_report'))
     contains(report, 'AND = { has_country_flag = sh166_watch from = { sh166_chosen = no } }',
              'AND = { has_country_flag = sh166_alert sh166_alert_live = yes }',
@@ -347,7 +371,7 @@ def check_fleet_evidence(route, budgets):
          < report.index('id = sihaiwater.16601')
          and report.count('sh166_stamp = yes') == 2 and 'flag = sh143_navy@from days =' not in report
          and warnings.count('sh189_rotate = yes') == 1
-         and compact(one(one(warnings, 'sh166_stamp'), 'root')).startswith('sh189_rotate = yes ')
+         and stamp.startswith('sh189_rotate = yes ')
          and 'flag = sh166_recent days = 193' in compact(one(warnings, 'sh189_rotate')),
          'Review fresh late evidence and alternating selection intervals')
     contains(assess, 'sh_trend_observe = yes if = { limit = { has_country_flag = sh166_alert '

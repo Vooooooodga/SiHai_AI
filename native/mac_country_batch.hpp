@@ -58,7 +58,7 @@ inline bool begin(Address image, mts::mac::MacLogFn log) noexcept {
     }
     base = image;
     record = log;
-    log("SIHAI BATCH mode=%s version=9281 schema=4", mode);
+    log("SIHAI BATCH mode=%s version=9281 schema=5", mode);
     log("SIHAI MANDATE version=1");
     running.store(true, std::memory_order_release);
     return true;
@@ -218,6 +218,11 @@ struct DomesticBid {
     int index{-1};
     Word payer{UINT32_MAX};
     Word slot{};
+    // Borrowed only for identity comparison within this callback. Never
+    // dereference a saved address or carry it across days.
+    const void *firstAI{}, *firstCountry{}, *firstMinister{};
+    Word firstSelection{};
+    bool alreadyOccupied{};
     std::uint64_t seen{};
     bool unnumbered{}, wrongRun{};
     policy::Purpose purpose{policy::Purpose::none};
@@ -245,16 +250,19 @@ struct DomesticBid {
         if (!expectedRun || wrongRun) return decline("run");
         if (unnumbered || !slot) return decline("sample");
         if (veto != policy::Veto::none) return decline("drift");
+        // A pre-existing order may already have been handed off by the
+        // time we look again. Do not treat its disappearance as permission.
+        if (alreadyOccupied) return decline("prior_inbox");
         const auto* ai = countries[index];
         const auto* country = resolve(payer);
-        if (!matches(ai, layout::countryAI) ||
+        if (ai != firstAI || country != firstCountry || !matches(ai, layout::countryAI) ||
             value<Word>(ai, mt::kAiCountryHandleOffset) != payer ||
             !matches(country, layout::country) ||
             value<Word>(country, mt::kCountryHandleOffset) != payer ||
             value<Word>(country, mt::kCountryWarsCntOffset) != 0)
             return decline("owner_or_war");
         const auto* minister = interior(ai);
-        if (!minister) return decline("minister");
+        if (!minister || minister != firstMinister) return decline("minister");
         const auto names = value<View>(reinterpret_cast<const void*>(base + layout::flagNames), 8);
         const auto fresh = readFlags(country, names);
         if (!fresh.granted()) return decline("mandate");
@@ -264,6 +272,8 @@ struct DomesticBid {
             return decline("reason");
         if (const auto now = fresh.veto(); now != policy::Veto::none)
             return decline(policy::changed(now));
+        if (purpose == policy::Purpose::response && fresh.context.selection() != firstSelection)
+            return decline("recheck_peer");
         const auto before = pending(ai, payer);
         if (!before.valid) return decline("unknown_inbox");
         if (before.total) return decline("occupied_inbox");
@@ -353,6 +363,11 @@ void observe(std::uint64_t tick, char path, void* const* countries, int end,
             bid.index = i;
             bid.payer = id;
             bid.slot = slot;
+            bid.firstAI = ai;
+            bid.firstCountry = country;
+            bid.firstMinister = minister;
+            bid.firstSelection = flags.context.selection();
+            bid.alreadyOccupied = before.total != 0;
             bid.purpose = flags.motive.confirmed();
             bid.veto = flags.veto();
         }
@@ -369,6 +384,11 @@ void observe(std::uint64_t tick, char path, void* const* countries, int end,
                unsigned(minister != nullptr), wars, unsigned(before.valid),
                before.total, before.builds, before.domesticPairs, Word(flags.veto()), flags.sampleSlot(),
                static_cast<unsigned long long>(flags.run.id()));
+        // A single pair has identifiable fields. With two or more the
+        // scratch fields in Pending describe only the last match.
+        if (before.domesticPairs == 1)
+            record("SIHAI BASELINE tick=%llu country=%u design=%u queue=%u demand_slot=%u",
+                   seq, id, before.design, before.queue, before.slot);
     }
     if (tick < 12 || tick % 360 == 0 || total.probes || total.grants)
         record("SIHAI BATCH tick=%llu branch=%c main=%d count=%d ai=%u resolved=%u sets=%u "

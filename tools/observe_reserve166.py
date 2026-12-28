@@ -39,7 +39,7 @@ _GATES = {
     'resource_income_compare={resource=mineralsvalue': 'minerals_income',
     'OR={country_uses_food=no': 'food_income',
     'OR={country_uses_consumer_goods=no': 'consumer_goods_income',
-    'OR={uses_fauna_ship_sizes=no': 'fauna_minerals',
+    'OR={sh166_food=nosh166_needs_minerals=no': 'mixed_minerals',
     'has_country_flag=sh_mode30_valid': 'mode_invalid',
     'check_variable={which=sh_mode30value=': 'not_develop',
     'has_country_flag=sh_stage48_prepare': 'gap_not_prepare',

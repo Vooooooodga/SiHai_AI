@@ -190,6 +190,20 @@ sh166_chosen = {
             AND = { has_country_flag = sh166_b has_country_flag = sh166_b@prev }
             AND = { NOT = { has_country_flag = sh166_b } has_country_flag = sh166_a@prev }
         }
+        # Require a positive match. An unstamped selection in an older
+        # save cannot identify the controller at the time of selection.
+        OR = {
+            AND = {
+                has_country_flag = sh192_selected_ai
+                NOT = { has_country_flag = sh192_selected_player }
+                prev = { is_ai = yes }
+            }
+            AND = {
+                has_country_flag = sh192_selected_player
+                NOT = { has_country_flag = sh192_selected_ai }
+                prev = { is_ai = no }
+            }
+        }
     }
 }
 # THIS is the neighbour and PREV is the original observer. Use one test

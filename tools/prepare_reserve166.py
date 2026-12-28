@@ -123,6 +123,16 @@ def prepare(base):
     targets = reserve_targets(core)
     room = compact(block(core, 'sh166_room'))
     safety = compact(block(core, 'sh190_safety'))
+    need(compact(block(core, 'sh166_food')) ==
+         'sh166_food={OR={country_uses_bio_ships=yesuses_fauna_ship_sizes=yes}}'
+         and compact(block(core, 'sh166_needs_minerals')) ==
+         'sh166_needs_minerals={OR={uses_fauna_ship_sizes=yes'
+         'AND={has_ascension_perk=ap_become_the_crisishas_crisis_level=crisis_level_2}}}'
+         and all(compact(block(core, 'sh166_'+kind)) ==
+                 'sh166_'+kind+'={sh166_food=nosh166_needs_minerals='+required+'}'
+                 for kind, required in (('mineral', 'yes'), ('alloy', 'no')))
+         and 'OR={sh166_food=nosh166_needs_minerals=nohas_resource={type=mineralsamount>650}}' in safety,
+         'Review primary naval materials and the mineral floor for mixed fleets')
     margin = compact(block(core, 'sh190_income'))
     pause = compact(block(core, 'sh190_can_wait'))
     gap = compact(block(core, 'sh166_edge_gap'))

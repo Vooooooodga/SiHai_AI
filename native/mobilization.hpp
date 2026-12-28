@@ -101,7 +101,7 @@ constexpr bool conflicting(std::string_view name) noexcept {
 // recorded in observation-only mode. They never create an approval.
 enum class Veto : Bits {
     none = 0, campaign = 1, pause = 2, priority = 3, alert = 4,
-    exposed = 5, frontier = 6, reason = 7
+    exposed = 5, frontier = 6, reason = 7, peer = 8
 };
 
 constexpr const char* changed(Veto veto) noexcept {
@@ -112,6 +112,7 @@ constexpr const char* changed(Veto veto) noexcept {
         case Veto::alert: return "recheck_alert";
         case Veto::exposed: return "recheck_exposed";
         case Veto::frontier: return "recheck_frontier";
+        case Veto::peer: return "recheck_peer";
         default: return "recheck_reason";
     }
 }
@@ -130,6 +131,15 @@ inline constexpr std::string_view priorityFlags[]{
 struct Context {
     bool start{}, campaign{}, retired{}, paused{}, priority{};
     bool alert{}, watching{}, cast{}, exposed{}, edge{};
+    bool selectedAI{}, selectedPlayer{}, secondWindow{};
+
+    // The script binds a single A/B selection to its controller. These
+    // local witnesses cannot identify a foreign empire or read its data.
+    // Zero means absent or ambiguous. Only a defensive bid needs them.
+    [[nodiscard]] constexpr Bits selection() const noexcept {
+        if (selectedAI == selectedPlayer) return 0;
+        return (selectedAI ? 1U : 2U) | (secondWindow ? 4U : 0U);
+    }
 
     constexpr void see(std::string_view name) noexcept {
         if (name == "sh_start") start = true;
@@ -139,6 +149,9 @@ struct Context {
         else if (name == "sh190_wait" || name == "sh166_rest") paused = true;
         else if (name == "sh166_alert") alert = true;
         else if (name == "sh166_watch") watching = true;
+        else if (name == "sh192_selected_ai") selectedAI = true;
+        else if (name == "sh192_selected_player") selectedPlayer = true;
+        else if (name == "sh166_b") secondWindow = true;
         else if (name == "sh_mask80_cast") cast = true;
         else if (name == "sh_mask80_exposed") exposed = true;
         else if (name == "sh_aim31_edge") edge = true;
@@ -158,7 +171,9 @@ struct Context {
         if (paused) return Veto::pause;
         if (priority) return Veto::priority;
         switch (purpose) {
-            case Purpose::response: return alert && !watching ? Veto::none : Veto::alert;
+            case Purpose::response:
+                if (!alert || watching) return Veto::alert;
+                return selection() ? Veto::none : Veto::peer;
             case Purpose::hidden: return cast && !exposed ? Veto::none : Veto::exposed;
             case Purpose::frontier: return edge && !cast ? Veto::none : Veto::frontier;
             default: return Veto::reason;
