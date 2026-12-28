@@ -1,0 +1,128 @@
+#include "replacement.hpp"
+
+namespace sihai::navy {
+namespace {
+constexpr std::uint32_t budgetDays = 90;  // sihaiwater.282, sh_refit28_build
+constexpr std::size_t maxItems = 256;     // decline oversized or incomplete snapshots
+
+bool valid(const Mandate& m) noexcept {
+    return m.session && m.country && m.fleet && m.formation && m.loss && m.design;
+}
+
+Result checkPolicy(const Policy& policy, Id fleet, std::string_view& family) noexcept {
+    const auto [active, alloy, food] = policy.triggers;
+    if (active == Fact::unknown || alloy == Fact::unknown || food == Fact::unknown)
+        return Result::insufficientEvidence;
+    if (active != Fact::yes || alloy == food || policy.uniqueHome != fleet)
+        return Result::interrupted;
+    for (const auto f : policy.required)
+        if (f != Fact::yes) return f == Fact::no ? Result::interrupted : Result::insufficientEvidence;
+    for (const auto f : policy.excluded)
+        if (f != Fact::no) return f == Fact::yes ? Result::interrupted : Result::insufficientEvidence;
+    for (std::size_t i = 0; i < families.size(); ++i) {
+        if (policy.lost[i] == Fact::no) continue;
+        if (policy.lost[i] != Fact::yes) return Result::insufficientEvidence;
+        if (!family.empty()) return Result::ambiguous;
+        family = families[i];
+    }
+    return family.empty() ? Result::insufficientEvidence : Result::ready;
+}
+
+bool matches(std::string_view family, std::string_view size) noexcept {
+    // Only the first growth stage can be a new ship of a staged bio design.
+    if (family == "mauler" || family == "weaver" || family == "harbinger" || family == "stinger")
+        return size.starts_with(family) && size.substr(family.size()) == "_stage_1";
+    return size == family;
+}
+
+template<typename Row, typename Key>
+bool distinct(std::span<const Row> rows, Key field) noexcept {
+    for (std::size_t i = 0; i < rows.size(); ++i) {
+        const auto id = rows[i].*field;
+        if (!id) return false;
+        for (std::size_t j = 0; j < i; ++j)
+            if (rows[j].*field == id) return false;
+    }
+    return true;
+}
+}
+
+Result assess(const Mandate& m, const Review& r) noexcept {
+    if (!valid(m)) return Result::noMandate;
+    if (m != r.current || r.day < m.issued || r.day - m.issued >= budgetDays)
+        return Result::oldMandate;
+    if (!r.singlePlayer || !r.nonIronman || !r.computerControlled || !r.ordinaryIndependent ||
+        r.owner != m.country || r.controller != m.country || r.payer != m.country)
+        return Result::wrongActor;
+    if (!r.peacetime || !r.noEmergency) return Result::interrupted;
+    std::string_view family;
+    const auto policy = checkPolicy(r.policy, m.fleet, family);
+    if (policy != Result::ready) return policy;
+    if (!r.ordinaryMilitaryFleet || r.templateFleet != m.fleet ||
+        !r.underCommandLimit || !r.navalRoom)
+        return Result::unsuitable;
+    if (!r.previousAttemptExcluded || !r.completeRoster || r.ships.empty() ||
+        r.ships.size() > maxItems || !distinct(r.ships, &Line::design))
+        return Result::insufficientEvidence;
+
+    // A fleet-wide operation can fill more than one design. Never issue it
+    // on the strength of a single observed casualty alone.
+    bool one = false, survivors = false;
+    for (const auto& line : r.ships) {
+        if (line.inbound || line.building) return Result::inProgress;
+        survivors |= line.present != 0;
+        if (line.present > line.wanted) return Result::ambiguous;
+        const auto gap = line.wanted - line.present;
+        if (gap == 0) continue;
+        if (line.shipSize.empty()) return Result::insufficientEvidence;
+        if (one || gap != 1 || line.design != m.design || !matches(family, line.shipSize))
+            return Result::ambiguous;
+        one = true;
+    }
+    if (!survivors) return Result::unsuitable;
+    if (!one) return Result::noVacancy;
+    if (!r.yardAvailable || !r.engineAllows) return Result::unavailable;
+    if (!r.completeCosts || r.costs.empty() || r.costs.size() > maxItems ||
+        !distinct(r.costs, &Cost::resource)) return Result::insufficientEvidence;
+    bool paid = false;
+    for (const auto& item : r.costs) {
+        if (item.price < 0 || item.reserved < 0) return Result::insufficientEvidence;
+        if (item.available < item.reserved || item.available - item.reserved < item.price)
+            return Result::noFunds;
+        paid |= item.price > 0;
+    }
+    return paid ? Result::ready : Result::insufficientEvidence;
+}
+
+Result Replacement::tryOnce(Host& host) noexcept {
+    if (!valid(mandate_)) return Result::noMandate;
+    if (!host.ownerThread()) return Result::wrongContext;
+    if (spent_) return Result::duplicate;
+    spent_ = true;  // before any read or command capable of re-entry
+    std::uint32_t day;
+    {
+        const auto view = host.read(mandate_);
+        const auto why = assess(mandate_, view);
+        if (why != Result::ready) return why;
+        day = view.day;
+    }
+    const auto sent = host.submitOnce(mandate_, day);
+    if (sent.state == Send::declined) return Result::declined;
+    if (sent.state != Send::submitted || !sent.command) return Result::unknown;
+    command_ = sent.command;
+    return Result::submitted;
+}
+
+Stage Replacement::receiptStage(const Receipt& r) const noexcept {
+    if (!command_ || command_ != r.command || mandate_ != r.mandate) return Stage::unrelated;
+    if (!r.confirmedNewOrder || !r.order || !r.yard || r.payer != mandate_.country ||
+        r.orderFleet != mandate_.fleet || r.orderDesign != mandate_.design || r.quantity != 1)
+        return Stage::unverified;
+    if (!r.paymentSettled) return Stage::queued;
+    if (!r.completed || !r.ship || r.shipDesign != mandate_.design) return Stage::paid;
+    if (!r.rosterConfirmed || r.assignedFleet != mandate_.fleet ||
+        r.shipOwner != mandate_.country || r.shipController != mandate_.country)
+        return Stage::built;
+    return Stage::joined;
+}
+} // namespace sihai::navy
