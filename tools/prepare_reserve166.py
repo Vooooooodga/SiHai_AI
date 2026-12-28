@@ -134,7 +134,8 @@ def prepare(base):
          and all(term in pause for term in ('has_country_flag=sh190_spare',
                  'has_country_flag=sh166_save', 'has_global_flag=sh_runtime40_ready',
                  'timed_flag_days_left={flag=sh166_deadlinevalue>30}', 'sh166_still=yes',
-                 'sh166_bid_open=yes', 'any_owned_starbase={is_controlled_by=root',
+                 'sh166_bid_open=yes', 'OR={NOT={has_country_flag=sh166_response}sh191_alert_span=yes}',
+                 'any_owned_starbase={is_controlled_by=root',
                  'resource_income_compare={resource=energyvalue>=0}',
                  'resource_income_compare={resource=alloysvalue>=0}',
                  'resource_income_compare={resource=foodvalue>=0}'))

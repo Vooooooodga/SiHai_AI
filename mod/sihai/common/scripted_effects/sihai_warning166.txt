@@ -53,7 +53,7 @@ sh189_rotate = {
 }
 
 # Only called after .4 authenticates the completed operation and reads
-# fresh, comparable fleet intel. An ongoing WATCH keeps its old expiry.
+# fresh, comparable fleet intel. An ongoing WATCH normally keeps its expiry.
 # A paid investigation may finish after the selection which started it.
 # Only the original question can request a new decision in an empty slot.
 sh166_report = {
@@ -73,7 +73,7 @@ sh166_report = {
                     is_nomadic = yes
                     is_subject = yes
                     AND = { has_country_flag = sh166_watch from = { sh166_chosen = no } }
-                    has_country_flag = sh166_alert
+                    AND = { has_country_flag = sh166_alert sh166_alert_live = yes }
                     has_country_flag = sh166_save
                     has_country_flag = sh166_push
                     has_country_flag = sh166_rest
@@ -100,10 +100,28 @@ sh166_report = {
                 from = { sh166_stamp = yes }
                 log = "SIHAI166 RETURN country=\\[Root.GetName] target=\\[From.GetName]"
             }
+            # A paid answer can arrive just before the old slot expires.
+            # Spend a new selection on the same peer only if the operation
+            # was opened for this question, spacing is clear and the fleet
+            # assessment itself is new. Do not refresh the assessment.
+            else_if = {
+                limit = {
+                    has_country_flag = sh166_watch
+                    has_country_flag = sh189_follow@from
+                    from = { sh166_chosen = yes }
+                    NOT = { has_country_flag = sh166_recent }
+                    NOT = { timed_flag_days_left = { flag = sh166_watch value > 30 } }
+                    timed_flag_days_left = { flag = sh143_navy@from value > 238 }
+                }
+                from = { sh166_stamp = yes }
+                log = "SIHAI166 REBIND country=\\[Root.GetName] target=\\[From.GetName]"
+            }
             remove_country_flag = sh166_watch
             remove_country_flag = sh166_watch@from
             remove_country_flag = sh166_blind@from
             remove_country_flag = sh166_human@from
+            remove_country_flag = sh166_alert
+            remove_country_flag = sh166_alert@from
             set_timed_country_flag = { flag = sh166_alert days = 240 }
             set_timed_country_flag = { flag = sh166_alert@from days = 240 }
             log = "SIHAI166 ALERT country=\\[Root.GetName] target=\\[From.GetName]"
@@ -124,6 +142,10 @@ sh166_report = {
             else_if = {
                 limit = { sh166_bid_open = no }
                 log = "SIHAI166 REVIEW priority country=\\[Root.GetName] target=\\[From.GetName]"
+            }
+            else_if = {
+                limit = { sh166_ready = no sh191_alert_span = no }
+                log = "SIHAI166 REVIEW horizon country=\\[Root.GetName] target=\\[From.GetName]"
             }
             else = {
                 log = "SIHAI166 REVIEW referred country=\\[Root.GetName] target=\\[From.GetName]"

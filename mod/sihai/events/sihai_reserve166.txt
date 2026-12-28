@@ -22,6 +22,7 @@ country_event = {
                 is_neighbor_of = from
                 from = { sh166_alert_peer = yes }
                 sh166_alert_live = yes
+                OR = { sh166_ready = yes sh191_alert_span = yes }
             }
         }
     }
@@ -52,7 +53,10 @@ country_event = {
                 }
             }
             else_if = {
-                limit = { sh166_alert_live = yes }
+                limit = {
+                    sh166_alert_live = yes
+                    OR = { sh166_ready = yes sh191_alert_span = yes }
+                }
                 set_timed_country_flag = { flag = sh166_response days = 570 }
                 log = "SIHAI166 MOTIVE response country=[Root.GetName]"
             }
@@ -65,6 +69,12 @@ country_event = {
                 limit = { sh166_frontier = yes }
                 set_timed_country_flag = { flag = sh166_expansion days = 570 }
                 log = "SIHAI166 MOTIVE frontier country=[Root.GetName]"
+            }
+            # A short alert cannot take an annual slot from an independent
+            # covert or frontier plan. A directed review cannot fall through.
+            else_if = {
+                limit = { is_same_value = from sh166_alert_live = yes }
+                log = "SIHAI166 DEFER horizon country=[Root.GetName]"
             }
             if = {
                 limit = { sh166_still = yes }
@@ -266,6 +276,7 @@ country_event = {
         sh150_muster_yard = yes
         sh166_bid_open = yes
         sh166_alert_live = yes
+        OR = { sh166_ready = yes sh191_alert_span = yes }
     }
     immediate = {
         every_neighbor_country = {

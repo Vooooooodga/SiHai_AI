@@ -1874,7 +1874,9 @@ def check_reports(base, local, events, links, ids, docs):
     pieces(bodies[125],'if = { limit = { sh_mask81_slot = yes } sh_mask80_prepare = yes }',
            'if = { limit = { NOT = { has_country_flag = sh_mask80_orders } } sh_mask99_nominate = yes }')
     pieces(triggers['sh_mask81_slot'],'sh_mode30_civil = yes sh_urgent_front = no',
-           'NOR = { has_country_flag = sh_mask80_orders has_country_flag = sh_mask81_rest has_country_flag = sh_n71_committed }')
+           'NOR = { has_country_flag = sh_mask80_orders has_country_flag = sh_mask81_rest has_country_flag = sh_n71_committed }',
+           'NAND = { has_country_flag = sh166_hidden used_naval_capacity_percent < 0.85 '
+           'OR = { sh166_save_live = yes sh166_push_live = yes } sh166_bid_open = yes }')
     expect(not any(x in triggers['sh_mask81_slot'] for x in ('sh_risk46', 'sh_plan_live', 'sh_debate', 'sh_n71_hearing')),
             'Duplicate forecast or discussion veto in covert admission')
     pieces(triggers['sh_bill_ready'],'NOT = { has_country_flag = sh_mask80_orders }')

@@ -325,6 +325,8 @@ def reserve_terms(targets):
     yield 'gap', 'OR = { '+' '.join(choices)+' }'
     yield 'budget', 'sh166_bid_open = yes'
     yield 'mandate', 'sh166_save_live = yes'
+    # This purchase can be released only at the next monthly review.
+    yield 'horizon', 'OR = { NOT = { has_country_flag = sh166_response } sh191_alert_span = yes }'
 
 
 def reserve_lot(targets):

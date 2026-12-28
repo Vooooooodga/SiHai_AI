@@ -186,6 +186,15 @@ sh_mask81_slot = {
         has_country_flag = sh_mask81_rest
         has_country_flag = sh_n71_committed
     }
+    # Opening another construction window would cancel the same hidden
+    # programme at its next review. Only protect a usable budget. At 85%
+    # and above the meeting can still nominate an existing fleet.
+    NAND = {
+        has_country_flag = sh166_hidden
+        used_naval_capacity_percent < 0.85
+        OR = { sh166_save_live = yes sh166_push_live = yes }
+        sh166_bid_open = yes
+    }
 }
 
 # Country ROOT, fleet THIS. Check the same formation on both sightings.

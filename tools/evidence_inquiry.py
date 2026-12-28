@@ -347,6 +347,7 @@ _PROBE_REASONS = {
     'unselected':'本期未关注该邻国', 'occupied':'已有任务或当前状态不允许追加防御',
     'protected':'关系或情报条件不符', 'insufficient':'证据不足以追加防御',
     'expired':'警戒未通过复核', 'blocked':'财政或计划条件不符',
+    'horizon':'库存未达线，警戒依据无法覆盖下次月检所需的完整 30 天',
     'yard':'没有可用船坞', 'priority':'另有优先任务或预算不适用',
 }
 
@@ -359,7 +360,7 @@ def _probe_decision(rows, pair, day, review, verdict, handoffs, alerts):
     if (j >= verdict or handoffs > 1 or
             rows[j] != (day, 'SIHAI166 REVIEW '+reason+' country='+address)):
         return ''
-    if reason in ('expired','blocked','yard','priority','referred'):
+    if reason in ('expired','horizon','blocked','yard','priority','referred'):
         if alerts != 1 or not j or rows[j-1] != (day, 'SIHAI166 ALERT country='+address):
             return ''
     elif alerts:
@@ -422,7 +423,7 @@ def probe_followups(rows):
     probes, reviews = defaultdict(list), defaultdict(list)
     ambiguous = set()
     handoffs, alerts, reused = Counter(), Counter(), defaultdict(list)
-    returned = defaultdict(list)
+    selections = defaultdict(list)
     for i, (day,msg) in enumerate(rows):
         if msg.startswith('SIHAI120 PROBE '):
             phase, _, names = msg[len('SIHAI120 PROBE '):].partition(' ')
@@ -430,8 +431,8 @@ def probe_followups(rows):
             if ' / '.join(pair) != names:
                 ambiguous.add(pair)
             probes[pair].append(((day,i),phase))
-        elif msg.startswith(('SIHAI166 REVIEW ', 'SIHAI166 HANDOFF ', 'SIHAI166 ALERT ', 'SIHAI166 REUSE ', 'SIHAI166 RETURN ')):
-            m = re.fullmatch(r'SIHAI166 (REVIEW \w+|HANDOFF \w+|ALERT|REUSE|RETURN) country=([^=]+) target=([^=]+)', msg)
+        elif msg.startswith('SIHAI166 '):
+            m = re.fullmatch(r'SIHAI166 (REVIEW \w+|HANDOFF \w+|ALERT|REUSE|RETURN|REBIND) country=([^=]+) target=([^=]+)', msg)
             if m:
                 key = ((m[2].strip(),m[3].strip()),day)
                 if m[1].startswith('REVIEW '):
@@ -440,8 +441,8 @@ def probe_followups(rows):
                     alerts[key] += 1
                 elif m[1] == 'REUSE':
                     reused[key].append(i)
-                elif m[1] == 'RETURN':
-                    returned[key].append(i)
+                elif m[1] in ('RETURN', 'REBIND'):
+                    selections[key].append((i, m[1]))
                 else:
                     handoffs[key] += 1
     out = {}
@@ -460,13 +461,19 @@ def probe_followups(rows):
                     or counts[day,'review'] != 1 or len(reviews[pair,day]) != 1):
                 continue
             review = reviews[pair,day][0]
-            late = returned[pair,day]
-            if late and (alerts[pair,day] != 1 or late != [review[0]-2] or
-                         rows[start[1]+1] != (start[0], 'SIHAI166 INQUIRY country='+pair[0]+' target='+pair[1]) or
-                         rows[late[0]] != (day, 'SIHAI166 RETURN country='+pair[0]+' target='+pair[1])):
-                continue
+            late = selections[pair,day]
+            selection = ''
+            if late:
+                pos, kind = late[0]
+                address = ' country='+pair[0]+' target='+pair[1]
+                if (len(late) != 1 or alerts[pair,day] != 1 or pos != review[0]-2 or
+                        rows[start[1]+1] != (start[0], 'SIHAI166 INQUIRY'+address) or
+                        rows[pos] != (day, 'SIHAI166 '+kind+address)):
+                    continue
+                selection = ('原关注结束后按新证据复议，' if kind == 'RETURN' else
+                             '原关注仍有效，原选择将在 30 天内到期，按核实报告重新选定该邻国，')
             if result == 'recent':
-                # Only the exact REUSE [RETURN] [ALERT] REVIEW sequence can credit
+                # Only the exact REUSE [RETURN or REBIND] [ALERT] REVIEW sequence can credit
                 # the review. Earlier recent readings can have no handoff.
                 slot = review[0] - 1 - alerts[pair,day] - len(late)
                 if (slot < 0 or alerts[pair,day] > 1 or reused[pair,day] != [slot] or
@@ -477,7 +484,7 @@ def probe_followups(rows):
             note = _probe_decision(rows, pair, day, review, i, handoffs[pair,day], alerts[pair,day])
             if note:
                 link = '。复查沿用结案后已有的判断，情报来源未定，' if result == 'recent' else '。同次复查显示，'
-                out[start[1]] = link+('原关注结束后按新证据复议，' if late else '')+note
+                out[start[1]] = link+selection+note
     return out
 
 

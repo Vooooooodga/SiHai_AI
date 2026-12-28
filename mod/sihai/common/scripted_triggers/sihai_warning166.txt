@@ -208,6 +208,34 @@ sh166_alert_live = {
     is_nomadic = no
     any_neighbor_country = { sh166_alert_peer = yes }
 }
+# Only for steps that require another monthly review. The ordinary
+# live check still decides whether to mobilize with stocks already in
+# hand. Never combine a long-lived reading on B with an alert about A.
+sh191_alert_span = {
+    has_country_flag = sh166_alert
+    timed_flag_days_left = { flag = sh166_alert value > 30 }
+    any_neighbor_country = {
+        sh166_alert_peer = yes
+        prev = {
+            timed_flag_days_left = { flag = sh166_alert@prev value > 30 }
+            timed_flag_days_left = { flag = sh143_navy@prev value > 30 }
+            timed_flag_days_left = { flag = sh_read_mid@prev value > 30 }
+            OR = {
+                AND = {
+                    has_country_flag = sh166_b
+                    has_country_flag = sh166_b@prev
+                    timed_flag_days_left = { flag = sh166_b value > 30 }
+                    timed_flag_days_left = { flag = sh166_b@prev value > 30 }
+                }
+                AND = {
+                    NOT = { has_country_flag = sh166_b }
+                    has_country_flag = sh166_a@prev
+                    timed_flag_days_left = { flag = sh166_a@prev value > 30 }
+                }
+            }
+        }
+    }
+}
 # The network already supplies a specific peer. Do not enumerate other
 # neighbours or let one candidate satisfy another candidate's test.
 sh166_watch_live = {

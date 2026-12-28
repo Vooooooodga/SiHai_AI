@@ -255,12 +255,35 @@ def check_fleet_evidence(route, budgets):
          'prev = { has_country_flag = sh166_alert@prev } sh166_chosen = yes '
          'sh166_contact = yes sh166_danger = yes', 'Review identity and evidence for defence')
     contains(one(alert,'sh166_alert_live'), 'any_neighbor_country = { sh166_alert_peer = yes }')
+    span = one(alert, 'sh191_alert_span')
+    peer = one(span, 'any_neighbor_country')
+    scoped = one(peer, 'prev')
+    contains(span, 'has_country_flag = sh166_alert timed_flag_days_left = { flag = sh166_alert value > 30 }')
+    contains(peer, 'sh166_alert_peer = yes prev = {')
+    for key in ('sh166_alert@prev', 'sh143_navy@prev', 'sh_read_mid@prev'):
+        contains(scoped, 'timed_flag_days_left = { flag = '+key+' value > 30 }')
+    need(compact(one(scoped, 'OR')) ==
+         'AND = { has_country_flag = sh166_b has_country_flag = sh166_b@prev '
+         'timed_flag_days_left = { flag = sh166_b value > 30 } '
+         'timed_flag_days_left = { flag = sh166_b@prev value > 30 } } '
+         'AND = { NOT = { has_country_flag = sh166_b } has_country_flag = sh166_a@prev '
+         'timed_flag_days_left = { flag = sh166_a@prev value > 30 } }',
+         'Review remaining time on the original neighbour selection')
+    admissible = 'OR = { sh166_ready = yes sh191_alert_span = yes }'
+    contains(opening, 'limit = { sh166_alert_live = yes '+admissible+' } '
+             'set_timed_country_flag = { flag = sh166_response days = 570 }')
+    reserve = source(CORE, 'common/scripted_triggers/sihai_reserve166.txt')
+    contains(one(reserve, 'sh190_can_wait'),
+             'OR = { NOT = { has_country_flag = sh166_response } sh191_alert_span = yes }')
+    need(all('sh191_alert_span' not in one(reserve, key)
+             for key in ('sh166_still', 'sh166_push_live', 'sh166_save_live')),
+         'A future-review margin cannot block current spending or release')
     revisit = event(CORE,'sihaiwater.16604')
     need(compact(one(revisit,'trigger')) ==
          'has_country_flag = sh166_alert has_global_flag = sh_runtime40_ready '
          'NOR = { has_country_flag = sh166_watch has_country_flag = sh166_save '
          'has_country_flag = sh166_push has_country_flag = sh166_rest } '
-         'sh166_room = yes sh150_muster_yard = yes sh166_bid_open = yes sh166_alert_live = yes',
+         'sh166_room = yes sh150_muster_yard = yes sh166_bid_open = yes sh166_alert_live = yes '+admissible,
          'Review eligibility to resume a deferred alert')
     retry = one(revisit,'immediate')
     contains(retry, 'every_neighbor_country = { limit = { sh166_alert_peer = yes }',
@@ -268,7 +291,7 @@ def check_fleet_evidence(route, budgets):
     need(retry.count('country_event') == 1 and 'set_timed_country_flag' not in retry
          and 'sh166_release' not in retry, 'Revisit cannot renew or allocate a plan')
     contains(one(event(CORE,'sihaiwater.16601'),'trigger'),
-             'is_neighbor_of = from from = { sh166_alert_peer = yes } sh166_alert_live = yes')
+             'is_neighbor_of = from from = { sh166_alert_peer = yes } sh166_alert_live = yes '+admissible)
     military = source(CORE, 'common/scripted_effects/sihai_military.txt')
     assess = one(one(military, 'sh_assess_visible'), 'if')
     weaker = 'relative_power = { who = from category = fleet value < equivalent }'
@@ -310,10 +333,19 @@ def check_fleet_evidence(route, budgets):
     warnings = source(CORE, 'common/scripted_effects/sihai_warning166.txt')
     report = compact(one(warnings, 'sh166_report'))
     contains(report, 'AND = { has_country_flag = sh166_watch from = { sh166_chosen = no } }',
+             'AND = { has_country_flag = sh166_alert sh166_alert_live = yes }',
              'NOT = { has_country_flag = sh166_watch } has_country_flag = sh166_recent',
-             'limit = { NOT = { has_country_flag = sh166_watch } } from = { sh166_stamp = yes }')
+             'limit = { NOT = { has_country_flag = sh166_watch } } from = { sh166_stamp = yes }',
+             'limit = { has_country_flag = sh166_watch has_country_flag = sh189_follow@from '
+             'from = { sh166_chosen = yes } NOT = { has_country_flag = sh166_recent } '
+             'NOT = { timed_flag_days_left = { flag = sh166_watch value > 30 } } '
+             'timed_flag_days_left = { flag = sh143_navy@from value > 238 } } from = { sh166_stamp = yes }',
+             'limit = { sh166_ready = no sh191_alert_span = no }')
     need(report.index('sh166_danger = no') < report.index('sh166_stamp = yes') <
-         report.index('flag = sh166_alert@from days = 240') < report.index('sh166_bid_open = no')
+         report.rindex('sh166_stamp = yes') < report.index('flag = sh166_alert@from days = 240')
+         < report.index('sh166_bid_open = no') < report.index('sh191_alert_span = no')
+         < report.index('id = sihaiwater.16601')
+         and report.count('sh166_stamp = yes') == 2 and 'flag = sh143_navy@from days =' not in report
          and warnings.count('sh189_rotate = yes') == 1
          and compact(one(one(warnings, 'sh166_stamp'), 'root')).startswith('sh189_rotate = yes ')
          and 'flag = sh166_recent days = 193' in compact(one(warnings, 'sh189_rotate')),

@@ -1,5 +1,6 @@
 """One RC26–29 campaign. Report separate observations, never inferred orders."""
 from collections import Counter, defaultdict
+from decimal import Decimal
 import re
 
 import evidence_personality
@@ -120,19 +121,19 @@ def _gaps(rows, intel):
 
 
 _MOBILIZATION = re.compile(
-    r'SIHAI166 (WATCH|ALERT|REUSE|RETURN|CLEAR|WEIGH|PROBE|INQUIRY|CLUE (?:local_loss|race|fleet|industry|unknown|stale|pressure)|MOTIVE (?:response|hidden|frontier)|'
-    r'REVIEW [a-z_]+|REOPEN|HANDOFF (?:save|push)|FOLLOW push|DEFER blocked|(?:WAIT|DEFER) priority|'
-    r'WAIT (?:yard|income|both)|RESUME save|'
+    r'SIHAI166 (WATCH|ALERT|REUSE|RETURN|REBIND|CLEAR|WEIGH|PROBE|INQUIRY|CLUE (?:local_loss|race|fleet|industry|unknown|stale|pressure)|MOTIVE (?:response|hidden|frontier)|'
+    r'REVIEW [a-z_]+|REOPEN|HANDOFF (?:save|push)|FOLLOW push|DEFER (?:blocked|horizon)|(?:WAIT|DEFER) priority|'
+    r'WAIT (?:yard|income|both)|RESUME save|RETAIN (?:save|push)|'
     r'PATH [a-z_]+|STOP (?:changed|timeout|floor|war|sync|capacity|yard|motive|state|shortage)|GAP|SAVE|PUSH|END|READ (?:save|push))'
     r' country=(.+?)(?: target=(.+))?')
 
 
-def _reserve_stocks(rows):
+def _reserve_stocks(rows, stocks=None):
     """Display reported balances. Never infer an order from a declining balance."""
     labels = {'alloys': '合金', 'food': '食物', 'minerals': '矿物'}
     samples = []
     bad = 0
-    for day, msg in rows:
+    for i, (day, msg) in enumerate(rows):
         if not msg.startswith('SIHAI169 STOCK '):
             continue
         m = re.fullmatch(r'SIHAI169 STOCK (save|review) (alloys|food|minerals) ([1-9][0-9]*) '
@@ -140,6 +141,8 @@ def _reserve_stocks(rows):
         if not m or m[5] in ('不明帝国', 'Unknown Empire', '<gone>'):
             bad += 1
             continue
+        if stocks is not None:
+            stocks[m[5]][i] = m.groups()[:4]
         stage = '开始储备' if m[1] == 'save' else '月度复查'
         stock = '不可读' if m[4] == 'unavailable' else m[4]
         samples.append(f'{_date(day)} {m[5]}　{stage}　{labels[m[2]]} {stock}，动员线 {m[3]}。')
@@ -147,6 +150,67 @@ def _reserve_stocks(rows):
         return []
     return [f'储备库存共 {len(samples)} 条，另有 {bad} 条无法识别。列出最近 16 条，余额不能证明支出去向。',
             *samples[-16:]]
+
+
+def _timeout_stock(rows, i, material, ready, events, stocks):
+    """Use only a verified SAVE timeout. The final review precedes STOP directly."""
+    day = rows[i][0]
+    last = stocks.get(i-1)
+    if (not last or rows[i-1][0] != day or last[:3] != ('review', *material.groups())):
+        return '到期复查缺少紧邻的同国同材料库存。'
+    threshold = Decimal(last[2])
+    final = Decimal(last[3]) if last[3] != 'unavailable' else None
+    if final is None:
+        summary = '到期库存不可读。'
+    elif (final >= threshold) != ready:
+        return '到期库存读数与达标回执有冲突，不推算缺口。'
+    else:
+        summary = f'到期库存 {final}，缺口 {max(0, threshold-final)}。'
+
+    # SAVE lasts 390 days, but can release only before day 360. A new
+    # motive, another opening or an intervening release breaks the chain.
+    active = [(j, action) for j, action in events if j < i and day-390 < rows[j][0]]
+    starts = [j for j, action in active if action == 'SAVE']
+    uncertain = summary+'未能唯一核对本次储备，未合并前期库存。'
+    if len(starts) != 1:
+        return uncertain
+    start = starts[0]
+    opened = rows[start][0]
+    prior = next(((j, action) for j, action in reversed(events)
+                  if j < start and action in ('SAVE', 'PUSH', 'END')), None)
+    if (day-opened < 360 or
+            (prior and prior[1] != 'END' and opened-rows[prior[0]][0] < 390) or
+            any(j > start and not action.startswith(('WAIT ', 'RESUME ')) for j, action in active)):
+        return uncertain
+    series = [(j, sample) for j, sample in stocks.items() if start < j < i]
+    if len(series) < 2:
+        return uncertain
+    first, opening = series[0]
+    if (first != start+1 or rows[first][0] != opened or opening[:3] != ('save', *material.groups())
+            or any(s[:3] != last[:3] for _, s in series[1:])
+            or len({rows[j][0] for j, _ in series[1:]}) != len(series)-1
+            or any(rows[j][0] >= opened+360 for j, _ in series[1:-1])):
+        return uncertain
+
+    initial = '不可读' if opening[3] == 'unavailable' else opening[3]
+    reviews = [(j, Decimal(s[3])) for j, s in series[1:-1] if s[3] != 'unavailable']
+    text = f'{_date(opened)} 开始储备，库存 {initial}。'+summary
+    if opening[3] != 'unavailable' and final is not None:
+        text += f'首末库存净变化 {final-Decimal(opening[3]):+f}。'
+    if not reviews:
+        return text+'期限内未见可读的月检库存。'
+    peak, high = max(reviews, key=lambda item: item[1])
+    text += f'期限内可读月检 {len(reviews)} 次，最高 {high}（{_date(rows[peak][0])}）。'
+    hits = [j for j, value in reviews if value >= threshold]
+    if not hits:
+        return text+f'已记录的期内月检最少还差 {threshold-high}。'
+    text += f'其中 {len(hits)} 次读数达线，首次见于 {_date(rows[hits[0]][0])}。'
+    waits = Counter(action for j, action in active if action.startswith('WAIT ') and j-1 in hits
+                    and rows[j][0] == rows[j-1][0])
+    if waits:
+        text += '达线当次紧邻的暂缓记录，'+'，'.join(
+            f'{_SAVE_WAITS.get(action, "预算暂缓")} {n} 次' for action, n in waits.items())+'。'
+    return text
 
 
 def _blocked_details(rows, labels):
@@ -193,7 +257,7 @@ def _blocked_details(rows, labels):
             +out[-16:] if out else [])
 
 
-def _stop_details(rows):
+def _stop_details(rows, reserve=None, stocks=None):
     """No nearest-neighbour joins. A witness must be inside the same STOP/END."""
     labels = {
         'sh_mask80_orders':'潜伏备战占用', 'task_live':'其他项目执行中',
@@ -226,6 +290,8 @@ def _stop_details(rows):
         return out
     materials = {'alloys':'合金', 'food':'食物', 'minerals':'矿物'}
     out.append('逐次中止原因　同一行可有多个条件。gap 项说明未获边境储备例外。')
+    if stocks:
+        out.append('储备到期只比较同一显示名、同一材料与动员线的记录。月检之间的库存未知，达线不能证明通过预算评议或下单。')
     for i, (day, message) in enumerate(rows):
         stop = _MOBILIZATION.fullmatch(message)
         if not stop or not stop[1].startswith('STOP ') or stop[1] == 'STOP war':
@@ -259,6 +325,9 @@ def _stop_details(rows):
             continue
         out.append(prefix+materials[material[1]]+('达到动员线 ' if ready == ['READY yes'] else '未达动员线 ')+
                    material[2]+'。'+ '、'.join(labels.get(k, k) for k in failures)+'。')
+        if stocks and reserve is not None and failures in (['save_elapsed'], ['save_elapsed_ready']):
+            out[-1] += _timeout_stock(rows, i, material, ready == ['READY yes'],
+                                     reserve.get(name, ()), stocks.get(name, {}))
     return out
 
 
@@ -330,6 +399,12 @@ def _mobilization(rows, observed):
         'CLUE pressure':'军力劣势且遭反复宣称或旧敌再度宣称',
         'REUSE':'沿用结案后已有的同一邻国判断', 'CLEAR':'新判断撤销原警戒',
         'RETURN':'原关注结束后因调查复议转入新警戒', 'REVIEW spacing':'尚在两次选择的最短间隔内',
+        'REBIND':'原关注仍有效，依据核实报告重新选定同一邻国',
+        'REVIEW horizon':'库存未达线，警戒依据剩余有效期不超过 30 天',
+        'DEFER horizon':'年度评议时库存未达线，警戒依据剩余有效期不超过 30 天',
+        'blocked horizon':'警戒依据剩余有效期不超过 30 天，未选储备补缺',
+        'RETAIN save':'拒绝重复秘密造舰，保留现有储备',
+        'RETAIN push':'拒绝重复秘密造舰，保留现有动员',
         'REVIEW unselected':'非本期关注邻国', 'REVIEW occupied':'已有任务或当前不适用',
         'REVIEW protected':'关系或情报条件不符', 'REVIEW insufficient':'证据不足以追加防御',
         'REVIEW expired':'警戒未通过复核', 'REVIEW blocked':'财政或计划未通过',
@@ -356,14 +431,17 @@ def _mobilization(rows, observed):
     totals, reads = Counter(), set()
     invalid = 0
     for i, (day, msg) in enumerate(rows):
-        if not msg.startswith('SIHAI166 ') or msg.startswith('SIHAI166 SKIP '):
+        if msg.startswith('SIHAI142 NAVY blocked horizon '):
+            match = re.fullmatch(r'SIHAI142 NAVY (blocked horizon) country=(.+?)(?: target=(.+))?', msg)
+        elif msg.startswith('SIHAI166 ') and not msg.startswith('SIHAI166 SKIP '):
+            match = _MOBILIZATION.fullmatch(msg)
+        else:
             continue
-        match = _MOBILIZATION.fullmatch(msg)
         if not match:
             invalid += 1
             continue
         action, country, target = match.groups()
-        directed = action.startswith(('WATCH', 'ALERT', 'REUSE', 'RETURN', 'CLEAR', 'WEIGH', 'PROBE', 'INQUIRY', 'CLUE ', 'PATH ',
+        directed = action.startswith(('WATCH', 'ALERT', 'REUSE', 'RETURN', 'REBIND', 'CLEAR', 'WEIGH', 'PROBE', 'INQUIRY', 'CLUE ', 'PATH ',
                                       'REVIEW ', 'REOPEN', 'HANDOFF ', 'FOLLOW '))
         if (action not in labels or directed != bool(target) or target == country or
                 any(name.strip() != name or name in ('不明帝国', 'Unknown Empire', '<gone>') or
@@ -408,6 +486,14 @@ def _mobilization(rows, observed):
         out.append('调查后防御复议　'+'，'.join(decisions)+'。')
     if totals['RETURN']:
         out.append(f"原关注结束后因调查复议转入新警戒 {totals['RETURN']} 次。")
+    if totals['RETAIN save'] or totals['RETAIN push']:
+        out.append(f"潜伏者未另开造舰计划，保留储备 {totals['RETAIN save']} 次，"
+                   f"保留动员 {totals['RETAIN push']} 次。仅计申请让位，不计为新订单。")
+    if totals['REBIND']:
+        out.append(f"原关注仍有效，原选择将在 30 天内到期，间隔满 193 天后按核实报告重新选定同一邻国 {totals['REBIND']} 次。")
+    if totals['DEFER horizon'] or totals['blocked horizon']:
+        out.append(f"警戒依据剩余有效期不超过 30 天，年度评议暂缓储备 {totals['DEFER horizon']} 次，"
+                   f"未选储备补缺采购 {totals['blocked horizon']} 次。分环节计数，其他采购仍可能发生。")
     if totals['REUSE'] or totals['CLEAR']:
         out.append(f"复议沿用结案后已有判断 {totals['REUSE']} 次，来源可能是其他渠道。"
                    f"新判断撤销原警戒 {totals['CLEAR']} 次，含调查之外的复核。")
@@ -431,8 +517,9 @@ def _mobilization(rows, observed):
         out.append('未确认预算观测已开启，不统计求值次数。')
     if invalid:
         out.append(f'未识别或对象不明 {invalid} 条，已排除。')
-    out.extend(_reserve_stocks(rows))
-    out.extend(_stop_details(rows))
+    stocks = defaultdict(dict)
+    out.extend(_reserve_stocks(rows, stocks))
+    out.extend(_stop_details(rows, reserve, stocks))
     if histories:
         out.append('按显示名列出最近八组记录。只有带目标的回读能指明防御对象。不能把其他预算归给前一邻国。')
     for country, events in sorted(histories.items()):
