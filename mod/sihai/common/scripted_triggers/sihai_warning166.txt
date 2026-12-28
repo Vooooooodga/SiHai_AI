@@ -388,13 +388,21 @@ sh204_same_response = {
     count_neighbor_country = { count = 1 limit = { sh166_alert_peer = yes } }
 }
 
-# Waiting for another monthly review needs 30 days of evidence. A
-# verified last-lot purchase can release today, so its next decision is
-# tomorrow's strategic refresh. Never borrow time from another target.
+# Waiting for another monthly review needs 30 days of evidence. When
+# already funded, the next decision is tomorrow's strategic refresh.
+# Never use one neighbour's remaining time to approve another one's bid.
+sh210_alert_open = {
+    if = {
+        limit = { sh166_ready = yes }
+        sh206_alert_for = { DAYS = 1 }
+    }
+    else = { sh191_alert_span = yes }
+}
 sh191_alert_span = { sh206_alert_for = { DAYS = 30 } }
 sh206_alert_for = {
     has_country_flag = sh166_alert
     timed_flag_days_left = { flag = sh166_alert value > $DAYS$ }
+    count_neighbor_country = { count = 1 limit = { sh166_alert_peer = yes } }
     any_neighbor_country = {
         sh166_chosen = yes
         sh166_contact = yes

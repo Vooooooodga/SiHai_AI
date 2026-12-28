@@ -199,6 +199,14 @@ sh166_report = {
                 log = "SIHAI166 REVIEW priority country=\\[Root.GetName] target=\\[From.GetName]"
             }
             else_if = {
+                limit = { NOT = { count_neighbor_country = { count = 1 limit = { sh166_alert_peer = yes } } } }
+                log = "SIHAI166 REVIEW ambiguous country=\\[Root.GetName] target=\\[From.GetName]"
+            }
+            else_if = {
+                limit = { sh166_ready = yes NOT = { sh206_alert_for = { DAYS = 1 } } }
+                log = "SIHAI166 REVIEW refresh country=\\[Root.GetName] target=\\[From.GetName]"
+            }
+            else_if = {
                 limit = { sh166_ready = no sh191_alert_span = no }
                 log = "SIHAI166 REVIEW horizon country=\\[Root.GetName] target=\\[From.GetName]"
             }
@@ -251,7 +259,7 @@ sh166_renew = {
     }
 }
 
-# THIS is the selected neighbour. Both annual draws use the same
+# THIS is the selected neighbour. All annual draws use the same
 # warning lifetime. sh166_bind has already recorded the selection.
 sh202_annual_alert = {
     root = {
@@ -313,8 +321,28 @@ sh166_assess = {
                     sh202_annual_alert = yes
                 }
             }
-            # Ready to mobilize now, or no report lasts a month. A
-            # short warning can still matter if stocks recover in time.
+            else = {
+                # A funded empire should not spend its annual selection on
+                # a report that expires before the scheduled AI refresh if
+                # it knows another threat that can still justify action.
+                random_neighbor_country = {
+                    limit = {
+                        root = {
+                            has_country_flag = sh143_navy@prev
+                            has_country_flag = sh_read_mid@prev
+                            timed_flag_days_left = { flag = sh143_navy@prev value > 1 }
+                            timed_flag_days_left = { flag = sh_read_mid@prev value > 1 }
+                        }
+                        sh166_contact = yes
+                        sh166_danger = { DAYS = 1 }
+                    }
+                    log = "SIHAI202 SELECT refresh country=\\[Root.GetName] target=\\[This.GetName]"
+                    sh166_bind = yes
+                    sh202_annual_alert = yes
+                }
+            }
+            # Short reports can still inform diplomacy and a later
+            # re-evaluation. Selecting one never extends the evidence.
             if = {
                 limit = { NOT = { has_country_flag = sh166_alert } }
                 random_neighbor_country = {

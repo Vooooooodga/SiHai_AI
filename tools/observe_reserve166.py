@@ -337,12 +337,12 @@ def trace_watch_networks(mod):
         (mod/name).write_text(source.replace(marker, marker[:-1]+witness+' }'), encoding='utf-8')
 
 
-def _blocked(text, stage, checks, directed=False):
+def _blocked(text, stage, checks, directed=False, *, prefix='SIHAI166'):
     # Observer only. Place the witnesses inside the branch that declined
     # the plan. No delayed lookup, extra poll, or inference from another AI.
     suffix = (r' country=\\[Root.GetName] target=\\[From.GetName]' if directed
               else ' country=[Root.GetName]')
-    marker = 'log = "SIHAI166 '+stage+suffix+'"'
+    marker = 'log = "'+prefix+' '+stage+suffix+'"'
     need(text.count(marker) == 1, 'Review blocked bid '+stage)
     body = '\n'.join(checks).replace('SIHAI168 FAIL ', 'SIHAI170 BLOCK ')
     body = body.replace(' country=[Root.GetName]', suffix)
@@ -361,6 +361,36 @@ def _priority(mod):
     need(compact(block(read(mod, ROUTE), 'sh166_bid_open')) == compact(expected),
          'Review local Stellar admission conditions')
     return [_fail('route_'+label, 'NOT = { '+term+' }') for label, term in terms]
+
+
+def _refresh_blocks(events, source, plan, priority):
+    """Explain a declined day-two request at that check, before any later probe."""
+    clauses = {
+        'has_country_flag=sh166_push': 'no_push',
+        'has_country_flag=sh166_deadline': 'no_deadline',
+        'sh203_same_input=yes': 'material',
+        'NOT={has_country_flag=sh166_save}': 'overlap',
+        'NOT={has_country_flag=sh190_wait}': 'paused',
+        'NOT={has_country_flag=sh166_rest}': 'rest',
+        'sh166_floor=yes': 'floor',
+        'sh166_still=yes': 'motive',
+        'sh166_room=yes': 'accounts',
+        'sh150_muster_yard=yes': 'yard',
+    }
+    reasons = []
+    for term in _terms(block(source, 'sh166_push_live')):
+        name = clauses.pop(compact(term), None)
+        need(name, 'Review the refresh predicate '+term)
+        if name == 'accounts':
+            reasons.extend(['if = {', '    limit = { sh166_room = no }',
+                            *('    '+line for line in _gates(source, plan)), '}'])
+        elif name == 'yard':
+            reasons.extend(_yard_witness(source))
+        else:
+            reasons.append(_fail(name, 'NOT = { '+term+' }'))
+    need(not clauses, 'Missing refresh conditions '+str(clauses))
+    events = _blocked(events, 'REFRESH ineligible', reasons, prefix='SIHAI199')
+    return _blocked(events, 'REFRESH priority', priority, prefix='SIHAI199')
 
 
 def _admission(events, source, plan):
@@ -505,6 +535,8 @@ def render_reserve(mod, events):
     if 'sh166_bid_open' in events:
         output = _admission(output, source, plan)
         priority = _priority(mod)
+        if 'sh210_refresh_span' in source:
+            output = _refresh_blocks(output, source, plan, priority)
         for stage in ('DEFER priority', 'WAIT priority'):
             output = _blocked(output, stage, priority)
         if 'SIHAI166 FINAL priority ' in output:

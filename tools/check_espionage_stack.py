@@ -82,14 +82,15 @@ def check_watch_choice(core):
     annual, = [body for key, body in top(source) if key == 'sh166_assess']
     triggers = code((core/'common/scripted_triggers/sihai_warning166.txt').read_bytes())
     window, = [' '.join(body.split()) for key, body in top(triggers) if key == 'sh189_window']
-    lasting, defence, known, draw = [' '.join(body.split()) for key, body, _ in blocks(annual)
-                                     if key == 'random_neighbor_country']
+    lasting, funded, defence, known, draw = [' '.join(body.split()) for key, body, _ in blocks(annual)
+                                             if key == 'random_neighbor_country']
     # sh114_context rejects these pairs, including sh_burned via sh_no_reentry.
     pauses = ' '.join(
         f'AND = {{ has_country_flag = {flag}@prev '
         f'timed_flag_days_left = {{ flag = {flag}@prev value > 384 }} }}'
         for flag in ('sh_cancel', 'sh_empty', 'sh_burned', 'sh79_defer', 'sh130_pause_fleet'))
-    if (window != 'NOR = { '+pauses+' }' or any('sh189_window' in s for s in (lasting, defence)) or
+    if (window != 'NOR = { '+pauses+' }' or any('sh189_window' in s for s in (lasting, funded, defence)) or
+            'sh166_contact = yes sh166_danger = { DAYS = 1 }' not in funded or
             not known.startswith('limit = { sh166_contact = yes OR = { sh166_fleet = { DAYS = 0 } sh166_industry = yes } '
                                  'root = { sh189_window = yes } } sh166_bind = yes ') or
             'flag = sh166_watch days = 385' not in known):

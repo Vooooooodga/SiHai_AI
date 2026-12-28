@@ -35,7 +35,8 @@ PURPOSES = {1: "response", 2: "hidden", 4: "frontier"}
 VETOES = {0: "none", 1: "sihai_ineligible", 2: "paused_or_cooldown",
           3: "other_priority", 4: "defence_alert_withdrawn", 5: "no_longer_hidden",
           6: "frontier_direction_invalid", 7: "invalid_motive", 8: "defence_peer_invalid",
-          9: "defence_ticket_mismatch", 10: "missing_or_incompatible_alloy_mandate"}
+          9: "defence_ticket_mismatch", 10: "missing_or_incompatible_alloy_mandate",
+          11: "postwar_fleet_handoff"}
 MANDATE = re.compile(r"MANDATE tick=([0-9]+) country=([0-9]+) live=([0-7]) ticket=([0-7])")
 MANDATE_PEER = re.compile(MANDATE.pattern + r" selected=([01256]) peer_ticket=([012567])")
 MANDATE_INPUT = re.compile(MANDATE_PEER.pattern + r" material=([0-9]|1[0-5])")
@@ -51,7 +52,7 @@ SKIPS = {"context", "ambiguous_batch", "sample", "owner_or_war", "minister", "ma
          "permission_spent_or_missing", "run", "drift",
          "recheck_campaign", "recheck_pause", "recheck_priority", "recheck_alert",
          "recheck_exposed", "recheck_frontier", "recheck_reason", "recheck_peer", "prior_inbox",
-         "recheck_ticket", "recheck_material"}
+         "recheck_ticket", "recheck_material", "recheck_handoff"}
 
 
 def unsigned(text, maximum=UINT32_MAX):
@@ -107,7 +108,7 @@ def adjacent_review(line, stamp, actor):
     dated = EFFECT.search(line)
     if not dated or tuple(map(int, dated.groups())) != stamp:
         return None
-    match = re.fullmatch(r"SIHAI207 REVIEW (market|final) country=([^=]+)",
+    match = re.fullmatch(r"SIHAI207 REVIEW (market|monthly|final) country=([^=]+)",
                          line[dated.end():].rstrip("\r\n"))
     if (not match or match[2] != actor or actor.strip() != actor
             or actor in {"不明帝国", "Unknown Empire", "<gone>"}
@@ -128,6 +129,7 @@ def script_counts(root, issues, probes=None, runs=None, schema=None):
     current = None
     activated = set()
     withdrawn = set()
+    passive = set()
     previous = 0
     with log_path(root, "user/logs/game.log").open(encoding="utf-8-sig") as log:
         for line_no, line in enumerate(log, 1):
@@ -204,7 +206,13 @@ def script_counts(root, issues, probes=None, runs=None, schema=None):
                 issues.append(f"game.log line {line_no}: decision outside its probe")
                 current = None
                 continue
-            if kind == "SIHAI169 HOLD":
+            if kind == "SIHAI NATIVE" and label == "PASSIVE1":
+                if (current in passive or current in withdrawn or not current[1]
+                        or list(decisions[current]) != ["PROBE1", "PUSH1"]):
+                    issues.append(f"game.log line {line_no}: passive watch outside a fresh push")
+                else:
+                    passive.add(current)
+            elif kind == "SIHAI169 HOLD":
                 holds.append(line.rstrip("\r\n"))
                 decisions[current]["hold:"+label] += 1
             elif kind == "SIHAI169 PURPOSE":
@@ -268,6 +276,10 @@ def script_counts(root, issues, probes=None, runs=None, schema=None):
                 "failed_checks": reasons, "purpose": purpose}
         if deferred.get(key):
             push["deferred_review"] = deferred[key]
+        if key in passive:
+            push["passive_refit_watch"] = True
+            if "refit_handoff" in reasons:
+                issues.append(f"tick {tick}: active fleet handoff reported as passive")
         if (probe["withdrawn"] and state == "authorized" and purpose == "response"
                 and probe["peer_ticket"]):
             # A closed slot has no native match. Keep only what this script
@@ -339,7 +351,7 @@ def check_peer(row, selected, ticket, issues):
     # Campaign, pause and priority preempt the purpose checks. A withdrawn
     # defensive alert also wins before the selection is considered.
     veto = row["veto"]
-    if veto in (1, 2, 3, 10) or (defence and veto == 4):
+    if veto in (1, 2, 3, 10, 11) or (defence and veto == 4):
         return
     if defence:
         valid = {8 if not selected else (9 if selected != ticket else 0)}
@@ -455,7 +467,8 @@ def native_counts(root, issues, mandates=None):
                 if "veto" in row and (row["veto"] not in VETOES or not tokens[-2].startswith("veto=")
                                       or (row["veto"] == 8 and schema < 5)
                                       or (row["veto"] == 9 and version not in (2, 3))
-                                      or (row["veto"] == 10 and version != 3)):
+                                      or (row["veto"] == 10 and version != 3)
+                                      or (row["veto"] == 11 and schema != 6)):
                     raise ValueError
                 if row["tick"] < 2 or (kind == "COUNTRY" and
                         (row["country"] == UINT32_MAX or row.get("slot", 0) > 64
@@ -622,6 +635,8 @@ def planner_receipt(lines, mode, rows, batches, script, issues, unknown, schema=
                             or not r["minister"] or r["wars"] for r in countries))
         if event == "skip":
             reason, count = data
+            if reason == "recheck_handoff" and schema != 6:
+                issues.append(f"tick {tick}: unsupported postwar refusal")
             if count != len(granted) or (reason != "context" and
                     (not context or (reason == "ambiguous_batch") != ambiguous)):
                 issues.append(f"tick {tick}: inconsistent domestic skip")

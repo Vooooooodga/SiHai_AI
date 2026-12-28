@@ -145,7 +145,8 @@ def _gaps(rows, intel):
 _MOBILIZATION = re.compile(
     r'SIHAI166 (WATCH|ALERT|SIGHT|ESCALATE|REUSE|RETURN|REBIND|RENEW|CLEAR|WEIGH|PROBE|INQUIRY|DRY|BID (?:security|inquiry)|'
     r'CLUE (?:local_loss|race|fleet|industry|unknown|stale|pressure|contest)|MOTIVE (?:response|hidden|frontier)|'
-    r'LOOK (?:reserved|unknown|incomparable)|REVIEW [a-z_]+|REOPEN|(?:ANNUAL|HANDOFF) (?:save|push)|FOLLOW push|DEFER (?:blocked|horizon|frontier_horizon)|(?:WAIT|DEFER) priority|'
+    r'LOOK (?:reserved|unknown|incomparable)|REVIEW [a-z_]+|REOPEN|(?:ANNUAL|HANDOFF) (?:save|push)|FOLLOW push|'
+    r'DEFER (?:blocked|ambiguous|horizon|frontier_horizon|frontier_refresh)|(?:WAIT|DEFER) (?:priority|refresh)|'
     r'WAIT (?:yard|income|both)|RESUME save|RETAIN (?:save|push)|'
     r'FINAL [a-z_]+|PATH [a-z_]+|STOP (?:changed|timeout|floor|material|war|sync|capacity|yard|motive|state|shortage)|GAP|SAVE|PUSH|END|READ (?:save|push))'
     r' country=(.+?)(?: target=(.+))?')
@@ -290,7 +291,7 @@ def _timeout_stock(rows, i, material, ready, events, stocks):
                                              (date, 'SIHAI197 INTERRUPT priority'+suffix))
         if interrupted:
             k += 1
-        reasons = {'short':'库存不足', 'paused':'仍在暂停', 'safety':'本国条件不符',
+        reasons = {'short':'库存不足', 'refresh':'原依据不足以支持次日重算', 'paused':'仍在暂停', 'safety':'本国条件不符',
                    'state':'国家计划限制', 'income':'收入不足', 'motive':'原理由失效',
                    'yard':'船坞不可用', 'priority':'预算让位', 'ineligible':'其他条件不符'}
         key = next((key for key in reasons if k < i and rows[k] == (date, 'SIHAI166 FINAL '+key+suffix)), None)
@@ -301,8 +302,8 @@ def _timeout_stock(rows, i, material, ready, events, stocks):
             text += '未能独立核对第 359 天库存与暂缓原因。'
         else:
             stock = Decimal(snapshot[3])
-            if stock >= threshold and key == 'short':
-                text += '第 359 天的库存与不足回执冲突。'
+            if (stock >= threshold and key == 'short') or (stock < threshold and key == 'refresh'):
+                text += '第 359 天的库存与复查结果冲突。'
             else:
                 text += f'第 359 天库存 {stock}（{"达线" if stock >= threshold else "未达线"}），当时暂缓原因为{reasons[key]}。'
     if opening[3] != 'unavailable' and final is not None:
@@ -319,7 +320,8 @@ def _timeout_stock(rows, i, material, ready, events, stocks):
                     and rows[j][0] == rows[j-1][0])
     if waits:
         text += '达线当次紧邻的暂缓记录，'+'，'.join(
-            f'{_SAVE_WAITS.get(action, "预算暂缓")} {n} 次' for action, n in waits.items())+'。'
+            f'{_SAVE_WAITS.get(action, "原依据不足以支持次日重算" if action == "WAIT refresh" else "预算暂缓")} {n} 次'
+            for action, n in waits.items())+'。'
     return text
 
 
@@ -329,12 +331,15 @@ def _blocked_details(rows, labels):
               'REVIEW insufficient':'防御复议时未确认威胁',
               'REVIEW blocked':'防御复议时预算未通过', 'REVIEW priority':'防御复议时另有优先任务或预算不适用',
               'REVIEW yard':'防御复议时船坞不可用', **_SAVE_WAITS,
+              'REFRESH ineligible':'次日动员条件已变', 'REFRESH priority':'次日造舰预算让位',
               'FINAL safety':'到期前本国状况不允许动员', 'FINAL yard':'到期前船坞不可用',
               'FINAL income':'到期前收入不足', 'FINAL priority':'到期前预算让位',
               'WAIT priority':'预算暂不允许恢复储备或转入动员', 'DEFER priority':'未开启新储备或动员'}
     out = []
     for i, (day, message) in enumerate(rows):
         start = _MOBILIZATION.fullmatch(message)
+        if not start and message.startswith('SIHAI199 REFRESH '):
+            start = re.fullmatch(r'SIHAI199 (REFRESH (?:priority|ineligible)) country=(.+?)(?: target=(.+))?', message)
         if not start or start[1] not in stages:
             continue
         stage, actor, peer = start.groups()
@@ -345,7 +350,8 @@ def _blocked_details(rows, labels):
         suffix = ' country='+actor+(' target='+peer if peer else '')
         prefix = _date(day)+' '+actor+(' → '+peer if peer else '')+'　'+stages[stage]+'。'
         j = i+1
-        if stage in ('REVIEW yard', 'REVIEW insufficient') and (j >= len(rows) or not rows[j][1].startswith('SIHAI170 ')):
+        if (stage in ('REVIEW yard', 'REVIEW insufficient', 'REFRESH ineligible', 'REFRESH priority')
+                and (j >= len(rows) or not rows[j][1].startswith('SIHAI170 '))):
             # Older observer packages did not inspect these branches.
             continue
         failed = []
@@ -381,6 +387,7 @@ def _stop_details(rows, reserve=None, stocks=None):
         'prepare_short':'准备期缺口', 'policy':'当前计划不允许储备',
         'timeout':'期限已到，旧记录未区分阶段', 'floor':'动员库存已到停止线',
         'material':'造舰材料改变或缺少原动员材料记录',
+        'no_push':'动员已撤销', 'no_deadline':'动员已过期', 'paused':'仍处于暂缓期',
         'save_elapsed':'储备到期仍未达到动员线', 'push_elapsed':'动员期正常结束',
         'save_elapsed_ready':'复查时已达标，但储备期限已过',
         'sync':'经济更新缺失', 'motive':'原动机失效', 'yard':'船坞条件不满足',
@@ -497,7 +504,7 @@ def _save_waits(rows, events, totals):
                     if j < len(rows) and rows[j] == (day, 'SIHAI166 END'+suffix):
                         ended += 1
                 opened = waiting = None
-            elif action != 'WAIT priority':
+            elif action not in ('WAIT priority', 'WAIT refresh'):
                 opened = waiting = None
     return [f"储备短暂延后 {waits} 次，船坞不可用 {totals['WAIT yard']}，净收入偏低 {totals['WAIT income']}，"
             f"两者兼有 {totals['WAIT both']}。恢复回执 {totals['RESUME save']} 条。",
@@ -578,7 +585,7 @@ def _reserve_retries(rows, observed):
     if not any(msg.startswith('SIHAI197 ') for _, msg in rows):
         return []
     tag = re.compile(r'SIHAI197 (MISS|RETRY|READ) (alloys|food|minerals) country=([^\[\]=\x00-\x1f]+)')
-    interrupt = re.compile(r'SIHAI197 INTERRUPT (pause|priority|final|material) country=([^\[\]=\x00-\x1f]+)')
+    interrupt = re.compile(r'SIHAI197 INTERRUPT (pause|priority|refresh|final|material) country=([^\[\]=\x00-\x1f]+)')
     memory, active, plans = {}, {}, {}
     counts = Counter()
     evaluated, detached = set(), set()
@@ -674,9 +681,10 @@ def _reserve_retries(rows, observed):
     linked = counts['alloys']+counts['food']+counts['minerals']
     out = [f"储备到期未达线并留下记录 {counts['miss']} 次，再次启动储备加权 {counts['start']} 次。"
            f"能核对上次同国、同动机、同材料记录 {linked} 次（合金 {counts['alloys']}、食物 {counts['food']}、矿物 {counts['minerals']}）。"]
-    if counts['pause'] or counts['priority'] or counts['final'] or counts['material'] or counts['unlinked']:
+    if any(counts[k] for k in ('pause', 'priority', 'refresh', 'final', 'material', 'unlinked')):
         out.append(f"本次储备不再用于推断下次加权。因船坞或收入暂停 {counts['pause']} 次，"
                    f"因预算让位 {counts['priority']} 次，到期前资格失效 {counts['final']} 次，"
+                   f"月检依据不足以支持次日重算 {counts['refresh']} 次，"
                    f"主材料改变 {counts['material']} 次，未对应到储备起点 {counts['unlinked']} 条。"
                    "原计划仍可继续。")
     if linked:
@@ -707,6 +715,7 @@ def _push_refresh(rows, reserve):
             continue
         trace[m[2]].append((i, m[1] or 'READ push'))
     counts, exemptions = Counter(), defaultdict(set)
+    deferred = defaultdict(Counter)
     reads, same_day, detached = set(), set(), set()
     delivered = set()
     if observers > 1:
@@ -730,6 +739,10 @@ def _push_refresh(rows, reserve):
                 request = None
                 if opened == day-1 and decisions[day] == 1:
                     counts[action.split()[1]] += 1
+                    if i and rows[i-1][0] == day:
+                        due = re.fullmatch(r'SIHAI207 DUE (market|monthly|final) country='+re.escape(name), rows[i-1][1])
+                        if due:
+                            deferred[due[1]][action.split()[1]] += 1
                     if action == 'REFRESH requested':
                         request = i
                 else:
@@ -763,6 +776,12 @@ def _push_refresh(rows, reserve):
     out = [f"同国动员次日核对　请求战略重算 {counts['requested']} 次，已过期 {counts['expired']} 次，"
            f"条件失效 {counts['ineligible']} 次，预算让位 {counts['priority']} 次。"
            f"未能唯一配对的复核 {counts['unmatched']} 条，格式或身份不明 {invalid} 条。"]
+    for source, title in (('market','市场补买'), ('monthly','月检'), ('final','到期前复查')):
+        if source in deferred:
+            stats = deferred[source]
+            out.append(f"{title}转入动员后，Mac 延后评估遇到的次日重算结果　请求 {stats['requested']}，"
+                       f"过期 {stats['expired']}，条件失效 {stats['ineligible']}，预算让位 {stats['priority']}。"
+                       "是否获得原生许可另看同日编号样本。")
     if counts['pending'] or counts['missing']:
         out.append(f"未见次日复核的动员中，记录尚未越过复核日 {counts['pending']} 次，"
                    f"已过复核日 {counts['missing']} 次。无法仅凭缺失判断原因。")
@@ -803,6 +822,14 @@ def _mobilization(rows, observed):
         'STOP shortage':'财政或物资不足',
         'STOP material':'原动员舰材不符或未记录',
         'SELECT span':'储备不足，优先选择依据尚可维持一个月的邻国',
+        'SELECT refresh':'库存达线，优先选择依据能覆盖次日的邻国',
+        'DEFER refresh':'年审时防御依据不足以支持次日重算',
+        'DEFER frontier_refresh':'年审时边疆依据不足以支持次日重算',
+        'DEFER ambiguous':'年审时警戒对象不唯一',
+        'REVIEW ambiguous':'防御复议时警戒对象不唯一',
+        'REVIEW refresh':'防御复议时原依据不足以支持次日重算',
+        'WAIT refresh':'储备月检时原依据不足以支持次日重算',
+        'FINAL refresh':'到期前原依据不足以支持次日重算',
         'CONFIRM response':'新军情继续支持同一邻国的防御储备',
         'FINAL short':'到期前库存不足', 'FINAL promote':'到期前通过动员复核',
         'FINAL priority':'到期前预算让位', 'FINAL paused':'到期前仍暂停',
@@ -868,7 +895,7 @@ def _mobilization(rows, observed):
                            'SIHAI142 NAVY blocked refresh ', 'SIHAI142 NAVY blocked frontier_refresh ')):
             match = re.fullmatch(r'SIHAI142 NAVY (blocked (?:frontier_)?(?:horizon|refresh)) country=(.+?)(?: target=(.+))?', msg)
         elif msg.startswith('SIHAI202 SELECT '):
-            match = re.fullmatch(r'SIHAI202 (SELECT span) country=(.+?) target=(.+)', msg)
+            match = re.fullmatch(r'SIHAI202 (SELECT (?:span|refresh)) country=(.+?) target=(.+)', msg)
         elif msg.startswith('SIHAI204 CONFIRM '):
             match = re.fullmatch(r'SIHAI204 (CONFIRM response) country=(.+?) target=(.+)', msg)
         elif msg.startswith('SIHAI205 '):
@@ -928,6 +955,12 @@ def _mobilization(rows, observed):
                             ('WATCH','ALERT','SAVE','PUSH','END'))+'。']
     if totals['SELECT span']:
         out.append(f"年审库存不足时优先选中可持续到下月的威胁 {totals['SELECT span']} 次。选择后还要核对预算。")
+    if totals['SELECT refresh']:
+        out.append(f"年审库存达线时优先选中可持续到次日的威胁 {totals['SELECT refresh']} 次。选择后还要核对预算。")
+    deferred = [f"{labels[k]} {totals[k]} 次" for k in ('DEFER refresh', 'DEFER frontier_refresh',
+                'REVIEW refresh', 'WAIT refresh', 'FINAL refresh', 'DEFER ambiguous', 'REVIEW ambiguous') if totals[k]]
+    if deferred:
+        out.append('未转入动员的检查记录，'+'，'.join(deferred)+'。同一计划可能被多次检查。')
     checks = [f'{labels[k]} {totals[k]}' for k in labels if k.startswith('CHECK ') and totals[k]]
     if checks:
         out.append('防御储备期内，军情或警戒将到期时复查原邻国　'+'，'.join(checks)+

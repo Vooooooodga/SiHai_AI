@@ -22,7 +22,7 @@ country_event = {
                 is_neighbor_of = from
                 from = { sh166_alert_peer = yes }
                 sh166_alert_live = yes
-                OR = { sh166_ready = yes sh191_alert_span = yes }
+                sh210_alert_open = yes
             }
         }
     }
@@ -64,22 +64,31 @@ country_event = {
             else_if = {
                 limit = {
                     sh166_alert_live = yes
-                    OR = { sh166_ready = yes sh191_alert_span = yes }
+                    sh210_alert_open = yes
                 }
                 set_timed_country_flag = { flag = sh166_response days = 570 }
                 log = "SIHAI166 MOTIVE response country=[Root.GetName]"
             }
             else_if = {
-                limit = { sh_mask80_hidden = yes }
+                limit = { is_same_value = from sh_mask80_hidden = yes }
                 set_timed_country_flag = { flag = sh166_hidden days = 570 }
                 log = "SIHAI166 MOTIVE hidden country=[Root.GetName]"
             }
             else_if = {
-                limit = { sh166_frontier = { DAYS = 0 } }
+                limit = { is_same_value = from sh166_frontier = { DAYS = 0 } }
                 if = {
-                    limit = { OR = { sh166_ready = yes sh166_frontier = { DAYS = 30 } } }
+                    limit = {
+                        OR = {
+                            AND = { sh166_ready = yes sh166_frontier = { DAYS = 1 } }
+                            AND = { sh166_ready = no sh166_frontier = { DAYS = 30 } }
+                        }
+                    }
                     set_timed_country_flag = { flag = sh166_expansion days = 570 }
                     log = "SIHAI166 MOTIVE frontier country=[Root.GetName]"
+                }
+                else_if = {
+                    limit = { sh166_ready = yes }
+                    log = "SIHAI166 DEFER frontier_refresh country=[Root.GetName]"
                 }
                 else = { log = "SIHAI166 DEFER frontier_horizon country=[Root.GetName]" }
             }
@@ -87,7 +96,15 @@ country_event = {
             # covert or frontier plan. A directed review cannot fall through.
             else_if = {
                 limit = { is_same_value = from sh166_alert_live = yes }
-                log = "SIHAI166 DEFER horizon country=[Root.GetName]"
+                if = {
+                    limit = { NOT = { count_neighbor_country = { count = 1 limit = { sh166_alert_peer = yes } } } }
+                    log = "SIHAI166 DEFER ambiguous country=[Root.GetName]"
+                }
+                else_if = {
+                    limit = { sh166_ready = yes }
+                    log = "SIHAI166 DEFER refresh country=[Root.GetName]"
+                }
+                else = { log = "SIHAI166 DEFER horizon country=[Root.GetName]" }
             }
             if = {
                 limit = { sh166_still = yes }
@@ -281,6 +298,13 @@ country_event = {
             log = "SIHAI166 STOP floor country=[Root.GetName]"
             sh166_end = yes
         }
+        else_if = {
+            limit = { has_country_flag = sh166_save sh166_ready = yes sh210_refresh_span = no }
+            # Keep the original deadline. A fresh report can still arrive,
+            # but this was not a missed stock target.
+            sh197_interrupt = { WHY = refresh }
+            log = "SIHAI166 WAIT refresh country=[Root.GetName]"
+        }
         else = {
             if = {
                 limit = { has_country_flag = sh166_save has_country_flag = sh190_wait }
@@ -345,7 +369,7 @@ country_event = {
         sh150_muster_yard = yes
         sh166_bid_open = yes
         sh166_alert_live = yes
-        OR = { sh166_ready = yes sh191_alert_span = yes }
+        sh210_alert_open = yes
     }
     immediate = {
         every_neighbor_country = {
@@ -485,6 +509,11 @@ country_event = {
             limit = { sh166_ready = no }
             sh197_review_material = yes
             log = "SIHAI166 FINAL short country=[Root.GetName]"
+        }
+        else_if = {
+            limit = { sh210_refresh_span = no }
+            sh197_interrupt = { WHY = final }
+            log = "SIHAI166 FINAL refresh country=[Root.GetName]"
         }
         else = {
             log = "SIHAI166 FINAL promote country=[Root.GetName]"

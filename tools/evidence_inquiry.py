@@ -348,6 +348,8 @@ _PROBE_REASONS = {
     'protected':'关系或情报条件不符', 'insufficient':'证据不足以追加防御',
     'expired':'警戒未通过复核', 'blocked':'财政或计划条件不符',
     'horizon':'库存未达线，警戒依据无法覆盖下次月检所需的完整 30 天',
+    'refresh':'库存达线，警戒依据无法维持到次日重算',
+    'ambiguous':'无法确定唯一的警戒对象，未提交预算',
     'rest':'休整中，已记录警戒，未提交预算',
     'rest_horizon':'休整期覆盖剩余军情有效期，未新增警戒',
     'yard':'没有可用船坞', 'priority':'另有优先任务或预算不适用',
@@ -362,7 +364,7 @@ def _probe_decision(rows, pair, day, review, verdict, handoffs, alerts):
     if (j >= verdict or handoffs > 1 or
             rows[j] != (day, 'SIHAI166 REVIEW '+reason+' country='+address)):
         return ''
-    if reason in ('expired','rest','horizon','blocked','yard','priority','referred'):
+    if reason in ('expired','rest','horizon','refresh','ambiguous','blocked','yard','priority','referred'):
         if alerts != 1 or not j or rows[j-1] != (day, 'SIHAI166 ALERT country='+address):
             return ''
     elif alerts:
@@ -428,6 +430,10 @@ def _probe_decision(rows, pair, day, review, verdict, handoffs, alerts):
         if tail[:2] != ['SIHAI NATIVE PROBE1','SIHAI NATIVE PUSH1']:
             return ''
         after = tail[2:]
+        if after[:1] == ['SIHAI NATIVE PASSIVE1']:
+            if 'SIHAI169 HOLD refit_handoff' in after:
+                return ''
+            after = after[1:]
         # The current script stamps the controller and A/B selection only
         # on a defensive approval. The value is not a country identifier.
         if (len(after) == 3 and after[0] == 'SIHAI NATIVE DEADLINE1'
@@ -454,20 +460,21 @@ def _direct_push_end(rows, day, actor, end):
         label, _, country = rows[index][1].partition(' country=')
         return label if country == actor else ''
 
+    deadline = end+3 if step(end+2) == 'SIHAI NATIVE PASSIVE1' else end+2
     if (not re.fullmatch(r'SIHAI NATIVE (?:PROBE1|ACTIVATE1) slot=(?:0[1-9]|[1-5][0-9]|6[0-4])', step(end))
             or step(end+1) != 'SIHAI NATIVE PUSH1'
-            or step(end+2) != 'SIHAI NATIVE DEADLINE1'):
+            or step(deadline) != 'SIHAI NATIVE DEADLINE1'):
         return end
-    if step(end+3) == 'SIHAI169 HOLD ticket':
-        stop = end+4
-    elif (re.fullmatch(r'SIHAI169 PURPOSE response peer=[1256]', step(end+3))
-          and step(end+4) == 'SIHAI NATIVE AUTHORIZE1'):
-        stop = end+5
+    if step(deadline+1) == 'SIHAI169 HOLD ticket':
+        stop = deadline+2
+    elif (re.fullmatch(r'SIHAI169 PURPOSE response peer=[1256]', step(deadline+1))
+          and step(deadline+2) == 'SIHAI NATIVE AUTHORIZE1'):
+        stop = deadline+3
     else:
         return end
     # A second adjacent result or sample leaves only the scripted handoff certain.
     if step(stop).startswith(('SIHAI NATIVE PROBE1', 'SIHAI NATIVE ACTIVATE1', 'SIHAI NATIVE PUSH1',
-                              'SIHAI NATIVE DEADLINE1', 'SIHAI NATIVE AUTHORIZE1',
+                              'SIHAI NATIVE PASSIVE1', 'SIHAI NATIVE DEADLINE1', 'SIHAI NATIVE AUTHORIZE1',
                               'SIHAI169 PURPOSE ', 'SIHAI169 HOLD ')):
         return end
     return stop

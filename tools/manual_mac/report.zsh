@@ -220,7 +220,7 @@ END {
     }
   }
   if (/Log effect, .*\. SIHAI197 (MISS|RETRY) (alloys|food|minerals) country=[^=]+$/ ||
-      /Log effect, .*\. SIHAI197 INTERRUPT (pause|priority|final|material) country=[^=]+$/ ||
+      /Log effect, .*\. SIHAI197 INTERRUPT (pause|priority|refresh|final|material) country=[^=]+$/ ||
       /Log trigger, .*\. SIHAI197 READ (alloys|food|minerals) country=[^=]+$/) {
     actor197=$0
     sub(/^.*\. SIHAI197 /,"",actor197)
@@ -330,6 +330,12 @@ END {
   if (/Log effect, .*\. SIHAI166 ANNUAL push country=.+ target=./) note132["annualPush166"]++
   if (/Log effect, .*\. SIHAI166 FOLLOW push country=.+ target=./) note132["follow166"]++
   if (/Log effect, .*\. SIHAI202 SELECT span country=.+ target=./) note132["span202"]++
+  if (/Log effect, .*\. SIHAI202 SELECT refresh country=.+ target=./) note132["select210"]++
+  if (/Log effect, .*\. SIHAI166 REVIEW refresh country=.+ target=./) note132["report210"]++
+  if (/Log effect, .*\. SIHAI166 DEFER (frontier_)?refresh country=./) note132["defer210"]++
+  if (/Log effect, .*\. SIHAI166 WAIT refresh country=./) note132["wait210"]++
+  if (/Log effect, .*\. SIHAI166 FINAL refresh country=./) note132["final210"]++
+  if (/Log effect, .*\. SIHAI166 (DEFER|REVIEW) ambiguous country=./) note132["ambiguous210"]++
   if (/Log effect, .*\. SIHAI204 CONFIRM response country=.+ target=./) note132["confirm204"]++
   if (/Log effect, .*\. SIHAI206 CHECK (reserved|unknown|incomparable|lapsed|blocked|retained|unconfirmed) country=.+ target=./) {
     outcome206=$0
@@ -339,7 +345,7 @@ END {
     note132["check206"]++
   }
   if (/Log effect, .*\. SIHAI166 STOP material country=./) note132["material203"]++
-  if (/Log effect, .*\. SIHAI166 FINAL (short|promote|priority|yard|income|state|paused|safety|motive|ineligible) country=./) {
+  if (/Log effect, .*\. SIHAI166 FINAL (short|promote|refresh|priority|yard|income|state|paused|safety|motive|ineligible) country=./) {
     note132["final166"]++
     if (/\. SIHAI166 FINAL short /) note132["short166"]++
     if (/\. SIHAI166 FINAL promote /) note132["promote166"]++
@@ -727,6 +733,10 @@ END {
     printf "停止评估本次储备力度，因收入或船坞条件暂停 %d，因预算让路 %d，到期前资格失效 %d，主材料改变 %d。保留原计划期限。\n",note132["count197 pause"],note132["count197 priority"],note132["count197 final"],note132["count197 material"]
   if (note132["span202"])
     printf "年审库存不足时优先选择持续威胁 %d 次，尚需审批。\n",note132["span202"]
+  if (note132["select210"] || note132["defer210"] || note132["report210"] || note132["wait210"] || note132["final210"] || note132["ambiguous210"])
+    printf "库存达线，年审选中次日仍有依据的威胁 %d 次。依据不足以支持次日重算，年审 %d、复议 %d、月检 %d、到期前 %d。另有 %d 次未确认唯一警戒对象。同一计划可有多次检查。\n",note132["select210"],note132["defer210"],note132["report210"],note132["wait210"],note132["final210"],note132["ambiguous210"]
+  if (note132["count197 refresh"])
+    printf "因次日重算依据不足，停止用本次储备推断下次加权 %d 次。\n",note132["count197 refresh"]
   if (note132["confirm204"])
     printf "储备期间同一邻国的新军情继续支持警戒 %d 次，未另开预算。\n",note132["confirm204"]
   if (note132["check206"])

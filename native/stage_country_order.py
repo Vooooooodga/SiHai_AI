@@ -54,10 +54,10 @@ WITNESS = "shobs_RUN_ID"
 SAMPLE_FLAGS = ("sh_native_probe1", "sh166_proof2", RUN_MARKER, "sh169_idle", *PERMISSION)
 # STOP and a paid SAVE-to-PUSH transition revoke the sample. Keep the one-day limit
 # until expiry so a new review cannot create a second sample that day.
-# A paid release cannot sample inside the market. A day-359 promotion
-# can also collide with an earlier SAVE sample. These two-day flags carry
-# a reason to review tomorrow, never a probe, ticket or permission.
-DEFERRED = ("sh207_market", "sh207_final")
+# A paid release cannot sample inside the market. Both monthly and
+# day-359 releases can collide with an earlier SAVE sample. These two-day
+# flags carry a reason to review tomorrow, never a probe or permission.
+DEFERRED = ("sh207_market", "sh207_monthly", "sh207_final")
 SESSION_FLAGS = (*SAMPLE_FLAGS, "sh169_sampled", WITNESS, *DEFERRED)
 SLOTS = tuple(f"{i:02d}" for i in range(1, 65))
 OWNER_KEYS = tuple("sh169_slot"+slot for slot in SLOTS)
@@ -89,17 +89,39 @@ def defer_review(source):
     """Remember an unsampled PUSH for the existing next-day refresh only."""
     mark = "sh207_" + source
     require(mark in DEFERRED, "Unknown deferred review")
+    pending = " ".join("has_country_flag = " + key for key in DEFERRED)
     return f"""if = {{
                 limit = {{
                     has_global_flag = sh_native_fresh2
                     has_country_flag = sh166_push
                     has_country_flag = sh166_deadline
                     has_country_flag = sh203_alloy
-                    NOR = {{ has_country_flag = sh_native_order1 has_country_flag = sh166_save
-                            has_country_flag = sh207_final has_country_flag = sh207_market }}
+                    NOR = {{ has_country_flag = sh_native_order1 has_country_flag = sh166_save {pending} }}
                 }}
                 set_timed_country_flag = {{ flag = {mark} days = 2 }}
             }}"""
+
+
+def defer_sampled_release(source, run_id):
+    # Insert only in the branch that executed SAVE -> PUSH. In particular
+    # a recurring monthly check on a PUSH must not revoke a valid ticket.
+    withdraw = revoke_sample(16).replace(RUN_MARKER, "shrun_" + run_id)
+    return ("\n            if = {\n                limit = { has_country_flag = sh169_sampled }\n"
+            "                " + defer_review(source) + "\n                " + withdraw
+            + "\n            }")
+
+
+def deferred_condition():
+    unique = "\n                        ".join(
+        "AND = { "+only_flag(key, DEFERRED)+" timed_flag_days_left = { flag = "
+        +key+" value = 1 } }" for key in DEFERRED)
+    return "OR = { "+unique+" }"
+
+
+def deferred_origin(stage):
+    return "\n                else_".join(
+        'if = { limit = { has_country_flag = '+key+' } log = "SIHAI207 '+stage+' '
+        +key.removeprefix("sh207_")+' country=[Root.GetName]" }' for key in DEFERRED)
 
 
 def deferred_review(probe):
@@ -109,12 +131,7 @@ def deferred_review(probe):
     # Report the source only inside the branch that will allocate a sample.
     point = "# Source of this sample"
     require(probe.count(point) == 1, "Review the first daily sample")
-    origin = """if = {
-                    limit = { has_country_flag = sh207_market }
-                    log = "SIHAI207 REVIEW market country=[Root.GetName]"
-                }
-                else = { log = "SIHAI207 REVIEW final country=[Root.GetName]" }"""
-    sample = probe.replace(point, origin, 1)
+    sample = probe.replace(point, deferred_origin("REVIEW"), 1)
     return """
             if = {
                 limit = {
@@ -128,18 +145,7 @@ def deferred_review(probe):
                         has_country_flag = sh_native_order1
                         has_country_flag = sh166_save
                     }
-                    OR = {
-                        AND = {
-                            has_country_flag = sh207_market
-                            NOT = { has_country_flag = sh207_final }
-                            timed_flag_days_left = { flag = sh207_market value = 1 }
-                        }
-                        AND = {
-                            has_country_flag = sh207_final
-                            NOT = { has_country_flag = sh207_market }
-                            timed_flag_days_left = { flag = sh207_final value = 1 }
-                        }
-                    }
+                    """ + deferred_condition() + """
                 }""" + sample + """
             }
             """ + clear(DEFERRED, 12)
@@ -266,6 +272,10 @@ sh166_alloy_push = {
 # live neighbours. Require a unique target when issuing or retaining a
 # defence ticket. This neither picks a target nor opens a new budget.
 ONE_PEER = "count_neighbor_country = { count = 1 limit = { sh166_alert_peer = yes } }"
+# Match the still-open acceptance window in sihaiwater.283. The separate
+# sh_refit28_watch can observe a late launch for years without spending
+# or redirecting it, even when the original fleet can no longer claim it.
+RETURN_OPEN = "AND = { has_country_flag = sh156_accept has_country_flag = sh_refit64_typed }"
 
 
 def hold_reasons(source):
@@ -283,7 +293,8 @@ def hold_reasons(source):
         ("cooldown", "has_country_flag = sh166_rest"),
         # Build and upgrade are already named by sh190_safety below.
         *(("sh_refit28_"+name, "has_country_flag = sh_refit28_"+name)
-          for name in ("due", "watch", "loss")),
+          for name in ("due", "loss")),
+        ("refit_handoff", RETURN_OPEN),
         ("response", "has_country_flag = sh_mask121_response"),
         ("other_navy", "stellarai_alloy_navy = no"),
         ("unmanaged", "stellarai_managed_empire = no"),
@@ -340,7 +351,7 @@ APPROVAL = """
                         has_country_flag = sh_refit28_build
                         has_country_flag = sh_refit28_upgrade
                         has_country_flag = sh_refit28_due
-                        has_country_flag = sh_refit28_watch
+                        """ + RETURN_OPEN + """
                         has_country_flag = sh_refit28_loss
                     }
                     sh166_alloy_push = yes
@@ -407,9 +418,21 @@ SAMPLE = """
                         limit = { has_country_flag = sh166_push }
                         # A regular review already covers this PUSH, even
                         # when the current state results in a HOLD.
-                        remove_country_flag = sh207_market
-                        remove_country_flag = sh207_final
+                        """ + clear(DEFERRED, 24) + """
                         log = "SIHAI NATIVE PUSH1 country=[Root.GetName]"
+                        if = {
+                            limit = {
+                                has_country_flag = sh_refit28_watch
+                                NOR = {
+                                    has_country_flag = sh_refit28_build
+                                    has_country_flag = sh_refit28_upgrade
+                                    has_country_flag = sh_refit28_due
+                                    has_country_flag = sh_refit28_loss
+                                    """ + RETURN_OPEN + """
+                                }
+                            }
+                            log = "SIHAI NATIVE PASSIVE1 country=[Root.GetName]"
+                        }
 HOLD_REASONS
                     }
                     if = {
@@ -471,6 +494,13 @@ def observer_scripts(source):
     route = read(mod, "common/scripted_triggers/sihai_mask80_route.txt")
     require(compact(block(route, "sh166_alloy_push")) == compact(ALLOY_RULE),
             "Review the generated alloy trigger")
+    refit = read(mod, "events/sihai_refit.txt")
+    returning = [compact(refit[a:b]) for key, _, a, b in event_spans(refit)
+                 if key == "sihaiwater.283"]
+    require(len(returning) == 1 and compact(RETURN_OPEN) in returning[0] and
+            "has_country_flag=sh156_accepthas_country_flag=sh_refit64_typed"
+            "is_at_war=nosh156_join_candidate=yes" in returning[0],
+            "Review postwar replacement handoff before allowing a passive watch")
     # Compare the actual rules and pulse bindings with the unmodified source.
     # Keep any additional observation-only logging in the input event bodies.
     for name in ("common/on_actions/sihai_reserve166.txt",
@@ -602,24 +632,28 @@ def overrides(events, effects, start_events, run_id):
                      "timed_flag_days_left={flag=sh166_deadlinevalue<3}"
                      "NOR={has_country_flag=sh166_pushhas_country_flag=sh166_rest}sh_028_active=yes}")
                     and "limit={sh166_ready=no}sh197_review_material=yes" in logic
+                    and "limit={sh210_refresh_span=no}sh197_interrupt={WHY=final}" in logic
                     and logic.count("sh166_release=yes") == 1 and immediate.count(marker) == 1
                     and logic.endswith("else={log=sh166_release=yessh195_follow=yes}}")
                     and logic.index("sh166_save_live=no") < logic.index("sh166_bid_open=no")
-                    < logic.index("sh166_ready=no") < logic.index("sh166_release=yes"),
+                    < logic.index("sh166_ready=no") < logic.index("sh210_refresh_span=no")
+                    < logic.index("sh166_release=yes"),
                     "Review final pre-expiry release")
             at = start + body.index(immediate) + immediate.index(marker) + len(marker)
-            withdraw = revoke_sample(16).replace(RUN_MARKER, "shrun_" + run_id)
-            final = ("\n            if = {\n                limit = { has_country_flag = sh169_sampled }\n"
-                     "                " + defer_review("final") + "\n                " + withdraw
-                     + "\n            }\n            else = {"
-                     + probe + "\n            }")
+            final = defer_sampled_release("final", run_id) + "\n            else = {" + probe + "\n            }"
             events = events[:at] + final + events[at:]
             continue
         if key == "sihaiwater.16606":
             # A refresh alone can never qualify. Only a deferred promotion
             # that has not already had its own review can get a first look.
+            # The observer adds individual failure reasons inside both
+            # declines. observer_scripts checks its exact rendered content.
+            # Validate the underlying player branches separately.
+            player = read(ROOT / "mod/sihai", EVENTS)
+            original, = [player[a:b] for name, _, a, b in event_spans(player) if name == key]
             require(compact(block(body, "trigger")) == "trigger={sh_028_active=yes}" and
-                    logic == ("immediate={if={limit={NAND={has_country_flag=sh166_push"
+                    compact(block(original, "immediate")) ==
+                             ("immediate={if={limit={NAND={has_country_flag=sh166_push"
                               "has_country_flag=sh166_deadline"
                               "timed_flag_days_left={flag=sh166_deadlinevalue>148}}}log=}"
                               "else_if={limit={sh166_push_live=no}log=}"
@@ -627,9 +661,16 @@ def overrides(events, effects, start_events, run_id):
                               "else={log=run_ai_strategic_data=yes}}"),
                     "Review one-day strategic refresh")
             refresh = "run_ai_strategic_data = yes"
-            require(immediate.count(refresh) == 1, "Expected one strategic refresh")
-            at = start + body.index(immediate) + immediate.index(refresh) + len(refresh)
-            events = events[:at] + deferred_review(probe) + events[at:]
+            require(immediate.count(refresh) == 1 and immediate.count('SIHAI170 DONE ') == 2,
+                    "Expected one strategic refresh and two instrumented declines")
+            # DUE attributes a check, even if no probe can be issued. Only
+            # REVIEW immediately before a probe attributes an actual sample.
+            begin = start + body.index(immediate)
+            before = begin + immediate.index("{") + 1
+            at = begin + immediate.index(refresh) + len(refresh)
+            due = ("\n        if = {\n            limit = { "+deferred_condition()+" }\n            "
+                   +deferred_origin("DUE")+"\n        }")
+            events = events[:before] + due + events[before:at] + deferred_review(probe) + events[at:]
             continue
         if key == "sihaiwater.16605":
             # This is an intel refresh, not another native probe or an order.
@@ -656,6 +697,11 @@ def overrides(events, effects, start_events, run_id):
         require(logic.count("sh166_release=yes") == 1 and release in logic,
                 "Review release in " + key)
         sample = probe
+        at = start + body.index(immediate) + len(immediate) - 1
+        if key == "sihaiwater.16601":
+            require("sh166_alert_live=yessh210_alert_open=yes" in logic
+                    and "AND={sh166_ready=yessh166_frontier={DAYS=1}}" in logic,
+                    "Review the initial release horizon")
         if key == "sihaiwater.16602":
             require(logic.count("sh166_end=yes") == 4 and
                     logic.count("country_event=") == 1 and
@@ -664,16 +710,25 @@ def overrides(events, effects, start_events, run_id):
                     "NOT={has_country_flag=sh166_deadline}" in logic and
                     "set_timed_country_flag={flag=sh190_waitdays=360}" in logic and
                     "remove_country_flag=sh190_wait" in logic and
+                    "limit={has_country_flag=sh166_savesh166_ready=yessh210_refresh_span=no}" in logic and
+                    logic.index("sh210_refresh_span=no") < logic.index("sh166_release=yes") and
                     "sh197_review_material=yesif={limit={has_country_flag=sh166_savesh166_ready=yes}" in logic and
                     "sh203_same_input=no" in logic and
                     "has_country_flag=sh166_pushsh166_floor=no" in logic,
                     "Review monthly cancellation")
-            # Never recreate the probe just cleared by a monthly STOP.
+            # Keep the normal monthly probe for unsampled countries. After
+            # a same-day SAVE the withdrawal clears that probe and retains
+            # sh169_sampled, so the tail below cannot issue a second one.
+            follow = "sh195_follow = yes"
+            require(immediate.count(follow) == 1 and "sh166_release=yessh195_follow=yes" in logic,
+                    "Review monthly reserve release and follow-up")
+            head = start + body.index(immediate) + immediate.index(follow) + len(follow)
             sample = sample.replace("                sh_028_active = yes",
                                     "                sh_028_active = yes\n"
                                     "                OR = { has_country_flag = sh166_save "
                                     "has_country_flag = sh166_push }", 1)
-        at = start + body.index(immediate) + len(immediate) - 1
+            sample = defer_sampled_release("monthly", run_id) + events[head:at].rstrip() + sample
+            at = head
         events = events[:at].rstrip(" \t\n") + sample + "\n    " + events[at:]
     # The market can finish a SAVE after today's sample. Preserve the
     # promote / PUSH / optional FOLLOW sequence before withdrawing it.

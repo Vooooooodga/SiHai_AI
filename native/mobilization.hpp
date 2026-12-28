@@ -70,9 +70,9 @@ inline constexpr std::array purposes{
     Pair{Purpose::hidden, "sh166_hidden", "sh169_hidden"},
     Pair{Purpose::frontier, "sh166_expansion", "sh169_frontier"}
 };
-inline constexpr std::array<std::string_view, 7> conflicts{
+inline constexpr std::array<std::string_view, 6> conflicts{
     "sh166_save", "sh_refit28_build", "sh_refit28_upgrade", "sh_refit28_due",
-    "sh_refit28_watch", "sh_refit28_loss", "sh_mask121_response"
+    "sh_refit28_loss", "sh_mask121_response"
 };
 
 struct Decision {
@@ -101,7 +101,8 @@ constexpr bool conflicting(std::string_view name) noexcept {
 // recorded in observation-only mode. They never create an approval.
 enum class Veto : Bits {
     none = 0, campaign = 1, pause = 2, priority = 3, alert = 4,
-    exposed = 5, frontier = 6, reason = 7, peer = 8, peerTicket = 9, material = 10
+    exposed = 5, frontier = 6, reason = 7, peer = 8, peerTicket = 9, material = 10,
+    handoff = 11
 };
 
 constexpr const char* changed(Veto veto) noexcept {
@@ -115,6 +116,7 @@ constexpr const char* changed(Veto veto) noexcept {
         case Veto::peer: return "recheck_peer";
         case Veto::peerTicket: return "recheck_ticket";
         case Veto::material: return "recheck_material";
+        case Veto::handoff: return "recheck_handoff";
         default: return "recheck_reason";
     }
 }
@@ -144,6 +146,7 @@ struct Context {
     bool alert{}, watching{}, cast{}, exposed{}, edge{};
     bool selectedAI{}, selectedPlayer{}, secondWindow{};
     bool modeValid{}, planLive{}, midpoint{}, committed{};
+    bool fleetAccepts{}, familyKnown{};
     // Snapshot issued with the defence decision, before the first native
     // observation. 0 is absent. 7 is malformed or ambiguous and stays so.
     Bits peerTicket{};
@@ -181,6 +184,8 @@ struct Context {
         else if (name == "sh_plan_live") planLive = true;
         else if (name == "sh_plan_midpoint") midpoint = true;
         else if (name == "sh_task290_active" || name == "sh_n71_committed") committed = true;
+        else if (name == "sh156_accept") fleetAccepts = true;
+        else if (name == "sh_refit64_typed") familyKnown = true;
         else if (name == "sh166_alert") alert = true;
         else if (name == "sh166_watch") watching = true;
         else if (name == "sh192_selected_ai") selectedAI = true;
@@ -208,6 +213,9 @@ struct Context {
         // The actual sh_mode30 variable remains a script-side check.
         if (priority || !modeValid || (committed && planLive && midpoint)) return Veto::priority;
         if (material != 1U) return Veto::material;
+        // The first national launch can clear the watch before the
+        // original fleet receives a same-family replacement (event 283).
+        if (fleetAccepts && familyKnown) return Veto::handoff;
         if (purpose != Purpose::response && peerTicket) return Veto::peerTicket;
         switch (purpose) {
             case Purpose::response:

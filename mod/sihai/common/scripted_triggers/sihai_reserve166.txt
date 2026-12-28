@@ -207,6 +207,13 @@ sh166_frontier = {
         }
     }
 }
+# Only test at the transition from saving to spending, after validating
+# the live purpose. The expiry of an unrelated claim cannot prevent a
+# covert release. Already committed budgets use today's information.
+sh210_refresh_span = {
+    OR = { NOT = { has_country_flag = sh166_response } sh206_alert_for = { DAYS = 1 } }
+    OR = { NOT = { has_country_flag = sh166_expansion } sh166_frontier = { DAYS = 1 } }
+}
 sh166_still = {
     OR = {
         AND = {
