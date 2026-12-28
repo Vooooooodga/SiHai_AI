@@ -583,6 +583,9 @@ def mask_paths(stellar):
     contains(one(opening,'limit'),'sh_mask87_direction = yes OR = { sh_mask128_internal = yes any_neighbor_country = {')
     contains(one(opening,'limit'),'sh_mask80_ready = yes sh_mode30_civil = yes sh_mask99_surplus = yes',
              'sh_free = yes','has_country_flag = sh_mask80_orders')
+    contains(opening,'timed_flag_days_left = { flag = sh_mask88_intent value > 180 }',
+             'flag = sh_mask88_bound days = 180 } } if = { limit = { has_country_flag = sh_mask88_bound sh_mask99_surplus = no }',
+             'else_if = { limit = { has_country_flag = sh_mask88_bound } remove_country_flag = sh_mask88_bound }')
     contains(opening,'used_naval_capacity_percent < 0.85 sh_mask80_route = yes sh_yard_alternative = yes } '
              'remove_country_flag = sh_mask80_record set_timed_country_flag = { flag = sh_mask80_record days = 180 } set_timed_country_flag = { flag = sh_mask80_orders days = 180 }',
              'else_if = { limit = { used_naval_capacity_percent >= 0.85 } sh_mask99_muster = yes }',

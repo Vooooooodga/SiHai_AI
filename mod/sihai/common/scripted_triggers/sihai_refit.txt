@@ -151,13 +151,14 @@ sh156_original = {
         }
     }
 }
-sh156_home = {
-    has_fleet_flag = sh156_home@root
-    root = { has_country_flag = sh156_home@prev }
-    sh_refit28_national = { COUNTRY = root }
+sh156_home_for = {
+    has_fleet_flag = sh156_home@$COUNTRY$
+    $COUNTRY$ = { has_country_flag = sh156_home@prev }
+    sh_refit28_national = { COUNTRY = $COUNTRY$ }
     is_designable = yes
     num_ships > 0
 }
+sh156_home = { sh156_home_for = { COUNTRY = root } }
 sh156_new_ship = {
     has_ship_flag = sh156_new@root
     root = { has_country_flag = sh156_new@prev }
@@ -188,6 +189,21 @@ sh156_launch_free = {
         has_fleet_order = orbit_planet_order
         has_fleet_order = jumpdrive_order
         has_fleet_order = use_bypass_order
+    }
+}
+# Owner scope in .283, ROOT is the new ship. Leave a different fleet's
+# delivery alone. Both ends of the home link must still match at day ten.
+sh156_join_candidate = {
+    OR = {
+        root.fleet = { sh156_home_for = { COUNTRY = root.owner } }
+        AND = {
+            root.fleet = { sh156_launch_free = yes exists = solar_system }
+            any_owned_fleet = {
+                sh156_home_for = { COUNTRY = root.owner }
+                exists = solar_system
+                solar_system = { is_same_value = root.fleet.solar_system }
+            }
+        }
     }
 }
 sh156_idle = {

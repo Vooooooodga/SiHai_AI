@@ -683,7 +683,8 @@ def _postwar(mod, families):
 
     Offer a separate sample, anchored to the actual choice and original fleet.
     Match the actual loss slot, never a name, another fleet or an earlier loss.
-    A late loss uses the second casualty's fleet, not the first one's.
+    Paired casualties may have different origins. For a single late loss,
+    use the second casualty's fleet.
     Both exceptional slots mask the normal cursor until the next case.
     """
     path=mod/'events/sihai_refit.txt'
@@ -718,6 +719,7 @@ country_event = {{
         else_if = {{
             limit = {{
                 has_country_flag = sh_refit64_typed
+                NOT = {{ has_country_flag = sh_refit141_pair }}
                 count_owned_fleet = {{ count = 1 limit = {{ {origin} }} }}
             }}
             set_timed_global_flag = {{ flag = sh136_gap days = 390 }}

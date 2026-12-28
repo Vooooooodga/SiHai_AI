@@ -1868,7 +1868,9 @@ def check_reports(base, local, events, links, ids, docs):
             'Duplicate forecast or discussion veto in covert admission')
     pieces(triggers['sh_bill_ready'],'NOT = { has_country_flag = sh_mask80_orders }')
     pieces(triggers['sh_national71_free'],'NOR = { has_country_flag = sh_mask80_orders has_country_flag = sh_n71_committed')
-    pieces(effects['sh_mask80_prepare'],'flag = sh_mask80_record days = 180 }','flag = sh_mask81_rest days = 540 }')
+    pieces(effects['sh_mask80_prepare'],'flag = sh_mask80_record days = 180 }','flag = sh_mask81_rest days = 540 }',
+           'limit = { has_country_flag = sh_mask88_bound sh_mask99_surplus = no }',
+           'else_if = { limit = { has_country_flag = sh_mask88_bound } remove_country_flag = sh_mask88_bound }')
     pieces(effects['sh_mask121_confirm'],'flag = sh_mask121_evidence days = 720')
     pieces(effects['sh_mask80_reveal'],'has_country_flag = sh_mask121_evidence','flag = sh_mask121_response years = 5')
     pieces(effects['sh_w98_commit'],'sh_mask121_invader = { PEER = prev }','sh_mask121_open = yes')
@@ -2627,7 +2629,9 @@ def check_reports(base, local, events, links, ids, docs):
     pieces(triggers['sh156_source_pair'], 'has_fleet_flag = sh156_source_$SLOT$@root root = { has_country_flag = sh156_source_$SLOT$@prev }')
     pieces(bodies[282],'NOT = { has_country_flag = sh_refit141_pair } count_owned_fleet = { count = 1 limit = { sh156_original = yes } }',
            'flag = sh156_accept days = 300','flag = sh156_home@root days = 345','flag = sh156_home@prev days = 345')
-    pieces(bodies[283],'has_country_flag = sh156_accept has_country_flag = sh_refit28_watch has_country_flag = sh_refit64_typed is_at_war = no',
+    pieces(bodies[283],'AND = { has_country_flag = sh156_accept has_country_flag = sh_refit64_typed }',
+           'remove_country_flag = sh_refit28_build remove_country_flag = sh_refit28_watch if = { limit = { '
+           'has_country_flag = sh156_accept has_country_flag = sh_refit64_typed is_at_war = no sh156_join_candidate = yes',
            'remove_country_flag = sh156_accept','flag = sh156_new@root days = 44',
            'flag = sh156_new@root.owner days = 44','flag = sh156_launch@root.owner days = 15',
            'country_event = { id = sihaiwater.7156 days = 10 }')
@@ -2645,7 +2649,11 @@ def check_reports(base, local, events, links, ids, docs):
     pieces(bodies[7156], 'trigger = { has_country_flag = sh156_pending sh_028_active = yes }')
     pieces(bodies[283], 'root.fleet = { if = { limit = { sh156_launch_free = yes } set_timed_fleet_flag = { flag = sh156_launch@root.owner days = 15 } } }')
     pieces(triggers['sh156_launch_free'], 'num_ships = 1 NOT = { exists = leader } is_fleet_idle = yes has_auto_move_target = no')
-    pieces(triggers['sh156_home'],'has_fleet_flag = sh156_home@root root = { has_country_flag = sh156_home@prev } sh_refit28_national = { COUNTRY = root }')
+    pieces(triggers['sh156_home'],'sh156_home_for = { COUNTRY = root }')
+    pieces(triggers['sh156_home_for'],'has_fleet_flag = sh156_home@$COUNTRY$ $COUNTRY$ = { has_country_flag = sh156_home@prev } sh_refit28_national = { COUNTRY = $COUNTRY$ }')
+    pieces(triggers['sh156_join_candidate'],'root.fleet = { sh156_home_for = { COUNTRY = root.owner } }',
+           'root.fleet = { sh156_launch_free = yes exists = solar_system }',
+           'any_owned_fleet = { sh156_home_for = { COUNTRY = root.owner } exists = solar_system solar_system = { is_same_value = root.fleet.solar_system } }')
     pieces(triggers['sh156_new_ship'],'has_ship_flag = sh156_new@root root = { has_country_flag = sh156_new@prev } sh_refit28_own = { COUNTRY = root }')
     pieces(triggers['sh156_idle'],'sh_sortie28_available = yes is_garrison = no is_designable = yes fleet_size > 0')
     pieces(triggers['sh156_singleton'],'has_fleet_flag = sh156_launch@root num_ships = 1 NOT = { exists = leader } sh156_idle = yes any_owned_ship = { sh156_new_ship = yes }')

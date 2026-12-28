@@ -173,12 +173,19 @@ def report_war_windows(records, start, last):
                       '未见对应付款',delivered['no_receipt'],'状态存疑',delivered['uncertain'],
                       '不能绑定目标',delivered['unbound'],'。仍可能来自旧订单。')
         navy = Counter(m[1] for msg in segment if (m := re.fullmatch(
-            r'SIHAI142 NAVY (refresh requested|reason (?:refit|muster|warning|truce|secret|alarm|intel|preflight|recovery)|'
+            r'SIHAI142 NAVY (refresh requested|reason (?:refit|muster|warning|truce|secret|alarm|intel|preflight|recovery|reserve)|'
+            r'reserve (?:reached|short|no_deal|no_snapshot)|blocked [a-z_]+|'
             r'waiting (?:no_deal|no_snapshot)|(?:paid|unconfirmed) (?:food|minerals|alloys|unknown))(?: country=.*)?', msg)))
         if navy:
-            print('战后请求重算战略',navy['refresh requested'],'次。采购原因按优先级只记第一项，'
-                  '补舰、动员、玩家预警、战后戒备、潜伏者、警报、常规军情、动员待审、战后复核前',
-                  *(navy['reason '+k] for k in ('refit','muster','warning','truce','secret','alarm','intel','preflight','recovery')))
+            print('战后请求重算战略',navy['refresh requested'],'次。每次采购只记最终原因，'
+                  '补舰、动员、玩家预警、战后戒备、潜伏者、警报、常规军情、动员待审、战后复核前、储备补缺',
+                  *(navy['reason '+k] for k in ('refit','muster','warning','truce','secret','alarm','intel','preflight','recovery','reserve')))
+            if any(k.startswith('reserve ') for k in navy):
+                print('储备补缺，确认收支后达标、确认收支后仍缺、未成交、无采购前记录',
+                      *(navy['reserve '+k] for k in ('reached','short','no_deal','no_snapshot')), '达标仍须等月度动员复核。')
+            skipped = {k[8:]: v for k, v in navy.items() if k.startswith('blocked ')}
+            if skipped:
+                print('进入舰材采购流程但未选中补缺，各轮首个未满足条件', skipped)
             print('贸易减少且材料增加，合金、食物、矿物',
                   *(navy['paid '+k] for k in ('alloys','food','minerals')),
                   '成交标志未证实收支', sum(v for k,v in navy.items() if k.startswith('unconfirmed ')),

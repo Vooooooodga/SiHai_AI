@@ -133,9 +133,9 @@ class Replacement final {
     Plan plan_{};
     std::array<Charge, maxItems> approved_{};
     std::size_t count_{};
-    std::uint32_t submittedDay_{}, paidDay_{};
+    std::uint32_t submittedDay_{}, queuedDay_{}, paidDay_{}, completedDay_{};
+    std::optional<std::uint32_t> observedDay_{}, rosterDay_{};
     Id sequence_{}, command_{}, order_{}, posting_{}, ship_{};
-    bool joined_{};
 public:
     explicit Replacement(Mandate key) noexcept : mandate_(key) {}
     Replacement(const Replacement&) = delete;
@@ -153,6 +153,7 @@ struct QueueChange {
     Id request{}, dispatchedCommand{}, queue{}, returnedOrder{};
     std::span<const Id> before{}, after{};
     bool complete{};
+    std::optional<std::uint32_t> day{}; // actual insertion, not the next poll
 };
 
 // Read from one committed debit posting, independently tied to the execution.
@@ -162,6 +163,15 @@ struct Payment {
     Id session{}, request{}, command{}, queue{}, order{}, payer{}, posting{};
     std::optional<std::uint32_t> day{};
     std::span<const Charge> debits{};
+    bool complete{};
+};
+
+// Read the original formation's fleet separately from the ship's assignment.
+// Members are generation-aware live ship keys, never design ids or orders.
+struct Roster {
+    Id session{}, country{}, formation{}, fleet{};
+    std::optional<std::uint32_t> day{};
+    std::span<const Id> members{};
     bool complete{};
 };
 
@@ -177,6 +187,10 @@ struct Receipt {
     std::optional<Payment> payment{};
     Id completedOrder{}, ship{}, shipDesign{}, shipOwner{}, shipController{}, assignedFleet{};
     bool completed{}, rosterConfirmed{};
+    // Absolute game days within mandate.session. Day zero is valid. No
+    // fallback to the host clock or to the date of an unrelated event.
+    std::optional<std::uint32_t> observedDay{}, completionDay{};
+    std::optional<Roster> roster{};
 };
 enum class Stage { unrelated, unverified, conflicting, queued, paid, built, joined };
 } // namespace sihai::navy

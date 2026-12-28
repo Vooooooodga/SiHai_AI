@@ -292,12 +292,14 @@ def stage(game,ws,dest,political=False,dpe_fix=False,residence=None,trace_diplom
     entries[campaign]=viable(entries[campaign].decode(),ws/WORKSHOP['Stellar']).encode()
     from prepare_stellar90 import apply_naval_inputs
     apply_naval_inputs(entries)
-    from prepare_market133 import MARKET, NAVAL, prepare as market, ship_market
-    for path, generate in ((MARKET, market), (NAVAL, ship_market)):
+    from prepare_market133 import MARKET, NAVAL, RESERVE_CORE, prepare as market, ship_market
+    core = entries['mod/sihai/'+RESERVE_CORE].decode('utf-8-sig')
+    for path in (MARKET, NAVAL):
         providers = [name for name in entries if name.endswith('/'+path)]
         need(providers == ['mod/local_'+WORKSHOP['Stellar']+'/'+path] and path not in mask,
              '请复核市场脚本来源 '+path)
-        mask[path] = generate(ws/WORKSHOP['Stellar'])
+        stellar_root = ws/WORKSHOP['Stellar']
+        mask[path] = market(stellar_root) if path == MARKET else ship_market(stellar_root, core)
     if not political:
         from prepare_war94 import STOCK, stock_fallback
         mask[STOCK]=stock_fallback(game)

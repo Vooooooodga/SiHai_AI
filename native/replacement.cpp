@@ -50,7 +50,7 @@ bool distinct(std::span<const Row> rows, Key field) noexcept {
 // item must restore the entire old sequence, with no reuse or duplicates.
 Stage checkInsertion(const Receipt& r) noexcept {
     const auto& change = *r.insertion;
-    if (!change.complete || !change.request || !change.dispatchedCommand ||
+    if (!change.complete || !change.day || !change.request || !change.dispatchedCommand ||
         !change.queue || !change.returnedOrder || change.after.size() > maxItems ||
         change.before.size() >= maxItems) return Stage::unverified;
     if (change.request != r.request || change.dispatchedCommand != r.command ||
@@ -70,7 +70,7 @@ Stage checkInsertion(const Receipt& r) noexcept {
     return read == change.before.size() ? Stage::queued : Stage::conflicting;
 }
 
-Stage checkPayment(const Receipt& r, std::uint32_t submitted,
+Stage checkPayment(const Receipt& r, std::uint32_t queued,
                    std::span<const Charge> approved) noexcept {
     const auto& p = *r.payment;
     if (!p.complete || !p.session || !p.request || !p.command || !p.queue ||
@@ -78,13 +78,35 @@ Stage checkPayment(const Receipt& r, std::uint32_t submitted,
         p.debits.size() > maxItems) return Stage::unverified;
     if (p.session != r.mandate.session || p.request != r.request || p.command != r.command ||
         p.queue != r.actual.constructionQueue || p.order != r.order || p.payer != r.payer ||
-        *p.day < submitted || *p.day - r.mandate.issued >= budgetDays ||
+        *p.day < queued || *p.day > *r.observedDay || *p.day - r.mandate.issued >= budgetDays ||
         p.debits.size() != approved.size() || !distinct(p.debits, &Charge::resource))
         return Stage::conflicting;
     for (const auto& debit : p.debits)
         if (std::find(approved.begin(), approved.end(), debit) == approved.end())
             return Stage::conflicting;
     return Stage::paid;
+}
+
+Stage checkRoster(const Receipt& r) noexcept {
+    if (!r.roster || !r.assignedFleet) return Stage::unverified;
+    const auto& home = *r.roster;
+    if (!home.complete || !home.day || !home.session || !home.country ||
+        !home.formation || !home.fleet || home.members.size() > maxItems)
+        return Stage::unverified;
+    if (home.session != r.mandate.session || home.country != r.mandate.country ||
+        home.formation != r.mandate.formation || home.fleet != r.mandate.fleet ||
+        r.assignedFleet != home.fleet || *home.day < *r.completionDay ||
+        *home.day > *r.observedDay) return Stage::conflicting;
+    bool present = false;
+    for (std::size_t i = 0; i < home.members.size(); ++i) {
+        const auto member = home.members[i];
+        if (!member) return Stage::unverified;
+        const auto earlier = home.members.first(i);
+        if (std::find(earlier.begin(), earlier.end(), member) != earlier.end())
+            return Stage::conflicting;
+        present |= member == r.ship;
+    }
+    return present ? Stage::joined : Stage::conflicting;
 }
 }
 
@@ -166,38 +188,51 @@ Stage Replacement::receiptStage(const Receipt& r) noexcept {
     if (!request_ || request_ != r.request || mandate_ != r.mandate) return Stage::unrelated;
     if (!r.sequence || r.sequence <= sequence_) return Stage::unverified;
     sequence_ = r.sequence; // even an incomplete observation supersedes older ones
-    if (!r.command || !r.order) return Stage::unverified;
+    if (!r.observedDay || !r.command || !r.order) return Stage::unverified;
+    if (*r.observedDay < submittedDay_ || (observedDay_ && *r.observedDay < *observedDay_))
+        return Stage::conflicting;
     if (r.actual != plan_ || r.payer != mandate_.country || r.orderFleet != mandate_.fleet ||
         (command_ && command_ != r.command) || (order_ && order_ != r.order))
         return Stage::conflicting;
     if (!order_ && !r.insertion) return Stage::unverified;
+    auto queued = queuedDay_;
     if (r.insertion) {
         const Stage verified = checkInsertion(r);
         if (verified != Stage::queued) return verified;
+        queued = *r.insertion->day;
+        if (queued < submittedDay_ || queued > *r.observedDay ||
+            queued - mandate_.issued >= budgetDays || (order_ && queued != queuedDay_))
+            return Stage::conflicting;
     }
     if (r.payment) {
-        const Stage verified = checkPayment(r, submittedDay_, {approved_.data(), count_});
+        const Stage verified = checkPayment(r, queued, {approved_.data(), count_});
         if (verified != Stage::paid) return verified;
         if (posting_ && (posting_ != r.payment->posting || paidDay_ != *r.payment->day))
             return Stage::conflicting;
     } else if (posting_ || r.completed) return Stage::unverified;
 
-    if (!r.completed && (ship_ || r.completedOrder || r.ship || r.shipDesign ||
-                         r.shipOwner || r.shipController || r.rosterConfirmed || r.assignedFleet))
+    if (!r.completed && (ship_ || r.completionDay || r.completedOrder || r.ship || r.shipDesign ||
+                         r.shipOwner || r.shipController || r.rosterConfirmed || r.assignedFleet || r.roster))
         return Stage::conflicting;
     if (r.completed) {
-        if (!r.completedOrder || !r.ship || !r.shipDesign || !r.shipOwner || !r.shipController)
+        if (!r.completionDay || !r.completedOrder || !r.ship || !r.shipDesign || !r.shipOwner || !r.shipController)
             return Stage::unverified;
-        if (r.completedOrder != r.order || r.shipDesign != mandate_.design ||
+        // Construction and delivery may outlive the 90-day purchase grant.
+        if (*r.completionDay < *r.payment->day || *r.completionDay > *r.observedDay ||
+            r.completedOrder != r.order || r.shipDesign != mandate_.design ||
             r.shipOwner != mandate_.country || r.shipController != mandate_.country ||
-            (ship_ && r.ship != ship_)) return Stage::conflicting;
-        if (r.rosterConfirmed && !r.assignedFleet) return Stage::unverified;
-        if ((r.assignedFleet && r.assignedFleet != mandate_.fleet) ||
-            (!r.rosterConfirmed && (r.assignedFleet || joined_)))
+            (ship_ && (r.ship != ship_ || *r.completionDay != completedDay_)))
             return Stage::conflicting;
+        if (r.rosterConfirmed) {
+            const Stage verified = checkRoster(r);
+            if (verified != Stage::joined) return verified;
+            if (rosterDay_ && *r.roster->day < *rosterDay_) return Stage::conflicting;
+        } else if (r.roster || rosterDay_) return Stage::conflicting;
     }
 
     // A malformed later stage must not establish any of the order identities.
+    observedDay_ = r.observedDay;
+    queuedDay_ = queued;
     command_ = r.command;
     order_ = r.order;
     if (!r.payment) return Stage::queued;
@@ -205,7 +240,9 @@ Stage Replacement::receiptStage(const Receipt& r) noexcept {
     paidDay_ = *r.payment->day;
     if (!r.completed) return Stage::paid;
     ship_ = r.ship;
-    joined_ = r.rosterConfirmed;
-    return joined_ ? Stage::joined : Stage::built;
+    completedDay_ = *r.completionDay;
+    if (!r.rosterConfirmed) return Stage::built;
+    rosterDay_ = r.roster->day;
+    return Stage::joined;
 }
 } // namespace sihai::navy

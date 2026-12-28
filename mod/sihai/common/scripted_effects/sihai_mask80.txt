@@ -84,7 +84,26 @@ sh_mask80_prepare = {
                 }
             }
         }
+        # Binding a partner removes the domestic stock allowance. Check
+        # the resulting mandate before recording an order or a cooldown.
         if = {
+            limit = {
+                used_naval_capacity_percent < 0.85
+                has_country_flag = sh_aim31_home
+                has_country_flag = sh_mask88_intent
+                timed_flag_days_left = { flag = sh_mask88_intent value > 180 }
+                any_neighbor_country = {
+                    prev = { has_country_flag = sh_mask88_contact@prev }
+                    sh_mask88_public = yes
+                }
+            }
+            set_timed_country_flag = { flag = sh_mask88_bound days = 180 }
+        }
+        if = {
+            limit = { has_country_flag = sh_mask88_bound sh_mask99_surplus = no }
+            log = "SIHAI115 PREP reserves"
+        }
+        else_if = {
             limit = {
                 used_naval_capacity_percent < 0.85
                 sh_mask80_route = yes
@@ -120,15 +139,7 @@ sh_mask80_prepare = {
                 log = "SIHAI106 MASK existing fleet only"
             }
             else_if = {
-                limit = {
-                    has_country_flag = sh_aim31_home
-                    has_country_flag = sh_mask88_intent
-                    any_neighbor_country = {
-                        prev = { has_country_flag = sh_mask88_contact@prev }
-                        sh_mask88_public = yes
-                    }
-                }
-                set_timed_country_flag = { flag = sh_mask88_bound days = 180 }
+                limit = { has_country_flag = sh_mask88_bound }
                 log = "SIHAI88 MASK deferred domestic approved"
             }
             else_if = {
@@ -140,6 +151,11 @@ sh_mask80_prepare = {
                 if = { limit = { sh_mask80_stellar = yes } log = "SIHAI128 PREP eligible_at_open" }
                 else = { log = "SIHAI128 PREP inactive_at_open" }
             }
+        }
+        # A rejected bid leaves the original proposal and reserve plan intact.
+        else_if = {
+            limit = { has_country_flag = sh_mask88_bound }
+            remove_country_flag = sh_mask88_bound
         }
     }
     # Anonymous first unmet condition. Only on an actual assessment.

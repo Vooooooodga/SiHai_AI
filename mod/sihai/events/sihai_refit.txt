@@ -83,6 +83,8 @@ country_event = {
             # A long-build observation from an interrupted campaign must not
             # attach to a later loss even if the war-entry callback was missed.
             remove_country_flag = sh_refit28_watch
+            remove_country_flag = sh156_accept
+            remove_country_flag = sh156_pending
             remove_country_flag = sh_refit68_fielded
             # A recent earlier review may have ended early. Replace its entire
             # single-hull record. Never aggregate casualties into an enemy score.
@@ -425,6 +427,9 @@ ship_event = {
                     OR = {
                         has_country_flag = sh_refit28_build
                         has_country_flag = sh_refit28_watch
+                        # The first national launch closes both flags above.
+                        # The original family timer still caps local admission.
+                        AND = { has_country_flag = sh156_accept has_country_flag = sh_refit64_typed }
                     }
                     NOT = { has_country_flag = sh_refit28_launch }
                     is_at_war = no
@@ -495,22 +500,26 @@ ship_event = {
                     limit = { has_country_flag = sh_refit64_typed has_country_flag = sh_refit28_watch }
                     log = "SIHAI REFIT same family launched after priority without order attribution country=[This.GetName] hull=[Root.GetName]"
                 }
-                else = { log = "SIHAI REFIT launch outside priority or untyped legacy review country=[This.GetName] hull=[Root.GetName]" }
-                # The original queue may already have assigned this hull.
-                # Give it ten days. Keep only dated markers across ticks.
+                else_if = {
+                    limit = { OR = { has_country_flag = sh_refit28_build has_country_flag = sh_refit28_watch } }
+                    log = "SIHAI REFIT launch outside priority or untyped legacy review country=[This.GetName] hull=[Root.GetName]"
+                }
+                # Count national production once, even when the first ship
+                # belongs elsewhere. Only a local candidate uses the handoff.
+                remove_country_flag = sh_refit28_build
+                remove_country_flag = sh_refit28_watch
                 if = {
                     limit = {
                         has_country_flag = sh156_accept
-                        has_country_flag = sh_refit28_watch
                         has_country_flag = sh_refit64_typed
                         is_at_war = no
+                        sh156_join_candidate = yes
                     }
                     remove_country_flag = sh156_accept
                     set_timed_country_flag = { flag = sh156_pending days = 15 }
                     set_timed_country_flag = { flag = sh156_new@root days = 44 }
                     root = { set_timed_ship_flag = { flag = sh156_new@root.owner days = 44 } }
-                    # Observe every eligible delivery, but do not redirect a
-                    # fleet that was already assigned and later became idle.
+                    # A direct arrival can be confirmed but never redirected.
                     root.fleet = {
                         if = {
                             limit = { sh156_launch_free = yes }
@@ -520,8 +529,6 @@ ship_event = {
                     country_event = { id = sihaiwater.7156 days = 10 }
                     log = "SIHAI156 JOIN delivery country=[This.GetName] hull=[Root.GetName]"
                 }
-                remove_country_flag = sh_refit28_build
-                remove_country_flag = sh_refit28_watch
             }
         }
     }

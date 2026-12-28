@@ -31,6 +31,7 @@ country_event = {
         remove_country_flag = sh166_hidden
         remove_country_flag = sh166_expansion
         remove_country_flag = sh166_deadline
+        remove_country_flag = sh166_last_lot
         # Preserve a verified alert delivered between annual reviews.
         # A report may not draw another target or renew its own evidence.
         if = { limit = { is_same_value = from sh166_alert_live = no } sh166_assess = yes }
@@ -72,6 +73,8 @@ country_event = {
                 else = {
                     set_timed_country_flag = { flag = sh166_save days = 390 }
                     set_timed_country_flag = { flag = sh166_deadline days = 360 }
+                    # One paid fill per mandate, leaving a full monthly review.
+                    set_timed_country_flag = { flag = sh166_last_lot days = 325 }
                     if = {
                         limit = { sh_mode30_civil = no sh166_edge_gap = yes }
                         log = "SIHAI166 GAP country=[Root.GetName]"

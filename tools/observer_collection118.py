@@ -242,6 +242,40 @@ ship_event = {
 ''',encoding='utf-8')
 
 
+def trace_reserve_lot(mod, text):
+    """One first unmet selection condition, before any inventory changes."""
+    from prepare_market133 import RESERVE_CORE, RESERVE_PROBE, reserve_lot, reserve_terms
+    from prepare_reserve166 import reserve_targets
+    targets = reserve_targets((mod/RESERVE_CORE).read_text(encoding='utf-8-sig'))
+    need(text.count(RESERVE_PROBE) == 1 and text.count(reserve_lot(targets)) == 1,
+         'Review single paid reserve decision')
+    # A different bid may still make a purchase. Never attribute it to
+    # the reserve. A skipped market call produces no observation at all.
+    parts = [''' if = {
+  limit = {
+   is_same_value = root
+   has_country_flag = sh166_save
+   sh166_ready = no
+   NAND = { is_variable_set = sh142_bid check_variable = { which = sh142_bid value = 10 } }
+  }''']
+    for key, term in reserve_terms(targets):
+        if key in ('saving', 'stock'):
+            continue
+        arm = 'if' if len(parts) == 1 else 'else_if'
+        parts.append(f'''  {arm} = {{
+   limit = {{ NOT = {{ {term} }} }}
+   log = "SIHAI142 NAVY blocked {key} country=[Root.GetName]"
+  }}''')
+    parts.append('''  else_if = {
+   limit = { has_country_flag = sh142_supply_rest }
+   log = "SIHAI142 NAVY blocked cooldown country=[Root.GetName]"
+  }
+  else = { log = "SIHAI142 NAVY blocked market country=[Root.GetName]" }
+ }
+''')
+    return text.replace(RESERVE_PROBE, '\n'.join(parts))
+
+
 def trace_market(mod):
     # Count the live ticket at the actual purchase call. Exclude markers
     # from other months and separate normal priority from a missed request.
@@ -300,9 +334,9 @@ def trace_market(mod):
     # Count attempts in the existing monthly slot. The player package
     # does not log the identity of a participant's secret programme.
     naval = mod/NAVAL
-    text = naval.read_text(encoding='utf-8')
+    text = trace_reserve_lot(mod, naval.read_text(encoding='utf-8'))
     tail = '  clear_variable = sh142_bid\n'
-    reasons = ('refit', 'muster', 'warning', 'truce', 'secret', 'alarm', 'intel', 'preflight','recovery')
+    reasons = ('refit', 'muster', 'warning', 'truce', 'secret', 'alarm', 'intel', 'preflight','recovery','reserve')
     need(text.count(tail) == 1 and text.count('SIHAI142 NAVY reason ') == len(reasons),
          'Review single naval purchase decision')
     for why in reasons:
@@ -355,7 +389,17 @@ def trace_market(mod):
     for good in ('alloys','food','minerals'):
         receipt = 'log = "SIHAI142 NAVY paid '+good+r' country=\\[Root.GetName]"'
         need(text.count(receipt)==1, 'Missing paid receipt for '+good)
-        traces = []
+        # Both stock deltas already matched in this exact purchase. A filled
+        # reserve still needs to pass the next independent monthly review.
+        traces = [r'''
+    if = {
+     limit = { check_variable = { which = sh142_bid value = 10 } }
+     if = {
+      limit = { sh166_ready = yes }
+      log = "SIHAI142 NAVY reserve reached country=\\[Root.GetName]"
+     }
+     else = { log = "SIHAI142 NAVY reserve short country=\\[Root.GetName]" }
+    }''']
         for bid, kind, stamp, ttl in ((2,'muster','sh_w30_target',150), (4,'truce','sh_arm43_chosen',120),
                                       (8,'preflight','sh_w142_review',190)):
             target = 'root = { has_country_flag = '+stamp+'@prev }'
@@ -414,6 +458,14 @@ def trace_market(mod):
   }
   if = {
    limit = { NOT = { check_variable = { which = stellarai_market_strategic_done value = 1 } } }
+   if = {
+    limit = { check_variable = { which = sh142_bid value = 10 } }
+    if = {
+     limit = { is_variable_set = sh142_old_trade }
+     log = "SIHAI142 NAVY reserve no_deal country=[Root.GetName]"
+    }
+    else = { log = "SIHAI142 NAVY reserve no_snapshot country=[Root.GetName]" }
+   }
    if = {
     limit = { is_variable_set = sh142_old_trade }
     log = "SIHAI142 NAVY waiting no_deal country=[Root.GetName]"

@@ -51,7 +51,7 @@ def surface(scripts):
 
 
 def bound_flag_uses(scripts, writes, reads):
-    """Follow the specific direct calls which replaced inline @prev accesses.
+    """Follow direct calls which replaced inline @prev or @root accesses.
 
     Keep all historical requirements. A different actual argument, absent
     call site, or missing operation in the callee must still fail comparison.
@@ -61,20 +61,23 @@ def bound_flag_uses(scripts, writes, reads):
                    if d == 0 and k == name]
         return matches[0] if len(matches) == 1 else ''
 
-    def bind(caller, callee, template, arg):
+    def bind(caller, callee, template, arg, peer='prev'):
         calls = [v for k,v,_ in blocks(caller) if k == callee]
-        if not any(re.findall(r'\b'+arg+r'\s*=\s*([\w@$.]+)',v)==['prev'] for v in calls):
+        if not any(re.findall(r'\b'+arg+r'\s*=\s*([\w@$.]+)',v)==[peer] for v in calls):
             return
         for op,scope,key in FLAGS.findall(template):
             suffix = '@$'+arg+'$'
             if not key.endswith(suffix):
                 continue
-            actual = key[:-len(suffix)]+'@prev'
+            actual = key[:-len(suffix)]+'@'+peer
             if op == 'set':
                 writes.add((scope,actual))
             else:
                 reads.add((op,scope,actual))
 
+    refit='scripted_triggers/sihai_refit'
+    bind(body(refit,'sh156_home'),'sh156_home_for',
+         body(refit,'sh156_home_for'),'COUNTRY',peer='root')
     trend='scripted_triggers/sihai_trend'
     choice=body('scripted_effects/sihai_trend','sh_trend_defence')
     if re.search(r'\bsh159_front\s*=\s*\{\s*DAYS\s*=\s*55\s*\}',choice):
