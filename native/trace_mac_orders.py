@@ -1,0 +1,269 @@
+"""Read-only call-path check for Stellaris 4.6.2 (9281), Mac arm64.
+
+Checks the actual installed file, never a running process. Does not load code,
+call the game, print positions, or infer that a call happened in a campaign.
+"""
+import argparse
+import bisect
+import mmap
+import struct
+from functools import lru_cache
+from pathlib import Path
+from uuid import UUID
+
+
+def need(ok, why):
+    if not ok:
+        raise ValueError(why)
+
+
+def one(items, label):
+    items = set(items)
+    need(len(items) == 1, f"{label}: {len(items)} candidates")
+    return items.pop()
+
+
+class FleetImage:
+    def __init__(self, image):
+        self.image = image
+        magic, count = struct.unpack_from(">II", image)
+        need(magic == 0xCAFEBABE and count <= 8, "expected universal binary")
+        self.base, size = one(
+            ((off, n) for i in range(count)
+             for cpu, _, off, n, _ in [struct.unpack_from(">5I", image, 8 + i * 20)]
+             if cpu == 0x0100000C), "arm64 slice")
+        need(self.base + size <= len(image) and self.word(0) == 0xFEEDFACF, "truncated image")
+        cursor = 32
+        starts = None
+        build = None
+        self.sections = {}
+        for _ in range(self.word(16)):
+            tag, length = self.word(cursor), self.word(cursor+4)
+            need(length >= 8 and cursor + length <= size, "load command")
+            if tag == 0x19:  # LC_SEGMENT_64
+                for i in range(self.word(cursor+64)):
+                    offset = self.base + cursor + 72 + 80*i
+                    name, seg, _, n, pos = struct.unpack_from("<16s16sQQI", image, offset)
+                    self.sections[seg.strip(b"\0"), name.strip(b"\0")] = (pos, pos+n)
+            if tag == 0x1B:
+                p = self.base + cursor + 8
+                build = UUID(bytes=image[p:p+16])
+            if tag == 0x26:
+                starts = (self.word(cursor+8), self.word(cursor+12))
+            cursor += length
+        need(str(build) == "7187791d-5227-3b7c-a4d1-e39760ed1da2", "different game build")
+        need(starts and sum(starts) <= size, "function boundaries unavailable")
+        self.lo, self.hi = self.sections[b"__TEXT", b"__text"]
+        self.data = self.sections[b"__DATA_CONST", b"__const"]
+        self.functions = []
+        previous = value = shift = 0
+        for i in range(starts[0], sum(starts)):
+            byte = image[self.base+i]
+            value |= (byte & 127) << shift
+            if byte >= 128:
+                shift += 7
+                need(shift <= 35, "invalid function boundary")
+            elif value:
+                previous += value
+                self.functions.append(previous)
+                value = shift = 0
+            else:
+                break
+        self.entries = set(self.functions)
+
+    def word(self, pos):
+        return struct.unpack_from("<I", self.image, self.base + pos)[0]
+
+    def locations(self, pattern, bounds):
+        start, stop = bounds
+        p = self.base + start
+        while True:
+            p = self.image.find(pattern, p, self.base+stop)
+            if p < 0:
+                return
+            yield p-self.base
+            p += 1
+
+    def references(self, value):
+        # This build uses image-relative chained pointers. Count aligned
+        # references only in the immutable metadata section.
+        return (p for p in self.locations(struct.pack("<I", value), self.data)
+                if p % 8 == 0 and self.word(p+4) & 0x8000000F == 0)
+
+    @lru_cache(None)
+    def table(self, name):
+        where = self.sections[b"__TEXT", b"__const"]
+        string = one(self.locations(name.encode()+b"\0", where), name)
+        typeinfo = one(self.references(string), name + " RTTI") - 8
+        return one((p+8 for p in self.references(typeinfo)
+                    if self.word(p-8) == self.word(p-4) == 0
+                    and self.word(p+8) in self.entries), name + " primary table")
+
+    def method(self, name, slot):
+        entry = self.word(self.table(name) + slot*8)
+        need(entry in self.entries, name + " method")
+        return entry
+
+    @lru_cache(None)
+    def scan(self, entry):
+        # Keep direct local branches and adjacent page-relative references.
+        # Unresolved indirect calls stay unknown.
+        if entry not in self.entries:
+            return (), frozenset()
+        stop = self.functions[bisect.bisect_right(self.functions, entry)]
+        pages, refs, edges = {}, set(), []
+        for p in range(entry, stop, 4):
+            w = self.word(p)
+            if w & 0x7c000000 == 0x14000000:
+                dest = p + ((w & 0x1ffffff) - (w & 0x2000000)) * 4
+                if dest in self.entries and dest != entry:
+                    edges.append(dest)
+            dst, src = w & 31, w >> 5 & 31
+            if w & 0x9f000000 == 0x90000000:
+                delta = (w >> 3 & 0x1ffffc) | (w >> 29 & 3)
+                delta -= 0x200000 if delta & 0x100000 else 0
+                pages[dst] = ((p & ~4095) + delta * 4096, p)
+            elif w & 0xffc00000 == 0x91000000 and src in pages:
+                base, last = pages[src]
+                if p-last <= 24:
+                    value = base + (w >> 10 & 4095)
+                    refs.add(value)
+                    pages[dst] = value, p
+                else:
+                    pages.pop(dst, None)
+            elif w & 0x7c000000 == 0x14000000:
+                pages.clear()
+            else:
+                pages.pop(dst, None)
+        return tuple(edges), frozenset(refs)
+
+    def edges(self, entry):
+        return self.scan(entry)[0]
+
+    def has_type(self, entry, name):
+        # Two constructor arms may share the final address-point adjustment.
+        table = self.table(name)
+        return bool({table, table-16} & self.scan(entry)[1])
+
+    def mentions(self, entry, token):
+        bounds = self.sections[b"__TEXT", b"__cstring"]
+        return any(pos in self.scan(entry)[1]
+                   for pos in self.locations(token.encode()+b"\0", bounds))
+
+    def functions_of_size(self, low, high):
+        return (p for p, q in zip(self.functions, self.functions[1:])
+                if self.lo <= p < self.hi and low <= (q-p)//4 <= high)
+
+    def accesses(self, entry, op, scale, register=None):
+        # Compare field uses in the same build, without assuming object offsets.
+        stop = self.functions[bisect.bisect_right(self.functions, entry)]
+        return {(w >> 10 & 4095) * scale for p in range(entry, stop, 4)
+                for w in (self.word(p),) if w >> 22 == op >> 22
+                and (register is None or w & 31 == register)}
+
+
+def crosscheck_dispatch(g, button, handoff):
+    # Corroborate the pending command vector against CCountryAI's destructor.
+    destructor = one(g.edges(g.method("10CCountryAI", 0)), "country AI destructor")
+    need(g.has_type(destructor, "9CPdxArrayIP8CCommandiE"), "country command array")
+    length = one(g.accesses(handoff, 0xb9400000, 4, 1)
+                 & g.accesses(destructor, 0xb9000000, 4, 31), "pending length")
+    container = one({n for n in g.accesses(handoff, 0x91000000, 1, 0)
+                     if n + 20 == length and n in g.accesses(destructor, 0xf9000000, 8)},
+                    "command vector")
+    dispatcher = g.edges(button)[-1]
+    drain = one((x for x in g.functions_of_size(16, 32)
+                 if length in g.accesses(x, 0xb9400000, 4)
+                 and length in g.accesses(x, 0xb9000000, 4, 31)
+                 and container + 8 in g.accesses(x, 0xf9400000, 8)
+                 and g.edges(x) == (dispatcher,)), "command batch")
+    batch = one((x for x in g.functions_of_size(110, 160) if drain in g.edges(x)),
+                "country iteration")
+    one((x for x in g.functions_of_size(1100, 1400)
+         if batch in g.edges(x) and g.mentions(x, "It is a new day: ")), "game tick")
+    print("Game tick -> country batch -> same dispatcher as the fleet button.")
+
+
+def trace(g):
+    reinforce = "22CReinforceFleetCommand"
+    queue = "27CAddBuildableToQueueCommand"
+    ship = "14CBuildableShip"
+    replacement = "27CBuildableShipReinforcement"
+    button = g.method("27CFleetActionReinforceButton", 5)
+    check, execute = (g.method(reinforce, i) for i in (9, 10))
+    click = g.edges(button)
+    need(check in click and g.has_type(button, reinforce), "reinforce button / command")
+    create = one((x for x in click[:click.index(check)] if g.has_type(x, reinforce)),
+                 "reinforce creation")
+    need(create != check, "construction and checking are distinct")
+    need(g.has_type(execute, "9CPdxArrayI19SFleetReinforcementiE"), "reinforcement list")
+    plans = [y for x in set(g.edges(check)) & set(g.edges(execute))
+             for y in g.edges(x) if g.mentions(y, "FLEET_REINFORCE_CANNOT_AFFORD")
+             and g.mentions(y, "FLEET_REINFORCE_NO_SHIPYARD")]
+    plan = one(plans, "shared fleet evaluation")
+    need(g.has_type(plan, "9CPdxArrayI20CFleetTemplateDesigniE"), "template designs")
+    print("Fleet button -> CReinforceFleetCommand. Check and execution share template evaluation.")
+    qcheck = g.method(queue, 9)
+    qexec = g.method(queue, 10)
+    target = one(g.edges(qexec), "queue execution forwarding")
+    need(g.mentions(target, "CAddBuildableToQueueCommand id %u adding %s"), "add to queue")
+    edges = g.edges(execute)
+    positions = [i for i, x in enumerate(edges) if x == qcheck]
+    need(positions and all(0 < i < len(edges)-1 and edges[i+1] == target for i in positions),
+         "queue check and execution")
+    build = one((edges[i-1] for i in positions), "reinforcement queue constructor")
+    need(g.has_type(build, queue), "queue type")
+    make = one((x for x in g.edges(build) if g.has_type(x, replacement)),
+               "reinforcement item")
+    need(make in g.edges(plan) and g.has_type(make, "37CBuildableFederationShipReinforcement"),
+         "fleet plan and federation distinction")
+    print("Execution handles a list. Queue command checks precede insertion at",
+          len(positions), "static sites. Normal and federation reinforcements are distinct.")
+
+    minister = g.method("19CAIInteriorMinister", 7)
+    evaluate = one((y for x in g.edges(minister) for y in g.edges(x)
+                    if make in g.edges(y)), "AI reinforcement evaluation")
+    choose = one((x for x in g.edges(evaluate) if g.mentions(x, "QUEUE_DISABLED")),
+                 "AI queue availability")
+    need(choose in g.edges(plan), "shared availability check")
+    add = one((x for x in g.edges(qcheck) if g.mentions(x, "CONSTRUCTION_NOT_OWNER")),
+              "owner check")
+    issue = one((x for x in g.edges(evaluate)
+                 if any(add in g.edges(y) for y in g.edges(x))), "AI order path")
+    plain = one((x for x in g.edges(issue) if g.has_type(x, queue)
+                 and any(g.has_type(y, ship) for y in g.edges(x))), "AI ship constructor")
+    normal = one((x for x in g.edges(plain) if g.has_type(x, ship)), "ordinary item")
+    need(plain != build and make not in g.edges(plain) and normal in g.edges(evaluate),
+         "ship constructors must differ")
+    print("CAIInteriorMinister reaches the reinforcement evaluator and a separate ordinary ship order.")
+    screen = one((x for x in g.edges(issue) if add in g.edges(x)), "AI order check")
+    country = g.method("10CCountryAI", 10)
+    handoff = one(set(g.edges(country)) & set(g.edges(screen)) & set(g.edges(issue)),
+                  "AI handoff")
+    strategy = one((x for x in g.edges(issue) if g.has_type(x, "21CAIAddStrategyCommand")),
+                   "separate strategy command")
+    need(g.edges(issue).index(plain) < g.edges(issue).index(screen) <
+         g.edges(issue).index(strategy) < g.edges(issue).index(handoff),
+         "construction and strategy calls in unexpected order")
+    need(choose in g.edges(add) and g.edges(screen).index(add) < g.edges(screen).index(handoff),
+         "order eligibility and queue conditions")
+    need(g.has_type(g.method(queue, 13), queue), "command copy")
+    need(check not in g.edges(issue) and execute not in g.edges(issue), "unexpected direct call")
+    print("Shared eligibility check and AI command path. CAIAddStrategyCommand is separate.")
+    crosscheck_dispatch(g, button, handoff)
+    print("Static evidence only. No game command, payment or delivery observed.")
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("executable", type=Path)
+    args = parser.parse_args()
+    try:
+        with args.executable.open("rb") as f, mmap.mmap(f.fileno(), 0, access=mmap.ACCESS_READ) as image:
+            trace(FleetImage(image))
+    except (OSError, ValueError, IndexError, KeyError, struct.error) as error:
+        parser.exit(1, f"Unconfirmed: {error}\n")
+
+
+if __name__ == "__main__":
+    main()

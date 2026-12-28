@@ -59,6 +59,16 @@ struct Policy {
     Id uniqueHome{};
 };
 
+// Exact paid item offered for *this* vacancy by the fleet planner.
+// Ordinary ships, even of the same design, have no return-to-template proof.
+enum class Item { unknown, ordinaryShip, reinforcement, federation, community };
+struct Plan {
+    Item item{};
+    Id country{}, formation{}, design{}, yard{}, constructionQueue{};
+    std::uint32_t quantity{};
+    bool operator==(const Plan&) const = default;
+};
+
 // A view must be from the current tick and cease to be used before submitting.
 // Unconfirmed values cannot authorize an order. Do not reconstruct missing
 // queues, prices, permissions or country ids from a log, a name or a save.
@@ -69,6 +79,7 @@ struct Review {
     bool singlePlayer{}, nonIronman{}, computerControlled{}, ordinaryIndependent{};
     bool peacetime{}, noEmergency{};
     Policy policy{};
+    Plan plan{};
     bool ordinaryMilitaryFleet{}, underCommandLimit{}, navalRoom{};
     bool yardAvailable{}, engineAllows{}, completeRoster{}, completeCosts{};
     bool previousAttemptExcluded{};  // including a load within this mandate
@@ -79,23 +90,24 @@ struct Review {
 enum class Result {
     noMandate, oldMandate, wrongActor, interrupted, unsuitable, insufficientEvidence,
     noVacancy, ambiguous, inProgress, noFunds, unavailable, ready,
-    duplicate, wrongContext, declined, submitted, unknown
+    duplicate, wrongContext, declined, aiPending, unknown
 };
 
 [[nodiscard]] Result assess(const Mandate&, const Review&) noexcept;
 
-// The game-facing implementation must compare the mandate and live objects
-// again, consume the single-use grant durably and use the normal, paid
-// reinforce command. Only that implementation can certify submission.
-enum class Send { unknown, declined, submitted };
+// Only confirmed retention by the AI command queue counts as pending.
+// A call return or a debug print before construction insertion is insufficient.
+enum class Send { unknown, declined, aiPending };
 struct Submission {
     Send state{};
-    Id command{}; // an engine-confirmed request identity, not a country or a day
+    Id request{}; // host correlation for retained command, not an engine order id
 };
 struct Host {
     virtual bool ownerThread() const noexcept = 0;
     virtual Review read(const Mandate&) noexcept = 0;
-    virtual Submission submitOnce(const Mandate&, std::uint32_t day) noexcept = 0;
+    // Recheck live eligibility, price, AI budget, reservation and target.
+    // Consume the grant durably before handing off. No bulk/player dispatch.
+    virtual Submission submitOnce(const Mandate&, std::uint32_t day, const Plan&) noexcept = 0;
 protected:
     ~Host() = default;
 };
@@ -106,23 +118,25 @@ enum class Stage;
 class Replacement final {
     Mandate mandate_;
     bool spent_{};
-    Id command_{};
+    Id request_{};
+    Plan plan_{};
+    Id command_{}, order_{}, ship_{};
 public:
     explicit Replacement(Mandate key) noexcept : mandate_(key) {}
     Replacement(const Replacement&) = delete;
     Replacement& operator=(const Replacement&) = delete;
     [[nodiscard]] Result tryOnce(Host&) noexcept;
-    [[nodiscard]] Stage receiptStage(const Receipt&) const noexcept;
+    [[nodiscard]] Stage receiptStage(const Receipt&) noexcept;
 };
 
-// Only direct, linked callbacks qualify. A simultaneous change to national
-// stocks or another completion of the same hull family is not a receipt.
+// Each receipt is a cumulative view of one linked order, on the owner thread.
+// The command's "adding" message occurs BEFORE the construction insertion.
 struct Receipt {
     Mandate mandate{};
-    Id command{}, order{}, yard{}, payer{}, orderDesign{}, orderFleet{};
+    Id request{}, command{}, order{}, payer{}, orderFleet{};
+    Plan actual{};
     Id ship{}, shipDesign{}, shipOwner{}, shipController{}, assignedFleet{};
-    std::uint32_t quantity{};
-    bool confirmedNewOrder{}, paymentSettled{}, completed{}, rosterConfirmed{};
+    bool confirmedNewOrder{}, queueReadback{}, paymentSettled{}, completed{}, rosterConfirmed{};
 };
-enum class Stage { unrelated, unverified, queued, paid, built, joined };
+enum class Stage { unrelated, unverified, conflicting, queued, paid, built, joined };
 } // namespace sihai::navy

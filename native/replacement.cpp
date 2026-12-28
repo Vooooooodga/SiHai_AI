@@ -82,6 +82,12 @@ Result assess(const Mandate& m, const Review& r) noexcept {
     if (!survivors) return Result::unsuitable;
     if (!one) return Result::noVacancy;
     if (!r.yardAvailable || !r.engineAllows) return Result::unavailable;
+    const auto& p = r.plan;
+    if (p.item == Item::unknown || !p.yard || !p.constructionQueue)
+        return Result::insufficientEvidence;
+    if (p.country != m.country) return Result::wrongActor;
+    if (p.item != Item::reinforcement || p.formation != m.formation ||
+        p.design != m.design || p.quantity != 1) return Result::unsuitable;
     if (!r.completeCosts || r.costs.empty() || r.costs.size() > maxItems ||
         !distinct(r.costs, &Cost::resource)) return Result::insufficientEvidence;
     bool paid = false;
@@ -105,21 +111,28 @@ Result Replacement::tryOnce(Host& host) noexcept {
         const auto why = assess(mandate_, view);
         if (why != Result::ready) return why;
         day = view.day;
+        plan_ = view.plan;
     }
-    const auto sent = host.submitOnce(mandate_, day);
+    const auto sent = host.submitOnce(mandate_, day, plan_);
     if (sent.state == Send::declined) return Result::declined;
-    if (sent.state != Send::submitted || !sent.command) return Result::unknown;
-    command_ = sent.command;
-    return Result::submitted;
+    if (sent.state != Send::aiPending || !sent.request) return Result::unknown;
+    request_ = sent.request;
+    return Result::aiPending;
 }
 
-Stage Replacement::receiptStage(const Receipt& r) const noexcept {
-    if (!command_ || command_ != r.command || mandate_ != r.mandate) return Stage::unrelated;
-    if (!r.confirmedNewOrder || !r.order || !r.yard || r.payer != mandate_.country ||
-        r.orderFleet != mandate_.fleet || r.orderDesign != mandate_.design || r.quantity != 1)
+Stage Replacement::receiptStage(const Receipt& r) noexcept {
+    if (!request_ || request_ != r.request || mandate_ != r.mandate) return Stage::unrelated;
+    if (!r.confirmedNewOrder || !r.queueReadback || !r.command || !r.order)
         return Stage::unverified;
+    if (r.actual != plan_ || r.payer != mandate_.country || r.orderFleet != mandate_.fleet ||
+        (command_ && command_ != r.command) || (order_ && order_ != r.order))
+        return Stage::conflicting;
+    command_ = r.command;
+    order_ = r.order;
     if (!r.paymentSettled) return Stage::queued;
-    if (!r.completed || !r.ship || r.shipDesign != mandate_.design) return Stage::paid;
+    if (!r.completed || !r.ship) return Stage::paid;
+    if (r.shipDesign != mandate_.design || (ship_ && r.ship != ship_)) return Stage::conflicting;
+    ship_ = r.ship;
     if (!r.rosterConfirmed || r.assignedFleet != mandate_.fleet ||
         r.shipOwner != mandate_.country || r.shipController != mandate_.country)
         return Stage::built;
