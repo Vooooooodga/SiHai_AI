@@ -1,4 +1,4 @@
-"""Stage a source-only addition to the Mac v1.2.0 AI module.
+"""Stage either the isolated AI trial or the six-module Mac stability build.
 
 Inputs stay read-only. Does not fetch, execute, install or load anything.
 Use the stock, unmodified Mac source directory from tom63001's c2954c5.
@@ -75,6 +75,8 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("source", type=Path)
     parser.add_argument("--out", type=Path, required=True)
+    parser.add_argument("--full-mt", action="store_true",
+                        help="Mac v1.2.0 stability changes only. Excludes all SiHai callbacks.")
     args = parser.parse_args()
     src = args.source.resolve(strict=True)
     output = args.out.resolve()
@@ -92,8 +94,23 @@ def main():
                 if file.is_symlink() or not file.is_file():
                     raise ValueError(f"Missing unlinked {file.name}")
                 parts[file.name] = file.read_bytes()
-        ai = "opt_mac_ai.cpp"
-        parts[ai] = extend(parts[ai].decode("utf-8")).encode("utf-8")
+        if args.full_mt:
+            from mt_full_lifetime import lifetime
+            from mt_full_render import render
+            from mt_full_scheduler import scheduler
+            lifetime(parts)
+            for module, transform in (("scheduler", scheduler), ("render", render)):
+                name = f"opt_mac_{module}.cpp"
+                parts[name] = transform(parts[name].decode("utf-8")).encode("utf-8")
+            # A failed compare_exchange updates its expected argument.
+            pop = parts["opt_mac_popmod.cpp"]
+            tag = b"uint64_t cur_tag = g_elided_slots[slot_idx].load"
+            pop = once(pop, b"const " + tag, tag)
+            parts["opt_mac_popmod.cpp"] = once(
+                pop, b"const_cast<uint64_t&>(cur_tag), 0u", b"cur_tag, 0u")
+        else:
+            ai = "opt_mac_ai.cpp"
+            parts[ai] = extend(parts[ai].decode("utf-8")).encode("utf-8")
         if (src / "LICENSE").is_file() and not (src / "LICENSE").is_symlink():
             parts["LICENSE"] = (src / "LICENSE").read_bytes()
         output.mkdir(mode=0o700)

@@ -60,7 +60,7 @@ struct Sample {
 
 // One decision, not three accumulating bonuses. The one-day copy is
 // written by the script only when the current budget can actually be used.
-enum class Purpose : Bits { none = 0, response = 1, hidden = 2, frontier = 4 };
+enum class Purpose : Bits { none = 0, response = 1, hidden = 2, frontier = 4, routine = 8 };
 struct Pair {
     Purpose purpose;
     std::string_view live, ticket;
@@ -68,7 +68,8 @@ struct Pair {
 inline constexpr std::array purposes{
     Pair{Purpose::response, "sh166_response", "sh169_response"},
     Pair{Purpose::hidden, "sh166_hidden", "sh169_hidden"},
-    Pair{Purpose::frontier, "sh166_expansion", "sh169_frontier"}
+    Pair{Purpose::frontier, "sh166_expansion", "sh169_frontier"},
+    Pair{Purpose::routine, "sh214_review", "sh214_ticket"}
 };
 // A mixed navy needs two budgets, but is a single spending decision.
 // The 150-day release and the one-day order must specify the same route.
@@ -77,13 +78,13 @@ enum class ShipInput : Bits {
 };
 struct MaterialRule {
     ShipInput input;
-    std::string_view release, approval;
+    std::string_view release, approval, review;
 };
 inline constexpr std::array materials{
-    MaterialRule{ShipInput::alloy,   "sh203_alloy",   "sh212_alloy"},
-    MaterialRule{ShipInput::mineral, "sh203_mineral", "sh212_mineral"},
-    MaterialRule{ShipInput::food,    "sh203_food",    "sh212_food"},
-    MaterialRule{ShipInput::mixed,   "sh203_mixed",   "sh212_mixed"}
+    MaterialRule{ShipInput::alloy,   "sh203_alloy",   "sh212_alloy",   "sh214_mat_alloy"},
+    MaterialRule{ShipInput::mineral, "sh203_mineral", "sh212_mineral", "sh214_mat_mineral"},
+    MaterialRule{ShipInput::food,    "sh203_food",    "sh212_food",    "sh214_mat_food"},
+    MaterialRule{ShipInput::mixed,   "sh203_mixed",   "sh212_mixed",   "sh214_mat_mixed"}
 };
 static_assert([] {
     Bits used{};
@@ -92,6 +93,8 @@ static_assert([] {
         if (!bit || (bit & (bit - 1)) || (used & bit) ||
             rule.release.size() > 22 || rule.approval.size() > 22 ||
             !rule.release.starts_with("sh203_") || !rule.approval.starts_with("sh212_") ||
+            rule.review.size() > 22 || !rule.review.starts_with("sh214_mat_") ||
+            rule.review.substr(10) != rule.approval.substr(6) ||
             rule.release.substr(6) != rule.approval.substr(6)) return false;
         used |= bit;
     }
@@ -183,13 +186,15 @@ struct Context {
     // observation. 0 is absent. 7 is malformed or ambiguous and stays so.
     Bits peerTicket{};
     ShipInput material{}, approvedMaterial{};
+    bool reviewMaterial{};
 
-    constexpr void seeMaterial(std::string_view name, bool approval) noexcept {
+    constexpr void seeMaterial(std::string_view name, bool approval, bool review = false) noexcept {
         auto& destination = approval ? approvedMaterial : material;
         if (destination == ShipInput::none) {
             for (const auto& rule : materials) {
-                if (name == (approval ? rule.approval : rule.release)) {
+                if (name == (approval ? rule.approval : review ? rule.review : rule.release)) {
                     destination = rule.input;
+                    if (!approval) reviewMaterial = review;
                     return;
                 }
             }
@@ -200,7 +205,7 @@ struct Context {
 
     [[nodiscard]] constexpr bool accepts(OrderPath path) const noexcept {
         if (material != approvedMaterial) return false;
-        if (path == OrderPath::quotedAlloy) return material == ShipInput::alloy;
+        if (path == OrderPath::quotedAlloy) return !reviewMaterial && material == ShipInput::alloy;
         if (path == OrderPath::domesticPlanner)
             for (const auto& rule : materials)
                 if (rule.input == material) return true;
@@ -225,6 +230,7 @@ struct Context {
             else peerTicket = 7;
         }
         else if (name.starts_with("sh203_")) seeMaterial(name, false);
+        else if (name.starts_with("sh214_mat_")) seeMaterial(name, false, true);
         else if (name.starts_with("sh212_")) seeMaterial(name, true);
         else if (name == "sh_start") start = true;
         else if (name == "sh_campaign_028") campaign = true;
@@ -263,7 +269,7 @@ struct Context {
         // A single lingering project flag cannot establish that conjunction.
         // The actual sh_mode30 variable remains a script-side check.
         if (priority || !modeValid || (committed && planLive && midpoint)) return Veto::priority;
-        if (!accepts(path)) return Veto::material;
+        if (!accepts(path) || reviewMaterial != (purpose == Purpose::routine)) return Veto::material;
         // The first national launch can clear the watch before the
         // original fleet receives a same-family replacement (event 283).
         if (fleetAccepts && familyKnown) return Veto::handoff;
@@ -275,6 +281,8 @@ struct Context {
                 return selection() == peerTicket ? Veto::none : Veto::peerTicket;
             case Purpose::hidden: return cast && !exposed ? Veto::none : Veto::exposed;
             case Purpose::frontier: return edge && !cast ? Veto::none : Veto::frontier;
+            case Purpose::routine:
+                return path == OrderPath::domesticPlanner ? Veto::none : Veto::reason;
             default: return Veto::reason;
         }
     }

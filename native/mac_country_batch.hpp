@@ -38,6 +38,7 @@ inline bool enabled() noexcept { return running.load(std::memory_order_acquire);
 // callback must not switch the host back into a different scheduling mode.
 inline constinit bool standaloneBatch{};
 inline constinit std::atomic<bool> closing{false};
+inline constinit bool reviewRequested{};
 inline bool batchOnly() noexcept { return enabled() && standaloneBatch; }
 inline bool accepting() noexcept {
     return enabled() && !closing.load(std::memory_order_acquire);
@@ -73,6 +74,12 @@ inline bool begin(Address image, mts::mac::MacLogFn log, bool standalone) noexce
         const auto* expected = std::getenv("SIHAI_RC29_RUN");
         expectedRun = expected ? policy::Run::parse(expected) : 0;
         if (!expectedRun) return reject("invalid_run");
+        if (const auto* review = std::getenv("SIHAI_RC29_REVIEW")) {
+            if (std::strcmp(review, "routine-once") != 0 || !standalone)
+                return reject("invalid_review");
+            reviewRequested = true;
+        }
+        log("SH_TRIAL routine_permitted=%u", unsigned(reviewRequested));
         domesticTrial = true;
 #else
         return reject("observer_only_build");
@@ -82,7 +89,7 @@ inline bool begin(Address image, mts::mac::MacLogFn log, bool standalone) noexce
     record = log;
     standaloneBatch = standalone;
     log("SIHAI BATCH mode=%s version=9281 schema=6", mode);
-    log("SIHAI MANDATE version=4");
+    log("SIHAI MANDATE version=5");
     running.store(true, std::memory_order_release);
     return true;
 }
@@ -120,13 +127,21 @@ struct Flags {
     policy::Sample sample{};
     policy::Run run{}, witness{};
     bool idle{}, sampled{};
+    bool routine() const noexcept {
+        return motive.confirmed() == policy::Purpose::routine;
+    }
     Word sampleSlot() const noexcept {
-        const bool active = save || push;
-        return (sampled == active && idle != active && !(save && push)) ? sample.slot() : 0;
+        const bool active = save || push || routine();
+        return (sampled == active && idle != active && !(save && push) &&
+                !(routine() && (save || push || deadline))) ? sample.slot() : 0;
     }
     // Keep the observed script grant distinct from native admission.
     bool granted() const noexcept {
-        return valid && probe && proof && order && deadline && push && stellar && !save && !conflict;
+        if (!valid || !probe || !proof || !order || !stellar || save || conflict) return false;
+        if (routine())
+            return reviewRequested && context.reviewMaterial && !push && !deadline &&
+                   sampled && !idle && context.accepts(policy::OrderPath::domesticPlanner);
+        return deadline && push && !context.reviewMaterial;
     }
     policy::Veto veto() const noexcept {
         return order ? context.veto(motive.confirmed(), policy::OrderPath::domesticPlanner)
@@ -164,7 +179,7 @@ inline Flags readFlags(const void* country, View names) noexcept {
         else if (policy::conflicting(name)) {
             flags.conflict = true;
             if (name == "sh166_save") flags.save = true;
-        } else if (name.starts_with("sh166_") || name.starts_with("sh169_"))
+        } else if (name.starts_with("sh166_") || name.starts_with("sh169_") || name.starts_with("sh214_"))
             flags.motive.see(name);
     }
     flags.valid = true;
@@ -316,6 +331,9 @@ struct DomesticBid {
         if (fresh.sampleSlot() != slot) return decline("sample");
         if (purpose == policy::Purpose::none || purpose != fresh.motive.confirmed())
             return decline("reason");
+        // A targeted trial may never consume its token on a coincident
+        // strategic mobilization, or vice versa.
+        if ((purpose == policy::Purpose::routine) != reviewRequested) return decline("reason");
         if (const auto now = fresh.veto(); now != policy::Veto::none)
             return decline(policy::changed(now));
         if (fresh.context.material != firstMaterial)

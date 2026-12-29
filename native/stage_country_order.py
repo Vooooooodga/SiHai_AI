@@ -55,7 +55,8 @@ SHIP_INPUTS = {
     "mixed": ("OR = { uses_fauna_ship_sizes = yes country_uses_bio_ships = yes }", ("food", "mineral")),
 }
 MATERIAL_TICKETS = tuple("sh212_" + kind for kind in SHIP_INPUTS)
-PERMISSION = ("sh_native_order1", *TICKETS, *PEER_TICKETS, *MATERIAL_TICKETS)
+ROUTINE_FLAGS = ("sh214_review", "sh214_ticket", *("sh214_mat_" + k for k in SHIP_INPUTS))
+PERMISSION = ("sh_native_order1", *TICKETS, *PEER_TICKETS, *MATERIAL_TICKETS, *ROUTINE_FLAGS)
 # A staging copy, not a process, owns this diagnostic ID. Substitute it
 # only in the generated fragments, never across the input observer.
 RUN_MARKER = "shrun_RUN_ID"
@@ -812,7 +813,114 @@ def overrides(events, effects, start_events, run_id):
             START: fresh_session(start_events, run_id)}
 
 
-def stage(source, out):
+def exercise(start, run_id):
+    """Opt-in integration check. No strategic release, stock or demand changes.
+
+    Try to select ONE qualified AI in the first year. Later checks can
+    only look for a first eligible country. No reissue after selection,
+    including if the native planner refuses or returns nothing.
+    """
+    anchor = "set_global_flag = sh_native_fresh2"
+    require(start.count(anchor) == 1 and 'sihaiwater.2140' not in start,
+            "Review isolated session setup")
+    # Off the 1st and 16th, away from routine monthly and annual decisions.
+    starts = "".join(f"\n            country_event = {{ id = sihaiwater.21401 days = {d} }}"
+                     for d in (70, 160, 250, 340))
+    start = start.replace(anchor, anchor + starts)
+    routes = []
+    stamps = []
+    for kind, (family, budgets) in SHIP_INPUTS.items():
+        hull = "sh166_food = yes sh166_needs_minerals = yes" if kind == "mixed" else (
+            "sh166_food = yes sh166_needs_minerals = no" if kind == "food" else f"sh166_{kind} = yes")
+        navy = " ".join(f"stellarai_{k}_navy = {'yes' if k in budgets else 'no'}"
+                        for _, _, k, _, _ in INPUTS)
+        extra = "resource_income_compare = { resource = minerals value > 6 }" if kind == "mixed" else ""
+        route = f"{family} {hull} {navy} {extra}"
+        routes.append("AND = { " + route + " }")
+        stamps.append(f"""if = {{
+                limit = {{ {route} }}
+                set_timed_country_flag = {{ flag = sh214_mat_{kind} days = 1 }}
+                set_timed_country_flag = {{ flag = sh212_{kind} days = 1 }}
+            }}""")
+    absent = (*SESSION_FLAGS, *OWNER_KEYS, "sh166_save", "sh166_push", "sh166_deadline",
+              "sh166_rest", "sh190_wait", "sh_refit28_due", "sh_refit28_loss",
+              *("sh203_"+kind for kind in SHIP_INPUTS), *(p[0] for p in PURPOSES))
+    exclude = " ".join("has_country_flag = "+name.replace("RUN_ID", run_id) for name in absent)
+    # One pass, first failed condition per AI. Do not repeat a second set
+    # of eligibility checks just to explain what rejected an application.
+    checks = (
+        ("peace", "is_at_war = no is_subject = no is_nomadic = no"),
+        ("registration", "has_country_flag = sh_stellar79 has_country_flag = sh_mode30_valid"),
+        ("capacity", "used_naval_capacity_percent < 0.8"),
+        ("other_request", f"NOR = {{ {exclude} {RETURN_OPEN} }}"),
+        ("stock", "sh166_floor = yes"),
+        ("yard", "sh150_muster_yard = yes"),
+        ("budget", "sh166_bid_open = yes"),
+        ("plan_or_income", "sh166_room = yes"),
+        ("hull", "OR = { " + " ".join(routes) + " }"),
+    )
+    screening = "\n        else_".join(
+        f'if = {{ limit = {{ NAND = {{ {condition} }} }} '
+        f'log = "SIHAI214 SKIP {reason} country=[Root.GetName]" }}'
+        for reason, condition in checks)
+    # The qualification check runs on the candidate itself so ROOT is
+    # always the payer, including inside the operating shipyard predicates.
+    return start + f"""
+country_event = {{
+    id = sihaiwater.21401
+    is_triggered_only = yes
+    hide_window = yes
+    trigger = {{
+        is_multiplayer = no is_ironman = no has_global_flag = sh_native_fresh2
+        NOT = {{ has_global_flag = sh214_selected }}
+    }}
+    immediate = {{
+        every_country = {{
+            limit = {{ is_ai = yes is_country_type = default NOT = {{ is_same_value = root }} }}
+            if = {{
+                limit = {{ NOT = {{ has_global_flag = sh214_selected }} }}
+                country_event = {{ id = sihaiwater.21402 }}
+            }}
+        }}
+        if = {{
+            limit = {{ NOT = {{ has_global_flag = sh214_selected }} }}
+            log = "SIHAI214 REVIEW no_candidate"
+        }}
+    }}
+}}
+country_event = {{
+    id = sihaiwater.21402
+    is_triggered_only = yes
+    hide_window = yes
+    trigger = {{
+        is_multiplayer = no is_ironman = no has_global_flag = sh_native_fresh2
+        NOT = {{ has_global_flag = sh214_selected }}
+        is_ai = yes is_country_type = default
+    }}
+    immediate = {{
+        {screening}
+        else = {{
+        set_global_flag = sh214_selected
+        log = "SIHAI214 REVIEW selected country=[Root.GetName]"
+        {" else_".join(stamps)}
+        set_timed_country_flag = {{ flag = sh214_review days = 1 }}
+        set_timed_country_flag = {{ flag = sh214_ticket days = 1 }}
+        set_timed_country_flag = {{ flag = sh169_sampled days = 1 }}
+        set_timed_country_flag = {{ flag = sh_native_probe1 days = 1 }}
+        set_timed_country_flag = {{ flag = sh166_proof2 days = 1 }}
+        set_timed_country_flag = {{ flag = shrun_{run_id} days = 1 }}
+        set_timed_country_flag = {{ flag = shobs_{run_id} days = 2 }}
+        set_timed_country_flag = {{ flag = sh_native_order1 days = 1 }}
+        sh169_number = yes
+        log = "SIHAI169 PURPOSE routine country=[Root.GetName]"
+        log = "SIHAI NATIVE AUTHORIZE1 country=[Root.GetName]"
+        }}
+    }}
+}}
+"""
+
+
+def stage(source, out, *, routine=False):
     require(not source.is_symlink(), "Expected an unlinked observer root")
     source = source.resolve(strict=True)
     require(out.name not in {"", ".", ".."}, "Expected a new overlay directory")
@@ -822,6 +930,8 @@ def stage(source, out):
             "Overlay must be new and outside the input")
     run_id = str(secrets.randbelow(9_000_000_000_000_000) + 1_000_000_000_000_000)
     files = overrides(*observer_scripts(source), run_id)
+    if routine:
+        files[START] = exercise(files[START], run_id)
     # Check the finished overlay, not just the source events. event_spans
     # stops at an event's first matching brace and skips stray closing braces.
     for name, text in files.items():
@@ -845,8 +955,10 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("observer", type=Path)
     parser.add_argument("--out", required=True, type=Path)
+    parser.add_argument("--routine-once", action="store_true",
+                        help="Isolated integration check only. Request one ordinary fleet review.")
     args = parser.parse_args()
     try:
-        stage(args.observer, args.out)
+        stage(args.observer, args.out, routine=args.routine_once)
     except (OSError, ValueError) as error:
         parser.error(str(error))
