@@ -16,7 +16,7 @@ from stage_collection79 import stage
 
 NAME = 'sihai_collection_462'
 LABEL = '四海 AI · 本地合集（单机）'
-EDITION = '1.1.0 RC34'
+EDITION = '1.1.0 RC35'
 
 
 def mark_collection(rel, raw, version):
@@ -309,7 +309,7 @@ def build(game, ws, out):
         check_inquiry_budget(game,base,base)
         verify_hulls(game,base)
         from prepare_reserve166 import prepare as reserve_budgets
-        reserve_budgets(base)
+        reserve_budgets(base, game)
         need(audit(game,dest,mod_order=[key]), '中文或决议引用不一致，未生成启动器入口')
         desc = f'version="{version}"\nname="{LABEL}"\nsupported_version="v4.6.*"\n'
         for p,data in ((base/'descriptor.mod',desc),(dest/key,desc+f'path="mod/{NAME}"\n')):

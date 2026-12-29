@@ -1220,17 +1220,21 @@ def report(rows) -> list[str]:
     if not rows:
         return ['未收到可核对的战局记录。']
     counts = Counter(msg for _, msg in rows)
-    if sum(counts[f'SIHAI COLLECTION 1.1.0 RC{rc}'] for rc in range(26, 35)) != 1:
-        return ['本项只核对 1.1.0 RC26 至 RC34，未对其他版本套用计数规则。']
+    if sum(counts[f'SIHAI COLLECTION 1.1.0 RC{rc}'] for rc in range(26, 36)) != 1:
+        return ['本项只核对 1.1.0 RC26 至 RC35，未对其他版本套用计数规则。']
     if (sum(n for msg, n in counts.items()
             if msg.startswith(('SIHAI START ', 'SIHAI NATIVE RESUME '))) != 1
             or any(a[0] > b[0] for a, b in zip(rows, rows[1:]))):
         return ['起点不唯一或日期倒退，不跨战局汇总。']
     observed = counts['SIHAI147 OBS ready'] == 1
-    mobilization = _mobilization(rows, observed) if any(counts[f'SIHAI COLLECTION 1.1.0 RC{rc}'] for rc in range(28, 35)) else []
+    mobilization = _mobilization(rows, observed) if any(counts[f'SIHAI COLLECTION 1.1.0 RC{rc}'] for rc in range(28, 36)) else []
     if not observed:
         return ['未确认逐项观察已开启，不能从日志空白判断各领域的表现。'] + mobilization
     mobilization.extend(_combat(rows))
+    if counts['SIHAI COLLECTION 1.1.0 RC35']:
+        floor = {(day, msg) for day, msg in rows if msg.startswith('SIHAI223 READ floor country=')}
+        mobilization.append(f'动员前 32 天内，早期合金造舰最低目标被读取 {len(floor)} 个国名日。'
+                            '同国名同日去重，不能由此推算实际可用经费或新订单。')
 
     def hits(*prefixes):
         return sum(n for msg, n in counts.items() if msg.startswith(prefixes))

@@ -25,11 +25,43 @@ ACQUIRE="""
                     has_spynetwork_flag = sh146_vacancy
                 }
             }
+            # Carry only an actual unstaffed case into the paid operation.
+            # A start neither proves recruitment nor grants intelligence.
+            if = {
+                limit = {
+                    sh86_link = yes
+                    owner = { sh_028_active = yes sh_observer28_pair = { PEER = root.spynetwork.target } }
+                    spynetwork = {
+                        num_espionage_assets = 0
+                        OR = {
+                            AND = { has_spynetwork_flag = sh222_human target = { sh_player28 = yes } }
+                            AND = { NOT = { has_spynetwork_flag = sh222_human } target = { sh_active = yes } }
+                        }
+                    }
+                }
+                set_espionage_operation_flag = sh223_owner@root.owner
+                set_espionage_operation_flag = sh223_peer@root.spynetwork.target
+                if = {
+                    limit = { spynetwork = { has_spynetwork_flag = sh222_fleet } }
+                    set_espionage_operation_flag = sh223_fleet
+                }
+                if = {
+                    limit = { spynetwork = { has_spynetwork_flag = sh222_terms } }
+                    set_espionage_operation_flag = sh223_terms
+                }
+                if = {
+                    limit = { spynetwork = { has_spynetwork_flag = sh222_human } }
+                    set_espionage_operation_flag = sh223_human
+                }
+            }
             spynetwork = {
                 remove_spynetwork_flag = sh146_vacancy
                 remove_spynetwork_flag = sh222_fleet
                 remove_spynetwork_flag = sh222_terms
                 remove_spynetwork_flag = sh222_human
+                remove_spynetwork_flag = sh223_fleet
+                remove_spynetwork_flag = sh223_terms
+                remove_spynetwork_flag = sh223_human
             }
             if = {
                 limit = { owner = { sh_028_active = yes } exists = spynetwork.target }
@@ -206,6 +238,15 @@ def prepare(game,entries,order):
     need(PREFIX+event not in entries,'Duplicate operation observer')
     entries[PREFIX+event]=read(Path(__file__).resolve().parents[1]/'integrations/local_templates',
                               'sihai_operation92.txt').encode()
+    # Acquisition is separate from all six nomination routes, including
+    # their cooldowns. Read completion/cancellation once on the operation.
+    hooks=ADAPTER+'common/on_actions/sihai_covert78.txt'
+    actions=entries[hooks].decode()
+    for old,new in ((3,8),(4,9)):
+        hook=f'sihaicovert.{old} sihaicovert.7'
+        need(actions.count(hook)==1,'Review covert terminal subscribers')
+        actions=actions.replace(hook,hook+f' sihaioperation92.{new}')
+    entries[hooks]=actions.encode()
     # Preserve chapter, terminal, cancellation and old unstamped-operation
     # handling. A checked operation retains its result across chapters.
     key=ADAPTER+'common/scripted_effects/sihai_covert78.txt'

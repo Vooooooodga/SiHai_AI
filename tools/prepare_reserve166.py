@@ -17,6 +17,35 @@ INPUTS = (
 )
 ROUTE = 'common/scripted_triggers/sihai_mask80_route.txt'
 BASELINE = '@stellarai_baseline_fleet_target'
+# Keep the live mandate at its original trigger depth. Generate both
+# complements from one predicate instead of adding a scripted trigger.
+EARLY_GATE = ('has_country_flag = sh166_push years_passed < 33 '
+              'stellarai_hull_era_navy = no sh166_alloy_push = yes')
+EARLY_FLOOR = 'modifier = { factor = 33 '+EARLY_GATE+' }'
+NORMAL_FLOOR = 'modifier = { factor = trigger:years_passed NAND = { '+EARLY_GATE+' } }'
+
+
+def push_weight(navy):
+    # Stellar already prioritises peaceful rearmament on this row. Avoid
+    # applying both multipliers to the same income allocation.
+    guard = 'stellarai_fleet_readiness_focus = no ' if navy == 'alloy' else ''
+    return 'modifier = { factor = 1.45 '+guard+'sh166_'+navy+'_push = yes }'
+
+
+def _ship_minimum(entry):
+    # 4.6.2 starts with 3 alloys per elapsed year. Replace ONLY the years
+    # multiplier while the reserve is released. 33*3 fits the 350-250 margin.
+    # Never multiply a late hull reserve, create a second row or grant stock.
+    minimum = block(entry, 'desired_min')
+    scale = block(minimum, r'modifier(?=\s*=\s*\{\s*factor\s*=)')
+    plain = compact(minimum)
+    need(plain.startswith('desired_min={base=0modifier={add=@ai_ship_budget_desired_min_per_year'
+                          'country_uses_bio_ships=no}') and
+         plain.count('add=') == 4 and plain.count('stellarai_hull_era_navy=yes') == 3 and
+         compact(scale) == 'modifier={factor=trigger:years_passed}' and
+         plain.endswith(compact(scale)+'}'), 'Review alloy ship minimum before release')
+    revised = minimum.replace(scale, '\t\t'+NORMAL_FLOOR+'\n\t\t'+EARLY_FLOOR, 1)
+    return entry.replace(minimum, revised, 1)
 
 
 def reserve_targets(core):
@@ -198,8 +227,12 @@ def _ships(entry, navy, routine=False):
         need(revised.count(marker) == 1, 'Review ordinary intelligence share '+navy)
         revised = revised.replace(marker, marker[:-1]+'sh166_'+navy+'_push = no }', 1)
     front = '' if routine else '    '+front_modifier(navy)+'\n'
-    revised = (revised[:-1]+'    modifier = { factor = 1.45 sh166_'+navy+
-               '_push = yes }\n'+front+'    }')
+    if navy == 'alloy':
+        need(compact(weight).count('modifier={factor=@stellarai_readiness_ship_factor'
+                                   'NOT={stellarai_war_fleet_push=yes}stellarai_fleet_readiness_focus=yes}') == 1,
+             'Review the upstream peacetime readiness multiplier')
+        entry = _ship_minimum(entry)
+    revised = revised[:-1]+'    '+push_weight(navy)+'\n'+front+'    }'
     need(revised.count('sh166_'+navy+'_push = no') == (8 if navy == 'alloy' else 5) and
          revised.count('sh219_rebuild = no') == (3 if navy == 'alloy' else 0) and
          revised.count('stellarai_'+navy+'_navy = yes sh149_commit = yes') ==
@@ -210,10 +243,13 @@ def _ships(entry, navy, routine=False):
     return entry.replace(weight, revised, 1)
 
 
-def prepare(base):
+def prepare(base, game):
     """Patch checked blocks in a new local profile and preserve every other byte."""
     need(not base.is_symlink() and not (base/'descriptor.mod').exists(),
          'Require a new, unregistered collection')
+    variables = (game/'common/scripted_variables/00_scripted_variables.txt').read_text(encoding='utf-8-sig')
+    need(re.findall(r'(?m)^\s*@ai_ship_budget_desired_min_per_year\s*=\s*([^\s#]+)', variables) == ['3'],
+         'Review the annual ship reserve before applying the early minimum')
     # Only the monthly decision may keep an unfunded intent through an
     # interruption. Every budget calculation still needs the full margin.
     core = (base/'common/scripted_triggers/sihai_reserve166.txt').read_text(encoding='utf-8-sig')
@@ -351,6 +387,8 @@ def prepare(base):
                  for _, _, navy, _, _ in INPUTS)
          and 'OR={has_country_flag=sh166_pushsh218_buffer_open=yes}' in compact(block(core, 'sh194_naval_first')),
          'Review the peacetime fleet baseline and civil priority')
+    need(targets['alloy'] == 350 and 'sh166_alloy=yeshas_resource={type=alloysamount>250}'
+         in compact(block(core, 'sh166_floor')), 'Review alloy release margin')
     rules += """
 sh219_rebuild = {
     sh218_buffer_open = no

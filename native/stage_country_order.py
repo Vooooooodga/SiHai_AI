@@ -1,4 +1,4 @@
-"""Stage an observation or natural-order overlay for a fresh RC34 observer.
+"""Stage an observation or natural-order overlay for a fresh RC35 observer.
 
     python3 -B native/stage_country_order.py FRESH_OBSERVER --out NEW_OVERLAY
 
@@ -23,7 +23,7 @@ from prepare_dpe46 import block, compact, masked, need as require, read
 from prepare_eed80 import event_spans
 from observe_reserve166 import _gates, _terms, render_reserve
 from prepare_market133 import MARKET, MATERIALS, NAVAL, RECEIPT, SHIP_BUY
-from prepare_reserve166 import INPUTS, ROUTE, reserve_targets, _rules
+from prepare_reserve166 import INPUTS, ROUTE, reserve_targets, _rules, push_weight, EARLY_FLOOR, NORMAL_FLOOR
 
 
 MOD = Path("mod/sihai_collection_462")
@@ -316,6 +316,11 @@ def check_ship_budgets(mod):
         buffer = block(budget, resource + "_expenditure_buffer")
         target = str(targets[navy])
         if navy == "alloy":
+            minimum = block(ships, 'desired_min')
+            require(compact(EARLY_FLOOR)[:-1] in compact(minimum) and
+                    compact(minimum).count(compact(NORMAL_FLOOR)) == 1 and
+                    minimum.count('log = "SIHAI223 READ floor country=[This.GetName]"') == 1,
+                    "Review the released alloy ship minimum")
             require(compact(block(buffer, "potential")) ==
                     ("potential={sh166_alloy_save=yes}") and
                     compact(block(route, "sh218_buffer_open")) ==
@@ -325,7 +330,7 @@ def check_ship_budgets(mod):
         require(compact(buffer).count("add=" + target + "sh166_" + navy + "_save=yes") == 1 and
                 (navy != "alloy" or "desired_max={base=" + target + "}" in compact(buffer)) and
                 buffer.count('log = "SIHAI166 READ save country=[This.GetName]"') == 1 and
-                compact(ships).count("factor=1.45sh166_" + navy + "_push=yes") == 1 and
+                compact(ships).count(compact(push_weight(navy))[:-1]) == 1 and
                 ships.count('log = "SIHAI166 READ push country=[This.GetName]"') == 1,
                 "Review the reserve and spending weights for " + navy)
         for stage in ("save", "push"):
@@ -541,9 +546,9 @@ def observer_scripts(source):
             "Expected the isolated single-mod profile")
     mod = source / MOD
     start = read(mod, START)
-    require(start.count('log = "SIHAI COLLECTION 1.1.0 RC34"') == 2 and
+    require(start.count('log = "SIHAI COLLECTION 1.1.0 RC35"') == 2 and
             start.count('log = "SIHAI147 OBS ready"') == 2,
-            "Only the RC34 decision observer is supported")
+            "Only the RC35 decision observer is supported")
     check_ship_budgets(mod)
     refit = read(mod, "events/sihai_refit.txt")
     returning = [compact(refit[a:b]) for key, _, a, b in event_spans(refit)
@@ -602,7 +607,7 @@ def observer_scripts(source):
     # event, not merely its revision name or the presence of a log string.
     expected = render_reserve(mod, read(ROOT / "mod/sihai", EVENTS))
     observed = read(mod, EVENTS)
-    require(observed == expected, "Regenerate the RC34 observer with current reserve diagnostics")
+    require(observed == expected, "Regenerate the RC35 observer with current reserve diagnostics")
     return observed, effects, start
 
 
@@ -821,6 +826,12 @@ def muster_window(start, events, run_id, years, *, strategy_only=True):
     mark = "shmt3_" + run_id
     require(1 <= years <= 50, "Expected a bounded trial of 1 to 50 years")
     duration = 360 * years - 10
+    # Use the same private roster as the C++ receipt. Only a released
+    # country passing the monthly spending review emits this record.
+    review_label = "\n            else_".join(f"""if = {{
+                limit = {{ has_country_flag = sh222_slot{n} }}
+                log = "SIHAI220 REVIEWED slot={n} country=[Root.GetName]"
+            }}""" for n in SLOTS)
     baseline_cleanup = '' if strategy_only else '\n            remove_country_flag = sh220_base'
     snapshot_reset = '' if strategy_only else '\n        remove_country_flag = sh220_base'
     initial_cleanup = '' if strategy_only else '\n        remove_global_flag = sh220_initial'
@@ -898,7 +909,7 @@ country_event = {{
                 sh166_alloy_push = yes
             }}
             set_timed_country_flag = {{ flag = sh222_reviewed days = 30 }}
-            log = "SIHAI220 REVIEWED country=[Root.GetName]"
+            {review_label}
         }}
         else_if = {{
             limit = {{

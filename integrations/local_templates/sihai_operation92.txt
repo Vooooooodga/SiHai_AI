@@ -297,6 +297,35 @@ espionage_operation_event = {
                 }
                 spynetwork.target = { log = "SIHAI211 TERMS opened [Root.Owner.GetName] / [This.GetName]" }
             }
+            # Read once at the next paid action, after EED's delayed asset
+            # creation. A changed controller or a lost network earns no credit.
+            if = {
+                limit = {
+                    spynetwork = { OR = { has_spynetwork_flag = sh223_fleet has_spynetwork_flag = sh223_terms } }
+                }
+                spynetwork = {
+                    if = {
+                        limit = { sh223_same = yes }
+                        if = {
+                            limit = { num_espionage_assets > 0 }
+                            target = { log = "SIHAI223 SOURCE available [Root.Owner.GetName] / [This.GetName]" }
+                        }
+                        else = { target = { log = "SIHAI223 SOURCE empty [Root.Owner.GetName] / [This.GetName]" } }
+                        if = {
+                            limit = { sh223_fit = yes }
+                            target = { log = "SIHAI223 SOURCE relevant [Root.Owner.GetName] / [This.GetName]" }
+                        }
+                        if = {
+                            limit = { root = { has_espionage_type = operation_gather_information } }
+                            target = { log = "SIHAI223 NEXT gather [Root.Owner.GetName] / [This.GetName]" }
+                        }
+                        else = { target = { log = "SIHAI223 NEXT other [Root.Owner.GetName] / [This.GetName]" } }
+                    }
+                    remove_spynetwork_flag = sh223_fleet
+                    remove_spynetwork_flag = sh223_terms
+                    remove_spynetwork_flag = sh223_human
+                }
+            }
             # Preserve a paid operation's actual question. Let the engine
             # finish its own assignments before looking for an empty slot.
             if = {
@@ -763,5 +792,66 @@ country_event = {
         remove_country_flag = sh120_contact@from
         remove_country_flag = sh120_human@from
         remove_country_flag = sh189_follow@from
+    }
+}
+
+# EED creates its asset in operation.1006, which may run a day after
+# the terminal chapter. Carry the question, never assume a useful asset.
+espionage_operation_event = {
+    id = sihaioperation92.8
+    is_triggered_only = yes
+    hide_window = yes
+    trigger = {
+        has_espionage_type = operation_acquire_asset
+        sh86_link = yes
+        has_espionage_operation_flag = sh223_owner@root.owner
+        has_espionage_operation_flag = sh223_peer@root.spynetwork.target
+    }
+    immediate = {
+        remove_espionage_operation_flag = sh223_owner@root.owner
+        remove_espionage_operation_flag = sh223_peer@root.spynetwork.target
+        spynetwork.target = { log = "SIHAI223 HIRE finished [Root.Owner.GetName] / [This.GetName]" }
+        if = {
+            limit = {
+                owner = { sh_028_active = yes sh_observer28_pair = { PEER = root.spynetwork.target } }
+                OR = {
+                    AND = { has_espionage_operation_flag = sh223_human spynetwork.target = { sh_player28 = yes } }
+                    AND = { NOT = { has_espionage_operation_flag = sh223_human } spynetwork.target = { sh_active = yes } }
+                }
+            }
+            if = {
+                limit = { has_espionage_operation_flag = sh223_fleet }
+                spynetwork = { set_timed_spynetwork_flag = { flag = sh223_fleet days = 540 } }
+            }
+            if = {
+                limit = { has_espionage_operation_flag = sh223_terms }
+                spynetwork = { set_timed_spynetwork_flag = { flag = sh223_terms days = 540 } }
+            }
+            if = {
+                limit = { has_espionage_operation_flag = sh223_human }
+                spynetwork = { set_timed_spynetwork_flag = { flag = sh223_human days = 540 } }
+            }
+            if = {
+                limit = { spynetwork = { num_espionage_assets > 0 } }
+                spynetwork.target = { log = "SIHAI223 HIRE staffed [Root.Owner.GetName] / [This.GetName]" }
+            }
+        }
+    }
+}
+
+espionage_operation_event = {
+    id = sihaioperation92.9
+    is_triggered_only = yes
+    hide_window = yes
+    trigger = {
+        has_espionage_type = operation_acquire_asset
+        sh86_link = yes
+        has_espionage_operation_flag = sh223_owner@root.owner
+        has_espionage_operation_flag = sh223_peer@root.spynetwork.target
+    }
+    immediate = {
+        remove_espionage_operation_flag = sh223_owner@root.owner
+        remove_espionage_operation_flag = sh223_peer@root.spynetwork.target
+        spynetwork.target = { log = "SIHAI223 HIRE cancelled [Root.Owner.GetName] / [This.GetName]" }
     }
 }

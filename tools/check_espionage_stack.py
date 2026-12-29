@@ -549,6 +549,8 @@ def check_final_menus(game, root, order):
                 'modifier={sh114_can_probe=yessh114_security=nosh114_market=yessh166_blind_bid=nosh211_pact_bid=nofactor=2}'
                 'modifier={sh114_can_probe=yessh124_gap=yessh166_blind_bid=nosh211_pact_bid=nofactor=1.5}'
                 'modifier={sh114_can_probe=yessh114_security=nosh114_market=nosh124_gap=nosh166_verify=yessh166_blind_bid=nofactor=1.5}'
+                'modifier={sh223_repeat=yessh166_blind_bid=nosh211_pact_bid=nofactor=0.25}'
+                'modifier={sh223_fit=yessh114_can_probe=yessh166_blind_bid=nosh211_pact_bid=nofactor=1.25}'
                 'modifier={sh114_context=yessh114_current=yessh166_verify=nofactor=0.5}}'):
         raise ValueError('Review direct investigation factors and nomination priority')
     if ''.join(policies['fix_chance_10'].split()) != 'weight={base=10}':
@@ -595,6 +597,20 @@ def check_direct_pauses(source):
         raise ValueError('Review same-target WATCH bid, funding and pending receipt exclusions')
     if any('sh130_pause_' in rules[key] for key in ('sh114_context','sh114_can_probe','sh79_network')):
         raise ValueError('Ordinary investigation pause applied to a shared gate')
+    repeat = rules.get('sh223_repeat', '')
+    fit = rules.get('sh223_fit', '')
+    if ('NAND = { sh_trend_fresh = { PEER = prev.target INTEL = relative_fleet } '
+            'sh_trend_fresh = { PEER = prev.target INTEL = diplomatic_pacts } }' not in repeat
+            or 'sh223_same = yes num_espionage_assets > 0 OR = {' not in fit
+            or 'sh_observer28_pair = { PEER = prev.target }' not in rules.get('sh223_same','')):
+        raise ValueError('Check paired inquiry review or real asset gate')
+    for topic, intel, review, stamp in (('fleet','relative_fleet','sh130_review_fleet@prev.target '
+            'has_country_flag = sh120_review','fleet'), ('treaties','diplomatic_pacts','sh130_review','terms')):
+        gate = ('has_country_flag = '+review+'@prev.target has_country_flag = sh130_pause_'+topic+
+                '@prev.target sh_trend_fresh = { PEER = prev.target INTEL = '+intel+' } }')
+        if ('OR = { '+gate not in repeat or 'NOR = { '+gate not in fit or
+                'AND = { has_spynetwork_flag = sh223_'+stamp+' OR = { has_espionage_asset = ' not in fit):
+            raise ValueError('An independent inquiry must remain eligible: '+topic)
     claim = rules.get('sh211_pact_interest', '')
     if (not claim.startswith('exists = owner exists = target owner = { is_difficulty > 2 ')
             or 'is_neighbor_of = prev.target has_claim = prev.target NOR = { '
@@ -643,7 +659,8 @@ def check_receipts(adapter, creation=False, *, operation_root=None):
            'trigger = { sh_028_active = yes } immediate = { ' +
            ' '.join('country_event = { id = sihaicovert.1 days = '+str(d)+' }' for d in (85,175,265,355))+' }')
     for phase,ident in [('finished',3),('cancelled',4)]:
-        if [v for k,v in annual_hook if k=='on_operation_'+phase]!=[f'events = {{ sihaicovert.{ident} sihaicovert.7 }}']:
+        hire = ' sihaioperation92.'+str(ident+5) if creation else ''
+        if [v for k,v in annual_hook if k=='on_operation_'+phase]!=[f'events = {{ sihaicovert.{ident} sihaicovert.7{hire} }}']:
             raise ValueError('Review terminal handoff: '+phase)
     expect(annual,'limit = { is_running_espionage_operation = yes }',
            'set_timed_country_flag = { flag = sh96_wait_end days = 120 }')
@@ -761,6 +778,20 @@ def check_receipts(adapter, creation=False, *, operation_root=None):
             return ' '.join(events[0].split())
 
         create = event('sihai_operation92.txt','sihaioperation92.1',operation_root or adapter)
+        for n in (8,9):
+            receipt=event('sihai_operation92.txt','sihaioperation92.'+str(n),operation_root or adapter)
+            expect(receipt,'has_espionage_type = operation_acquire_asset sh86_link = yes '
+                   'has_espionage_operation_flag = sh223_owner@root.owner '
+                   'has_espionage_operation_flag = sh223_peer@root.spynetwork.target',
+                   'remove_espionage_operation_flag = sh223_owner@root.owner '
+                   'remove_espionage_operation_flag = sh223_peer@root.spynetwork.target')
+            if ('country_event =' in receipt or 'create_espionage_asset' in receipt or
+                    'set_spynetwork_flag' in receipt or receipt.count('set_timed_spynetwork_flag') != (3 if n==8 else 0)):
+                raise ValueError('Recruitment receipts may only remember a finished operation')
+            for mark in ('sh223_fleet','sh223_terms','sh223_human'):
+                if n==8:
+                    expect(receipt, 'flag = '+mark+' days = 540')
+                expect(create, 'remove_spynetwork_flag = '+mark)
         expect(create,
                'set_espionage_operation_flag = sh120_gap@root.spynetwork.target',
                'has_espionage_operation_flag = sh120_owner@root.owner '

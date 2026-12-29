@@ -1,4 +1,10 @@
-# 四海 AI 1.1.0 RC34 候选版
+# 四海 AI 1.1.0 RC35 候选版
+
+[本轮改动和验证范围](research/RC35.zh.md) · [玩家说明](CHANGES_FOR_PLAYERS.md)
+
+早期动员开始后，合金舰队可提高预算目标。已有 Stellar 和平整备加权时，四海不再叠加同一项加权。边境复查和招募后的调查按对象和问题分别处理。独立 Mac 试验在动员满月后才允许调整需求。
+
+## RC34 实测
 
 [本轮验证范围](research/RC34.zh.md) · [玩家说明](CHANGES_FOR_PLAYERS.md)
 

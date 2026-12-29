@@ -906,14 +906,17 @@ def _border_and_sources(rows):
     """Keep voluntary caution, unresolved questions and a real hiring start separate."""
     reasons = {'existing':'已有核查', 'verify_xenophobe':'排外暂缓',
                'verify_council':'影子内阁暂缓', 'verify_military_command':'军事统治暂缓',
-               'inquire':'普通核查'}
-    topics = {'fleet':'军情仍缺', 'terms':'协定仍缺', 'opened':'招募已启动'}
+               'inquire':'普通核查', 'unanswered':'上次仍缺报，本次跳过'}
+    topics = {'fleet':'军情仍缺', 'terms':'协定仍缺', 'opened':'招募已启动',
+              'finished':'招募结案', 'staffed':'结案时已有线人', 'cancelled':'招募取消',
+              'available':'后续行动时有线人', 'empty':'后续行动时无线人',
+              'relevant':'专长与未解问题相符', 'gather':'后续为调查', 'other':'后续为其他行动'}
     traces = defaultdict(Counter)
     for day, message in rows:
-        if not message.startswith('SIHAI222 '):
+        if not message.startswith(('SIHAI222 ', 'SIHAI223 ')):
             continue
-        border = re.fullmatch(r'SIHAI222 BORDER (\w+) country=(.+?) target=(.+)', message)
-        hiring = re.fullmatch(r'SIHAI222 HIRE (\w+) (.+?) / (.+)', message)
+        border = re.fullmatch(r'SIHAI22[23] BORDER (\w+) country=(.+?) target=(.+)', message)
+        hiring = re.fullmatch(r'SIHAI22[23] (?:HIRE|SOURCE|NEXT) (\w+) (.+?) / (.+)', message)
         if not (border or hiring):
             continue
         kind, actor, target = (border or hiring).groups()
@@ -927,6 +930,8 @@ def _border_and_sources(rows):
         return []
     out = ['边境核查和招募按方向、显示国名分列。暂缓只涉及新的自愿通行承诺。'
            '同次调查可缺两项情报。已启动不代表招到线人，也不能证明加权决定了选择。']
+    if any(msg.startswith('SIHAI223 HIRE ') for _, msg in rows):
+        out.append('结案、后来拥有线人及下一次行动分别统计。未确认线人的来源或其具体贡献。')
     for (actor,target), counts in traces.items():
         out.append(actor+' → '+target+'　'+'，'.join(f'{key} {value}' for key,value in counts.items()))
     return out

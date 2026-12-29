@@ -27,6 +27,27 @@ MARKERS = {"PROBE1": "probe", "SAVE1": "save", "PUSH1": "push",
            "DEADLINE1": "deadline", "AUTHORIZE1": "order"}
 EFFECT = re.compile(r"\[([0-9]{4})\.([0-9]{1,2})\.([0-9]{1,2})\] Log effect, "
                     r".*?\. (?=SIHAI(?:[0-9]+)? )")
+SPENDING = re.compile(r"\[([0-9]{4})\.([0-9]{1,2})\.([0-9]{1,2})\] Log trigger, "
+                      r"file: common/ai_budget/01_alloys_budget\.txt line: [0-9]+\. ")
+
+
+def muster_effects(log):
+    # These logs come from different engine consumers. A trigger read
+    # is never a payment or the monthly country event itself.
+    for line in log:
+        if any(key in line for key in (". SIHAI220 ", ". SIHAI166 PUSH ", ". SIHAI166 SAVE ",
+                                       ". SIHAI166 END ", ". SIHAI MASTER mobilize ")):
+            match = EFFECT.search(line)
+        elif ". SIHAI166 READ push " in line or ". SIHAI223 READ floor " in line:
+            match = SPENDING.search(line)
+        else:
+            continue
+        if match:
+            year, month, day = map(int, match.groups())
+            if year >= 2200 and 1 <= month <= 12 and 1 <= day <= 30:
+                yield 2 + (year-2200)*360 + (month-1)*30 + day-1, line[match.end():].rstrip()
+
+
 HEADER = re.compile(r"BATCH mode=(observe|domestic-once|natural-once|muster-once) version=9281(?: schema=([23456]))?")
 RECHECK = re.compile(r"RECHECK source=([0-9]+) tick=([0-9]+) country=([0-9]+) "
                      r"(?:missing=(gap|context|payer|witness|unreadable)|"
@@ -992,12 +1013,7 @@ def report(root):
         if schema != 6 or mandates["version"] != 6:
             issues.append("Unexpected demand schema")
         with log_path(root, "user/logs/game.log").open(encoding="utf-8-sig") as log:
-            markers = (". SIHAI220 ", ". SIHAI166 PUSH ", ". SIHAI166 SAVE ",
-                       ". SIHAI MASTER mobilize ")
-            effects = (line[match.end():].rstrip() for line in log
-                       if any(key in line for key in markers)
-                       and (match := EFFECT.search(line)))
-            evidence = muster_report(mandates.get("muster", []), runs, issues, effects)
+            evidence = muster_report(mandates.get("muster", []), runs, issues, muster_effects(log))
         return {"mode":mode, "exit_code":exit_code, "muster":evidence, "issues":issues, "unknown":unknown}
     if mandates.get("muster"):
         issues.append("Unexpected demand change in a different mode")

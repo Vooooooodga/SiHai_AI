@@ -14,19 +14,28 @@ def receipt(records, runs, issues, effects):
     baseline_names, plans, saves, funded = set(), 0, 0, 0
     actors = {}
     needs_review = False
-    reviews = 0
+    reviews = []
+    releases = {}
+    reads = []
     signals = {key: set() for key in ("push", "funded", "alarm", "base")}
     alarms = 0
     strategy_only = False
-    for message in effects:
+    for tick, message in effects:
         if message == "SIHAI220 ROSTER":
             rosters += 1
         elif message == "SIHAI220 STRATEGY_ONLY" and not strategy_only:
             strategy_only = True
         elif message == "SIHAI220 REVIEW_AFTER_MONTH" and not needs_review:
             needs_review = True
-        elif message.startswith("SIHAI220 REVIEWED country=") and needs_review:
-            reviews += 1
+        elif needs_review and (review := re.fullmatch(r"SIHAI220 REVIEWED slot=([0-9]{2}) country=(.+)", message)):
+            slot, name = int(review[1]), review[2]
+            if slot not in actors:
+                issues.append("Unregistered spending review slot")
+            reviews.append((tick, slot, name, releases.get(name)))
+        elif message.startswith("SIHAI166 END country="):
+            releases.pop(message.partition("country=")[2], None)
+        elif read := re.fullmatch(r"SIHAI(?:166 READ (push)|223 READ (floor)) country=(.+)", message):
+            reads.append((tick, read[1] or read[2], read[3]))
         elif horizon := re.fullmatch(r"SIHAI220 WINDOW days=([0-9]{1,5})", message):
             days.append(int(horizon[1]))
         elif actor := re.fullmatch(r"SIHAI220 ACTOR slot=([0-9]{2}) country=(.+)", message):
@@ -50,6 +59,7 @@ def receipt(records, runs, issues, effects):
             saves += 1
         elif message.startswith("SIHAI166 PUSH country="):
             pushes += 1
+            releases[message.partition("country=")[2]] = tick
             signals["push"].add(message.partition("country=")[2])
         elif message.startswith("SIHAI220 "):
             issues.append("Unrecognized muster record in game.log")
@@ -79,8 +89,25 @@ def receipt(records, runs, issues, effects):
             if (run != session or int(tick) < window or int(payer) >= 0xffffffff or int(slot) >= 4096
                     or int(before) > 254 or not signals[path]):
                 issues.append(error+"candidate without a corresponding local signal")
-            if path == "push" and needs_review and not reviews:
-                issues.append(error+"mobilization did not pass a subsequent spending review")
+            if path == "push" and needs_review:
+                # A later review, an expired one or a different actor's
+                # review must never validate the one C++ score change.
+                at = choice["tick"]
+                recent = [r for r in reviews if r[1] == int(actor or "0") and 0 <= at-r[0] < 30]
+                if len(recent) != 1:
+                    issues.append(error+"missing unique live review for this roster slot")
+                else:
+                    checked, slot_id, reviewed_name, opened = recent[0]
+                    choice["review_tick"] = checked
+                    # Optional same-name budget context, not proof of identity.
+                    if (opened is not None and actors.get(slot_id) == reviewed_name
+                            and list(actors.values()).count(reviewed_name) == 1
+                            and 30 <= checked-opened and at-opened < 150):
+                        choice["release_tick"] = opened
+                        choice["earlier_alloy_reads_by_name"] = {
+                            kind: min((t for t, k, who in reads if k == kind
+                                       and opened <= t < at and who == reviewed_name), default=None)
+                            for kind in ("push", "floor")}
             if actor is not None or actors:
                 index = int(actor or "0")
                 name = actors.get(index)
@@ -127,7 +154,7 @@ def receipt(records, runs, issues, effects):
                 baseline_display_names=len(baseline_names), mobilize_mode_entries=plans,
                 reserve_starts=saves, reserve_releases=pushes, funded_snapshots=funded,
                 **({"roster_size": len(actors), "alarm_snapshots": alarms} if actors or alarms else {}),
-                **({"spending_reviews": reviews} if needs_review else {}),
+                **({"spending_reviews": len(reviews)} if needs_review else {}),
                 first_passes=passes, bid=choice, result=result,
                 evidence="invalid" if issues else result["status"] if result else "no_change",
                 matched_pending_pair=bool(not issues and result and result["status"]=="pending_pair"),

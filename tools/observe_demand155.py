@@ -48,18 +48,20 @@ def mobilize_sites(mod):
 def reserve_sites(mod):
     # Six predicates across seven rows. Food has two additive ship budgets.
     start = (mod/'events/sihai_start.txt').read_text(encoding='utf-8-sig')
-    if not any('SIHAI COLLECTION 1.1.0 RC'+rc+'"' in start for rc in ('28','29','30','31','32','33','34')):
+    if not any('SIHAI COLLECTION 1.1.0 RC'+rc+'"' in start for rc in ('28','29','30','31','32','33','34','35')):
         return {}
-    from prepare_reserve166 import INPUTS, reserve_targets
+    from prepare_reserve166 import INPUTS, reserve_targets, push_weight
+    current = 'SIHAI COLLECTION 1.1.0 RC35"' in start
     targets = {'alloy': 150, 'food': 225, 'mineral': 225}
-    if any('SIHAI COLLECTION 1.1.0 RC'+rc+'"' in start for rc in ('29','30','31','32','33','34')):
+    if any('SIHAI COLLECTION 1.1.0 RC'+rc+'"' in start for rc in ('29','30','31','32','33','34','35')):
         core = (mod/'common/scripted_triggers/sihai_reserve166.txt').read_text(encoding='utf-8-sig')
         if 'has_country_flag=sh166_deadline' in ''.join(block(core, 'sh166_save_live').split()):
             targets = reserve_targets(core)
     sites = {
         leaf: {
             'save': ('modifier = { add = '+str(targets[material])+' sh166_'+material+'_save = yes }',390),
-            'push': ('modifier = { factor = 1.45 sh166_'+material+'_push = yes }',180),
+            'push': (push_weight(material) if current else
+                     'modifier = { factor = 1.45 sh166_'+material+'_push = yes }',180),
         }
         for leaf,_,material,_,_ in INPUTS
     }
@@ -206,6 +208,7 @@ def check_sites(mod):
     fronts=front_sites(mod, reserve)
     retry_reads=0
     reserve_reads=0
+    floor_reads=0
     exemptions=0
     expected={'share_'+name for _,hulls in SOURCES.values() for name in hulls}
     if mobilize_sites(mod):
@@ -220,6 +223,16 @@ def check_sites(mod):
     refs=Counter()
     for path in mod.rglob('*.txt'):
         raw=path.read_bytes()
+        if b'SIHAI223 READ ' in raw:
+            from prepare_reserve166 import EARLY_FLOOR, NORMAL_FLOOR
+            need(path == mod/'common/ai_budget/01_alloys_budget.txt' and raw.count(b'SIHAI223 READ ')==1,
+                 'Only alloy ship minimum may report the early reserve')
+            ship = block(raw.decode('utf-8-sig'),'alloys_expenditure_ships')
+            minimum = block(ship,'desired_min')
+            read_floor = observed(EARLY_FLOOR,witness('floor',(('sh166_push',180),),prefix='SIHAI223'))
+            need(minimum.count(read_floor)==1 and minimum.count(NORMAL_FLOOR)==1,
+                 'Review complementary alloy ship minima')
+            floor_reads+=1
         if reserve and path == mod/'common/ai_budget/01_alloys_budget.txt':
             text = raw.decode('utf-8-sig')
             sites = expansion_sites(text, reserve[path.stem]['push'][1])
@@ -274,7 +287,9 @@ def check_sites(mod):
     need(retry_reads==len(retries), 'Missing reserve retry budget read sites')
     current = 'SIHAI199 OBS ready' in (mod/'events/sihai_start.txt').read_text(encoding='utf-8-sig')
     need(exemptions == (3 if current else 0), 'Review mobilization observer and expansion discounts together')
-    return len(expected)+reserve_reads+retry_reads+exemptions
+    need(floor_reads == int('SIHAI COLLECTION 1.1.0 RC35"' in read(mod,'events/sihai_start.txt')),
+         'Check the early alloy budget read site')
+    return len(expected)+reserve_reads+retry_reads+exemptions+floor_reads
 
 
 def instrument(mod):
@@ -305,6 +320,9 @@ def instrument(mod):
         path=common/'ai_budget'/(leaf+'.txt')
         text=path.read_text(encoding='utf-8')
         if material == 'alloys' and leaf in reserve:
+            from prepare_reserve166 import EARLY_FLOOR
+            if EARLY_FLOOR in text:
+                text=insert(text,EARLY_FLOOR,'floor',(('sh166_push',180),),prefix='SIHAI223')
             for original, probe in expansion_sites(text, reserve[leaf]['push'][1]).items():
                 text = text.replace(original, probe, 1)
         for stage,(marker,life) in reserve.get(leaf,{}).items():

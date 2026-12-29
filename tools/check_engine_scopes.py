@@ -1177,6 +1177,12 @@ def check_scopes(mod, docs, base, profile=None, collection=None):
         print('Historical 0.80.14 callback:',name,kind,'FROM chain',env)
     # Follow explicitly typed event edges only. A callback missing FROM data
     # cannot establish what object will be present during gameplay.
+    if collection is None and 'sh195_filled' in defs:
+        # The core exports this country effect to the generated market.
+        # Check its declared input here. The collection pass additionally
+        # verifies the actual caller and its payment receipt.
+        walk(defs['sh195_filled'], ('country',), ('country',), {},
+             'market callback contract','sh195_filled')
     for pending in (work,deque((k,()) for k in events)):
         if pending is not work:
             work.extend((k,env) for k,env in pending if not any(n==k for n,_ in checked))
@@ -1268,6 +1274,7 @@ def check_scopes(mod, docs, base, profile=None, collection=None):
                 or '!flags.push && !alarm && !flags.baseline' not in decision
                 or 'sh128_alarm = yes' not in start
                 or start.count('SIHAI220 ACTOR slot=') != len(labels)
+                or start.count('SIHAI220 REVIEWED slot=') != len(labels)
                 or 'flags.funded && flags.shipBid && flags.committed && flags.mandateWindow' not in decision
                 or not snapshots <= written):
             raise ValueError('Missing private demand consumer or isolated script snapshot')
@@ -1446,7 +1453,8 @@ def check_scopes(mod, docs, base, profile=None, collection=None):
             check_role(body,'effect')
         for filename in ('sihai_covert78.txt','sihai_partner79.txt'):
             for key,body,_ in statements(folder/'scripted_triggers',filename):
-                if key in ('sh78_related','sh86_link','sh78_focus','sh114_context','sh114_can_probe','sh130_same'):
+                if key in ('sh78_related','sh86_link','sh78_focus','sh114_context','sh114_can_probe','sh130_same',
+                           'sh223_fit','sh223_same','sh223_repeat'):
                     defs[key]=body
         def operation(filename,ident):
             body,=[rows for kind,rows,_ in statements(events_dir,filename+'.txt')
@@ -1484,6 +1492,23 @@ def check_scopes(mod, docs, base, profile=None, collection=None):
                   any(value=='sh146_vacancy' for _,value,_ in selected(item[1],'remove_spynetwork_flag'))]
         check_role([consume],'effect')
         walk([consume],types,types,{},'operation_acquire_asset','on_create')
+        # The paid recruitment action ends independently of a gather
+        # mission. Follow its own completion and cancellation events.
+        if any(value == 'sh223_owner@root.owner'
+               for _,value,_ in selected([consume],'set_espionage_operation_flag')):
+            for suffix in ('8', '9'):
+                ident = 'sihaioperation92.' + suffix
+                body = operation('sihai_operation92',ident)
+                check_role(body,None)
+                walk(body,types,types,{},ident,ident)
+            for name in ('sh223_fit','sh223_repeat'):
+                check_role(defs[name],'condition')
+                walk(defs[name],('spy_network',),('spy_network',),{},name,name)
+            follow,=[item for item in named(named(create,'immediate'),'if')
+                     if item[0]=='if' and any(selected(item[1],'sh223_same'))]
+            check_role([follow],'effect')
+            walk([follow],types,types,{},'operation_follow','on_create')
+            print('Verified recruitment completion and cancellation scopes.')
         for rows,origin in origins:
             check_role(rows,'effect')
             walk(rows,types,types,{},'assets.'+origin,origin)
@@ -1621,6 +1646,24 @@ def check_scopes(mod, docs, base, profile=None, collection=None):
             raise ValueError('Check generated fleet financing scopes: '+str((problems, side_issues, untyped-before_unknown)))
         used_flags.add(('country','sh_posture42_hold'))
         print('Verified Stellar hold, muster and post-truce spending in war goal, readiness and purchase rules.')
+        # In a player-only check the asset walker follows the selected
+        # branches, not the whole adapter. Resolve remaining inputs against
+        # literal setters in the generated files, never the template.
+        def setters(rows):
+            for key,value,_ in rows:
+                match = flag_command.fullmatch(key)
+                if match and match[1]=='set':
+                    literal = named(value,'flag') if isinstance(value,list) else value
+                    yield match[2],family(literal,{})
+                if isinstance(value,list):
+                    yield from setters(value)
+        for directory, filename in ((events_dir,'sihai_covert78.txt'),
+                                    (events_dir,'sihai_operation92.txt'),
+                                    (effects_dir,'sihai_covert78.txt')):
+            written.update(used_flags.intersection(setters(statements(directory,filename))))
+    # Creation handlers in the merged operation definitions are traversed
+    # after their on_action readers. Include both sides of the final graph.
+    absent = used_flags - written
     for kind,name in sorted(absent-allowed):
         print('Test without a visible writer:',kind,name)
     for kind,name in sorted(written-used_flags):

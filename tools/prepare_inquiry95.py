@@ -375,6 +375,77 @@ sh166_verify = {
         sh166_watch_live = { PEER = prev.target }
     }
 }
+# A failed or pending question cannot lower the score for a different
+# open question on the same network. Never suppress a committed nomination.
+sh223_repeat = {
+    sh_probe28_station = yes
+    is_running_espionage_operation = no
+    owner = {
+        sh_028_active = yes
+        is_at_war = no
+        has_communications = prev.target
+        NOR = {
+            has_country_flag = sh78_window
+            has_country_flag = sh79_partner
+        }
+        NAND = {
+            sh_trend_fresh = { PEER = prev.target INTEL = relative_fleet }
+            sh_trend_fresh = { PEER = prev.target INTEL = diplomatic_pacts }
+        }
+        OR = {
+            has_country_flag = sh130_review_fleet@prev.target
+            has_country_flag = sh120_review@prev.target
+            has_country_flag = sh130_pause_fleet@prev.target
+            sh_trend_fresh = { PEER = prev.target INTEL = relative_fleet }
+        }
+        OR = {
+            has_country_flag = sh130_review@prev.target
+            has_country_flag = sh130_pause_treaties@prev.target
+            sh_trend_fresh = { PEER = prev.target INTEL = diplomatic_pacts }
+        }
+    }
+}
+sh223_same = {
+    exists = owner
+    exists = target
+    owner = { sh_028_active = yes sh_observer28_pair = { PEER = prev.target } }
+    OR = {
+        AND = { has_spynetwork_flag = sh223_human target = { sh_player28 = yes } }
+        AND = { NOT = { has_spynetwork_flag = sh223_human } target = { sh_active = yes } }
+    }
+}
+# One bounded preference, even if two assets match. Read the actual network
+# at selection, after payment for recruitment, never the mere finish signal.
+sh223_fit = {
+    OR = { has_spynetwork_flag = sh223_fleet has_spynetwork_flag = sh223_terms }
+    sh223_same = yes
+    num_espionage_assets > 0
+    OR = {
+        AND = {
+            has_spynetwork_flag = sh223_fleet
+            OR = { has_espionage_asset = asset_junior_officer has_espionage_asset = asset_warrior_drone has_espionage_asset = asset_war_algorithm }
+            owner = {
+                NOR = {
+                    has_country_flag = sh130_review_fleet@prev.target
+                    has_country_flag = sh120_review@prev.target
+                    has_country_flag = sh130_pause_fleet@prev.target
+                    sh_trend_fresh = { PEER = prev.target INTEL = relative_fleet }
+                }
+            }
+        }
+        AND = {
+            has_spynetwork_flag = sh223_terms
+            OR = { has_espionage_asset = asset_clerk has_espionage_asset = asset_ephapse_relay has_espionage_asset = asset_engagement_protocol }
+            owner = {
+                NOR = {
+                    has_country_flag = sh130_review@prev.target
+                    has_country_flag = sh130_pause_treaties@prev.target
+                    sh_trend_fresh = { PEER = prev.target INTEL = diplomatic_pacts }
+                }
+            }
+        }
+    }
+}
 # Operation score only. Do not use after creation, when the network is
 # busy and this operation already owns the reservation.
 sh166_blind_bid = {
@@ -409,6 +480,8 @@ sh166_blind_bid = {
                        '        modifier = { sh114_can_probe = yes sh114_security = no sh114_market = yes sh166_blind_bid = no sh211_pact_bid = no factor = 2 }\n'
                        '        modifier = { sh114_can_probe = yes sh124_gap = yes sh166_blind_bid = no sh211_pact_bid = no factor = 1.5 }\n'
                        '        modifier = { sh114_can_probe = yes sh114_security = no sh114_market = no sh124_gap = no sh166_verify = yes sh166_blind_bid = no factor = 1.5 }\n'
+                       '        modifier = { sh223_repeat = yes sh166_blind_bid = no sh211_pact_bid = no factor = 0.25 }\n'
+                       '        modifier = { sh223_fit = yes sh114_can_probe = yes sh166_blind_bid = no sh211_pact_bid = no factor = 1.25 }\n'
                        '        modifier = { sh114_context = yes sh114_current = yes sh166_verify = no factor = 0.5 }\n    }\n}\n').encode()
     # Gather multipliers leave the operation's eligibility intact. No change to the
     # separate partner selector, budgets, operation costs or target_value.
