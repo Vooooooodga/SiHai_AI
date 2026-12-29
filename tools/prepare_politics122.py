@@ -18,6 +18,7 @@ def communion(source):
 
 def prepare(game, entries):
     """Run after any private trace so its before/after probes remain intact."""
+    ruler_reward(game, entries)
     definitions = read(game, 'common/governments/civics/01_special_civics.txt')
     for civic in CIVICS:
         potential = block(block(definitions, civic), 'potential')
@@ -236,6 +237,29 @@ def council_traits(game, entries):
             indent+'if = {\n'+indent+'\tlimit = { '+guard+' }\n'+grant+'\n'+indent+'}')
         source=source.replace(event,changed,1)
     entries[PREFIX+rel]=source.encode()
+
+
+def ruler_reward(game, entries):
+    """Respect the same normal-trait restriction as the engine after treatment."""
+    providers = [k for k in entries if k.endswith('/events/dpe_fe_events.txt')]
+    need(len(providers) == 1, 'Review DPE fallen empire event provider')
+    key = providers[0]
+    text = entries[key].decode('utf-8')
+    rule = block(read(game, 'common/game_rules/00_rules.txt'), 'can_leader_get_normal_trait')
+    guard = 'can_leader_get_normal_trait_trigger = yes'
+    hits = [text[i:j] for name, kind, i, j in event_spans(text)
+            if name == 'dpe_fe.3' and kind == 'country_event']
+    need(len(hits) == 1 and compact(rule) == 'can_leader_get_normal_trait={' + compact(guard) + '}',
+         'Review DPE treatment and stock ruler eligibility')
+    event = hits[0]
+    nl = '\r\n' if '\r\n' in event else '\n'
+    reward = nl.join(['\t'*5+'add_trait = {', '\t'*6+'trait = dpe_leader_trait_reinvigorated',
+                      '\t'*6+'show_message = no', '\t'*5+'}'])
+    need(event.count(reward) == 3 and event.count('root.ruler = {') == 3,
+         'Review the three DPE treatment branches')
+    guarded = nl.join(['\t'*5+'if = {', '\t'*6+'limit = { '+guard+' }',
+                       *['\t'+line for line in reward.split(nl)], '\t'*5+'}'])
+    entries[key] = text.replace(event, event.replace(reward, guarded), 1).encode('utf-8')
 
 
 def plague_target(entries):
