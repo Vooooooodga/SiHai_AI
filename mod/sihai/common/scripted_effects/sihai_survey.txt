@@ -50,8 +50,8 @@ sh247_border = {
                     sh234_charted = yes
                 }
                 # Never renew a live site, bind a bill or pick a ship.
-                set_timed_star_flag = { flag = sh_chart28_mine@root days = 510 }
-                root = { set_timed_country_flag = { flag = sh_chart28_lead days = 510 } }
+                set_timed_star_flag = { flag = sh_chart28_mine@root days = 600 }
+                root = { set_timed_country_flag = { flag = sh_chart28_lead days = 600 } }
                 log = "SIHAI247 BORDER \\[Root.GetName] / \\[This.GetName] / \\[From.GetName]"
                 sh247_classify = yes
             }

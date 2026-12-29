@@ -8,8 +8,8 @@ import sys
 sys.dont_write_bytecode = True
 sys.path.insert(0,str(Path(__file__).resolve().parent))
 from evidence_borders import _POST, _READ, _TICKET, _VOTE
-from evidence_colony239 import (_events, _named, _station_receipts, _new_border, _CHART_LIFE, _BUILD_WINDOW,
-                                _BID_WINDOW, _PICK_WINDOW)
+from evidence_colony239 import (_events, _named, _station_receipts, _new_border, _chart_rules,
+                                _unique_charts, _OLD_WINDOW, _BUILD_WINDOW, _PICK_WINDOW)
 from evidence_frontier231 import _LOCAL, _local_fields, _compare, _stance
 
 
@@ -83,7 +83,7 @@ def _gates(hearings,ballots,stats):
     return linked
 
 
-def _clocks(rows,events,sites,missing,linked,scored,proposed,stats):
+def _clocks(rows,events,sites,missing,linked,scored,proposed,extended,stats):
     # Strict adjacency in the ordered trace. Do not infer a blocked period
     # from an old unnamed proposal or count two empires' similarly named stars.
     observed = Counter()
@@ -96,16 +96,21 @@ def _clocks(rows,events,sites,missing,linked,scored,proposed,stats):
                     or (i+2<len(rows) and rows[i+2][1].startswith('SIHAI247 CLOCK '))):
                 continue
             state = msg.split(' ',3)
-            if len(state)!=4 or state[2] not in ('blocked','other') or state[3]!=' / '.join(pair):
+            if len(state)!=4 or state[2] not in ('blocked','other','shifted') or state[3]!=' / '.join(pair):
                 continue
             observed[state[2]]+=1
+            elapsed = [d-rows[i][0] for j,d,_ in linked.get(pair[0],())
+                       if j>i and d-rows[i][0]<stats['window']]
             if state[2]=='blocked':
-                if i in scored or i in proposed or any(j>i and d-rows[i][0]<_BID_WINDOW
-                                                      for j,d,_ in linked.get(pair[0],())):
+                if i in scored or i in proposed or elapsed:
                     stats['rest_reopened']+=1
                 elif i in missing:
                     stats['rest_missing']+=1
+            elif state[2]=='shifted':
+                stats['shifted_hearing'] += any(d>=_OLD_WINDOW for d in elapsed)
+                stats['shifted_proposed'] += i in extended
     stats['rest_blocked'] = observed['blocked']
+    stats['rest_shifted'] = observed['shifted']
     stats['clock_missing'] = len(sites)-sum(observed.values())
     stats['clock_extra'] = sum(msg.startswith('SIHAI247 CLOCK ') for _,msg in rows)-sum(observed.values())
 
@@ -114,7 +119,7 @@ def _coverage(events,dates,missing,linked,stats):
     # A country-level exclusion is not a rejection of a specific star.
     for (actor,_),series in events['CHART'].items():
         for i in missing.intersection(series):
-            tags = [tag for j,d,tag in linked.get(actor,()) if j>i and d-dates[i]<_BID_WINDOW]
+            tags = [tag for j,d,tag in linked.get(actor,()) if j>i and d-dates[i]<stats['window']]
             if len(tags)==1:
                 stats['window_'+tags[0]] += 1
             else:
@@ -183,6 +188,7 @@ def funnel(rows):
             or any(sum(s==mark for _,s in rows)!=1 for mark in ('SIHAI147 OBS ready','SIHAI231 OBS ready'))
             or any(a>b for a,b in zip(dates,dates[1:]))):
         raise ValueError('仅支持一局日期连续的 RC43 观察新局')
+    life,window = _chart_rules(rows)
     events,ballots,count = _events(rows)
     if count['invalid']:
         raise ValueError('国家、星系或建站记录不完整')
@@ -191,18 +197,17 @@ def funnel(rows):
     if numbered>1:
         raise ValueError('入口标记重复')
     hearings,traces = _index(rows,numbered)
-    sites = {i for series in events['CHART'].values() for i in series
-             if sum(abs(dates[i]-dates[j])<_CHART_LIFE for j in series)==1}
+    sites = _unique_charts(events,dates,life)
     def find(pair,i):
         return next((j for j in events['CHART'].get(pair,()) if j in sites and j<i
-                     and dates[i]-dates[j]<_BID_WINDOW),None)
+                     and dates[i]-dates[j]<window),None)
 
-    stats = Counter(charts=count['CHART'],unique=len(sites),numbered=numbered)
+    stats = Counter(charts=count['CHART'],unique=len(sites),numbered=numbered,life=life,window=window)
     linked = _gates(hearings,ballots,stats) if numbered else {}
     stats['invalid_records'] = sum(bool(s['invalid']) for s in hearings.values())
     scored,verified,witnesses = _scored(hearings,find,stats)
     stats.update(scored=len(scored),verified=len(verified))
-    proposed, scored_bids, selected_sites = set(),set(),set()
+    proposed, scored_bids, selected_sites, extended = set(),set(),set(),set()
     clocks = defaultdict(list)
     for key,seq in ballots.items():
         if not seq.get('bid'):
@@ -219,6 +224,8 @@ def funnel(rows):
             stats['unbound'] += 1
             continue
         proposed.add(site)
+        if dates[bid]-dates[site]>=_OLD_WINDOW:
+            extended.add(site)
         if (key,site) in witnesses:
             scored_bids.add(site)
         stats['tickets'] += 1
@@ -231,13 +238,17 @@ def funnel(rows):
         reads = _budget(t['budget'],dates,bid,sel,pair[0],_stance(int(m[2])),stats)
         read = reads[0] if reads else None
         # Distinguish formal enactment, a weight read, and actual construction.
+        deadline = min(dates[site]+life,dates[bid]+_BUILD_WINDOW)
         approved = stages.get('approved')
+        if approved is not None and dates[approved]>=deadline:
+            approved = None
         built = stages.get('built')
+        if built is not None and dates[built]>=deadline:
+            built = None
         if built is not None and (numbered or confirmed is not None):
             posts = [j for j in events['POST'][pair] if j>built and dates[j]==dates[built]]
             if len(posts)!=1 or (confirmed or {}).get(posts[0],-1)<=sel:
                 built = None
-        deadline = min(dates[site]+_CHART_LIFE,dates[bid]+_BUILD_WINDOW)
         for stage,anchor in [('selected',sel),('read',read),('approved',approved)]:
             if anchor is not None:
                 clocks[stage].append((dates[-1]-dates[anchor],deadline-dates[anchor]))
@@ -303,10 +314,11 @@ def funnel(rows):
                 stats['closed'] += 1
                 stats['early_close'] += dates[end]-dates[bid]<_PICK_WINDOW
     unproposed = sites-proposed
-    mature = {i for i in unproposed if dates[-1]-dates[i]>=_BID_WINDOW}
+    mature = {i for i in unproposed if dates[-1]-dates[i]>=window}
+    stats['extended'] = len(extended)
     if numbered:
         _coverage(events,dates,mature-scored,linked,stats)
-        _clocks(rows,events,sites,mature-scored,linked,scored,proposed,stats)
+        _clocks(rows,events,sites,mature-scored,linked,scored,proposed,extended,stats)
     notes += _new_border(rows,events,confirmed,{'bid':proposed,'selected':selected_sites},sites)
     stats.update(proposed=len(proposed),pending=len(unproposed-mature),expired=len(mature),
                  scored_expired=len(scored&mature),unscored_expired=len(mature-scored),
@@ -319,7 +331,7 @@ def report(rows):
     lines = [
         f"勘测登记 {c['charts']} 条，可唯一关联 {c['unique']} 处。有具名评分 {c['scored']} 处，"
         f"有合格提案 {c['proposed']} 处，同票有具名评分 {c['proposed_scored']} 处。",
-        f"未提案尚在 {_BID_WINDOW} 天窗口 {c['pending']} 处，过窗 {c['expired']} 处。"
+        f"未提案尚在 {c['window']} 天窗口 {c['pending']} 处，过窗 {c['expired']} 处。"
         f"过窗中见过同国同星评分 {c['scored_expired']} 处，缺可核对评分 {c['unscored_expired']} 处。",
         f"前哨候选比较 {c['rounds']} 轮，候选行数与声明不符 {c['short_record']} 轮。"
         f"完整复算 {c['replayed']} 轮、覆盖 {c['verified']} 处，字段、行号或入口异常 {c['invalid_records']} 票。",
@@ -344,12 +356,16 @@ def report(rows):
             f"同票国家评议分支（每轮只记首个原因）有 {reasons('gate_')}。缺失或冲突 {c['bad_gate']} 票。",
             f"未见评分的过窗登记中，同国窗口内仅有一轮可核对评议的分布为 {reasons('window_')}。"
             f"多轮 {c['many_windows']} 处，未见有效评议 {c['no_window']} 处。国家分支不证明具体星系被否决。",
-            f"登记时评议冷却覆盖全部 {_BID_WINDOW} 天的有 {c['rest_blocked']} 处，"
+            f"登记时评议冷却覆盖全部 {c['window']} 天的有 {c['rest_blocked']} 处，"
             f"其中过窗仍未见评议或评分 {c['rest_missing']} 处，窗内仍出现评议、评分或提案 {c['rest_reopened']} 处。"
             f"未配对的登记 {c['clock_missing']} 处、时钟标记 {c['clock_extra']} 条。只核对登记时的剩余冷却。",
             f"开场合金低于 150 的标记 {c['below150']} 票。各阶段用到 150 至不足 200 合金条件 {c['margin']} 票，"
             f"其中同期已无短缺 {c['relieved']} 票，随后同票批准 {c['relieved_approved']} 票。"
             f"矛盾或不完整标记 {c['bad_margin']} 条。这只核对四海的规划条件。"]
+        if c['window']>_OLD_WINDOW:
+            lines.insert(5,f"登记保留 {c['life']} 天，间隔 {_OLD_WINDOW} 至 {c['window']-1} 天见合格提案 {c['extended']} 处。"
+                           f"登记时冷却只覆盖旧窗 {c['rest_shifted']} 处，其中延长期间见同国评议 {c['shifted_hearing']} 处、"
+                           f"见同星提案 {c['shifted_proposed']} 处。不能据此推断提案由延长直接导致。")
     else:
         lines.insert(2,'旧日志无具名评议入口，不能区分未轮到、资格不符和记录缺失，也不能倒推合金是否低于 150。')
     for tag,name in [('selected','选中'),('read','首次读取'),('approved','批准')]:

@@ -150,6 +150,7 @@ def instrument(mod):
     check = ('        if = { limit = { has_country_flag = sh_mode30_valid check_variable = { which = sh_mode30 value = 6 } '
              'has_country_flag = sh_mode30_calm }\n'+band('exit')+'        }\n')
     sources[mode] = sources[mode].replace(site, site.replace('        sh_mode30_enter',check+'        sh_mode30_enter'))
-    insert(start, '        log = "SIHAI139 TRACK ready"\n', '        log = "SIHAI147 OBS ready"\n', count=2)
+    insert(start, '        log = "SIHAI139 TRACK ready"\n', '        log = "SIHAI147 OBS ready"\n'
+           '        log = "SIHAI248 MARKET ready"\n', count=2)
     for key, src in sources.items():
         (mod/key).write_text(src, encoding='utf-8')

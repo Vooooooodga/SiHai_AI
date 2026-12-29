@@ -84,6 +84,38 @@ class ColonyAttribution(unittest.TestCase):
             self.check(late+[(day,'SIHAI239 REVIEW A')],expected)
             self.check(late+[(day,self.rows[10][1])],f'同票同星建成回执 {int(day<511)}')
 
+    def test_ages_follow_only_the_chart_marker(self):
+        marker = (0,'SIHAI248 CHART_DAYS 600')
+        for active in (False,True,False):
+            head = self.rows[:2]+([marker] if active else [])+self.rows[2:4]
+            life = 600 if active else 510
+            window = life-230
+            for age in (279,280,359,360,369,370,510,599,600):
+                vote = [(d+age-1,s) for d,s in self.rows[4:9]]
+                self.check(head+vote,f'合格提案 {int(age<window)}，同票选中 {int(age<window)}',
+                           f'提案距勘测须不足 {window} 天',f'距勘测不足 {life} 天')
+                self.check(head+[(1+age,'SIHAI239 REVIEW A')],f'未提案在窗 {int(age<window)}、过窗 {int(age>=window)}')
+                self.check(head+[(1+age,self.rows[3][1])],f'全部可核对勘测 {2*int(age>=life)} 处')
+            late = head+[(d+window-2,m) for d,m in self.rows[4:9]]
+            for age in (life-1,life):
+                self.check(late+[(1+age,self.rows[10][1])],f'同票同星建成回执 {int(age<life)}')
+        # The new lifetime does not renew a selected ticket.
+        for age in (358,359,360):
+            vote = self.rows[:2]+[marker]+self.rows[2:9]
+            self.check(vote+[(2+age,self.rows[10][1])],f'同票同星建成回执 {int(age<359)}')
+
+    def test_late_ambiguous_and_mixed_markers_are_rejected(self):
+        marker = (0,'SIHAI248 CHART_DAYS 600')
+        for marks in ([marker,marker],[(1,marker[1])],[(0,'SIHAI248 CHART_DAYS 510')],
+                      [(0,marker[1]+'1')],[(0,'SIHAI248 CHART_DAYS')]):
+            self.check(self.rows[:2]+marks+self.rows[2:],'勘测时限标记错误')
+        self.check([marker]+self.rows,'勘测时限标记错误')
+        self.check(self.rows+[(20,marker[1])],'勘测时限标记错误')
+        self.check(self.rows[:4]+[(1,'SIHAI247 CLOCK shifted A / S')],'勘测时限标记缺失')
+        fresh = self.rows[:2]+[marker]+self.rows[2:]
+        for tail in (self.rows[:2],[(20,'SIHAI NATIVE RESUME 1.1.0')],[(0,marker[1])]):
+            self.check(fresh+tail,'未跨局')
+
     def test_repeat_proposals_do_not_extend_an_older_selection(self):
         again = [(day+200,msg.replace('101 ','111 ')) for day,msg in self.rows[4:9]]
         end = [(370,'SIHAI239 REVIEW A')]

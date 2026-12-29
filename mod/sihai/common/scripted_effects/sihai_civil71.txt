@@ -298,8 +298,8 @@ sh229_rank = {
                     set_variable = { which = sh231_step value = 0 }
                 }
                 # A retreating boundary retires an old defence site only
-                # when this was its last outward lane. A hidden exit spoils
-                # the geographic comparison, not the original bid.
+                # when this was its last outward lane. A blind approach
+                # cannot erase the cost of defending already visible lanes.
                 every_neighbor_system = {
                     if = {
                         limit = { is_owned_by = root }
@@ -389,7 +389,14 @@ sh229_rank = {
                     else = { root = { set_variable = { which = sh229_doubt value = 1 } } }
                 }
                 if = {
-                    limit = { any_neighbor_system = { is_in_sensor_range_of_country = root NOT = { is_owned_by = root } } }
+                    # At most one new frontier system. Even one uncertain
+                    # exit means we cannot yet count this site as interior.
+                    limit = {
+                        OR = {
+                            root = { check_variable = { which = sh229_doubt value = 1 } }
+                            any_neighbor_system = { is_in_sensor_range_of_country = root NOT = { is_owned_by = root } }
+                        }
+                    }
                     root = { change_variable = { which = sh229_posts value = 1 } }
                 }
                 if = {
@@ -409,9 +416,14 @@ sh229_rank = {
                 }
                 root = {
                     if = {
-                        limit = { check_variable = { which = sh229_doubt value = 1 } }
+                        # Missing exits can only raise the known edge delta.
+                        # Defer speculative savings, keep known exposure and
+                        # the confirmed retirement of our own frontier posts.
+                        limit = {
+                            check_variable = { which = sh229_doubt value = 1 }
+                            check_variable = { which = sh229_edges value < 0 }
+                        }
                         set_variable = { which = sh229_edges value = 0 }
-                        set_variable = { which = sh229_posts value = 0 }
                     }
                     # Uncertainty about a specific opponent, never read its
                     # alliances or modify the actual relative-power check.

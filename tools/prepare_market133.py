@@ -67,7 +67,21 @@ def guard(good):
     # Keep the original order if any earlier stock would run out this
     # quarter, and let Stellar retain its own critical rescue pathways.
     protects = [f'sh_due46 = {{ GOOD = {item} MONTHS = 3 }}' for item in earlier]
-    protects.extend(f'stellarai_{item}_critical = yes' for item in GOODS[:3])
+    for item in GOODS[:3]:
+        if item == good == 'consumer_goods':
+            # The named local rescue must run out in <=2 months. Stellar
+            # marks this very stock critical at <=3. Do not make its own
+            # urgency veto the quote. Other critical stocks still veto it.
+            protects.append("""AND = {
+  stellarai_consumer_goods_critical = yes
+  NAND = {
+    has_country_flag = sh_supplier_spot
+    has_country_flag = sh_make_consumer_goods
+    sh_market65_priority = yes
+  }
+}""")
+        else:
+            protects.append(f'stellarai_{item}_critical = yes')
     others = ['AND = {\n' + indent(eligible(item), '  ') + '\n}' for item in earlier]
     return '\n'.join((
         priority(good), 'sh_due46 = { GOOD = '+good+' MONTHS = 12 }',

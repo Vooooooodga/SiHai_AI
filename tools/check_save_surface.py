@@ -920,7 +920,7 @@ def check(require_upgrade=False, candidate=None, baseline_version=None):
             'id = sihaiwater.221 hide_window = yes is_triggered_only = yes '
             'trigger = { is_multiplayer = no is_ai = no is_country_type = default } '
             'immediate = { sh_runtime71_begin = yes sh_runtime40_reset = yes '
-            'set_timed_country_flag = { flag = sh_runtime40_first days = 3 } log = '
+            'set_timed_country_flag = { flag = sh_runtime40_first days = 3 } log = log = '
             'country_event = { id = sihaiwater.222 days = 1 } }'
             and 'sh_runtime40_ready' not in bodies['sihaiwater.1'] + local['sh_machine']
             and 'set_country_flag = sh_campaign_028 sh_d35_init = yes' in ' '.join(bodies['sihaiwater.1'].split()),

@@ -12,6 +12,7 @@ from site_funnel247 import _CAUSES, funnel, report
 
 
 T = '101 202 303 404'
+LIFE = (0,'SIHAI248 CHART_DAYS 600')
 
 
 def campaign(new=True):
@@ -54,6 +55,73 @@ def change(rows, focus, old, new):
 
 
 class Outposts(unittest.TestCase):
+    def test_clock_is_per_log_not_per_release(self):
+        # Old and new observers use the same package version. Compare both
+        # in one process and then read the unmarked capture again.
+        source = case()
+        chart = source[len(campaign())]
+        for age in (279,280,359,360,369,370,600):
+            vote = [(d+age-1,m) for d,m in source if d>=2]
+            for updated in (False,True,False):
+                head = campaign()+([LIFE] if updated else [])+[chart]
+                tick = 'shifted' if updated else 'blocked'
+                head.append((1,f'SIHAI247 CLOCK {tick} Alpha / Starlight'))
+                c,w,_ = funnel(head+vote)
+                limit = 370 if updated else 280
+                self.assertEqual((c['life'],c['window']),(limit+230,limit))
+                for tag in ('proposed','tickets','selected','scored','read_rows'):
+                    self.assertEqual(c[tag],int(age<limit),(tag,age,updated))
+                extra = int(280<=age<limit)
+                self.assertEqual((c['extended'],c['shifted_proposed'],c['shifted_hearing']),(extra,extra,extra))
+                if age<limit:
+                    self.assertEqual(w['selected'][0][1],min(358,limit+230-age-1))
+                pending = funnel(head+[(age+1,'SIHAI TEST end')])[0]
+                self.assertEqual(pending['pending'],int(age<limit))
+                self.assertEqual(pending['rest_missing'],int(not updated and age>=limit))
+
+    def test_border_recovery_shares_window_and_names(self):
+        base = campaign()+[LIFE,(0,'SIHAI239 CHECK ready Alpha / Start'),
+                 (1,'SIHAI239 POST Alpha / Start'),(1,'SIHAI247 BORDER Alpha / Starlight / Start'),
+                 (1,'SIHAI238 PROSPECT also Alpha / Starlight'),(1,'SIHAI234 CHART Alpha / Starlight'),
+                 (1,'SIHAI247 CLOCK shifted Alpha / Starlight')]
+        for age in (359,360,369,370):
+            rows = base+[(d+age-1,m) for d,m in case() if d>=2]
+            self.assertIn(f'补登已有勘测 1 处，后续提案 {int(age<370)} 处',''.join(report(rows)))
+        for age in (279,280,359,360,369,370,510,599,600):
+            c = funnel(base+[(age+1,base[-2][1])])[0]
+            self.assertEqual(c['unique'],2*int(age==600))
+            self.assertEqual(c['rest_shifted'],int(age==600))
+        other = change(base[-2:-1],'CHART','Alpha','Beta')[0]
+        self.assertEqual(funnel(base+[other])[0]['unique'],2)
+
+    def test_build_deadline_caps_extended_bids(self):
+        for updated,age,last in ((False,279,510),(True,369,600)):
+            head = campaign()+([LIFE] if updated else [])+[(1,'SIHAI234 CHART Alpha / Starlight')]
+            head += [(d+age-1,m) for d,m in case() if 2<=d<=5]
+            for day in (last-1,last,last+1):
+                c = funnel(head+[(day,'SIHAI TEST end')])[0]
+                self.assertEqual(c['awaiting'],int(day<=last))
+                end = [(day-1 if d==199 else day,m) for d,m in case() if 199<=d<=200]
+                self.assertEqual(funnel(head+end)[0]['built'],int(day<=last))
+        # A new chart lifetime must never extend the 359-day ticket itself.
+        for delta in (358,359,360):
+            rows = [(d,m) for d,m in case() if d<=5]
+            rows.insert(len(campaign()),LIFE)
+            end = [(delta+1 if d==199 else delta+2,m) for d,m in case() if 199<=d<=200]
+            self.assertEqual(funnel(rows+end)[0]['built'],int(delta<359))
+
+    def test_mixed_or_late_clock_rejected(self):
+        head,tail = campaign(),case()[len(campaign()):]
+        for marks in ([LIFE,LIFE],[(1,LIFE[1])],[(0,'SIHAI248 CHART_DAYS 510')],
+                      [(0,LIFE[1]+'0')],[(0,LIFE[1]+' / invalid')]):
+            with self.assertRaises(ValueError):
+                funnel(head+marks+tail)
+        for rows in ([LIFE]+head+tail,head+tail+[(500,LIFE[1])],
+                     head+[LIFE]+tail+[(500,'SIHAI NATIVE RESUME 1.1.0')],
+                     head+tail[:1]+[(1,'SIHAI247 CLOCK shifted Alpha / Starlight')]+tail[1:]):
+            with self.assertRaises(ValueError):
+                funnel(rows)
+
     def test_current_and_archived(self):
         for new in (True,False):
             rows = case(new)
@@ -185,7 +253,9 @@ class Outposts(unittest.TestCase):
         original = src.read_text(encoding='utf-8-sig')
         survey = src.with_name('sihai_survey.txt').read_text(encoding='utf-8-sig')
         observed = _clock(survey)
-        self.assertEqual(observed.count('SIHAI247 CLOCK'),2)
+        self.assertEqual(observed.count('SIHAI247 CLOCK'),3)
+        self.assertEqual([observed.count(f'sh_consult39_rest value > {k}') for k in (279,369)],[1,1])
+        self.assertLess(observed.index('CLOCK blocked'),observed.index('CLOCK shifted'))
         self.assertEqual(observed.count('set_timed_'),survey.count('set_timed_'))
         _check_rules(src.parents[2],original)
         observer = _ballot(original)

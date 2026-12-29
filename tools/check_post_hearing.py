@@ -35,7 +35,11 @@ def check(mod):
     star_flag = named(named(chart,'from'),'set_timed_star_flag')
     lead = named(chart,'set_timed_country_flag')
     need(named(star_flag,'flag')=='sh_chart28_mine@root' and named(lead,'flag')=='sh_chart28_lead'
-         and named(lead,'days')==named(star_flag,'days')=='510', 'Survey receipt or evidence drift')
+         and named(lead,'days')==named(star_flag,'days')=='600', 'Survey receipt or evidence drift')
+    starts = (mod/'events/sihai_start.txt').read_text(encoding='utf-8-sig')
+    need(starts.count('SIHAI248 CHART_DAYS ')==1 and
+         starts.index('SIHAI START ') < starts.index('SIHAI248 CHART_DAYS 600"') <
+         starts.index('SIHAI NATIVE RESUME '), 'Bind chart lifetime only to a fresh game')
     sites, = [v for k,v,_ in rules('common/scripted_effects','civil71') if k=='sh_c71_sites']
     rank, = [named(v,'limit') for k,v,_ in sites if k=='if'
              and named(named(v,'sh229_rank'),'KIND')=='post']
@@ -70,7 +74,25 @@ def check(mod):
     cases += [dict(extra={flag}) for flag in ('sh_consult39_rest','sh232_live','sh_input74_wait')]
     for case in cases:
         need(run(**case)==(False,False), f'Unexpected outpost comparison in {case}')
-    print('14 survey-to-hearing checks passed. Only eligibility to compare was tested.')
+    # Keep real guard evaluation in both arms. For each possible whole-day
+    # offset after the last hearing, supply just one otherwise eligible
+    # meeting a year later. A survey after the ballot on day zero matters too.
+    civil, = [v for k,v,_ in rules('common/scripted_effects','civil71') if k=='sh_civil71_plan']
+    rest, = [v for k,v,_ in civil if k=='set_timed_country_flag' and named(v,'flag')=='sh_consult39_rest']
+    cooldown = int(named(rest,'days'))
+    life = int(named(star_flag,'days'))
+    need(cooldown==353,'Revisit the cooldown and the single annual vote assumption')
+    def eligible(age, lifetime=life, **changes):
+        return run(days=lifetime-age,**changes)[1]
+    for age in range(1,361):
+        need(eligible(age) and eligible(age,510)==(age<280),'Wrong annual opportunity at '+str(age))
+    need(eligible(cooldown) and eligible(369) and not eligible(370),'Incorrect expiry after cooldown')
+    for age in (280,353,360,369):
+        for case in cases[1:]:
+            need(not eligible(age,**case),'Delayed hearing bypasses a live guard '+str(case))
+        need(not eligible(age,star_days=230),'Newer lead revived an old site')
+    print('14 survey-to-hearing checks passed. One eligible annual review at ages 1..360: '
+          '279/360 prior, 360/360 current. No vote, spending or order inferred.')
 
 
 if __name__=='__main__':

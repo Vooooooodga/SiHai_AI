@@ -24,7 +24,7 @@ def check(mod):
          'Extra writes or work at a new border')
     for flag,key in ((named(step,'set_timed_star_flag'),'sh_chart28_mine@root'),
                      (named(named(step,'root'),'set_timed_country_flag'),'sh_chart28_lead')):
-        need(named(flag,'flag')==key and named(flag,'days')=='510','Local chart lifetime changed')
+        need(named(flag,'flag')==key and named(flag,'days')=='600','Local chart lifetime changed')
     gates = dict((k,v) for k,v,_ in load(mod,'common/scripted_triggers','plan'))
     gates.update((k,v) for k,v,_ in load(mod,'common/scripted_triggers','settlement'))
     operators = {'>':operator.gt,'<':operator.lt,'>=':operator.ge,

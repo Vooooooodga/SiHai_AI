@@ -1,0 +1,98 @@
+"""Local test profile only. Observe the promoted purchase inside one call."""
+from collections import Counter
+import re
+
+from prepare_dpe46 import need
+
+
+def instrument(text):
+    need('sh248_obs_' not in text and 'SIHAI248 BUY ' not in text,'Market probe already present')
+    for item in ('consumer_goods','energy'):
+        anchor='      else = { log = "SIHAI133 MARKET quote '+item+'" }\n'
+        buy='      sh133_market_'+item+' = yes\n'
+        need(text.count(anchor+buy)==1,'Review the priority purchase for '+item)
+        # No projected quantities or counterfactual trades. A critical
+        # exception is identified before the purchase can alter its inputs.
+        first = '''      export_resource_stockpile_to_variable = { resource = trade variable = sh248_obs_before }
+      export_resource_stockpile_to_variable = { resource = GOOD variable = sh248_obs_stock }
+      set_variable = { which = sh248_obs_count value = stellarai_market_purchase_count }
+'''.replace('GOOD',item)
+        if item=='consumer_goods':
+            first+='''      if = {
+        limit = { stellarai_consumer_goods_critical = yes has_country_flag = sh_supplier_spot }
+        set_variable = { which = sh248_obs_rescue value = 1 }
+      }
+'''
+        def note(what):
+            # Effect templates consume the escapes before evaluating scope text.
+            return 'log = "SIHAI248 BUY '+item+' '+what+r' / \\[Root.GetName]"'
+        receipt=note('paid')
+        if item=='consumer_goods':
+            receipt=('if = { limit = { is_variable_set = sh248_obs_rescue } '+note('rescue')+' }\n'
+                     '        else = { '+receipt+' }')
+        last='''      export_resource_stockpile_to_variable = { resource = trade variable = sh248_obs_after }
+      export_resource_stockpile_to_variable = { resource = GOOD variable = sh248_obs_received }
+      if = {
+        limit = {
+          is_variable_set = sh248_obs_count
+          is_variable_set = sh248_obs_before
+          is_variable_set = sh248_obs_stock
+          is_variable_set = sh248_obs_after
+          is_variable_set = sh248_obs_received
+          check_variable = { which = stellarai_market_bought_GOOD value = 1 }
+          check_variable = { which = stellarai_market_purchase_count value > sh248_obs_count }
+          check_variable = { which = sh248_obs_after value < sh248_obs_before }
+          check_variable = { which = sh248_obs_received value > sh248_obs_stock }
+        }
+        SUCCESS
+      }
+      else = { INCOMPLETE }
+'''.replace('GOOD',item).replace('SUCCESS',receipt).replace('INCOMPLETE',note('unconfirmed'))
+        for key in ['count','before','stock','after','received']+(['rescue'] if item=='consumer_goods' else []):
+            variable='sh248_obs_'+key
+            last+='      if = { limit = { is_variable_set = '+variable+' } clear_variable = '+variable+' }\n'
+        text=text.replace(anchor+buy,anchor+first+buy+last)
+    return text
+
+
+_RECORD=re.compile(r'SIHAI248 BUY (energy|consumer_goods) (rescue|paid|unconfirmed) / (.+)')
+_SOURCE=re.compile(r'SIHAI133 MARKET (quote|signal) (energy|consumer_goods)')
+
+
+def report(rows):
+    # Require the synchronous source -> receipt -> result triple, never
+    # join two purchases by matching the day alone.
+    markers=[i for i,(_,msg) in enumerate(rows) if msg=='SIHAI248 MARKET ready']
+    tickets=[i for i,(_,msg) in enumerate(rows) if _SOURCE.fullmatch(msg)]
+    receipts={i for i,(_,msg) in enumerate(rows) if msg.startswith('SIHAI248 BUY ')}
+    if not markers and not receipts:
+        return []
+    if len(markers)!=1 or (tickets and markers[0]>=tickets[0]):
+        return ['采购观测起点无效，本局不归因。']
+    counts=Counter()
+    for i in tickets:
+        day,source=rows[i]
+        mode,item=_SOURCE.fullmatch(source).groups()
+        if i+2>=len(rows) or rows[i+1][0]!=day or rows[i+2][0]!=day:
+            continue
+        hit=_RECORD.fullmatch(rows[i+1][1])
+        if not hit or hit[1]!=item or hit[3].strip()!=hit[3] or not hit[3] or ' / ' in hit[3] or (
+                re.search(r'[\[\]\x00-\x1f]',hit[3]) or hit[3] in ('不明帝国','Unknown Empire','<gone>')):
+            continue
+        if hit[2]=='rescue' and (mode!='quote' or item!='consumer_goods'):
+            continue
+        flag=rows[i+2][1]
+        valid=flag=='SIHAI133 MARKET marked '+item
+        if not valid and (hit[2]!='unconfirmed' or flag!='SIHAI133 MARKET unconfirmed '+item):
+            continue
+        receipts.discard(i+1)
+        if hit[2]=='unconfirmed':
+            counts['incomplete']+=1
+        else:
+            counts[mode]+=1
+            counts['rescue']+=hit[2]=='rescue'
+    matched=counts['quote']+counts['signal']+counts['incomplete']
+    return [f"消费品及能源优先采购 {len(tickets)} 次。同一调用内采购计数增加、贸易库存减少且目标库存增加，"
+            f"其中本地报价 {counts['quote']} 次（含紧急消费品 {counts['rescue']} 次），供应信号 {counts['signal']} 次。"
+            f"余额或标记不足 {counts['incomplete']} 次，来源未配对 {len(tickets)-matched} 次，另有孤立记录 {len(receipts)} 条。"
+            "只确认该国市场采购，不能据此认定他国履约。"]

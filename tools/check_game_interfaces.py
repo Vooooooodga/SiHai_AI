@@ -1616,7 +1616,7 @@ def check_reports(base, local, events, links, ids, docs):
            'exists = fleet fleet = { is_ship_class = shipclass_science_ship is_owned_by = root is_controlled_by = root is_leased = no',
            'from = { is_scope_type = galactic_object exists = solar_system } fromfrom = {',
            'is_leased = no exists = solar_system solar_system = { is_same_value = from.solar_system }', 'is_in_sensor_range_of_country = root',
-           'is_surveyed = { who = root status = yes }', 'flag = sh_chart28_mine@root days = 510')
+           'is_surveyed = { who = root status = yes }', 'flag = sh_chart28_mine@root days = 600')
     # Own priorities cannot be selected by a foreign reply. The same
     # national-interest filter applies to all cooperative stance changes.
     pieces(bodies[125],'sh_course48_stage = yes','sh_mode30_muster = yes has_country_flag = sh_w30_muster','sh_rally48_try = yes')

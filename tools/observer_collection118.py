@@ -373,6 +373,8 @@ def trace_market(mod):
         name='sh140_obs_'+key
         after+='        if = { limit = { is_variable_set = '+name+' } clear_variable = '+name+' }\n'
     src=src.replace(site+buy,site+before+buy+after+'      }\n')
+    from market_receipt248 import instrument
+    src=instrument(src)
     f.write_text(src,encoding='utf-8')
     # Count attempts in the existing monthly slot. The player package
     # does not log the identity of a participant's secret programme.

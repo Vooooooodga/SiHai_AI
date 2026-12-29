@@ -71,8 +71,9 @@ country_event = {
                 set_timed_global_flag = { flag = sh_survey33_ship days = 3600 }
                 log = "SIHAI SURVEY ship fleet confirmed"
             }
-            # Each star has its own lifetime. The country timer is only
-            # a cheap hint. No new discovery can revoke a different bid.
+            # Leave >230 days for the hearing even if this survey finishes
+            # just after the annual choice. Only the location is retained.
+            # Recheck current sensors, access and survey state before use.
             if = {
                 limit = {
                     from = {
@@ -81,8 +82,8 @@ country_event = {
                         any_neighbor_system = { is_owned_by = root }
                     }
                 }
-                from = { set_timed_star_flag = { flag = sh_chart28_mine@root days = 510 } }
-                set_timed_country_flag = { flag = sh_chart28_lead days = 510 }
+                from = { set_timed_star_flag = { flag = sh_chart28_mine@root days = 600 } }
+                set_timed_country_flag = { flag = sh_chart28_lead days = 600 }
                 from = { sh247_classify = yes }
             }
         }

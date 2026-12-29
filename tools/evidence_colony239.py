@@ -15,10 +15,35 @@ _FAILURES = {'inactive':'未启用', 'no_base':'未找到星站', 'control':'控
              'no_ship':'未找到星站舰船', 'owner':'船主或所在星系不符',
              'system':'星系归属未确认', 'duplicate':'重复'}
 _PRIORITY = {'SIHAI SETTLE colony priority', 'SIHAI SETTLEcolony$ priority'}
-_CHART_LIFE = 510
-_BID_WINDOW = _CHART_LIFE-230  # sh229_site_post requires strictly more than 230 days left.
+_LEGACY_LIFE = 510
+_LEAD_REQUIRED = 230  # sh229_site_post requires strictly more than this reserve.
+_OLD_WINDOW = _LEGACY_LIFE-_LEAD_REQUIRED
 _PICK_WINDOW = 90
 _BUILD_WINDOW = 359
+
+
+def _chart_rules(rows):
+    """Bind the observer's clock once per new game, never by a package version."""
+    marks = [(i,day,msg) for i,(day,msg) in enumerate(rows) if msg.startswith('SIHAI248 CHART_DAYS')]
+    if not marks:
+        if any(msg.startswith(('SIHAI247 CLOCK shifted','SIHAI248 MARKET ready')) for _,msg in rows):
+            raise ValueError('勘测时限标记缺失，无法核对延长期间的记录。')
+        return _LEGACY_LIFE,_OLD_WINDOW
+    starts = [(i,day) for i,(day,msg) in enumerate(rows) if msg.startswith('SIHAI START ')]
+    i,day,msg = marks[0]
+    if (len(marks)!=1 or msg!='SIHAI248 CHART_DAYS 600' or len(starts)!=1
+            or not starts[0][0]<i or day!=starts[0][1]
+            or any(s.startswith(('SIHAI234 CHART','SIHAI238 PROSPECT','SIHAI239 ','SIHAI230 BID',
+                                 'SIHAI247 BORDER','SIHAI247 CLOCK','SIHAI247 HEARING')) for _,s in rows[:i])):
+        raise ValueError('勘测时限标记错误、重复或迟到，无法确认本局规则。')
+    return 600,600-_LEAD_REQUIRED
+
+
+def _unique_charts(events,dates,life):
+    """Repeated names within one star flag's lifetime cannot identify a chart."""
+    return {i for series in events['CHART'].values() for k,i in enumerate(series)
+            if (not k or dates[i]-dates[series[k-1]]>=life)
+            and (k+1==len(series) or dates[series[k+1]]-dates[i]>=life)}
 
 
 def _events(rows):
@@ -146,13 +171,13 @@ def _named(seq, dates):
             yield 'built', k, bid.group(3,4)
 
 
-def _chart_report(sites, prospects, progress, dates, recorded):
+def _chart_report(sites, prospects, progress, dates, recorded, life, window):
     """One denominator per cohort. Keep unfinished windows out of expired counts."""
     def group(label, cohort):
         proposals = cohort & progress['bid']
         selected = cohort & progress['selected']
         built = cohort & progress['built']
-        fresh = sum(dates[-1]-dates[c]<_BID_WINDOW for c in cohort-proposals)
+        fresh = sum(dates[-1]-dates[c]<window for c in cohort-proposals)
         picking = len((proposals-selected) & progress['can_select'])
         building = len((selected-built) & progress['can_build'])
         return (f"{label} {len(cohort)} 处，合格提案 {len(proposals)}，同票选中 {len(selected)}，同票同星建成回执 {len(built)}。"
@@ -166,8 +191,8 @@ def _chart_report(sites, prospects, progress, dates, recorded):
         group('全部可核对勘测',sites),
         group('已记录适居机会',prospects),
         group('未见有效适居记录',sites-prospects),
-        f"截至最后一条四海记录，提案距勘测须不足 {_BID_WINDOW} 天，选中距同票提案不足 {_PICK_WINDOW} 天，"
-        f"建成距同票提案不足 {_BUILD_WINDOW} 天且距勘测不足 {_CHART_LIFE} 天。按每处最远进度分组，"
+        f"截至最后一条四海记录，提案距勘测须不足 {window} 天，选中距同票提案不足 {_PICK_WINDOW} 天，"
+        f"建成距同票提案不足 {_BUILD_WINDOW} 天且距勘测不足 {life} 天。按每处最远进度分组，"
         "同阶段任一合格票仍有效即为在窗。"
     ]
 
@@ -320,6 +345,10 @@ def report(rows):
             or not re.fullmatch(r'SIHAI COLLECTION 1\.1\.0 RC[1-9]\d{0,3}',starts[1])
             or int(starts[1].split('RC')[1])<41 or any(x>y for x,y in zip(dates,dates[1:]))):
         return ['殖民前景需单一 RC41 及以后新局，未跨局、读档或日期倒退关联。']
+    try:
+        life,window = _chart_rules(rows)
+    except ValueError as error:
+        return [str(error)]
     events, ballots, count = _events(rows)
     confirmed, station_report = _station_receipts(events,count,dates)
 
@@ -337,11 +366,7 @@ def report(rows):
                     joined[prior].append(i)
         return ((a,bs[0]) for a,bs in joined.items() if len(bs)==1)
 
-    # Repeated names within the life of the same country's star flag
-    # cannot establish a unique survey, even if only one had a prospect.
-    sites = {i for series in events['CHART'].values() for k,i in enumerate(series)
-             if (not k or dates[i]-dates[series[k-1]]>=_CHART_LIFE)
-             and (k+1==len(series) or dates[series[k+1]]-dates[i]>=_CHART_LIFE)}
+    sites = _unique_charts(events,dates,life)
     charts, progress = {}, defaultdict(set)
     for tag in ('only','also'):
         for pair, series in events[tag].items():
@@ -359,17 +384,17 @@ def report(rows):
         chart = approved = None
         for stage,i,pair in _named(seq,dates):
             if stage == 'bid':
-                chart = recent(events['CHART'][pair],i,_CHART_LIFE)
-                if chart not in sites or dates[i]-dates[chart]>=_BID_WINDOW:
+                chart = recent(events['CHART'][pair],i,life)
+                if chart not in sites or dates[i]-dates[chart]>=window:
                     break
                 bid_day = dates[i]
                 if dates[-1]-bid_day<_PICK_WINDOW:
                     progress['can_select'].add(chart)
-            if dates[i]-dates[chart]>=_CHART_LIFE:
+            if dates[i]-dates[chart]>=life:
                 break
             if stage=='selected':
                 selected_at = i
-                if dates[-1]<min(bid_day+_BUILD_WINDOW,dates[chart]+_CHART_LIFE):
+                if dates[-1]<min(bid_day+_BUILD_WINDOW,dates[chart]+life):
                     progress['can_build'].add(chart)
             if stage=='approved':
                 approved = i
@@ -444,7 +469,7 @@ def report(rows):
     border = _new_border(rows,events,confirmed,progress,sites)
     if late_report:
         late_report.append("以下旧票期限内建成统计不补入后续观察。殖民进度可沿后续确认的唯一新站继续核对。")
-    return station_report + border + late_report + _preference(rows,eligible_posts) + _chart_report(sites,prospects,progress,dates,count['CHART']) + [
+    return station_report + border + late_report + _preference(rows,eligible_posts) + _chart_report(sites,prospects,progress,dates,count['CHART'],life,window) + [
         f"适居前景勘测 {len(charts)} 处，其中仅靠适居入选 {only} 处，兼有矿区或补缺 {len(charts)-only} 处。"
         f"未关联前哨提案 {len(charts)-n['bid']} 处，同票提案 {n['bid']}，国家选中 {n['selected']}，"
         f"获准建设 {n['approved']}，同星建成回执 {n['built']}，同日新站记录 {n['post']}。审批与建成分开核对。",

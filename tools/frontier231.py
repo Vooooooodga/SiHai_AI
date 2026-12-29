@@ -209,10 +209,19 @@ def _clock(survey):
         limit = {
             root = {
                 has_country_flag = sh_consult39_rest
-                timed_flag_days_left = { flag = sh_consult39_rest value > 279 }
+                timed_flag_days_left = { flag = sh_consult39_rest value > 369 }
             }
         }
         log = "SIHAI247 CLOCK blocked \\[Root.GetName] / \\[This.GetName]"
+    }
+    else_if = {
+        limit = {
+            root = {
+                has_country_flag = sh_consult39_rest
+                timed_flag_days_left = { flag = sh_consult39_rest value > 279 }
+            }
+        }
+        log = "SIHAI247 CLOCK shifted \\[Root.GetName] / \\[This.GetName]"
     }
     else = { log = "SIHAI247 CLOCK other \\[Root.GetName] / \\[This.GetName]" }''')
 
@@ -242,8 +251,10 @@ def stage(mod):
          'Observer must not replay local learning')
     sources[civil] = observer
     need('flag = sh_consult39_rest days = 353' in sources[civil]
-         and 'flag = sh_chart28_mine@root days = 510' in sources[survey]
-         and 'flag = sh_chart28_mine@root days = 510' in read(mod,'events/sihai_survey.txt')
+         and all(text.count('flag = '+flag+' days = 600 }') == text.count('flag = '+flag+' days = ') == 1
+                 for text in (sources[survey],read(mod,'events/sihai_survey.txt'))
+                 for flag in ('sh_chart28_mine@root','sh_chart28_lead'))
+         and sources[start].count('log = "SIHAI248 CHART_DAYS 600"') == 1
          and 'flag = sh_chart28_mine@root value > 230' in read(mod,'common/scripted_triggers/sihai_survey.txt'),
          'Review chart expiry versus hearing cooldown')
     sources[survey] = _clock(sources[survey])

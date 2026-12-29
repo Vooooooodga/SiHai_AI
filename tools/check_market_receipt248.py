@@ -1,0 +1,56 @@
+"""Check priority purchases and the two independent clocks in one isolated game."""
+from pathlib import Path
+import sys
+import unittest
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from evidence_colony239 import _chart_rules
+from market_receipt248 import report
+
+
+START = [(0,'SIHAI START example'),(0,'SIHAI248 CHART_DAYS 600'),(0,'SIHAI248 MARKET ready')]
+
+
+def buy(mode='quote', item='consumer_goods', receipt='rescue', who='Alpha', result='marked'):
+    return [(10,'SIHAI133 MARKET '+mode+' '+item),
+            (10,'SIHAI248 BUY '+item+' '+receipt+' / '+who),
+            (10,'SIHAI133 MARKET '+result+' '+item)]
+
+
+class Receipts(unittest.TestCase):
+    def test_joint_profile(self):
+        rows = START+buy()+buy('signal','energy','paid','Beta')+buy(receipt='paid')
+        self.assertEqual(_chart_rules(rows),(600,370))
+        s, = report(rows)
+        for text in ('优先采购 3 次','本地报价 2 次','紧急消费品 1 次','供应信号 1 次',
+                     '未配对 0 次','孤立记录 0 条'):
+            self.assertIn(text,s)
+        with self.assertRaises(ValueError):
+            _chart_rules(START[:1]+START[2:])
+
+    def test_old_profile_and_wrong_start(self):
+        self.assertEqual(report(START[:2]+buy()[::2]),[])
+        for rows in [START[:2]+buy(), START+START[-1:]+buy(), buy()+START]:
+            self.assertIn('不归因',report(rows)[0])
+
+    def test_missing_measurements(self):
+        for result in ('marked','unconfirmed'):
+            s, = report(START+buy(receipt='unconfirmed',result=result))
+            self.assertIn('余额或标记不足 1 次',s)
+            self.assertIn('本地报价 0 次',s)
+
+    def test_do_not_reconstruct(self):
+        a = buy()
+        b = buy('signal','energy','paid')
+        for rows in [buy(mode='signal'),buy(item='energy'),buy(who='<gone>'),buy(who='[Root.GetName]'),
+                     buy(who='A / B'),buy(who=''),buy(result='unconfirmed'),a[:2],a[::2],
+                     [a[0],b[1],a[2]],a[:2]+b[-1:],a[:2]+[(11,a[2][1])],
+                     [a[0],a[1],a[1],a[2]],a[:1]+[(10,'SIHAI OTHER')]+a[1:]]:
+            s, = report(START+rows)
+            self.assertIn('未配对 1 次',s)
+            self.assertIn('本地报价 0 次',s)
+            self.assertIn('供应信号 0 次',s)
+
+
+if __name__=='__main__':
+    unittest.main()

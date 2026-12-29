@@ -104,8 +104,8 @@ def audit(game, mod):
     need('fleet={is_ship_class=shipclass_science_shipis_owned_by=rootis_controlled_by=rootis_leased=no'
          'exists=solar_systemsolar_system={is_same_value=from.solar_system}' in event
          and 'from={is_in_sensor_range_of_country=rootis_surveyed={who=rootstatus=yes}}' in event
-         and event.index('sh234_charted=yes') < event.index('flag=sh_chart28_mine@rootdays=510')
-         and event.index('flag=sh_chart28_mine@rootdays=510') < event.index('from={sh247_classify=yes}')
+         and event.index('sh234_charted=yes') < event.index('flag=sh_chart28_mine@rootdays=600')
+         and event.index('flag=sh_chart28_mine@rootdays=600') < event.index('from={sh247_classify=yes}')
          and 'limit={sh238_prospect=yes}' in compact(classify)
          and r'log = "SIHAI234 CHART \\[Root.GetName] / \\[This.GetName]"' in classify,
          'Lost natural completion, actor, visibility or future colony evidence')

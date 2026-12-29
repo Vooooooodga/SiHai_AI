@@ -12,6 +12,7 @@ country_event = {
         sh_runtime40_reset = yes
         set_timed_country_flag = { flag = sh_runtime40_first days = 3 }
         log = "SIHAI START 1.1.0 single player"
+        log = "SIHAI248 CHART_DAYS 600"
         country_event = { id = sihaiwater.222 days = 1 }
     }
 }
