@@ -101,6 +101,23 @@ country_event = {
                 }
                 from = { set_timed_star_flag = { flag = sh_chart28_mine@root days = 510 } }
                 set_timed_country_flag = { flag = sh_chart28_lead days = 510 }
+                if = {
+                    limit = { from = { sh238_prospect = yes } }
+                    # This system already passed visibility and survey checks.
+                    # Count overlap with either pre-existing reason just once.
+                    if = {
+                        limit = {
+                            from = {
+                                OR = {
+                                    sh_chart28_mine = yes
+                                    count_neighbor_system = { count >= 2 limit = { is_owned_by = root } }
+                                }
+                            }
+                        }
+                        log = "SIHAI238 PROSPECT also [This.GetName] / [From.GetName]"
+                    }
+                    else = { log = "SIHAI238 PROSPECT only [This.GetName] / [From.GetName]" }
+                }
                 log = "SIHAI234 CHART [This.GetName] / [From.GetName]"
             }
         }

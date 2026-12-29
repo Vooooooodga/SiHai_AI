@@ -430,6 +430,32 @@ sh229_rank = {
                         change_variable = { which = sh229_raw value = 1 }
                     }
                     set_variable = { which = sh229_view value = sh229_raw }
+                    # One prospective settlement per surveyed *system*, not
+                    # per planet. This does not count as a colonization plan.
+                    # A colony-oriented nation values an early opening more
+                    # if it has nowhere ready, no pressing danger and the
+                    # additional approach would not lengthen its frontier.
+                    if = {
+                        limit = { prev = { has_owner = no sh238_prospect = yes } }
+                        change_variable = { which = sh229_raw value = 1 }
+                        change_variable = { which = sh229_view value = 1 }
+                        if = {
+                            limit = {
+                                ai_colonize_plans < 1
+                                num_owned_colonies < 4
+                                check_variable = { which = sh229_doubt value = 0 }
+                                check_variable = { which = sh229_edges value <= 0 }
+                                prev = { sh229_risk_post = no }
+                                NOR = { has_country_flag = sh_c71_fragile has_country_flag = sh_recent_defeat }
+                                OR = {
+                                    is_pacifist = yes
+                                    has_valid_civic = civic_agrarian_idyll
+                                    has_valid_civic = civic_private_prospectors
+                                }
+                            }
+                            change_variable = { which = sh229_view value = 1 }
+                        }
+                    }
                     # Ethics price exposure. Civics affect feasible methods.
                     if = {
                         limit = { check_variable = { which = sh229_edges value > 0 } }

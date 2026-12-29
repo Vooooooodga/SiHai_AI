@@ -1,4 +1,4 @@
-"""Stage an observation or natural-order overlay for a fresh RC40 observer.
+"""Stage an observation or natural-order overlay for a fresh RC41 observer.
 
     python3 -B native/stage_country_order.py FRESH_OBSERVER --out NEW_OVERLAY
 
@@ -546,9 +546,9 @@ def observer_scripts(source):
             "Expected the isolated single-mod profile")
     mod = source / MOD
     start = read(mod, START)
-    require(start.count('log = "SIHAI COLLECTION 1.1.0 RC40"') == 2 and
+    require(start.count('log = "SIHAI COLLECTION 1.1.0 RC41"') == 2 and
             start.count('log = "SIHAI147 OBS ready"') == 2,
-            "Only the RC40 decision observer is supported")
+            "Only the RC41 decision observer is supported")
     check_ship_budgets(mod)
     refit = read(mod, "events/sihai_refit.txt")
     returning = [compact(refit[a:b]) for key, _, a, b in event_spans(refit)
@@ -607,7 +607,7 @@ def observer_scripts(source):
     # event, not merely its revision name or the presence of a log string.
     expected = render_reserve(mod, read(ROOT / "mod/sihai", EVENTS))
     observed = read(mod, EVENTS)
-    require(observed == expected, "Regenerate the RC40 observer with current reserve diagnostics")
+    require(observed == expected, "Regenerate the RC41 observer with current reserve diagnostics")
     return observed, effects, start
 
 

@@ -46,18 +46,18 @@ def mobilize_sites(mod):
 
 
 def _has_early_floor(start):
-    return any(f'SIHAI COLLECTION 1.1.0 RC{rc}"' in start for rc in range(35, 41))
+    return any(f'SIHAI COLLECTION 1.1.0 RC{rc}"' in start for rc in range(35, 42))
 
 
 def reserve_sites(mod):
     # Six predicates across seven rows. Food has two additive ship budgets.
     start = (mod/'events/sihai_start.txt').read_text(encoding='utf-8-sig')
-    if not any(f'SIHAI COLLECTION 1.1.0 RC{rc}"' in start for rc in range(28, 41)):
+    if not any(f'SIHAI COLLECTION 1.1.0 RC{rc}"' in start for rc in range(28, 42)):
         return {}
     from prepare_reserve166 import INPUTS, reserve_targets, push_weight
     current = _has_early_floor(start)
     targets = {'alloy': 150, 'food': 225, 'mineral': 225}
-    if any(f'SIHAI COLLECTION 1.1.0 RC{rc}"' in start for rc in range(29, 41)):
+    if any(f'SIHAI COLLECTION 1.1.0 RC{rc}"' in start for rc in range(29, 42)):
         core = (mod/'common/scripted_triggers/sihai_reserve166.txt').read_text(encoding='utf-8-sig')
         if 'has_country_flag=sh166_deadline' in ''.join(block(core, 'sh166_save_live').split()):
             targets = reserve_targets(core)
@@ -208,7 +208,7 @@ def expansion_sites(text, life):
 
 def post_sites(mod):
     from prepare_reserve166 import POST_FACTORS, post_modifier
-    if 'SIHAI COLLECTION 1.1.0 RC40"' not in read(mod,'events/sihai_start.txt'):
+    if 'SIHAI COLLECTION 1.1.0 RC41"' not in read(mod,'events/sihai_start.txt'):
         return {}
     # Distinguish a visit during the preference window from actually
     # satisfying the weight. Both witnesses are confined to this row.
@@ -224,9 +224,27 @@ def post_sites(mod):
     return replacements
 
 
+def colony_sites(mod):
+    from prepare_reserve166 import COLONY_MODIFIER
+    if 'SIHAI COLLECTION 1.1.0 RC41"' not in read(mod,'events/sihai_start.txt'):
+        return {}
+    # Country-scoped budget, never infer that the engine has chosen a world.
+    # These are log-only conditions with the same truth value in both arms.
+    live = 'has_country_flag = sh_settle_colony'
+    need(COLONY_MODIFIER.count(live) == 1, 'Review the live colony priority')
+    visit = ' OR = { log = "SIHAI239 VISIT [This.GetName]" always = yes }'
+    ready = ' OR = { log = "SIHAI239 READ [This.GetName]" always = yes }'
+    return {COLONY_MODIFIER: observed(COLONY_MODIFIER.replace(live,live+visit),ready)}
+
+
 def check_sites(mod):
-    from prepare_reserve166 import POST_ROW
+    from prepare_reserve166 import POST_ROW, COLONY_ROW
     posts = post_sites(mod)
+    colonies = colony_sites(mod)
+    if colonies:
+        row = block(read(mod,'common/ai_budget/01_alloys_budget.txt'),COLONY_ROW)
+        need(all(block(row,'weight').count(probe)==1 for probe in colonies.values()),
+             'Missing or misplaced ordinary colony reader')
     if posts:
         starbases = block(read(mod,'common/ai_budget/01_alloys_budget.txt'),POST_ROW)
         need(all(block(starbases,'weight').count(probe)==1 for probe in posts.values()),
@@ -251,6 +269,9 @@ def check_sites(mod):
     refs=Counter()
     for path in mod.rglob('*.txt'):
         raw=path.read_bytes()
+        for tag in (b'SIHAI239 READ ', b'SIHAI239 VISIT '):
+            need(raw.count(tag) == (len(colonies) if path == mod/'common/ai_budget/01_alloys_budget.txt' else 0),
+                 'Settlement evidence belongs only to the colony budget')
         need(raw.count(b'SIHAI230 READ ') == (len(posts) if path == mod/'common/ai_budget/01_alloys_budget.txt' else 0),
              'Expansion evidence belongs only to the starbase expansion row')
         if b'SIHAI223 READ ' in raw:
@@ -350,8 +371,8 @@ def instrument(mod):
         path=common/'ai_budget'/(leaf+'.txt')
         text=path.read_text(encoding='utf-8')
         if material == 'alloys' and leaf in reserve:
-            for marker,probe in post_sites(mod).items():
-                need(text.count(marker)==1, 'Review starbase expansion bias')
+            for marker,probe in {**post_sites(mod), **colony_sites(mod)}.items():
+                need(text.count(marker)==1, 'Review expansion bias')
                 text=text.replace(marker,probe,1)
             from prepare_reserve166 import EARLY_FLOOR
             if EARLY_FLOOR in text:

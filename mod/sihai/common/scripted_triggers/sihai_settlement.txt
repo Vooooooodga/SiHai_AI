@@ -177,34 +177,74 @@ sh_settle_recent_world = {
     has_orbital_bombardment = no
     sh_open_site = yes
 }
-# Country ROOT. Recheck the same outpost's station ship before looking at
-# surveyed worlds. The AI's colonization plan can still target another world.
-sh_settle_post_world = {
+# Starbase and planet under the reviewing country ROOT. A promising survey
+# outside the border cannot pass these post-construction checks.
+sh239_post = {
+    exists = ship
+    ship = {
+        has_ship_flag = sh_settle_post@root
+        is_owned_by = root
+        is_disabled = no
+        is_in_combat = no
+    }
+    is_controlled_by = root
+    has_starbase_size >= starbase_outpost
+    exists = fleet
+    fleet = { is_upgrading = no }
+    exists = solar_system
+    solar_system = {
+        is_in_sensor_range_of_country = root
+        is_surveyed = { who = root status = yes }
+        is_owned_by = root
+        is_within_borders_of = root
+        has_access_fleet = root
+        NOT = { hostile_military_power = { who = root safety_buffer = yes value > 0 } }
+    }
+}
+sh239_world = {
+    is_in_sensor_range_of_country = root
+    is_surveyed = { who = root status = yes }
+    has_owner = no
+    is_under_colonization = no
+    can_colonize = { who = root status = yes }
+}
+# Shared by the priority check and the actual domestic draw. An existing
+# ship can carry a plan without asking for more shipbuilding funds.
+sh239_colony_ready = {
+    NOR = { has_country_flag = sh_settle_consolidate has_country_flag = sh_site63_served }
+    sh_settle_colony_cost = yes
+    NOT = { any_owned_fleet = { is_ship_class = shipclass_colonizer } }
     any_owned_starbase = {
-        exists = ship
-        ship = {
-            has_ship_flag = sh_settle_post@root
-            is_owned_by = root
-            is_disabled = no
-            is_in_combat = no
-        }
         is_controlled_by = root
-        has_starbase_size >= starbase_outpost
+        has_starbase_module = shipyard
         exists = fleet
-        fleet = { is_upgrading = no }
-        exists = solar_system
+        fleet = { is_disabled = no }
+    }
+}
+# A witness for the project comparison. No extra vote per candidate.
+sh_settle_post_world = {
+    has_country_flag = sh_settle_check_posts
+    any_owned_starbase = {
+        sh239_post = yes
+        solar_system = { any_system_planet = { sh239_world = yes } }
+    }
+}
+# The budget also requires sh_bid33_sh_settle_colony_alloys, which checks
+# plans, peace, affordability, the mandate and its 110-day funding window.
+# A different recent outpost cannot replace all the original candidates.
+sh239_funded = {
+    is_same_value = root
+    has_country_flag = sh_settle_check_posts
+    has_country_flag = sh_settle_funding
+    has_country_flag = sh_settle_colony
+    NOT = { any_owned_fleet = { is_ship_class = shipclass_colonizer } }
+    any_owned_starbase = {
+        sh239_post = yes
+        ship = { has_ship_flag = sh239_backed@root }
         solar_system = {
-            is_in_sensor_range_of_country = root
-            is_surveyed = { who = root status = yes }
-            is_owned_by = root
-            is_within_borders_of = root
-            has_access_fleet = root
             any_system_planet = {
-                is_in_sensor_range_of_country = root
-                is_surveyed = { who = root status = yes }
-                has_owner = no
-                is_under_colonization = no
-                can_colonize = { who = root status = yes }
+                has_planet_flag = sh239_bid@root
+                sh239_world = yes
             }
         }
     }

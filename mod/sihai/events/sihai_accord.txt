@@ -8,7 +8,25 @@ country_event = {
     trigger = { has_global_flag = sh_runtime40_ready has_country_flag = sh_access_window sh_active = yes }
     immediate = {
         remove_country_flag = sh_access_window
+        # Give a ratified colony project with a real destination its one
+        # domestic review before unrelated diplomatic options. Keep the
+        # normal draw, including deferral, and never call both branches.
         if = {
+            limit = {
+                has_country_flag = sh_bill_site
+                has_country_flag = sh_site63_colony
+                has_country_flag = sh_settle_check_posts
+                NOT = { has_country_flag = sh_settle_lock }
+                sh_mode30_build = yes
+                sh_follow_plan = yes
+                sh_settle_room = yes
+                sh239_colony_ready = yes
+                sh_settle_post_world = yes
+            }
+            log = "SIHAI239 REVIEW [This.GetName]"
+            sh_home_choice = yes
+        }
+        else_if = {
             limit = { sh_access_start = yes }
             # A recent encounter can compete with a diplomatic stance or
             # scientific observation. Keep the original single draw and wait.

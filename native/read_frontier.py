@@ -1,4 +1,4 @@
-"""Read an isolated RC38–40 game.log and Mac plugin.log. Never open a save."""
+"""Read an isolated RC38–41 game.log and Mac plugin.log. Never open a save."""
 from argparse import ArgumentParser
 from collections import Counter
 from pathlib import Path
@@ -72,7 +72,7 @@ def witness(rows, run, slot, claim, treatment):
 
 def analyze(game, plugin):
     _, rows, _ = read_campaign(game, require_new_trial=True)
-    need(any(s in ('SIHAI COLLECTION 1.1.0 RC38', 'SIHAI COLLECTION 1.1.0 RC39', 'SIHAI COLLECTION 1.1.0 RC40') for _,s in rows), '仅支持 RC38 至 RC40 新局')
+    need(any(s in ('SIHAI COLLECTION 1.1.0 RC38', 'SIHAI COLLECTION 1.1.0 RC39', 'SIHAI COLLECTION 1.1.0 RC40', 'SIHAI COLLECTION 1.1.0 RC41') for _,s in rows), '仅支持 RC38 至 RC41 新局')
     run, arm = one([m.groups() for _,s in rows if (m := RUN.fullmatch(s))], '隔离场景')
     claim = arm.startswith('claim-')
     trial = arm.endswith('once')

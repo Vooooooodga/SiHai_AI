@@ -1,4 +1,4 @@
-"""核对 RC40 隔离新局的科研船提名、原版排序、实际首选与待办。只读两份日志。"""
+"""核对 RC40 或 RC41 隔离新局的科研船提名、原版排序、实际首选与待办。只读两份日志。"""
 from argparse import ArgumentParser
 from collections import Counter
 from pathlib import Path
@@ -57,7 +57,7 @@ def analyze(game, plugin):
 
 
 def compare(rows, events):
-    need(any(s == 'SIHAI COLLECTION 1.1.0 RC40' for _,s in rows), '需要 RC40 合集新局')
+    need(any(s in ('SIHAI COLLECTION 1.1.0 RC40','SIHAI COLLECTION 1.1.0 RC41') for _,s in rows), '需要 RC40 或 RC41 合集新局')
     run, mode = one([m.groups() for _,s in rows if (m := RUN.fullmatch(s))], '勘测试验')
     slots = nominations(rows, run)
     reasons, gaps = Counter(), set()

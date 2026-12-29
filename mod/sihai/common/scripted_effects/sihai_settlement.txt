@@ -1,3 +1,29 @@
+# Called only inside the existing .142 review. Keep every legitimate
+# destination, but set just one national preference. Only a winning colony
+# bid can mark the station and world. No extra draw or forced destination.
+sh239_candidates = {
+    every_owned_starbase = {
+        limit = { sh239_post = yes }
+        solar_system = {
+            every_system_planet = {
+                limit = { sh239_world = yes }
+                if = {
+                    limit = { always = $WON$ }
+                    # This witness expires before the next possible draw
+                    # (510 days). The spending preference still ends at 110.
+                    set_timed_planet_flag = { flag = sh239_bid@root days = 495 }
+                    prevprev = { ship = { set_timed_ship_flag = { flag = sh239_backed@root days = 495 } } }
+                    log = "SIHAI239 BID \\[Root.GetName] / \\[Prev.GetName] / \\[This.GetName]"
+                }
+                else = {
+                    root = { set_timed_country_flag = { flag = sh_settle_use_post days = 1 } }
+                    log = "SIHAI239 OPTION \\[Root.GetName] / \\[Prev.GetName] / \\[This.GetName]"
+                }
+            }
+        }
+    }
+}
+
 # Called before the regular sh_home_choice lottery in the .142 review.
 # Only a funded choice consumes shared attention and closes sh_follow_plan.
 sh_settle_consider = {
@@ -13,26 +39,17 @@ sh_settle_consider = {
         sh_settle_review_worlds = yes
         if = {
             limit = {
-                NOT = { has_country_flag = sh_settle_consolidate }
                 OR = { has_country_flag = sh_bill_lab has_country_flag = sh_site63_colony }
-                NOT = { has_country_flag = sh_site63_served }
-                sh_settle_colony_cost = yes
-                NOT = { any_owned_fleet = { is_ship_class = shipclass_colonizer } }
-                any_owned_starbase = {
-                    is_controlled_by = root
-                    has_starbase_module = shipyard
-                    exists = fleet
-                    fleet = { is_disabled = no }
-                }
+                sh239_colony_ready = yes
             }
             set_timed_country_flag = { flag = sh_settle_can_colony days = 1 }
             if = {
-                limit = {
-                    has_country_flag = sh_settle_check_posts
-                    sh_settle_post_world = yes
+                limit = { has_country_flag = sh_settle_check_posts }
+                sh239_candidates = { WON = no }
+                if = {
+                    limit = { has_country_flag = sh_settle_use_post }
+                    log = "SIHAI SETTLE new outpost has surveyed colony option"
                 }
-                set_timed_country_flag = { flag = sh_settle_use_post days = 1 }
-                log = "SIHAI SETTLE new outpost has surveyed colony option"
             }
         }
         if = {
@@ -106,6 +123,10 @@ sh_settle_consider = {
                     modifier = { factor = 1.3 ai_colonize_plans > 1 }
                     modifier = { factor = 0.5 has_country_flag = sh_settle_unclear_colony }
                     sh_settle_back = { ROUTE = colony }
+                    if = {
+                        limit = { has_country_flag = sh_settle_use_post }
+                        sh239_candidates = { WON = yes }
+                    }
                 }
                 32 = {
                     modifier = { factor = 0 NOT = { has_country_flag = sh_settle_can_outpost } }

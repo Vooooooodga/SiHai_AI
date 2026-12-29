@@ -1691,6 +1691,25 @@ def check_scopes(mod, docs, base, profile=None, collection=None):
                 check_role(gates,'condition')
                 walk(gates,('country',),('country',),{},flag,'modifier')
             print('Verified opposite preferences in the existing starbase expansion weight.')
+        if 'sh239_funded' in defs:
+            from prepare_reserve166 import COLONY_ROW
+            def colony_row(data):
+                return naval_block(data, COLONY_ROW)
+            (_,row,_), = statements(folder/'ai_budget','01_alloys_budget.txt',extract=colony_row)
+            weight = named(row,'weight')
+            if (named(row,'category')!='colonies' or named(row,'resource')!='alloys'
+                    or named(weight,'weight')!='0.5'):
+                raise ValueError('Unexpected ordinary colony allocation')
+            branch, = [b for k,b,_ in weight if k=='modifier' and named(b,'sh239_funded')=='yes']
+            if (named(branch,'factor')!='1.2' or named(branch,'is_ai')!='yes'
+                    or named(branch,'is_same_value')!='root' or named(branch,'is_at_war')!='no'
+                    or named(branch,'sh_bid33_sh_settle_colony_alloys')!='yes'
+                    or named(branch,'stellarai_war_fleet_push')!='no'):
+                raise ValueError('Missing colony vote, financial checks or military priority')
+            gates = [item for item in branch if item[0]!='factor']
+            check_role(gates,'condition')
+            walk(gates,('country',),('country',),{},'sh239_funded','modifier')
+            print('Verified the recent-outpost preference in the existing colony expenditure weight.')
         if mobilize_sites(collection):
             for leaf,(_,sizes) in HULLS.items():
                 for hull in sorted(sizes.keys() & MOBILIZE.keys()):

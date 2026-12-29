@@ -2357,7 +2357,31 @@ def check_reports(base, local, events, links, ids, docs):
     pieces(triggers['sh229_site_post'], 'sh234_charted = yes', 'has_star_flag = sh_chart28_mine@root',
            'timed_flag_days_left = { flag = sh_chart28_mine@root value > 230 }')
     pieces(triggers['sh234_charted'], 'sh_chart28_mine = yes', 'sh_chart28_open = yes',
-           'is_surveyed = { who = root status = yes }', 'count_neighbor_system = { count >= 2')
+           'is_surveyed = { who = root status = yes }', 'count_neighbor_system = { count >= 2',
+           'sh238_prospect = yes')
+    pieces(triggers['sh238_prospect'], 'sh_chart28_open = yes', 'exists = root.species',
+           'has_hyperlane_to = prev is_owned_by = root', 'is_controlled_by = root',
+           'any_system_planet = { is_in_sensor_range_of_country = root',
+           'is_colonizable = yes', 'habitability = { who = root.species value >= 0.35 }')
+    expect(triggers['sh238_prospect'].count('is_surveyed = { who = root status = yes }') == 2
+           and 'can_colonize =' not in triggers['sh238_prospect'], 'Prospect is outside the border')
+    pieces(bodies[142], 'has_country_flag = sh_site63_colony', 'sh_settle_room = yes',
+           'sh239_colony_ready = yes sh_settle_post_world = yes',
+           'sh_home_choice = yes } else_if = { limit = { sh_access_start = yes }')
+    pieces(triggers['sh239_colony_ready'], 'sh_settle_colony_cost = yes',
+           'is_ship_class = shipclass_colonizer', 'has_starbase_module = shipyard')
+    pieces(effects['sh_settle_consider'], 'sh239_colony_ready = yes',
+           'sh239_candidates = { WON = no }', 'sh239_candidates = { WON = yes }')
+    pieces(triggers['sh239_post'], 'has_ship_flag = sh_settle_post@root',
+           'is_controlled_by = root', 'is_within_borders_of = root')
+    pieces(triggers['sh239_world'], 'is_under_colonization = no', 'can_colonize = { who = root status = yes }')
+    pieces(triggers['sh239_funded'], 'has_country_flag = sh_settle_funding', 'sh239_post = yes',
+           'has_ship_flag = sh239_backed@root', 'has_planet_flag = sh239_bid@root sh239_world = yes')
+    pieces(bodies[243], 'flag = sh_settle_post@owner days = 1080')
+    pieces(bodies[350], 'has_planet_flag = sh239_bid@owner', 'has_ship_flag = sh239_backed@root.owner',
+           'flag = sh239_landing@owner days = 1800', 'remove_planet_flag = sh239_bid@owner')
+    pieces(bodies[351], 'has_planet_flag = sh239_landing@owner', 'remove_planet_flag = sh239_landing@owner')
+    pieces(bodies[354], 'remove_ship_flag = sh239_backed@from')
     pieces(triggers['sh234_free'], 'is_fleet_idle = yes', 'has_auto_move_target = no',
            'is_owned_by = root is_controlled_by = root is_leased = no', 'exists = leader')
     pieces(triggers['sh234_unknown'], 'is_surveyed = { who = root status = no }',

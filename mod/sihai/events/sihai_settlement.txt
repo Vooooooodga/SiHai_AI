@@ -163,6 +163,10 @@ ship_event = {
         }
         # Track the actual ship. A construction snapshot can already have closed .240.
         set_timed_ship_flag = { flag = sh_settle_post@owner days = 1080 }
+        if = {
+            limit = { exists = from is_owned_by = from exists = solar_system }
+            solar_system = { log = "SIHAI239 POST [Root.Owner.GetName] / [This.GetName]" }
+        }
         owner = {
             set_timed_country_flag = { flag = sh_settle_check_posts days = 1080 }
             if = {
@@ -187,6 +191,31 @@ planet_event = {
     immediate = {
         remove_planet_flag = sh_settle_established@owner
         set_timed_planet_flag = { flag = sh_settle_landing@owner days = 1800 }
+        # A launch closes the spending window but does not identify its
+        # destination. At landing require both the planet and its original
+        # funded station ship. An unrelated landing earns no match.
+        remove_planet_flag = sh239_landing@owner
+        if = {
+            limit = {
+                has_planet_flag = sh239_bid@owner
+                exists = solar_system
+                solar_system = {
+                    is_owned_by = root.owner
+                    exists = starbase
+                    starbase = {
+                        is_controlled_by = root.owner
+                        exists = ship
+                        ship = {
+                            is_owned_by = root.owner
+                            has_ship_flag = sh239_backed@root.owner
+                        }
+                    }
+                }
+            }
+            set_timed_planet_flag = { flag = sh239_landing@owner days = 1800 }
+            solar_system = { log = "SIHAI239 LAND [Root.Owner.GetName] / [This.GetName] / [Root.GetName]" }
+        }
+        remove_planet_flag = sh239_bid@owner
         owner = {
             if = {
                 limit = {
@@ -219,6 +248,11 @@ carrier_event = {
     immediate = {
         remove_planet_flag = sh_settle_landing@owner
         set_timed_planet_flag = { flag = sh_settle_established@owner days = 1080 }
+        if = {
+            limit = { has_planet_flag = sh239_landing@owner exists = solar_system }
+            solar_system = { log = "SIHAI239 SETTLED [Root.Owner.GetName] / [This.GetName] / [Root.GetName]" }
+        }
+        remove_planet_flag = sh239_landing@owner
         owner = { set_timed_country_flag = { flag = sh_settle_check_colonies days = 1080 } }
     }
 }
@@ -234,12 +268,21 @@ carrier_event = {
         OR = {
             has_planet_flag = sh_settle_landing@fromfrom
             has_planet_flag = sh_settle_established@fromfrom
+            has_planet_flag = sh239_bid@fromfrom
+            has_planet_flag = sh239_landing@fromfrom
         }
     }
     immediate = {
-        remove_planet_flag = sh_settle_landing@fromfrom
-        remove_planet_flag = sh_settle_established@fromfrom
-        fromfrom = { remove_country_flag = sh_settle_consolidate }
+        # Invalidating an unbuilt option must not release a hold imposed
+        # by a different colony.
+        if = {
+            limit = { OR = { has_planet_flag = sh_settle_landing@fromfrom has_planet_flag = sh_settle_established@fromfrom } }
+            remove_planet_flag = sh_settle_landing@fromfrom
+            remove_planet_flag = sh_settle_established@fromfrom
+            fromfrom = { remove_country_flag = sh_settle_consolidate }
+        }
+        remove_planet_flag = sh239_bid@fromfrom
+        remove_planet_flag = sh239_landing@fromfrom
     }
 }
 carrier_event = {
@@ -252,18 +295,31 @@ carrier_event = {
         OR = {
             has_planet_flag = sh_settle_landing@owner
             has_planet_flag = sh_settle_established@owner
+            has_planet_flag = sh239_bid@owner
+            has_planet_flag = sh239_landing@owner
         }
     }
     immediate = {
-        remove_planet_flag = sh_settle_landing@owner
-        remove_planet_flag = sh_settle_established@owner
-        owner = { remove_country_flag = sh_settle_consolidate }
+        if = {
+            limit = { OR = { has_planet_flag = sh_settle_landing@owner has_planet_flag = sh_settle_established@owner } }
+            remove_planet_flag = sh_settle_landing@owner
+            remove_planet_flag = sh_settle_established@owner
+            owner = { remove_country_flag = sh_settle_consolidate }
+        }
+        remove_planet_flag = sh239_bid@owner
+        remove_planet_flag = sh239_landing@owner
     }
 }
 ship_event = {
     id = sihaiwater.354
     hide_window = yes
     is_triggered_only = yes
-    trigger = { has_global_flag = sh_runtime40_ready exists = from has_ship_flag = sh_settle_post@from }
-    immediate = { remove_ship_flag = sh_settle_post@from }
+    trigger = {
+        has_global_flag = sh_runtime40_ready exists = from
+        OR = { has_ship_flag = sh_settle_post@from has_ship_flag = sh239_backed@from }
+    }
+    immediate = {
+        remove_ship_flag = sh_settle_post@from
+        remove_ship_flag = sh239_backed@from
+    }
 }

@@ -792,7 +792,7 @@ END {
     printf "舰材组合改变或缺少原记录，停止旧动员 %d 次。\n",note132["material203"]
   if (note132["final166"])
     printf "到期前复查 %d 次，库存仍不足 %d，通过复核 %d，其他条件不满足 %d。通过复核不能证明已下单。\n",note132["final166"],note132["short166"],note132["promote166"],note132["final166"]-note132["short166"]-note132["promote166"]
-  if (edition=="1.1.0 RC28" || edition=="1.1.0 RC29" || edition=="1.1.0 RC30" || edition=="1.1.0 RC31" || edition=="1.1.0 RC32" || edition=="1.1.0 RC33" || edition=="1.1.0 RC34" || edition=="1.1.0 RC35" || edition=="1.1.0 RC36" || edition=="1.1.0 RC37" || edition=="1.1.0 RC38" || edition=="1.1.0 RC39" || edition=="1.1.0 RC40") {
+  if (edition=="1.1.0 RC28" || edition=="1.1.0 RC29" || edition=="1.1.0 RC30" || edition=="1.1.0 RC31" || edition=="1.1.0 RC32" || edition=="1.1.0 RC33" || edition=="1.1.0 RC34" || edition=="1.1.0 RC35" || edition=="1.1.0 RC36" || edition=="1.1.0 RC37" || edition=="1.1.0 RC38" || edition=="1.1.0 RC39" || edition=="1.1.0 RC40" || edition=="1.1.0 RC41") {
     if (note132["annualBlocked166"])
       printf "年度评议有备战理由，但未通过冷却、财政、计划或船坞条件 %d 次。\n",note132["annualBlocked166"]
     if (note132["defer166"] || note132["wait166"])
@@ -835,7 +835,7 @@ END {
       printf "缺报调查结案两天后，因仍无军情而暂停对同一目标的舰力调查 %d 对次。同日同方向只计一次，不含已暂停者，不能据此统计全部调查失败。\n",note132["DRY"]
     printf "和平期记录　观察 %d，同一目标发起调查 %d，预警 %d，储备 %d，动员 %d，结束 %d。储备与动员的预算日志各 %d、%d 行，不能当作订单。\n", note132["WATCH"],note132["PROBE"],note132["ALERT"],note132["SAVE"],note132["PUSH"],note132["END"],note132["saveRead"],note132["pushRead"]
   }
-  if (edition=="1.1.0 RC26" || edition=="1.1.0 RC27" || edition=="1.1.0 RC28" || edition=="1.1.0 RC29" || edition=="1.1.0 RC30" || edition=="1.1.0 RC31" || edition=="1.1.0 RC32" || edition=="1.1.0 RC33" || edition=="1.1.0 RC34" || edition=="1.1.0 RC35" || edition=="1.1.0 RC36" || edition=="1.1.0 RC37" || edition=="1.1.0 RC38" || edition=="1.1.0 RC39" || edition=="1.1.0 RC40") {
+  if (edition=="1.1.0 RC26" || edition=="1.1.0 RC27" || edition=="1.1.0 RC28" || edition=="1.1.0 RC29" || edition=="1.1.0 RC30" || edition=="1.1.0 RC31" || edition=="1.1.0 RC32" || edition=="1.1.0 RC33" || edition=="1.1.0 RC34" || edition=="1.1.0 RC35" || edition=="1.1.0 RC36" || edition=="1.1.0 RC37" || edition=="1.1.0 RC38" || edition=="1.1.0 RC39" || edition=="1.1.0 RC40" || edition=="1.1.0 RC41") {
     split("平民 学员 少尉 上尉 准将 上将 元帅",levels," ")
     ranks=commodore+admiral+grandAdmiral
     if (ranks>1 || (commodore && observedLevel!=4) || (admiral && observedLevel!=5) ||

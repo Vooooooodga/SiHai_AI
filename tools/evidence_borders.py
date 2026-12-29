@@ -26,7 +26,7 @@ def frontier(rows):
     records = defaultdict(lambda: defaultdict(list))
     reasons = defaultdict(set)
     stats = Counter()
-    bound = any(line in ('SIHAI COLLECTION 1.1.0 RC38', 'SIHAI COLLECTION 1.1.0 RC39', 'SIHAI COLLECTION 1.1.0 RC40') for _,line in rows)
+    bound = any(line in ('SIHAI COLLECTION 1.1.0 RC38', 'SIHAI COLLECTION 1.1.0 RC39', 'SIHAI COLLECTION 1.1.0 RC40', 'SIHAI COLLECTION 1.1.0 RC41') for _,line in rows)
     for i,(day,line) in enumerate(rows):
         if not line.startswith(('SIHAI230 ', 'SIHAI232 SELECT ', 'SIHAI71 ', 'SIHAI44 ', 'SIHAI39 ', 'SIHAI72 ', 'SIHAI147 ')):
             continue
