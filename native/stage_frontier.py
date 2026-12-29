@@ -10,6 +10,62 @@ CLEAR = 'common/scripted_effects/sihai_survey.txt'
 
 ARMS = ('control','once','claim-control','claim-once','survey-control','survey-once')
 
+# Observe the chosen fleet's neighbourhood once, while the proposal is
+# made. Only this observer and this unused slot can give a star a bonus.
+# Ship availability, the candidate list and travel costs still come from
+# the normal scheduler. Never query unsurveyed yields or other empires.
+SURVEY_VIEW = """
+sh241_place = {
+    if = {
+        limit = {
+            sh234_unknown = yes
+            event_target:sh234_chosen = { can_access_system = prev }
+        }
+        set_timed_star_flag = { flag = shlo$PAIR$ days = 360 }
+        if = {
+            limit = { count_neighbor_system = { count >= 2 limit = { is_owned_by = root } } }
+            set_timed_star_flag = { flag = shlg$PAIR$ days = 360 }
+        }
+        if = {
+            limit = {
+                any_neighbor_system = {
+                    is_in_sensor_range_of_country = root
+                    NOT = { is_owned_by = root }
+                }
+            }
+            set_timed_star_flag = { flag = shlx$PAIR$ days = 360 }
+        }
+    }
+}
+sh241_sample = {
+    if = {
+        limit = { OR = { is_pacifist = yes is_xenophobe = yes } }
+        set_timed_country_flag = { flag = shps$PAIR$ days = 360 }
+    }
+    if = {
+        limit = { OR = { sh229_tool_post = yes is_militarist = yes } }
+        set_timed_country_flag = { flag = shpe$PAIR$ days = 360 }
+    }
+    if = {
+        limit = { has_country_flag = sh_recent_defeat }
+        set_timed_country_flag = { flag = shpd$PAIR$ days = 360 }
+    }
+    event_target:sh234_chosen = {
+        solar_system = {
+            sh241_place = { PAIR = $PAIR$ }
+            every_neighbor_system = {
+                limit = { has_hyperlane_to = prev is_in_sensor_range_of_country = root }
+                sh241_place = { PAIR = $PAIR$ }
+            }
+        }
+    }
+    if = {
+        limit = { event_target:sh234_prospect = { has_star_flag = shlo$PAIR$ } }
+        set_timed_country_flag = { flag = shlo$PAIR$ days = 360 }
+    }
+}
+"""
+
 
 def survey_overlay(start, clear, load, run, arm):
     start_bid = "set_timed_country_flag = { flag = sh234_search days = 360 }"
@@ -19,10 +75,12 @@ def survey_overlay(start, clear, load, run, arm):
          clear.count("save_global_event_target_as = sh234_site@root") == 1,
          "Expected one scientist and system binding")
     entries, revoke = [], []
-    label = 'shst' if arm.endswith('once') else 'shsc'
+    # A legacy (fixed 75%) reader must not consume the new shortlist.
+    label = 'shut' if arm.endswith('once') else 'shuc'
     for i, letter in enumerate(SLOTS):
         tag = label + letter + '_' + run
         need(len(tag) == 22 and tag not in clear, 'Unexpected survey key')
+        suffix = tag[4:]
         revoke.append(f'    remove_country_flag = {tag}')
         entries.append(rf"""
                 {'if' if i == 0 else 'else_if'} = {{
@@ -31,9 +89,11 @@ def survey_overlay(start, clear, load, run, arm):
                     set_timed_country_flag = {{ flag = {tag} days = 360 }}
                     event_target:sh234_chosen = {{ set_timed_fleet_flag = {{ flag = {tag} days = 360 }} }}
                     event_target:sh234_prospect = {{ set_timed_star_flag = {{ flag = {tag} days = 360 }} }}
+                    sh241_sample = {{ PAIR = {suffix} }}
                     if = {{
                         limit = {{
                             has_country_flag = {tag}
+                            has_country_flag = shlo{suffix}
                             event_target:sh234_fleet@root = {{ has_fleet_flag = {tag} }}
                             event_target:sh234_site@root = {{ has_star_flag = {tag} }}
                         }}
@@ -45,7 +105,7 @@ def survey_overlay(start, clear, load, run, arm):
                     }}
                 }}""")
     # The common cancellation path revokes the actor. Old fleet and star
-    # tags expire on their own. No new proposal may reuse the old bit.
+    # tags and evidence expire on their own. No proposal reuses the old bit.
     removal = '\n'.join(revoke)
     bind = """
             if = {
@@ -64,7 +124,7 @@ def survey_overlay(start, clear, load, run, arm):
     start = start.replace(load, load + '\n        remove_global_flag = sh233_trial'
                           '\n        every_country = {\n' + removal + '\n        }')
     clear = clear.replace(stop_bid, stop_bid + '\n' + removal).replace(start_bid, start_bid + bind)
-    return {START:start, CLEAR:clear}
+    return {START:start, CLEAR:clear + '\n' + SURVEY_VIEW}
 
 
 def overlay(mod, start, run, arm):

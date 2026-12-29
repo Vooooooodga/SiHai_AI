@@ -1,4 +1,4 @@
-"""Stage an observation or natural-order overlay for a fresh RC41 observer.
+"""Stage an observation or natural-order overlay for a fresh RC42 observer.
 
     python3 -B native/stage_country_order.py FRESH_OBSERVER --out NEW_OVERLAY
 
@@ -546,9 +546,9 @@ def observer_scripts(source):
             "Expected the isolated single-mod profile")
     mod = source / MOD
     start = read(mod, START)
-    require(start.count('log = "SIHAI COLLECTION 1.1.0 RC41"') == 2 and
+    require(start.count('log = "SIHAI COLLECTION 1.1.0 RC42"') == 2 and
             start.count('log = "SIHAI147 OBS ready"') == 2,
-            "Only the RC41 decision observer is supported")
+            "Only the RC42 decision observer is supported")
     check_ship_budgets(mod)
     refit = read(mod, "events/sihai_refit.txt")
     returning = [compact(refit[a:b]) for key, _, a, b in event_spans(refit)
@@ -607,7 +607,7 @@ def observer_scripts(source):
     # event, not merely its revision name or the presence of a log string.
     expected = render_reserve(mod, read(ROOT / "mod/sihai", EVENTS))
     observed = read(mod, EVENTS)
-    require(observed == expected, "Regenerate the RC41 observer with current reserve diagnostics")
+    require(observed == expected, "Regenerate the RC42 observer with current reserve diagnostics")
     return observed, effects, start
 
 
@@ -651,7 +651,8 @@ def overrides(events, effects, start_events, run_id):
     # through .16601 and must not create another independent sample.
     entries = list(event_spans(events))
     expected = ("sihaiwater.16601", "sihaiwater.16602", "sihaiwater.16603", "sihaiwater.16604",
-                "sihaiwater.16605", "sihaiwater.16606", "sihaiwater.16607", "sihaiwater.16608")
+                "sihaiwater.16605", "sihaiwater.16609", "sihaiwater.16606",
+                "sihaiwater.16607", "sihaiwater.16608")
     require([(key, kind) for key, kind, _, _ in entries] ==
             [(key, "country_event") for key in expected], "Review country events")
     for key, _, start, end in reversed(entries):
@@ -729,15 +730,34 @@ def overrides(events, effects, start_events, run_id):
                    +deferred_origin("DUE")+"\n        }")
             events = events[:before] + due + events[before:at] + deferred_review(probe) + events[at:]
             continue
-        if key == "sihaiwater.16605":
-            # This is an intel refresh, not another native probe or an order.
-            require(compact(block(body, "trigger")) ==
-                    "trigger={OR={AND={has_country_flag=sh166_recentsh193_question=yes}sh205_trend_due=yes}}" and
-                    logic == ("immediate={if={limit={sh193_reserved=yes}log=}"
+        if key == "sihaiwater.16609":
+            # One last look at the same unanswered question. Never grant
+            # a native order, renew the watch or assign another observer.
+            require(compact(block(body, "trigger")) == (
+                    "trigger={exists=fromhas_country_flag=sh240_pending@from"
+                    "timed_flag_days_left={flag=sh240_pending@fromvalue<3}}") and
+                    logic == ("immediate={remove_country_flag=sh240_pending@from"
+                              "if={limit={sh240_original={LOW=83HIGH=87}"
+                              "NOR={has_country_flag=sh166_recenthas_country_flag=sh143_navy@from"
+                              "has_country_flag=sh_read_short@fromhas_country_flag=sh_trend_rest@from}}"
+                              "if={limit={OR={sh193_reserved=yeshas_country_flag=sh166_asked@from}}log=}"
                               "else_if={limit={NOT={sh_trend_fresh={PEER=fromINTEL=relative_fleet}}}log=}"
                               "else_if={limit={NOR={relative_power={who=fromcategory=fleetvalue<equivalent}"
                               "relative_power={who=fromcategory=fleetvalue>=equivalent}}}log=}"
-                              "else={if={limit={NOT={has_country_flag=sh166_blind@from}}log=}sh_assess_visible=yes}}"),
+                              "else={log=sh_assess_visible=yes}}}"),
+                    "Review the bounded second reading")
+            continue
+        if key == "sihaiwater.16605":
+            # This is an intel refresh, not another native probe or an order.
+            require(compact(block(body, "trigger")) ==
+                    "trigger={OR={AND={has_country_flag=sh166_recentsh240_first_due=yes}sh205_trend_due=yes}}" and
+                    logic == ("immediate={if={limit={sh193_reserved=yes}log=}"
+                              "else_if={limit={NOT={sh_trend_fresh={PEER=fromINTEL=relative_fleet}}}log="
+                              "if={limit={sh240_retry_open=yes}set_timed_country_flag={flag=sh240_pending@fromdays=181}"
+                              "country_event={id=sihaiwater.16609days=180scopes={from=from}}log=}}"
+                              "else_if={limit={NOR={relative_power={who=fromcategory=fleetvalue<equivalent}"
+                              "relative_power={who=fromcategory=fleetvalue>=equivalent}}}log=}"
+                              "else={if={limit={NOT={has_country_flag=sh166_blind@from}}log=}log=sh_assess_visible=yes}}"),
                     "Review named intel refresh")
             continue
         if key == "sihaiwater.16604":

@@ -249,27 +249,14 @@ sh_trend_observe = {
     }
 }
 
-# THIS is the actual rival selected by the annual alert. At 95% naval
+# THIS is the actual rival selected by the active alert. At 95% naval
 # capacity the normal ship bid is already closed. A first reliable report
 # of inferiority can justify a base without inventing a previous comparison.
 sh224_rival_station = {
     if = {
         limit = {
-            root = {
-                used_naval_capacity_percent >= 0.95
-                is_militarist = yes
-                has_rival = prev
-                has_country_flag = sh166_alert@prev
-                NOR = {
-                    has_country_flag = sh_hurt28_relief@prev
-                    has_country_flag = sh_aid28_proven@prev
-                    has_country_flag = sh_trend_ports
-                    has_country_flag = sh_trend_patrol
-                    has_country_flag = sh224_station
-                }
-            }
-            sh_pressure = yes
-            sh166_pressure = { DAYS = 55 }
+            root = { has_country_flag = sh166_alert@prev }
+            sh240_station_case = yes
         }
         root = {
             # The short permit exists only for this decision until accepted.

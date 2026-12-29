@@ -227,8 +227,8 @@ def check_trend_budgets(route, budgets):
     need(len(re.findall(r'\bsh159_\w+\s*=\s*yes\b',scripts)) == 4, 'Unexpected extra defensive budget')
 
 
-def check_fleet_evidence(route, budgets):
-    """Follow an observer's dated assessment through the three spending paths."""
+def check_fleet_core():
+    """Check the observation and alert scripts even without a generated collection."""
     pulses = source(CORE,'common/on_actions/sihai_reserve166.txt')
     need(compact(one(one(pulses,'on_monthly_pulse_country'),'events')) ==
          'sihaiwater.16602 sihaiwater.16604', 'Review monthly naval scheduler')
@@ -562,13 +562,33 @@ def check_fleet_evidence(route, budgets):
              'AND = { has_country_flag = sh166_alert sh166_alert_live = yes }',
              'NOT = { has_country_flag = sh166_watch } has_country_flag = sh166_recent',
              'limit = { NOT = { has_country_flag = sh166_watch } } from = { sh166_stamp = yes }',
-             'limit = { has_country_flag = sh166_watch has_country_flag = sh189_follow@from '
+             'limit = { has_country_flag = sh166_watch '
              'from = { sh166_chosen = yes } NOT = { has_country_flag = sh166_recent } '
-             'NOT = { timed_flag_days_left = { flag = sh166_watch value > 30 } } '
-             'timed_flag_days_left = { flag = sh143_navy@from value > 238 } } from = { sh166_stamp = yes }',
+             'OR = { AND = { has_country_flag = sh189_follow@from '
+             'timed_flag_days_left = { flag = sh143_navy@from value > 238 } } '
+             'AND = { sh196_selected_watch = yes sh193_reserved = no '
+             'timed_flag_days_left = { flag = sh143_navy@from value > 239 } } } '
+             'OR = { NOT = { timed_flag_days_left = { flag = sh166_watch value > 30 } } '
+             'AND = { NOT = { timed_flag_days_left = { flag = sh166_watch value > 55 } } '
+             'from = { sh240_station_case = yes sh166_danger = { DAYS = 55 } } } } } from = { sh166_stamp = yes }',
+             'limit = { from = { sh240_station_case = yes sh166_alert_peer = yes } '
+             'sh206_alert_for = { DAYS = 55 } } log = from = { sh224_rival_station = yes } } '
+             'else_if = { limit = { sh166_room = no }',
              'limit = { NOT = { count_neighbor_country = { count = 1 limit = { sh166_alert_peer = yes } } } }',
              'limit = { sh166_ready = yes NOT = { sh206_alert_for = { DAYS = 1 } } }',
              'limit = { sh166_ready = no sh191_alert_span = no }')
+    contains(one(alert, 'sh240_station_case'),
+             'root = { used_naval_capacity_percent >= 0.95 is_militarist = yes has_rival = prev '
+             'NOR = { has_country_flag = sh_hurt28_relief@prev has_country_flag = sh_aid28_proven@prev '
+             'has_country_flag = sh_trend_ports has_country_flag = sh_trend_patrol has_country_flag = sh224_station } } '
+             'sh_pressure = yes sh166_pressure = { DAYS = 55 }')
+    station = one(source(CORE,'common/scripted_effects/sihai_trend.txt'),'sh224_rival_station')
+    contains(station, 'root = { has_country_flag = sh166_alert@prev } sh240_station_case = yes',
+             'sh_trend_means = no', 'sh161_defence_open = no', 'sh159_port_room = no',
+             'flag = sh_trend_posture@prev days = 55')
+    need(report.index(rest_only) < report.index('sh224_rival_station') < report.index('sh166_room = no')
+         and report.count('sh224_rival_station') == 1,
+         'A full fleet cannot pre-empt rest or compete with the ship allocator')
     need(report.index('NOT = { sh166_danger = { DAYS = 0 } }') < report.index('sh166_stamp = yes') <
          report.rindex('sh166_stamp = yes') < report.index('flag = sh166_alert@from days = 240')
          < report.index('sh166_bid_open = no') < report.index('sh206_alert_for = { DAYS = 1 }')
@@ -709,21 +729,64 @@ def check_fleet_evidence(route, budgets):
     look = event(CORE, 'sihaiwater.16605')
     read_back = compact(one(look, 'immediate'))
     contains(one(alert, 'sh205_trend_due'),
-             'sh196_selected_watch = yes timed_flag_days_left = { flag = sh166_watch@from value < 193 } '
+             'sh196_selected_watch = yes sh240_watch_due = { LOW = 142 HIGH = 146 } '
              'NOR = { has_country_flag = sh166_recent has_country_flag = sh166_blind@from '
              'has_country_flag = sh_read_short@from has_country_flag = sh_trend_rest@from '
              'has_country_flag = sh166_save has_country_flag = sh166_push has_truce = from '
              'has_non_aggression_pact = from has_defensive_pact = from has_commercial_pact = from '
              'has_research_agreement = from is_in_federation_with = from is_overlord_to = from has_overlord = from }')
     need(compact(one(look, 'trigger')) ==
-         'OR = { AND = { has_country_flag = sh166_recent sh193_question = yes } sh205_trend_due = yes }'
+         'OR = { AND = { has_country_flag = sh166_recent sh240_first_due = yes } sh205_trend_due = yes }'
          and read_back.index('sh193_reserved = yes') < read_back.index('sh_trend_fresh = { PEER = from INTEL = relative_fleet }')
          < read_back.index('NOR = { '+weaker+' '+holding+' }')
          < read_back.index('sh_assess_visible = yes') and read_back.count('sh_assess_visible') == 1
-         and not any(k in read_back for k in ('country_event', 'sh166_report', 'sh166_release', 'set_timed_country_flag')),
+         and not any(k in read_back for k in ('sh166_report', 'sh166_release'))
+         and read_back.count('country_event') == read_back.count('set_timed_country_flag') == 1,
          'Review one-shot visibility check on the original neighbour')
+    contains(read_back, 'limit = { NOT = { sh_trend_fresh = { PEER = from INTEL = relative_fleet } } } log = '
+             'if = { limit = { sh240_retry_open = yes } set_timed_country_flag = { flag = sh240_pending@from days = 181 } '
+             'country_event = { id = sihaiwater.16609 days = 180 scopes = { from = from } } log = } }')
+    contains(one(alert, 'sh240_retry_open'), 'has_country_flag = sh166_recent sh240_original = { LOW = 263 HIGH = 267 } '
+             'NOR = { has_country_flag = sh166_asked@from has_country_flag = sh240_pending@from }')
+    original = one(alert,'sh240_original')
+    contains(one(alert,'sh240_first_due'), 'sh193_question = yes sh240_watch_due = { LOW = 263 HIGH = 267 } '
+             'timed_flag_days_left = { flag = sh166_blind@from value > 263 } '
+             'timed_flag_days_left = { flag = sh166_blind@from value < 267 }')
+    contains(original, 'sh193_question = yes sh240_watch_due = { LOW = $LOW$ HIGH = $HIGH$ }',
+             'sh_w130_open = yes NOT = { is_guaranteeing = root }',
+             'prev = { sh240_motive = yes }', 'is_overlord_to = from has_overlord = from',
+             *('has_country_flag = '+k+'@from' for k in ('sh_cancel','sh_empty','sh_burned','sh79_defer','sh130_pause_fleet')))
+    for clock in ('sh166_watch', 'sh166_watch@from', 'sh166_blind@from'):
+        contains(original if 'blind' in clock else one(alert,'sh240_watch_due'),
+                 'timed_flag_days_left = { flag = '+clock+' value > $LOW$ } '
+                 'timed_flag_days_left = { flag = '+clock+' value < $HIGH$ }')
+    later = event(CORE, 'sihaiwater.16609')
+    contains(one(later,'trigger'), 'exists = from has_country_flag = sh240_pending@from '
+             'timed_flag_days_left = { flag = sh240_pending@from value < 3 }')
+    need(compact(one(later, 'immediate')) ==
+         'remove_country_flag = sh240_pending@from if = { limit = { sh240_original = { LOW = 83 HIGH = 87 } '
+         'NOR = { has_country_flag = sh166_recent has_country_flag = sh143_navy@from '
+         'has_country_flag = sh_read_short@from has_country_flag = sh_trend_rest@from } } '
+         'if = { limit = { OR = { sh193_reserved = yes has_country_flag = sh166_asked@from } } log = } '
+         'else_if = { limit = { NOT = { sh_trend_fresh = { PEER = from INTEL = relative_fleet } } } log = } '
+         'else_if = { limit = { NOR = { '+weaker+' '+holding+' } } log = } else = { log = sh_assess_visible = yes } }',
+         'A pending question allows one independent read on day 300, never another operation or renewal')
+    for file, records, escape in (
+        ('events/sihai_reserve166.txt',
+         ['LOOK fresh'] + ['RECHECK '+state for state in ('pending','unknown','reserved','incomparable','fresh')], ''),
+        ('common/scripted_effects/sihai_military.txt', ['ASSESS defend', 'ASSESS hold'], '\\\\'),
+    ):
+        script = text(CORE/file,CORE)
+        for record in records:
+            line = f'log = "SIHAI240 {record} country={escape}[Root.GetName] target={escape}[From.GetName]"'
+            need(script.count(line) == 1, 'Check the named military witness: '+record)
     need(follow.count('sh_read_short@from') == 1 and follow.count('sh_assess_visible') == 1,
          'Review early exits and repeated fleet assessments')
+
+
+def check_fleet_evidence(route, budgets):
+    """Follow an observer's dated assessment through the three spending paths."""
+    check_fleet_core()
     route = masked(route)
     check_trend_budgets(route, budgets)
     contains(one(route,'sh_intel123_rearm'), 'has_country_flag = sh_any_assessment',
@@ -1118,6 +1181,7 @@ def audit(game,ws):
     budgets_and_plans(stellar)
     hook(stellar,game)
     personas(stellar,game)
+    check_fleet_core()
     mask_paths(stellar)
     print('Static only. No guarantee of delivery, precedence, effective allocation, release or realized behavior.')
 

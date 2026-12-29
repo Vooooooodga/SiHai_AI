@@ -208,12 +208,23 @@ def _buffer(entry, resource, navy, active, weight, amount):
 """ + cap + '}'
 
 
+# A fresh same-neighbour disadvantage plus a claim or invasion already
+# selects Stellar's readiness and closes sh166_bid_open. Preserve exactly
+# that weight in the expansion phase, without granting another multiplier.
+ALARM_EXEMPT = (
+    'NAND = { has_country_flag = sh_defend is_same_value = root '
+    'stellarai_alloy_navy = yes stellarai_economic_crisis = no '
+    'stellarai_energy_critical = no stellarai_machine_energy_emergency = no '
+    'stellarai_machine_minerals_emergency = no sh128_alarm = yes }')
+
+
 def _alloy_expansion(weight):
     # Leave ordinary colonial expansion alone. A confirmed fleet task
     # below baseline restores the normal ship weight, without a new bonus.
     for row in expansion_discounts(weight, with_muster=True).values():
         updated = row.replace(EXPANSION_OPPORTUNITY,
-                              EXPANSION_OPPORTUNITY+'\n\t\t\tsh219_rebuild = no\n\t\t\tsh166_alloy_push = no')
+                              EXPANSION_OPPORTUNITY+'\n\t\t\tsh219_rebuild = no\n\t\t\t'
+                              +ALARM_EXEMPT+'\n\t\t\tsh166_alloy_push = no')
         weight = weight.replace(row, updated, 1)
     return weight
 
@@ -294,6 +305,7 @@ def _ships(entry, navy, routine=False):
     revised = revised[:-1]+'    '+push_weight(navy)+'\n'+front+'    }'
     need(revised.count('sh166_'+navy+'_push = no') == (8 if navy == 'alloy' else 5) and
          revised.count('sh219_rebuild = no') == (3 if navy == 'alloy' else 0) and
+         revised.count(ALARM_EXEMPT) == (3 if navy == 'alloy' else 0) and
          revised.count('stellarai_'+navy+'_navy = yes sh149_commit = yes') ==
          int(navy != 'food' or routine) and
          revised.count('sh166_'+navy+'_push = yes') == 1 and

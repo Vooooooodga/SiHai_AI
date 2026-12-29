@@ -23,6 +23,17 @@ inline const void* resolve(Address table, Word id, Word handle, Address type) no
 struct Marks {
     Word slots{};
     Word peers{};
+    // Each bit belongs to a single run-scoped nomination. Two countries
+    // examining the same star must never share a survey impression.
+    Word seen{}, gaps{}, exits{}, guarded{}, seeks{}, setbacks{};
+    unsigned geography(Word bit) const noexcept {
+        return unsigned(bool(seen & bit)) | (unsigned(bool(gaps & bit)) << 1) |
+               (unsigned(bool(exits & bit)) << 2);
+    }
+    unsigned posture(Word bit) const noexcept {
+        return unsigned(bool(guarded & bit)) | (unsigned(bool(seeks & bit)) << 1) |
+               (unsigned(bool(setbacks & bit)) << 2);
+    }
     bool started{}, campaign{}, retired{}, bill{}, bound{}, enacted{};
     bool live{}, selected{}, edge{}, guide{}, stellar{}, danger{}, positive{}, cautious{}, search{};
     bool approved() const noexcept {
@@ -49,11 +60,23 @@ inline Marks marks(const void* owner, bool system, bool peerOnly=false, bool fle
         if (len == 22 && key[5] == '_' && policy::Run::parse(key.substr(6)) == expectedRun) {
             const auto slot = alphabet.find(key[4]);
             if (slot == alphabet.npos) continue;
-            const auto tag = surveyTrial ? (frontierChange ? "shst" : "shsc")
+            const auto tag = surveyTrial ? (frontierChange ? "shut" : "shuc")
                            : claimTrial ? (frontierChange ? "shxt" : "shxc")
                                         : (frontierChange ? "shft" : "shfc");
             if (key.starts_with(tag)) m.slots |= Word(1) << slot;
             if (key.starts_with("shxp")) m.peers |= Word(1) << slot;
+            if (surveyTrial && !fleet && !peerOnly) {
+                const Word bit=Word(1) << slot;
+                if (key.starts_with("shlo")) m.seen |= bit;
+                if (system) {
+                    if (key.starts_with("shlg")) m.gaps |= bit;
+                    if (key.starts_with("shlx")) m.exits |= bit;
+                } else {
+                    if (key.starts_with("shps")) m.guarded |= bit;
+                    if (key.starts_with("shpe")) m.seeks |= bit;
+                    if (key.starts_with("shpd")) m.setbacks |= bit;
+                }
+            }
         }
         if (system || fleet || peerOnly) continue;
         m.search |= key == "sh234_search";

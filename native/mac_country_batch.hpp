@@ -15,6 +15,9 @@
 #include <string_view>
 #if defined(SIHAI_MAC_MUSTER_TRIAL) && SIHAI_MAC_MUSTER_TRIAL == 1
 #include "mac_trial_guard.hpp"
+#if defined(SIHAI_MAC_FRONTIER_TRIAL) && SIHAI_MAC_FRONTIER_TRIAL == 1
+#include "survey_choice.hpp"
+#endif
 #endif
 
 namespace sihai::batch {

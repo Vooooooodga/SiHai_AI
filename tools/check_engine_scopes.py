@@ -189,7 +189,7 @@ ITER['ordered_owned_colony']='colony'
 # for optional resolution targets, multiple alternative types, or omitted data.
 HOOKS = {}
 for kinds, names in {
-    'country':'''becoming_subject branch_office_closed branch_office_established building_starbase_outpost
+    'country':'''becoming_subject branch_office_closed branch_office_established
       claim_system commercial_pact_broken country_attacked first_contact_finished federation_law_vote_failed
       federation_law_vote_succeed join_federation leave_federation planet_bombarded
       post_communications_established post_communications_established_always_fire
@@ -226,6 +226,16 @@ def subst(value, args):
 
 
 STATION_HOOKS = ('on_building_mining_station', 'on_building_research_station')
+
+
+def check_outpost_scope(rows):
+    # 4.6.2 lists a country, but RC42 received a planet. Neither type
+    # is reliable. Bind outpost receipts to the completed ship's owner.
+    for key, value, place in rows:
+        if re.search(r'\b(?:from)+\b', key+' '+(value if isinstance(value,str) else ''), re.I):
+            raise ValueError('Unreliable outpost FROM at '+str(place))
+        if isinstance(value,list):
+            check_outpost_scope(value)
 
 
 def station_sources(base):
@@ -931,6 +941,8 @@ def check_scopes(mod, docs, base, profile=None, collection=None):
                     if hook == 'on_system_survey':
                         work.append((name, ('galactic_object','ship')))
                         print(hook,name,'FROMFROM ship + fleet')
+                    if hook == 'on_building_starbase_outpost':
+                        check_outpost_scope(events[name][1])
                     if hook not in STATION_HOOKS:
                         work.append((name,HOOKS.get(hook,())))
                         continue

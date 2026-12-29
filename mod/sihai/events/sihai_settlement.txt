@@ -92,13 +92,12 @@ ship_event = {
                 solar_system = { has_star_flag = sh_chart28_mine@root.owner }
                 owner = { has_country_flag = sh_chart28_lead }
             }
-            # on_building_starbase_outpost supplies the new ship and its
-            # owner. The completed system can no longer pass has_owner = no.
+            # 4.6.2 can deliver a planet in FROM. Resolve the country through
+            # the station ship and verify ownership of its actual system.
             # Its ticket and pointer survive the 90-day preference only for
             # attribution, subject to the original trace and survey limits.
             if = {
                 limit = {
-                    exists = from is_owned_by = from
                     owner = {
                         has_country_flag = sh232_selected sh232_ticket = yes
                         has_country_flag = sh_aim31_edge sh_direction41_single = yes
@@ -164,7 +163,7 @@ ship_event = {
         # Track the actual ship. A construction snapshot can already have closed .240.
         set_timed_ship_flag = { flag = sh_settle_post@owner days = 1080 }
         if = {
-            limit = { exists = from is_owned_by = from exists = solar_system }
+            limit = { exists = solar_system solar_system = { is_owned_by = root.owner } }
             solar_system = { log = "SIHAI239 POST [Root.Owner.GetName] / [This.GetName]" }
         }
         owner = {

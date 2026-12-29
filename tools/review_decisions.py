@@ -3,6 +3,10 @@ from argparse import ArgumentParser
 from collections import Counter, defaultdict
 from pathlib import Path
 import re
+import sys
+
+if __name__ == '__main__' and sys.flags.isolated:
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 from check_collection_log79 import EFFECT
 import evidence_diplomacy
@@ -14,6 +18,7 @@ import evidence_birth
 import evidence_borders
 import evidence_frontier231
 import evidence_colony239
+import evidence_alert240
 
 
 def date(day):
@@ -93,7 +98,7 @@ def read_campaign(log, *, require_new_trial=False):
             match = EFFECT.search(line)
             if not match:
                 continue
-            msg = match[4].strip()
+            msg = evidence_borders.normalize_survey(match[4].strip())
             if msg.startswith(('SIHAI START ', 'SIHAI NATIVE RESUME ')):
                 segments += 1
                 records.clear()
@@ -453,9 +458,9 @@ def main():
     try:
         header,rows,withdrawals = read_campaign(args.log)
         days = args.bid_days
-        if any(re.fullmatch(r'SIHAI COLLECTION 1\.1\.0 RC(?:1[6789]|[23][0-9]|4[01])',s) for _,s in rows):
+        if any(re.fullmatch(r'SIHAI COLLECTION 1\.1\.0 RC(?:1[6789]|[23][0-9]|4[012])',s) for _,s in rows):
             if days not in (None,240):
-                raise ValueError('RC16 至 RC41 的普通调查提名期限为 240 天')
+                raise ValueError('RC16 至 RC42 的普通调查提名期限为 240 天')
             days = 240
         print(*header,sep='\n')
         checks = scenario_report(rows, args.log if args.design_errors else None)
@@ -467,6 +472,7 @@ def main():
                              ('外交与记忆',evidence_diplomacy.report(rows)),
                              ('调查与派遣',evidence_inquiry.report(rows, days)),
                              ('接壤后的情报',evidence_borders.report(rows)),
+                              ('邻国军情的取得与应对',evidence_alert240.report(rows)),
                              ('邻近开发经验',evidence_frontier231.report(rows)),
                              ('前哨与殖民',evidence_colony239.report(rows)),
                              ('性格与军情',evidence_personality.report(rows)),

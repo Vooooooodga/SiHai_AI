@@ -76,36 +76,42 @@ sh166_uncertain = {
             is_overlord_to = prev
             has_overlord = prev
         }
-        OR = {
-            has_country_flag = sh_incoming_claim@prev
-            has_country_flag = sh_repeated_claim@prev
-            has_rival = prev
-            AND = {
-                has_country_flag = sh_hurt28_invaded@prev
-                NOT = { has_country_flag = sh_hurt28_relief@prev }
+        sh240_motive = yes
+    }
+}
+
+# Observer, PREV neighbour. A new reading ends uncertainty but cannot
+# by itself establish that there is still a reason to look.
+sh240_motive = {
+    OR = {
+        has_country_flag = sh_incoming_claim@prev
+        has_country_flag = sh_repeated_claim@prev
+        has_rival = prev
+        AND = {
+            has_country_flag = sh_hurt28_invaded@prev
+            NOT = { has_country_flag = sh_hurt28_relief@prev }
+        }
+        AND = {
+            is_militarist = yes
+            OR = { has_country_flag = sh_aim31_edge has_claim = prev }
+        }
+        AND = {
+            OR = { is_xenophobe = yes has_valid_civic = civic_shadow_council }
+            OR = {
+                has_country_flag = sh_watch79@prev
+                has_stale_intel = { who = prev intel = relative_fleet }
             }
-            AND = {
-                is_militarist = yes
-                OR = { has_country_flag = sh_aim31_edge has_claim = prev }
-            }
-            AND = {
-                OR = { is_xenophobe = yes has_valid_civic = civic_shadow_council }
-                OR = {
-                    has_country_flag = sh_watch79@prev
-                    has_stale_intel = { who = prev intel = relative_fleet }
-                }
-            }
-            # On an unfamiliar border, the inquiry menu already allows a
-            # first question without a previous spy report (sh93_border_question).
-            # Let the annual choice name that same type of neighbour.
-            AND = {
-                sh222_unpledged = yes
-                OR = {
-                    is_xenophobe = yes
-                    has_valid_civic = civic_shadow_council
-                    has_valid_civic = civic_criminal_heritage
-                    AND = { is_militarist = yes has_valid_civic = civic_distinguished_admiralty }
-                }
+        }
+        # On an unfamiliar border, the inquiry menu already allows a
+        # first question without a previous spy report (sh93_border_question).
+        # Let the annual choice name that same type of neighbour.
+        AND = {
+            sh222_unpledged = yes
+            OR = {
+                is_xenophobe = yes
+                has_valid_civic = civic_shadow_council
+                has_valid_civic = civic_criminal_heritage
+                AND = { is_militarist = yes has_valid_civic = civic_distinguished_admiralty }
             }
         }
     }
@@ -331,12 +337,69 @@ sh193_question = {
     has_country_flag = sh166_blind@from
 }
 
+# Both initial checks share an event. Verify the start of the selected
+# WATCH and the pair record. Allow a one-day boundary for event ticks.
+sh240_watch_due = {
+    timed_flag_days_left = { flag = sh166_watch value > $LOW$ }
+    timed_flag_days_left = { flag = sh166_watch value < $HIGH$ }
+    timed_flag_days_left = { flag = sh166_watch@from value > $LOW$ }
+    timed_flag_days_left = { flag = sh166_watch@from value < $HIGH$ }
+}
+
+sh240_first_due = {
+    sh193_question = yes
+    sh240_watch_due = { LOW = 263 HIGH = 267 }
+    timed_flag_days_left = { flag = sh166_blind@from value > 263 }
+    timed_flag_days_left = { flag = sh166_blind@from value < 267 }
+}
+
+# Recheck the reason without the stale-intel requirement on the second look.
+sh240_original = {
+    sh193_question = yes
+    sh240_watch_due = { LOW = $LOW$ HIGH = $HIGH$ }
+    timed_flag_days_left = { flag = sh166_blind@from value > $LOW$ }
+    timed_flag_days_left = { flag = sh166_blind@from value < $HIGH$ }
+    from = {
+        sh_w130_open = yes
+        NOT = { is_guaranteeing = root }
+        OR = {
+            AND = { is_ai = no prev = { has_country_flag = sh166_human@prev } }
+            AND = { is_ai = yes prev = { NOT = { has_country_flag = sh166_human@prev } } }
+        }
+        prev = { sh240_motive = yes }
+    }
+    NOR = {
+        is_overlord_to = from
+        has_overlord = from
+        has_country_flag = sh_aid28_proven@from
+        has_country_flag = sh_skip32_edge
+        has_country_flag = sh166_save
+        has_country_flag = sh166_push
+        has_country_flag = sh_cancel@from
+        has_country_flag = sh_empty@from
+        has_country_flag = sh_burned@from
+        has_country_flag = sh79_defer@from
+        has_country_flag = sh130_pause_fleet@from
+        has_country_flag = sh223_unanswered@from
+    }
+}
+
+# Only from the unreserved unknown branch of the day-120 check.
+sh240_retry_open = {
+    has_country_flag = sh166_recent
+    sh240_original = { LOW = 263 HIGH = 267 }
+    NOR = {
+        has_country_flag = sh166_asked@from
+        has_country_flag = sh240_pending@from
+    }
+}
+
 # A trend WATCH already had a visible fleet comparison. Wait for the
 # 240-day sampling interval and let any newer assessment take precedence.
 # A selection made after the original 193-day spacing cannot be this old.
 sh205_trend_due = {
     sh196_selected_watch = yes
-    timed_flag_days_left = { flag = sh166_watch@from value < 193 }
+    sh240_watch_due = { LOW = 142 HIGH = 146 }
     NOR = {
         has_country_flag = sh166_recent
         has_country_flag = sh166_blind@from
@@ -379,6 +442,26 @@ sh193_reserved = {
         has_country_flag = sh_probe28_complete@from
         sh_own_operation = yes
     }
+}
+
+# The annual and named report paths may offer the same alternative at
+# full fleet capacity. THIS is the candidate, ROOT the observer. The
+# caller must independently verify the actual ALERT before spending.
+sh240_station_case = {
+    root = {
+        used_naval_capacity_percent >= 0.95
+        is_militarist = yes
+        has_rival = prev
+        NOR = {
+            has_country_flag = sh_hurt28_relief@prev
+            has_country_flag = sh_aid28_proven@prev
+            has_country_flag = sh_trend_ports
+            has_country_flag = sh_trend_patrol
+            has_country_flag = sh224_station
+        }
+    }
+    sh_pressure = yes
+    sh166_pressure = { DAYS = 55 }
 }
 
 # THIS is the neighbour and PREV is the original observer. Use one test

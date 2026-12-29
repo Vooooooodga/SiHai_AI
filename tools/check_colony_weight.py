@@ -1,4 +1,4 @@
-"""Compare a generated RC41 ordinary colony weight with the installed Stellar row.
+"""Compare the ordinary colony weight with Stellar and test both outpost receipts.
 
 Usage: python3 -IB tools/check_colony_weight.py GENERATED_MOD STELLAR
 Evaluates priority, the weight and its same-outpost witness. Named economic, plan,
@@ -9,7 +9,7 @@ from pathlib import Path
 import sys
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from check_engine_scopes import statements, named
+from check_engine_scopes import check_outpost_scope, statements, named
 from prepare_dpe46 import block, compact, read, need
 from prepare_reserve166 import COLONY_ROW, COLONY_MODIFIER
 
@@ -26,9 +26,15 @@ def holds(body, state):
     """No default for unrecognised conditions or operators."""
     def test(item):
         key, value, place = item
+        if key == 'is_difficulty' and item.operator == '>':
+            return state[key] > int(value)
         need(item.operator == '=', str(place))
         if key == 'factor':
             return True
+        if key == 'OR':
+            return any(map(test, value))
+        if key == 'AND':
+            return all(map(test, value))
         if key == 'NOR':
             return not any(map(test, value))
         if key == 'NOT':
@@ -38,10 +44,47 @@ def holds(body, state):
             return any(holds(value, obj) for obj in state[key])
         if isinstance(value, list):
             return holds(value, state[key])
-        if key.startswith('has_') and key.endswith('_flag'):
+        if ((key == 'exists' and isinstance(state[key], set))
+                or (key.startswith('has_') and key.endswith('_flag'))):
             return value in state[key]
         return state[key] == value
     return all(map(test, body))
+
+
+def outposts(mod):
+    """Run the actual .243 guards with only a station and its own country."""
+    event, = [body for key,body,_ in statements(mod/'events','sihai_settlement.txt')
+              if key == 'ship_event' and named(body,'id') == 'sihaiwater.243']
+    check_outpost_scope(event)
+    chart, post = [value for key,value,_ in named(event,'immediate') if key == 'if']
+    chosen = named(chart,'if')
+    target = 'event_target:sh232_site@this'
+    owner = dict(sh_028_active='yes', is_nomadic='no', is_difficulty=5,
+                 has_country_flag={'sh_chart28_lead','sh232_selected','sh_aim31_edge'},
+                 sh232_ticket='yes', sh_direction41_single='yes', exists={target})
+    owner[target] = dict(is_same_value='root.solar_system')
+    system = dict(has_star_flag={'sh_chart28_mine@root.owner'}, is_owned_by='root.owner',
+                  is_in_sensor_range_of_country='root.owner',
+                  is_surveyed=dict(who='root.owner', status='yes'))
+    def receipts(**changes):
+        ship = dict(has_global_flag={'sh_runtime40_ready'}, exists={'owner','solar_system'},
+                    owner=owner, solar_system=system)
+        ship.update(changes)
+        active = holds(named(event,'trigger'),ship)
+        return (active and holds(named(post,'limit'),ship),
+                active and holds(named(chart,'limit'),ship) and holds(named(chosen,'limit'),ship))
+
+    for origin in ('planet','country',None):
+        context = {'from':origin, 'exists':{'owner','solar_system','from'}} if origin else {}
+        need(receipts(**context) == (True,True), 'Outpost used the caller as its owner')
+    for bad in (dict(exists={'owner'}), dict(exists={'solar_system'}),
+                dict(solar_system=dict(system,is_owned_by='other'))):
+        need(receipts(**bad) == (False,False), 'Invalid outpost credited')
+    for mismatch in (dict(owner=dict(owner,sh232_ticket='no')),
+                     dict(owner={**owner,target:dict(is_same_value='other')}),
+                     dict(solar_system=dict(system,is_surveyed=dict(who='root.owner',status='no')))):
+        need(receipts(**mismatch) == (True,False), 'Ordinary and selected outposts conflated')
+    print('9 outpost receipt comparisons passed, including planet FROM.')
 
 
 def check(generated, stellar):
@@ -154,5 +197,6 @@ def review(mod):
 
 
 if __name__ == '__main__':
+    outposts(Path(sys.argv[1]))
     check(*map(Path, sys.argv[1:]))
     review(Path(sys.argv[1]))

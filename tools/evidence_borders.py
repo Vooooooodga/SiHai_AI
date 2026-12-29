@@ -26,7 +26,7 @@ def frontier(rows):
     records = defaultdict(lambda: defaultdict(list))
     reasons = defaultdict(set)
     stats = Counter()
-    bound = any(line in ('SIHAI COLLECTION 1.1.0 RC38', 'SIHAI COLLECTION 1.1.0 RC39', 'SIHAI COLLECTION 1.1.0 RC40', 'SIHAI COLLECTION 1.1.0 RC41') for _,line in rows)
+    bound = any(line in ('SIHAI COLLECTION 1.1.0 RC38', 'SIHAI COLLECTION 1.1.0 RC39', 'SIHAI COLLECTION 1.1.0 RC40', 'SIHAI COLLECTION 1.1.0 RC41', 'SIHAI COLLECTION 1.1.0 RC42') for _,line in rows)
     for i,(day,line) in enumerate(rows):
         if not line.startswith(('SIHAI230 ', 'SIHAI232 SELECT ', 'SIHAI71 ', 'SIHAI44 ', 'SIHAI39 ', 'SIHAI72 ', 'SIHAI147 ')):
             continue
@@ -149,19 +149,31 @@ _WAIT = {'no_ship':'无科研船','no_leader':'缺科学家','busy':'船忙碌�
 _RELEASE = {'policy':'战略变化','missing':'对象消失','vessel':'船不再适用',
             'site':'星系不再适用','diverted':'改道','idle':'仍空闲',
             'no_scan':'未见到场勘测','timeout':'期限届满'}
+_JOINED_RELEASE = re.compile(r'SIHAI234 RELEASE([a-z_]+)\$ (.+?) / (.+)')
+
+
+def normalize_survey(line):
+    """4.6.2 can emit 'RELEASEidle$' for 'RELEASE $WHY$'. Preserve names verbatim."""
+    if line.startswith('SIHAI234 RELEASE') and (m := _JOINED_RELEASE.fullmatch(line)):
+        if m[1] in _RELEASE and ' / ' not in m[3]:
+            return f'SIHAI234 RELEASE {m[1]} {m[2]} / {m[3]}'
+    return line
 
 
 def survey(rows):
     """The game verifies the actor/ship/star. Cross-check its event sequence."""
     if not any(line.startswith('SIHAI234 ') for _, line in rows):
         return []
-    if sum(line.startswith('SIHAI COLLECTION ') for _, line in rows) != 1 or any(
-            b[0] < a[0] for a, b in zip(rows, rows[1:])):
+    if (sum(line.startswith('SIHAI COLLECTION ') for _, line in rows) != 1
+            or sum(line.startswith(('SIHAI START ', 'SIHAI NATIVE RESUME ')) for _,line in rows)>1
+            or any(b[0] < a[0] for a, b in zip(rows, rows[1:]))):
         return ['多局或日期倒退，未跨时间线关联科研船记录。']
-    c, pending, waits, closed = Counter(), {}, Counter(), Counter()
+    c, pending, waits, closed, unbound = Counter(), {}, Counter(), Counter(), Counter()
+    idle, repeated = {}, set()
     for day, line in rows:
         if not line.startswith('SIHAI234 '):
             continue
+        line = normalize_survey(line)
         if m := re.fullmatch(r'SIHAI234 WAIT (\w+) (.+)', line):
             if m[1] in _WAIT:
                 waits[_WAIT[m[1]]] += 1
@@ -170,12 +182,17 @@ def survey(rows):
             continue
         if m := re.fullmatch(r'SIHAI234 RELEASE (\w+) (.+?) / (.+)', line):
             record = pending.pop(m[2], None)
+            repeated.discard(m[2])
             if (not record or not record[1] or m[1] not in _RELEASE or
                     m[3] not in (record[1][1], '<gone>') or
                     (day - record[0] >= 360) != (m[1] == 'timeout')):
                 c['invalid'] += 1
+                if not record and m[1] in _RELEASE:
+                    unbound['无具名起点的释放'] += 1
             else:
                 closed[_RELEASE[m[1]]] += 1
+                if m[1] == 'idle' and m[3] != '<gone>':
+                    idle[record[1]] = day
             continue
         if m := re.fullmatch(r'SIHAI234 COMPARE (same|changed) (.+)', line):
             names = m[2].split(' / ')
@@ -188,6 +205,8 @@ def survey(rows):
         m = re.fullmatch(r'SIHAI234 (PICK|SCAN|DONE assigned|DONE other|CHART) (.+)', line)
         if not m or not (pair := _pair(m[2])):
             c['invalid'] += 1
+            if m and m[1]=='PICK' and m[2].startswith(('不明帝国 / ','Unknown Empire / ')):
+                unbound['帝国名未显示的提名'] += 1
             continue
         action, country = m[1], pair[0]
         if action == 'CHART':
@@ -197,11 +216,18 @@ def survey(rows):
         if action == 'PICK':
             c[action] += 1
             overlap = record is not None and day < record[0] + 360
+            repeated.discard(country)
+            prior = idle.pop(pair, None)
+            if not overlap and prior is not None and day-prior == 120:
+                c['again'] += 1
+                repeated.add(country)
             pending[country] = (day, None if overlap else pair, False)
             if overlap:
                 c['invalid'] += 1
         elif not record or record[1] != pair or not 0 <= day - record[0] < 360:
             c['invalid'] += 1
+            if not record:
+                unbound['无具名起点的到场' if action=='SCAN' else '无具名起点的完成'] += 1
         elif action == 'SCAN':
             if not record[2]:
                 c[action] += 1
@@ -209,14 +235,23 @@ def survey(rows):
         else:
             c[action] += 1
             c['confirmed'] += int(record[2] and action == 'DONE assigned')
+            if country in repeated and action == 'DONE assigned':
+                c['again_done'] += 1
+            repeated.discard(country)
             del pending[country]
     out = [
-        f"勘测提名 {c['PICK']} 次，到场且有勘测命令 {c['SCAN']} 次，提名船完成整星 {c['DONE assigned']} 次，"
+        f"具名勘测提名 {c['PICK']} 次，到场且有勘测命令 {c['SCAN']} 次，提名船完成整星 {c['DONE assigned']} 次，"
         f"其中同时见到命令 {c['confirmed']} 次。其他船完成 {c['DONE other']} 次，未归因 {c['invalid']} 条。"
         "月度抽查可能错过短命令，不能据此判定下令来源。",
         f"各船新登记候选 {c['CHART']} 次。多星系比较 {c['changed']+c['same']} 次，"
         f"加入性格与经历后改变首选 {c['changed']} 次。这是四海内部比较，未测原版落点。"
     ]
+    if c['again']:
+        out.append(f"因船空闲释放后恰好 120 天，同国同名星系再次提名 {c['again']} 次，"
+                   f"其中本次提名船完成整星 {c['again_done']} 次。重名或改名会影响计数。")
+    if unbound:
+        out.append('未归因记录中，' + '，'.join(f'{k} {v}' for k,v in unbound.items())
+                   + '。不从星系名倒推帝国。')
     for title, counts in (('未提名提示（限频）', waits), ('提前释放或到期', closed)):
         if counts:
             out.append(title + '，' + '，'.join(f'{k} {v}' for k,v in counts.most_common()) + '。')

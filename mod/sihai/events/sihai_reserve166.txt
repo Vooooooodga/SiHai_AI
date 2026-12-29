@@ -389,7 +389,7 @@ country_event = {
     is_triggered_only = yes
     trigger = {
         OR = {
-            AND = { has_country_flag = sh166_recent sh193_question = yes }
+            AND = { has_country_flag = sh166_recent sh240_first_due = yes }
             sh205_trend_due = yes
         }
     }
@@ -401,6 +401,12 @@ country_event = {
         else_if = {
             limit = { NOT = { sh_trend_fresh = { PEER = from INTEL = relative_fleet } } }
             log = "SIHAI166 LOOK unknown country=[Root.GetName] target=[From.GetName]"
+            if = {
+                limit = { sh240_retry_open = yes }
+                set_timed_country_flag = { flag = sh240_pending@from days = 181 }
+                country_event = { id = sihaiwater.16609 days = 180 scopes = { from = from } }
+                log = "SIHAI240 RECHECK pending country=[Root.GetName] target=[From.GetName]"
+            }
         }
         else_if = {
             limit = {
@@ -416,7 +422,56 @@ country_event = {
                 limit = { NOT = { has_country_flag = sh166_blind@from } }
                 log = "SIHAI205 TREND country=[Root.GetName] target=[From.GetName]"
             }
+            log = "SIHAI240 LOOK fresh country=[Root.GetName] target=[From.GetName]"
             sh_assess_visible = yes
+        }
+    }
+}
+
+# One passive retry on day 300. Consume the scheduled check before any
+# comparison. Do not redirect, extend WATCH, or reserve an envoy.
+country_event = {
+    id = sihaiwater.16609
+    hide_window = yes
+    is_triggered_only = yes
+    trigger = {
+        exists = from
+        has_country_flag = sh240_pending@from
+        timed_flag_days_left = { flag = sh240_pending@from value < 3 }
+    }
+    immediate = {
+        remove_country_flag = sh240_pending@from
+        if = {
+            limit = {
+                sh240_original = { LOW = 83 HIGH = 87 }
+                NOR = {
+                    has_country_flag = sh166_recent
+                    has_country_flag = sh143_navy@from
+                    has_country_flag = sh_read_short@from
+                    has_country_flag = sh_trend_rest@from
+                }
+            }
+            if = {
+                limit = { OR = { sh193_reserved = yes has_country_flag = sh166_asked@from } }
+                log = "SIHAI240 RECHECK reserved country=[Root.GetName] target=[From.GetName]"
+            }
+            else_if = {
+                limit = { NOT = { sh_trend_fresh = { PEER = from INTEL = relative_fleet } } }
+                log = "SIHAI240 RECHECK unknown country=[Root.GetName] target=[From.GetName]"
+            }
+            else_if = {
+                limit = {
+                    NOR = {
+                        relative_power = { who = from category = fleet value < equivalent }
+                        relative_power = { who = from category = fleet value >= equivalent }
+                    }
+                }
+                log = "SIHAI240 RECHECK incomparable country=[Root.GetName] target=[From.GetName]"
+            }
+            else = {
+                log = "SIHAI240 RECHECK fresh country=[Root.GetName] target=[From.GetName]"
+                sh_assess_visible = yes
+            }
         }
     }
 }

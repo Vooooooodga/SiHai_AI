@@ -46,18 +46,18 @@ def mobilize_sites(mod):
 
 
 def _has_early_floor(start):
-    return any(f'SIHAI COLLECTION 1.1.0 RC{rc}"' in start for rc in range(35, 42))
+    return any(f'SIHAI COLLECTION 1.1.0 RC{rc}"' in start for rc in range(35, 43))
 
 
 def reserve_sites(mod):
     # Six predicates across seven rows. Food has two additive ship budgets.
     start = (mod/'events/sihai_start.txt').read_text(encoding='utf-8-sig')
-    if not any(f'SIHAI COLLECTION 1.1.0 RC{rc}"' in start for rc in range(28, 42)):
+    if not any(f'SIHAI COLLECTION 1.1.0 RC{rc}"' in start for rc in range(28, 43)):
         return {}
     from prepare_reserve166 import INPUTS, reserve_targets, push_weight
     current = _has_early_floor(start)
     targets = {'alloy': 150, 'food': 225, 'mineral': 225}
-    if any(f'SIHAI COLLECTION 1.1.0 RC{rc}"' in start for rc in range(29, 42)):
+    if any(f'SIHAI COLLECTION 1.1.0 RC{rc}"' in start for rc in range(29, 43)):
         core = (mod/'common/scripted_triggers/sihai_reserve166.txt').read_text(encoding='utf-8-sig')
         if 'has_country_flag=sh166_deadline' in ''.join(block(core, 'sh166_save_live').split()):
             targets = reserve_targets(core)
@@ -175,6 +175,7 @@ def front_blockers(mod):
 
 def expansion_sites(text, life):
     """Observe only the last veto of each otherwise applicable discount."""
+    from prepare_reserve166 import ALARM_EXEMPT
     from prepare_stellar90 import expansion_discounts
     weight = block(block(text, 'alloys_expenditure_ships'), 'weight')
     gate = 'sh166_alloy_push = no'
@@ -200,7 +201,14 @@ def expansion_sites(text, life):
     if 'sh219_rebuild' in weight:
         need(all(site.count(rebuild) == 1 and site.index(rebuild) < site.index(gate)
                  for site in sites), 'Review the fleet rebuilding exemption')
-    clean = '\n'.join(site.replace(gate, '').replace(rebuild, '') for site in sites)
+    # Keep the bilateral alarm ahead of the PUSH witness. An exemption
+    # caused by a local alarm must never be attributed to mobilization.
+    if 'sh128_alarm' in weight:
+        need(all(site.count(ALARM_EXEMPT) == 1 and site.index(rebuild) <
+                 site.index(ALARM_EXEMPT) < site.index(gate) for site in sites),
+             'Review the bilateral alarm exemption')
+    clean = '\n'.join(site.replace(gate, '').replace(rebuild, '').replace(ALARM_EXEMPT, '')
+                      for site in sites)
     need(list(expansion_discounts(clean, with_muster=True)) == [label for label,_ in variants],
          'Review expansion conditions before the mobilization exemption')
     return sites
@@ -208,7 +216,7 @@ def expansion_sites(text, life):
 
 def post_sites(mod):
     from prepare_reserve166 import POST_FACTORS, post_modifier
-    if 'SIHAI COLLECTION 1.1.0 RC41"' not in read(mod,'events/sihai_start.txt'):
+    if 'SIHAI COLLECTION 1.1.0 RC42"' not in read(mod,'events/sihai_start.txt'):
         return {}
     # Distinguish a visit during the preference window from actually
     # satisfying the weight. Both witnesses are confined to this row.
@@ -226,7 +234,7 @@ def post_sites(mod):
 
 def colony_sites(mod):
     from prepare_reserve166 import COLONY_MODIFIER
-    if 'SIHAI COLLECTION 1.1.0 RC41"' not in read(mod,'events/sihai_start.txt'):
+    if 'SIHAI COLLECTION 1.1.0 RC42"' not in read(mod,'events/sihai_start.txt'):
         return {}
     # Country-scoped budget, never infer that the engine has chosen a world.
     # These are log-only conditions with the same truth value in both arms.
