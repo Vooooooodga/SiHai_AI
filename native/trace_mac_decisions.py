@@ -34,6 +34,10 @@ def verify(g):
         need(all(g.word(entry+4*i) == w for i, w in enumerate(words)),
              f'Changed arithmetic or ordering at {entry:x}')
 
+    def direct(pc, target):
+        need(target in g.entries, 'Unrecognized call destination')
+        shape(pc, (0x94000000 | (((target - pc) // 4) & 0x3ffffff),))
+
     inbox = 0xf32f40
     survey = 0xfbebd8
     path(0xfb97f0, 0xfbe258, 0xfbdef4, 0xfbe70c, survey)
@@ -53,6 +57,33 @@ def verify(g):
     shape(0xfbee7c, (0x5290d40c, 0x72a0002c, 0x52986a08, 0x9ba83008))
     shape(0xfd303c, (0xb85f82a8, 0xb9400a69, 0x6b09011f, 0x54fffe6d))
     print('Survey branch: known colony factor, distance, ranking, survey command and AI inbox.')
+
+    # Distinguish the default planner from the scripted planet action. The
+    # former returns a bool. A clear low bit takes the scripted-action path,
+    # while success goes directly to the next fleet.
+    scripted = 0xfb9a64
+    direct(0xfa635c, 0xfb97f0)
+    shape(0xfa6360, (0x1400004f,))
+    shape(0xfa649c, (0x3607dec0, 0x17fffefa))
+    direct(0xfa6084, scripted)
+    need(g.has_type(scripted, '9CPdxArrayIN19NScriptedActionUtil15ActionCandidateEiE'),
+         'scripted action candidate list')
+    # Bind the actual survey key to the token used by the dispatch test.
+    bounds = g.sections[b'__TEXT', b'__cstring']
+    need(0x30d504d in g.locations(b'scripted_survey_order\0', bounds), 'survey behavior key')
+    shape(0xf116f8, (0x90010e22, 0x91013442))
+    token = 0x4643
+    shape(0xf11704, (0x52800001 | token << 5,))
+    shape(0xfb9da8, (0x52800019 | token << 5,))
+    shape(0xfb9ddc, (0x6b19011f, 0x54000241))
+    shape(0xfb9de8, (0x7100051f, 0x54000421))
+    command(0x1c90b4, 'CFleetSurveyDepositHolderCommand')
+    direct(0xfb9e10, 0x1c90b4)
+    direct(0xfb9e1c, 0x1c97a0)
+    shape(0xfb9e20, (0x34000280, 0x14000033))
+    command(scripted, 'CFleetSurveyDepositHolderCommand')
+    direct(0xfb9f74, inbox)
+    print('Scripted planet survey: fallback branch, behavior token, standard validator and inbox.')
 
     path(0xfbc2b0, 0xfbaac0)
     command(0xfbc2b0, 'CFleetBuildOrbitalStationCommand')
