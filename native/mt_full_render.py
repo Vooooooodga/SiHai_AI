@@ -55,4 +55,25 @@ def render(text: str) -> str:
     # Keep late calls serial. Only explicit configuration reopens the pool;
     # a new worker starts with seen_gen == 0 and must not replay a stale job.
     text = text.replace(anchors[9], '        gen_.store(0u, std::memory_order_release);')
-    return text.replace(anchors[1], anchors[1] + '\n' + anchors[9])
+    text = text.replace(anchors[1], anchors[1] + '\n' + anchors[9])
+
+    # Treat absent GUI callbacks as invisible / no pre-render. Check both
+    # the normal and flattened traversals. This cannot validate stale nodes.
+    for old, new, count in (
+        ("should_render = (reinterpret_cast<BoolFn>(f_sr)",
+         "should_render = f_sr && (reinterpret_cast<BoolFn>(f_sr)", 1),
+        ("if (f_v48 != cb.fn_ret_false || cb.fn_ret_false == 0u)",
+         "if (f_v48 && f_v48 != cb.fn_ret_false)", 1),
+        ("visible = reinterpret_cast<VisFn>(f_vis)(node);",
+         "visible = f_vis ? reinterpret_cast<VisFn>(f_vis)(node) : 0u;", 1),
+        ("has_vis_children = (reinterpret_cast<VisFn>(f_cvis)",
+         "has_vis_children = f_cvis && (reinterpret_cast<VisFn>(f_cvis)", 1),
+        ("visible = reinterpret_cast<VisFn>(vt[0x80 / 8])(node);",
+         "visible = vt[0x80 / 8] ? reinterpret_cast<VisFn>(vt[0x80 / 8])(node) : 0u;", 2),
+        ("has_vis_children = (reinterpret_cast<VisFn>(vt[0x2c0 / 8])",
+         "has_vis_children = vt[0x2c0 / 8] && (reinterpret_cast<VisFn>(vt[0x2c0 / 8])", 2),
+    ):
+        if text.count(old) != count:
+            raise ValueError("Review Mac GUI visibility callbacks")
+        text = text.replace(old, new)
+    return text

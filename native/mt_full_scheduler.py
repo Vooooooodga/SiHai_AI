@@ -72,4 +72,8 @@ def scheduler(text: str) -> str:
     once('if (g_sched.task_slab.try_free(ptr)) {',
          'if (g_sched.taskslab_on.load(std::memory_order_acquire) && '
          'g_sched.task_slab.try_free(ptr)) {')
+    # No later reader for the second attempt's local result. The existing
+    # module counters still record whether this call succeeded.
+    once('if (!worker_trampoline_hooked) {\n            worker_trampoline_hooked = ',
+         'if (!worker_trampoline_hooked) {\n            (void)')
     return text.replace('\n', '\r\n') if crlf else text
