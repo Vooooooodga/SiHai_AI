@@ -54,6 +54,8 @@ Stellaris/mod/
 
 科研船自行勘测。四海在勘测结束后根据本国可见的航线、风险和适居机会比较扩张项目，影响国家预算。建站和殖民由游戏和 Stellar AI 执行。安装包不含原生试验库，不接管单船派遣。详见[原版与四海的决策对照](https://github.com/Vooooooodga/SiHai_AI/blob/main/research/DECISIONS-462.zh.md)。
 
+上尉及以上难度，按计划建成的前哨在财政安全、局势一致时能积累经验。以后遇到相似局势，AI 可能更愿意再投资前哨。这条规则只影响国家项目优先级。
+
 合集里共 15 项。生成器读取以下九项上游订阅。四海本体和五个协作模块随工具提供，不需要玩家逐一安装。
 1. [Expanded Mods Base](https://steamcommunity.com/sharedfiles/filedetails/?id=2994821528)　提供外交与谍报扩展共用的基础规则。
 2. [Stellar AI](https://steamcommunity.com/sharedfiles/filedetails/?id=3610149307)　负责电脑帝国的经济计划、建设和军备判断。

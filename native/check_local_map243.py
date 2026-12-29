@@ -30,7 +30,10 @@ def scripts(mod, arm):
         return read(root,name)
     with patch.object(stage,'read',get):
         view = stage.overlay(mod,read(mod,local.START),RUN,arm)
-    need(set(view)=={local.START,local.CLEAR,local.PULSE}, 'Unexpected files in map arm')
+    files = {local.START,local.CLEAR,local.PULSE}
+    if not arm.startswith('survey-'):
+        files.add('events/sihai_settlement.txt')
+    need(set(view)==files, 'Unexpected files in map arm')
     need('sh243_' not in read(mod,local.PULSE),'Observation escaped into player scripts')
     need('sh234_survey_next' not in view[local.PULSE], 'Unexpected nomination dispatch')
     view[TRIGGERS]=read(mod,TRIGGERS)
@@ -100,6 +103,11 @@ def wiring(view, arm):
     need('has_hyperlane_to=previs_in_sensor_range_of_country=rootNOT={has_star_flag=shlo$PAIR$}'
          '}if={limit={has_owner=nois_surveyed={who=rootstatus='+status+'}sh_chart28_open=yes}'
          'sh243_place={PAIR=$PAIR$}' in compact(sample),'Unsafe or redundant first ring')
+    if status=='yes':
+        need('sh243_place={PAIR=$PAIR$}sh246_register={PAIR=$PAIR$}' in compact(sample),
+             'Receipt number must follow, never gate, the local observation')
+    else:
+        need('sh246_' not in clear, 'Unexpected keyed receipts in survey arm')
     need(sample.count('any_system_planet') == sample.count('shlh$PAIR$') == int(status=='yes'),
          'Survey must not inspect prospective worlds')
     need('flag = '+ARMS[arm]+'$PAIR$' in sample and 'flag = sh243_sampled' in sample
@@ -187,7 +195,7 @@ def place(rows, edges, habitable=False):
 
 
 def fixtures(view,arm):
-    with patch.object(engine,'source',return_value=masked(view[local.CLEAR])):
+    with patch.object(engine,'read',return_value=view[local.CLEAR]):
         rows = named(engine.statements(CORE/'common/scripted_effects','sihai_survey.txt'),'sh243_place')
     home = Edge(owner='self')
     for own in range(1,32):

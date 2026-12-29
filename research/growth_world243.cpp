@@ -3,6 +3,7 @@
 #include <bitset>
 #include <cmath>
 #include <cstdio>
+#include <functional>
 #include <numeric>
 #include <random>
 #include <stdexcept>
@@ -126,6 +127,7 @@ Menu observe(const Map& m,const Owner& owner,int me,Mask seen,Mask chart,Mask ha
 struct Audit {
     int probes{},hidden{},unknown{};
     bool opening{},probe{},wide{},delay{},oneSystem{};
+    std::function<void(const Menu&,unsigned,int)> inspect;
     void verify(const Map& m,Owner altered,int me,Mask seen,Mask chart,const Menu& actual,Mask exits) {
         // Change every unseen owner while preserving the observer's holdings,
         // plus all uncharted planet yields (including visible candidates).
@@ -281,6 +283,7 @@ Outcome run(const Map& m,int focal,int rotation,int arm,bool reverse,Audit& audi
                 if (build[a]>=0) check(chart[a][build[a]] && owner[build[a]]==-1);
                 // Measurement only, after the decision and before any build.
                 if (a==focal && build[a]>=0) {
+                    if (audit.inspect) audit.inspect(menu,profile,build[a]);
                     Mask available;
                     for (const auto& c : menu) {
                         if (c.star==build[a]) risk=c.facts.traits&g::risky;
@@ -364,16 +367,19 @@ struct Stats {
 };
 #include "growth_tradeoff.inc"
 #include "growth_tradeoff.opening.inc"
+#include "growth_post243.inc"
 } // namespace
 
 int main(int argc,char** argv) {
+    if (argc==2 && std::string_view(argv[1])=="--post-screen") return postStudy({});
+    if (argc==3 && std::string_view(argv[1])=="--post-confirm") return postStudy(argv[2]);
     if (argc==2 && std::string_view(argv[1])=="--opening") return opening();
     if (argc==2 && std::string_view(argv[1])=="--screen") return tradeoff({});
     if (argc==3 && std::string_view(argv[1])=="--confirm") return tradeoff(argv[2]);
     const bool allTen=argc==2 && std::string_view(argv[1])=="--all-h10";
     const bool keep=allTen || (argc==2 && std::string_view(argv[1])=="--keep-ties");
     if (argc!=1 && !keep) {
-        std::puts("usage: growth_world243 [--keep-ties | --screen | --confirm H8|H10|H12|safe|cap | --all-h10 | --opening]");
+        std::puts("usage: growth_world243 [--keep-ties | --screen | --confirm H8|H10|H12|safe|cap | --all-h10 | --opening | --post-screen | --post-confirm E1|E1.5|E2|E2C|K1.5|K2]");
         return 2;
     }
     std::puts(keep ? "Ties keep control choice" : "Ties keep first maximum");

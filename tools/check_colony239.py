@@ -191,6 +191,27 @@ class ColonyAttribution(unittest.TestCase):
         self.check(self.rows[:10]+[check,self.rows[11],self.rows[10]],
                    '复核通过 1 次','同票同星建成回执 0','同日新站记录 0')
 
+    def test_site_feedback_requires_matching_approval_and_receipt(self):
+        rows = self.rows[:10]+[(4,'SIHAI239 CHECK open A / S')]+self.rows[10:]
+        learned = (21,'SIHAI245 LEARN 101 202 303 404 / A')
+        self.check(rows+[learned],'前哨经验与同票建成核对通过 1 次')
+        for bad in (self.rows+[learned],rows+[learned,learned],rows+[(21,learned[1][:-1]+'B')],
+                    rows[:9]+rows[10:]+[learned],rows+[(500,learned[1])]):
+            self.check(bad,'前哨经验与同票建成核对通过 0 次')
+
+    def test_site_replay_floor_margin_and_ties(self):
+        def vote(fields):
+            return (21,'SIHAI245 REUSE '+fields+' / A')
+        rows = self.rows + [
+            vote('101400 100600 0 101400 0 3'),   # home would win
+            vote('100400 100200 0 101400 0 3'),   # qualification floor
+            vote('101400 100400 0 101400 0 3'),   # home wins tie
+            vote('101400 0 0 101400 100400 3'),   # post wins tie
+            vote('0 100600 0 0 0 1'),             # failed to qualify
+            vote('101400 100600 0 101400 0 1'),   # recorded choice inconsistent
+            vote('101400 100600 0 101450 0 3')]   # invalid margin
+        self.check(rows,'后续应用经验的国家比较 5 次','撤去经验会改变首选 3 次','格式异常 2 条')
+
     def test_skip_reasons_and_missing_system(self):
         reasons = ('inactive','no_base','control','no_ship','owner','system','duplicate')
         rows = self.rows[:2]+[(1,f'SIHAI239 CHECK open A / S{i}') for i in range(8)]

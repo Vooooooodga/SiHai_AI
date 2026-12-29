@@ -79,7 +79,8 @@ class Ballot:
 
 
 def _ranking(f, options, survey, trial):
-    _need(set(f) in (CHOICE,CHOICE | COVERAGE) and f['choice']==('rule' if trial else 'control'),
+    _need(set(f) in (CHOICE,CHOICE | COVERAGE,CHOICE | COVERAGE | {'site'})
+          and f['choice']==('rule' if trial else 'control'),
           '选择场景或字段不一致')
     # Control ballots can omit systems outside the observer's local view.
     # Earlier RC43 receipts never recorded the denominator.
@@ -119,6 +120,8 @@ def _ranking(f, options, survey, trial):
     winner = best(persona,'计入战败记忆后') if persona & 4 else traits
     original = _number(f,'original',0,EMPTY)
     result, subject = (_number(f,k,0,EMPTY) for k in ('result','subject'))
+    if 'site' in f:
+        _number(f,'site',0,0 if survey or result==EMPTY else 1023)
     _need(winner==_number(f,'leader') and result==(winner if trial else original),
           '四海首选或实际返回不符')
     _need((result==EMPTY)==(subject==EMPTY) and (not survey or subject==result),
@@ -271,7 +274,7 @@ def _scenario(rows):
     return run,arm,actors
 
 
-def compare(rows,events) -> list[str]:
+def compare(rows,events, *, validated=None) -> list[str]:
     run,arm,actors = _scenario(rows)
     survey,trial = arm.startswith('survey-'), arm.endswith('once')
     mode = 'once' if trial else 'control'
@@ -357,12 +360,14 @@ def compare(rows,events) -> list[str]:
 
     _need(window and not pending, '缺少观察窗口或候选记录被截断')
     report = [f'本局 {arm}，登记 {len(actors)} 国，跳过标记 {dict(reasons)}。标记仅提示原因，不代表跳过次数。']
-    if not ballots:
-        return report+['没有完整的候选比较，无法归因。']
+    from read_site246 import check_site
     # Gaps are flushed last and invalidate every receipt in that tick.
     for b in ballots.values():
         if b.choice['tick'] in gaps:
             b.matched = False
+    joined = check_site(rows, run, survey, list(ballots.values()))
+    if not ballots:
+        return report+['没有完整的候选比较，无法归因。']
     report.extend(_summary(list(ballots.values()),survey,trial))
     if len(ballots)==1:
         b, = ballots.values()
@@ -370,4 +375,6 @@ def compare(rows,events) -> list[str]:
         report.append(f'{actors[slot]}（编号 {slot}），批次 {b.choice["tick"]}，舰队 {b.choice["fleet"]}。')
         report.extend(b.lines)
         report.append(b.receipt(survey,gaps))
-    return report+['排序和待办分别核对，未验证实际派遣、勘测或建成。']
+    if validated is not None:
+        validated.extend(ballots.values())
+    return report+(joined or ['排序和待办分别核对，未验证实际派遣、勘测或建成。'])

@@ -258,7 +258,7 @@ country_event = {
         if = {
             limit = { sh_task290_live = yes }
             log = "SIHAI TASK checkpoint [Root.GetName]"
-            # Only .243 records the outpost in the selected system during
+            # Only .244 records the outpost in the selected system during
             # this account. It says nothing about subsequent ownership.
             # Colony and mega receipts record starts only.
             if = {
@@ -277,6 +277,21 @@ country_event = {
                     }
                 }
                 set_timed_country_flag = { flag = sh_claim130_reviewed days = 225 }
+                # A verified completion is a milestone, not proof the
+                # budget caused it or that the colony will be profitable.
+                # Keep this account separate from the claim review window.
+                if = {
+                    limit = {
+                        sh_account28_room = yes
+                        NOR = { has_country_flag = sh_outlook_mixed has_country_flag = sh_outlook62_revised }
+                        OR = {
+                            AND = { has_country_flag = sh_trial39_open has_country_flag = sh_outlook_open }
+                            AND = { has_country_flag = sh_trial39_risk has_country_flag = sh_outlook_risk }
+                        }
+                    }
+                    sh_adapt39_outcome = { KIND = site REWARD = 0.2 }
+                    log = "SIHAI245 LEARN [This.sh_bill44_a] [This.sh_bill44_b] [This.sh_bill44_c] [This.sh_bill44_d] / [This.GetName]"
+                }
             }
             sh_task290_release = yes
         }

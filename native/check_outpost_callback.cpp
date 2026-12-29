@@ -3,7 +3,9 @@
 #include "local_growth.hpp"
 #include <atomic>
 #include <cassert>
+#include <cstdarg>
 #include <cstdio>
+#include <string>
 #include <type_traits>
 
 namespace simulation {
@@ -20,7 +22,17 @@ bool frontierChange=false, allowed=false, stale=false;
 unsigned permits=0, options=0, choices=0, cases=0;
 bool accepting() { return true; }
 bool spendTrial() { ++permits; return allowed; }
-void record(std::string_view message,...) {
+unsigned expectedSite=0;
+void record(const char* format,...) {
+    char text[512];
+    va_list args;
+    va_start(args,format);
+    const int n=std::vsnprintf(text,sizeof text,format,args);
+    va_end(args);
+    assert(n>0 && n<int(sizeof text));
+    std::string_view message(text);
+    if (message.starts_with("SH_GROW choice="))
+        assert(message.ends_with(" site="+std::to_string(expectedSite)));
     options+=message.starts_with("SH_GROW option=");
     choices+=message.starts_with("SH_GROW choice=");
 }
@@ -63,6 +75,7 @@ void check(const Round& r, const Entity* original, const Entity* expected,
     if (advance) ++activeBatch;
     auto before=permits, logs=choices, rows=options;
     actions::decisionTick=0;
+    expectedSite=expected==&a ? 2 : expected==&b ? 1 : 0;
     auto actual=decide(r,auth,original,&fleet,actor.id,activeBatch.load());
     assert(actual==expected);
     assert(permits==before+unsigned(ask) && choices==logs+unsigned(receipt));
@@ -70,7 +83,21 @@ void check(const Round& r, const Entity* original, const Entity* expected,
     assert(actions::decisionTick==(receipt?activeBatch.load():0));
 }
 void run() {
+    for (unsigned n=1;n<=1023;++n) {
+        growth243::Perception view{};
+        constexpr Word slot=1u<<31;
+        for (unsigned i=0;i<10;++i)
+            if (n & (1u<<i)) view.note(std::string("shz")+char('a'+i),slot,true);
+        view.note("shzk",slot,false);
+        assert(!view.receipt(slot));
+        view.note("shzk",slot,true);
+        assert(view.receipt(slot)==n && !view.receipt(1) && !view.receipt(slot|1));
+        view.note("shzl",slot,true);
+        assert(!view.receipt(slot));
+    }
     Round r;
+    first.note("shzk",1,true); first.note("shzb",1,true);
+    second.note("shzk",1,true); second.note("shza",1,true);
     first.note("shlo",1,true); first.note("shla",1,true); first.note("shnb",1,true);
     first.note("shna",1,true);
     second.note("shlo",1,true); second.note("shlb",1,true); second.note("shna",1,true);

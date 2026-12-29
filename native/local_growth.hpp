@@ -28,13 +28,21 @@ struct View {
 struct Perception {
     Id seen{}, fog{}, risk{}, colony{}, guarded{}, seeks{}, setbacks{};
     std::array<Id,5> home{}, foreign{};
+    // A local receipt number, opaque to both policies. It is unique only
+    // in this observer's new game and retires at the first build callback.
+    std::array<Id,10> receiptBits{};
+    Id numbered{}, retiredSites{};
     void note(std::string_view prefix, Id bit, bool system) noexcept {
         if (prefix.size()!=4 || !bit || (bit&(bit-1))) return;
         if (!system) {
             if (prefix=="shps") guarded|=bit;
             if (prefix=="shpe") seeks|=bit;
             if (prefix=="shpd") setbacks|=bit;
-        } else if (prefix=="shlo") seen|=bit;
+        } else if (prefix=="shzk") numbered|=bit;
+        else if (prefix=="shzl") retiredSites|=bit;
+        else if (prefix.starts_with("shz") && prefix[3]>='a' && prefix[3]<='j')
+            receiptBits[prefix[3]-'a']|=bit;
+        else if (prefix=="shlo") seen|=bit;
         else if (prefix=="shlu") fog|=bit;
         else if (prefix=="shlr") risk|=bit;
         else if (prefix=="shlh") colony|=bit;
@@ -43,6 +51,13 @@ struct Perception {
             if (prefix.starts_with("shl")) home[i]|=bit;
             if (prefix.starts_with("shn")) foreign[i]|=bit;
         }
+    }
+    unsigned receipt(Id bit) const noexcept {
+        if (!(numbered&bit) || (retiredSites&bit) || (bit&(bit-1))) return 0;
+        unsigned n=0;
+        for (unsigned i=0; i<receiptBits.size(); ++i)
+            if (receiptBits[i]&bit) n|=1u<<i;
+        return n;
     }
     View geography(Id bit) const noexcept {
         if (!(seen&bit) || (bit&(bit-1))) return {};

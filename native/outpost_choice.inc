@@ -9,6 +9,7 @@ __attribute__((noinline)) inline const void* decide(const Round& r, const Marks&
     const auto persona=auth.posture(slot);
     const auto ship=value<Word>(fleet,0x30);
     growth243::Ballot<growth243::Outpost,64> ballot;
+    std::array<unsigned,64> receipts{};
     Word old=UINT32_MAX;
     for (Word i=0;i<r.finalist;++i) {
         const auto* planet=r.candidates[i];
@@ -19,6 +20,7 @@ __attribute__((noinline)) inline const void* decide(const Round& r, const Marks&
         const auto facts=marks(star,true);
         if (!(facts.seen&slot)) continue;
         if (!ballot.add(id,facts.geography(slot),i,persona)) return stay(9,"ambiguous_view");
+        receipts[i]=facts.receipt(slot);
     }
     if (original && old==UINT32_MAX) return stay(10,"untracked_original");
     const auto* leader=ballot.winner();
@@ -41,9 +43,12 @@ __attribute__((noinline)) inline const void* decide(const Round& r, const Marks&
         return stay(16,"stale");
     if (!evidence243::take(slot,tick) || !accepting() || activeBatch.load()!=tick) return original;
     const void* result=frontierChange ? selected : original;
+    unsigned tag=0;
+    for (Word i=0;i<r.finalist;++i)
+        if (r.candidates[i]==result) tag=receipts[i];
     actions::decisionTick=tick;
     growthReceipt(ballot,tick,slot,payer,ship,persona,old,
                   frontierChange ? leader->system : old, result ? value<Word>(result,24) : UINT32_MAX,
-                  r.finalist);
+                  r.finalist,tag);
     return result;
 }

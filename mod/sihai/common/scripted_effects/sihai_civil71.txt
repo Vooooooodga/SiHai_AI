@@ -77,7 +77,19 @@ sh_c71_identity = {
     }
     if = {
         limit = { NOT = { has_country_flag = sh_outlook62_revised } }
-        if = { limit = { sh_adapt39_prefer = { KIND = $KIND$ } } change_variable = { which = sh_c71_$AXIS$ value = 1 } }
+        if = {
+            limit = {
+                sh_adapt39_prefer = { KIND = $KIND$ }
+                # Other edge projects share this axis. Only a new post
+                # may benefit from a previous post's verified receipt.
+                OR = {
+                    NOT = { always = $POST_ONLY$ }
+                    AND = { is_variable_set = sh_c71_site check_variable = { which = sh_c71_site value = 2 } }
+                }
+            }
+            change_variable = { which = sh_c71_$AXIS$ value = 1 }
+            if = { limit = { always = $POST_ONLY$ } set_variable = { which = sh245_post_raw value = 0 } }
+        }
         else_if = { limit = { sh_adapt39_avoid = { KIND = $KIND$ } } subtract_variable = { which = sh_c71_$AXIS$ value = 1 } }
     }
     if = {
@@ -862,7 +874,7 @@ sh_c71_regular = {
             limit = { used_naval_capacity_percent < 0.45 }
             change_variable = { which = sh_c71_home value = sh_c71_pressure }
         }
-        sh_c71_identity = { AXIS = home DRAW = c71_draw KIND = civic EXTERNAL = no }
+        sh_c71_identity = { AXIS = home DRAW = c71_draw KIND = civic EXTERNAL = no POST_ONLY = no }
     }
     if = {
         limit = {
@@ -913,7 +925,7 @@ sh_c71_regular = {
         if = { limit = { is_fanatic_materialist = yes } change_variable = { which = sh_c71_lab value = 1 } }
         if = { limit = { has_country_flag = sh_temper31_measured } change_variable = { which = sh_c71_lab value = 1 } }
         if = { limit = { has_country_flag = sh_c71_lab_delay } subtract_variable = { which = sh_c71_lab value = 2 } }
-        sh_c71_identity = { AXIS = lab DRAW = ticket39_b KIND = lab EXTERNAL = no }
+        sh_c71_identity = { AXIS = lab DRAW = ticket39_b KIND = lab EXTERNAL = no POST_ONLY = no }
     }
     if = {
         limit = { NOT = { has_country_flag = sh_course48_term } }
@@ -1014,7 +1026,13 @@ sh_c71_regular = {
                 }
                 change_variable = { which = sh_c71_edge value = 2 }
             }
-            sh_c71_identity = { AXIS = edge DRAW = ticket39_c KIND = site EXTERNAL = no }
+            sh_c71_identity = { AXIS = edge DRAW = ticket39_c KIND = site EXTERNAL = no POST_ONLY = yes }
+            # Keep the score before the local margin so the log reader
+            # can remove the one point even at the qualification floor.
+            if = {
+                limit = { is_variable_set = sh245_post_raw }
+                set_variable = { which = sh245_post_raw value = sh_c71_edge }
+            }
         }
     }
     if = {
@@ -1041,7 +1059,7 @@ sh_c71_regular = {
                 }
                 change_variable = { which = sh_c71_exchange value = 2 }
             }
-            sh_c71_identity = { AXIS = exchange DRAW = ticket39_d KIND = pact EXTERNAL = yes }
+            sh_c71_identity = { AXIS = exchange DRAW = ticket39_d KIND = pact EXTERNAL = yes POST_ONLY = no }
         }
     }
     # Hold this hearing's project, context, costs and draws fixed. Compare
@@ -1058,6 +1076,11 @@ sh_c71_regular = {
     }
     sh_c71_compare = yes
     set_variable = { which = sh_c71_choice value = sh_c71_pick }
+    if = {
+        limit = { is_variable_set = sh245_post_raw }
+        log = "SIHAI245 REUSE \\[This.sh245_post_raw] \\[This.sh_c71_home] \\[This.sh_c71_lab] \\[This.sh_c71_edge] \\[This.sh_c71_exchange] \\[This.sh_c71_choice] / \\[This.GetName]"
+        clear_variable = sh245_post_raw
+    }
     # Would the unresolved report actually change our preferred action?
     if = {
         limit = { is_variable_set = sh230_before }

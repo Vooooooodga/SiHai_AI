@@ -3,9 +3,9 @@ from collections import Counter, defaultdict
 import re
 
 if __package__:
-    from .evidence_borders import _BID, _BUILT, _SELECT, _VOTE
+    from .evidence_borders import _BID, _BUILT, _SELECT, _VOTE, _TICKET
 else:
-    from evidence_borders import _BID, _BUILT, _SELECT, _VOTE
+    from evidence_borders import _BID, _BUILT, _SELECT, _VOTE, _TICKET
 
 
 _OBS = re.compile(r'SIHAI(?:234 (CHART)|238 PROSPECT (only|also)|239 (POST|OPTION|BID|LAND|SETTLED|READ|VISIT|REVIEW|'
@@ -172,9 +172,52 @@ def _chart_report(sites, prospects, progress, dates, recorded):
     ]
 
 
+_LEARN = re.compile(r'SIHAI245 LEARN '+_TICKET+r' / ([^\[\]\x00-\x1f]+)')
+_REUSE = re.compile(r'SIHAI245 REUSE '+r'(\d{1,6}) '*5+r'([0-4]) / [^\[\]\x00-\x1f]+')
+
+
+def _preference(rows, verified):
+    """Replay the country ballot only. No guesses across repeated actor names."""
+    learned, seen = Counter(),Counter()
+    for i,(day,line) in enumerate(rows):
+        if not line.startswith('SIHAI245 '):
+            continue
+        note = _LEARN.fullmatch(line)
+        if note:
+            ticket,name = note.groups()
+            seen[ticket]+=1
+            origin = verified.get((ticket,name))
+            if origin is not None and origin<i and day-rows[origin][0]<_BUILD_WINDOW:
+                learned[ticket]+=1
+            continue
+        vote = _REUSE.fullmatch(line)
+        if not vote:
+            seen[None]+=1
+            continue
+        raw,home,lab,post,trade,actual = map(int,vote.groups())
+        def pick(edge):
+            # Strict > in sh_c71_compare. The first maximum wins even at 99999.
+            scores = (99999,home,lab,edge,trade)
+            return scores.index(max(scores))
+        # A point is worth 1000 before the margin. If removing it drops
+        # the base below 100, the script clears it and skips that margin.
+        if (pick(post)!=actual or (raw==0 and post!=0) or (0<raw<100000)
+                or abs(post-raw)>1000 or (post-raw)%250):
+            seen[None]+=1
+            continue
+        learned['read']+=1
+        learned['flip']+=int(pick(post-1000 if raw>=101000 else 0)!=actual)
+    if not seen and not learned:
+        return []
+    valid = sum(seen[k]==1 and learned[k]==1 for k in seen if k is not None)
+    return [f"前哨经验与同票建成核对通过 {valid} 次，未能核对或格式异常 {sum(seen.values())-valid} 条。"
+            f"后续应用经验的国家比较 {learned['read']} 次，固定其余分数后撤去经验会改变首选 {learned['flip']} 次。"
+            "两项分别计数，不按国名串联。国家首选不代表工程船改选。"]
+
+
 def report(rows):
     """Counts are per prospect, per domestic funding window, or raw event, never mixed."""
-    if not any(s==_OUTPOST or s.startswith(('SIHAI234 CHART','SIHAI238 ','SIHAI239 ')) for _,s in rows):
+    if not any(s==_OUTPOST or s.startswith(('SIHAI234 CHART','SIHAI238 ','SIHAI239 ','SIHAI245 ')) for _,s in rows):
         return []
     starts = [s for _,s in rows if s.startswith(('SIHAI START ','SIHAI NATIVE RESUME ','SIHAI COLLECTION '))]
     dates = [day for day,_ in rows]
@@ -214,10 +257,11 @@ def report(rows):
                     continue
                 charts[i+1] = tag
     posts = defaultdict(list)
-    for seq in ballots.values():
+    learned_posts = {}
+    for ticket,seq in ballots.items():
         if not seq.get('bid'):
             continue
-        chart = None
+        chart = approved = None
         for stage,i,pair in _named(seq,dates):
             if stage == 'bid':
                 chart = recent(events['CHART'][pair],i,_CHART_LIFE)
@@ -232,6 +276,8 @@ def report(rows):
                 selected_at = i
                 if dates[-1]<min(bid_day+_BUILD_WINDOW,dates[chart]+_CHART_LIFE):
                     progress['can_build'].add(chart)
+            if stage=='approved':
+                approved = i
             if stage=='built':
                 # POST is emitted for ordinary game construction too.
                 same_day = [p for p in events['POST'][pair] if i<p and dates[i]==dates[p]]
@@ -242,6 +288,8 @@ def report(rows):
                     break
                 if len(same_day)==1 and chart in charts:
                     posts[same_day[0]].append(chart)
+                    if confirmed is not None and approved is not None and approved<confirmed[same_day[0]]:
+                        learned_posts[ticket,pair[0]] = same_day[0]
             progress[stage].add(chart)
     links = {p:c[0] for p,c in posts.items() if len(c)==1}
     progress['post'].update(links.values())
@@ -292,7 +340,8 @@ def report(rows):
     prospects = set(charts)
     n = Counter({key:len(items & prospects) for key,items in progress.items()})
     only = sum(tag=='only' for tag in charts.values())
-    return station_report + _chart_report(sites,prospects,progress,dates,count['CHART']) + [
+    eligible_posts = {k:p for k,p in learned_posts.items() if p in links}
+    return station_report + _preference(rows,eligible_posts) + _chart_report(sites,prospects,progress,dates,count['CHART']) + [
         f"适居前景勘测 {len(charts)} 处，其中仅靠适居入选 {only} 处，兼有矿区或补缺 {len(charts)-only} 处。"
         f"未关联前哨提案 {len(charts)-n['bid']} 处，同票提案 {n['bid']}，国家选中 {n['selected']}，"
         f"获准建设 {n['approved']}，同星建成回执 {n['built']}，同日新站记录 {n['post']}。审批与建成分开核对。",

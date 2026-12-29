@@ -2432,6 +2432,21 @@ def check_reports(base, local, events, links, ids, docs):
     pieces(bodies[127], 'sh_task290_live = yes', 'has_country_flag = sh_bill44_enacted',
            'has_country_flag = sh_site63_post', 'has_country_flag = sh_account28_post',
            'has_country_flag = sh_progress_site', 'flag = sh_claim130_reviewed days = 225')
+    # A completed post can update the existing context estimate once.
+    # It is neither a profit observation nor a generic construction boost.
+    credit = 'sh_adapt39_outcome = { KIND = site REWARD = 0.2 }'
+    pieces(bodies[127], 'sh_account28_room = yes NOR = { has_country_flag = sh_outlook_mixed',
+           'has_country_flag = sh_trial39_open has_country_flag = sh_outlook_open',
+           'has_country_flag = sh_trial39_risk has_country_flag = sh_outlook_risk')
+    expect(bodies[127].count(credit)==1 and bodies[127].index('flag = sh_claim130_reviewed') <
+           bodies[127].index(credit) < bodies[127].index('sh_task290_release = yes')
+           and 'sh_adapt39_prefer = { KIND = site }' not in effects['sh_propose'],
+           'Review membership, timing or repeated post credit')
+    pieces(identity,'NOT = { always = $POST_ONLY$ }',
+           'is_variable_set = sh_c71_site check_variable = { which = sh_c71_site value = 2 }')
+    expect(regular.count('POST_ONLY = yes')==1 and
+           'AXIS = edge DRAW = ticket39_c KIND = site EXTERNAL = no POST_ONLY = yes' in regular,
+           'Post receipts must not reward another frontier project')
     pieces(effects['sh_end_plan'],'remove_country_flag = sh_claim130_reviewed')
     pieces(triggers['sh_claim130_slot'],
            'NOR = { has_country_flag = sh_plan_live has_country_flag = sh_bill_site }',

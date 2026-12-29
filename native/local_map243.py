@@ -260,4 +260,11 @@ def overlay(mod, start, clear, load, run, arm):
             }
     }
 }"""
-    return {START:start, PULSE:pulse(mod), CLEAR:clear+'\n'+entry+'\n'+_sample(arm)}
+    result = {START:start, PULSE:pulse(mod)}
+    sample = _sample(arm)
+    if not arm.startswith('survey-'):
+        import site_receipts246 as site
+        result[START] = start.replace(begin,begin+f'\n            log = "SIHAI246 READY {run}"')
+        result[site.SETTLE], sample = site.wire(read(mod,site.SETTLE),sample,SLOTS,run)
+    result[CLEAR] = clear+'\n'+entry+'\n'+sample
+    return result

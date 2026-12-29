@@ -20,7 +20,7 @@ inline bool take(Word slot, unsigned long long tick) noexcept {
 template<class B>
 inline void growthReceipt(const B& ballot, unsigned long long tick, Word slot, Word actor,
                           Word ship, unsigned persona, Word original, Word result, Word subject,
-                          unsigned total) {
+                          unsigned total, unsigned site=0) {
     const auto run=static_cast<unsigned long long>(expectedRun);
     const char label=frontier::alphabet[__builtin_ctz(slot)];
     for (std::size_t i=0;i<ballot.size;++i) {
@@ -31,8 +31,8 @@ inline void growthReceipt(const B& ballot, unsigned long long tick, Word slot, W
                o.view.own,o.view.open,o.view.traits,o.score);
     }
     record("SH_GROW choice=%s tick=%llu run=%llu slot=%c country=%u fleet=%u "
-           "count=%u persona=%u original=%u leader=%u result=%u subject=%u total=%u complete=%u",
+           "count=%u persona=%u original=%u leader=%u result=%u subject=%u total=%u complete=%u site=%u",
            frontierChange?"rule":"control",tick,run,label,actor,ship,
            unsigned(ballot.size),persona,original,ballot.winner()->system,result,subject,
-           total,unsigned(ballot.size==total));
+           total,unsigned(ballot.size==total),site);
 }

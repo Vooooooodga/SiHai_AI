@@ -71,14 +71,14 @@ def witness(rows, run, slot, claim, treatment):
     return actor, star, bool(results) if treatment else None
 
 
-def analyze(game, plugin):
+def analyze(game, plugin, *, validated=None):
     _, rows, _ = read_campaign(game, require_new_trial=True)
     need(any(s in ('SIHAI COLLECTION 1.1.0 RC38', 'SIHAI COLLECTION 1.1.0 RC39', 'SIHAI COLLECTION 1.1.0 RC40', 'SIHAI COLLECTION 1.1.0 RC41', 'SIHAI COLLECTION 1.1.0 RC42', 'SIHAI COLLECTION 1.1.0 RC43') for _,s in rows), '仅支持 RC38 至 RC43 新局')
     run, arm = one([m.groups() for _,s in rows if (m := RUN.fullmatch(s))], '隔离场景')
     claim = arm.startswith('claim-')
     if not claim and any(s=='SIHAI COLLECTION 1.1.0 RC43' for _,s in rows):
         from read_growth243 import compare
-        return compare(rows, native(plugin))
+        return compare(rows, native(plugin), validated=validated)
     trial = arm.endswith('once')
     mode = 'once' if trial else 'control'
     tag = 'SH_CLAIM' if claim else 'SH_SITE'
