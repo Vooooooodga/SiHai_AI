@@ -20,6 +20,13 @@
 namespace sihai::batch {
 namespace layout {
 #include "mac_462.inc"
+#if defined(SIHAI_MAC_FRONTIER_TRIAL) && SIHAI_MAC_FRONTIER_TRIAL == 1
+#if !defined(SIHAI_MAC_MUSTER_TRIAL) || SIHAI_MAC_MUSTER_TRIAL != 1
+#error Frontier trial requires the guarded private host
+#endif
+#include "mac_frontier.inc"
+#include "mac_actions.inc"
+#endif
 }
 namespace mt = mts::mac::mac_ai_rva;
 namespace policy = ::sihai::navy::mobilization;
@@ -48,6 +55,7 @@ inline void stopAccepting() noexcept {
 
 #if defined(SIHAI_MAC_MUSTER_TRIAL) && SIHAI_MAC_MUSTER_TRIAL == 1
 inline constinit bool musterTrial{};
+inline constinit bool frontierTrial{}, frontierChange{}, claimTrial{};
 inline constinit std::uint64_t expectedRun{};
 inline constinit std::atomic_flag claimed{};
 #endif
@@ -63,13 +71,20 @@ inline bool begin(Address image, mts::mac::MacLogFn log, bool standalone) noexce
     if (!image) return reject("missing_host_image");
     if (std::strcmp(mode, "observe") != 0) {
 #if defined(SIHAI_MAC_MUSTER_TRIAL) && SIHAI_MAC_MUSTER_TRIAL == 1
-        if (std::strcmp(mode, "muster-once") || !standalone ||
+        bool site = false;
+#if defined(SIHAI_MAC_FRONTIER_TRIAL) && SIHAI_MAC_FRONTIER_TRIAL == 1
+        claimTrial = !std::strcmp(mode, "claim-control") || !std::strcmp(mode, "claim-once");
+        site = claimTrial || !std::strcmp(mode, "frontier-control") || !std::strcmp(mode, "frontier-once");
+#endif
+        if ((!site && std::strcmp(mode, "muster-once")) || !standalone ||
             std::getenv("SIHAI_RC29_REVIEW")) return reject("unsupported_mode");
         if (image != ::sihai::trial::localImage()) return reject("host_image_mismatch");
         const auto* expected = std::getenv("SIHAI_RC29_RUN");
         expectedRun = expected ? policy::Run::parse(expected) : 0;
         if (!expectedRun) return reject("invalid_run");
-        musterTrial = true;
+        frontierTrial = site;
+        frontierChange = site && (!std::strcmp(mode, "frontier-once") || !std::strcmp(mode,"claim-once"));
+        musterTrial = !site;
 #else
         return reject("observer_only_build");
 #endif
@@ -274,7 +289,9 @@ inline bool spendTrial() noexcept {
     const int fd = open(path, O_DIRECTORY | O_RDONLY | O_NOFOLLOW | O_CLOEXEC);
     if (fd < 0) return false;
     struct stat token{};
-    const bool ok = fstatat(fd, "sihai-muster-once.allow", &token, AT_SYMLINK_NOFOLLOW) == 0 &&
+    const char* permission = claimTrial ? "sihai-claim-once.allow" :
+                             frontierTrial ? "sihai-frontier-once.allow" : "sihai-muster-once.allow";
+    const bool ok = fstatat(fd, permission, &token, AT_SYMLINK_NOFOLLOW) == 0 &&
                     S_ISREG(token.st_mode) && token.st_nlink == 1 && token.st_size == 0 &&
                     token.st_uid == geteuid() && (token.st_mode & 0777) == 0600 &&
                     ::sihai::trial::consume(fd);
@@ -282,6 +299,9 @@ inline bool spendTrial() noexcept {
 }
 
 #include "natural_ship.inc"
+#if defined(SIHAI_MAC_FRONTIER_TRIAL) && SIHAI_MAC_FRONTIER_TRIAL == 1
+#include "natural_frontier.inc"
+#endif
 #endif
 
 template<typename Resolve>
@@ -290,7 +310,7 @@ void observe(std::uint64_t tick, char path, void* const* countries, int end,
 #if defined(SIHAI_MAC_MUSTER_TRIAL) && SIHAI_MAC_MUSTER_TRIAL == 1
     // Natural purchases are witnessed in the owner's task. No second
     // country scan and no access to another AI's pending commands.
-    if (musterTrial) return;
+    if (musterTrial || frontierTrial) return;
 #endif
     if (!accepting() || !countries || end < 1 || end > 4096 ||
         busy.test_and_set(std::memory_order_acquire)) return;

@@ -1,0 +1,156 @@
+"""Compare the same RC38 ballot with and without its local feedback."""
+from collections import Counter, defaultdict
+import re
+
+if __package__:
+    from .evidence_borders import _BID, _READ, _TICKET, _VOTE
+else:
+    from evidence_borders import _BID, _READ, _TICKET, _VOTE
+
+
+_LOCAL = re.compile(r'SIHAI231 (SITE|POST|PROJECT|AXIS) '+_TICKET+r' (.+)')
+_FIELDS = {
+    'SITE': r'(-?\d{1,4}) (-?\d{1,4}) / (.+?) / (.+)',
+    'POST': r'(-?\d+) (-?\d+) / (.+?) / (.+?) / (.+)',
+    'PROJECT': r'([1-4]) ([1-4]) (-?\d+) (-?\d+) / (.+)',
+    'AXIS': r'([0-4]) ([0-4]) / (.+)',
+}
+
+
+def _cap(score):
+    return max(-4, min(4, score))*250
+
+
+def _stance(score):
+    return 'advance' if score > 0 else 'caution' if score < 0 else 'neutral'
+
+
+def _compare(seq):
+    """Require a unique proposal and an ordered, self-consistent comparison."""
+    if (any(len(seq[tag]) != 1 for tag in ('71 PROPOSAL', 'POST', 'PROJECT'))
+            or len(seq['AXIS']) > 1 or seq['invalid']):
+        return None
+    start, day = seq['71 PROPOSAL'][0]
+    pos, dt, (before, after, who, old, new) = seq['POST'][0]
+    end, when, (first, last, base, final, actor) = seq['PROJECT'][0]
+    before, after, base, final = map(int, (before, after, base, final))
+    if (not start < pos < end or day != dt or day != when or who != actor
+            or max(map(abs, (before, after, base, final))) > 1000
+            or before % 250 or after % 250 or abs(after-before) > 250):
+        return None
+
+    # A system can be visited from more than one adjacent base. Report
+    # one observation per ballot and display name, excluding disagreements.
+    sites = {}
+    for i, d, (raw, revised, country, name) in seq['SITE']:
+        shift = int(revised)-int(raw)
+        pair = _cap(int(raw)), _cap(int(revised))
+        if (abs(shift) != 1 or not start < i < pos or d != day or country != who
+                or sites.setdefault(name, (shift, pair)) != (shift, pair)
+                or pair[0] > before or pair[1] > after
+                or (name == old and pair[0] != before) or (name == new and pair[1] != after)):
+            return None
+    if ((after > before and new not in sites) or (after < before and old not in sites)
+            or (old != new and old not in sites and new not in sites)):
+        return None
+    # Only project 2 receives this adjustment. A close substitute can
+    # absorb part of the change but cannot amplify or reverse it.
+    change = after-before
+    if first == last:
+        if final-base != (change if first == '2' else 0):
+            return None
+    elif not ((first == '2' and change < 0 and change <= final-base <= 0)
+              or (last == '2' and change > 0 and 0 <= final-base <= change)):
+        return None
+    result = Counter(ballots=1, target=old != new, post=before != after,
+                     project=first != last, margin=base != final)
+    for shift, (a, b) in sites.values():
+        result['gain' if shift > 0 else 'loss'] += 1
+        result['effective'] += a != b
+
+    if not seq['AXIS']:
+        return result
+    axis, d, (prior, actual, country) = seq['AXIS'][0]
+    if (axis <= end or day != d or country != who
+            or (prior != actual and not ((actual == '3' and final > base)
+                                         or (prior == '3' and final < base)))):
+        return None
+    result['axis'] = 1
+    result['direction'] = prior != actual
+    # A sign in a losing bid is not a budget change. Exclude the cases
+    # where the comparison would have selected a different project or axis.
+    if not seq['bid'] or not (first == last == '2' and prior == actual == '3'):
+        return result
+    if (len(seq['bid']) != 1 or len(seq['39 ADVICE edge']) != 1 or len(seq['44 PROJECT post']) != 1
+            or any(sum(len(xs) for tag,xs in seq.items() if tag.startswith(prefix)) != 1
+                   for prefix in ('39 ADVICE ', '44 PROJECT '))):
+        result['unbound'] = 1
+        return result
+    i, t, score, payer, site = seq['bid'][0]
+    j, u = seq['39 ADVICE edge'][0]
+    k, v = seq['44 PROJECT post'][0]
+    if not (axis < j < i < k and day == t == u == v and (score, payer, site) == (after, who, new)):
+        result['unbound'] = 1
+        return result
+    result['budget'] = 1
+    if _stance(before) != _stance(after):
+        result['shift'] = 1
+        result['read'] = any(idx > k and 0 <= date-day < 90 and label == _stance(after) and name == who
+                             for idx,date,label,name in seq['read'])
+    return result
+
+
+def report(rows):
+    """No experiment section for older, regular, resumed or unmarked games."""
+    if not any(msg == 'SIHAI231 OBS ready' for _,msg in rows):
+        return []
+    starts = [s for _,s in rows if s.startswith(('SIHAI START ', 'SIHAI NATIVE RESUME ', 'SIHAI COLLECTION '))]
+    if starts != ['SIHAI START 1.1.0 single player', 'SIHAI COLLECTION 1.1.0 RC38']:
+        return []
+    if any(sum(s == mark for _,s in rows) != 1 for mark in ('SIHAI147 OBS ready', 'SIHAI231 OBS ready')):
+        return ['观察标记缺失或重复，无法核对局部反馈。']
+
+    records = defaultdict(lambda: defaultdict(list))
+    active = set()
+    stats = Counter()
+    for i,(day,msg) in enumerate(rows):
+        if msg.startswith('SIHAI231 ') and msg != 'SIHAI231 OBS ready':
+            m = _LOCAL.fullmatch(msg)
+            if not m:
+                stats['malformed'] += 1
+                continue
+            kind, key, body = m.groups()
+            active.add(key)
+            hit = re.fullmatch(_FIELDS[kind], body)
+            if not hit or any(not part.strip() or ' / ' in part or '[' in part for part in hit.groups()):
+                records[key]['invalid'].append(i)
+            else:
+                records[key][kind].append((i,day,hit.groups()))
+        elif msg.startswith(('SIHAI71 PROPOSAL ', 'SIHAI39 ADVICE ', 'SIHAI44 PROJECT ')):
+            if vote := _VOTE.fullmatch(msg):
+                records[vote[2]][vote[1]].append((i,day))
+        elif msg.startswith('SIHAI230 BID ') and (bid := _BID.fullmatch(msg)):
+            records[bid[1]]['bid'].append((i,day,int(bid[2]),bid[3],bid[4]))
+        elif msg.startswith('SIHAI230 READ ') and (read := _READ.fullmatch(msg)):
+            records[read[3]]['read'].append((i,day,read[2],read[4]))
+    for key in active:
+        result = _compare(records[key])
+        if result is None:
+            stats['excluded'] += 1
+        else:
+            stats.update(result)
+    out = [f"同票保留性格、地理和抽签，只移除近期开发反馈，核实 {stats['ballots']} 轮前哨评估。"]
+    if stats['ballots']:
+        out.extend([
+            f"按票号和候选星系去重，发展加分 {stats['gain']} 次，殖民受挫减分 {stats['loss']} 次。"
+            f"封顶后候选得分仍有变化 {stats['effective']} 次。",
+            f"最优前哨得分改变 {stats['post']} 轮，首选星系改变 {stats['target']} 轮。"
+            f"边疆项目首选改变 {stats['project']} 轮，最佳项目分差改变 {stats['margin']} 轮。",
+            f"保留实际项目带来的其他加分，可核对国家方向 {stats['axis']} 轮，改变 {stats['direction']} 轮。",
+            f"两种评分都首选边疆前哨且能核对提案的有 {stats['budget']} 份，预算分档改变 {stats['shift']} 份，"
+            f"其中 90 天内读取新权重 {stats['read']} 份。中性档无专用读取记录。读取不能证明下单。"
+        ])
+    if stats['excluded'] or stats['malformed'] or stats['unbound']:
+        out.append(f"排除不完整、重复或矛盾的比较 {stats['excluded']} 组，格式异常 {stats['malformed']} 条，"
+                   f"未绑定预算 {stats['unbound']} 组。")
+    return out

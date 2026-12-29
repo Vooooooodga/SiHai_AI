@@ -1,4 +1,10 @@
-# 四海 AI 1.1.0 RC37 候选版
+# 四海 AI 1.1.0 RC38 候选版
+
+[近期玩法、合集分工与验收](research/RC38.zh.md) · [Mac 选址与宣称试验](native/ORDERS.zh.md) · [玩家说明](CHANGES_FOR_PLAYERS.md)
+
+本轮把前哨提名与本国的选择绑定。玩家合集继续由游戏派遣工程船。独立 Mac 版可分别测试一次选址变化或一次宣称评分变化。已编译并静态检查，未进游戏。
+
+## RC37 实测
 
 [改动与验收](research/RC37.zh.md) · [边界课题](research/FRONTIER-CUT.zh.md) · [玩家说明](CHANGES_FOR_PLAYERS.md)
 

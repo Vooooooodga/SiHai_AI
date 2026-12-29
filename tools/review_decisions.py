@@ -12,6 +12,7 @@ import evidence_personality
 import evidence_coverage
 import evidence_birth
 import evidence_borders
+import evidence_frontier231
 
 
 def date(day):
@@ -451,9 +452,9 @@ def main():
     try:
         header,rows,withdrawals = read_campaign(args.log)
         days = args.bid_days
-        if any(re.fullmatch(r'SIHAI COLLECTION 1\.1\.0 RC(?:1[6789]|2[0-9]|3[01234567])',s) for _,s in rows):
+        if any(re.fullmatch(r'SIHAI COLLECTION 1\.1\.0 RC(?:1[6789]|2[0-9]|3[0-8])',s) for _,s in rows):
             if days not in (None,240):
-                raise ValueError('RC16 至 RC37 的普通调查提名期限为 240 天')
+                raise ValueError('RC16 至 RC38 的普通调查提名期限为 240 天')
             days = 240
         print(*header,sep='\n')
         checks = scenario_report(rows, args.log if args.design_errors else None)
@@ -465,6 +466,7 @@ def main():
                              ('外交与记忆',evidence_diplomacy.report(rows)),
                              ('调查与派遣',evidence_inquiry.report(rows, days)),
                              ('接壤后的情报',evidence_borders.report(rows)),
+                             ('邻近开发经验',evidence_frontier231.report(rows)),
                              ('性格与军情',evidence_personality.report(rows)),
                              ('动员与战争',evidence_muster.report(rows))]:
             print('\n'+title)

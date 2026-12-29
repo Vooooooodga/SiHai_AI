@@ -530,6 +530,20 @@ country_event = {
             sh_w30_plan = yes
         }
         if = { limit = { sh_mode30_muster = no } sh_aim31_choose = yes }
+        # The same hearing can start a frontier term or retain one. Only
+        # this decision may activate the bid. Its original 90 days keep
+        # running while the council waits for an answer.
+        if = {
+            limit = { has_country_flag = sh232_live NOT = { has_country_flag = sh232_selected } }
+            if = {
+                limit = { sh_mode30_muster = no sh232_candidate = yes }
+                set_timed_country_flag = { flag = sh232_selected days = 359 }
+                event_target:sh232_site@root = {
+                    log = "SIHAI232 SELECT [Root.sh_trace44_a] [Root.sh_trace44_b] [Root.sh_trace44_c] [Root.sh_trace44_d] / [Root.GetName] / [This.GetName]"
+                }
+            }
+            else = { sh232_clear = yes }
+        }
         # Only the empty draw above may nominate. Respect the newly chosen
         # term and the existing frontier veto before spending a cooldown.
         if = {

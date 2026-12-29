@@ -76,3 +76,69 @@ sh_chart28_witness = {
         }
     }
 }
+
+# One accepted outpost per country. The survey is evidence about a place,
+# never a correlation key. Reject a partial ticket before comparing fields.
+sh232_ticket = {
+    sh_028_active = yes is_nomadic = no is_at_war = no
+    is_difficulty > 2 country_uses_bio_ships = no
+    sh_adopt65_changed = no
+    has_country_flag = sh_advice39_edge has_country_flag = sh_site63_guide_post
+    has_country_flag = sh_trace44_live has_country_flag = sh_chart28_lead
+    is_variable_set = sh_trace44_a is_variable_set = sh_trace44_b
+    is_variable_set = sh_trace44_c is_variable_set = sh_trace44_d
+    is_variable_set = sh232_a is_variable_set = sh232_b
+    is_variable_set = sh232_c is_variable_set = sh232_d
+    check_variable = { which = sh232_a value = sh_trace44_a }
+    check_variable = { which = sh232_b value = sh_trace44_b }
+    check_variable = { which = sh232_c value = sh_trace44_c }
+    check_variable = { which = sh232_d value = sh_trace44_d }
+}
+
+# ROOT is the deciding country. Start at the exact surveyed system and
+# recheck its immediate approaches, even if another opening is available.
+sh232_open = {
+    has_star_flag = sh_chart28_mine@root
+    sh_chart28_mine = yes
+    any_neighbor_system = {
+        is_owned_by = root
+        exists = starbase
+        starbase = { is_controlled_by = root }
+    }
+}
+sh232_witness = {
+    sh232_ticket = yes
+    exists = event_target:sh232_site@root
+    event_target:sh232_site@root = { sh232_open = yes }
+}
+sh232_candidate = {
+    has_country_flag = sh232_live
+    # A neutral bid has neither preference. Two opposing preferences
+    # cannot belong to one accepted site.
+    NAND = { has_country_flag = sh230_advance has_country_flag = sh230_caution }
+    has_country_flag = sh_chart28_route
+    has_country_flag = sh_aim31_edge
+    sh_direction41_single = yes
+    sh232_witness = yes
+    event_target:sh232_site@root = { has_star_flag = sh232_target@root }
+}
+# Consumers need the national decision too. No renewed window after
+# waiting for an inquiry, resuming a bill or seeing a construction ship.
+sh232_ready = {
+    has_country_flag = sh232_selected
+    sh232_candidate = yes
+    sh_settle_outpost_cost = yes
+}
+
+# Check before ratification and before crediting a later completion.
+# Callers have already verified the ticket against the national advice.
+sh232_bill = {
+    has_country_flag = sh_bill44_bound
+    has_country_flag = sh_site63_post
+    is_variable_set = sh_bill44_a is_variable_set = sh_bill44_b
+    is_variable_set = sh_bill44_c is_variable_set = sh_bill44_d
+    check_variable = { which = sh232_a value = sh_bill44_a }
+    check_variable = { which = sh232_b value = sh_bill44_b }
+    check_variable = { which = sh232_c value = sh_bill44_c }
+    check_variable = { which = sh232_d value = sh_bill44_d }
+}

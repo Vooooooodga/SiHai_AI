@@ -878,6 +878,9 @@ def check_scopes(mod, docs, base, profile=None, collection=None):
     # Verify the global observer's counter holder against its creation site.
     targets = {}
     targets['event_target:sh229_peer']='country'
+    for name in ('sh230_post', 'sh230_claim', 'sh232_site@root', 'sh232_site@this',
+                 'sh232_other@root', 'sh232_other@this'):
+        targets['event_target:'+name]='galactic_object'
     if 'shpersona228.1' in events:
         for name in ('persona_peer','militarist','pacifist','memory_actor','memory_peer',
                      'intel_actor','intel_peer','intel_other'):

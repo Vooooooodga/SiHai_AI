@@ -92,31 +92,58 @@ ship_event = {
                 solar_system = { has_star_flag = sh_chart28_mine@root.owner }
                 owner = { has_country_flag = sh_chart28_lead }
             }
+            # on_building_starbase_outpost supplies the new ship and its
+            # owner. The completed system can no longer pass has_owner = no.
+            # Its ticket and pointer survive the 90-day preference only for
+            # attribution, subject to the original trace and survey limits.
             if = {
                 limit = {
+                    exists = from is_owned_by = from
                     owner = {
-                        has_country_flag = sh_trace44_live has_country_flag = sh_site63_guide_post
-                        has_country_flag = sh_aim31_edge
+                        has_country_flag = sh232_selected sh232_ticket = yes
+                        has_country_flag = sh_aim31_edge sh_direction41_single = yes
+                        exists = event_target:sh232_site@this
+                        event_target:sh232_site@this = { is_same_value = root.solar_system }
+                    }
+                    solar_system = {
+                        is_owned_by = root.owner
+                        is_in_sensor_range_of_country = root.owner
+                        is_surveyed = { who = root.owner status = yes }
                     }
                 }
                 solar_system = { log = "SIHAI230 BUILT [Root.Owner.sh_trace44_a] [Root.Owner.sh_trace44_b] [Root.Owner.sh_trace44_c] [Root.Owner.sh_trace44_d] / [Root.Owner.GetName] / [This.GetName]" }
+                if = {
+                    limit = {
+                        owner = {
+                            has_country_flag = sh_account28_post
+                            has_country_flag = sh_bill_site
+                            has_country_flag = sh_plan_midpoint
+                            has_country_flag = sh_bill44_enacted
+                            sh232_bill = yes
+                        }
+                    }
+                    owner = {
+                        sh_site63_observe = { PROJECT = post }
+                        set_timed_country_flag = { flag = sh_progress_site days = 365 }
+                        log = "SIHAI PLAN outpost in selected system"
+                    }
+                }
             }
             solar_system = { remove_star_flag = sh_chart28_mine@root.owner }
             owner = {
-                remove_country_flag = sh230_advance
-                remove_country_flag = sh230_caution
+                # A stray receipt for a different survey may consume that
+                # survey mark only. Leave the selected site untouched.
                 if = {
                     limit = {
-                        has_country_flag = sh_account28_post
-                        has_country_flag = sh_bill_site
-                        has_country_flag = sh_plan_midpoint
+                        NAND = {
+                            exists = event_target:sh232_site@this
+                            event_target:sh232_site@this = { NOT = { is_same_value = root.solar_system } }
+                        }
                     }
-                    sh_site63_observe = { PROJECT = post }
-                    set_timed_country_flag = { flag = sh_progress_site days = 365 }
-                    log = "SIHAI PLAN outpost in selected system"
+                    sh232_clear = yes
+                    remove_country_flag = sh_chart28_lead
+                    remove_country_flag = sh_chart28_route
                 }
-                remove_country_flag = sh_chart28_lead
-                remove_country_flag = sh_chart28_route
                 log = "SIHAI SURVEY outpost observed in recorded system"
             }
         }

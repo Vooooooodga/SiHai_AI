@@ -15,6 +15,7 @@ _POST = re.compile(r'SIHAI230 POST (open|check|last|review|close) (\w+) '+_TICKE
 _BID = re.compile(r'SIHAI230 BID '+_TICKET+r' (-?\d+) / (.+?) / (.+)')
 _READ = re.compile(r'SIHAI230 (VISIT|READ) (advance|caution) '+_TICKET+r' / (.+)')
 _BUILT = re.compile(r'SIHAI230 BUILT '+_TICKET+r' / (.+?) / (.+)')
+_SELECT = re.compile(r'SIHAI232 SELECT '+_TICKET+r' / (.+?) / (.+)')
 # The 4.6.2 script log joins a macro argument to the previous word and
 # leaves a trailing dollar sign. Accept both encodings with the full payload.
 _FRONT = re.compile(r'SIHAI229 FRONT(?: (claim|post)|(claim|post)\$) (-?\d+) (-?\d+) / (.+)')
@@ -25,8 +26,9 @@ def frontier(rows):
     records = defaultdict(lambda: defaultdict(list))
     reasons = defaultdict(set)
     stats = Counter()
+    bound = any(line == 'SIHAI COLLECTION 1.1.0 RC38' for _,line in rows)
     for i,(day,line) in enumerate(rows):
-        if not line.startswith(('SIHAI230 ', 'SIHAI71 ', 'SIHAI44 ', 'SIHAI39 ', 'SIHAI72 ', 'SIHAI147 ')):
+        if not line.startswith(('SIHAI230 ', 'SIHAI232 SELECT ', 'SIHAI71 ', 'SIHAI44 ', 'SIHAI39 ', 'SIHAI72 ', 'SIHAI147 ')):
             continue
         if v := _VOTE.fullmatch(line):
             records[v[2]][v[1]].append((i,day))
@@ -46,12 +48,14 @@ def frontier(rows):
             records[m[3]][m[1].lower()].append((i,day,m[2],m[4]))
         elif c := _BUILT.fullmatch(line):
             records[c[1]]['built'].append((i,day,c[2],c[3]))
-        elif line.startswith('SIHAI230 '):
+        elif c := _SELECT.fullmatch(line):
+            records[c[1]]['selected'].append((i,day,c[2],c[3]))
+        elif line.startswith(('SIHAI230 ','SIHAI232 SELECT ')):
             stats['invalid'] += 1
     causes = Counter()
     for key,seq in records.items():
         if not seq.get('44 PROJECT post'):
-            if seq.get('bid') or seq.get('read') or seq.get('visit') or seq.get('built'):
+            if any(seq.get(k) for k in ('bid','selected','read','visit','built')):
                 stats['unbound'] += 1
             continue
         start = ['71 PROPOSAL','39 ADVICE edge','44 PROJECT post']
@@ -69,7 +73,7 @@ def frontier(rows):
             stats[tag] += len(seq[tag])==1 and pos<seq[tag][0][0] and 0<=seq[tag][0][1]-day<359
         causes.update(reasons[key])
         if len(seq['bid'])!=1:
-            stats['unbound'] += bool(seq['bid'] or seq['read'] or seq['visit'] or seq['built'])
+            stats['unbound'] += any(seq[k] for k in ('bid','selected','read','visit','built'))
             continue
         rank,dt,score,actor,star=seq['bid'][0]
         if (not seq[start[1]][0][0]<rank<pos or dt!=day or score%250 or abs(score)>1000 or
@@ -79,6 +83,19 @@ def frontier(rows):
         stance='advance' if score>0 else 'caution' if score<0 else 'neutral'
         stats['bid'] += 1
         stats[stance] += 1
+        if bound:
+            selected = seq['selected']
+            if not selected:
+                stats['missing_selection'] += 1
+                stats['unbound'] += bool(seq['read'] or seq['built'])
+                continue
+            pick, when, name, target = selected[0]
+            if (len(selected) != 1 or pick <= pos or not 0 <= when-day < 90
+                    or (name,target) != (actor,star)):
+                stats['unbound'] += 1
+                continue
+            stats['selected'] += 1
+            pos = pick
         def matching(kind):
             hits = [j for j,t,mode,who in seq[kind] if who==actor and mode==stance and j>pos and 0<=t-day<90]
             stats['mismatch'] += len(seq[kind])-len(hits)
@@ -111,6 +128,9 @@ def frontier(rows):
                    f"已提交 {stats['44 STEP submitted']}，同票批准建设 {stats['44 ENACT site']}。各项可重叠。")
     if causes:
         out.append('前哨复查按票去重，同票可有多个原因。'+'，'.join(f'{k} {v}' for k,v in sorted(causes.items()))+'。')
+    if bound and stats['bid']:
+        out.append(f"国家选中同票同星目标 {stats['selected']} 份，未见选定记录 {stats['missing_selection']} 份。"
+                   "预算读取和建成只计选定后的记录。")
     if stats['visit']:
         out.append(f"预算求值命中有效偏好 {stats['visit']} 份，其中尚未通过全部加权条件 {stats['gated']} 份。")
     if stats['bid']:

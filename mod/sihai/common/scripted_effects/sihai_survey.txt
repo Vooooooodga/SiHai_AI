@@ -15,3 +15,21 @@ sh_chart28_reconsider = {
         log = "SIHAI SURVEY route considered"
     }
 }
+
+# Can also be called with a ship, war or another country as ROOT.
+# Resolve the one pointer belonging to THIS country. Never search for it.
+sh232_clear = {
+    if = {
+        limit = { exists = event_target:sh232_site@this }
+        event_target:sh232_site@this = { remove_star_flag = sh232_target@prev }
+        clear_global_event_target = sh232_site@this
+    }
+    remove_country_flag = sh230_advance
+    remove_country_flag = sh230_caution
+    remove_country_flag = sh232_live
+    remove_country_flag = sh232_selected
+    clear_variable = sh232_a
+    clear_variable = sh232_b
+    clear_variable = sh232_c
+    clear_variable = sh232_d
+}

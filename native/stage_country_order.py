@@ -1,4 +1,4 @@
-"""Stage an observation or natural-order overlay for a fresh RC37 observer.
+"""Stage an observation or natural-order overlay for a fresh RC38 observer.
 
     python3 -B native/stage_country_order.py FRESH_OBSERVER --out NEW_OVERLAY
 
@@ -546,9 +546,9 @@ def observer_scripts(source):
             "Expected the isolated single-mod profile")
     mod = source / MOD
     start = read(mod, START)
-    require(start.count('log = "SIHAI COLLECTION 1.1.0 RC37"') == 2 and
+    require(start.count('log = "SIHAI COLLECTION 1.1.0 RC38"') == 2 and
             start.count('log = "SIHAI147 OBS ready"') == 2,
-            "Only the RC37 decision observer is supported")
+            "Only the RC38 decision observer is supported")
     check_ship_budgets(mod)
     refit = read(mod, "events/sihai_refit.txt")
     returning = [compact(refit[a:b]) for key, _, a, b in event_spans(refit)
@@ -607,7 +607,7 @@ def observer_scripts(source):
     # event, not merely its revision name or the presence of a log string.
     expected = render_reserve(mod, read(ROOT / "mod/sihai", EVENTS))
     observed = read(mod, EVENTS)
-    require(observed == expected, "Regenerate the RC37 observer with current reserve diagnostics")
+    require(observed == expected, "Regenerate the RC38 observer with current reserve diagnostics")
     return observed, effects, start
 
 
@@ -971,7 +971,8 @@ country_event = {{
     return {START: start, EVENTS: events, pulse: on_month}
 
 
-def stage(source, out, *, muster=False, years=1, strategy_only=None, marker_arm=None, scenarios=False):
+def stage(source, out, *, muster=False, years=1, strategy_only=None, marker_arm=None, scenarios=False,
+          frontier=None):
     require(not source.is_symlink(), "Expected an unlinked observer root")
     source = source.resolve(strict=True)
     require(out.name not in {"", ".", ".."}, "Expected a new overlay directory")
@@ -986,7 +987,12 @@ def stage(source, out, *, muster=False, years=1, strategy_only=None, marker_arm=
     require(muster or years == 1, "Only a muster trial has a decision window")
     require(not strategy_only or muster, "Strategy-only selection requires --muster-once")
     require(muster or marker_arm is None, "A marker arm requires --muster-once")
-    if muster:
+    if frontier:
+        require(not muster and not marker_arm and not strategy_only, "One native experiment per observer")
+        sys.path.insert(0, str(ROOT/"native"))
+        import stage_frontier
+        files = stage_frontier.overlay(source/MOD, scripts[2], run_id, frontier)
+    elif muster:
         files = muster_window(scripts[2], scripts[0], run_id, years, strategy_only=strategy_only,
                               marker_arm="control" if marker_arm is None else marker_arm)
     elif scenarios:
@@ -1039,7 +1045,7 @@ def stage(source, out, *, muster=False, years=1, strategy_only=None, marker_arm=
         target.parent.mkdir(parents=True, exist_ok=True)
         with target.open("xb") as handle:
             handle.write(text.encode("utf-8"))
-    print("SIHAI228 SCRIPT ONLY" if scenarios and not muster else "SIHAI_RC29_RUN=" + run_id)
+    print("SIHAI228 SCRIPT ONLY" if scenarios and not (muster or frontier) else "SIHAI_RC29_RUN=" + run_id)
 
 
 if __name__ == "__main__":
@@ -1059,12 +1065,14 @@ if __name__ == "__main__":
                            help="Use strategic signals alone (the default for --muster-once).")
     selection.add_argument("--include-baseline", action="store_true",
                            help="Also allow the old first-year interface check to use the single change.")
+    parser.add_argument("--frontier", choices=("control","once","claim-control","claim-once"),
+                        help="Private trial of the original outpost or claim ranking. Excludes ship trials.")
     args = parser.parse_args()
     if args.include_baseline and not args.muster_once:
         parser.error("The first-year check requires --muster-once")
     try:
         stage(args.observer, args.out, muster=args.muster_once, years=args.muster_years,
               strategy_only=args.strategy_only or (args.muster_once and not args.include_baseline),
-              marker_arm=args.marker_arm, scenarios=args.scenarios)
+              marker_arm=args.marker_arm, scenarios=args.scenarios, frontier=args.frontier)
     except (OSError, ValueError) as error:
         parser.error(str(error))

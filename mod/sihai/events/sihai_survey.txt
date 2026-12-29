@@ -80,6 +80,8 @@ country_event = {
                         any_neighbor_system = { is_owned_by = root }
                     }
                 }
+                # Never let a new survey renew an earlier, expired witness.
+                if = { limit = { is_variable_set = sh232_a } sh232_clear = yes }
                 from = { set_timed_star_flag = { flag = sh_chart28_mine@root days = 510 } }
                 set_timed_country_flag = { flag = sh_chart28_lead days = 510 }
                 log = "SIHAI SURVEY nearby mineral opening"

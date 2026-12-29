@@ -318,7 +318,8 @@ def check_owners(bodies, actions, text):
         'else = { set_country_flag = sh_retired } remove_country_flag = sh_entry65_pending '
         'remove_country_flag = sh_orbit39_transition }'),
         'Review control change guard')
-    local = {k:' '.join(b.split()) for k,b,d in blocks(text) if not d and k.startswith('sh_')}
+    local = {k:' '.join(b.split()) for k,b,d in blocks(text)
+             if not d and (k.startswith('sh_') or k == 'sh232_clear')}
     check_monthly_handoff(bodies['sihaiwater.6'], actions, local)
     retire = [' '.join(b.split()) for k,b,d in blocks(text) if not d and k == 'sh_retire28']
     require(retire == ['remove_country_flag = sh_n71_pending remove_country_flag = sh_n71_quarter '
@@ -354,6 +355,17 @@ def check_owners(bodies, actions, text):
         if key in seen:
             continue
         seen.add(key)
+        if key == 'sh232_clear':
+            require(local[key] ==
+                    'if = { limit = { exists = event_target:sh232_site@this } '
+                    'event_target:sh232_site@this = { remove_star_flag = sh232_target@prev } '
+                    'clear_global_event_target = sh232_site@this } '
+                    'remove_country_flag = sh230_advance remove_country_flag = sh230_caution '
+                    'remove_country_flag = sh232_live remove_country_flag = sh232_selected '
+                    'clear_variable = sh232_a clear_variable = sh232_b '
+                    'clear_variable = sh232_c clear_variable = sh232_d',
+                    'Review the exact per-country survey pointer revoked on handoff')
+            continue
         for op in re.findall(r'(?<![\w.$])(\w+)\s*=',local[key]):
             # An inquiry can outlive all ordinary fleet estimates. During
             # handoff only the observer's own pending flag may be read.

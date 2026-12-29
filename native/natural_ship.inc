@@ -7,17 +7,29 @@ inline constinit Demand originalDemand{};
 inline constinit std::atomic<unsigned long long> activeBatch{};
 inline constinit std::atomic<unsigned> skipMask{};
 inline constinit std::atomic_flag firstWindow{};
+#if defined(SIHAI_MAC_FRONTIER_TRIAL) && SIHAI_MAC_FRONTIER_TRIAL == 1
+#include "natural_actions.inc"
+#endif
 
 struct MusterWindow {
     bool owner{};
     explicit MusterWindow(unsigned long long tick) noexcept {
         unsigned long long idle{};
-        owner = tick && musterTrial && accepting() && !claimed.test() &&
+        owner = tick && (frontierTrial || (musterTrial && !claimed.test())) && accepting() &&
                 activeBatch.compare_exchange_strong(idle, tick);
-        if (owner && !firstWindow.test_and_set()) record("SH_MUSTER window=%llu", tick);
+        if (owner && !firstWindow.test_and_set())
+            record(frontierTrial ? "SH_SITE window=%llu" : "SH_MUSTER window=%llu", tick);
     }
     MusterWindow(const MusterWindow&) = delete;
-    ~MusterWindow() { if (owner) activeBatch.store(0); }
+    ~MusterWindow() {
+        if (!owner) return;
+        const auto tick = activeBatch.exchange(0);
+#if defined(SIHAI_MAC_FRONTIER_TRIAL) && SIHAI_MAC_FRONTIER_TRIAL == 1
+        if (frontierTrial && accepting()) actions::flush(tick);
+#else
+        (void)tick;
+#endif
+    }
 };
 
 inline void noteMuster(unsigned bit, const char* reason, unsigned long long tick) noexcept {

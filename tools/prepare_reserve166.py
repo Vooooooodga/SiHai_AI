@@ -41,7 +41,7 @@ def post_modifier(stance):
             'NOR = { has_country_flag = sh166_push has_country_flag = sh166_save '
             'has_country_flag = sh_military_call has_country_flag = sh_defend '
             'has_country_flag = sh_course48_stalled has_country_flag = sh_stage48_recover } '
-            'sh_settle_outpost_cost = yes stellarai_energy_critical = no stellarai_economic_crisis = no }')
+            'sh232_ready = yes stellarai_energy_critical = no stellarai_economic_crisis = no }')
 
 
 def _post(entry):

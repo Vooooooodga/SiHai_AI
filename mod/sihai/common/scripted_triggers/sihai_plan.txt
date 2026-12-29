@@ -499,7 +499,7 @@ sh_site70_build = {
     OR = {
         NOR = { has_country_flag = sh_col86_term has_country_flag = sh_site63_guide_colony has_country_flag = sh_site63_guide_post has_country_flag = sh_site63_guide_mega }
         AND = { has_country_flag = sh_site63_guide_colony sh_site63_colony_open = yes }
-        AND = { has_country_flag = sh_site63_guide_post sh_site63_post_open = yes }
+        AND = { has_country_flag = sh_site63_guide_post sh232_witness = yes sh_site63_post_open = yes }
         AND = { has_country_flag = sh_site63_guide_mega sh_large_project = yes }
     }
 }
@@ -566,6 +566,10 @@ sh_site63_authorised = {
         AND = {
             has_country_flag = sh_site63_post
             NOR = { has_country_flag = sh_site63_mega has_country_flag = sh_site63_colony }
+            OR = {
+                NOT = { has_country_flag = sh_site63_guide_post }
+                AND = { has_country_flag = sh232_selected sh232_witness = yes sh232_bill = yes }
+            }
             sh_site63_post_open = yes
         }
         AND = {
@@ -1338,6 +1342,7 @@ sh230_alloy_gap = {
     has_resource = { type = alloys amount < 450 }
     NAND = {
         has_country_flag = sh_site63_guide_post
+        has_country_flag = sh232_selected
         has_country_flag = sh_aim31_edge
         has_country_flag = sh_chart28_route
         has_country_flag = sh_chart28_lead

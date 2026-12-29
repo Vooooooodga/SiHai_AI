@@ -56,6 +56,37 @@ def extend(data):
 """ + call)
     tag = "reinterpret_cast<void**>(&g_ai.orig_ai_tpt1));"
     data = once(data, tag, tag + """
+#if defined(SIHAI_MAC_FRONTIER_TRIAL) && SIHAI_MAC_FRONTIER_TRIAL == 1
+        if (sihai_trial && sihai::batch::frontierTrial) {
+            using namespace sihai::batch;
+            auto probe = [&](const char* name, Address rva, const std::uint8_t* signature,
+                             void* callback, void** original) {
+                if (g_ai.hooks_failed || !g_ai.orig_ai_tpt1 || !g_ai.orig_ai_tptn) return;
+                MacAiHookSpec spec{name, rva, {}, 12};
+                std::memcpy(spec.expected_sig, signature, 12);
+                install(spec,callback,original);
+            };
+            probe("sihai_ai_inbox",layout::appendAI,layout::appendSignature,
+                  reinterpret_cast<void*>(&actions::receive),reinterpret_cast<void**>(&actions::original));
+            if (claimTrial && actions::original) {
+                probe("sihai_claim_score",layout::claimScore,layout::claimScoreSignature,
+                      reinterpret_cast<void*>(&frontier::claim),reinterpret_cast<void**>(&frontier::stockScore));
+            } else if (actions::original) {
+                probe("sihai_site_open",layout::outpostOpen,layout::outpostOpenSignature,
+                      reinterpret_cast<void*>(&frontier::opening),reinterpret_cast<void**>(&frontier::stockOpen));
+                probe("sihai_site_last",layout::outpostLast,layout::outpostLastSignature,
+                      reinterpret_cast<void*>(&frontier::last),reinterpret_cast<void**>(&frontier::stockLast));
+                if (frontier::stockOpen && frontier::stockLast)
+                    probe("sihai_site_pick",layout::outpostPick,layout::outpostPickSignature,
+                          reinterpret_cast<void*>(&frontier::pick),reinterpret_cast<void**>(&frontier::stockPick));
+            }
+            const bool ready = (claimTrial ? frontier::stockScore!=nullptr : frontier::stockPick!=nullptr)
+                               && !g_ai.hooks_failed;
+            if (!ready) stopAccepting();
+            record(claimTrial ? "SH_CLAIM ready=%u run=%llu mode=%s" : "SH_SITE ready=%u run=%llu mode=%s", unsigned(ready),
+                   static_cast<unsigned long long>(expectedRun),frontierChange ? "once" : "control");
+        }
+#endif
 #if defined(SIHAI_MAC_MUSTER_TRIAL) && SIHAI_MAC_MUSTER_TRIAL == 1
         if (sihai_trial && sihai::batch::musterTrial) {
             using namespace sihai::batch;

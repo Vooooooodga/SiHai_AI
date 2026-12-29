@@ -27,6 +27,9 @@ sh_bridge42_withdraw = {
     remove_country_flag = sh_adopt65_independent
     remove_country_flag = sh_call44_sampled
     if = { limit = { has_country_flag = sh_trace44_live } log = "SIHAI44 STEP withdrawn \\[This.sh_trace44_a] \\[This.sh_trace44_b] \\[This.sh_trace44_c] \\[This.sh_trace44_d]" }
+    # Keep both retirements at the same depth. The fifth nested
+    # scripted effect can fail to initialize on 4.6.2.
+    sh232_clear = yes
     sh_trace44_clear = yes
     if = {
         limit = { has_country_flag = sh_ticket39 }
@@ -134,6 +137,16 @@ sh_bridge39_accept = {
                 AND = {
                     has_country_flag = sh_offer39_edge sh_admission39_edge = yes
                     OR = {
+                        NOT = { has_country_flag = sh_site63_offer_post }
+                        AND = {
+                            is_same_value = root is_at_war = no
+                            is_variable_set = sh_ticket39_a is_variable_set = sh_ticket39_b
+                            is_variable_set = sh_ticket39_c is_variable_set = sh_ticket39_d
+                            is_variable_set = sh230_post_score exists = event_target:sh230_post
+                            event_target:sh230_post = { sh232_open = yes }
+                        }
+                    }
+                    OR = {
                         NOT = { has_country_flag = sh_site63_offer_claim }
                         AND = {
                             has_country_flag = sh_claim70_sample
@@ -199,21 +212,27 @@ sh_bridge39_accept = {
         else_if = {
             limit = { has_country_flag = sh_site63_offer_post }
             set_timed_country_flag = { flag = sh_site63_guide_post days = 359 }
-            # One short preference on the existing allocation. The survey
-            # witness, national frontier objective and native expansion
-            # potential must all still hold when the engine reads it.
-            if = {
-                limit = { is_variable_set = sh230_post_score exists = event_target:sh230_post }
-                if = {
-                    limit = { check_variable = { which = sh230_post_score value > 0 } }
-                    set_timed_country_flag = { flag = sh230_advance days = 90 }
-                }
-                else_if = {
-                    limit = { check_variable = { which = sh230_post_score value < 0 } }
-                    set_timed_country_flag = { flag = sh230_caution days = 90 }
-                }
-                log = "SIHAI230 BID \\[This.sh_trace44_a] \\[This.sh_trace44_b] \\[This.sh_trace44_c] \\[This.sh_trace44_d] \\[This.sh230_post_score] / \\[This.GetName] / \\[event_target:sh230_post.GetName]"
+            # .7110 still has the actual winning system. Bind it once,
+            # after withdrawing the old ticket and before local scores go.
+            # Pending advice cannot affect spending until .125 selects it.
+            set_variable = { which = sh232_a value = sh_trace44_a }
+            set_variable = { which = sh232_b value = sh_trace44_b }
+            set_variable = { which = sh232_c value = sh_trace44_c }
+            set_variable = { which = sh232_d value = sh_trace44_d }
+            event_target:sh230_post = {
+                save_global_event_target_as = sh232_site@root
+                set_timed_star_flag = { flag = sh232_target@root days = 90 }
             }
+            if = {
+                limit = { check_variable = { which = sh230_post_score value > 0 } }
+                set_timed_country_flag = { flag = sh230_advance days = 90 }
+            }
+            else_if = {
+                limit = { check_variable = { which = sh230_post_score value < 0 } }
+                set_timed_country_flag = { flag = sh230_caution days = 90 }
+            }
+            set_timed_country_flag = { flag = sh232_live days = 90 }
+            log = "SIHAI230 BID \\[This.sh_trace44_a] \\[This.sh_trace44_b] \\[This.sh_trace44_c] \\[This.sh_trace44_d] \\[This.sh230_post_score] / \\[This.GetName] / \\[event_target:sh230_post.GetName]"
             log = "SIHAI44 PROJECT post \\[This.sh_trace44_a] \\[This.sh_trace44_b] \\[This.sh_trace44_c] \\[This.sh_trace44_d]"
         }
         else_if = {
@@ -441,8 +460,6 @@ sh_trace44_clear = {
     remove_country_flag = sh_exchange67_guide_firm
     remove_country_flag = sh_exchange67_guide_pact
     remove_country_flag = sh_site63_guide_post
-    remove_country_flag = sh230_advance
-    remove_country_flag = sh230_caution
     remove_country_flag = sh_site63_guide_mega
     remove_country_flag = sh_site63_guide_colony
     remove_country_flag = sh_col87_guide

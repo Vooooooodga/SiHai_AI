@@ -342,6 +342,23 @@ country_event = {
                 log = "SIHAI89 PROJECT delegated without score"
             }
             sh_role65_review = yes
+            # Reuse this review for the registered site only. The short
+            # preference expires on its own. A later completion still needs
+            # the original trace (359 days at most) and survey evidence.
+            if = {
+                limit = {
+                    is_variable_set = sh232_a
+                    OR = {
+                        sh232_witness = no
+                        NOR = { has_country_flag = sh_n71_hearing has_country_flag = sh232_selected }
+                        AND = {
+                            has_country_flag = sh232_selected
+                            OR = { NOT = { has_country_flag = sh_aim31_edge } sh_direction41_single = no }
+                        }
+                    }
+                }
+                sh232_clear = yes
+            }
             if = {
                 limit = {
                     OR = { has_country_flag = sh_funds28_local has_country_flag = sh_ore28_retry }
