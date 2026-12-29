@@ -493,6 +493,16 @@ sh_c71_regular = {
             NOT = { has_country_flag = sh_skip32_lab }
             OR = { has_country_flag = sh_course48_term NOT = { has_country_flag = sh_repeat41_lab } }
             sh_admission39_lab = yes
+            # lab_delay only applies when choosing a new term. Keep a
+            # funded domestic option ahead of an extra lab if goods are
+            # below its minimum and current production cannot close the gap.
+            NAND = {
+                is_difficulty > 2 has_country_flag = sh_c71_lab_delay
+                check_variable = { which = sh_c71_home value > 99999 }
+                sh_treasury = yes NOT = { has_country_flag = sh_c71_fragile }
+                has_resource = { type = consumer_goods amount < 300 }
+                resource_income_compare = { resource = consumer_goods value <= 0 }
+            }
             # A research already in progress is not proof that the economy
             # can afford extra labs. This never pauses native research.
             OR = {

@@ -274,7 +274,13 @@ def _timeout_stock(rows, i, material, ready, events, stocks):
     if len(series) < 2:
         return uncertain
     first, opening = series[0]
-    if (first != start+1 or rows[first][0] != opened or opening[:3] != ('save', *material.groups())
+    # The newer observer reports the baseline between SAVE and its stock
+    # snapshot. Only this one exact same-day, same-owner row may intervene.
+    first_expected = start + 1
+    if rows[first_expected] in ((opened, 'SIHAI217 BASELINE save below'+suffix),
+                                (opened, 'SIHAI217 BASELINE save met'+suffix)):
+        first_expected += 1
+    if (first != first_expected or rows[first][0] != opened or opening[:3] != ('save', *material.groups())
             or any(s[:3] != last[:3] for _, s in series[1:])
             or len({rows[j][0] for j, _ in series[1:]}) != len(series)-1
             or any(rows[j][0] >= opened+360 for j, _ in series[1:-1])):
@@ -1211,14 +1217,14 @@ def report(rows) -> list[str]:
     if not rows:
         return ['未收到可核对的战局记录。']
     counts = Counter(msg for _, msg in rows)
-    if sum(counts[f'SIHAI COLLECTION 1.1.0 RC{rc}'] for rc in (26, 27, 28, 29, 30, 31, 32)) != 1:
-        return ['本项只核对 1.1.0 RC26 至 RC32，未对其他版本套用计数规则。']
+    if sum(counts[f'SIHAI COLLECTION 1.1.0 RC{rc}'] for rc in range(26, 34)) != 1:
+        return ['本项只核对 1.1.0 RC26 至 RC33，未对其他版本套用计数规则。']
     if (sum(n for msg, n in counts.items()
             if msg.startswith(('SIHAI START ', 'SIHAI NATIVE RESUME '))) != 1
             or any(a[0] > b[0] for a, b in zip(rows, rows[1:]))):
         return ['起点不唯一或日期倒退，不跨战局汇总。']
     observed = counts['SIHAI147 OBS ready'] == 1
-    mobilization = _mobilization(rows, observed) if any(counts[f'SIHAI COLLECTION 1.1.0 RC{rc}'] for rc in (28,29,30,31,32)) else []
+    mobilization = _mobilization(rows, observed) if any(counts[f'SIHAI COLLECTION 1.1.0 RC{rc}'] for rc in range(28, 34)) else []
     if not observed:
         return ['未确认逐项观察已开启，不能从日志空白判断各领域的表现。'] + mobilization
     mobilization.extend(_combat(rows))

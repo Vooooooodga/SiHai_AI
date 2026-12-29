@@ -508,11 +508,11 @@ def check_final_menus(game, root, order):
                 'has_country_flag=sh_incoming_claim@prev.targethas_country_flag=sh_watch79@prev.target'
                 'has_claim=prev.targethas_rival=prev.targetsh_attribution={PEER=prev.target}}'
                 'NOR={has_country_flag=sh120_reserved@prev.targethas_country_flag=sh120_review@prev.target}}'
-                'sh114_security=yes'+direct_net)
+                'sh114_security=yes')
     strategies = dict(rows(tables[STRATEGIES]))
     if Counter(name for name,body in rows(tables[STRATEGIES])
-               for _ in re.finditer(r'\bsh166_\w+',body)) != Counter(peace):
-        raise ValueError('Expected exactly one WATCH reference per peaceful strategy and none elsewhere')
+               for _ in re.finditer(r'\bsh166_\w+',body)) != Counter({name: 2 for name in peace}):
+        raise ValueError('Expected a WATCH bid and its fallback exclusion in each peaceful strategy only')
     for name in peace:
         network, = [body for key,body in top(strategies[name]) if key == 'network_weight']
         modifiers = [''.join(body.split()) for key,body in top(network)
@@ -520,15 +520,17 @@ def check_final_menus(game, root, order):
                          r'\b(?:sh86_bid_\w+|sh79_network|sh78_live|sh166_\w+|sh_mask121_invader)\b', body)]
         bids = ''.join('AND={has_spynetwork_flag=sh86_bid_'+k+'sh78_'+k+'=yes}'
                        for k,(_,_,names) in BID_SLOTS.items() if name in names)
-        if modifiers != ['exists=ownerexists=targetowner={NOT={is_in_federation_with=prev.target}}'
-                         'OR={AND={'+partner+'}AND={'+probe+'}AND={has_spynetwork_flag=sh78_nominated'
-                         'sh78_live=yesOR={'+bids+'}}AND={'+watch+'}AND={'+security+'}'
-                         'AND={sh211_pact_interest=yes'+direct_net+'}}weight=5']:
-            raise ValueError('Review single funded network preference for '+name)
+        guard = 'exists=ownerexists=targetowner={NOT={is_in_federation_with=prev.target}}OR={'
+        if modifiers != [
+                guard+'AND={'+partner+'}AND={'+probe+'}AND={'+watch+'}}weight=10',
+                guard+'AND={has_spynetwork_flag=sh78_nominatedsh78_live=yes'
+                'NAND={has_spynetwork_flag=sh86_bid_probesh78_probe=yes}OR={'+bids+'}}'
+                'AND={OR={AND={'+security+'}sh211_pact_interest=yes}sh166_verify=no'+direct_net+'}}weight=5']:
+            raise ValueError('Review exclusive funded inquiry and fallback for '+name)
     gather = ''.join(policies['sh106_gather'].split())
-    if gather != ('weight={base=10modifier={'+probe+'factor=3}'
+    if gather != ('weight={base=10modifier={'+probe+'factor=4}'
                 'modifier={exists=ownerexists=targetowner={has_country_flag=sh79_partnerhas_country_flag=sh79_peer@prev.target}'
-                'sh79_network=yessh_probe28_station=yesis_spynetwork_level>=10has_available_spy_power>=10factor=3}'
+                'sh79_network=yessh_probe28_station=yesis_spynetwork_level>=10has_available_spy_power>=10factor=4}'
                 'modifier={sh166_blind_bid=yessh114_can_probe=yessh114_security=yesfactor=4}'
                 'modifier={sh166_blind_bid=yessh114_can_probe=yessh114_security=nofactor=2.5}'
                 'modifier={sh114_can_probe=yessh114_security=yessh166_blind_bid=nofactor=3}'
@@ -719,6 +721,7 @@ def check_receipts(adapter, creation=False, *, operation_root=None):
     if sorted(menu(strategy)) != sorted(('sh78_cold_rivalry','operation_'+op,'sh78_policy_'+k)
                                         for k,op in actions.items()):
         raise ValueError('Review covert operation menu')
+    expect(policies['sh78_policy_probe'], 'sh78_probe = yes weight = 30 }')
     for name,op in actions.items():
         bid = 'sh86_bid_'+name
         expect(annual, f'limit = {{ sh78_{name} = yes }} set_timed_spynetwork_flag = {{ flag = {bid} days = {240 if name == "probe" else 120} }}')

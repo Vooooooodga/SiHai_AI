@@ -81,23 +81,21 @@ def network_preference(strategy, probe, partner):
                 'has_country_flag = sh_incoming_claim@prev.target has_country_flag = sh_watch79@prev.target '
                 'has_claim = prev.target has_rival = prev.target sh_attribution = { PEER = prev.target } } '
                 'NOR = { has_country_flag = sh120_reserved@prev.target has_country_flag = sh120_review@prev.target } } '
-                'sh114_security = yes ' + _direct_network_terms())
-    # Several upstream menus give an ordinary neighbour no positive term.
-    # Add one modest bid (the upstream poor-opinion weight), never revive
-    # their federation exclusion or multiply a missing base score.
-    return ('\n\t\tmodifier = {\n'
-            '\t\t\texists = owner exists = target owner = { NOT = { is_in_federation_with = prev.target } }\n'
-            '\t\t\tOR = {\n'
-            '\t\t\t\tAND = { '+partner+' }\n'
-            '\t\t\t\tAND = { '+probe+' }\n'
-            '\t\t\t\tAND = { has_spynetwork_flag = sh78_nominated sh78_live = yes OR = { '+
-            ' '.join(bids)+' } }\n'
-            '\t\t\t\tAND = { '+watch+' }\n'
-            '\t\t\t\tAND = { '+security+' }\n'
-            '\t\t\t\tAND = { sh211_pact_interest = yes '+_direct_network_terms()+' }\n'
-            '\t\t\t}\n'
-            '\t\t\tweight = 5\n'
-            '\t\t}\n\t')
+                'sh114_security = yes')
+    # One score per network. A live inquiry gets the stock rival weight.
+    # A concurrent hostile bid cannot add a second score. Direct bids
+    # exclude both nomination windows, and share one staffing check.
+    def bid(points, *reasons):
+        return ('\n\t\tmodifier = {\n'
+                '\t\t\texists = owner exists = target owner = { NOT = { is_in_federation_with = prev.target } }\n'
+                '\t\t\tOR = {\n'+''.join('\t\t\t\tAND = { '+r+' }\n' for r in reasons)+
+                '\t\t\t}\n\t\t\tweight = '+str(points)+'\n\t\t}\n\t')
+    hostile = ('has_spynetwork_flag = sh78_nominated sh78_live = yes '
+               'NAND = { has_spynetwork_flag = sh86_bid_probe sh78_probe = yes } '
+               'OR = { '+' '.join(bids)+' }')
+    other = ('OR = { AND = { '+security+' } sh211_pact_interest = yes } '
+             'sh166_verify = no '+_direct_network_terms())
+    return bid(10, partner, probe, watch) + bid(5, hostile, other)
 
 
 def direct_inquiry_funding(entries):
@@ -194,10 +192,10 @@ def prepare(entries, order):
     # A probe and a hostile operation can be nominated on the same network.
     # The other slot may be absent, blocked or scored zero in this menu.
     # Recheck the original question independently, as in the six-action menu.
-    # network_preference groups all live reasons under one additive bid.
+    # A current question outranks the fallback on this same network.
     probe = entries[ADAPTER+POLICIES+'/sihai_covert78.txt'].decode()
     gate = block(probe, 'sh78_policy_probe')
-    need('modifier={sh78_live=yeshas_spynetwork_flag=sh86_bid_probesh78_probe=yesweight=20}' in compact(gate),
+    need('modifier={sh78_live=yeshas_spynetwork_flag=sh86_bid_probesh78_probe=yesweight=30}' in compact(gate),
          'Review live probe selector')
     live = 'has_spynetwork_flag = sh86_bid_probe sh78_live = yes sh78_probe = yes'
     score = 'sh106_gather'
@@ -402,8 +400,8 @@ sh166_blind_bid = {
     # a generic gap. Replace that one factor when the named question is live.
     bids = watch_gather_terms()
     entries[output] = (score+' = {\n    weight = {\n        base = 10\n'
-                       '        modifier = { '+live+' factor = 3 }\n'
-                       '        modifier = { '+ready+' factor = 3 }\n'
+                       '        modifier = { '+live+' factor = 4 }\n'
+                       '        modifier = { '+ready+' factor = 4 }\n'
                        '        modifier = { '+bids['security']+' factor = 4 }\n'
                        '        modifier = { '+bids['inquiry']+' factor = 2.5 }\n'
                        '        modifier = { sh114_can_probe = yes sh114_security = yes sh166_blind_bid = no factor = 3 }\n'

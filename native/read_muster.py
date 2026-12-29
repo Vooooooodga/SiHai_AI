@@ -2,18 +2,22 @@
 import re
 
 BID = re.compile(r"bid tick=([1-9][0-9]*) run=([1-9][0-9]{15}) country=([0-9]+) "
-                 r"slot=([0-9]+) before=([0-9]+) route=(push|base|funded) old=0 new=1")
+                 r"slot=([0-9]+) before=([0-9]+) route=(push|base|funded) "
+                 r"old=(0|[1-9][0-9]{0,9}) new=([1-9][0-9]{0,9})")
 RESULT = re.compile(r"result=(pending_pair|other_slot|no_append|unconfirmed) tick=([1-9][0-9]*) "
                     r"country=([0-9]+) after=([0-9]+) intact=([01]) design=([0-9]+) "
-                    r"queue=([0-9]+) slot=([0-9]+)")
+                    r"queue=([0-9]+) slot=([0-9]+)(?: other_positive=([01]))?")
 
 
 def receipt(records, runs, issues, effects):
     days, rosters, baseline, pushes = [], 0, 0, 0
     baseline_names, plans, saves, funded = set(), 0, 0, 0
+    strategy_only = False
     for message in effects:
         if message == "SIHAI220 ROSTER":
             rosters += 1
+        elif message == "SIHAI220 STRATEGY_ONLY" and not strategy_only:
+            strategy_only = True
         elif horizon := re.fullmatch(r"SIHAI220 WINDOW days=([0-9]{1,5})", message):
             days.append(int(horizon[1]))
         elif message.startswith("SIHAI220 BASE country="):
@@ -45,15 +49,24 @@ def receipt(records, runs, issues, effects):
                 issues.append(error+"invalid trial or repeated skip")
             passes[match[1]] = int(match[2])
         elif window and not choice and (match := BID.fullmatch(text)):
-            tick, run, payer, slot, before, path = match.groups()
-            choice = dict(tick=int(tick), country=int(payer), slot=int(slot), before=int(before), route=path)
+            tick, run, payer, slot, before, path, old, new = match.groups()
+            old, new = int(old), int(new)
+            if new != old + 1 or new > 0x7fffffff:
+                issues.append(error+"invalid deficit change")
+            choice = dict(tick=int(tick), country=int(payer), slot=int(slot), before=int(before),
+                          route=path, old=old, new=new,
+                          change="admit" if not old else "reprioritize")
             if (run != session or int(tick) < window or int(payer) >= 0xffffffff or int(slot) >= 4096
                     or int(before) > 254 or not {"base":baseline, "push":pushes, "funded":funded}[path]):
                 issues.append(error+"candidate without a corresponding local signal")
         elif choice and not result and (match := RESULT.fullmatch(text)):
             status = match[1]
-            tick, payer, after, intact, design, queue, slot = map(int,match.groups()[1:])
+            tick, payer, after, intact, design, queue, slot = map(int,match.groups()[1:8])
             result = dict(status=status, after=after, intact=bool(intact), design=design, queue=queue, slot=slot)
+            if match[9] is not None:
+                result["other_positive_query"] = match[9] == "1"
+            elif choice["old"]:
+                issues.append(error+"missing comparison record for reprioritized demand")
             if tick != choice["tick"] or payer != choice["country"] or not intact:
                 issues.append(error+"mismatched return or changed prefix")
             if status in ("pending_pair", "other_slot"):
@@ -70,9 +83,12 @@ def receipt(records, runs, issues, effects):
         issues.append("Missing or mismatched trial session or batch")
     if choice and not result:
         issues.append("Demand changed without a recorded return")
+    if strategy_only and (baseline or (choice and choice["route"] == "base")):
+        issues.append("Baseline activity in a strategy-only trial")
     # A conquest objective and an invitation to spend a funded reserve
     # are different signals. Only a reserve release can explain a push bid.
     return dict(window_days=days[0] if len(days)==1 else None, baseline_snapshots=baseline,
+                **({"strategy_only": True} if strategy_only else {}),
                 baseline_display_names=len(baseline_names), mobilize_mode_entries=plans,
                 reserve_starts=saves, reserve_releases=pushes, funded_snapshots=funded,
                 first_passes=passes, bid=choice, result=result,

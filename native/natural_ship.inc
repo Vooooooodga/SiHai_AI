@@ -1,5 +1,5 @@
-// Private Mac build. Let the original domestic evaluation consider one
-// additional candidate. Never call a planner twice or enqueue a command.
+// Private Mac build. Add one unit to the deficit used in this comparison
+// only. Never call a planner twice or enqueue a command.
 using Review = void (*)(void*, Word);
 using Demand = std::int32_t (*)(const void*, Word, Word, Word);
 inline constinit Review originalReview{};
@@ -33,7 +33,7 @@ struct Ballot {
     unsigned long long tick;
     Word payer, slot, before;
     const char* route;
-    bool altered{}, seen{};
+    bool altered{}, seen{}, otherPositive{};
 };
 inline constinit thread_local Ballot* reviewing{};
 struct ReviewScope {
@@ -65,31 +65,50 @@ __attribute__((noinline)) inline std::int32_t readDemand(const void* ai, Word li
     const auto score = originalDemand(ai,list,slot,detail);
     if (list != 9 || detail != 0 || !reviewing) return score;
     auto& b = *reviewing;
-    if (b.ai != ai || b.slot != slot || b.seen || claimed.test()) return score;
+    if (b.ai != ai || (b.slot != slot && score <= 0)) return score;
     const auto from = __builtin_extract_return_addr(__builtin_return_address(0));
     if (reinterpret_cast<Address>(from) != base + layout::demandReturn) {
         noteMuster(14,"other_query",b.tick);
         return score;
     }
-    b.seen = true;
-    if (score != 0) {
-        if (score > 0) noteMuster(15,"positive_demand",b.tick);
-        else noteMuster(20,"negative_demand",b.tick);
+    // Observe a competing positive query in this exact review, including
+    // after the bid. This does not imply a second buildable ship design.
+    if (b.slot != slot) {
+        b.otherPositive = true;
         return score;
     }
-    // A zero-valued existing row could absorb a later decrement. Only
-    // uplift an absent entry, for which the ordinary decrement is a no-op.
+    if (b.seen || claimed.test()) return score;
+    b.seen = true;
+    if (score < 0 || score == INT32_MAX) {
+        if (score < 0) noteMuster(20,"negative_demand",b.tick);
+        else noteMuster(15,"demand_at_limit",b.tick);
+        return score;
+    }
+    // A zero-valued existing row could absorb a later decrement. An
+    // absent row is safe, as is a unique positive row matching the read.
+    // A successful order consumes one real deficit in the latter case.
     const auto rows = value<View>(ai,16 + 9*24);
     if (!rows.valid(16384)) {
         noteMuster(16,"invalid_demand",b.tick);
         return score;
     }
+    bool found = false;
     for (Word i=0; i<rows.count; ++i) {
         const auto* row = rows.item(i);
-        if (!row || (value<Word>(row,8) == slot && value<Word>(row,4) == detail)) {
-            noteMuster(17,"existing_row",b.tick);
+        if (!row) {
+            noteMuster(16,"invalid_demand",b.tick);
             return score;
         }
+        if (value<Word>(row,8) != slot || value<Word>(row,4) != detail) continue;
+        if (!score || found || value<std::int32_t>(row,0) != score) {
+            noteMuster(17,"ambiguous_row",b.tick);
+            return score;
+        }
+        found = true;
+    }
+    if (score && !found) {
+        noteMuster(29,"missing_positive_row",b.tick);
+        return score;
     }
     if (!accepting() || activeBatch.load() != b.tick || claimed.test_and_set()) return score;
     if (!spendTrial() || !accepting() || activeBatch.load() != b.tick) {
@@ -97,9 +116,11 @@ __attribute__((noinline)) inline std::int32_t readDemand(const void* ai, Word li
         return score;
     }
     b.altered = true;
-    record("SH_MUSTER bid tick=%llu run=%llu country=%u slot=%u before=%u route=%s old=0 new=1",
-           b.tick,static_cast<unsigned long long>(expectedRun),b.payer,b.slot,b.before,b.route);
-    return 1;
+    const auto adjusted = score + 1;
+    record("SH_MUSTER bid tick=%llu run=%llu country=%u slot=%u before=%u route=%s old=%d new=%d",
+           b.tick,static_cast<unsigned long long>(expectedRun),b.payer,b.slot,b.before,b.route,
+           int(score),int(adjusted));
+    return adjusted;
 }
 
 inline void reviewShips(void* minister, Word kind) {
@@ -174,6 +195,7 @@ inline void reviewShips(void* minister, Word kind) {
         delta.builds == 1 && delta.domesticPairs == 1;
     const char* result = pair ? (delta.slot == slot ? "pending_pair" : "other_slot") :
         delta.valid && delta.total == prior.count ? "no_append" : "unconfirmed";
-    record("SH_MUSTER result=%s tick=%llu country=%u after=%u intact=%u design=%u queue=%u slot=%u",
-           result,tick,payer,after.count,unsigned(intact),delta.design,delta.queue,delta.slot);
+    record("SH_MUSTER result=%s tick=%llu country=%u after=%u intact=%u design=%u queue=%u slot=%u other_positive=%u",
+           result,tick,payer,after.count,unsigned(intact),delta.design,delta.queue,delta.slot,
+           unsigned(ballot.otherPositive));
 }

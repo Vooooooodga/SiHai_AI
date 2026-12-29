@@ -1246,7 +1246,13 @@ def check_scopes(mod, docs, base, profile=None, collection=None):
         native = DEFAULT.parents[1]/'native'
         reader = read(native/'mac_country_batch.hpp')
         decision = read(native/'natural_ship.inc')
-        snapshots = {('country','sh220_base'), ('country','sh220_funded')}
+        snapshots = {('country','sh220_funded')}
+        start = read(mod/'events/sihai_start.txt')
+        if 'SIHAI220 STRATEGY_ONLY' in start:
+            if any(k in start for k in ('sh220_base', 'sh220_initial', 'SIHAI220 BASE')):
+                raise ValueError('Unexpected baseline in strategy-only trial')
+        else:
+            snapshots.add(('country','sh220_base'))
         if (not (mod/'events/sihai_observe158.txt').is_file()
                 or 'name == "sh220_base") flags.baseline = true;' not in reader
                 or 'name == "sh220_funded") flags.funded = true;' not in reader

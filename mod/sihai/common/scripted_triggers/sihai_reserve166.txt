@@ -101,7 +101,20 @@ sh190_income = {
     OR = {
         AND = { sh166_food = yes resource_income_compare = { resource = food value > 6 } }
         AND = { sh166_mineral = yes resource_income_compare = { resource = minerals value > 6 } }
-        AND = { sh166_alloy = yes resource_income_compare = { resource = alloys value > 4 } }
+        # Below the old 500-alloy opening stock, require a stronger
+        # net income before saving, buying the last lot or releasing.
+        # A funded push retains its original running margin and floor.
+        AND = {
+            sh166_alloy = yes
+            AND = {
+                resource_income_compare = { resource = alloys value > 4 }
+                OR = {
+                    has_country_flag = sh166_push
+                    has_resource = { type = alloys amount >= 500 }
+                    resource_income_compare = { resource = alloys value > 8 }
+                }
+            }
+        }
     }
 }
 
@@ -165,7 +178,9 @@ sh166_ready = {
     OR = {
         AND = { sh166_food = yes has_resource = { type = food amount >= 900 } }
         AND = { sh166_mineral = yes has_resource = { type = minerals amount >= 900 } }
-        AND = { sh166_alloy = yes has_resource = { type = alloys amount >= 500 } }
+        # One small market lot above the running floor. This is a
+        # spending threshold, not a quoted hull price or a paid order.
+        AND = { sh166_alloy = yes has_resource = { type = alloys amount >= 350 } }
     }
 }
 sh166_floor = {

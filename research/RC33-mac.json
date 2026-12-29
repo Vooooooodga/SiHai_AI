@@ -1,0 +1,45 @@
+{
+  "mode": "muster-once",
+  "exit_code": 0,
+  "muster": {
+    "window_days": 17990,
+    "baseline_snapshots": 120,
+    "baseline_display_names": 11,
+    "mobilize_mode_entries": 0,
+    "reserve_starts": 6,
+    "reserve_releases": 3,
+    "funded_snapshots": 0,
+    "first_passes": {
+      "unstamped": 2,
+      "no_demand_signal": 6,
+      "inactive_mode": 6
+    },
+    "bid": {
+      "tick": 32,
+      "country": 4,
+      "slot": 23,
+      "before": 0,
+      "route": "base",
+      "old": 6,
+      "new": 7,
+      "change": "reprioritize"
+    },
+    "result": {
+      "status": "pending_pair",
+      "after": 2,
+      "intact": true,
+      "design": 3196,
+      "queue": 19,
+      "slot": 23,
+      "other_positive_query": true
+    },
+    "evidence": "pending_pair",
+    "matched_pending_pair": true,
+    "paid": null,
+    "delivered": null
+  },
+  "issues": [],
+  "unknown": [
+    "Submission, payment and completion"
+  ]
+}

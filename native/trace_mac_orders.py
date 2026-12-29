@@ -418,6 +418,16 @@ def demand_layout(g, evaluate):
         (628, 0xf9405759), (920, 0xf9400338), (928, 0xf9400780),
         (936, 0xf9400008), (960, 0xf9005260), (968, 0x54fffe0b),
         (1112, 0xeb18011f), (1116, 0x54fff961)), "ordinary demand query and zero skip")
+    # A positive deficit is also an input to the candidate comparison.
+    # In the regular fixed-point path the denominator is quantity +
+    # deficit * 100000. A smaller ratio can replace the current winner.
+    # Reject a changed consumer even if the initial eligibility test survives.
+    verify(evaluate, (
+        (2260, 0xf9405277), (2316, 0xf9405277), (2364, 0xf9405277), (2952, 0xf9405277),
+        (3036, 0x93407ee8), (3040, 0x5290d409), (3044, 0x72a00029), (3048, 0x9b095908),
+        (3052, 0xb40002c8), (3156, 0x9b097ec9), (3160, 0x9ac80d28), (3220, 0xf9005268),
+        (3780, 0xa94a2269), (3784, 0xeb08013f), (3788, 0x5400014a), (3804, 0xf9405268),
+        (3808, 0xf9005668)), "domestic deficit ratio and winner comparison")
     def registry(f, at):
         address = f + at
         page, low = g.word(address), g.word(address+4)

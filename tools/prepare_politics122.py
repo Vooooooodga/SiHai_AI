@@ -37,16 +37,20 @@ def prepare(game, entries):
              'change_government={authority=auth_hive_mindremove_invalid_civics=yes'
              'civics=random}species={modify_species={'),
          'Review Communion transition order')
-    # Syncretic Evolution vetoes Gestalt. Ocean Paradise is compatible:
-    # retain that origin and remove only the incompatible primitive civics.
+    # Syncretic Evolution vetoes Gestalt. Ocean Paradise and Lost Colony
+    # can keep their origin during this change. Only the incompatible
+    # pre-FTL civics need to go before the ethics validation.
     folder = 'common/governments/civics/'
     syncretic = block(read(game,folder+'00_origins.txt'), 'origin_syncretic_evolution')
     ocean = block(read(game,folder+'00_origins.txt'), 'origin_ocean_paradise')
+    lost = block(read(game,folder+'00_origins.txt'), 'origin_lost_colony')
     fallback = block(read(game,folder+'01_origins_non_playable.txt'), 'origin_default_pre_ftl')
     swarm = block(read(game,folder+'02_gestalt_civics.txt'), 'civic_hive_devouring_swarm')
     need('ethics={NOT={value=ethic_gestalt_consciousness}}' in compact(block(syncretic,'possible'))
          and 'ethic_gestalt_consciousness' not in compact(ocean)
          and 'starting_colony=pc_ocean' in compact(ocean)
+         and compact(block(lost, 'possible')) == 'possible={}'
+         and 'ethic_gestalt_consciousness' not in compact(lost)
          and compact(block(fallback,'possible')) == 'possible={}'
          and 'authority={value=auth_hive_mind}' in compact(block(swarm,'potential')),
          'Review pre-FTL origin and swarm eligibility')
@@ -55,7 +59,7 @@ def prepare(game, entries):
     cleanup = """				if = {
 					limit = {
 						is_country_type = primitive
-						OR = { has_origin = origin_default_pre_ftl has_origin = origin_syncretic_evolution has_origin = origin_ocean_paradise }
+						OR = { has_origin = origin_default_pre_ftl has_origin = origin_syncretic_evolution has_origin = origin_ocean_paradise has_origin = origin_lost_colony }
 						is_gestalt = no
 						is_hive_empire = no
 						is_machine_empire = no
@@ -63,6 +67,10 @@ def prepare(game, entries):
 					if = {
 						limit = { has_origin = origin_syncretic_evolution }
 						set_origin = origin_default_pre_ftl
+					}
+					if = {
+						limit = { has_origin = origin_lost_colony }
+						log = "SIHAI122 PREFTL communion lost_colony before_shift"
 					}
 """+remove+'\t'*4+'}\n'
     # The later 20% roll runs inside target.owner. Check this country
@@ -164,8 +172,7 @@ def prepare(game, entries):
 
 
     # Stone and bronze request identical civics. Retain an existing valid
-    # authority only for this exact pair instead of rerolling it. All other
-    # transitions and every building, flag and population effect stay intact.
+    # authority only for this exact pair instead of rerolling it.
     path = PREFIX + 'common/scripted_effects/pre_ftl_scripted_effects.txt'
     src = entries[path].decode('utf-8')
     age = block(src,'set_pre_ftl_age_effect')
@@ -197,7 +204,24 @@ def prepare(game, entries):
 """ + gov + '\n' + '\t'*5+'}'
     changed = age.replace(bronze,updated,1)
     need(changed.replace(updated,bronze,1)==age, 'Unexpected bronze edits')
-    entries[path]=src.replace(age,changed,1).encode('utf-8')
+    # preftl.699 reached industrial_age but failed the random government
+    # draw in the RC33 run. The game's observation event already installs
+    # exactly this civic pair without changing authority. Use that form only
+    # here. Keep custom governments, country flags, buildings and population
+    # effects outside this specific non-gestalt transition intact.
+    industrial = ('\t'*4+'industrial_age = {\n'+'\t'*5+'change_government = {\n'
+                  +'\t'*6+'authority = random\n'+'\t'*6+'civics = {\n'
+                  +'\t'*7+'civic = civic_increasing_urbanization\n'
+                  +'\t'*7+'civic = civic_atmospheric_pollution\n'
+                  +'\t'*6+'}\n'+'\t'*5+'}')
+    preserved = industrial.replace('\t'*6+'authority = random\n', '', 1)
+    example = preserved[preserved.index('change_government'):]
+    need(changed.count(industrial) == 1 and preserved not in changed
+         and ''.join(example.split()) in ''.join(read(game, 'events/observation_events.txt').split()),
+         'Review the industrial pre-FTL transition and stock observer civic pair')
+    revised = changed.replace(industrial, preserved, 1)
+    need(revised.replace(preserved, industrial, 1) == changed, 'Unexpected industrial edits')
+    entries[path]=src.replace(age,revised,1).encode('utf-8')
 
 
 def council_traits(game, entries):

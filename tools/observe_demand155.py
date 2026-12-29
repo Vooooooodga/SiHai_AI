@@ -48,11 +48,11 @@ def mobilize_sites(mod):
 def reserve_sites(mod):
     # Six predicates across seven rows. Food has two additive ship budgets.
     start = (mod/'events/sihai_start.txt').read_text(encoding='utf-8-sig')
-    if not any('SIHAI COLLECTION 1.1.0 RC'+rc+'"' in start for rc in ('28','29','30','31','32')):
+    if not any('SIHAI COLLECTION 1.1.0 RC'+rc+'"' in start for rc in ('28','29','30','31','32','33')):
         return {}
     from prepare_reserve166 import INPUTS, reserve_targets
     targets = {'alloy': 150, 'food': 225, 'mineral': 225}
-    if any('SIHAI COLLECTION 1.1.0 RC'+rc+'"' in start for rc in ('29','30','31','32')):
+    if any('SIHAI COLLECTION 1.1.0 RC'+rc+'"' in start for rc in ('29','30','31','32','33')):
         core = (mod/'common/scripted_triggers/sihai_reserve166.txt').read_text(encoding='utf-8-sig')
         if 'has_country_flag=sh166_deadline' in ''.join(block(core, 'sh166_save_live').split()):
             targets = reserve_targets(core)

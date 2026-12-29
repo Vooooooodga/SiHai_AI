@@ -164,7 +164,7 @@ def stability(rows):
 _KEY = re.compile(r'SIHAI(71 PROPOSAL|39 ADVICE \w+|44 (?:STEP|ENACT|REVIEW) \w+|147 WINDOW \w+|194 CIVIL (?:save|push)) (\d+ \d+ \d+ \d+)')
 _CHECK = dict(election='选举', succession='换届', project='项目在办', supply='供给优先',
               energy='能量币不高于 350', minerals='矿物不高于 250',
-              defence='防御优先', stage='未在筹备或执行阶段', treasury='储备或收入不符',
+              defence='防御优先', stage='未在筹备或执行阶段', treasury='能量币或矿物月收入不为正',
               reserve='执行期需保留储备', occupied='项目或岗位复查占用', admission='未满足其他首审条件',
               short='仍有投入缺口', civil='内政状态不符', term='任期结束', front='前线紧急',
               opportunity='现有方向缺少机会', naval='军备预算仍有效', unknown='未定位')
@@ -206,13 +206,17 @@ def plans(rows, withdrawals):
     calls = Counter(withdrawals.values())
     result = [f'撤回建议记录 {len(withdrawals)} 条，其中 {calls["sh_mode30_enter"]} 条来自进入或重建主状态的代码。']
     stages, causes, missing = Counter(), Counter(), Counter()
-    pending, last_month, declined = Counter(), Counter(), Counter()
+    pending, declined = Counter(), Counter()
     deadlines, elections, released = Counter(), Counter(), Counter()
     naval = Counter()
     enacted = 0
     for records in by_key.values():
         tags = [s for _,s,_ in records]
         if '44 STEP annual' not in tags and '44 STEP withdrawn' not in tags:
+            continue
+        if (len(tags) == 3 and tags[0] == '71 PROPOSAL' and tags[1].startswith('39 ADVICE ')
+                and tags[2] == '44 STEP withdrawn' and withdrawals.get(records[-1][2]) == 'sh_mode30_enter'):
+            stages['年度评议记录前已撤回'] += 1
             continue
         if tags.count('71 PROPOSAL') != 1 or tags[0] != '71 PROPOSAL' or tags.count('44 STEP annual') != 1:
             missing['提案或年度记录不唯一'] += 1
@@ -263,6 +267,8 @@ def plans(rows, withdrawals):
                     elections['同一议案提交时仍有换届审查依据'] += 1
                 else:
                     elections['未见对应提交'] += 1
+            elif '44 STEP reserve_choice' in tags[held+1:]:
+                elections['同案选择保留储备'] += 1
             else:
                 elections['尚未见同案换届审查'] += 1
         elif '44 STEP election_review' in tags:
@@ -297,7 +303,8 @@ def plans(rows, withdrawals):
                 if votes and votes[0] > at+1+same_day.index('44 STEP submitted'):
                     deadlines['提交后内部通过'] += 1
             elif steps == path[:2]:
-                deadlines['重审但未见提交'] += 1
+                saved = '44 STEP reserve_choice' in same_day[same_day.index('44 STEP reopened')+1:]
+                deadlines['重审选择保留储备' if saved else '重审但未见提交'] += 1
             elif steps == path[:1]:
                 deadlines['恢复后未见重审'] += 1
             else:
@@ -326,6 +333,8 @@ def plans(rows, withdrawals):
                     submitted = pos + 1 + signals.index('44 STEP submitted', reopened+1)
                     if votes and votes[0] > submitted:
                         enacted += 1
+                elif '44 STEP reserve_choice' in signals[reopened+1:]:
+                    pending['重审选择保留储备'] += 1
                 else:
                     pending['重审未见提交'] += 1
         elif '44 STEP input_lapsed' in signals:
@@ -337,12 +346,17 @@ def plans(rows, withdrawals):
         elif rows[-1][0]-start < 280:
             pending['尚未到期'] += 1
         else:
-            pending['满期未见处理'] += 1
+            # last_* is the final eligible monthly pulse during cooldown.
+            # A later routine snapshot may already lack time for a debate.
             final = [s[5:] for s in checks if s.startswith('last_')]
-            scheduled = [s for s in checks if not s.startswith('last_')]
-            causes[_CHECK.get(scheduled[-1], '未定位') if scheduled else '缺少可定位的复查'] += 1
-            if final:
-                last_month[_CHECK.get(final[0], '未定位') if len(final)==1 else '多条读数'] += 1
+            if not final:
+                final = [s.split()[-1] for d,s,_ in records[pos+1:]
+                         if 250 <= d-start < 280 and s.startswith('147 WINDOW ')]
+            if len(final) == 1 and final[0] in _CHECK and final[0] != 'unknown':
+                pending['末月复查受阻，满期未见提交'] += 1
+                causes[_CHECK[final[0]]] += 1
+            else:
+                pending['满期未见提交，末月条件不明'] += 1
     result.append('按同一提案编号核对主状态撤回　'+_counts(stages))
     if declined:
         result.append(f'年度复核时尚未通过 {sum(declined.values())} 项　'+_counts(declined)+'。后续仍可能通过。')
@@ -358,9 +372,7 @@ def plans(rows, withdrawals):
     if elections:
         result.append('换届时延后首次表决　'+_counts(elections)+'。审查依据仍在不代表改变了投票结果。')
     if causes:
-        result.append('满期未见处理时最后一次复查所见　'+_counts(causes)+'。不能据此断定到期原因。')
-    if last_month:
-        result.append('其中最后可补查月仍在常规复查间隔内，月初首项条件　'+_counts(last_month)+'。未定位也不代表合格。')
+        result.append('末月复查受阻时的首项条件　'+_counts(causes)+'。优先取最后可补查月，否则取等待期最后 30 天的常规复查。不能推断到期当天的情况。')
     if missing:
         result.append('排除的记录组　'+_counts(missing))
     return result
@@ -376,9 +388,9 @@ def main():
     try:
         header,rows,withdrawals = read_campaign(args.log)
         days = args.bid_days
-        if any(re.fullmatch(r'SIHAI COLLECTION 1\.1\.0 RC(?:1[6789]|2[0-9]|3[012])',s) for _,s in rows):
+        if any(re.fullmatch(r'SIHAI COLLECTION 1\.1\.0 RC(?:1[6789]|2[0-9]|3[0123])',s) for _,s in rows):
             if days not in (None,240):
-                raise ValueError('RC16 至 RC32 的普通调查提名期限为 240 天')
+                raise ValueError('RC16 至 RC33 的普通调查提名期限为 240 天')
             days = 240
         print(*header,sep='\n')
         for title, group in [('决策与执行覆盖', evidence_coverage.report(rows)),

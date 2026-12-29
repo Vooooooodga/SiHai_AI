@@ -1,4 +1,4 @@
-"""Stage an observation or natural-order overlay for a fresh RC32 observer.
+"""Stage an observation or natural-order overlay for a fresh RC33 observer.
 
     python3 -B native/stage_country_order.py FRESH_OBSERVER --out NEW_OVERLAY
 
@@ -541,9 +541,9 @@ def observer_scripts(source):
             "Expected the isolated single-mod profile")
     mod = source / MOD
     start = read(mod, START)
-    require(start.count('log = "SIHAI COLLECTION 1.1.0 RC32"') == 2 and
+    require(start.count('log = "SIHAI COLLECTION 1.1.0 RC33"') == 2 and
             start.count('log = "SIHAI147 OBS ready"') == 2,
-            "Only the RC32 decision observer is supported")
+            "Only the RC33 decision observer is supported")
     check_ship_budgets(mod)
     refit = read(mod, "events/sihai_refit.txt")
     returning = [compact(refit[a:b]) for key, _, a, b in event_spans(refit)
@@ -602,7 +602,7 @@ def observer_scripts(source):
     # event, not merely its revision name or the presence of a log string.
     expected = render_reserve(mod, read(ROOT / "mod/sihai", EVENTS))
     observed = read(mod, EVENTS)
-    require(observed == expected, "Regenerate the RC32 observer with current reserve diagnostics")
+    require(observed == expected, "Regenerate the RC33 observer with current reserve diagnostics")
     return observed, effects, start
 
 
@@ -807,11 +807,18 @@ def overrides(events, effects, start_events, run_id):
             START: fresh_session(start_events, run_id)}
 
 
-def muster_window(start, events, run_id, years):
+def muster_window(start, events, run_id, years, *, strategy_only=False):
     """Add time-limited mandates, never schedule a native evaluation."""
     mark = "shmt3_" + run_id
     require(1 <= years <= 50, "Expected a bounded trial of 1 to 50 years")
     duration = 360 * years - 10
+    baseline_cleanup = '' if strategy_only else '\n            remove_country_flag = sh220_base'
+    snapshot_reset = '' if strategy_only else '\n        remove_country_flag = sh220_base'
+    initial_cleanup = '' if strategy_only else '\n        remove_global_flag = sh220_initial'
+    initial = ('log = "SIHAI220 STRATEGY_ONLY"' if strategy_only
+               else 'set_timed_global_flag = { flag = sh220_initial days = 346 }')
+    wants_review = ('has_country_flag = sh_w30_ship' if strategy_only
+                    else 'OR = { has_global_flag = sh220_initial has_country_flag = sh_w30_ship }')
     new = 'log = "SIHAI START 1.1.0 single player"'
     load = 'log = "SIHAI NATIVE RESUME 1.1.0"'
     require(start.count(new) == start.count(load) == 1 and 'sihaiwater.2200' not in start,
@@ -826,11 +833,9 @@ def muster_window(start, events, run_id, years):
     start = start.replace(load, load + f"""
         remove_global_flag = sh220_trial
         every_country = {{
-            remove_country_flag = {mark}
-            remove_country_flag = sh220_base
+            remove_country_flag = {mark}{baseline_cleanup}
             remove_country_flag = sh220_funded
-        }}
-        remove_global_flag = sh220_initial""")
+        }}{initial_cleanup}""")
     # Only a first-year fleet-level snapshot for the diagnostic fallback.
     # Mobilization uses the actual country tags, even between pulses.
     pulse = "common/on_actions/sihai_muster220.txt"
@@ -844,7 +849,7 @@ country_event = {{
     immediate = {{
         log = "SIHAI220 ROSTER"
         log = "SIHAI220 WINDOW days={duration}"
-        set_timed_global_flag = {{ flag = sh220_initial days = 346 }}
+        {initial}
         every_country = {{
             limit = {{ is_ai = yes is_country_type = default NOT = {{ is_same_value = root }}
                     uses_fauna_ship_sizes = no has_technology = tech_corvettes sh166_alloy = yes }}
@@ -862,10 +867,9 @@ country_event = {{
         is_multiplayer = no is_ironman = no
         has_global_flag = sh220_trial
         has_country_flag = {mark}
-        OR = {{ has_global_flag = sh220_initial has_country_flag = sh_w30_ship }}
+        {wants_review}
     }}
-    immediate = {{
-        remove_country_flag = sh220_base
+    immediate = {{{snapshot_reset}
         remove_country_flag = sh220_funded
         if = {{
             limit = {{
@@ -882,27 +886,27 @@ country_event = {{
             # alone as authority, schedule another event or release reserves.
             set_timed_country_flag = {{ flag = sh220_funded days = 30 }}
             log = "SIHAI220 FUNDED country=[Root.GetName]"
-        }}
-        else_if = {{
-            limit = {{
+        }}"""
+    if not strategy_only:
+        start += """
+        else_if = {
+            limit = {
                 has_global_flag = sh220_initial
-                NOT = {{ has_country_flag = sh_w30_ship }}
+                NOT = { has_country_flag = sh_w30_ship }
                 is_ai = yes is_country_type = default
                 is_at_war = no is_subject = no is_nomadic = no
                 has_country_flag = sh_stellar79 sh_028_active = yes
                 sh166_alloy = yes uses_fauna_ship_sizes = no
                 sh218_buffer_open = no sh166_bid_open = yes sh150_muster_yard = yes
-            }}
-            set_timed_country_flag = {{ flag = sh220_base days = 30 }}
+            }
+            set_timed_country_flag = { flag = sh220_base days = 30 }
             log = "SIHAI220 BASE country=[Root.GetName]"
-        }}
-    }}
-}}
-"""
+        }"""
+    start += '\n    }\n}\n'
     return {START: start, EVENTS: events, pulse: on_month}
 
 
-def stage(source, out, *, muster=False, years=1):
+def stage(source, out, *, muster=False, years=1, strategy_only=False):
     require(not source.is_symlink(), "Expected an unlinked observer root")
     source = source.resolve(strict=True)
     require(out.name not in {"", ".", ".."}, "Expected a new overlay directory")
@@ -913,7 +917,8 @@ def stage(source, out, *, muster=False, years=1):
     run_id = str(secrets.randbelow(9_000_000_000_000_000) + 1_000_000_000_000_000)
     scripts = observer_scripts(source)
     require(muster or years == 1, "Only a muster trial has a decision window")
-    files = (muster_window(scripts[2], scripts[0], run_id, years) if muster
+    require(not strategy_only or muster, "Strategy-only selection requires --muster-once")
+    files = (muster_window(scripts[2], scripts[0], run_id, years, strategy_only=strategy_only) if muster
              else overrides(*scripts, run_id))
     # Check the finished overlay, not just the source events. event_spans
     # stops at an event's first matching brace and skips stray closing braces.
@@ -942,8 +947,11 @@ if __name__ == "__main__":
                         help="Isolated trial only. Consider one corvette in a normal review. No extra evaluations.")
     parser.add_argument("--muster-years", type=int, default=1,
                         help="Bound the isolated trial window (1 to 50 years, less ten days).")
+    parser.add_argument("--strategy-only", action="store_true",
+                        help="Reserve the one change for a real release or funded mobilization. Omit the early probe.")
     args = parser.parse_args()
     try:
-        stage(args.observer, args.out, muster=args.muster_once, years=args.muster_years)
+        stage(args.observer, args.out, muster=args.muster_once, years=args.muster_years,
+              strategy_only=args.strategy_only)
     except (OSError, ValueError) as error:
         parser.error(str(error))
