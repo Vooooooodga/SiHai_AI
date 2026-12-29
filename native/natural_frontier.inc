@@ -20,32 +20,18 @@ inline const void* resolve(Address table, Word id, Word handle, Address type) no
     return matches(ptr, type) && value<Word>(ptr, handle) == id ? ptr : nullptr;
 }
 
-struct Marks {
-    Word slots{};
-    Word peers{};
-    // Each bit belongs to a single run-scoped nomination. Two countries
-    // examining the same star must never share a survey impression.
-    Word seen{}, gaps{}, exits{}, guarded{}, seeks{}, setbacks{};
-    unsigned geography(Word bit) const noexcept {
-        return unsigned(bool(seen & bit)) | (unsigned(bool(gaps & bit)) << 1) |
-               (unsigned(bool(exits & bit)) << 2);
-    }
-    unsigned posture(Word bit) const noexcept {
-        return unsigned(bool(guarded & bit)) | (unsigned(bool(seeks & bit)) << 1) |
-               (unsigned(bool(setbacks & bit)) << 2);
-    }
+struct Marks : growth243::Perception {
+    Word slots{}, peers{};
     bool started{}, campaign{}, retired{}, bill{}, bound{}, enacted{};
-    bool live{}, selected{}, edge{}, guide{}, stellar{}, danger{}, positive{}, cautious{}, search{};
+    bool edge{}, guide{}, stellar{}, danger{};
     bool approved() const noexcept {
-        return started && campaign && !retired && slots && !(slots & (slots-1)) &&
-               live && selected && edge && guide &&
-               stellar && !danger && !(positive && cautious);
+        return started && campaign && !retired && stellar && !danger &&
+               slots && !(slots & (slots-1));
     }
 };
 
-inline constexpr std::string_view alphabet{"0123456789abcdefghijklmnopqrstuv"};
-inline Marks marks(const void* owner, bool system, bool peerOnly=false, bool fleet=false) noexcept {
-    const auto ids = value<View>(owner, (fleet ? layout::fleetFlags : system ? 0x6b0 : 0x1e20) + 16);
+inline Marks marks(const void* owner, bool system, bool peerOnly=false) noexcept {
+    const auto ids = value<View>(owner, (system ? 0x6b0 : 0x1e20) + 16);
     const auto names = value<View>(reinterpret_cast<const void*>(base + layout::flagNames), 8);
     if (!ids.valid(8192) || !names.valid(65535)) return {};
     Marks m;
@@ -60,39 +46,24 @@ inline Marks marks(const void* owner, bool system, bool peerOnly=false, bool fle
         if (len == 22 && key[5] == '_' && policy::Run::parse(key.substr(6)) == expectedRun) {
             const auto slot = alphabet.find(key[4]);
             if (slot == alphabet.npos) continue;
-            const auto tag = surveyTrial ? (frontierChange ? "shut" : "shuc")
+            const auto tag = surveyTrial ? (frontierChange ? "shvt" : "shvc")
                            : claimTrial ? (frontierChange ? "shxt" : "shxc")
-                                        : (frontierChange ? "shft" : "shfc");
-            if (key.starts_with(tag)) m.slots |= Word(1) << slot;
-            if (key.starts_with("shxp")) m.peers |= Word(1) << slot;
-            if (surveyTrial && !fleet && !peerOnly) {
-                const Word bit=Word(1) << slot;
-                if (key.starts_with("shlo")) m.seen |= bit;
-                if (system) {
-                    if (key.starts_with("shlg")) m.gaps |= bit;
-                    if (key.starts_with("shlx")) m.exits |= bit;
-                } else {
-                    if (key.starts_with("shps")) m.guarded |= bit;
-                    if (key.starts_with("shpe")) m.seeks |= bit;
-                    if (key.starts_with("shpd")) m.setbacks |= bit;
-                }
-            }
+                                        : (frontierChange ? "shbt" : "shbc");
+            const Word bit=Word(1)<<slot;
+            if (key.starts_with(tag)) m.slots |= bit;
+            if (claimTrial && key.starts_with("shxp")) m.peers |= bit;
+            if (!claimTrial && !peerOnly) m.note(key.substr(0,4),bit,system);
         }
-        if (system || fleet || peerOnly) continue;
-        m.search |= key == "sh234_search";
+        if (system || peerOnly) continue;
         m.started |= key == "sh_start";
         m.campaign |= key == "sh_campaign_028";
         m.retired |= key == "sh_retired";
-        m.live |= key == "sh232_live";
-        m.selected |= key == "sh232_selected";
         m.edge |= key == "sh_aim31_edge";
         m.guide |= key == (claimTrial ? "sh_site63_guide_claim" : "sh_site63_guide_post");
         m.bill |= key == "sh_bill_claim";
         m.bound |= key == "sh_claim70_bound";
         m.enacted |= key == "sh_bill44_enacted";
         m.stellar |= key == "sh_stellar79";
-        m.positive |= key == "sh230_advance";
-        m.cautious |= key == "sh230_caution";
         m.danger |= key == "sh_defend" || key == "sh_military_call" ||
                     key == "sh166_push" || key == "sh166_save" ||
                     key == "sh_course48_stalled" || key == "sh_stage48_recover";
@@ -102,11 +73,9 @@ inline Marks marks(const void* owner, bool system, bool peerOnly=false, bool fle
 
 struct Round {
     const void* country{};
-    Word slot{};
     const void* current{};
-    const void* wanted{};
     std::array<const void*,64> candidates{};
-    Word tested{}, open{}, finalist{}, targetTests{}, targetOpen{}, targetFinal{};
+    Word finalist{};
     bool ambiguous{};
 };
 inline constinit thread_local Round* round{};
@@ -131,7 +100,6 @@ __attribute__((noinline)) inline Address opening(const void* orbital, const void
     if (!r || reinterpret_cast<Address>(__builtin_extract_return_addr(__builtin_return_address(0)))
               != base + layout::outpostOpenReturn) return result;
     r->current = nullptr;
-    ++r->tested;
     if (country != r->country || kind != 10 || why || !matches(orbital,layout::orbital)) {
         r->ambiguous = true;
         return result;
@@ -142,17 +110,7 @@ __attribute__((noinline)) inline Address opening(const void* orbital, const void
         r->ambiguous = true;
         return result;
     }
-    const bool target = (marks(system,true).slots & r->slot) != 0;
-    r->targetTests += target;
-    if (Word(result)) {
-        ++r->open;
-        r->current = planet;
-        r->targetOpen += target;
-        if (target) {
-            if (r->wanted && r->wanted != planet) r->ambiguous = true;
-            r->wanted = planet;
-        }
-    }
+    if (Word(result)) r->current=planet;
     return result;
 }
 
@@ -167,7 +125,6 @@ __attribute__((noinline)) inline Word last(const void* a, const void* b, const v
     if (r->current && result) {
         if (r->finalist < r->candidates.size()) r->candidates[r->finalist++] = r->current;
         else r->ambiguous = true;
-        if (r->current == r->wanted) ++r->targetFinal;
     }
     r->current = nullptr;
     return result;
@@ -178,17 +135,21 @@ inline void missed(Word bit, const char* why) noexcept {
         record("SH_SITE pass=%s", why);
 }
 
+#include "outpost_choice.inc"
+
 __attribute__((noinline)) inline const void* pick(void* minister, const void* fleet,
                                                   const void* job, Word mode) {
+    const auto from = __builtin_extract_return_addr(__builtin_return_address(0));
     auto stock = [&] { return stockPick(minister,fleet,job,mode); };
+    // The next assignment in this batch cannot inherit an earlier receipt.
+    if (!round && !claimTrial && !surveyTrial) actions::decisionTick=0;
     if (round) {
         round->ambiguous = true;
         Scope hide(nullptr);
         return stock();
     }
-    if (!accepting() || !frontierTrial || claimed.test()) return stock();
+    if (!accepting() || !frontierTrial || evidence243::done()) return stock();
     const auto tick = activeBatch.load();
-    const auto from = __builtin_extract_return_addr(__builtin_return_address(0));
     const auto pass = [&](Word bit,const char* why) { missed(bit,why); return stock(); };
     if (!tick) return pass(0,"outside_batch");
     if (mode || reinterpret_cast<Address>(from) != base+layout::outpostPickReturn)
@@ -198,51 +159,15 @@ __attribute__((noinline)) inline const void* pick(void* minister, const void* fl
     const auto* country = resolve(layout::countryPool,payer,mt::kCountryHandleOffset,layout::country);
     if (!country || value<Word>(country,mt::kCountryWarsCntOffset)) return pass(3,"owner_or_war");
     const auto auth = marks(country,false);
-    if (!auth.slots) return pass(4,"no_matching_site_ticket");
+    if (!auth.slots) return pass(4,"no_local_view");
     if (!auth.approved()) return pass(5,"cancelled_or_competing");
-    Round r{country,auth.slots};
+    Round r{country};
     const void* original;
     {
         Scope scope(&r);
         original = stock();
     }
-    const auto* before = lookup(original);
-    const auto* target = lookup(r.wanted);
-    const auto still = marks(country,false);
-    const void* result = original;
-    const char* why;
-    Word originalMatches = 0;
-    for (Word i=0; i<r.finalist; ++i) originalMatches += r.candidates[i]==original;
-    if (r.ambiguous || r.targetTests > 1) why = "ambiguous";
-    else if (!before) why = "no_original";
-    else if (originalMatches != 1) why = "untracked_original";
-    else if (!r.targetTests) why = "not_listed";
-    else if (!r.targetOpen) why = "not_open";
-    else if (!r.targetFinal) why = "filtered";
-    else if (!target || !still.approved() || still.slots != auth.slots ||
-             !(marks(target,true).slots & auth.slots) || value<Word>(country,mt::kCountryWarsCntOffset) ||
-             value<Word>(fleet,0x438) != payer || !accepting() || activeBatch.load()!=tick)
-        why = "stale";
-    else if (before == target) why = "agreed";
-    else if (r.finalist < 2) why = "no_alternative";
-    else if (auth.cautious || still.cautious) why = "caution";
-    else if (claimed.test_and_set() || (frontierChange && !spendTrial()) ||
-             !accepting() || activeBatch.load()!=tick)
-        why = "permit_or_shutdown";
-    else {
-        result = frontierChange ? r.wanted : original;
-        why = frontierChange ? "changed" : "control";
-        actions::decisionTick = tick;
-    }
-    const auto systemId = [](const void* s) { return s ? value<Word>(s,8) : UINT32_MAX; };
-    record("SH_SITE choice=%s tick=%llu run=%llu slot=%c country=%u fleet=%u "
-           "checked=%u open=%u finalists=%u seen=%u admitted=%u qualified=%u "
-           "old=%u wanted=%u returned=%u planet=%u", why, tick, static_cast<unsigned long long>(expectedRun),
-           alphabet[__builtin_ctz(auth.slots)],payer,value<Word>(fleet,0x30),
-           r.tested,r.open,r.finalist,r.targetTests,r.targetOpen,r.targetFinal,
-           systemId(before),systemId(target),systemId(result==original ? before : target),
-           before ? value<Word>(result,24) : UINT32_MAX);
-    return result;
+    return decide(r,auth,original,fleet,payer,tick);
 }
 
 // Separate trial. Preserve refusal, stale claims and the base game's

@@ -85,17 +85,21 @@ ship_event = {
             }
         }
     }
+    # The on-action's FROM has also been a planet. Never treat it as the
+    # owner, or assume the callback's ship is the new station. Pass the
+    # actual system by value to its builder; no shared last-system pointer.
     immediate = {
         if = {
-            limit = {
-                exists = solar_system
-                solar_system = { has_star_flag = sh_chart28_mine@root.owner }
-                owner = { has_country_flag = sh_chart28_lead }
+            limit = { exists = solar_system }
+            solar_system = {
+                if = {
+                    limit = { is_owned_by = root.owner }
+                    log = "SIHAI239 CHECK ready [Root.Owner.GetName] / [This.GetName]"
+                }
+                else = { log = "SIHAI239 CHECK open [Root.Owner.GetName] / [This.GetName]" }
             }
-            # 4.6.2 can deliver a planet in FROM. Resolve the country through
-            # the station ship and verify ownership of its actual system.
-            # Its ticket and pointer survive the 90-day preference only for
-            # attribution, subject to the original trace and survey limits.
+            # A ticket first opened after the construction callback cannot
+            # claim this completion. Never extend its original expiry.
             if = {
                 limit = {
                     owner = {
@@ -104,51 +108,114 @@ ship_event = {
                         exists = event_target:sh232_site@this
                         event_target:sh232_site@this = { is_same_value = root.solar_system }
                     }
-                    solar_system = {
-                        is_owned_by = root.owner
-                        is_in_sensor_range_of_country = root.owner
-                        is_surveyed = { who = root.owner status = yes }
+                }
+                solar_system = { set_timed_star_flag = { flag = sh244_selected@root.owner days = 2 } }
+            }
+            owner = {
+                country_event = { id = sihaiwater.244 days = 1 scopes = { from = root.solar_system } }
+            }
+        }
+        else = { log = "SIHAI239 SKIP no_system [Root.Owner.GetName]" }
+    }
+}
+
+# ROOT = original builder country. FROM = explicitly captured system.
+# One next-day read, even for apparently ready callbacks. An absent or
+# foreign post cannot consume a survey, bill or another system's ticket.
+country_event = {
+    id = sihaiwater.244
+    hide_window = yes
+    is_triggered_only = yes
+    immediate = {
+        if = {
+            limit = { NOT = { exists = from } }
+            log = "SIHAI239 SKIP no_system [Root.GetName]"
+        }
+        else_if = {
+            limit = { OR = { NOT = { has_global_flag = sh_runtime40_ready } sh_028_active = no } }
+            log = "SIHAI239 SKIP inactive [Root.GetName] / [From.GetName]"
+        }
+        else_if = {
+            limit = { from = { NOT = { exists = starbase } } }
+            log = "SIHAI239 SKIP no_base [Root.GetName] / [From.GetName]"
+        }
+        else_if = {
+            limit = { from = { NOT = { is_owned_by = root } } }
+            log = "SIHAI239 SKIP system [Root.GetName] / [From.GetName]"
+        }
+        else_if = {
+            limit = { from = { starbase = { NOT = { is_controlled_by = root } } } }
+            log = "SIHAI239 SKIP control [Root.GetName] / [From.GetName]"
+        }
+        else_if = {
+            limit = { from = { starbase = { NOT = { exists = ship } } } }
+            log = "SIHAI239 SKIP no_ship [Root.GetName] / [From.GetName]"
+        }
+        else_if = {
+            limit = {
+                from = {
+                    starbase = {
+                        ship = {
+                            NAND = {
+                                is_owned_by = root
+                                exists = solar_system
+                                solar_system = { is_same_value = from }
+                            }
+                        }
                     }
                 }
-                solar_system = { log = "SIHAI230 BUILT [Root.Owner.sh_trace44_a] [Root.Owner.sh_trace44_b] [Root.Owner.sh_trace44_c] [Root.Owner.sh_trace44_d] / [Root.Owner.GetName] / [This.GetName]" }
+            }
+            log = "SIHAI239 SKIP owner [Root.GetName] / [From.GetName]"
+        }
+        else_if = {
+            limit = { from = { starbase = { ship = { has_ship_flag = sh_settle_post@root } } } }
+            log = "SIHAI239 SKIP duplicate [Root.GetName] / [From.GetName]"
+        }
+        else = {
+            if = {
+                limit = { has_country_flag = sh_chart28_lead from = { has_star_flag = sh_chart28_mine@root } }
                 if = {
                     limit = {
-                        owner = {
+                        has_country_flag = sh232_selected sh232_ticket = yes
+                        has_country_flag = sh_aim31_edge sh_direction41_single = yes
+                        exists = event_target:sh232_site@this
+                        event_target:sh232_site@this = { is_same_value = from }
+                        from = {
+                            has_star_flag = sh244_selected@root
+                            is_in_sensor_range_of_country = root
+                            is_surveyed = { who = root status = yes }
+                        }
+                    }
+                    log = "SIHAI230 BUILT [Root.sh_trace44_a] [Root.sh_trace44_b] [Root.sh_trace44_c] [Root.sh_trace44_d] / [Root.GetName] / [From.GetName]"
+                    if = {
+                        limit = {
                             has_country_flag = sh_account28_post
                             has_country_flag = sh_bill_site
                             has_country_flag = sh_plan_midpoint
                             has_country_flag = sh_bill44_enacted
                             sh232_bill = yes
                         }
-                    }
-                    owner = {
                         sh_site63_observe = { PROJECT = post }
                         set_timed_country_flag = { flag = sh_progress_site days = 365 }
                         log = "SIHAI PLAN outpost in selected system"
                     }
                 }
-            }
-            solar_system = { remove_star_flag = sh_chart28_mine@root.owner }
-            owner = {
-                # A stray receipt for a different survey may consume that
-                # survey mark only. Leave the selected site untouched.
+                from = { remove_star_flag = sh_chart28_mine@root }
                 if = {
                     limit = {
                         NAND = {
                             exists = event_target:sh232_site@this
-                            event_target:sh232_site@this = { NOT = { is_same_value = root.solar_system } }
+                            event_target:sh232_site@this = { NOT = { is_same_value = from } }
                         }
                     }
                     sh232_clear = yes
-                    # ROOT is the station, not the country here. Preserve
-                    # a second surveyed site's own, independent lifetime.
                     if = {
                         limit = {
                             NOT = {
                                 any_owned_starbase = {
                                     exists = solar_system
                                     solar_system = {
-                                        any_neighbor_system = { has_star_flag = sh_chart28_mine@root.owner }
+                                        any_neighbor_system = { has_star_flag = sh_chart28_mine@root }
                                     }
                                 }
                             }
@@ -159,19 +226,22 @@ ship_event = {
                 }
                 log = "SIHAI SURVEY outpost observed in recorded system"
             }
-        }
-        # Track the actual ship. A construction snapshot can already have closed .240.
-        set_timed_ship_flag = { flag = sh_settle_post@owner days = 1080 }
-        if = {
-            limit = { exists = solar_system solar_system = { is_owned_by = root.owner } }
-            solar_system = { log = "SIHAI239 POST [Root.Owner.GetName] / [This.GetName]" }
-        }
-        owner = {
+            from = {
+                starbase = {
+                    ship = { set_timed_ship_flag = { flag = sh_settle_post@root days = 1080 } }
+                }
+            }
+            log = "SIHAI239 POST [Root.GetName] / [From.GetName]"
             set_timed_country_flag = { flag = sh_settle_check_posts days = 1080 }
             if = {
                 limit = { has_country_flag = sh_settle_outpost }
                 sh_settle_seen = { ROUTE = outpost }
             }
+        }
+        # End the month-boundary exception even on a failed confirmation.
+        if = {
+            limit = { exists = from from = { has_star_flag = sh244_selected@root } }
+            from = { remove_star_flag = sh244_selected@root }
         }
     }
 }

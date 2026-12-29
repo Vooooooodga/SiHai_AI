@@ -1,4 +1,4 @@
-"""Read an isolated RC38–42 game.log and Mac plugin.log. Never open a save."""
+"""Read an isolated RC38–43 game.log and Mac plugin.log. Never open a save."""
 from argparse import ArgumentParser
 from collections import Counter
 from pathlib import Path
@@ -6,13 +6,14 @@ import re
 import sys
 
 sys.dont_write_bytecode = True
+sys.path.insert(0, str(Path(__file__).resolve().parent))
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools"))
 from review_decisions import read_campaign
 from evidence_borders import _TICKET, _BID, _BUILT, _SELECT
 
 RUN = re.compile(r'SIHAI233 RUN ([1-9][0-9]{15}) ((?:claim-)?(?:once|control))')
 SITE = re.compile(r'SIHAI233 SITE ([1-9][0-9]{15}) ([0-9a-v]) '+_TICKET+r' / (.+?) / (.+)')
-LINE = re.compile(r'\b(SH_SITE|SH_SURVEY|SH_CLAIM|SH_ACTION|SH_TRIAL|SH_MUSTER|SIHAI BATCH) (.*)$')
+LINE = re.compile(r'\b(SH_GROW|SH_SITE|SH_SURVEY|SH_CLAIM|SH_ACTION|SH_TRIAL|SH_MUSTER|SIHAI BATCH) (.*)$')
 
 
 def need(condition, why):
@@ -72,9 +73,12 @@ def witness(rows, run, slot, claim, treatment):
 
 def analyze(game, plugin):
     _, rows, _ = read_campaign(game, require_new_trial=True)
-    need(any(s in ('SIHAI COLLECTION 1.1.0 RC38', 'SIHAI COLLECTION 1.1.0 RC39', 'SIHAI COLLECTION 1.1.0 RC40', 'SIHAI COLLECTION 1.1.0 RC41', 'SIHAI COLLECTION 1.1.0 RC42') for _,s in rows), '仅支持 RC38 至 RC42 新局')
+    need(any(s in ('SIHAI COLLECTION 1.1.0 RC38', 'SIHAI COLLECTION 1.1.0 RC39', 'SIHAI COLLECTION 1.1.0 RC40', 'SIHAI COLLECTION 1.1.0 RC41', 'SIHAI COLLECTION 1.1.0 RC42', 'SIHAI COLLECTION 1.1.0 RC43') for _,s in rows), '仅支持 RC38 至 RC43 新局')
     run, arm = one([m.groups() for _,s in rows if (m := RUN.fullmatch(s))], '隔离场景')
     claim = arm.startswith('claim-')
+    if not claim and any(s=='SIHAI COLLECTION 1.1.0 RC43' for _,s in rows):
+        from read_growth243 import compare
+        return compare(rows, native(plugin))
     trial = arm.endswith('once')
     mode = 'once' if trial else 'control'
     tag = 'SH_CLAIM' if claim else 'SH_SITE'

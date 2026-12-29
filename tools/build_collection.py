@@ -16,7 +16,18 @@ from stage_collection79 import stage
 
 NAME = 'sihai_collection_462'
 LABEL = '四海 AI · 本地合集（单机）'
-EDITION = '1.1.0 RC42'
+EDITION = '1.1.0 RC43'
+
+
+def custodian_room(rel, raw):
+    """Match the 4.6.2 scripted wrapper's ROOM parameter in imported event calls."""
+    if rel not in ('events/diplo_events.txt','events/!nemesis_custodian_diplo_events.txt'):
+        return raw
+    # Limit the change to complete, single-argument calls. The built-in
+    # store_country_backup_data uses lowercase room and must not change.
+    return re.sub(rb'(?m)^([ \t]*store_galactic_community_leader_backup_data[ \t]*=[ \t]*'
+                  rb'\{[ \t]*\r?\n[ \t]*)room(?=[ \t]*=[ \t]*yes[ \t]*\r?\n[ \t]*\})',
+                  rb'\g<1>ROOM', raw)
 
 
 def mark_collection(rel, raw, version):
@@ -251,6 +262,8 @@ def build(game, ws, out):
         profile = Path(tmp)/'inputs'
         stage(game,ws,profile,political=True,dpe_fix=True)
         files = collect(profile)
+        wrapper = 'common/scripted_effects/galactic_community_effects.txt'
+        align_room = wrapper in files and b'room = $ROOM|no$' in files[wrapper].read_bytes()
         dest.mkdir()
         base = dest/'mod'/NAME
         for rel,src in files.items():
@@ -258,6 +271,8 @@ def build(game, ws, out):
             target.parent.mkdir(parents=True,exist_ok=True)
             need(target.resolve().is_relative_to(base),'输出路径异常')
             data = mark_collection(rel, src.read_bytes(), version)
+            if align_room:
+                data = custodian_room(rel, data)
             with target.open('xb') as f:
                 f.write(data)
             need(target.read_bytes()==data, '文件读回失败 '+rel)
@@ -288,12 +303,10 @@ def build(game, ws, out):
         check_owners(base)
         # Keep stock hull definitions on the player's machine. Changes are
         # applied only to this new profile, never to installed or Workshop data.
-        from prepare_hull138 import SURVEY, apply_hulls, verify_hulls
+        from prepare_hull138 import apply_hulls, verify_hulls
         size_dir = base/'common/ship_sizes'
         prior = set(size_dir.glob('*.txt'))
         apply_hulls(game,base)
-        ordinary(base/SURVEY)
-        files[SURVEY] = base/SURVEY
         for path in set(size_dir.glob('*.txt'))-prior:
             ordinary(path)
             files[path.relative_to(base).as_posix()] = path

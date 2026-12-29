@@ -64,6 +64,43 @@ event = {
         sh_runtime71_begin = yes
         every_country = {
             limit = { is_country_type = default }
+            # Only former nominations with a live reference need migration.
+            # ROOT has no scope here. THIS is the original observer, PREV
+            # inside either target. Consuming the pointers makes this one-shot.
+            if = {
+                limit = {
+                    has_country_flag = sh_start
+                    has_country_flag = sh_campaign_028
+                    OR = {
+                        exists = event_target:sh234_fleet@this
+                        exists = event_target:sh234_site@this
+                    }
+                }
+                if = {
+                    limit = { exists = event_target:sh234_fleet@this }
+                    event_target:sh234_fleet@this = {
+                        if = {
+                            limit = { is_owned_by = prev is_controlled_by = prev }
+                            remove_fleet_flag = sh234_scout
+                            remove_fleet_flag = sh234_seen
+                        }
+                    }
+                    clear_global_event_target = sh234_fleet@this
+                }
+                if = {
+                    limit = { exists = event_target:sh234_site@this }
+                    event_target:sh234_site@this = {
+                        remove_star_flag = sh234_scout@prev
+                        remove_star_flag = sh234_later@prev
+                        remove_star_flag = sh242_idle@prev
+                        remove_star_flag = sh242_stall@prev
+                    }
+                    clear_global_event_target = sh234_site@this
+                }
+                remove_country_flag = sh234_search
+                remove_country_flag = sh234_hold
+                remove_country_flag = sh234_notice
+            }
             if = {
                 limit = { is_ai = no }
                 sh_runtime40_reset = yes

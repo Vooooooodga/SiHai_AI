@@ -1,12 +1,12 @@
-// Single-player Mac experiment. Rank a short local shortlist once, in the
-// ordinary survey call. Never synthesize an order or replace the validator.
+// Local growth experiment. The control reads the normal ranking; the
+// treatment replaces one full, locally observable survey comparison.
+// No named destination, second planner pass or independent ship order.
 namespace survey {
 using Plan = Word (*)(void*, const void*, void*, const void*);
 using Rank = void (*)(void*, void*, void*, Address, void*, Address);
 inline constinit Plan stockPlan{};
 inline constinit Rank stockRank{};
 
-namespace policy241 = ::sihai::survey_choice;
 
 struct Context {
     const void* owner;
@@ -38,8 +38,7 @@ inline bool authorized(const Context& c) noexcept {
         frontier::resolve(layout::fleetPool,c.fleet,0x30,layout::fleetTable)!=c.ship)
         return false;
     const auto a=frontier::marks(c.owner,false);
-    return a.slots==c.slot && (a.seen & c.slot) && a.posture(c.slot)==c.persona && a.search && a.started && a.campaign && a.stellar &&
-           !a.retired && !a.danger && (frontier::marks(c.ship,false,false,true).slots & c.slot);
+    return a.approved() && a.slots==c.slot && a.posture(c.slot)==c.persona;
 }
 
 inline void missed(unsigned bit, const char* why) noexcept {
@@ -50,71 +49,60 @@ inline void missed(unsigned bit, const char* why) noexcept {
 // Keep the large scratch array out of the caller check. In the arm64
 // release build Darwin's stack probe otherwise ran before clang captured
 // the caller, so even the expected outer sort appeared unrelated.
-__attribute__((noinline)) inline void evaluate(Context& c,void* first,void* last,Address count) {
+__attribute__((noinline)) inline void evaluate(Context& c,void* first,void* last,
+        void* compare,Address count,void* scratch,Address capacity) {
     c.ranked=true;
-    if (!authorized(c)) return missed(1,"expired");
+    auto ordinary=[&] { stockRank(first,last,compare,count,scratch,capacity); };
+    auto pass=[&](unsigned bit,const char* why){ missed(bit,why); ordinary(); };
+    if (!authorized(c)) return pass(1,"expired");
     constexpr Address stride=16;
-    if (!count || count>policy241::limit || !first || !last ||
+    if (!count || count>growth243::limit || !first || !last ||
         reinterpret_cast<Address>(last)-reinterpret_cast<Address>(first)!=count*stride)
-        return missed(2,"invalid_span");
+        return pass(2,"invalid_span");
     auto* rows=static_cast<std::byte*>(first);
-    std::array<policy241::Option,policy241::limit> options;
+    growth243::Ballot<growth243::Survey> ballot;
     for (Address i=0;i<count;++i) {
-        const auto* row = rows+i*stride;
-        const auto* system=value<const void*>(row,0);
-        if (!matches(system,layout::systemTable)) return missed(3,"sequence");
+        const auto* system=value<const void*>(rows+i*stride,0);
+        if (!matches(system,layout::systemTable)) return pass(3,"sequence");
         const auto id=value<Word>(system,8);
         if (frontier::resolve(layout::systemPool,id,8,layout::systemTable)!=system)
-            return missed(4,"system_id");
-        const auto evidence=frontier::marks(system,true);
-        options[i]={id,value<std::int32_t>(row,8),evidence.geography(c.slot),bool(evidence.slots & c.slot)};
+            return pass(4,"system_id");
+        const auto facts=frontier::marks(system,true);
+        if (!(facts.seen&c.slot)) continue;
+        if (!ballot.add(id,facts.geography(c.slot),i,c.persona)) return pass(5,"ambiguous_view");
     }
-    const auto result=policy241::compare(options.data(),count,c.persona);
-    if (!result.valid) return missed(5,result.reason);
-    const auto position=result.proposal;
-    const char* why=result.reason;
-    if (result.may_select()) {
-        if (c.reentered || !authorized(c)) why="stale";
-        else if (claimed.test_and_set() || (frontierChange && !spendTrial()) || !authorized(c))
-            why="permit_or_shutdown";
-        else {
-            if (frontierChange) policy241::promote<stride>(rows,position);
-            actions::decisionTick=c.tick;
-            why=frontierChange ? "changed" : "control";
-            // Log only the local inputs used in the one accepted comparison.
-            // Out-of-range options retain the stock ordering and no extra points.
-            for (Address i=0;i<count;++i) {
-                const auto& o=options[i];
-                if (!o.terrain) continue;
-                record("SH_SURVEY option=%u tick=%llu run=%llu slot=%c country=%u fleet=%u "
-                       "rank=%u score=%d traits=%u",o.system,c.tick,static_cast<unsigned long long>(expectedRun),
-                       frontier::alphabet[__builtin_ctz(c.slot)],c.actor,c.fleet,unsigned(i+1),o.score,o.terrain);
-            }
-        }
+    if (!ballot.winner()) return pass(9,"few_visible");
+    if (frontierChange && ballot.size!=count) return pass(10,"incomplete_view");
+    if (frontierChange && ballot.tied()) return pass(11,"tie");
+    if (c.reentered || !authorized(c)) return pass(12,"stale");
+    if (!evidence243::take(c.slot,c.tick) || !authorized(c)) return pass(13,"sample_or_permit");
+    if (frontierChange) {
+        if (!growth243::order<stride>(rows,count,ballot)) return pass(14,"invalid_order");
+    } else {
+        // Ships with a regular task never receive a second task for the control.
+        ordinary();
+        if (c.reentered || !authorized(c)) return missed(12,"stale");
     }
     const auto* head=value<const void*>(rows,0);
-    record("SH_SURVEY choice=%s tick=%llu run=%llu slot=%c country=%u fleet=%u "
-           "count=%u rank=%u original=%u target=%u result=%u score=%d proposed=%d "
-           "persona=%u locals=%u neutral=%u leader=%u",
-           why,c.tick,static_cast<unsigned long long>(expectedRun),
-           frontier::alphabet[__builtin_ctz(c.slot)],c.actor,c.fleet,
-           unsigned(count),position>=count ? 0u : unsigned(position+1),options[0].system,
-           position>=count ? UINT32_MAX : options[position].system,value<Word>(head,8),
-           options[0].score,position>=count ? 0 : options[position].score,
-           c.persona,unsigned(result.observed),options[result.neutral].system,options[result.leader].system);
+    if (!matches(head,layout::systemTable)) return missed(15,"missing_result");
+    const auto result=value<Word>(head,8);
+    if (frontierChange && result!=ballot.winner()->system) return missed(16,"wrong_head");
+    actions::decisionTick=c.tick;
+    growthReceipt(ballot,c.tick,c.slot,c.actor,c.fleet,c.persona,
+                  frontierChange ? UINT32_MAX : result,result,result,unsigned(count));
 }
 
-// Only the outer call with the verified return site can move a row.
-// Recursive merges and sorts for unrelated jobs remain unmodified.
 __attribute__((noinline)) inline void rank(void* first,void* last,void* compare,
                                             Address count,void* scratch,Address capacity) {
     const auto from = __builtin_extract_return_addr(__builtin_return_address(0));
     auto* ctx = current;
-    stockRank(first,last,compare,count,scratch,capacity);
-    if (!ctx || ctx!=current || ctx->ranked || ctx->reentered || claimed.test()) return;
-    if (reinterpret_cast<Address>(from)!=base+layout::surveySortReturn)
-        return missed(8,"other_sort_site");
-    evaluate(*ctx,first,last,count);
+    if (!ctx || ctx->ranked || ctx->reentered || evidence243::done())
+        return stockRank(first,last,compare,count,scratch,capacity);
+    if (reinterpret_cast<Address>(from)!=base+layout::surveySortReturn) {
+        missed(8,"other_sort_site");
+        return stockRank(first,last,compare,count,scratch,capacity);
+    }
+    evaluate(*ctx,first,last,compare,count,scratch,capacity);
 }
 
 __attribute__((noinline)) inline Word plan(void* minister,const void* fleet,void* exclusions,
@@ -125,7 +113,7 @@ __attribute__((noinline)) inline Word plan(void* minister,const void* fleet,void
         Scope nested(nullptr);
         return stock();
     }
-    if (!surveyTrial || !accepting() || claimed.test()) return stock();
+    if (!surveyTrial || !accepting() || evidence243::done()) return stock();
     const auto tick=activeBatch.load();
     const auto from=__builtin_extract_return_addr(__builtin_return_address(0));
     if (!tick || reinterpret_cast<Address>(from)!=base+layout::surveyPlanReturn ||
@@ -133,13 +121,13 @@ __attribute__((noinline)) inline Word plan(void* minister,const void* fleet,void
         missed(0,"context"); return stock();
     }
     const auto pair=frontier::marks(country,false);
-    if (!pair.slots) { missed(6,"unassigned"); return stock(); }
+    if (!pair.slots) { missed(6,"no_local_view"); return stock(); }
     Context c{country,fleet,value<Word>(country,mt::kCountryHandleOffset),
               value<Word>(fleet,0x30),pair.slots,pair.posture(pair.slots),tick};
     if (!authorized(c)) { missed(7,"crew_or_policy"); return stock(); }
     Scope scope(&c);
     const Word result=stock();
-    record("SH_SURVEY return=%u tick=%llu run=%llu slot=%c country=%u fleet=%u ranked=%u tested=%u",
+    if (actions::decisionTick==tick) record("SH_SURVEY return=%u tick=%llu run=%llu slot=%c country=%u fleet=%u ranked=%u tested=%u",
            result,tick,static_cast<unsigned long long>(expectedRun),
            frontier::alphabet[__builtin_ctz(c.slot)],c.actor,c.fleet,unsigned(c.ranked),
            unsigned(actions::decisionTick==tick));

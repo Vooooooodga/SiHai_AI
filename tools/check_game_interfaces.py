@@ -776,7 +776,7 @@ def check_decision_evidence(base, docs, links, events, effects, triggers):
            and 'sh_account28_rival = yes' in events[135], 'Review plan eligibility after progress')
     expect(contains(events[414],'sh_account28_mega','sh_plan_midpoint','sh_progress_site')
            and contains(events[350],'sh_account28_colony','sh_progress_site')
-           and contains(events[243],'sh_chart28_mine@root.owner','sh_account28_post','sh_progress_site')
+           and contains(events[244],'sh_chart28_mine@root','sh_account28_post','sh_progress_site')
            and 'NOT = { has_country_flag = sh_account28_terms }' in events[137], 'Review project dates')
     measure=effects['sh_account28_measure']
     exports=re.findall(r'export_resource_produce_to_variable = \{ resource = (\w+) variable = sh_account28_\w+ \}',measure)
@@ -2377,26 +2377,35 @@ def check_reports(base, local, events, links, ids, docs):
     pieces(triggers['sh239_world'], 'is_under_colonization = no', 'can_colonize = { who = root status = yes }')
     pieces(triggers['sh239_funded'], 'has_country_flag = sh_settle_funding', 'sh239_post = yes',
            'has_ship_flag = sh239_backed@root', 'has_planet_flag = sh239_bid@root sh239_world = yes')
-    pieces(bodies[243], 'flag = sh_settle_post@owner days = 1080')
+    pieces(bodies[243], 'flag = sh244_selected@root.owner days = 2',
+           'owner = { country_event = { id = sihaiwater.244 days = 1 scopes = { from = root.solar_system }')
+    expect(not any(s in bodies[243] for s in ('set_timed_ship_flag','sh232_clear','sh_settle_seen',
+                                             'remove_star_flag','sh_progress_site')),
+           'Outpost callback must not mark the builder or consume evidence')
+    pieces(bodies[244], 'NOT = { exists = from }', 'from = { NOT = { exists = starbase } }',
+           'from = { NOT = { is_owned_by = root } }',
+           'starbase = { NOT = { is_controlled_by = root } }', 'starbase = { NOT = { exists = ship } }',
+           'ship = { NAND = { is_owned_by = root exists = solar_system solar_system = { is_same_value = from }',
+           'ship = { has_ship_flag = sh_settle_post@root }', 'has_star_flag = sh244_selected@root',
+           'event_target:sh232_site@this = { is_same_value = from }',
+           'starbase = { ship = { set_timed_ship_flag = { flag = sh_settle_post@root days = 1080 }')
+    expect(not re.search(r'\b\w+_event\s*=',bodies[244]), 'Outpost confirmation must never reschedule')
     pieces(bodies[350], 'has_planet_flag = sh239_bid@owner', 'has_ship_flag = sh239_backed@root.owner',
            'flag = sh239_landing@owner days = 1800', 'remove_planet_flag = sh239_bid@owner')
     pieces(bodies[351], 'has_planet_flag = sh239_landing@owner', 'remove_planet_flag = sh239_landing@owner')
     pieces(bodies[354], 'remove_ship_flag = sh239_backed@from')
-    pieces(triggers['sh234_free'], 'is_fleet_idle = yes', 'has_auto_move_target = no',
-           'is_owned_by = root is_controlled_by = root is_leased = no', 'exists = leader')
-    pieces(triggers['sh234_unknown'], 'is_surveyed = { who = root status = no }',
-           'has_hyperlane_to = prev')
-    pieces(effects['sh234_consider'], 'sh234_unknown = yes', 'sh234_rate = yes',
-           'event_target:sh234_boat = { can_access_system = prev }')
-    pieces(effects['sh234_clear'], 'clear_global_event_target = sh234_site@root',
-           'clear_global_event_target = sh234_fleet@root', 'remove_country_flag = sh234_search')
-    pieces(effects['sh234_survey_next'], 'limit = { sh234_free = yes }',
-           'solar_system = { has_star_flag = sh234_scout@root }',
-           'has_fleet_order = survey_planet_order',
-           'flag = sh234_scout days = 360', 'flag = sh234_scout@root days = 360')
-    expect(not any(token in effects['sh234_consider'] + triggers['sh234_unknown'] + effects['sh234_rate']
-                   for token in ('num_minerals','has_deposit_for','is_colonizable')),
-           'Uncharted resources must not affect survey selection')
+    # No second owner of survey orders in the player scripts. Loading a
+    # previous campaign may discard stale handles, never renew their tasks.
+    expect(not any(k in effects for k in ('sh234_consider','sh234_rate','sh234_wait','sh234_survey_next'))
+           and not any(k in triggers for k in ('sh234_free','sh234_unknown','sh234_ours'))
+           and 'sh234_survey_next' not in bodies[1]+bodies[6]
+           and 'sh234_scout' not in bodies[384] and 'sh234_search' not in bodies[384],
+           'Unexpected individual survey nomination')
+    pieces(bodies[550], 'clear_global_event_target = sh234_site@this',
+           'clear_global_event_target = sh234_fleet@this', 'remove_country_flag = sh234_search')
+    pieces(bodies[384], 'is_surveyed = { who = root status = yes }',
+           'is_in_sensor_range_of_country = root', 'sh234_charted = yes',
+           'flag = sh_chart28_mine@root')
     pieces(triggers['sh229_site_claim'], 'is_in_sensor_range_of_country = root', 'is_owned_by = event_target:sh229_peer')
     pieces(frontier, 'every_owned_starbase =', 'is_controlled_by = root', 'count_neighbor_system = { count = 1',
            'any_system_planet = { is_colony = yes is_owned_by = root is_controlled_by = root',
@@ -2588,7 +2597,7 @@ def check_reports(base, local, events, links, ids, docs):
     pieces(bodies[242], 'has_country_flag = sh_bill_site has_country_flag = sh_site63_colony',
            'flag = sh_site63_served days = 365')
     expect('sh_progress_site' not in bodies[242], 'Colony ship cannot count as a landing')
-    for route, event in [('post',243),('colony',350),('mega',414)]:
+    for route, event in [('post',244),('colony',350),('mega',414)]:
         pieces(bridge,'SIHAI44 PROJECT '+route+' ')
         pieces(effects['sh_trace44_clear'], 'remove_country_flag = sh_site63_guide_'+route)
         pieces(effects['sh_end_plan'], 'remove_country_flag = sh_site63_'+route)

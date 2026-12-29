@@ -26,15 +26,21 @@ def holds(body, state):
     """No default for unrecognised conditions or operators."""
     def test(item):
         key, value, place = item
-        if key == 'is_difficulty' and item.operator == '>':
+        if key in ('is_difficulty','value') and item.operator == '>':
             return state[key] > int(value)
         need(item.operator == '=', str(place))
+        if key == 'timed_flag_days_left':
+            flag, days = value
+            need((flag[0],flag.operator,days[0],days.operator) == ('flag','=','value','>'), str(place))
+            return state[key].get(flag[1], 0) > int(days[1])
         if key == 'factor':
             return True
         if key == 'OR':
             return any(map(test, value))
         if key == 'AND':
             return all(map(test, value))
+        if key == 'NAND':
+            return not all(map(test, value))
         if key == 'NOR':
             return not any(map(test, value))
         if key == 'NOT':
@@ -52,39 +58,134 @@ def holds(body, state):
 
 
 def outposts(mod):
-    """Run the actual .243 guards with only a station and its own country."""
-    event, = [body for key,body,_ in statements(mod/'events','sihai_settlement.txt')
-              if key == 'ship_event' and named(body,'id') == 'sihaiwater.243']
-    check_outpost_scope(event)
-    chart, post = [value for key,value,_ in named(event,'immediate') if key == 'if']
+    """Replay .243 and its one-day .244 against independent ship and station fixtures."""
+    events = {named(v,'id'):(k,v) for k,v,_ in statements(mod/'events','sihai_settlement.txt')
+              if k in ('ship_event','country_event')}
+    kind, start = events['sihaiwater.243']
+    review_kind, review = events['sihaiwater.244']
+    need((kind,review_kind)==('ship_event','country_event'),'Unexpected receipt scopes')
+    check_outpost_scope(start)
+    issue = named(named(start,'immediate'),'if')
+    call = named(named(issue,'owner'),'country_event')
+    need(named(call,'days')=='1' and named(named(call,'scopes'),'from')=='root.solar_system',
+         'Original ship may move or disappear before confirmation')
+    select = named(issue,'if')
+    saved = named(named(select,'solar_system'),'set_timed_star_flag')
+    need(named(saved,'flag')=='sh244_selected@root.owner' and named(saved,'days')=='2',
+         'Ticket snapshot must outlive day one only')
+    # Only the final success branch may mark a station or spend a survey.
+    *steps, cleanup = named(review,'immediate')
+    need(cleanup[0]=='if' and named(named(cleanup[1],'from'),'remove_star_flag')=='sh244_selected@root'
+         and holds(named(cleanup[1],'limit'),{'exists':{'from'},'from':{'has_star_flag':{'sh244_selected@root'}}})
+         and not holds(named(cleanup[1],'limit'),{'exists':set()}),
+         'Finish the exception once, including on a rejected station')
+    reasons = ('no_system','inactive','no_base','system','control','no_ship','owner','duplicate')
+    need(len(steps)==len(reasons)+1 and steps[-1][0]=='else' and
+         all([k for k,_,_ in branch]==['limit','log'] for _,branch,_ in steps[:-1]),
+         'Failure branch modifies the ticket or station')
+    success = named(steps,'else')
+    chart = named(success,'if')
     chosen = named(chart,'if')
+    clear, = [v for k,v,_ in chart if k=='if' and named(v,'sh232_clear')=='yes']
+    marked = named(named(named(named(success,'from'),'starbase'),'ship'),'set_timed_ship_flag')
+    need(named(marked,'flag')=='sh_settle_post@root' and named(marked,'days')=='1080',
+         'Expected only the original builder’s actual station to carry the evidence')
     target = 'event_target:sh232_site@this'
     owner = dict(sh_028_active='yes', is_nomadic='no', is_difficulty=5,
                  has_country_flag={'sh_chart28_lead','sh232_selected','sh_aim31_edge'},
                  sh232_ticket='yes', sh_direction41_single='yes', exists={target})
     owner[target] = dict(is_same_value='root.solar_system')
-    system = dict(has_star_flag={'sh_chart28_mine@root.owner'}, is_owned_by='root.owner',
-                  is_in_sensor_range_of_country='root.owner',
-                  is_surveyed=dict(who='root.owner', status='yes'))
-    def receipts(**changes):
-        ship = dict(has_global_flag={'sh_runtime40_ready'}, exists={'owner','solar_system'},
-                    owner=owner, solar_system=system)
-        ship.update(changes)
-        active = holds(named(event,'trigger'),ship)
-        return (active and holds(named(post,'limit'),ship),
-                active and holds(named(chart,'limit'),ship) and holds(named(chosen,'limit'),ship))
+    post = dict(has_ship_flag=set(), is_owned_by='root', exists={'solar_system'},
+                solar_system=dict(is_same_value='from'))
+    base = dict(exists={'ship'}, ship=post, is_controlled_by='root')
+    system = dict(has_star_flag={'sh_chart28_mine@root'}, is_owned_by='root',
+                  exists={'starbase'},starbase=base, is_in_sensor_range_of_country='root',
+                  is_surveyed=dict(who='root', status='yes'))
+    def receipts(initial=None, start_owner=owner, later=None, place=system):
+        # No station on day zero. The initial ownership read is diagnostic.
+        trigger = {'has_global_flag':{'sh_runtime40_ready'}, 'exists':{'owner','solar_system'},
+                   'solar_system':{'is_owned_by':'other'}, 'owner':start_owner, **(initial or {})}
+        if not holds(named(start,'trigger'),trigger) or not holds(named(issue,'limit'),trigger):
+            return 'unscheduled'
+        snapshot = holds(named(select,'limit'),trigger)
+        site = dict(place)
+        if snapshot:
+            site['has_star_flag'] = site['has_star_flag'] | {'sh244_selected@root'}
+        # Day one has no callback ship, no owner chain and no original FROM.
+        country = {**owner, target:dict(is_same_value='from'), 'exists':{target,'from'},
+                   'has_global_flag':{'sh_runtime40_ready'}, 'from':site, **(later or {})}
+        for reason, (_,branch,_) in zip(reasons,steps):
+            if holds(named(branch,'limit'),country):
+                return reason
+        evidence = holds(named(chart,'limit'),country)
+        return ('post', evidence and holds(named(chosen,'limit'),country),
+                evidence and holds(named(clear,'limit'),country))
 
     for origin in ('planet','country',None):
         context = {'from':origin, 'exists':{'owner','solar_system','from'}} if origin else {}
-        need(receipts(**context) == (True,True), 'Outpost used the caller as its owner')
-    for bad in (dict(exists={'owner'}), dict(exists={'solar_system'}),
-                dict(solar_system=dict(system,is_owned_by='other'))):
-        need(receipts(**bad) == (False,False), 'Invalid outpost credited')
-    for mismatch in (dict(owner=dict(owner,sh232_ticket='no')),
-                     dict(owner={**owner,target:dict(is_same_value='other')}),
-                     dict(solar_system=dict(system,is_surveyed=dict(who='root.owner',status='no')))):
-        need(receipts(**mismatch) == (True,False), 'Ordinary and selected outposts conflated')
-    print('9 outpost receipt comparisons passed, including planet FROM.')
+        need(receipts(initial=context)==('post',True,True),'Builder or system taken from unreliable caller')
+    need(receipts(initial={'solar_system':{'is_owned_by':'root'}})==('post',True,True),
+         'A ready callback still requires confirmation')
+    for invalid in ({'owner'},{'solar_system'}):
+        need(receipts(initial={'exists':invalid})=='unscheduled','Unbound country/system')
+    for why, changes in (
+        ('no_system',dict(later={'exists':{target}})),
+        ('inactive',dict(later={'sh_028_active':'no'})),
+        ('inactive',dict(later={'has_global_flag':set()})),
+        ('no_base',dict(place=dict(system,exists=set()))),
+        ('system',dict(place=dict(system,is_owned_by='other'))),
+        ('control',dict(place=dict(system,starbase=dict(base,is_controlled_by='other')))),
+        ('no_ship',dict(place=dict(system,starbase=dict(base,exists=set())))),
+    ):
+        need(receipts(**changes)==why,'Outpost incorrectly credited: '+why)
+    for ship, reason in ((dict(post,is_owned_by='other'),'owner'), (dict(post,exists=set()),'owner'),
+                         (dict(post,solar_system=dict(is_same_value='other')),'owner'),
+                         (dict(post,has_ship_flag={'sh_settle_post@root'}),'duplicate')):
+        need(receipts(place=dict(system,starbase=dict(base,ship=ship)))==reason,
+             'Incorrect station or duplicate callback')
+    for change in (dict(start_owner=dict(owner,sh232_ticket='no')),
+                   dict(start_owner={**owner,target:dict(is_same_value='other')}),
+                   dict(later={'sh232_ticket':'no'}),dict(later={'sh_direction41_single':'no'}),
+                   dict(place=dict(system,is_surveyed=dict(who='root',status='no'))),
+                   dict(place=dict(system,is_in_sensor_range_of_country='other'))):
+        need(receipts(**change)==('post',False,True),'Ordinary and selected outposts conflated')
+    need(receipts(later={target:dict(is_same_value='other')})==('post',False,False) and
+         receipts(place=dict(system,has_star_flag=set()))==('post',False,False),
+         'Unrelated station consumed pending evidence')
+    print('25 two-stage outpost comparisons passed, including delayed ownership and mismatched tickets.')
+    month_boundary(mod)
+
+
+def month_boundary(mod):
+    """Exercise the actual .6 cleanup independently of AI budget eligibility."""
+    pulse, = [body for k,body,_ in statements(mod/'events','sihai.txt')
+              if k=='country_event' and named(body,'id')=='sihaiwater.6']
+    active, = [v for k,v,_ in named(pulse,'immediate') if k=='else_if' and named(v,'sh_role65_review')=='yes']
+    clear, = [v for k,v,_ in active if k=='if' and named(v,'sh232_clear')=='yes']
+    need([k for k,_,_ in clear]==['limit','sh232_clear'],'Month-end cannot extend the original bid')
+    site = 'event_target:sh232_site@root'
+    flags = {'sh232_selected','sh_aim31_edge'}
+    country = dict(is_variable_set='sh232_a',sh232_witness='no',sh232_ticket='yes',
+                   exists={site},has_country_flag=flags,sh_direction41_single='yes')
+    neighbor = dict(is_owned_by='root',exists={'starbase'},starbase=dict(is_controlled_by='root'))
+    danger = dict(who='root',safety_buffer='yes',value=0)
+    star = dict(has_star_flag={'sh244_selected@root','sh_chart28_mine@root'},
+                is_owned_by='root',is_in_sensor_range_of_country='root',is_surveyed=dict(who='root',status='yes'),
+                has_access_fleet='root',hostile_military_power=danger,any_neighbor_system=[neighbor])
+    def revoked(place=star, **changes):
+        return holds(named(clear,'limit'),{**country,site:place,**changes})
+    need(not revoked() and not revoked(place={},sh232_witness='yes'),
+         'Crossing month-end lost a valid new post or an ordinary unowned prospect')
+    bad_country = [dict(sh232_ticket='no'),dict(exists=set()),dict(sh_direction41_single='no'),
+                   dict(has_country_flag={'sh232_selected'}),dict(has_country_flag={'sh_aim31_edge','sh_n71_hearing'})]
+    bad_site = [dict(has_star_flag={'sh_chart28_mine@root'}),dict(has_star_flag={'sh244_selected@root'}),
+                dict(has_star_flag={'sh244_selected@other','sh_chart28_mine@root'}),dict(is_owned_by='other'),
+                dict(is_in_sensor_range_of_country='other'),dict(is_surveyed=dict(who='root',status='no')),
+                dict(has_access_fleet='other'),dict(hostile_military_power=dict(danger,value=1)),
+                dict(any_neighbor_system=[]),dict(any_neighbor_system=[dict(neighbor,starbase=dict(is_controlled_by='other'))])]
+    need(all(revoked(**bad) for bad in bad_country) and all(revoked(dict(star,**bad)) for bad in bad_site),
+         'Expired, unrelated, inaccessible or invalid ticket survived month-end')
+    print(f'{2+len(bad_country)+len(bad_site)} monthly outpost cleanup checks passed.')
 
 
 def check(generated, stellar):
@@ -146,6 +247,8 @@ def check(generated, stellar):
     for key, value, _ in extra:
         if key in ('factor','sh239_funded'):
             continue
+        if key == 'NAND':
+            return not all(map(test, value))
         if key == 'NOR':
             for kind, flag, _ in value:
                 case(False, **{kind:facts[kind] | {flag}})

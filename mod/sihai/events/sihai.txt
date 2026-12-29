@@ -10,7 +10,6 @@ country_event = {
         set_country_flag = sh_start
         set_country_flag = sh_campaign_028
         sh_d35_init = yes
-        if = { limit = { years_passed < 1 } sh234_survey_next = yes }
         if = { limit = { has_paragon_dlc = yes years_passed < 1 } set_country_flag = sh_council69_seen }
         # We can account for all subsequent launches from game start.
         # Existing saves instead begin observing through .290.
@@ -323,7 +322,6 @@ country_event = {
         }
         else_if = {
             limit = { sh_active = yes }
-            sh234_survey_next = yes
             # Retire only in-flight construction observations on handoff.
             # Keep the project cooldown so stale timers cannot score a new site.
             # Planet .232 still owns site cleanup even after sh_dev_stop.
@@ -351,7 +349,31 @@ country_event = {
                 limit = {
                     is_variable_set = sh232_a
                     OR = {
-                        sh232_witness = no
+                        # A completed outpost is no longer an unowned
+                        # candidate. Preserve only the exact ticket between
+                        # .243 and .244. Do not renew or reopen the bid.
+                        AND = {
+                            sh232_witness = no
+                            NAND = {
+                                has_country_flag = sh232_selected
+                                sh232_ticket = yes
+                                exists = event_target:sh232_site@root
+                                event_target:sh232_site@root = {
+                                    has_star_flag = sh244_selected@root
+                                    has_star_flag = sh_chart28_mine@root
+                                    is_owned_by = root
+                                    is_in_sensor_range_of_country = root
+                                    is_surveyed = { who = root status = yes }
+                                    has_access_fleet = root
+                                    NOT = { hostile_military_power = { who = root safety_buffer = yes value > 0 } }
+                                    any_neighbor_system = {
+                                        is_owned_by = root
+                                        exists = starbase
+                                        starbase = { is_controlled_by = root }
+                                    }
+                                }
+                            }
+                        }
                         NOR = { has_country_flag = sh_n71_hearing has_country_flag = sh232_selected }
                         AND = {
                             has_country_flag = sh232_selected

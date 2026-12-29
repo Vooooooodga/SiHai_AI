@@ -15,6 +15,22 @@ country_event = {
         NOT = { has_country_flag = sh_consult39_rest }
     }
     immediate = {
+        # The annual context can predate our survey. Admit a fresh route
+        # at this scheduled hearing, without renewing a live route, the
+        # surveyed star or any pending spending decision.
+        if = {
+            limit = {
+                has_country_flag = sh_chart28_lead
+                timed_flag_days_left = { flag = sh_chart28_lead value > 230 }
+                NOR = {
+                    has_country_flag = sh_chart28_route
+                    has_country_flag = sh232_live
+                    has_country_flag = sh_input74_wait
+                }
+                sh_settle_outpost_cost = yes
+            }
+            sh_chart28_reconsider = yes
+        }
         sh_civil71_plan = yes
         # Local hearing only. No re-roll if a chosen proposal is vetoed.
         if = {

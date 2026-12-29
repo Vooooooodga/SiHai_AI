@@ -229,13 +229,22 @@ STATION_HOOKS = ('on_building_mining_station', 'on_building_research_station')
 
 
 def check_outpost_scope(rows):
-    # 4.6.2 lists a country, but RC42 received a planet. Neither type
-    # is reliable. Bind outpost receipts to the completed ship's owner.
-    for key, value, place in rows:
-        if re.search(r'\b(?:from)+\b', key+' '+(value if isinstance(value,str) else ''), re.I):
-            raise ValueError('Unreliable outpost FROM at '+str(place))
-        if isinstance(value,list):
-            check_outpost_scope(value)
+    # The callback's FROM is unreliable. Only allow assignment of a new
+    # FROM, under the original owner, from the callback ship's system.
+    def scan(body, path=()):
+        for key, value, place in body:
+            if path==('immediate','if','owner') and key=='country_event':
+                if named(value,'id')!='sihaiwater.244' or named(value,'days')!='1':
+                    raise ValueError('Unexpected outpost confirmation at '+str(place))
+            if path==('immediate','if','owner','country_event','scopes') and key=='from' and value=='root.solar_system':
+                yield place
+                continue
+            if re.search(r'\b(?:from)+\b', key+' '+(value if isinstance(value,str) else ''), re.I):
+                raise ValueError('Unreliable outpost FROM at '+str(place))
+            if isinstance(value,list):
+                yield from scan(value,path+(key,))
+    if len(list(scan(rows)))!=1:
+        raise ValueError('Need one outpost confirmation bound to builder and actual system')
 
 
 def station_sources(base):
@@ -803,7 +812,7 @@ def check_delegation(folder):
     print('Checked',len(retired),'retired callbacks and local execution boundary.')
 
 
-def check_scopes(mod, docs, base, profile=None, collection=None):
+def check_scopes(mod, docs, base, profile=None, collection=None, *, observer=False):
     check_delegation(mod)
     if collection:
         check_delegation(collection)
@@ -1369,28 +1378,32 @@ def check_scopes(mod, docs, base, profile=None, collection=None):
         # The core-only walk cannot see the flattened Stellar adapter.
         # Verify actual consumers, never infer one from the generator.
         folder=collection/'common'
-        # The survey action only exists after local assembly. A planet
-        # action receives the ship's fleet as FROM, including for ai.weight.
-        actions = list(statements(folder/'scripted_actions', 'sihai_survey234.txt'))
-        if len(actions) != 1 or actions[0][0] != 'sh234_survey':
-            raise ValueError('Missing or duplicate science survey action')
-        action = actions[0][1]
-        ai = named(action, 'ai')
-        if (named(action, 'user_scope') != 'fleet' or named(action, 'scope') != 'planet'
-                or named(action, 'specific_behavior') != 'scripted_survey_order'
-                or not ai or named(ai, 'ai_minister') != 'interior'
-                or named(ai, 'max_jumps') != '2'):
-            raise ValueError('Review survey command scope and reach')
-        for body, branch, root in ((action, 'possible', ('planet', 'fleet')),
-                                   (ai, 'weight', ('planet', 'fleet')),
-                                   (action, 'button_visible', ('fleet',)),
-                                   (action, 'button_clickable', ('fleet',))):
-            section = named(body, branch)
-            if not section:
-                raise ValueError('Missing survey action check '+branch)
-            check_role(section, 'condition')
-            walk(section, root[:1], root, {}, 'sh234_survey', branch)
-        print('Checked survey action target, fleet, AI weight and button conditions.')
+        # In both the collection and the isolated profiles, survey evidence
+        # comes from ordinary completion. No ship-specific proposal can run.
+        effect=read(folder/'scripted_effects/sihai_survey.txt')
+        receipts=read(collection/'events/sihai_survey.txt')
+        pulse=read(collection/'events/sihai.txt')
+        hulls=read(folder/'ship_sizes/00_ship_sizes.txt')
+        if ((folder/'scripted_actions/sihai_survey234.txt').exists()
+                or 'sh234_survey' in hulls
+                or any(tag in effect+receipts+pulse for tag in
+                       ('sh234_search','sh234_scout','sh234_chosen','sh234_survey_next'))
+                or 'sh234_charted = yes' not in receipts or 'flag = sh_chart28_mine@root' not in receipts):
+            raise ValueError('Survey action still active or ordinary chart receipt missing')
+        start=read(collection/'events/sihai_start.txt')
+        arm=re.findall(r'SIHAI233 RUN ([1-9][0-9]{15}) ((?:survey-)?(?:control|once))"',start)
+        if arm:
+            run=arm[0][0]
+            slots=re.findall(r'SIHAI243 ACTOR '+run+r' ([0-9a-v]) ',effect)
+            if (not observer or len(arm)!=1 or 'sh243_open' not in start
+                    or slots!=list('0123456789abcdefghijklmnopqrstuv')
+                    or pulse.count('sh243_observe = yes')!=2
+                    or effect.count('sh243_sample = { PAIR = ')!=32):
+                raise ValueError('Incomplete or misplaced local observation')
+            print('Checked local frontier observer and country slots.')
+        elif 'sh243_' in effect+receipts+pulse+start:
+            raise ValueError('Unexpected local frontier instrumentation')
+        print('Checked ordinary survey completion without an additional ship instruction.')
         plan=folder/'scripted_triggers/sihai_plan.txt'
         from prepare_war94 import check_viable, _viable_rule
         from prepare_stellar90 import naval_inputs, NAVAL_PLAN, NAVAL_PEACE, NAVAL_TREND
@@ -1908,7 +1921,7 @@ def main():
             observer_sources(opt.mod, opt.collection, opt.observer, mod)
             failed = depth_check(mod, opt.game/'common', 'scripted_triggers')
             failed = depth_check(mod, opt.game/'common', 'scripted_effects') or failed
-            failed = check_scopes(mod, opt.docs, opt.game/'common', collection=opt.observer) or failed
+            failed = check_scopes(mod, opt.docs, opt.game/'common', collection=opt.observer, observer=True) or failed
             print('Observer source checks only. No engine execution or guarantee of live object validity.')
             return int(failed)
     failed=depth_check(opt.mod,opt.game/'common','scripted_triggers')

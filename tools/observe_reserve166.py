@@ -1,4 +1,4 @@
-"""Reserve stock snapshots and STOP witnesses for the isolated RC42 observer."""
+"""Reserve stock snapshots and STOP witnesses for the isolated RC43 observer."""
 import re
 from textwrap import indent
 
@@ -691,7 +691,7 @@ def trace_push_delivery(mod, start):
 
 def instrument(mod):
     start = read(mod, 'events/sihai_start.txt')
-    if 'SIHAI COLLECTION 1.1.0 RC42"' not in start:
+    if 'SIHAI COLLECTION 1.1.0 RC43"' not in start:
         return
     name = 'events/sihai_reserve166.txt'
     need(mod.name == 'sihai_collection_462' and not mod.is_symlink()

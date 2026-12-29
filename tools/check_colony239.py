@@ -36,8 +36,70 @@ class ColonyAttribution(unittest.TestCase):
             self.assertIn(label,text)
 
     def test_full(self):
-        self.check(self.rows,'仅靠适居入选 1','同票提案 1','国家选中 1','获准建设 1','同星建成 1',
-                   '同日新站记录 1','出现殖民选项 1','殖民类获批 1 处','预算读取 1 个','完成 1 处')
+        self.check(self.rows,'仅靠适居入选 1','同票提案 1','国家选中 1','获准建设 1','同星建成回执 1',
+                   '同日新站记录 1','出现殖民选项 1','殖民类获批 1 处','预算读取 1 个','完成 1 处',
+                   '已记录适居机会 1 处，合格提案 1，同票选中 1，同票同星建成回执 1')
+
+    def test_chart_without_prospect_is_in_denominator_even_without_colony_events(self):
+        self.check(self.rows[:2]+self.rows[3:4], '全部可核对勘测 1 处，合格提案 0',
+                   '未见有效适居记录 1 处','未见适居记录不能证明没有宜居行星')
+        self.check(self.rows[:2]+self.rows[3:11], '适居前景勘测 0 处',
+                   '未见有效适居记录 1 处，合格提案 1，同票选中 1，同票同星建成回执 1',
+                   '普通勘测和自然建站不计为四海发令')
+
+    def test_mixed_cohorts_and_natural_construction(self):
+        rows = self.rows[:4]+[(1,'SIHAI234 CHART B / S'),(1,'SIHAI234 CHART A / T')]
+        rows += self.rows[4:12]+[(5,'SIHAI239 POST B / S'),(5,'SIHAI239 POST A / T')]
+        rows += self.rows[12:]
+        self.check(rows,'全部可核对勘测 3 处，合格提案 1，同票选中 1，同票同星建成回执 1',
+                   '未见有效适居记录 2 处，合格提案 0，同票选中 0，同票同星建成回执 0',
+                   '未提案在窗 2、过窗 0','完成 1 处')
+        # Same-day prospect for a different pair does not mark the next chart.
+        rows[2] = (1,'SIHAI238 PROSPECT only A / T')
+        self.check(rows,'未见有效适居记录 3 处，合格提案 1，同票选中 1，同票同星建成回执 1',
+                   '适居前景勘测 0','完成 0 处','格式或配对异常 1 条')
+
+    def test_chart_names_and_repeated_stars(self):
+        plain = self.rows[:2]+self.rows[3:11]
+        for day in (1,510):
+            rows = sorted(plain+[(day,plain[2][1])],key=lambda t:t[0])
+            self.check(rows,'剔除同国同星记忆重叠 2 条','全部可核对勘测 0 处，合格提案 0')
+        self.check(plain+[(511,plain[2][1])],'全部可核对勘测 2 处，合格提案 1','未提案在窗 1、过窗 0')
+        for name in ('A / T','B / S','不明帝国 / S','A / A','A / S / W','A / [From.GetName]'):
+            rows = plain[:2]+[(1,'SIHAI234 CHART '+name)]+plain[3:]
+            self.check(rows,'合格提案 0，同票选中 0，同票同星建成回执 0')
+        before = plain[:2]+plain[3:7]+[(2,plain[2][1])]+plain[7:]
+        self.check(before,'全部可核对勘测 1 处，合格提案 0')
+
+    def test_proposal_clock_and_open_windows(self):
+        for end,last,word in [(4,281,'未提案'),(8,92,'未选中'),(9,361,'未收建成回执')]:
+            for delta,expected in [(-1,'在窗 1、过窗 0'),(0,'在窗 0、过窗 1')]:
+                self.check(self.rows[:end]+[(last+delta,'SIHAI239 REVIEW A')],word+expected)
+        for delta,expected in [(278,'合格提案 1'),(279,'合格提案 0')]:
+            late = self.rows[:4]+[(day+delta,msg) for day,msg in self.rows[4:9]]
+            self.check(late,expected)
+        # With a late bid, the chart expires before the ticket does.
+        for day,expected in [(510,'未收建成回执在窗 1、过窗 0'),(511,'未收建成回执在窗 0、过窗 1')]:
+            late = self.rows[:4]+[(d+278,msg) for d,msg in self.rows[4:9]]
+            self.check(late+[(day,'SIHAI239 REVIEW A')],expected)
+            self.check(late+[(day,self.rows[10][1])],f'同票同星建成回执 {int(day<511)}')
+
+    def test_repeat_proposals_do_not_extend_an_older_selection(self):
+        again = [(day+200,msg.replace('101 ','111 ')) for day,msg in self.rows[4:9]]
+        end = [(370,'SIHAI239 REVIEW A')]
+        self.check(self.rows[:9]+again[:-1]+end,'全部可核对勘测 1 处，合格提案 1，同票选中 1',
+                   '未收建成回执在窗 0、过窗 1')
+        self.check(self.rows[:9]+again+end,'未收建成回执在窗 1、过窗 0')
+        unselected = self.rows[:8]+again[:-1]+[(204,'SIHAI239 REVIEW A')]
+        self.check(unselected,'未选中在窗 1、过窗 0')
+
+    def test_plain_charts_reject_invalid_tickets_and_mixed_runs(self):
+        plain = self.rows[:2]+self.rows[3:11]
+        for i,expected in [(5,'合格提案 0'),(7,'同票选中 0'),(9,'同票同星建成回执 0')]:
+            self.check(plain[:i]+plain[i:i+1]+plain[i:],expected)
+        for tail in [[(6,'SIHAI NATIVE RESUME 1.1.0')],[(1,'SIHAI234 CHART A / T')],
+                     [(6,self.rows[0][1])],[(6,self.rows[1][1])]]:
+            self.check(plain+tail,'未跨局')
 
     def test_domestic_review_can_defer(self):
         before = self.rows[:12]+[(6,'SIHAI239 REVIEW A'),self.rows[12]]
@@ -50,9 +112,9 @@ class ColonyAttribution(unittest.TestCase):
         rows = self.rows[:9]+self.rows[10:]
         rows[2] = (1,'SIHAI238 PROSPECT also A / S')
         rows[14] = (7,'SIHAI239 VISIT A')
-        self.check(rows,'兼有矿区或补缺 1','获准建设 0','同星建成 1','入口访问 1','预算读取 0','完成 1 处')
-        self.check(rows[:4],'未关联前哨提案 1','同星建成 0','完成 0 处')
-        self.check(rows[0:2]+rows[10:],'同星建成 0','完成 0 处','按同名链关联完成 1 条')
+        self.check(rows,'兼有矿区或补缺 1','获准建设 0','同星建成回执 1','入口访问 1','预算读取 0','完成 1 处')
+        self.check(rows[:4],'未关联前哨提案 1','同星建成回执 0','完成 0 处')
+        self.check(rows[0:2]+rows[10:],'同星建成回执 0','完成 0 处','按同名链关联完成 1 条')
 
     def test_identity_or_duplicate(self):
         for i,old,new in [(3,' / S',' / T'),(6,'-250','-125'),(8,'101','999'),
@@ -87,6 +149,58 @@ class ColonyAttribution(unittest.TestCase):
         self.check(self.rows+[(21,'SIHAI NATIVE RESUME 1.1.0')],'未跨局')
         self.check(self.rows+[(0,'SIHAI239 READ A')],'未跨局')
         self.assertEqual(report(self.rows[:2]),[])
+
+    def test_legacy_callback_gap_is_not_zero_stations(self):
+        callback = (5,'SIHAI SURVEY outpost observed in recorded system')
+        for prefix in [self.rows[:2],self.rows[:10]]:
+            rows = prefix+[callback]*40
+            self.check(rows,'匿名建站回调 40 次','POST 0 条','BUILT 0 条','建站观测覆盖异常',
+                       '实际建成数量未知','旧日志未区分初次归属检查和次日复核')
+            text = '\n'.join(report(rows))
+            for claim in ('同星建成 0','未建成在窗','建成 0 站'):
+                self.assertNotIn(claim,text)
+        # An anonymous old callback cannot prove a ticket even if a POST
+        # appears on this date for the same country.
+        self.check(self.rows[:10]+[callback]+self.rows[11:], 'POST 1 条','同票同星建成回执 0',
+                   '同日新站记录 0','完成 0 处')
+
+    def test_next_day_checks_confirm_ownership(self):
+        rows = self.rows[:10]+[(4,'SIHAI239 CHECK ready B / S'),(4,'SIHAI239 CHECK open A / S')]
+        rows += [(5,'SIHAI239 POST B / S'),self.rows[10],
+                 (5,'SIHAI SURVEY outpost observed in recorded system')]+self.rows[11:]
+        self.check(rows,'初次检查已归属 1 次、尚未归属 1 次','复核通过 2 次（其中初次未归属后确认 1 次）',
+                   '复核未通过 0 次','未唯一关联的具名复核结果 0 条','同日新站记录 1','完成 1 处')
+
+    def test_check_needs_one_next_day_receipt_per_named_pair(self):
+        check = (4,'SIHAI239 CHECK open A / S')
+        for extra,diagnosis in [
+                ([(4,'SIHAI239 CHECK ready A / S')],'重复歧义 2 次'),
+                ([(5,'SIHAI239 SKIP no_base A / S')],'重复歧义 1 次'),
+                ([self.rows[11]],'重复歧义 1 次')]:
+            rows = self.rows[:10]+[check]+extra+self.rows[10:]
+            self.check(rows,'复核通过 0 次',diagnosis,'同票同星建成回执 0','同日新站记录 0','完成 0 处')
+        for bad in [(3,check[1]),(5,check[1]),(4,'SIHAI239 CHECK open A / T'),
+                    (4,'SIHAI239 CHECK open B / S')]:
+            rows = self.rows[:9]+sorted([self.rows[9],bad])+self.rows[10:]
+            self.check(rows,'复核通过 0 次','到期缺记录 1 次','未唯一关联的具名复核结果 1 条',
+                       '同日新站记录 0','完成 0 处')
+        self.check(self.rows[:10]+[check],'待次日 1 次，到期缺记录 0 次')
+        # A ticket selected after the callback cannot claim a matched POST.
+        late = self.rows[:8]+[check,(4,self.rows[8][1])]+self.rows[9:]
+        self.check(late,'复核通过 1 次','同票同星建成回执 0','同日新站记录 0','完成 0 处')
+        self.check(self.rows[:10]+[check,self.rows[11],self.rows[10]],
+                   '复核通过 1 次','同票同星建成回执 0','同日新站记录 0')
+
+    def test_skip_reasons_and_missing_system(self):
+        reasons = ('inactive','no_base','control','no_ship','owner','system','duplicate')
+        rows = self.rows[:2]+[(1,f'SIHAI239 CHECK open A / S{i}') for i in range(8)]
+        rows += [(2,f'SIHAI239 SKIP {tag} A / S{i}') for i,tag in enumerate(reasons)]
+        rows.append((2,'SIHAI239 SKIP no_system A'))
+        self.check(rows,'复核未通过 7 次','到期缺记录 1 次','无法定位星系 1 次','控制权不符 1',
+                   '星系归属未确认 1','船主或所在星系不符 1','格式或配对异常 0 条')
+        invalid = [(2,'SIHAI239 '+tag) for tag in ('CHECK lost A / S','CHECK open A',
+                  'SKIP no_system A / S','SKIP system A','SKIP owner A / [This.GetName]')]
+        self.check(rows+invalid,'格式或配对异常 5 条','复核未通过 7 次')
 
 
 if __name__ == '__main__':

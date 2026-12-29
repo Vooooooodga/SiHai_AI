@@ -1,7 +1,7 @@
 namespace = sihaiwater
 
 # on_system_survey: ROOT country, FROM system, optional FROMFROM surveying ship (4.6.2) or fleet (stock comment).
-# Never credit a technology/intel-only map update or a different fleet.
+# Require the observing country’s own science fleet in the reported system.
 country_event = {
     id = sihaiwater.384
     hide_window = yes
@@ -70,24 +70,6 @@ country_event = {
                 }
                 set_timed_global_flag = { flag = sh_survey33_ship days = 3600 }
                 log = "SIHAI SURVEY ship fleet confirmed"
-            }
-            # Only a completed survey by an actual science ship reaches
-            # here. A different friendly ship can finish the same system.
-            if = {
-                limit = {
-                    has_country_flag = sh234_search
-                    exists = event_target:sh234_site@root
-                    from = { has_star_flag = sh234_scout@root is_same_value = event_target:sh234_site@root }
-                }
-                if = {
-                    limit = {
-                        exists = event_target:sh234_fleet@root
-                        fromfrom = { fleet = { has_fleet_flag = sh234_scout is_same_value = event_target:sh234_fleet@root } }
-                    }
-                    log = "SIHAI234 DONE assigned [This.GetName] / [From.GetName]"
-                }
-                else = { log = "SIHAI234 DONE other [This.GetName] / [From.GetName]" }
-                sh234_clear = yes
             }
             # Each star has its own lifetime. The country timer is only
             # a cheap hint. No new discovery can revoke a different bid.

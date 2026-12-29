@@ -98,38 +98,14 @@ sh234_charted = {
         sh238_prospect = yes
     }
 }
-sh234_free = {
-    is_ship_class = shipclass_science_ship
-    is_ship_size = science
-    is_owned_by = root is_controlled_by = root is_leased = no
-    exists = leader exists = solar_system
-    is_fleet_idle = yes has_auto_move_target = no
-    is_disabled = no is_in_combat = no is_system_locked = no is_mobile = yes
-}
-# Eligibility for a standing nomination. A ship in transit or already
-# surveying need not be idle. Never let a new controller inherit the bid.
+
+# Shared scope for an observer country. Does not select a ship, star or action.
 sh234_eligible = {
     sh_028_active = yes
     is_ironman = no is_difficulty > 2 is_nomadic = no is_at_war = no
     NOR = { has_country_flag = sh_defend has_country_flag = sh_military_call }
 }
-sh234_ours = {
-    has_fleet_flag = sh234_scout
-    is_ship_class = shipclass_science_ship is_ship_size = science
-    is_owned_by = root is_controlled_by = root is_leased = no
-    exists = leader is_disabled = no is_in_combat = no
-    NOT = { has_fleet_order = evade_hostiles_order }
-}
-# The star's cheap, observable conditions also apply during travel.
-# Check other surveyors and the expensive path test only at selection.
-sh234_unknown = {
-    sh_chart28_open = yes
-    is_surveyed = { who = root status = no }
-    any_neighbor_system = {
-        has_hyperlane_to = prev is_owned_by = root exists = starbase
-        starbase = { is_controlled_by = root }
-    }
-}
+
 sh_chart28_witness = {
     has_country_flag = sh_chart28_lead
     any_owned_starbase = {

@@ -26,7 +26,7 @@ def frontier(rows):
     records = defaultdict(lambda: defaultdict(list))
     reasons = defaultdict(set)
     stats = Counter()
-    bound = any(line in ('SIHAI COLLECTION 1.1.0 RC38', 'SIHAI COLLECTION 1.1.0 RC39', 'SIHAI COLLECTION 1.1.0 RC40', 'SIHAI COLLECTION 1.1.0 RC41', 'SIHAI COLLECTION 1.1.0 RC42') for _,line in rows)
+    bound = any(line in ('SIHAI COLLECTION 1.1.0 RC38', 'SIHAI COLLECTION 1.1.0 RC39', 'SIHAI COLLECTION 1.1.0 RC40', 'SIHAI COLLECTION 1.1.0 RC41', 'SIHAI COLLECTION 1.1.0 RC42', 'SIHAI COLLECTION 1.1.0 RC43') for _,line in rows)
     for i,(day,line) in enumerate(rows):
         if not line.startswith(('SIHAI230 ', 'SIHAI232 SELECT ', 'SIHAI71 ', 'SIHAI44 ', 'SIHAI39 ', 'SIHAI72 ', 'SIHAI147 ')):
             continue
@@ -162,12 +162,42 @@ def normalize_survey(line):
 
 def survey(rows):
     """The game verifies the actor/ship/star. Cross-check its event sequence."""
-    if not any(line.startswith('SIHAI234 ') for _, line in rows):
+    if not any(line.startswith(('SIHAI234 ','SIHAI242 RETRY ')) for _, line in rows):
         return []
     if (sum(line.startswith('SIHAI COLLECTION ') for _, line in rows) != 1
             or sum(line.startswith(('SIHAI START ', 'SIHAI NATIVE RESUME ')) for _,line in rows)>1
             or any(b[0] < a[0] for a, b in zip(rows, rows[1:]))):
         return ['多局或日期倒退，未跨时间线关联科研船记录。']
+    if any(line=='SIHAI COLLECTION 1.1.0 RC43' for _,line in rows):
+        # The ordinary callback records useful survey completions, not a
+        # source order. Ship nomination messages mean a mixed installation.
+        charts=changed=same=invalid=legacy=0
+        for _,line in rows:
+            if not line.startswith(('SIHAI234 ', 'SIHAI242 RETRY ')):
+                continue
+            if line.startswith('SIHAI234 CHART '):
+                if _pair(line.removeprefix('SIHAI234 CHART ')):
+                    charts+=1
+                else:
+                    invalid+=1
+            elif m:=re.fullmatch(r'SIHAI234 COMPARE (same|changed) (.+)',line):
+                fields=m[2].split(' / ')
+                if len(fields)!=3 or not all(_pair(fields[0]+' / '+name) for name in fields[1:]):
+                    invalid+=1
+                elif m[1]=='changed':
+                    changed+=1
+                else:
+                    same+=1
+            elif line.startswith(('SIHAI234 PICK ','SIHAI234 WAIT ','SIHAI234 SCAN ',
+                                  'SIHAI234 DONE ','SIHAI234 RELEASE','SIHAI242 RETRY ')):
+                legacy+=1
+            else:
+                invalid+=1
+        if legacy:
+            return [f'仍有旧派船流程的记录 {legacy} 条，请核对加载目录。本局不归因。']
+        return [f'自然完成整星勘测后，登记前哨候选 {charts} 次，格式或名称异常 {invalid} 条。'
+                f'同批多星系比较 {changed+same} 次，性格和经历改变四海内部首选 {changed} 次。'
+                '未统计全部勘测，也未据此认定实际建站位置。']
     c, pending, waits, closed, unbound = Counter(), {}, Counter(), Counter(), Counter()
     idle, repeated = {}, set()
     for day, line in rows:

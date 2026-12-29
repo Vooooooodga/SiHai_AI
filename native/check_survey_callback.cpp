@@ -1,6 +1,6 @@
 // Offline callback regression. The real survey callbacks run against
 // ordinary in-process C++ fixtures. No game or launcher is needed.
-#include "survey_choice.hpp"
+#include "local_growth.hpp"
 #include <atomic>
 #include <cstdarg>
 #include <cstdio>
@@ -46,15 +46,32 @@ template<class T> T value(const void* p, std::size_t field) {
     return result;
 }
 namespace frontier {
-constexpr char alphabet[]="0";
-struct Marks {
-    Word slots=1, seen=1, traits=0;
-    bool search=true, started=true, campaign=true, stellar=true, retired=false, danger=false;
-    unsigned geography(Word) const {return traits;}
-    unsigned posture(Word) const {return profile;}
+struct Marks : sihai::growth::Perception {
+    Word slots=1;
+    bool approved() const { return slots==1; }
 };
-Marks marks(const void* p,bool system,bool=false,bool=false) {
-    return system ? (p==&b ? Marks{1,1,3} : Marks{0,1,5}) : Marks{};
+enum Scenario {normal,unseen,tie,forbidden,expired,ambiguous,blocked,unsafe};
+Scenario scenario;
+Marks marks(const void* p,bool system) {
+    Marks m;
+    if (!system) {
+        m.slots=(scenario==expired ? 0 : scenario==ambiguous ? 3 : 1);
+        if (profile&1) m.note("shps",1,false);
+        if (profile&2) m.note("shpe",1,false);
+        if (profile&4) m.note("shpd",1,false);
+        return m;
+    }
+    if (scenario==unseen && p==&b) return m;
+    m.note("shlo",1,true);
+    m.note("shla",1,true);
+    if (scenario==forbidden) m.note("shlh",1,true);
+    if (p==&b && scenario!=tie) {
+        m.note(scenario==unsafe?"shna":"shnb",1,true);
+        m.note("shlu",1,true);
+        if (scenario==unsafe) m.note("shlr",1,true);
+    }
+    if (p==&a) m.note("shlr",2,true);  // A different country's evidence.
+    return m;
 }
 const void* resolve(int,Word id,int,int) {
     if (id==country.id) return &country;
@@ -76,6 +93,7 @@ void record(const char* format,...) {
         ranked=line.find("ranked=1")!=line.npos;
     }
 }
+#include "growth_receipt.inc"
 #include "natural_survey.inc"
 
 // Use the identical call site for calibration and all scenarios. A second
@@ -89,7 +107,10 @@ __attribute__((noinline)) Word calibratePlan(void*,const void*,void*,const void*
     layout::surveyPlanReturn=reinterpret_cast<Address>(__builtin_extract_return_addr(__builtin_return_address(0)));
     return 0;
 }
-void ordered(void*,void*,void*,Address,void*,Address) { ++calls; }
+void ordered(void*,void*,void*,Address,void*,Address) {
+    ++calls;
+    if (rows[0].score < rows[1].score) std::swap(rows[0],rows[1]);
+}
 __attribute__((noinline)) Word ordinary(void*,const void*,void*,const void*) {
     invokeRank(rows,rows+2,nullptr,2,nullptr,0);
     ++plans;
@@ -100,19 +121,22 @@ __attribute__((noinline)) Word dispatch() {
     std::atomic_signal_fence(std::memory_order_seq_cst);
     return result;
 }
-bool test(unsigned state,bool change,bool access,bool visible,bool expect) {
+bool test(frontier::Scenario scenario, unsigned state, bool change, bool access,
+          bool receipt, bool swaps=false, bool advance=true) {
+    if (advance) ++activeBatch;
     rows[0]={&a,100,1}; rows[1]={&b,85,2};
+    country.wars=scenario==frontier::blocked;
+    frontier::scenario=scenario;
     profile=state; frontierChange=change; allowed=access;
     ranked=tested=false;
     const auto oldCalls=calls, oldPlans=plans, oldPermits=permits;
     const auto result=dispatch();
-    bool moved=expect && change;
-    auto good=ranked==visible && tested==expect && result==(moved?44u:22u) &&
-         rows[0].token==(moved?2u:1u) && rows[1].token==(moved?1u:2u) &&
-         oldCalls+1==calls && oldPlans+1==plans && !survey::current &&
-         !actions::decisionTick && permits==oldPermits+unsigned(visible && change && state==6);
-    std::printf("profile=%u change=%d allowed=%d ranked=%d tested=%d result=%u %s\n",
-                state,change,access,ranked,tested,result,good?"ok":"FAIL");
+    auto good=ranked==receipt && tested==receipt && result==(swaps?44u:22u) &&
+         rows[0].token==(swaps?2u:1u) && rows[1].token==(swaps?1u:2u) &&
+         oldCalls+unsigned(!(change && receipt))==calls && oldPlans+1==plans && !survey::current &&
+         !actions::decisionTick && permits==oldPermits+unsigned(change && (receipt || !access));
+    std::printf("case=%u profile=%u change=%d allowed=%d tested=%d result=%u %s\n",
+                unsigned(scenario),state,change,access,tested,result,good?"ok":"FAIL");
     return good;
 }
 }
@@ -128,14 +152,21 @@ int main() {
     survey::stockRank=ordered;
     survey::stockPlan=ordinary;
     ++layout::surveySortReturn;
-    bool ok=test(6,true,true,false,false);
+    using namespace frontier;
+    bool ok=test(normal,6,true,true,false);
     --layout::surveySortReturn;
-    ok &= test(2,true,true,true,false);
-    ok &= test(6,false,false,true,true);
+    ok &= test(normal,6,false,true,true);
+    ok &= test(normal,6,false,true,false,false,false); // same observer and tick
+    ok &= test(tie,1,false,true,true);
+    for (auto s : {unseen,tie,forbidden,expired,ambiguous,blocked})
+        ok &= test(s,6,true,true,false);
+    ok &= test(normal,6,true,false,false);
     claimed.clear();
-    ok &= test(6,true,false,true,false);
+    ok &= test(normal,6,true,true,true,true);
+    ok &= test(normal,6,true,true,false);
     claimed.clear();
-    ok &= test(6,true,true,true,true);
-    ok &= test(6,true,true,false,false);
+    ok &= test(unsafe,5,true,true,true,false);
+    claimed.clear();
+    ok &= test(unsafe,2,true,true,true,true);
     return ok ? 0 : 1;
 }

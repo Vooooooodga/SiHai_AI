@@ -1,4 +1,4 @@
-"""核对 RC40 至 RC42 隔离新局的科研船提名、原版排序、实际首选与待办。只读两份日志。"""
+"""核对 RC40 至 RC43 隔离新局的科研船提名、原版排序、实际首选与待办。只读两份日志。"""
 from argparse import ArgumentParser
 from collections import Counter
 from pathlib import Path
@@ -128,7 +128,10 @@ def analyze(game, plugin):
 
 def compare(rows, events):
     version = one([s for _,s in rows if s.startswith('SIHAI COLLECTION ')],'合集标记')
-    need(re.fullmatch(r'SIHAI COLLECTION 1\.1\.0 RC4[012]',version), '需要 RC40 至 RC42 合集新局')
+    need(re.fullmatch(r'SIHAI COLLECTION 1\.1\.0 RC4[0123]',version), '需要 RC40 至 RC43 合集新局')
+    if version.endswith('RC43'):
+        from read_growth243 import compare as growth
+        return growth(rows, events)
     current = version.endswith('RC42')
     skips = SKIP | {'local_tie','other_local','missing_map'} if current else SKIP
     run, mode = one([m.groups() for _,s in rows if (m := RUN.fullmatch(s))], '勘测试验')

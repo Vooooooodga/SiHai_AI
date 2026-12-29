@@ -458,9 +458,9 @@ def main():
     try:
         header,rows,withdrawals = read_campaign(args.log)
         days = args.bid_days
-        if any(re.fullmatch(r'SIHAI COLLECTION 1\.1\.0 RC(?:1[6789]|[23][0-9]|4[012])',s) for _,s in rows):
+        if any(re.fullmatch(r'SIHAI COLLECTION 1\.1\.0 RC(?:1[6789]|[23][0-9]|4[0123])',s) for _,s in rows):
             if days not in (None,240):
-                raise ValueError('RC16 至 RC42 的普通调查提名期限为 240 天')
+                raise ValueError('RC16 至 RC43 的普通调查提名期限为 240 天')
             days = 240
         print(*header,sep='\n')
         checks = scenario_report(rows, args.log if args.design_errors else None)

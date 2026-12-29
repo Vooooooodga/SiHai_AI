@@ -10,6 +10,32 @@ HEADER = re.compile(r'(?m)^([a-zA-Z_]\w*)\s*=\s*\{')
 LOG_SCOPE = re.compile(r'\blog\s*=\s*"[^"\n]*(?<!\\\\)\[\w+\.\w+\]')
 # Project margin for vanilla/external triggers that this check cannot count.
 MAX_DEPTH = 8
+PARAM = re.compile(r'\$(\w+)(\|[^$\n]*)?\$')
+TEMPLATE = re.compile(PARAM.pattern + r'|\[\[(!?)(\w+)\]|[\[\]]')
+ARGUMENT = re.compile(
+    r'(\w+)\s*=\s*'
+    r'(?:@\\?\[[^\[\]{}\n=]+\]|(?!@\\?\[)[^\s{}=]+)(?=\s|$)')
+
+
+def call_signature(body):
+    """Preserve exact spelling. Only defaulted and guarded uses may be omitted."""
+    required, optional, guards = set(), set(), []
+    for m in TEMPLATE.finditer(body):
+        if m[1]:
+            if m[2] or m[1] in guards:  # $NAME|default$ or [[NAME] ... $NAME$ ...]
+                optional.add(m[1])
+            else:
+                required.add(m[1])
+        elif m[4]:
+            # [[!name] ...] declares an optional switch too, but its body
+            # is expanded in the absence of name, not protected by name.
+            optional.add(m[4])
+            guards.append(None if m[3] else m[4])
+        elif m[0] == '[':
+            guards.append(None)
+        elif guards:
+            guards.pop()
+    return required, optional - required
 
 
 def definitions(folder):
@@ -34,13 +60,13 @@ def definitions(folder):
 
 def check_calls(root, definitions):
     """Check literal argument names, including calls nested in budget conditions."""
-    signature = {key: set(re.findall(r'\$([A-Z_0-9]+)\$', body))
-                 for key, (_, body) in definitions.items()}
+    signature = {key: call_signature(body) for key, (_, body) in definitions.items()}
     token = re.compile(r'(?:(\b[\w.@$]+)\s*=\s*)?(\{|\})')
-    argument = re.compile(r'([A-Z_0-9]+)\s*=\s*([^\s{}]+)')
     sites = 0
     for path in sorted(root.rglob("*.txt")):
-        code = TEXT.sub(lambda m: ' ' * len(m[0]), path.read_text(encoding="utf-8-sig"))
+        # Preserve quoted values as one opaque literal, and preserve line numbers.
+        code = TEXT.sub(lambda m: re.sub(r'[^\n]', ' ' if m[0][0] == '#' else '~', m[0]),
+                        path.read_text(encoding="utf-8-sig"))
         stack = []
         for match in token.finditer(code):
             if match[2] == '{':
@@ -52,18 +78,25 @@ def check_calls(root, definitions):
             if not stack or key not in signature:
                 continue
             body = code[start:match.start()]
-            keys = [key for key, _ in argument.findall(body)]
+            required, optional = signature[key]
+            keys = ARGUMENT.findall(body)
+            residual = ARGUMENT.sub('', body).strip()
             sites += 1
-            if (len(set(keys)) != len(keys) or set(keys) != signature[key]
-                    or argument.sub('', body).strip()):
+            if (len(set(keys)) != len(keys) or not required <= set(keys) <= required | optional
+                    or residual):
                 line = 1 + code.count('\n', 0, start)
-                raise ValueError(f"{path}:{line} {key} expects {sorted(signature[key])}, got {keys}")
+                detail = f", malformed {residual[:100]!r}" if residual else ""
+                raise ValueError(f"{path}:{line} {key} expects {sorted(required)}, "
+                                 f"optional {sorted(optional)}, got {keys}{detail}")
         if stack:
             raise ValueError(f"Unclosed brace in {path}")
-        for key in re.findall(r'\b(\w+)\s*=\s*(?:yes|no)\b', code):
+        for call in re.finditer(r'\b(\w+)\s*=\s*(?:yes|no)\b', code):
+            key = call[1]
             if key in signature:
-                if signature[key]:
-                    raise ValueError(f"Missing arguments for {key} in {path}")
+                required, _ = signature[key]
+                if required:
+                    line = 1 + code.count('\n', 0, call.start())
+                    raise ValueError(f"{path}:{line} Missing arguments {sorted(required)} for {key}")
                 sites += 1
     print(f"{sites} calls to local triggers and effects checked")
 
@@ -80,7 +113,7 @@ def check(root):
     # a numeric block coincided with an "Invalid scripted effect: 75"
     # report. This is not a claim about which syntax vanilla permits.
     mixed = [name for name, (code, body) in effects.items()
-             if re.search(r'\$[A-Z_0-9]+\$', body) and re.search(r'\brandom_list\s*=\s*\{', code)]
+             if PARAM.search(body) and re.search(r'\brandom_list\s*=\s*\{', code)]
     calls = {name: sorted(set(re.findall(r'\b(\w+)\s*=\s*(?:yes\b|no\b|\{)', code))
                           & triggers.keys()) for name, (code, _) in triggers.items()}
     visiting = set()

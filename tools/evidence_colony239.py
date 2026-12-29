@@ -1,4 +1,4 @@
-"""Follow an observed colony prospect through ONE new game. No orders inferred."""
+"""Follow surveyed sites and colony prospects through ONE new game. No orders inferred."""
 from collections import Counter, defaultdict
 import re
 
@@ -8,8 +8,17 @@ else:
     from evidence_borders import _BID, _BUILT, _SELECT, _VOTE
 
 
-_OBS = re.compile(r'SIHAI(?:234 (CHART)|238 PROSPECT (only|also)|239 (POST|OPTION|BID|LAND|SETTLED|READ|VISIT|REVIEW)) (.+)')
+_OBS = re.compile(r'SIHAI(?:234 (CHART)|238 PROSPECT (only|also)|239 (POST|OPTION|BID|LAND|SETTLED|READ|VISIT|REVIEW|'
+                  r'CHECK (?:ready|open)|SKIP (?:inactive|no_base|control|no_ship|owner|system|duplicate|no_system))) (.+)')
+_OUTPOST = 'SIHAI SURVEY outpost observed in recorded system'
+_FAILURES = {'inactive':'未启用', 'no_base':'未找到星站', 'control':'控制权不符',
+             'no_ship':'未找到星站舰船', 'owner':'船主或所在星系不符',
+             'system':'星系归属未确认', 'duplicate':'重复'}
 _PRIORITY = {'SIHAI SETTLE colony priority', 'SIHAI SETTLEcolony$ priority'}
+_CHART_LIFE = 510
+_BID_WINDOW = _CHART_LIFE-230  # sh229_site_post requires strictly more than 230 days left.
+_PICK_WINDOW = 90
+_BUILD_WINDOW = 359
 
 
 def _events(rows):
@@ -21,13 +30,17 @@ def _events(rows):
     for i,(day,msg) in enumerate(rows):
         if msg in _PRIORITY:
             priority[day] = i
+        elif msg==_OUTPOST:
+            counts['callback'] += 1
         elif msg.startswith(('SIHAI234 CHART', 'SIHAI238 ', 'SIHAI239 ')):
+            if msg.startswith(('SIHAI239 CHECK','SIHAI239 SKIP')):
+                counts['deferred'] += 1
             m = _OBS.fullmatch(msg)
             if not m:
                 counts['invalid'] += 1
                 continue
             tag, names = m[1] or m[2] or m[3], tuple(m[4].split(' / '))
-            size = 1 if tag in ('READ','VISIT','REVIEW') else 3 if tag in ('OPTION','BID','LAND','SETTLED') else 2
+            size = 1 if tag in ('READ','VISIT','REVIEW','SKIP no_system') else 3 if tag in ('OPTION','BID','LAND','SETTLED') else 2
             if (len(names)!=size or names[0] in names[1:] or
                     any(not name or name!=name.strip() or name in ('不明帝国','Unknown Empire','<gone>')
                         or re.search(r'[\[\]=\x00-\x1f]',name) for name in names)):
@@ -44,10 +57,65 @@ def _events(rows):
             for label, pattern in (('bid',_BID),('select',_SELECT),('built',_BUILT)):
                 if hit := pattern.fullmatch(msg):
                     ballots[hit[1]][label].append((i,hit))
+                    counts[label] += 1
                     break
             else:
                 counts['invalid'] += 1
     return events, ballots, counts
+
+
+def _station_receipts(events, counts, dates):
+    """Legacy observations have no actor. Never assign one to a POST by date."""
+    notes = [f"已登记星系的匿名建站回调 {counts['callback']} 次，具名归属回执 POST {counts['POST']} 条，"
+             f"带票建成记录 BUILT {counts['built']} 条。三者范围不同，不能相加或用匿名回调认定具体站点。"]
+    if counts['callback'] and not counts['POST']:
+        notes.append("建站观测覆盖异常。已有建站回调，但未取得有效的星站归属回执，实际建成数量未知。")
+    if not counts['deferred']:
+        if counts['callback']:
+            notes.append("旧日志未区分初次归属检查和次日复核，无法追溯缺失原因。")
+        return None,notes
+
+    # Only the two named fields can link a next-day result. A missing
+    # system has no pair and cannot close an arbitrary country's CHECK.
+    checks, outcomes = defaultdict(list), defaultdict(list)
+    for tag in ('CHECK ready','CHECK open','POST',*('SKIP '+reason for reason in _FAILURES)):
+        initial = tag.startswith('CHECK ')
+        for pair, indices in events[tag].items():
+            for i in indices:
+                if initial:
+                    checks[pair,dates[i]+1].append((tag,i))
+                else:
+                    outcomes[pair,dates[i]].append((tag,i))
+    linked = {}
+    stats = Counter()
+    for key, starts in checks.items():
+        results = outcomes.get(key,())
+        if len(starts)!=1 or len(results)>1:
+            stats['ambiguous'] += len(starts)
+        elif not results:
+            stats['pending' if dates[-1]<key[1] else 'missing'] += 1
+        else:
+            tag,j = results[0]
+            if tag=='POST':
+                first_tag,first_index = starts[0]
+                linked[j] = first_index
+                stats['recovered'] += first_tag=='CHECK open'
+            else:
+                stats['failed'] += 1
+    unmatched = sum(map(len,outcomes.values()))-len(linked)-stats['failed']
+    reasons = '、'.join(f"{label} {counts['SKIP '+reason]}" for reason,label in _FAILURES.items()
+                       if counts['SKIP '+reason])
+    notes.extend([
+        f"初次检查已归属 {counts['CHECK ready']} 次、尚未归属 {counts['CHECK open']} 次。"
+        f"同国同星次日复核通过 {len(linked)} 次（其中初次未归属后确认 {stats['recovered']} 次），"
+        f"复核未通过 {stats['failed']} 次，待次日 {stats['pending']} 次，到期缺记录 {stats['missing']} 次，"
+        f"重名或重复歧义 {stats['ambiguous']} 次。",
+        f"具名跳过记录按原始行计，{reasons or '无'}。另有无法定位星系 {counts['SKIP no_system']} 次，"
+        f"未唯一关联的具名复核结果 {unmatched} 条。"
+    ])
+    if stats['missing'] or stats['ambiguous'] or unmatched or counts['SKIP no_system'] or stats['failed']:
+        notes.append("部分星站未确认归属或无法唯一关联，缺回执不能判定为未建成。")
+    return linked,notes
 
 
 def _named(seq, dates):
@@ -65,22 +133,48 @@ def _named(seq, dates):
     if len(seq['select'])!=1:
         return
     j,pick = seq['select'][0]
-    if not c < j or dates[j]-dates[i]>=90 or pick.group(2,3)!=bid.group(3,4):
+    if not c < j or dates[j]-dates[i]>=_PICK_WINDOW or pick.group(2,3)!=bid.group(3,4):
         return
     yield 'selected', j, bid.group(3,4)
     if len(seq['44 ENACT site'])==1:
         k = seq['44 ENACT site'][0]
-        if j<k and dates[k]-dates[i]<359 and all(k<u for u,_ in seq['built']):
+        if j<k and dates[k]-dates[i]<_BUILD_WINDOW and all(k<u for u,_ in seq['built']):
             yield 'approved', k, bid.group(3,4)
     if len(seq['built'])==1:
         k,built = seq['built'][0]
-        if j<k and dates[k]-dates[i]<359 and built.group(2,3)==bid.group(3,4):
+        if j<k and dates[k]-dates[i]<_BUILD_WINDOW and built.group(2,3)==bid.group(3,4):
             yield 'built', k, bid.group(3,4)
+
+
+def _chart_report(sites, prospects, progress, dates, recorded):
+    """One denominator per cohort. Keep unfinished windows out of expired counts."""
+    def group(label, cohort):
+        proposals = cohort & progress['bid']
+        selected = cohort & progress['selected']
+        built = cohort & progress['built']
+        fresh = sum(dates[-1]-dates[c]<_BID_WINDOW for c in cohort-proposals)
+        picking = len((proposals-selected) & progress['can_select'])
+        building = len((selected-built) & progress['can_build'])
+        return (f"{label} {len(cohort)} 处，合格提案 {len(proposals)}，同票选中 {len(selected)}，同票同星建成回执 {len(built)}。"
+                f"未提案在窗 {fresh}、过窗 {len(cohort-proposals)-fresh}，"
+                f"未选中在窗 {picking}、过窗 {len(proposals-selected)-picking}，"
+                f"未收建成回执在窗 {building}、过窗 {len(selected-built)-building}。")
+
+    return [
+        f"具名勘测登记 {recorded} 条，剔除同国同星记忆重叠 {recorded-len(sites)} 条。"
+        "未见适居记录不能证明没有宜居行星。普通勘测和自然建站不计为四海发令。",
+        group('全部可核对勘测',sites),
+        group('已记录适居机会',prospects),
+        group('未见有效适居记录',sites-prospects),
+        f"截至最后一条四海记录，提案距勘测须不足 {_BID_WINDOW} 天，选中距同票提案不足 {_PICK_WINDOW} 天，"
+        f"建成距同票提案不足 {_BUILD_WINDOW} 天且距勘测不足 {_CHART_LIFE} 天。按每处最远进度分组，"
+        "同阶段任一合格票仍有效即为在窗。"
+    ]
 
 
 def report(rows):
     """Counts are per prospect, per domestic funding window, or raw event, never mixed."""
-    if not any(s.startswith(('SIHAI238 ','SIHAI239 ')) for _,s in rows):
+    if not any(s==_OUTPOST or s.startswith(('SIHAI234 CHART','SIHAI238 ','SIHAI239 ')) for _,s in rows):
         return []
     starts = [s for _,s in rows if s.startswith(('SIHAI START ','SIHAI NATIVE RESUME ','SIHAI COLLECTION '))]
     dates = [day for day,_ in rows]
@@ -89,6 +183,7 @@ def report(rows):
             or int(starts[1].split('RC')[1])<41 or any(x>y for x,y in zip(dates,dates[1:]))):
         return ['殖民前景需单一 RC41 及以后新局，未跨局、读档或日期倒退关联。']
     events, ballots, count = _events(rows)
+    confirmed, station_report = _station_receipts(events,count,dates)
 
     def recent(indices, end, span):
         matches = [i for i in indices if i<end and dates[end]-dates[i]<span]
@@ -104,13 +199,17 @@ def report(rows):
                     joined[prior].append(i)
         return ((a,bs[0]) for a,bs in joined.items() if len(bs)==1)
 
+    # Repeated names within the life of the same country's star flag
+    # cannot establish a unique survey, even if only one had a prospect.
+    sites = {i for series in events['CHART'].values() for k,i in enumerate(series)
+             if (not k or dates[i]-dates[series[k-1]]>=_CHART_LIFE)
+             and (k+1==len(series) or dates[series[k+1]]-dates[i]>=_CHART_LIFE)}
     charts, progress = {}, defaultdict(set)
     for tag in ('only','also'):
         for pair, series in events[tag].items():
             for i in series:
                 history = events['CHART'][pair]
-                if (i+1 not in history or dates[i+1]!=dates[i] or
-                        sum(abs(dates[i]-dates[j])<510 for j in history)!=1):
+                if i+1 not in history or i+1 not in sites or dates[i+1]!=dates[i]:
                     count['invalid'] += 1
                     continue
                 charts[i+1] = tag
@@ -121,17 +220,29 @@ def report(rows):
         chart = None
         for stage,i,pair in _named(seq,dates):
             if stage == 'bid':
-                chart = recent(events['CHART'][pair],i,510)
-                if chart not in charts or dates[i]-dates[chart]>=280:
+                chart = recent(events['CHART'][pair],i,_CHART_LIFE)
+                if chart not in sites or dates[i]-dates[chart]>=_BID_WINDOW:
                     break
-            if dates[i]-dates[chart]>=510:
+                bid_day = dates[i]
+                if dates[-1]-bid_day<_PICK_WINDOW:
+                    progress['can_select'].add(chart)
+            if dates[i]-dates[chart]>=_CHART_LIFE:
                 break
-            progress[stage].add(chart)
+            if stage=='selected':
+                selected_at = i
+                if dates[-1]<min(bid_day+_BUILD_WINDOW,dates[chart]+_CHART_LIFE):
+                    progress['can_build'].add(chart)
             if stage=='built':
                 # POST is emitted for ordinary game construction too.
                 same_day = [p for p in events['POST'][pair] if i<p and dates[i]==dates[p]]
-                if len(same_day)==1:
+                # Deferred receipts must follow a unique CHECK that already
+                # had the matching ticket. A later selection cannot claim it.
+                if confirmed is not None and (len(same_day)!=1 or confirmed.get(same_day[0],-1)<=selected_at):
+                    count['invalid'] += 1
+                    break
+                if len(same_day)==1 and chart in charts:
                     posts[same_day[0]].append(chart)
+            progress[stage].add(chart)
     links = {p:c[0] for p,c in posts.items() if len(c)==1}
     progress['post'].update(links.values())
 
@@ -141,7 +252,7 @@ def report(rows):
     for world, series in events['OPTION'].items():
         for i in series:
             p = recent(events['POST'][world[:2]],i,1080)
-            if p is not None:
+            if p is not None and (confirmed is None or p in confirmed):
                 eligible[i] = p
                 if p in links:
                     progress['option'].add(links[p])
@@ -178,12 +289,13 @@ def report(rows):
             if landed[land] in links:
                 progress['settled'].add(links[landed[land]])
 
-    n = Counter({key:len(items) for key,items in progress.items()})
+    prospects = set(charts)
+    n = Counter({key:len(items & prospects) for key,items in progress.items()})
     only = sum(tag=='only' for tag in charts.values())
-    return [
+    return station_report + _chart_report(sites,prospects,progress,dates,count['CHART']) + [
         f"适居前景勘测 {len(charts)} 处，其中仅靠适居入选 {only} 处，兼有矿区或补缺 {len(charts)-only} 处。"
         f"未关联前哨提案 {len(charts)-n['bid']} 处，同票提案 {n['bid']}，国家选中 {n['selected']}，"
-        f"获准建设 {n['approved']}，同星建成 {n['built']}，同日新站记录 {n['post']}。审批与建成分开核对。",
+        f"获准建设 {n['approved']}，同星建成回执 {n['built']}，同日新站记录 {n['post']}。审批与建成分开核对。",
         f"沿同国同星新站，出现殖民选项 {n['option']} 处，殖民类获批 {n['bid_world']} 处，"
         f"同球开始殖民 {n['land']} 处，完成 {n['settled']} 处。每个勘测点每步至多计一次。",
         f"已立项的新站殖民优先复核 {count['REVIEW']} 次。全局新站殖民类获批 {len(valid)} 个本国窗口，110 天内有预算读取 {len(reads)} 个，"

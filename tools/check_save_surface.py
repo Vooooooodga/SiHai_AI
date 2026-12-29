@@ -126,6 +126,57 @@ def event_bodies(scripts):
             for key, body, depth in blocks(code(raw)) if not depth and (key.endswith('_event') or key == 'event')}
 
 
+def bind_outpost_owner(events, bodies, actions, text, writes, reads):
+    """Map only the historical station survey accesses carried across .243 -> .244."""
+    def direct(body, name):
+        entries = [' '.join(b.split()) for k,b,d in blocks(body) if not d and k==name]
+        return entries[0] if len(entries)==1 else ''
+
+    # Old .243 read and consumed @root.owner on the callback ship's system.
+    # The new country ROOT must be precisely that owner, and FROM that system.
+    origin = bodies.get('sihaiwater.243','')
+    callback = direct(direct(origin,'immediate'),'if')
+    require(events.get('sihaiwater.243')=='ship_event' and events.get('sihaiwater.244')=='country_event'
+            and direct(actions,'on_building_starbase_outpost')=='events = { sihaiwater.243 }'
+            and all(len(re.findall(r'\bsihaiwater\.'+n+r'\b',text))==2 for n in ('243','244'))
+            and 'exists = owner owner = { sh_028_active = yes ' in direct(origin,'trigger')
+            and direct(callback,'limit')=='exists = solar_system'
+            and direct(callback,'owner')=='country_event = { id = sihaiwater.244 days = 1 '
+                'scopes = { from = root.solar_system } }',
+            'Review outpost owner and system transfer to next-day confirmation')
+
+    # Only count the historical @owner writer if the actual station ship is
+    # owned by the same country and resides in this exact system.
+    review = direct(bodies.get('sihaiwater.244',''),'immediate')
+    guards = [
+        'NOT = { exists = from }',
+        'OR = { NOT = { has_global_flag = sh_runtime40_ready } sh_028_active = no }',
+        'from = { NOT = { exists = starbase } }',
+        'from = { NOT = { is_owned_by = root } }',
+        'from = { starbase = { NOT = { is_controlled_by = root } } }',
+        'from = { starbase = { NOT = { exists = ship } } }',
+        'from = { starbase = { ship = { NAND = { is_owned_by = root exists = solar_system '
+            'solar_system = { is_same_value = from } } } } }',
+        'from = { starbase = { ship = { has_ship_flag = sh_settle_post@root } } }',
+    ]
+    prefix = ' '.join(('else_if' if i else 'if')+' = { limit = { '+g+' } log = }'
+                      for i,g in enumerate(guards))
+    require(review.startswith(prefix+' else = { '), 'Review outpost guard sequence before scope mapping')
+    success = direct(review,'else')
+    station = direct(direct(direct(success,'from'),'starbase'),'ship')
+    require(station=='set_timed_ship_flag = { flag = sh_settle_post@root days = 1080 }'
+            and ('ship','sh_settle_post@root') in writes,
+            'Review confirmed station ship and settlement marker lifetime')
+    observed = [b for k,b,d in blocks(success) if not d and k=='if'
+                and direct(b,'limit')=='has_country_flag = sh_chart28_lead '
+                    'from = { has_star_flag = sh_chart28_mine@root }']
+    require(len(observed)==1 and direct(observed[0],'from')=='remove_star_flag = sh_chart28_mine@root'
+            and all((op,'star','sh_chart28_mine@root') in reads for op in ('has','remove')),
+            'Review same-country survey check and removal on the confirmed outpost system')
+    writes.add(('ship','sh_settle_post@owner'))
+    reads.update((op,'star','sh_chart28_mine@root.owner') for op in ('has','remove'))
+
+
 def require(ok, message):
     if not ok:
         raise ValueError(message)
@@ -458,6 +509,47 @@ RETIRED_TRANSPORT = set((
 ).split())
 OLD_HUMAN_FLAGS = {'sh_runtime40_announced', 'sh_runtime40_wait', 'sh_probe70_check', 'sh_return68_open'}
 OLD_HUMAN_VARS = {'sh_return68_rows'} | {'sh_runtime40_' + letter for letter in 'abcd'}
+
+
+def check_load_activation(bodies, events, actions, text):
+    """Keep the unscoped load callback and review the RC43 migration in place."""
+    hooks = [(k,' '.join(b.split())) for k,b,d in blocks(actions)
+             if not d and k.endswith('save_game_load')]
+    require(hooks == [('on_single_player_save_game_load','events = { sihaiwater.550 }')]
+            and events.get('sihaiwater.550') == 'event'
+            and len(re.findall(r'\bsihaiwater\.550\b',text)) == 2,
+            'Review unique single-player session load hook')
+    # The event has no country ROOT. Inside a saved fleet or system, PREV
+    # is the enrolled observer. Neither a transferred fleet nor another
+    # country's site markers may be touched. A live pointer is required.
+    migration = (
+        'if = { limit = { has_country_flag = sh_start has_country_flag = sh_campaign_028 '
+        'OR = { exists = event_target:sh234_fleet@this exists = event_target:sh234_site@this } } '
+        'if = { limit = { exists = event_target:sh234_fleet@this } '
+        'event_target:sh234_fleet@this = { if = { limit = { is_owned_by = prev is_controlled_by = prev } '
+        'remove_fleet_flag = sh234_scout remove_fleet_flag = sh234_seen } } '
+        'clear_global_event_target = sh234_fleet@this } '
+        'if = { limit = { exists = event_target:sh234_site@this } '
+        'event_target:sh234_site@this = { remove_star_flag = sh234_scout@prev '
+        'remove_star_flag = sh234_later@prev remove_star_flag = sh242_idle@prev '
+        'remove_star_flag = sh242_stall@prev } clear_global_event_target = sh234_site@this } '
+        'remove_country_flag = sh234_search remove_country_flag = sh234_hold remove_country_flag = sh234_notice } '
+    )
+    require(' '.join(bodies.get('sihaiwater.550','').split()) ==
+            'id = sihaiwater.550 hide_window = yes is_triggered_only = yes trigger = { is_multiplayer = no } '
+            'immediate = { log = sh_runtime71_begin = yes every_country = { limit = { is_country_type = default } '
+            + migration +
+            'if = { limit = { is_ai = no } sh_runtime40_reset = yes country_event = { id = sihaiwater.389 } '
+            'country_event = { id = sihaiwater.222 days = 1 } } '
+            'else_if = { limit = { sh_active = yes } sh_bridge39_clear = yes '
+            'if = { limit = { has_country_flag = sh_campaign_028 } country_event = { id = sihaiwater.553 } } '
+            'else = { country_event = { id = sihaiwater.307 } } } } }',
+            'Review loaded session activation, retired survey cleanup, control transfer or enrolled AI cleanup')
+    # Exact body above plus no outside reference makes cleanup single-use.
+    # sh234_charted and local hearing candidates remain active.
+    retired = re.compile(r'\b(?:sh234_(?:fleet|site|scout|seen|later|search|hold|notice|best|score)|sh242_(?:idle|stall))\b')
+    require(retired.findall(text) == retired.findall(migration),
+            'Retired survey nomination data used outside the guarded load cleanup')
 
 
 def check_reload_cleanup(local):
@@ -801,8 +893,6 @@ def check(require_upgrade=False, candidate=None, baseline_version=None):
     require(calls <= defs, 'Unknown SiHai calls ' + str(calls-defs))
     actions = '\n'.join(code(v) for k, v in current.items() if k.startswith('common/on_actions/'))
     bodies = event_bodies(current)
-    load_hooks = [(k,' '.join(b.split())) for k,b,d in blocks(actions)
-                  if not d and k.endswith('save_game_load')]
     local = {k:' '.join(b.split()) for k,b,d in blocks(text) if not d and k.startswith('sh_')}
     check_reload_cleanup(local)
     # A permanent single-player flag replaces even a pending old timed flag.
@@ -824,17 +914,7 @@ def check(require_upgrade=False, candidate=None, baseline_version=None):
             and 'sh_runtime40_ready' not in bodies['sihaiwater.1'] + local['sh_machine']
             and 'set_country_flag = sh_campaign_028 sh_d35_init = yes' in ' '.join(bodies['sihaiwater.1'].split()),
             'Registration and AI difficulty setup must not depend on human enumeration order')
-    require(load_hooks == [('on_single_player_save_game_load','events = { sihaiwater.550 }')]
-            and events['sihaiwater.550'] == 'event'
-            and ' '.join(bodies['sihaiwater.550'].split()) ==
-            'id = sihaiwater.550 hide_window = yes is_triggered_only = yes trigger = { is_multiplayer = no } '
-            'immediate = { log = sh_runtime71_begin = yes every_country = { limit = { is_country_type = default } '
-            'if = { limit = { is_ai = no } sh_runtime40_reset = yes country_event = { id = sihaiwater.389 } '
-            'country_event = { id = sihaiwater.222 days = 1 } } '
-            'else_if = { limit = { sh_active = yes } sh_bridge39_clear = yes '
-            'if = { limit = { has_country_flag = sh_campaign_028 } country_event = { id = sihaiwater.553 } } '
-            'else = { country_event = { id = sihaiwater.307 } } } } }',
-            'Review loaded session activation, control transfer or enrolled AI cleanup')
+    check_load_activation(bodies, events, actions, text)
     require(local['sh_active'].startswith('has_global_flag = sh_runtime40_ready has_country_flag = sh_start '
             'is_multiplayer = no is_ai = yes is_country_type = default ') and
             'has_country_flag = sh_retired' in local['sh_active'] and
@@ -959,6 +1039,7 @@ def check(require_upgrade=False, candidate=None, baseline_version=None):
     print('current delayed forms',len(forms),'unique IDs including template targets',len({x[1] for x in forms}))
     check_owners(bodies,actions,text)
     bound_flag_uses(current,flags,reads)
+    bind_outpost_owner(events,bodies,actions,text,flags,reads)
     # In 0.80 one inline read moved to a country trigger with a bound PEER.
     # Resolve that call only if both pieces exist in the candidate itself.
     evidence = {key: body for key,body,depth in blocks(code(current.get('common/scripted_triggers/sihai_ratify79.txt', ''))) if not depth}

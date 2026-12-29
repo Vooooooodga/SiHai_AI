@@ -16,7 +16,7 @@
 #if defined(SIHAI_MAC_MUSTER_TRIAL) && SIHAI_MAC_MUSTER_TRIAL == 1
 #include "mac_trial_guard.hpp"
 #if defined(SIHAI_MAC_FRONTIER_TRIAL) && SIHAI_MAC_FRONTIER_TRIAL == 1
-#include "survey_choice.hpp"
+#include "local_growth.hpp"
 #endif
 #endif
 
@@ -306,6 +306,7 @@ inline bool spendTrial() noexcept {
 
 #include "natural_ship.inc"
 #if defined(SIHAI_MAC_FRONTIER_TRIAL) && SIHAI_MAC_FRONTIER_TRIAL == 1
+#include "growth_receipt.inc"
 #include "natural_frontier.inc"
 #include "natural_survey.inc"
 #endif

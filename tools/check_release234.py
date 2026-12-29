@@ -89,5 +89,27 @@ class Release234(unittest.TestCase):
         self.assertNotIn('再次提名',summary(*rows[:2],(180,'PICK A / X')))
 
 
+class OrdinaryCompletion(unittest.TestCase):
+    def show(self,*steps):
+        rows=[(0,START),(0,'SIHAI COLLECTION 1.1.0 RC43')]
+        return '\n'.join(survey(rows+[(1,x) for x in steps]))
+
+    def test_chart_is_not_a_nominated_order(self):
+        report=self.show('SIHAI234 CHART A / X','SIHAI234 COMPARE changed A / X / Y',
+                         'SIHAI234 COMPARE same A / X / X','SIHAI234 CHART 不明帝国 / Y')
+        self.assertIn('候选 1 次',report)
+        self.assertIn('名称异常 1 条',report)
+        self.assertIn('比较 2 次',report)
+        self.assertIn('内部首选 1 次',report)
+        self.assertNotIn('提名船',report)
+
+    def test_retired_binding_is_not_ordinary(self):
+        for msg in ('SIHAI234 PICK A / X','SIHAI234 DONE assigned A / X',
+                    'SIHAI234 RELEASEidle$ A / Y','SIHAI242 RETRY same A / X / X'):
+            text=self.show('SIHAI234 CHART A / X',msg)
+            self.assertIn('旧派船流程',text)
+            self.assertNotIn('登记前哨候选',text)
+
+
 if __name__ == '__main__':
     unittest.main()
