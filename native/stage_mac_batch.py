@@ -21,8 +21,25 @@ def extend(data):
     # The trial uses the existing two parallel-for entry points exclusively.
     # Do not enable LPT sorting, pathfinding changes or render scheduling.
     data = once(data, "if (!master && !bypass_on && !lpt_on && !opinion_on && !bypass_cache_on) {",
-                """const bool sihai_trial = sihai::batch::begin(ctx.exe_base, ctx.log_fn);
+                """const bool sihai_standalone = !master && !bypass_on && !lpt_on && !opinion_on && !bypass_cache_on;
+    const bool sihai_trial = sihai::batch::begin(ctx.exe_base, ctx.log_fn, sihai_standalone);
     if (!master && !bypass_on && !lpt_on && !opinion_on && !bypass_cache_on && !sihai_trial) {""")
+    # Pure batch mode never installs path or opinion optimizations. Do not
+    # allocate their thread caches or lock their retired path snapshots.
+    # Keep initialization and shutdown paired. All other modes retain both.
+    data = once(data, "if (posix_memalign(&raw_mem, kAppleCacheLine, sizeof(MacAiThreadCache)",
+                "if (!sihai::batch::batchOnly() && posix_memalign(&raw_mem, kAppleCacheLine, sizeof(MacAiThreadCache)")
+    outer_gc = "        gc_retired_snapshots_single_threaded();\n        g_ai.ai_tick_gen.fetch_add"
+    if data.count(outer_gc) != 2:
+        raise ValueError("Review both AI batch cleanup paths")
+    data = data.replace(outer_gc, outer_gc.replace("gc_retired_", "if (!sihai::batch::batchOnly()) gc_retired_"))
+    data = once(data, "if (local_ctx.task_pool) {",
+                "if (!sihai::batch::batchOnly() && local_ctx.task_pool) {")
+    data = once(data, "void shutdown_opt_mac_ai() {\n    if (!g_ai.enabled) return;",
+                """void shutdown_opt_mac_ai() {
+    sihai::batch::stopAccepting();
+    if (sihai::batch::batchOnly()) return;
+    if (!g_ai.enabled) return;""")
     data = once(data, "if (bypass_on || bypass_cache_on || lpt_on) {",
                 "if (bypass_on || bypass_cache_on || lpt_on || sihai_trial) {")
     data = once(data, "const bool shield_main_render =\n        (prev_depth == 0u)",
@@ -34,7 +51,7 @@ def extend(data):
                   else "g_ai.orig_ai_tpt1(ctx_to_pass, arr_ptr, render_desc);")
         anchor += "\n    }\n\n    g_ai.in_update_ai.fetch_sub"
         observer = """
-    if (prev_depth == 0u && sihai::batch::enabled() && arr_ptr && *arr_ptr &&
+    if (prev_depth == 0u && sihai::batch::accepting() && arr_ptr && *arr_ptr &&
         begin == 0 && end > 0 && end <= 4096 &&
         g_ai.update_ai_entry_depth.load(std::memory_order_acquire) == 1u &&
         g_ai.in_update_ai.load(std::memory_order_acquire) == 1u) {

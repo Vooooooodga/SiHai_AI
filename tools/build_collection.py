@@ -170,7 +170,7 @@ def check_owners(base):
 def check_player_fixes(base):
     """Check the delivered definitions, not the optional diagnostic profile."""
     from prepare_dpe46 import block, compact
-    from prepare_holding_queue87 import KINDS, REL, guard
+    from prepare_holding_queue87 import KINDS, REL, guard, EMPIRE_LIMITED
     from prepare_residence82 import BUILDINGS, ADMISSION
     from prepare_eed80 import event_spans
     colony = read(base, 'events/on_action_events_1.txt')
@@ -199,6 +199,15 @@ def check_player_fixes(base):
         allow = compact(block(block(holdings, kind), 'allow'))
         need(allow.count(compact(guard(kind))) == 1 and 'has_building_construction=' not in allow,
              '玩家合集未保留地产在建检查 '+kind)
+        peers = re.findall(r'num_buildings=\{type=(\w+)owner_type=subject_holding'
+                           r'in_construction=yesvalue>0\}', allow)
+        need(len(peers)==29 and set(peers)==set(KINDS)-{kind},
+             '同地在建查询有重复、遗漏或检查了自身 '+kind)
+        if kind in EMPIRE_LIMITED:
+            subject = 'bulwark' if kind == 'holding_overlord_vigil_command' else 'scholarium'
+            need('is_capital=yes' in allow and 'is_specialist_subject_type={TYPE='+subject+'}' in allow
+                 and 'empire_limit=1' in compact(block(holdings,kind)),
+                 '特化附庸地产缺少原有建造限制 '+kind)
     marauders = compact(read(base, 'events/marauder_events.txt'))
     need('if={limit={exists=leader}leader={remove_leader_flag=marauder_merc_leader'
          'kill_leader={show_notification=no}}}delete_fleet=this' in marauders,

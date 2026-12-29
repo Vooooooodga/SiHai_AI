@@ -34,6 +34,17 @@ inline constinit mts::mac::MacLogFn record{};
 inline constinit std::atomic_flag busy{};
 inline constinit std::atomic<bool> running{false};
 inline bool enabled() noexcept { return running.load(std::memory_order_acquire); }
+// The launch configuration is immutable once registered. Closing the
+// callback must not switch the host back into a different scheduling mode.
+inline constinit bool standaloneBatch{};
+inline constinit std::atomic<bool> closing{false};
+inline bool batchOnly() noexcept { return enabled() && standaloneBatch; }
+inline bool accepting() noexcept {
+    return enabled() && !closing.load(std::memory_order_acquire);
+}
+inline void stopAccepting() noexcept {
+    closing.store(true, std::memory_order_release);
+}
 
 #if defined(SIHAI_MAC_DOMESTIC_TRIAL) && SIHAI_MAC_DOMESTIC_TRIAL == 1
 inline constinit bool domesticTrial{};
@@ -41,7 +52,7 @@ inline constinit std::uint64_t expectedRun{};
 inline constinit std::atomic_flag claimed{};
 #endif
 
-inline bool begin(Address image, mts::mac::MacLogFn log) noexcept {
+inline bool begin(Address image, mts::mac::MacLogFn log, bool standalone) noexcept {
     const auto* mode = std::getenv("SIHAI_RC29_BATCH");
     if (!log || enabled()) return false;
     auto reject = [log](const char* why) {
@@ -69,6 +80,7 @@ inline bool begin(Address image, mts::mac::MacLogFn log) noexcept {
     }
     base = image;
     record = log;
+    standaloneBatch = standalone;
     log("SIHAI BATCH mode=%s version=9281 schema=6", mode);
     log("SIHAI MANDATE version=4");
     running.store(true, std::memory_order_release);
@@ -318,8 +330,9 @@ struct DomesticBid {
         const auto needs = value<View>(ai, 0x10 + 9 * 24);
         if (!needs.valid(4096)) return decline("unknown_strategy_list");
         if (!needs.count) return decline("no_strategy_entries");
-        if (claimed.test_and_set(std::memory_order_acq_rel)) return;
+        if (!accepting() || claimed.test_and_set(std::memory_order_acq_rel)) return;
         if (!spendTrial()) return decline("permission_spent_or_missing");
+        if (!accepting()) return;
         record("SIHAI DOMESTIC tick=%llu country=%u attempt=1 before=0 entries=%u",
                tick, payer, needs.count);
         // One evaluation with owner type 0, no forced design, demand,
@@ -354,7 +367,7 @@ struct DomesticBid {
 template<typename Resolve>
 void observe(std::uint64_t tick, char path, void* const* countries, int end,
              Resolve resolve) noexcept {
-    if (!enabled() || !countries || end < 1 || end > 4096 ||
+    if (!accepting() || !countries || end < 1 || end > 4096 ||
         busy.test_and_set(std::memory_order_acquire)) return;
     struct Unlock { ~Unlock() { busy.clear(std::memory_order_release); } } unlock;
     const auto seq = static_cast<unsigned long long>(tick);

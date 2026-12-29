@@ -13,7 +13,17 @@ REQUISITIONS = ('holding_energy_requisitorium', 'holding_material_requisitorium'
                 'holding_produce_requisitorium')
 KINDS = ('holding_garrison','holding_orbital_assembly_complex',
          'holding_propaganda_office','holding_satellite_campus','holding_emporium',
-         'holding_aid_agency') + REQUISITIONS
+         'holding_aid_agency') + REQUISITIONS + (
+    'holding_splinter_hive', 'holding_distributed_processing', 'holding_offspring_nest',
+    'holding_offworld_foundry', 'holding_overlord_vigil_command', 'holding_parasitic_algorithms',
+    'holding_noble_vacation_homes', 'holding_dread_outpost', 'holding_communal_housing_outreach',
+    'holding_idyllic_bloom', 'holding_reemployment_center', 'holding_recruitment_office',
+    'holding_park_ranger_lodge', 'holding_tree_of_life_sapling', 'holding_experimental_crater',
+    'holding_organic_sanctuary', 'holding_franchise_headquarters', 'holding_sacrificial_shrine',
+    'holding_knight_commandery', 'holding_transcendental_retreat', 'holding_wilderness_glade')
+# These capital projects have empire_limit, not planet_limit. Preserve their
+# specialist and capital checks. Missing either side permits competing orders.
+EMPIRE_LIMITED = frozenset(('holding_overlord_vigil_command', 'holding_parasitic_algorithms'))
 
 
 ELIGIBLE = '''                exists = owner
@@ -35,7 +45,8 @@ def queued(key):
 
 def peer_tests(this):
     # The same order must not reject itself when construction is rechecked.
-    # All have planet_limit=1. Leave same-type duplication to the game.
+    # Keep the stock limit for same-type orders. A wildcard with
+    # in_construction=yes is rejected by 4.6.2, so use named peers only.
     return '\n'.join('                    ' + queued(key)
                       for key in KINDS if key != this)
 
@@ -58,17 +69,18 @@ def prepare(game,entries,order):
          and not any(k.endswith('/'+REL) for k in entries),'Review holding provider')
     src=read(game,REL)
     rows=list(spans(src))
-    need(tuple(k for k,_,_ in rows[:len(KINDS)])==KINDS and len(rows)==30,'Review 4.6.2 holdings')
+    need(tuple(k for k,_,_ in rows)==KINDS and len(set(KINDS))==30,'Review 4.6.2 holdings')
     changes=[]
     result=src
-    for key,start,end in reversed(rows[:len(KINDS)]):
+    for key,start,end in reversed(rows):
         block=src[start:end]
         body=masked(block)
-        need('owner_type = subject_holding' in body and re.search(r'\bplanet_limit\s*=\s*1\b',body)
+        kind_limit = 'empire_limit' if key in EMPIRE_LIMITED else 'planet_limit'
+        need('owner_type = subject_holding' in body and re.search(r'\b'+kind_limit+r'\s*=\s*1\b',body)
              and 'has_building_construction' not in body,'Review construction constraints '+key)
         offset=body.index('{')+1
         allows=[(i,j) for k,i,j in spans(body[offset:-1]) if k=='allow']
-        need(len(allows)==int(key in ('holding_propaganda_office','holding_aid_agency') + REQUISITIONS),
+        need(len(allows)<=1 and (key not in EMPIRE_LIMITED or len(allows)==1),
              'Review existing allow '+key)
         if allows:
             pos=start+offset+allows[0][1]-1
@@ -85,4 +97,4 @@ def prepare(game,entries,order):
         check=check[:pos]+check[pos+len(new):]
     need(check==src,'Unexpected changes outside holding guard')
     entries[PREFIX+REL]=result.encode('utf-8')
-    print('Guard simultaneous AI orders for', len(KINDS), 'common subject holdings on one colony')
+    print('Guard simultaneous AI orders for', len(KINDS), 'subject holdings on one colony')

@@ -159,7 +159,7 @@ sh166_ready = {
     OR = {
         AND = { sh166_food = yes has_resource = { type = food amount >= 900 } }
         AND = { sh166_mineral = yes has_resource = { type = minerals amount >= 900 } }
-        AND = { sh166_alloy = yes has_resource = { type = alloys amount >= 600 } }
+        AND = { sh166_alloy = yes has_resource = { type = alloys amount >= 500 } }
     }
 }
 sh166_floor = {
