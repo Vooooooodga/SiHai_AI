@@ -59,6 +59,53 @@ def check_viable(text):
          'Missing relationship checks shared by muster and conquest')
 
 
+
+# Only include the Stellar variant in behaviours shared by both personalities.
+# It does not inherit the late conquest or crisis-fighting role.
+_CRUSADER = 'has_ai_personality = democratic_crusaders'
+_OPENING = ('OR = { '+_CRUSADER+' AND = { years_passed < 41 is_at_war = no '
+            'has_ai_personality = expansionists_democratic_crusaders } }')
+_CRUSADER_SLOTS = {
+    'common/game_rules/expanded_undercoat_rules.txt': ('can_add_claim',),
+    'common/scripted_triggers/sihai_mandate.txt': ('sh_claim146_policy',),
+    'common/ai_espionage/operations/00_base_policies.txt': ('spy_policy_change_ethics', 'pre_ftl_subtlety_policy'),
+}
+
+
+def opening_crusaders(entries, order):
+    """Change four checks in the generated profile. No optional ID in the core."""
+    def provider(rel):
+        for descriptor in reversed(order):
+            path = descriptor[:-4]+'/'+rel
+            if path in entries:
+                return path
+        raise ValueError('Missing crusader integration input '+rel)
+
+    for name,filename in (('democratic_crusaders', '00_personalities.txt'),
+                          ('expansionists_democratic_crusaders', 'stellarai_expansionists_personalities.txt')):
+        profile = block(entries[provider('common/personalities/'+filename)].decode(), '^'+name)
+        shared = compact(block(profile, 'behaviour'))
+        need('liberator=yes' in shared and 'infiltrator=yes' in shared,
+             'Review shared crusader roles '+name)
+        if name.startswith('expansionists_'):
+            need('years_passed<41is_at_war=no' in compact(block(profile, 'allow')),
+                 'Review Stellar opening personality duration')
+    for rel,slots in _CRUSADER_SLOTS.items():
+        path = provider(rel)
+        source = entries[path].decode()
+        for key in slots:
+            original = block(source, '^'+key)
+            need(original.count(_CRUSADER)==1 and 'expansionists_democratic_crusaders' not in original,
+                 'Review democratic crusader rule '+key)
+            if len(slots)==1:
+                need('has_policy_flag=liberation_wars' in compact(original) and
+                     'has_valid_ai_personality=yes'+compact(_CRUSADER) in compact(original),
+                     'Review liberation war gate '+key)
+            source = source.replace(original,original.replace(_CRUSADER,_OPENING,1),1)
+        entries[path] = source.encode()
+
+
+
 def check_renunciation(base):
     """The system owner records a per-claimant veto in the EED rule."""
     deal=block(read(base,'common/tradable_actions/diplo_tradable_actions.txt'),'^trade_action_renounce_claims')
@@ -72,6 +119,10 @@ def check_renunciation(base):
     rule=block(read(base,'common/game_rules/expanded_undercoat_rules.txt'),'^can_add_claim')
     need(compact(rule).count('exists=ownerowner={NOT={has_country_flag=renounced_claims@ROOT}}')==1,
          'Review EED claim veto on system owner')
+    for rel,slots in _CRUSADER_SLOTS.items():
+        for key in slots:
+            actual = compact(block(read(base,rel), '^'+key))
+            need(actual.count(compact(_OPENING))==1, 'Missing opening crusader option '+key)
 
 
 def viable(source, stellar):

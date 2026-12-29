@@ -18,7 +18,7 @@ def extend(data):
         raise ValueError("Already integrated")
     data = once(data, '#include "opt_mac_ai.h"',
                 '#include "opt_mac_ai.h"\n#include "mac_country_batch.hpp"')
-    # The trial uses the existing two parallel-for entry points exclusively.
+    # Both builds retain the existing two parallel-for entry points.
     # Do not enable LPT sorting, pathfinding changes or render scheduling.
     data = once(data, "if (!master && !bypass_on && !lpt_on && !opinion_on && !bypass_cache_on) {",
                 """const bool sihai_standalone = !master && !bypass_on && !lpt_on && !opinion_on && !bypass_cache_on;
@@ -44,6 +44,30 @@ def extend(data):
                 "if (bypass_on || bypass_cache_on || lpt_on || sihai_trial) {")
     data = once(data, "const bool shield_main_render =\n        (prev_depth == 0u)",
                 "const bool shield_main_render =\n        !sihai::batch::enabled() && (prev_depth == 0u)")
+    # Retain the stock dispatch and the host's checked registration API.
+    # Never give the ordinary observer or the full-MT build an order callback.
+    call = "        g_ai.orig_ai_tpt1(ctx_to_pass, arr_ptr, render_desc);"
+    data = once(data, call, """#if defined(SIHAI_MAC_NATURAL_TRIAL) && SIHAI_MAC_NATURAL_TRIAL == 1
+        sihai::batch::NaturalWindow window(
+            prev_depth == 0 && pthread_main_np() && begin == 0 && end > 0 && end <= 4096
+                ? g_ai.ai_tick_gen.load(std::memory_order_acquire) : 0u);
+#endif
+""" + call)
+    tag = "reinterpret_cast<void**>(&g_ai.orig_ai_tpt1));"
+    data = once(data, tag, tag + """
+#if defined(SIHAI_MAC_NATURAL_TRIAL) && SIHAI_MAC_NATURAL_TRIAL == 1
+        if (sihai_trial && sihai::batch::naturalTrial) {
+            using namespace sihai::batch;
+            MacAiHookSpec ship{"sihai_ordinary_ship", layout::postShip, {}, 12};
+            std::memcpy(ship.expected_sig, layout::shipSignature, sizeof(ship.expected_sig));
+            if (g_ai.hooks_failed == 0 && g_ai.orig_ai_tpt1 && g_ai.orig_ai_tptn)
+                install(ship, reinterpret_cast<void*>(&postNatural),
+                        reinterpret_cast<void**>(&originalPost));
+            if (!originalPost) stopAccepting();
+            record("SH_NATURAL ready=%u run=%llu", unsigned(originalPost != nullptr),
+                   static_cast<unsigned long long>(expectedRun));
+        }
+#endif""")
     # Only on the outer caller, after its original synchronous return. Take
     # the unsorted array and re-resolve the exact country generation via MT.
     for suffix, branch in (("n", "N"), ("1", "1")):

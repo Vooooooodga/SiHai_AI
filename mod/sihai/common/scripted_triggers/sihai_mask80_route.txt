@@ -3,4 +3,5 @@ sh_mask80_route = { always = no }
 sh149_after_truce = { always = no }
 # Only the local collection provides material-specific Stellar budgets.
 sh166_bid_open = { always = no }
+sh218_buffer_open = { always = no }
 sh_front209_route = { always = no }

@@ -16,13 +16,17 @@ from collections import Counter, defaultdict
 import json
 from pathlib import Path
 import re
+import sys
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from read_natural import receipt as natural_report
 
 
 MARKERS = {"PROBE1": "probe", "SAVE1": "save", "PUSH1": "push",
            "DEADLINE1": "deadline", "AUTHORIZE1": "order"}
 EFFECT = re.compile(r"\[([0-9]{4})\.([0-9]{1,2})\.([0-9]{1,2})\] Log effect, "
                     r".*?\. (?=SIHAI(?:[0-9]+)? )")
-HEADER = re.compile(r"BATCH mode=(observe|domestic-once) version=9281(?: schema=([23456]))?")
+HEADER = re.compile(r"BATCH mode=(observe|domestic-once|natural-once) version=9281(?: schema=([23456]))?")
 RECHECK = re.compile(r"RECHECK source=([0-9]+) tick=([0-9]+) country=([0-9]+) "
                      r"(?:missing=(gap|context|payer|witness|unreadable)|"
                      r"design=([0-9]+) queue=([0-9]+) slot=([0-9]+) "
@@ -417,6 +421,15 @@ def native_counts(root, issues, mandates=None):
             if not line.endswith("\n"):
                 issues.append("Incomplete final line in plugin.log; ignored")
                 continue
+            if "SH_NATURAL " in line:
+                mandates.setdefault("natural", []).append((line_no, line.rstrip().partition("SH_NATURAL ")[2]))
+                continue
+            permit = re.search(r"\bSH_TRIAL routine_permitted=([01])\s*$", line)
+            if permit:
+                if "routine_permitted" in mandates:
+                    issues.append("Repeated routine permission header")
+                mandates["routine_permitted"] = bool(int(permit[1]))
+                continue
             refused = re.search(r"\bSH_TRIAL rejected=([a-z_]+)\s*$", line)
             if refused:
                 raise ValueError(f"Native startup refused before play: {refused[1]}")
@@ -600,7 +613,7 @@ def native_counts(root, issues, mandates=None):
         issues.append("Trial without an independent campaign purpose record")
     if open_tick is not None:
         issues.append(f"tick {open_tick}: unterminated COUNTRY group")
-    if not batches or next(iter(batches)) != 2:
+    if mode != "natural-once" and (not batches or next(iter(batches)) != 2):
         issues.append("Expected first BATCH at tick 2; tick alignment uncertain")
     return mode, schema, rows, batches, domestic
 
@@ -652,12 +665,12 @@ def routine_choice(tick, granted, payer):
             "country": row["country"], "slot": row["slot"],
             "original_pending": row["original_pending"],
             "initial_veto": VETOES[row["veto"]] if row["veto"] else None,
-            "selection": ("selected" if row is chosen else
+            "selection": ("provisional" if row is chosen else
                           "refusal_only" if row is representative else "not_selected"),
         })
     return representative, {
         "tick": tick, "candidates": candidates,
-        "selected_country": chosen["country"] if chosen else None,
+        "provisional_country": chosen["country"] if chosen else None,
         "expected_country": representative["country"], "reported_country": payer,
     }
 
@@ -968,6 +981,20 @@ def report(root):
     probes, runs, routines = [], [], []
     issued, holds, pushes = script_counts(root, issues, probes, runs, schema,
                                          version=mandates["version"], routines=routines)
+    if mode == "natural-once":
+        if domestic or rows or batches or probes or pushes or routines or holds or "routine_permitted" in mandates:
+            issues.append("Mixed synthetic and natural decision records")
+        if schema != 6 or mandates["version"] != 6:
+            issues.append("Unexpected observation schema")
+        with log_path(root, "user/logs/game.log").open(encoding="utf-8-sig") as log:
+            rosters = sum(1 for line in log if EFFECT.search(line) and line.rstrip().endswith(". SIHAI218 ROSTER"))
+        evidence = natural_report(mandates.get("natural", []), runs, issues, rosters)
+        return {"mode": mode, "exit_code": exit_code, "natural": evidence,
+                "issues": issues, "unknown": unknown}
+    if mandates.get("natural"):
+        issues.append("Unexpected natural decisions in a legacy or observation-only run")
+    if routines and not mandates.get("routine_permitted"):
+        issues.append("Routine test without the corresponding permission header")
     decisions = pushes + routines
     if mandates["version"] == 6:
         routine_days = {p["tick"] for p in routines}
@@ -1209,7 +1236,15 @@ def report(root):
             "source_pending": receipt["evidence"],
             "queue_insert": "unverified", "payment": "unverified", "delivery": "unverified",
         }
+    screening = Counter()
+    if mandates.get("routine_permitted"):
+        with log_path(root, "user/logs/game.log").open(encoding="utf-8-sig") as log:
+            for line in log:
+                mark = re.search(r"\. SIHAI214 (SKIP|REVIEW) ([a-z_]+)(?: country=.+)?$", line.rstrip())
+                if mark and EFFECT.search(line):
+                    screening[mark[1] + ":" + mark[2]] += 1
     return {
+        "routine_permitted": mandates.get("routine_permitted"), "screening": dict(screening),
         "mode": mode, "schema": schema, "mandate_version": mandates["version"],
         "run_check": run_check,
         "native_vetoes": vetoes, "native_mandate_exceptions": mandates.get("exceptions", []),

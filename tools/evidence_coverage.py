@@ -1,4 +1,4 @@
-"""One RC26–29 campaign. Report separate observations, never inferred orders."""
+"""One RC26–30 campaign. Report separate observations, never inferred orders."""
 from collections import Counter, defaultdict
 from decimal import Decimal
 import re
@@ -288,17 +288,19 @@ def _timeout_stock(rows, i, material, ready, events, stocks):
         date = rows[j][0]
         k = j+1
         interrupted = k < i and rows[k] in ((date, 'SIHAI197 INTERRUPT final'+suffix),
-                                             (date, 'SIHAI197 INTERRUPT priority'+suffix))
+                                             (date, 'SIHAI197 INTERRUPT priority'+suffix),
+                                             (date, 'SIHAI197 INTERRUPT baseline'+suffix))
         if interrupted:
             k += 1
         reasons = {'short':'库存不足', 'refresh':'原依据不足以支持次日重算', 'paused':'仍在暂停', 'safety':'本国条件不符',
                    'state':'国家计划限制', 'income':'收入不足', 'motive':'原理由失效',
                    'yard':'船坞不可用', 'priority':'预算让位', 'ineligible':'其他条件不符'}
         key = next((key for key in reasons if k < i and rows[k] == (date, 'SIHAI166 FINAL '+key+suffix)), None)
-        expected = 'priority' if key == 'priority' else 'final'
+        expected = {'priority': 'priority', 'short': 'baseline'}.get(key, 'final')
         if (len(closing) != 1 or date-opened != 359
                 or not key or snapshot[3] == 'unavailable' or (interrupted and (
-                    key == 'short' or rows[j+1] != (date, 'SIHAI197 INTERRUPT '+expected+suffix)))):
+                    (key == 'short' and snapshot[1] != 'alloys')
+                    or rows[j+1] != (date, 'SIHAI197 INTERRUPT '+expected+suffix)))):
             text += '未能独立核对第 359 天库存与暂缓原因。'
         else:
             stock = Decimal(snapshot[3])
@@ -409,6 +411,7 @@ def _stop_details(rows, reserve=None, stocks=None):
         'at_war':'战争中', 'energy_stock':'能源库存不足',
         'energy_income':'能源收入不足', 'minerals_income':'矿物收入不足',
         'fauna_minerals':'兽群舰队矿物储备不足', 'mixed_minerals':'双材料舰队矿物储备不足',
+        'mixed_mineral_income':'双材料舰队矿物收入不足',
         'primary_alloys_income':'合金收入不足',
         'primary_food_income':'造舰用食物收入不足', 'primary_minerals_income':'造舰用矿物收入不足',
         'food_income':'食物赤字', 'consumer_goods_income':'消费品赤字',
@@ -417,6 +420,7 @@ def _stop_details(rows, reserve=None, stocks=None):
         'sh_rationing':'正在配给', 'sh_special_danger':'特殊威胁',
         'route_ai':'已非电脑国家', 'route_war':'已经参战', 'route_response':'潜伏者暴露应对优先',
         'route_material':'两套预算的造舰材料不一致', 'route_managed':'不适用 Stellar 计划',
+        'route_secondary':'缺少配套的矿物造舰预算',
         'route_energy':'能源告急', 'route_crisis':'经济危机',
         'route_war_fleet':'战时造舰优先', 'route_alarm':'既有军情警报优先',
         'view_strength':'军力变化、落后时的外部压力或势均力敌时的领土争端均未达到警戒条件',
@@ -595,7 +599,7 @@ def _reserve_retries(rows, observed):
     if not any(msg.startswith('SIHAI197 ') for _, msg in rows):
         return []
     tag = re.compile(r'SIHAI197 (MISS|RETRY|READ) (alloys|food|minerals) country=([^\[\]=\x00-\x1f]+)')
-    interrupt = re.compile(r'SIHAI197 INTERRUPT (pause|priority|refresh|final|material) country=([^\[\]=\x00-\x1f]+)')
+    interrupt = re.compile(r'SIHAI197 INTERRUPT (pause|priority|refresh|final|material|baseline) country=([^\[\]=\x00-\x1f]+)')
     memory, active, plans = {}, {}, {}
     counts = Counter()
     evaluated, detached = set(), set()
@@ -691,10 +695,11 @@ def _reserve_retries(rows, observed):
     linked = counts['alloys']+counts['food']+counts['minerals']
     out = [f"储备到期未达线并留下记录 {counts['miss']} 次，再次启动储备加权 {counts['start']} 次。"
            f"能核对上次同国、同动机、同材料记录 {linked} 次（合金 {counts['alloys']}、食物 {counts['food']}、矿物 {counts['minerals']}）。"]
-    if any(counts[k] for k in ('pause', 'priority', 'refresh', 'final', 'material', 'unlinked')):
+    if any(counts[k] for k in ('pause', 'priority', 'refresh', 'final', 'material', 'baseline', 'unlinked')):
         out.append(f"本次储备不再用于推断下次加权。因船坞或收入暂停 {counts['pause']} 次，"
                    f"因预算让位 {counts['priority']} 次，到期前资格失效 {counts['final']} 次，"
                    f"月检依据不足以支持次日重算 {counts['refresh']} 次，"
+                   f"舰容使用率低于和平期目标 {counts['baseline']} 次，"
                    f"主材料改变 {counts['material']} 次，未对应到储备起点 {counts['unlinked']} 条。"
                    "原计划仍可继续。")
     if linked:
@@ -1207,14 +1212,14 @@ def report(rows) -> list[str]:
     if not rows:
         return ['未收到可核对的战局记录。']
     counts = Counter(msg for _, msg in rows)
-    if sum(counts[f'SIHAI COLLECTION 1.1.0 RC{rc}'] for rc in (26, 27, 28, 29)) != 1:
-        return ['本项只核对 1.1.0 RC26 至 RC29，未对其他版本套用计数规则。']
+    if sum(counts[f'SIHAI COLLECTION 1.1.0 RC{rc}'] for rc in (26, 27, 28, 29, 30)) != 1:
+        return ['本项只核对 1.1.0 RC26 至 RC30，未对其他版本套用计数规则。']
     if (sum(n for msg, n in counts.items()
             if msg.startswith(('SIHAI START ', 'SIHAI NATIVE RESUME '))) != 1
             or any(a[0] > b[0] for a, b in zip(rows, rows[1:]))):
         return ['起点不唯一或日期倒退，不跨战局汇总。']
     observed = counts['SIHAI147 OBS ready'] == 1
-    mobilization = _mobilization(rows, observed) if any(counts[f'SIHAI COLLECTION 1.1.0 RC{rc}'] for rc in (28,29)) else []
+    mobilization = _mobilization(rows, observed) if any(counts[f'SIHAI COLLECTION 1.1.0 RC{rc}'] for rc in (28,29,30)) else []
     if not observed:
         return ['未确认逐项观察已开启，不能从日志空白判断各领域的表现。'] + mobilization
     mobilization.extend(_combat(rows))

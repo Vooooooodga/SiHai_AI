@@ -1,4 +1,4 @@
-"""Reserve stock snapshots and STOP witnesses for the isolated RC29 observer."""
+"""Reserve stock snapshots and STOP witnesses for the isolated RC30 observer."""
 import re
 from textwrap import indent
 
@@ -39,7 +39,8 @@ _GATES = {
     'resource_income_compare={resource=mineralsvalue': 'minerals_income',
     'OR={country_uses_food=no': 'food_income',
     'OR={country_uses_consumer_goods=no': 'consumer_goods_income',
-    'OR={sh166_food=nosh166_needs_minerals=no': 'mixed_minerals',
+    'OR={sh166_food=nosh166_needs_minerals=nohas_resource=': 'mixed_minerals',
+    'OR={sh166_food=nosh166_needs_minerals=noresource_income_compare=': 'mixed_mineral_income',
     'has_country_flag=sh_mode30_valid': 'mode_invalid',
     'check_variable={which=sh_mode30value=': 'not_develop',
     'has_country_flag=sh_stage48_prepare': 'gap_not_prepare',
@@ -550,10 +551,17 @@ def render_reserve(mod, events):
     folder = 'common/scripted_triggers/'
     source = read(mod, folder+'sihai_reserve166.txt')
     plan = read(mod, folder+'sihai_plan.txt')
-    from prepare_reserve166 import BASELINE
+    from prepare_reserve166 import BASELINE, ROUTE
     budget = read(mod, 'common/ai_budget/01_alloys_budget.txt')
     potential = compact(block(block(budget, 'alloys_expenditure_buffer'), 'potential'))
     floor = BASELINE if 'used_naval_capacity_percent>='+BASELINE in potential else None
+    route = read(mod, ROUTE)
+    if 'sh218_buffer_open' in route:
+        need('sh166_alloy_save=yes' in potential
+             and 'sh218_buffer_open=yes' in compact(block(route, 'sh166_alloy_save'))
+             and 'used_naval_capacity_percent>='+BASELINE in compact(block(route, 'sh218_buffer_open')),
+             'Review the shared alloy buffer threshold')
+        floor = BASELINE
     output = trace(events, source, plan, floor)
     if 'sh166_bid_open' in events:
         output = _admission(output, source, plan)
@@ -681,7 +689,7 @@ def trace_push_delivery(mod, start):
 
 def instrument(mod):
     start = read(mod, 'events/sihai_start.txt')
-    if 'SIHAI COLLECTION 1.1.0 RC29"' not in start:
+    if 'SIHAI COLLECTION 1.1.0 RC30"' not in start:
         return
     name = 'events/sihai_reserve166.txt'
     need(mod.name == 'sihai_collection_462' and not mod.is_symlink()

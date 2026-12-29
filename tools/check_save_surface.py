@@ -89,6 +89,36 @@ def bound_flag_uses(scripts, writes, reads):
         bind(body(relief,'sh151_review_relief'),'sh159_confirm_relief',
              body(relief,'sh159_confirm_relief'),'OPERATOR')
 
+    # The old subject checked @root.overlord in its war and funding
+    # predicates. Their shared mandate now scopes into that overlord
+    # and back to the subject, where @prev is precisely @root.overlord.
+    # Claim the old binding only if BOTH root-scoped paths still use it.
+    plan,peace = 'scripted_triggers/sihai_plan','scripted_triggers/sihai_peace'
+    mandate = ' '.join(body(plan,'sh201_mandate').split())
+    authorized = ' '.join(body(plan,'sh_w81_authorized').split())
+    arm = ' '.join(body(peace,'sh_arm43_funds').split())
+    binding = ' '.join(body('scripted_effects/sihai_peace','sh_w30_bind').split())
+    beginning = ' '.join(event_bodies(scripts).get('sihaiwater.487','').split())
+    hooks = ' '.join(code(scripts.get('common/on_actions/sihai_campaign.txt',b'')).split())
+    if (('country','sh_w134_liege@root.overlord') in writes
+            and ('has','country','sh_w134_liege@prev') in reads
+            and mandate.startswith('if = { limit = { is_subject = yes exists = overlord } '
+                'if = { limit = { has_country_flag = sh_w30_committed } NOT = { has_country_flag = sh201_independent } '
+                'overlord = { prev = { has_country_flag = sh_w134_liege@prev } } } ')
+            and 'on_war_beginning = { events = { sihaiwater.487 ' in hooks
+            and 'immediate = { remove_country_flag = sh_restore39_due remove_country_flag = sh_restore64_due '
+                'sh_w30_bind = yes sh_w30_cancel = yes' in beginning
+            and binding.startswith('if = { limit = { sh_028_active = yes sh_w81_authorized = yes ')
+            and 'is_same_value = from.attacker' in binding
+            and 'OR = { is_subject = no sh_w134_subject_principal = yes }' in binding
+            and authorized.endswith('has_country_flag = sh_w30_committed NOT = { has_country_flag = sh_w30_hold } '
+                                    'sh201_mandate = yes')
+            and 'is_subject = yes is_same_value = root has_country_flag = sh_w30_ship' in arm
+            and 'has_country_flag = sh_w30_committed NOR = { has_country_flag = sh_w30_hold '
+                'has_country_flag = sh_arm43_ready } exists = overlord' in arm
+            and 'AND = { is_same_value = root sh201_mandate = yes any_neighbor_country =' in arm):
+        reads.add(('has','country','sh_w134_liege@root.overlord'))
+
 
 def event_bodies(scripts):
     return {re.search(r'\bid\s*=\s*(sihaiwater\.\d+)', body)[1]: body
@@ -243,10 +273,27 @@ def check_monthly_handoff(monthly, actions, local):
     growth = [body for key,body,depth in blocks(fund) if not depth and key == 'else_if']
     require(len(growth) == 1 and growth[0].startswith(' limit = { sh_mask80_hidden = yes has_country_flag = sh_fund121_open } ')
             and fund == 'sh_secret129_capacity_sync = yes if = { limit = { sh_mask121_actor = no } '
-            'if = { limit = { has_country_flag = sh_fund121_open } sh_fund121_close = yes } '
+            'if = { limit = { sh_028_active = yes NOT = { has_country_flag = sh_mask80_exposed } } '
+            'if = { limit = { has_country_flag = sh_fund121_open } remove_country_flag = sh_fund121_open '
+            'remove_country_flag = sh_fund121_wait remove_modifier = sh_secret121_growth log = } } '
+            'else_if = { limit = { OR = { has_country_flag = sh_fund121_open is_variable_set = sh_fund121_pool } } '
+            'sh_fund121_close = yes } '
             'if = { limit = { has_modifier = sh_secret121_active } remove_modifier = sh_secret121_active } '
             'if = { limit = { has_modifier = sh_secret121_forced } remove_modifier = sh_secret121_forced } } '
             'else_if = {' + growth[0] + '}', 'Review inactive reserve cleanup before handoff')
+    # Only an unpaid legacy closure can be repaired. The permanent
+    # disclosure flag prevents a post-payment return to the hidden role.
+    require('NOT = { has_country_flag = sh_mask80_exposed }' in local['sh_mask80_hidden']
+            and not any('remove_country_flag = sh_mask80_exposed' in b for b in local.values())
+            and 'limit = { sh_mask80_hidden = yes has_country_flag = sh_fund121_closed } '
+            'remove_country_flag = sh_fund121_closed' in local['sh_fund121_begin']
+            and 'if = { limit = { is_variable_set = sh_fund121_pool } log = } '
+            'else = { set_variable = { which = sh_fund121_pool value = 0 } } '
+            'set_timed_country_flag = { flag = sh_fund121_wait days = 1800 }' in local['sh_fund121_begin']
+            and 'has_country_flag = sh_fund121_open has_country_flag = sh_mask80_exposed '
+            'NOT = { has_country_flag = sh_fund121_closed }' in local['sh_fund121_release']
+            and local['sh_fund121_release'].endswith('sh_fund121_close = yes }'),
+            'Review suspended reserve, legacy reopening or single payout guard')
     require(local['sh_fund121_close'] ==
             'set_country_flag = sh_fund121_closed remove_country_flag = sh_fund121_open '
             'remove_country_flag = sh_fund121_wait clear_variable = sh_fund121_pool remove_modifier = sh_secret121_growth'
@@ -308,6 +355,16 @@ def check_owners(bodies, actions, text):
             continue
         seen.add(key)
         for op in re.findall(r'(?<![\w.$])(\w+)\s*=',local[key]):
+            # An inquiry can outlive all ordinary fleet estimates. During
+            # handoff only the observer's own pending flag may be read.
+            if key == 'sh_forget_fleet_views' and op == 'any_relation':
+                require([(depth, body.strip()) for name,body,depth in blocks(local[key])
+                         if name == 'any_relation'] == [(3, 'root = { has_country_flag = sh189_follow@prev }')]
+                        and 'any_relation = { root = { has_country_flag = sh189_follow@prev } } } } '
+                        'every_relation = { limit = { root = { OR = {' in local[key]
+                        and 'remove_country_flag = sh189_follow@$PARTY$' in local['sh_erase_assessment'],
+                        'Review pending fleet inquiry cleanup on handoff')
+                continue
             # Stop preparing against this particular peer after loss of
             # contact or a new treaty. Only allow these predicates here.
             # From a relation PREV restores the original sponsor. Do

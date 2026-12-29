@@ -221,7 +221,7 @@ END {
     }
   }
   if (/Log effect, .*\. SIHAI197 (MISS|RETRY) (alloys|food|minerals) country=[^=]+$/ ||
-      /Log effect, .*\. SIHAI197 INTERRUPT (pause|priority|refresh|final|material) country=[^=]+$/ ||
+      /Log effect, .*\. SIHAI197 INTERRUPT (pause|priority|refresh|final|material|baseline) country=[^=]+$/ ||
       /Log trigger, .*\. SIHAI197 READ (alloys|food|minerals) country=[^=]+$/) {
     actor197=$0
     sub(/^.*\. SIHAI197 /,"",actor197)
@@ -734,6 +734,8 @@ END {
     printf "储备到期未达标并记下经验 %d，后续储备采用经验 %d，读取调整后权重 %d。各项按同国同日去重，读取不代表实际支出。\n",note132["count197 MISS"],note132["count197 RETRY"],note132["count197 READ"]
   if (note132["count197 pause"] || note132["count197 priority"] || note132["count197 final"] || note132["count197 material"])
     printf "停止评估本次储备力度，因收入或船坞条件暂停 %d，因预算让路 %d，到期前资格失效 %d，主材料改变 %d。保留原计划期限。\n",note132["count197 pause"],note132["count197 priority"],note132["count197 final"],note132["count197 material"]
+  if (note132["count197 baseline"])
+    printf "舰容使用率低于和平期目标，暂停额外合金预留 %d 次。这些记录不计作储备不足。\n",note132["count197 baseline"]
   if (note132["span202"])
     printf "年审库存不足时优先选择持续威胁 %d 次，尚需审批。\n",note132["span202"]
   if (note132["select210"] || note132["defer210"] || note132["report210"] || note132["wait210"] || note132["final210"] || note132["ambiguous210"])
@@ -748,7 +750,7 @@ END {
     printf "舰材组合改变或缺少原记录，停止旧动员 %d 次。\n",note132["material203"]
   if (note132["final166"])
     printf "到期前复查 %d 次，库存仍不足 %d，通过复核 %d，其他条件不满足 %d。通过复核不能证明已下单。\n",note132["final166"],note132["short166"],note132["promote166"],note132["final166"]-note132["short166"]-note132["promote166"]
-  if (edition=="1.1.0 RC28" || edition=="1.1.0 RC29") {
+  if (edition=="1.1.0 RC28" || edition=="1.1.0 RC29" || edition=="1.1.0 RC30") {
     if (note132["annualBlocked166"])
       printf "年度评议有备战理由，但未通过冷却、财政、计划或船坞条件 %d 次。\n",note132["annualBlocked166"]
     if (note132["defer166"] || note132["wait166"])
@@ -791,7 +793,7 @@ END {
       printf "缺报调查结案两天后，因仍无军情而暂停对同一目标的舰力调查 %d 对次。同日同方向只计一次，不含已暂停者，不能据此统计全部调查失败。\n",note132["DRY"]
     printf "和平期记录　观察 %d，同一目标发起调查 %d，预警 %d，储备 %d，动员 %d，结束 %d。储备与动员的预算日志各 %d、%d 行，不能当作订单。\n", note132["WATCH"],note132["PROBE"],note132["ALERT"],note132["SAVE"],note132["PUSH"],note132["END"],note132["saveRead"],note132["pushRead"]
   }
-  if (edition=="1.1.0 RC26" || edition=="1.1.0 RC27" || edition=="1.1.0 RC28" || edition=="1.1.0 RC29") {
+  if (edition=="1.1.0 RC26" || edition=="1.1.0 RC27" || edition=="1.1.0 RC28" || edition=="1.1.0 RC29" || edition=="1.1.0 RC30") {
     split("平民 学员 少尉 上尉 准将 上将 元帅",levels," ")
     ranks=commodore+admiral+grandAdmiral
     if (ranks>1 || (commodore && observedLevel!=4) || (admiral && observedLevel!=5) ||

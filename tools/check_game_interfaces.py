@@ -1970,7 +1970,23 @@ def check_reports(base, local, events, links, ids, docs):
     pieces(effects['sh_mask80_reveal'],'has_country_flag = sh_mask121_evidence','flag = sh_mask121_response years = 5')
     pieces(effects['sh_w98_commit'],'sh_mask121_invader = { PEER = prev }','sh_mask121_open = yes')
     pieces(effects['sh_mask121_open'],'set_country_flag = sh_mask121_unleashed country_event = { id = sihaiwater.12104 }')
-    pieces(effects['sh_mask121_tick'],'num_ascension_perks > 2 sh_mask121_path = yes','add_ascension_perk = ap_become_the_crisis')
+    secret = effects['sh_mask121_tick']
+    pieces(secret, 'num_ascension_perks > 2 sh_mask121_path = yes NOR = { has_country_flag = sh_mask121_granted '
+           'has_modifier = sh_secret121_slot has_country_flag = sh_mask121_retry',
+           'is_variable_set = sh_mask121_failures check_variable = { which = sh_mask121_failures value >= 3 }',
+           'which = trigger:num_ascension_perk_slots value <= trigger:num_ascension_perks } } '
+           'add_modifier = { modifier = sh_secret121_slot days = -1 }',
+           'add_ascension_perk = ap_become_the_crisis if = { limit = { has_ascension_perk = ap_become_the_crisis } '
+           'set_country_flag = sh_mask121_granted clear_variable = sh_mask121_failures',
+           'else = { if = { limit = { has_modifier = sh_secret121_slot } remove_modifier = sh_secret121_slot }',
+           'change_variable = { which = sh_mask121_failures value = 1 }',
+           'check_variable = { which = sh_mask121_failures value < 3 } } '
+           'set_timed_country_flag = { flag = sh_mask121_retry days = 360 }')
+    expect(secret.count('set_country_flag = sh_mask121_granted') == secret.count('add_ascension_perk =') == 1
+           and 'used_naval_capacity_percent' not in triggers['sh_mask121_power'],
+           'Only a confirmed perk gets a receipt. Bonus capacity cannot delay disclosure.')
+    pieces(triggers['sh_mask121_power'], 'type = alloys amount >= 5000',
+           'used_naval_capacity_integer >= 150 fleet_power >= 25000')
     pieces(effects['sh_mask121_share'],'which = sh121_fraction value = 0.30','subtract_variable = { which = sh121_margin value = prev.sh121_fraction }')
     pieces(bodies[9902],'sh_mask99_line = yes } } sh_mask121_confirm = yes')
     expect('sh_mask121_confirm' not in effects['sh_mask80_prepare'], 'Opening a budget is not evidence')
@@ -2384,6 +2400,9 @@ def check_reports(base, local, events, links, ids, docs):
            'has_country_flag = sh_arm145_human@$PEER$ $PEER$ = { is_ai = yes }')
     pieces(triggers['sh_arm43_pair'],'sh_arm145_same = { PEER = from }')
     pieces(triggers['sh_arm43_budget'],'sh_mode30_civil = yes sh_arm43_funds = yes sh_arm149_principal = yes')
+    pieces(effects['sh_mode30_enter'], 'remove_country_flag = sh_arm43_ready')
+    pieces(effects['sh_mode30_tick'], 'has_country_flag = sh_arm43_ready OR = { NOT = { has_country_flag = sh_mode30_valid } '
+           'NOT = { check_variable = { which = sh_mode30 value = 0 } } sh_arm149_principal = no } } remove_country_flag = sh_arm43_ready')
     pieces(triggers['sh_arm149_principal'], 'sh_arm145_same = { PEER = prev }',
            'has_country_flag = sh_arm43_chosen@prev has_country_flag = sh_arm43_case@prev',
            'OR = { has_claim = prev has_rival = prev }')
@@ -3294,7 +3313,8 @@ def check_reports(base, local, events, links, ids, docs):
     # annual draw. A timer for a busy slot must not be recycled for it.
     pieces(bodies[125], 'sh_input74_mandate = yes', 'sh_input74_ruler@ruler days = 280')
     pieces(triggers['sh194_naval_first'], 'has_country_flag = sh166_deadline '
-           'OR = { sh166_save_live = yes sh166_push_live = yes } sh166_bid_open = yes')
+           'OR = { sh166_save_live = yes sh166_push_live = yes } sh166_bid_open = yes '
+           'OR = { has_country_flag = sh166_push sh218_buffer_open = yes }')
     pieces(triggers['sh190_safety'], 'NOR = { has_country_flag = sh_reset has_country_flag = sh_debate')
     pieces(bodies[125], 'AND = { sh194_naval_first = yes sh_bill_ready = yes sh_course48_feasible = yes }')
     expect(bodies[125].index('sh_stage48_prepare sh_course48_short = yes')
@@ -3592,6 +3612,12 @@ def check_reports(base, local, events, links, ids, docs):
            'if = { limit = { has_intel = { who = $PEER$ intel = civics } '
            'NOT = { has_stale_intel = { who = $PEER$ intel = civics } } } $PEER$ = { NOR = { '
            +claim_threat+' } } }')
+    for exemption, good, stock, income in (('sh166_food = yes sh166_needs_minerals = yes', 'alloys', 600, 6),
+                                           ('sh166_food = no', 'food', 800, 8),
+                                           ('sh166_needs_minerals = no', 'minerals', 800, 8)):
+        pieces(triggers['sh_mandate28_peer_affordable'],
+               f'OR = {{ {exemption} AND = {{ has_resource = {{ type = {good} amount > {stock} }} '
+               f'has_monthly_income = {{ resource = {good} value > {income} }} }} }}')
     pieces(triggers['sh_mandate28_peer_affordable'],'NOT = { has_truce = $PEER$ }',
            'sh_claim146_policy = { PEER = $PEER$ }',
            'NOT = { has_country_flag = sh_writ28_costly@$PEER$ }',

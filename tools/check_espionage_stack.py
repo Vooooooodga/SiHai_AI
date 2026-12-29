@@ -305,6 +305,72 @@ BID_SLOTS={
 }
 
 
+
+def check_operation_intel(policies, strategies):
+    """Inspect final providers, including shared policies used during war."""
+    absolute = re.compile(r'\b(?:fleet_power|num_fleets|num_ships|tech_unlocked_ratio|'
+                          r'sabotage_empire_debuff|predator_operation_active)\b')
+    for key,body in policies.items():
+        if absolute.search(body):
+            raise ValueError('Unexpected private target statistics in '+key)
+        for kind,modifier,depth in blocks(body):
+            if kind != 'modifier':
+                continue
+            rule=''.join(modifier.split())
+            if 'add=-9999' in rule:
+                continue
+            intel = None
+            if 'relative_power=' in rule:
+                # Each comparison must have a fresh report in its own scope.
+                category = re.search(r'category=(fleet|technology|all)value',rule)
+                if not category:
+                    raise ValueError('Unknown comparison in '+key)
+                axis={'fleet':'relative_fleet','technology':'intel_tech_relative_power',
+                      'all':'relative_power'}[category[1]]
+                expected = 'owner={sh_trend_fresh={PEER=root.targetINTEL='+axis+'}relative_power={who=root.target'
+                if expected not in rule or rule.count('relative_power=')!=1:
+                    raise ValueError('Unguarded relative comparison in '+key)
+            elif any(k in rule for k in ('num_owned_planets','planet_stability','planet_crime')):
+                intel = 'intel_economy_colonies_full'
+            elif 'target={is_subject=' in rule or 'target={is_at_war=' in rule:
+                intel = 'diplomatic_pacts'
+            elif 'target={is_friendly_to=root.owner' in rule:
+                intel = 'opinion_breakdown'
+            elif 'target={is_gestalt=' in rule:
+                intel = 'ethics'
+            if intel and not rule.startswith('owner={sh_trend_fresh={PEER=root.targetINTEL='+intel+'}}target={'):
+                raise ValueError('Missing target observation '+intel+' in '+key)
+    for key in ('sh118_infiltrate', 'infiltrate_fleet_command_policy'):
+        policy=''.join(policies[key].split())
+        if (not policy.startswith('weight={base=150') or
+                any(term not in policy for term in ('category=fleetvalue<equivalent}}add=50',
+                                                     'category=fleetvalue>equivalent}}add=-10',
+                                                     'category=technologyvalue<equivalent}}add=5'))):
+            raise ValueError('Review CCO public comparison scores '+key)
+    for key in ('sh118_tech', 'spy_policy_steal_technology'):
+        unknown='owner={has_communications=root.targetNOT={sh_trend_fresh={PEER=root.targetINTEL=intel_tech_relative_power}}}add=10'
+        if unknown not in ''.join(policies[key].split()):
+            raise ValueError('Missing unconfirmed technology score in '+key)
+    seen=0
+    for name,body in strategies:
+        for section,data in top(body):
+            if section!='network_weight':
+                continue
+            if 'has_crisis_level' in data:
+                raise ValueError('Network score reads hidden crisis stage in '+name)
+            if 'sihai_opinion_secret121_partner' in data:
+                rule=''.join(data.split())
+                expected=('owner={has_communications=root.targetOR={root.target={has_country_flag=declared_crisis}'
+                          'has_opinion_modifier={who=root.targetmodifier=sihai_opinion_secret121_partner}'
+                          'has_opinion_modifier={who=root.targetmodifier=sihai_opinion_secret121_alarm}}}')
+                if expected not in rule:
+                    raise ValueError('Review public crisis notice in '+name)
+                seen+=1
+    if seen!=12:
+        raise ValueError('Review public crisis menu coverage')
+    print('Verified fresh fleet, technology, power and colony scores, plus 12 public crisis filters.')
+
+
 def check_final_menus(game, root, order):
     """Check the generated files in load order, including the stock fallback."""
     tables={k:{} for k in (STRATEGIES,POLICIES,OPS)}
@@ -337,6 +403,7 @@ def check_final_menus(game, root, order):
     if {(s,a,p) for s,a,p in selected if p.startswith('sh109_')} != indirect:
         raise ValueError('Unexpected indirect intervention menu')
     policies = dict(rows(tables[POLICIES]))
+    check_operation_intel(policies, rows(tables[STRATEGIES]))
     if {(s,a) for s,a,p in selected if p=='sh146_hire'}!={(s,'operation_acquire_asset') for s in peace}:
         raise ValueError('Review eight peacetime recruitment slots')
     old=''.join(policies['until_max_network_cap_policy'].split())
@@ -392,11 +459,22 @@ def check_final_menus(game, root, order):
         if k=='envoy':
             for condition,points in (('galactic_community_rank>=8','5'),
                                      ('is_galactic_community_member=no','100'),('is_subject=yes','6')):
-                penalty='modifier={target={'+condition+'}factor=-'+points+'}'
+                penalty='target={'+condition+'}factor=-'+points+'}'
                 if base.count(penalty)!=1:
                     raise ValueError('Review CCO discredit target '+condition)
                 base=base.replace(penalty,penalty.replace('factor=-','add=-'))
-        extra='modifier={has_spynetwork_flag=sh86_bid_'+k+'sh78_live=yessh78_'+k+'=yesfactor=2}'
+        live='modifier={has_spynetwork_flag=sh86_bid_'+k+'sh78_live=yessh78_'+k+'=yes'
+        if k in ('industry', 'muster'):
+            peer = 'root.target' if k == 'industry' else 'root.target.owner'
+            if base!=('weight={base=0modifier={owner={OR={has_rival='+peer+
+                      'is_at_war_with='+peer+'}}weight=20}}'):
+                raise ValueError('Review accepted neutral and rival baselines '+k)
+            extra=live+'add=20}'
+        else:
+            extra=live+'factor=2}'
+        if k=='tech':
+            extra=(live+'owner={sh_trend_fresh={PEER=root.targetINTEL=intel_tech_relative_power}'
+                   'relative_power={who=root.targetcategory=technologyvalue>equivalent}}add=10}'+extra)
         if ''.join(policies['sh118_'+k].split())!=base[:-1]+extra+'}':
             raise ValueError('Changed upstream policy or missing live bid guards '+k)
     # A second nomination must neither veto gathering nor double-count a network.

@@ -22,6 +22,9 @@ sh_mode30_enter = {
         remove_country_flag = sh_mask80_orders
         remove_country_flag = sh_mask88_bound
         remove_country_flag = sh_mask99_standby
+        # A post-truce ship preference belongs to the original civil
+        # period. Keep the bilateral evidence and the review cooldown.
+        remove_country_flag = sh_arm43_ready
         # A transition releases the old stage, not the national goal.
         sh_stage48_clear = yes
         sh_bridge42_withdraw = yes
@@ -137,6 +140,19 @@ sh_basic34_tick = {
 # Only the monthly pulse may count a calm observation. A single good
 # reading never releases a crisis. The second must come in the next window.
 sh_mode30_tick = {
+    # Retire only the obsolete permission. A fresh resource shortage
+    # can pause funding without erasing a still-hostile principal.
+    if = {
+        limit = {
+            has_country_flag = sh_arm43_ready
+            OR = {
+                NOT = { has_country_flag = sh_mode30_valid }
+                NOT = { check_variable = { which = sh_mode30 value = 0 } }
+                sh_arm149_principal = no
+            }
+        }
+        remove_country_flag = sh_arm43_ready
+    }
     if = {
         limit = { has_country_flag = sh_w81_pending NOT = { has_country_flag = sh_w30_window } }
         sh_w30_cancel = yes

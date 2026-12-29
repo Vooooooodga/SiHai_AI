@@ -1,4 +1,4 @@
-"""Stage three script overrides for a fresh, unlaunched RC29 decision observer.
+"""Stage an observation or natural-order overlay for a fresh RC30 observer.
 
     python3 -B native/stage_country_order.py FRESH_OBSERVER --out NEW_OVERLAY
 
@@ -23,7 +23,7 @@ from prepare_dpe46 import block, compact, masked, need as require, read
 from prepare_eed80 import event_spans
 from observe_reserve166 import _gates, _terms, render_reserve
 from prepare_market133 import MARKET, MATERIALS, NAVAL, RECEIPT, SHIP_BUY
-from prepare_reserve166 import INPUTS, ROUTE, reserve_targets
+from prepare_reserve166 import INPUTS, ROUTE, reserve_targets, _rules
 
 
 MOD = Path("mod/sihai_collection_462")
@@ -317,7 +317,10 @@ def check_ship_budgets(mod):
         target = str(targets[navy])
         if navy == "alloy":
             require(compact(block(buffer, "potential")) ==
-                    "potential={sh166_alloy_save=yesused_naval_capacity_percent>=@stellarai_baseline_fleet_target}",
+                    ("potential={sh166_alloy_save=yes}") and
+                    compact(block(route, "sh218_buffer_open")) ==
+                    "sh218_buffer_open={OR={sh166_alloy=noused_naval_capacity_percent>=@stellarai_baseline_fleet_target}}" and
+                    "sh218_buffer_open=yes" in compact(block(route, "sh166_alloy_save")),
                     "Review the Stellar baseline fleet before reserving alloys")
         require(compact(buffer).count("add=" + target + "sh166_" + navy + "_save=yes") == 1 and
                 (navy != "alloy" or "desired_max={base=" + target + "}" in compact(buffer)) and
@@ -325,30 +328,9 @@ def check_ship_budgets(mod):
                 compact(ships).count("factor=1.45sh166_" + navy + "_push=yes") == 1 and
                 ships.count('log = "SIHAI166 READ push country=[This.GetName]"') == 1,
                 "Review the reserve and spending weights for " + navy)
-        primary = f"sh166_{navy} = yes"
-        if navy == "mineral":
-            primary = """OR = {
-                sh166_mineral = yes
-                AND = { sh166_food = yes sh166_needs_minerals = yes stellarai_food_navy = yes
-                        resource_income_compare = { resource = minerals value > 6 } }
-            }"""
-        expected = f"""
-            sh166_{navy}_push = {{
-                has_country_flag = sh166_push
-                is_ai = yes
-                is_at_war = no
-                NOT = {{ has_country_flag = sh_mask121_response }}
-                {primary}
-                stellarai_{navy}_navy = yes
-                stellarai_managed_empire = yes
-                stellarai_energy_critical = no
-                stellarai_economic_crisis = no
-                stellarai_war_fleet_push = no
-                sh128_alarm = no
-                sh166_push_live = yes
-            }}"""
-        require(compact(block(route, f"sh166_{navy}_push")) == compact(expected),
-                "Review the generated spending trigger for " + navy)
+        for stage in ("save", "push"):
+            require(compact(block(route, f"sh166_{navy}_{stage}")) == compact(_rules(navy, stage)),
+                    "Review generated spending trigger for " + navy + " " + stage)
 
 # Matching an A/B generation and controller type cannot distinguish two
 # live neighbours. Require a unique target when issuing or retaining a
@@ -559,9 +541,9 @@ def observer_scripts(source):
             "Expected the isolated single-mod profile")
     mod = source / MOD
     start = read(mod, START)
-    require(start.count('log = "SIHAI COLLECTION 1.1.0 RC29"') == 2 and
+    require(start.count('log = "SIHAI COLLECTION 1.1.0 RC30"') == 2 and
             start.count('log = "SIHAI147 OBS ready"') == 2,
-            "Only the RC29 decision observer is supported")
+            "Only the RC30 decision observer is supported")
     check_ship_budgets(mod)
     refit = read(mod, "events/sihai_refit.txt")
     returning = [compact(refit[a:b]) for key, _, a, b in event_spans(refit)
@@ -619,7 +601,7 @@ def observer_scripts(source):
     # event, not merely its revision name or the presence of a log string.
     expected = render_reserve(mod, read(ROOT / "mod/sihai", EVENTS))
     observed = read(mod, EVENTS)
-    require(observed == expected, "Regenerate the RC29 observer with current reserve diagnostics")
+    require(observed == expected, "Regenerate the RC30 observer with current reserve diagnostics")
     return observed, effects, start
 
 
@@ -824,121 +806,84 @@ def overrides(events, effects, start_events, run_id):
             START: fresh_session(start_events, run_id)}
 
 
-def exercise(start, run_id, reserve):
-    """Opt-in integration check. No strategic release, stock or demand changes.
+def natural_window(start, run_id):
+    """Permit one real, unmodified game proposal in the first year of a new game.
 
-    Nominate one day's cohort. The game-side callback selects at most
-    one payer with an empty inbox. Later dates run only after zero
-    nominations. No reissue after a refusal, crash or empty result.
+    Only the private overlay contains this event. Existing AI processing picks
+    the actual country and proposal. Never put a synthetic task into a queue.
     """
-    anchor = "set_global_flag = sh_native_fresh2"
-    require(start.count(anchor) == 1 and 'sihaiwater.2140' not in start,
-            "Review isolated session setup")
-    # Off the 1st and 16th, away from routine monthly and annual decisions.
-    starts = "".join(f"\n            country_event = {{ id = sihaiwater.21401 days = {d} }}"
-                     for d in (70, 160, 250, 340))
-    start = start.replace(anchor, anchor + starts)
-    routes = []
-    stamps = []
-    for kind, (family, budgets) in SHIP_INPUTS.items():
-        hull = "sh166_food = yes sh166_needs_minerals = yes" if kind == "mixed" else (
-            "sh166_food = yes sh166_needs_minerals = no" if kind == "food" else f"sh166_{kind} = yes")
-        navy = " ".join(f"stellarai_{k}_navy = {'yes' if k in budgets else 'no'}"
-                        for _, _, k, _, _ in INPUTS)
-        route = f"{family} {hull} {navy}"
-        routes.append("AND = { " + route + " }")
-        stamps.append(f"""if = {{
-                limit = {{ {route} }}
-                set_timed_country_flag = {{ flag = sh214_mat_{kind} days = 1 }}
-                set_timed_country_flag = {{ flag = sh212_{kind} days = 1 }}
-            }}""")
-    absent = (*SESSION_FLAGS, *OWNER_KEYS, "sh166_save", "sh166_push", "sh166_deadline",
-              "sh166_rest", "sh190_wait", "sh_refit28_due", "sh_refit28_loss",
-              *("sh203_"+kind for kind in SHIP_INPUTS), *(p[0] for p in PURPOSES))
-    exclude = " ".join("has_country_flag = "+name.replace("RUN_ID", run_id) for name in absent)
-    # One pass, first failed condition per AI. Do not repeat a second set
-    # of eligibility checks just to explain what rejected an application.
-    # Request a normal evaluation. The campaign stockpile, net income and
-    # strategic plan are not prerequisites for asking the game to decide.
-    # Share the actual competing work and emergency exclusions with the core.
-    priority = [rule for rule in _terms(block(reserve, "sh190_safety")) if rule.startswith("NOR =")]
-    require(len(priority) == 1 and "sh_rationing = yes" in priority[0] and
-            "sh_special_danger = yes" in priority[0], "Review naval scheduling exclusions")
-    checks = (
-        ("peace", "is_at_war = no is_subject = no is_nomadic = no recently_lost_war = no"),
-        ("registration", "sh_028_active = yes has_country_flag = sh_stellar79 has_country_flag = sh_mode30_valid"),
-        ("capacity", "used_naval_capacity_percent < 0.8"),
-        ("other_request", f"NOR = {{ {exclude} {RETURN_OPEN} }}"),
-        ("priority", priority[0] + " sh_task290_live = no"),
-        ("yard", "sh150_muster_yard = yes"),
-        ("budget", "sh166_bid_open = yes"),
-        ("hull", "OR = { " + " ".join(routes) + " }"),
-    )
-    screening = "\n        else_".join(
-        f'if = {{ limit = {{ NAND = {{ {condition} }} }} '
-        f'log = "SIHAI214 SKIP {reason} country=[Root.GetName]" }}'
-        for reason, condition in checks)
-    # The qualification check runs on the candidate itself so ROOT is
-    # always the payer, including inside the operating shipyard predicates.
+    mark = "shnat_" + run_id
+    new = 'log = "SIHAI START 1.1.0 single player"'
+    load = 'log = "SIHAI NATIVE RESUME 1.1.0"'
+    require(start.count(new) == start.count(load) == 1 and 'sihaiwater.2180' not in start,
+            "Review the new game and load hooks")
+    start = start.replace(new, new + f"""
+        if = {{
+            limit = {{ is_multiplayer = no is_ironman = no }}
+            log = "SIHAI NATIVE RUN id={run_id}"
+            set_timed_global_flag = {{ flag = sh218_year days = 350 }}
+            country_event = {{ id = sihaiwater.21800 days = 4 }}
+        }}""")
+    start = start.replace(load, load + f"""
+        remove_global_flag = sh218_year
+        every_country = {{
+            remove_country_flag = {mark}
+            remove_country_flag = sh218hold
+        }}""")
+    # Revalidate only a country's own eligibility. A lost or expired stamp
+    # leaves the game alone. No repeated global scan and no strategic orders.
     return start + f"""
+# Wait for initial empire generation before enumerating the roster. The
+# player may already be observing by then. Never enrol their initial empire.
 country_event = {{
-    id = sihaiwater.21401
+    id = sihaiwater.21800
     is_triggered_only = yes
     hide_window = yes
-    trigger = {{
-        is_multiplayer = no is_ironman = no has_global_flag = sh_native_fresh2
-        NOT = {{ has_global_flag = sh214_nominated }}
-    }}
+    trigger = {{ is_multiplayer = no is_ironman = no has_global_flag = sh218_year }}
     immediate = {{
-        set_global_flag = sh214_screening
+        log = "SIHAI218 ROSTER"
         every_country = {{
-            limit = {{
-                is_ai = yes is_country_type = default NOT = {{ is_same_value = root }}
-                NOT = {{ has_global_flag = sh169_used64 }}
-            }}
-            country_event = {{ id = sihaiwater.21402 }}
-        }}
-        remove_global_flag = sh214_screening
-        if = {{
-            limit = {{ NOT = {{ has_global_flag = sh214_nominated }} }}
-            log = "SIHAI214 REVIEW no_candidate"
+            limit = {{ is_ai = yes is_country_type = default NOT = {{ is_same_value = root }} }}
+            country_event = {{ id = sihaiwater.21801 }}
         }}
     }}
 }}
 country_event = {{
-    id = sihaiwater.21402
+    id = sihaiwater.21801
     is_triggered_only = yes
     hide_window = yes
-    trigger = {{
-        is_multiplayer = no is_ironman = no has_global_flag = sh_native_fresh2
-        has_global_flag = sh214_screening
-        NOT = {{ has_global_flag = sh169_used64 }}
-        is_ai = yes is_country_type = default
-    }}
+    trigger = {{ is_multiplayer = no is_ironman = no has_global_flag = sh218_year }}
     immediate = {{
-        {screening}
-        else = {{
-        set_global_flag = sh214_nominated
-        log = "SIHAI214 REVIEW candidate country=[Root.GetName]"
-        {" else_".join(stamps)}
-        set_timed_country_flag = {{ flag = sh214_review days = 1 }}
-        set_timed_country_flag = {{ flag = sh214_ticket days = 1 }}
-        set_timed_country_flag = {{ flag = sh169_sampled days = 1 }}
-        set_timed_country_flag = {{ flag = sh_native_probe1 days = 1 }}
-        set_timed_country_flag = {{ flag = sh166_proof2 days = 1 }}
-        set_timed_country_flag = {{ flag = shrun_{run_id} days = 1 }}
-        set_timed_country_flag = {{ flag = shobs_{run_id} days = 2 }}
-        set_timed_country_flag = {{ flag = sh_native_order1 days = 1 }}
-        sh169_number = yes
-        log = "SIHAI169 PURPOSE routine country=[Root.GetName]"
-        log = "SIHAI NATIVE AUTHORIZE1 country=[Root.GetName]"
+        remove_country_flag = {mark}
+        remove_country_flag = sh218hold
+        if = {{
+            limit = {{
+                sh_028_active = yes has_country_flag = sh_stellar79
+                is_subject = no is_nomadic = no is_at_war = no
+            }}
+            set_timed_country_flag = {{ flag = {mark} days = 5 }}
+            # Postpone at most one optional ordinary purchase. No restraint
+            # on a hidden actor, an emergency or normal baseline rebuilding.
+            if = {{
+                limit = {{
+                    has_country_flag = sh166_expansion
+                    NOT = {{ has_country_flag = sh_mask80_cast }}
+                    sh166_alloy_save = yes sh166_ready = no
+                }}
+                set_timed_country_flag = {{ flag = sh218hold days = 1 }}
+                log = "SIHAI218 OPTIONAL country=[Root.GetName]"
+            }}
+        }}
+        if = {{
+            limit = {{ has_global_flag = sh218_year }}
+            country_event = {{ id = sihaiwater.21801 days = 5 }}
         }}
     }}
 }}
 """
 
 
-def stage(source, out, *, routine=False):
+def stage(source, out, *, natural=False):
     require(not source.is_symlink(), "Expected an unlinked observer root")
     source = source.resolve(strict=True)
     require(out.name not in {"", ".", ".."}, "Expected a new overlay directory")
@@ -947,10 +892,9 @@ def stage(source, out, *, routine=False):
             and not out.exists() and not out.is_symlink(),
             "Overlay must be new and outside the input")
     run_id = str(secrets.randbelow(9_000_000_000_000_000) + 1_000_000_000_000_000)
-    files = overrides(*observer_scripts(source), run_id)
-    if routine:
-        files[START] = exercise(files[START], run_id,
-                                read(source / MOD, "common/scripted_triggers/sihai_reserve166.txt"))
+    scripts = observer_scripts(source)
+    files = ({START: natural_window(scripts[2], run_id)} if natural
+             else overrides(*scripts, run_id))
     # Check the finished overlay, not just the source events. event_spans
     # stops at an event's first matching brace and skips stray closing braces.
     for name, text in files.items():
@@ -974,10 +918,10 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("observer", type=Path)
     parser.add_argument("--out", required=True, type=Path)
-    parser.add_argument("--routine-once", action="store_true",
-                        help="Isolated integration check only. Request one ordinary fleet review.")
+    parser.add_argument("--natural-once", action="store_true",
+                        help="Isolated integration check only. Decide one naturally proposed purchase.")
     args = parser.parse_args()
     try:
-        stage(args.observer, args.out, routine=args.routine_once)
+        stage(args.observer, args.out, natural=args.natural_once)
     except (OSError, ValueError) as error:
         parser.error(str(error))

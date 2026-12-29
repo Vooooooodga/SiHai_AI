@@ -391,7 +391,7 @@ def planning_layout(g, daily, evaluate, handoff):
     names = ((intern+256) & ~4095) + pages*4096 + (add >> 10 & 4095)
     need(names in g.scan(intern)[1] and names == 0x35c6420, "flag names")
     print("AI batch inputs: country flag names, minister dispatch, domestic owner and inbox layout.")
-    return dict(countryPool=pool, flagNames=names, planDomestic=evaluate)
+    return dict(countryPool=pool, flagNames=names)
 
 
 def domestic_ship_layout(g, calls):
@@ -496,6 +496,13 @@ def mac_trial_layout(g, path, result):
         out.write("// Generated locally for Stellaris Mac 4.6.2 (9281) only.\n")
         for key, value in fields.items():
             out.write(f"inline constexpr std::uintptr_t {key} = {value:#x};\n")
+
+        # This signature belongs to the validated Mac build only. Keep it
+        # with the generated private build input, never in a player package.
+        entry = fields["postShip"]
+        need(entry in g.entries, "ordinary ship decision boundary")
+        signature = ", ".join(str(octet) for octet in g.image[g.base+entry:g.base+entry+12])
+        out.write("inline constexpr std::uint8_t shipSignature[12] = {" + signature + "};\n")
 
 
 def main():

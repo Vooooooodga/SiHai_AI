@@ -45,21 +45,23 @@ def channel_terms(navy=None, stage=None):
         yield 'material', 'OR = { '+' '.join(choices)+' }'
     else:
         if navy == 'mineral' and stage == 'push':
-            # Mixed fleets save food only. On release the same mandate
-            # can also weight their mineral row, subject to its own margin.
-            # sh166_push_live still checks the food income and both floors.
+            # Mixed fleets save food only. sh166_push_live already
+            # verifies both incomes and both floors for either row.
             yield 'material', '''OR = {
         sh166_mineral = yes
         AND = {
             sh166_food = yes
             sh166_needs_minerals = yes
             stellarai_food_navy = yes
-            resource_income_compare = { resource = minerals value > 6 }
         }
     }'''
         else:
             yield 'primary', f'sh166_{navy} = yes'
         yield 'navy', f'stellarai_{navy}_navy = yes'
+    if navy is None or navy == 'food':
+        yield 'secondary', 'OR = { sh166_needs_minerals = no stellarai_mineral_navy = yes }'
+    if navy == 'alloy' and stage == 'save':
+        yield 'baseline', 'sh218_buffer_open = yes'
     yield 'managed', 'stellarai_managed_empire = yes'
     yield 'energy', 'stellarai_energy_critical = no'
     yield 'crisis', 'stellarai_economic_crisis = no'
@@ -104,8 +106,7 @@ def _buffer(entry, resource, navy, active, weight, amount):
         # alloy buffer off. Do not cancel the mandate, gate ordinary ships,
         # change the stock goal, or extend the original deadline.
         entry = entry.replace(block(entry, 'potential'),
-                              '    potential = { sh166_alloy_save = yes '
-                              'used_naval_capacity_percent >= '+BASELINE+' }')
+                              '    potential = { sh166_alloy_save = yes }')
         weight = '0.05'
         cap = '    desired_max = { base = '+str(amount)+' }\n'
     entry = entry.replace(block(entry, 'weight'), f"""    weight = {{
@@ -234,7 +235,8 @@ def prepare(base):
          and 'OR={sh166_food=nosh166_needs_minerals=nohas_resource={type=mineralsamount>650}}' in safety,
          'Review primary naval materials and the mineral floor for mixed fleets')
     margin = compact(block(core, 'sh190_income'))
-    need('AND={sh166_mineral=yesresource_income_compare={resource=mineralsvalue>6}}' in margin,
+    need('AND={sh166_mineral=yesresource_income_compare={resource=mineralsvalue>6}}' in margin
+         and 'OR={sh166_food=nosh166_needs_minerals=noresource_income_compare={resource=mineralsvalue>6}}' in margin,
          'Keep the secondary mineral push margin aligned with mineral-only fleets')
     pause = compact(block(core, 'sh190_can_wait'))
     gap = compact(block(core, 'sh166_edge_gap'))
@@ -280,6 +282,7 @@ def prepare(base):
         source = raw.decode('utf-8-sig').replace('\r\n', '\n')
         if rel == ROUTE:
             need(source.count('sh166_') == 1 and
+                 compact(block(source, 'sh218_buffer_open')) == 'sh218_buffer_open={always=no}' and
                  compact(block(source, 'sh_front209_route')) == 'sh_front209_route={always=no}' and
                  compact(block(source, 'sh166_bid_open')) == 'sh166_bid_open={always=no}',
                  'Review reserve admission before installing budgets')
@@ -324,11 +327,22 @@ def prepare(base):
     need(compact(rules).count('sh166_needs_minerals=yes') == 1
          and 'sh166_mineral=yesstellarai_mineral_navy=yes' in mineral_save
          and 'OR={sh166_mineral=yesAND={sh166_food=yessh166_needs_minerals=yes'
-             'stellarai_food_navy=yesresource_income_compare={resource=mineralsvalue>6}}}'
+             'stellarai_food_navy=yes}}'
              'stellarai_mineral_navy=yes' in mineral_push
+         and all('OR={sh166_needs_minerals=nostellarai_mineral_navy=yes}' in compact(block(rules, key))
+                 for key in ('sh166_bid_open', 'sh166_food_push', 'sh166_food_save'))
          and 'sh166_push_live=yes' in mineral_push,
          'Review the single reserve and secondary mineral spending gate')
+    # Share the actual buffer threshold with civil arbitration and
+    # shortfall learning. It must never prevent an ordinary ship or PUSH.
+    baseline = ('sh218_buffer_open = { OR = { sh166_alloy = no '
+                'used_naval_capacity_percent >= '+BASELINE+' } }')
+    need(rules.count('sh218_buffer_open') == 1
+         and 'sh218_buffer_open=yes' in compact(block(rules, 'sh166_alloy_save'))
+         and 'OR={has_country_flag=sh166_pushsh218_buffer_open=yes}' in compact(block(core, 'sh194_naval_first')),
+         'Review the peacetime fleet baseline and civil priority')
     stage(ROUTE, (('sh166_bid_open', lambda old: rules.rstrip()),
+                  ('sh218_buffer_open', lambda old: baseline),
                   ('sh_front209_route', lambda old: front_route())))
     for leaf, resource, key, navy in FRONT_BUDGETS:
         data = updates[base/'common/ai_budget'/(leaf+'.txt')].decode('utf-8-sig')

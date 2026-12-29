@@ -38,6 +38,12 @@ sh197_interrupt = {
 # Do not learn a year-long shortfall on one primary input if another
 # material took its place during a funded monthly or closing review.
 sh197_review_material = {
+    # Below the fleet baseline, the savings target was not funded. Do
+    # not mistake that interruption for a failed year of funded saving.
+    if = {
+        limit = { has_country_flag = sh197_track_alloy sh218_buffer_open = no }
+        sh197_interrupt = { WHY = baseline }
+    }
     if = {
         limit = {
             has_country_flag = sh166_save
@@ -70,7 +76,7 @@ sh197_begin = {
 }
 sh197_start = {
     sh197_clear_run = yes
-    if = { limit = { sh166_alloy = yes } sh197_begin = { NAVY = alloy GOOD = alloys } }
+    if = { limit = { sh166_alloy = yes sh218_buffer_open = yes } sh197_begin = { NAVY = alloy GOOD = alloys } }
     else_if = { limit = { sh166_food = yes } sh197_begin = { NAVY = food GOOD = food } }
     else_if = { limit = { sh166_mineral = yes } sh197_begin = { NAVY = mineral GOOD = minerals } }
     sh197_forget = yes
@@ -107,6 +113,7 @@ sh197_elapsed = {
             }
             sh166_ready = no
             sh166_bid_open = yes
+            sh218_buffer_open = yes
         }
         if = {
             limit = { has_country_flag = sh197_track_alloy sh166_alloy = yes }

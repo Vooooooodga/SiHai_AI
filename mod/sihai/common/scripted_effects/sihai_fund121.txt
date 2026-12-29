@@ -17,6 +17,14 @@ sh_secret129_capacity_sync = {
 
 # A separate reserve, never a withdrawal from normal construction.
 sh_fund121_begin = {
+    # Older saves could permanently close an undisclosed fund during
+    # vassalage. A payout always requires the permanent exposure flag.
+    # Reopen only an eligible hidden role. Never invent lost points.
+    if = {
+        limit = { sh_mask80_hidden = yes has_country_flag = sh_fund121_closed }
+        remove_country_flag = sh_fund121_closed
+        log = "SIHAI122 RESERVE restored_unpaid"
+    }
     if = {
         limit = {
             sh_mask80_hidden = yes
@@ -24,7 +32,9 @@ sh_fund121_begin = {
         }
         sh_secret129_capacity_sync = yes
         set_country_flag = sh_fund121_open
-        set_variable = { which = sh_fund121_pool value = 0 }
+        if = { limit = { is_variable_set = sh_fund121_pool } log = "SIHAI122 RESERVE resumed" }
+        else = { set_variable = { which = sh_fund121_pool value = 0 } }
+        # Resume a full accrual interval. No catch-up for suspended years.
         set_timed_country_flag = { flag = sh_fund121_wait days = 1800 }
         add_modifier = { modifier = sh_secret121_growth days = 65 }
         if = { limit = { has_modifier = sh_secret121_growth } log = "SIHAI122 RESERVE growth_confirmed" }
@@ -43,7 +53,22 @@ sh_fund121_tick = {
     sh_secret129_capacity_sync = yes
     if = {
         limit = { sh_mask121_actor = no }
-        if = { limit = { has_country_flag = sh_fund121_open } sh_fund121_close = yes }
+        # Keep earned points when a continuing AI temporarily loses its
+        # role, but disable spending, growth and the accrual clock.
+        if = {
+            limit = { sh_028_active = yes NOT = { has_country_flag = sh_mask80_exposed } }
+            if = {
+                limit = { has_country_flag = sh_fund121_open }
+                remove_country_flag = sh_fund121_open
+                remove_country_flag = sh_fund121_wait
+                remove_modifier = sh_secret121_growth
+                log = "SIHAI122 RESERVE suspended"
+            }
+        }
+        else_if = {
+            limit = { OR = { has_country_flag = sh_fund121_open is_variable_set = sh_fund121_pool } }
+            sh_fund121_close = yes
+        }
         if = { limit = { has_modifier = sh_secret121_active } remove_modifier = sh_secret121_active }
         if = { limit = { has_modifier = sh_secret121_forced } remove_modifier = sh_secret121_forced }
     }

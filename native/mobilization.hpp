@@ -280,7 +280,7 @@ struct Context {
                 if (!selection()) return Veto::peer;
                 return selection() == peerTicket ? Veto::none : Veto::peerTicket;
             case Purpose::hidden: return cast && !exposed ? Veto::none : Veto::exposed;
-            case Purpose::frontier: return edge && !cast ? Veto::none : Veto::frontier;
+            case Purpose::frontier: return edge && (!cast || exposed) ? Veto::none : Veto::frontier;
             case Purpose::routine:
                 return path == OrderPath::domesticPlanner ? Veto::none : Veto::reason;
             default: return Veto::reason;

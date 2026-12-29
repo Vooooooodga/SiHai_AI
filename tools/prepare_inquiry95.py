@@ -398,6 +398,9 @@ sh166_blind_bid = {
         provider = next((path for path in reversed(paths) if path in entries), None)
         need(provider is not None, 'Missing special inquiry strategy provider '+filename)
         entries[provider] = special_inquiry_slots(entries[provider].decode(), names).encode()
+    public_crisis_priority(entries, order)
+    from prepare_war94 import opening_crusaders
+    opening_crusaders(entries, order)
     print('Eight peaceful menus retain partner networks and prefer live bids in existing slots.')
 
 
@@ -451,10 +454,117 @@ sh146_hire = {
 """
 
 
+
+def public_crisis_priority(entries, order):
+    """Network preference requires a public declaration or our own disclosure."""
+    # A stage number can change before the mask is exposed. Do not use it
+    # as a free early warning. Keep each menu's own weights and ordering.
+    visible = """owner = {
+                has_communications = root.target
+                OR = {
+                    root.target = { has_country_flag = declared_crisis }
+                    has_opinion_modifier = { who = root.target modifier = sihai_opinion_secret121_partner }
+                    has_opinion_modifier = { who = root.target modifier = sihai_opinion_secret121_alarm }
+                }
+            }"""
+    for filename,count in (('00_base_strategies.txt',4), ('01_federation_members.txt',4),
+                           ('00_war_strategies.txt',2), ('00_empire_strategies.txt',2)):
+        paths = [d[:-4]+'/'+STRATEGIES+'/'+filename for d in reversed(order)]
+        src = next((path for path in paths if path in entries), None)
+        need(src is not None, 'Missing crisis network provider '+filename)
+        source = entries[src].decode()
+        pattern = r'\btarget\s*=\s*\{\s*has_crisis_level\s*=\s*crisis_level_2\s*\}'
+        hits = list(re.finditer(pattern, masked(source)))
+        need(len(hits)==count, 'Review network crisis policy '+filename)
+        for hit in reversed(hits):
+            source = source[:hit.start()]+visible+source[hit.end():]
+        entries[PREFIX+STRATEGIES+'/'+filename] = source.encode()
+
+
+def informed_scores(entries, winners):
+    """Apply intel rules to the winning local policies before copying live bids.
+
+    These source policies also serve menus without a Sihai nomination, including
+    wartime technology theft. Never change the operation's legal conditions,
+    cooldowns or action costs. Preserve upstream exclusions and owner checks.
+    """
+    from prepare_owners80 import spans
+
+    # Only decision scores change. Never replace a private stat with a guess
+    # of zero. Assess known relative strength once, not once per proxy for it.
+    def relative(category, comparison, points):
+        intel = 'relative_fleet' if category == 'fleet' else 'intel_tech_relative_power'
+        return ('modifier = { owner = { sh_trend_fresh = { PEER = root.target INTEL = '+intel+
+                ' } relative_power = { who = root.target category = '+category+
+                ' value '+comparison+' equivalent } } add = '+str(points)+' }')
+
+    def score(policy, mod):
+        rule = compact(mod)
+        if 'add=-9999' in rule:
+            return mod  # CCO duplicate-operation and unavailable-target exclusions
+        if policy == 'infiltrate_fleet_command_policy':
+            if 'fleet_power>15000' in rule:
+                return relative('fleet','<',50)
+            if 'fleet_power<2000' in rule:
+                return relative('fleet','>',-10)
+            if 'tech_unlocked_ratio=' in rule:
+                return relative('technology','<',5)
+            if any(key in rule for key in ('num_fleets','num_ships','has_modifier=')):
+                return ''
+        if 'has_country_flag=predator_operation_active' in rule:
+            return ''  # private activity of another sponsor
+        if 'relative_power=' in rule:
+            intel = {'spy_policy_steal_technology':'intel_tech_relative_power',
+                     'fractured_chains_policy':'relative_power'}[policy]
+            # Guard the comparison in the same country scope as relative_power.
+            need('owner={relative_power={who=root.target' in rule, 'Review power score '+policy)
+            start = masked(mod).index('relative_power')
+            return mod[:start]+'sh_trend_fresh = { PEER = root.target INTEL = '+intel+' } '+mod[start:]
+        if 'target={' not in rule:
+            return mod
+        intel = None
+        if any(k in rule for k in ('num_owned_planets','planet_stability','planet_crime')):
+            intel = 'intel_economy_colonies_full'
+        elif 'is_subject=' in rule or 'is_at_war=' in rule:
+            intel = 'diplomatic_pacts'
+        elif 'is_friendly_to=root.owner' in rule:
+            intel = 'opinion_breakdown'
+        elif 'is_gestalt=' in rule:
+            intel = 'ethics'
+        if intel:
+            start = mod.index('{')+1
+            return mod[:start]+' owner = { sh_trend_fresh = { PEER = root.target INTEL = '+intel+' } } '+mod[start:]
+        return mod
+
+    names = ['infiltrate_fleet_command_policy', 'discredit_envoy_policy',
+             'fractured_chains_policy', 'covert_indoctrination_policy',
+             'undermine_central_control_policy', 'covert_shield_protocol_policy',
+             'shifting_allegiance_policy', 'suppress_insurgency_policy', 'smuggle_predators_policy']
+    for policy in names+['spy_policy_steal_technology']:
+        filename = '00_base_policies.txt' if policy == 'spy_policy_steal_technology' else policy+'.txt'
+        need(filename in winners, 'Missing local operation policy '+filename)
+        source = entries[winners[filename]].decode()
+        old = block(source, policy)
+        weight = block(old, 'weight')
+        head,body = weight[:-1].split('{',1)
+        for kind,i,j in reversed(list(spans(body))):
+            need(kind=='modifier', 'Review scoring structure '+policy)
+            body = body[:i]+score(policy,body[i:j])+body[j:]
+        if policy == 'spy_policy_steal_technology':
+            # No report is neither evidence of parity nor a ban on theft.
+            body += ('    modifier = { owner = { has_communications = root.target '
+                     'NOT = { sh_trend_fresh = { PEER = root.target INTEL = intel_tech_relative_power } } '
+                     '} add = 10 }\n    ')
+        edited = old.replace(weight,head+'{'+body+'}',1)
+        need(edited!=old, 'No reviewed information terms in '+policy)
+        dest = PREFIX+POLICIES+'/'+filename
+        entries[dest] = source.replace(old,edited,1).encode()
+        winners[filename] = dest
+
+
 def live_upstream_bids(entries, order):
     # A separate strategy may not win before the 120-day mandate expires.
-    # Clone only existing slots into private, per-operation policies. Reuse
-    # the installed winner unchanged, including exclusions and zero scores.
+    # Clone only existing slots into private, per-operation policies.
     winners={}
     for descriptor in order:
         folder=descriptor[:-4]+'/'+POLICIES+'/'
@@ -463,8 +573,7 @@ def live_upstream_bids(entries, order):
                 winners[path[len(folder):]]=path
     output=ADAPTER+POLICIES+'/sihai_bids118.txt'
     need(output not in entries, 'Duplicate live bid overlay')
-    # Keep quoted fields and comments. Only the three reviewed CCO penalties
-    # below change in the clone. Never touch the upstream policy.
+    informed_scores(entries, winners)
     sources={}
     for path in winners.values():
         source=entries[path].decode('utf-8')
@@ -482,7 +591,7 @@ def live_upstream_bids(entries, order):
             for condition,points in (('galactic_community_rank >= 8',5),
                                      ('is_galactic_community_member = no',100),
                                      ('is_subject = yes',6)):
-                pattern=(r'(modifier\s*=\s*\{\s*target\s*=\s*\{\s*'
+                pattern=(r'(target\s*=\s*\{\s*'
                          +r'\s+'.join(map(re.escape,condition.split()))
                          +r'\s*\}\s*)factor(\s*=\s*-'+str(points)+r'\s*\})')
                 hits=list(re.finditer(pattern,masked(original)))
@@ -492,7 +601,18 @@ def live_upstream_bids(entries, order):
                 original=original[:start]+'add'+original[start+6:]
             need(not re.search(r'\bfactor\s*=\s*-',masked(original)), 'Review CCO negative factors')
         clone='sh118_'+name
-        extra='modifier = { has_spynetwork_flag = sh86_bid_'+name+' sh78_live = yes sh78_'+name+' = yes factor = 2 }'
+        # Rivalry and being at war are scoring preferences, not prerequisites
+        # of the EED operations. A verified dispute can be neither. Add a
+        # single 20-point bid (0 -> 20, 20 -> 40) in these two menus only.
+        # Stealing technology can also have a zero base despite a live bid.
+        # Retain the higher score when the observer knows it is behind.
+        adjustment = 'add = 20' if name in ('industry','muster') else 'factor = 2'
+        gate = 'has_spynetwork_flag = sh86_bid_'+name+' sh78_live = yes sh78_'+name+' = yes '
+        extra='modifier = { '+gate+adjustment+' }'
+        if name=='tech':
+            extra=('modifier = { '+gate+'owner = { sh_trend_fresh = { PEER = root.target INTEL = intel_tech_relative_power } '
+                   'relative_power = { who = root.target '
+                   'category = technology value > equivalent } } add = 10 }\n    '+extra)
         generated.append(clone+' = {\n'+original[:-1]+'    '+extra+'\n    }\n}\n')
         for filename,group in PEACE.items():
             path=PREFIX+STRATEGIES+'/'+filename

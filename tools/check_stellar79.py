@@ -266,6 +266,10 @@ def check_fleet_evidence(route, budgets):
     closing = event(CORE, 'sihaiwater.16607')
     last = compact(one(closing, 'immediate'))
     material_check = compact(one(release, 'sh197_review_material'))
+    contains(material_check,
+             'has_country_flag = sh197_track_alloy sh218_buffer_open = no } sh197_interrupt = { WHY = baseline }')
+    contains(one(release, 'sh197_start'),
+             'limit = { sh166_alloy = yes sh218_buffer_open = yes } sh197_begin = { NAVY = alloy GOOD = alloys }')
     contains(material_check, 'has_country_flag = sh166_save', 'sh197_interrupt = { WHY = material }')
     contains(review, 'sh197_review_material = yes if = { limit = { has_country_flag = sh166_save sh166_ready = yes }')
     contains(review, 'limit = { has_country_flag = sh166_save sh166_ready = yes sh210_refresh_span = no } '
@@ -290,7 +294,7 @@ def check_fleet_evidence(route, budgets):
     contains(review, 'limit = { NOT = { has_country_flag = sh166_deadline } } sh197_elapsed = yes')
     contains(one(release, 'sh197_elapsed'),
              'timed_flag_days_left = { flag = sh166_save value < 31 }',
-             'sh166_ready = no sh166_bid_open = yes')
+             'sh166_ready = no sh166_bid_open = yes sh218_buffer_open = yes')
     contains(one(release, 'sh197_begin'), 'flag = sh197_retry_$NAVY$ days = 180',
              'has_country_flag = sh197_miss_$NAVY$')
     contains(one(release, 'sh197_shortfall'), 'flag = sh197_miss_$NAVY$ days = 1080')
@@ -443,6 +447,8 @@ def check_fleet_evidence(route, budgets):
              'OR = { NOT = { has_country_flag = sh166_response } sh191_alert_span = yes }',
              'OR = { NOT = { has_country_flag = sh166_expansion } sh166_frontier = { DAYS = 30 } }')
     frontier = one(reserve, 'sh166_frontier')
+    contains(frontier, 'OR = { NOT = { has_country_flag = sh_mask80_cast } AND = { has_country_flag = '
+             'sh_mask80_exposed NOT = { has_country_flag = sh_mask121_response } } }')
     contains(frontier, 'has_country_flag = sh_aim31_edge timed_flag_days_left = { flag = sh_aim31_edge value > $DAYS$ }')
     contains(one(frontier, 'any_neighbor_country'),
              'is_country_type = default prev = { has_communications = prev '
@@ -978,7 +984,7 @@ def check_private(entries,order):
     route=entries['mod/sihai_local80/'+ROUTE].decode()
     for layer in paths:
         staged=masked(entries['mod/'+layer+'/'+ROUTE].decode('utf-8-sig'))
-        need(all(compact(one(staged,key)) == 'always = no' for key in ('sh166_bid_open','sh_front209_route')),
+        need(all(compact(one(staged,key)) == 'always = no' for key in ('sh166_bid_open','sh_front209_route','sh218_buffer_open')),
              'Naval admission requires the final ship and buffer budgets in '+layer)
     check_fleet_evidence(route, {path[len('mod/sihai_local80/'):]:data.decode('utf-8-sig')
                                  for path,data in entries.items()

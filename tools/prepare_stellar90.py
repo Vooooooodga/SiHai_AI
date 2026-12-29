@@ -561,6 +561,7 @@ sh_mask80_route = {
 # This file replaces the core route. Only the final collection installs
 # the reserve budgets and replaces this closed admission gate.
 sh166_bid_open = { always = no }
+sh218_buffer_open = { always = no }
 sh_front209_route = { always = no }
 """+refit_triggers(),
     }

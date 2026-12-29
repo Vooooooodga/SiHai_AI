@@ -166,9 +166,22 @@ sh_mandate28_peer_affordable = {
             NOT = { has_stale_intel = { who = $PEER$ intel = relative_fleet } }
             NOT = { has_stale_intel = { who = $PEER$ intel = intel_economy_relative_power } }
             relative_power = { who = $PEER$ category = economy value >= equivalent }
+            # Require the actual fleet inputs. Mixed fleets need both
+            # bulk resources. Neither a spare stock of alloys nor one
+            # well-funded input can substitute for the other.
             OR = {
-                AND = { country_uses_bio_ships = no has_resource = { type = alloys amount > 600 } has_monthly_income = { resource = alloys value > 6 } }
-                AND = { country_uses_bio_ships = yes has_resource = { type = food amount > 800 } has_monthly_income = { resource = food value > 8 } }
+                # Inline the inverse alloy class at this trigger depth.
+                sh166_food = yes
+                sh166_needs_minerals = yes
+                AND = { has_resource = { type = alloys amount > 600 } has_monthly_income = { resource = alloys value > 6 } }
+            }
+            OR = {
+                sh166_food = no
+                AND = { has_resource = { type = food amount > 800 } has_monthly_income = { resource = food value > 8 } }
+            }
+            OR = {
+                sh166_needs_minerals = no
+                AND = { has_resource = { type = minerals amount > 800 } has_monthly_income = { resource = minerals value > 8 } }
             }
         }
     }

@@ -197,6 +197,7 @@ sh_mask81_slot = {
         has_country_flag = sh166_deadline
         OR = { sh166_save_live = yes sh166_push_live = yes }
         sh166_bid_open = yes
+        OR = { has_country_flag = sh166_push sh218_buffer_open = yes }
     }
 }
 
@@ -284,8 +285,9 @@ sh_mask121_power = {
     sh_mode30_alarm = no
     sh_deficit = no
     has_resource = { type = alloys amount >= 5000 }
+    # Absolute readiness for the stockpile-share story. The role's
+    # +50% capacity must not make the same fleet less ready to disclose.
     used_naval_capacity_integer >= 150
-    used_naval_capacity_percent >= 0.85
     fleet_power >= 25000
 }
 sh_mask121_patron = {
