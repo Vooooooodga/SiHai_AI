@@ -109,6 +109,8 @@ static_assert(sizeof(View) == 16);
 
 inline constexpr std::string_view witnessTag{"shobs_"};
 static_assert(witnessTag.size() + policy::Run::digits <= 22);
+inline constexpr std::string_view naturalTag{"shnt2_"};
+static_assert(naturalTag.size() + policy::Run::digits <= 22);
 struct Flags {
     bool valid{}, probe{}, proof{}, order{}, deadline{}, save{}, push{}, stellar{}, conflict{};
     policy::Decision motive{};
@@ -159,7 +161,7 @@ inline Flags readFlags(const void* country, View names) noexcept {
         const std::string_view name(key, length);
         flags.context.see(name);
 #if defined(SIHAI_MAC_NATURAL_TRIAL) && SIHAI_MAC_NATURAL_TRIAL == 1
-        if (name.starts_with("shnat_")) flags.naturalRun.see(name, "shnat_");
+        if (name.starts_with(naturalTag)) flags.naturalRun.see(name, naturalTag);
         else if (name == "sh218hold") flags.hold = true;
         else if (name != "sh166_save" && policy::conflicting(name)) flags.otherConflict = true;
         else if (name == "sh_role65_subject") flags.subject = true;

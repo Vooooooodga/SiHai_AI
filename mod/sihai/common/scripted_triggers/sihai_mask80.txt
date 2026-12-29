@@ -299,6 +299,24 @@ sh_mask121_patron = {
 sh_mask121_formal = {
     sh_mask121_actor = yes
     has_communications = root
+    # ROOT is the prospective overlord. Match preset_vassal in 4.6.2
+    # and FunEFork. Do not silently switch to a taxable subsidiary.
+    root = {
+        has_communications = prev
+        NOR = {
+            is_megacorp = yes
+            has_civic = civic_inwards_perfection
+            has_country_flag = heir_of_the_khan_khan
+        }
+    }
+    NOR = {
+        has_civic = civic_inwards_perfection
+        has_origin = origin_nomadic_purger
+    }
+    OR = {
+        root = { has_origin = origin_imperial_vassal_overlord }
+        tech_unlocked_ratio = { who = root ratio >= 0.4 }
+    }
     is_at_war = no
     has_federation = no
     is_overlord = no

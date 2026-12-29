@@ -37,11 +37,11 @@ def insert(text, marker, label, windows, *, prefix='SIHAI155'):
 def reserve_sites(mod):
     # Six predicates across seven rows. Food has two additive ship budgets.
     start = (mod/'events/sihai_start.txt').read_text(encoding='utf-8-sig')
-    if not any('SIHAI COLLECTION 1.1.0 RC'+rc+'"' in start for rc in ('28','29','30')):
+    if not any('SIHAI COLLECTION 1.1.0 RC'+rc+'"' in start for rc in ('28','29','30','31')):
         return {}
     from prepare_reserve166 import INPUTS, reserve_targets
     targets = {'alloy': 150, 'food': 225, 'mineral': 225}
-    if any('SIHAI COLLECTION 1.1.0 RC'+rc+'"' in start for rc in ('29','30')):
+    if any('SIHAI COLLECTION 1.1.0 RC'+rc+'"' in start for rc in ('29','30','31')):
         core = (mod/'common/scripted_triggers/sihai_reserve166.txt').read_text(encoding='utf-8-sig')
         if 'has_country_flag=sh166_deadline' in ''.join(block(core, 'sh166_save_live').split()):
             targets = reserve_targets(core)
@@ -179,7 +179,11 @@ def expansion_sites(text, life):
         need(original.count(gate) == 1 and compact(original.split(gate)[1]) == '}',
              'Review final expansion exemption '+label)
         sites[original] = original.replace(gate, probe)
-    clean = '\n'.join(site.replace(gate, '') for site in sites)
+    rebuild = 'sh219_rebuild = no'
+    if 'sh219_rebuild' in weight:
+        need(all(site.count(rebuild) == 1 and site.index(rebuild) < site.index(gate)
+                 for site in sites), 'Review the fleet rebuilding exemption')
+    clean = '\n'.join(site.replace(gate, '').replace(rebuild, '') for site in sites)
     need(list(expansion_discounts(clean, with_muster=True)) == [label for label,_ in variants],
          'Review expansion conditions before the mobilization exemption')
     return sites

@@ -60,7 +60,7 @@ def channel_terms(navy=None, stage=None):
         yield 'navy', f'stellarai_{navy}_navy = yes'
     if navy is None or navy == 'food':
         yield 'secondary', 'OR = { sh166_needs_minerals = no stellarai_mineral_navy = yes }'
-    if navy == 'alloy' and stage == 'save':
+    if stage == 'save':
         yield 'baseline', 'sh218_buffer_open = yes'
     yield 'managed', 'stellarai_managed_empire = yes'
     yield 'energy', 'stellarai_energy_critical = no'
@@ -121,10 +121,11 @@ def _buffer(entry, resource, navy, active, weight, amount):
 
 
 def _alloy_expansion(weight):
-    # Only the full collection has the live peacetime PUSH predicate.
+    # Leave ordinary colonial expansion alone. A confirmed fleet task
+    # below baseline restores the normal ship weight, without a new bonus.
     for row in expansion_discounts(weight, with_muster=True).values():
         updated = row.replace(EXPANSION_OPPORTUNITY,
-                              EXPANSION_OPPORTUNITY+'\n\t\t\tsh166_alloy_push = no')
+                              EXPANSION_OPPORTUNITY+'\n\t\t\tsh219_rebuild = no\n\t\t\tsh166_alloy_push = no')
         weight = weight.replace(row, updated, 1)
     return weight
 
@@ -195,6 +196,7 @@ def _ships(entry, navy, routine=False):
     revised = (revised[:-1]+'    modifier = { factor = 1.45 sh166_'+navy+
                '_push = yes }\n'+front+'    }')
     need(revised.count('sh166_'+navy+'_push = no') == (8 if navy == 'alloy' else 5) and
+         revised.count('sh219_rebuild = no') == (3 if navy == 'alloy' else 0) and
          revised.count('sh166_'+navy+'_push = yes') == 1 and
          revised.count('sh_front41_build') == int(not routine),
          'Overlapping mobilization shares '+navy)
@@ -333,14 +335,31 @@ def prepare(base):
                  for key in ('sh166_bid_open', 'sh166_food_push', 'sh166_food_save'))
          and 'sh166_push_live=yes' in mineral_push,
          'Review the single reserve and secondary mineral spending gate')
-    # Share the actual buffer threshold with civil arbitration and
-    # shortfall learning. It must never prevent an ordinary ship or PUSH.
-    baseline = ('sh218_buffer_open = { OR = { sh166_alloy = no '
-                'used_naval_capacity_percent >= '+BASELINE+' } }')
-    need(rules.count('sh218_buffer_open') == 1
-         and 'sh218_buffer_open=yes' in compact(block(rules, 'sh166_alloy_save'))
+    # All hull families need their ordinary fleet first, including fauna
+    # and mineral fleets. Only the extra reserve floor and its retry
+    # depend on this gate. Native food/mineral buffers are unchanged.
+    baseline = 'sh218_buffer_open = { used_naval_capacity_percent >= '+BASELINE+' }'
+    need(rules.count('sh218_buffer_open') == len(INPUTS)
+         and all('sh218_buffer_open=yes' in compact(block(rules, 'sh166_'+navy+'_save'))
+                 for _, _, navy, _, _ in INPUTS)
          and 'OR={has_country_flag=sh166_pushsh218_buffer_open=yes}' in compact(block(core, 'sh194_naval_first')),
          'Review the peacetime fleet baseline and civil priority')
+    rules += """
+sh219_rebuild = {
+    sh218_buffer_open = no
+    stellarai_alloy_navy = yes
+    is_ai = yes
+    is_at_war = no
+    stellarai_managed_empire = yes
+    stellarai_energy_critical = no
+    stellarai_economic_crisis = no
+    OR = {
+        AND = { has_country_flag = sh166_save sh166_alloy = yes sh166_bid_open = yes sh166_save_live = yes }
+        sh_mask80_stellar = yes
+        sh149_after_truce = yes
+    }
+}
+"""
     stage(ROUTE, (('sh166_bid_open', lambda old: rules.rstrip()),
                   ('sh218_buffer_open', lambda old: baseline),
                   ('sh_front209_route', lambda old: front_route())))

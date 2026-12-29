@@ -74,25 +74,29 @@ def network_preference(strategy, probe, partner):
             for name, (_, _, menus) in BID_SLOTS.items() if strategy in menus]
     need(bids, 'Review peaceful espionage menu '+strategy)
     watch = watch_network_terms()
-    # Remembering the principal invader is an independent reason to seek
-    # fleet intel, not a second allocation channel. Honour a prior assessment
-    # on this pair and a competing live nomination before preferring the net.
-    invader = ('exists = owner exists = target owner = { sh_mask121_invader = { PEER = prev.target } '
-               'NOR = { has_country_flag = sh130_pause_fleet@prev.target '
-               'has_country_flag = sh120_reserved@prev.target has_country_flag = sh120_review@prev.target '
-               'sh_trend_fresh = { PEER = prev.target INTEL = relative_fleet } } } '
-               + _direct_network_terms())
+    # Ask for the same missing fleet report before the envoy arrives. A
+    # general personality trait alone must not elevate every neighbour.
+    security = ('exists = owner exists = target owner = { '
+                'OR = { sh_mask121_invader = { PEER = prev.target } '
+                'has_country_flag = sh_incoming_claim@prev.target has_country_flag = sh_watch79@prev.target '
+                'has_claim = prev.target has_rival = prev.target sh_attribution = { PEER = prev.target } } '
+                'NOR = { has_country_flag = sh120_reserved@prev.target has_country_flag = sh120_review@prev.target } } '
+                'sh114_security = yes ' + _direct_network_terms())
+    # Several upstream menus give an ordinary neighbour no positive term.
+    # Add one modest bid (the upstream poor-opinion weight), never revive
+    # their federation exclusion or multiply a missing base score.
     return ('\n\t\tmodifier = {\n'
+            '\t\t\texists = owner exists = target owner = { NOT = { is_in_federation_with = prev.target } }\n'
             '\t\t\tOR = {\n'
             '\t\t\t\tAND = { '+partner+' }\n'
             '\t\t\t\tAND = { '+probe+' }\n'
             '\t\t\t\tAND = { has_spynetwork_flag = sh78_nominated sh78_live = yes OR = { '+
             ' '.join(bids)+' } }\n'
             '\t\t\t\tAND = { '+watch+' }\n'
-            '\t\t\t\tAND = { '+invader+' }\n'
+            '\t\t\t\tAND = { '+security+' }\n'
             '\t\t\t\tAND = { sh211_pact_interest = yes '+_direct_network_terms()+' }\n'
             '\t\t\t}\n'
-            '\t\t\tfactor = 2\n'
+            '\t\t\tweight = 5\n'
             '\t\t}\n\t')
 
 
@@ -141,7 +145,7 @@ def prepare(entries, order):
     # A probe and a hostile operation can be nominated on the same network.
     # The other slot may be absent, blocked or scored zero in this menu.
     # Recheck the original question independently, as in the six-action menu.
-    # network_preference groups all live reasons under a single multiplier.
+    # network_preference groups all live reasons under one additive bid.
     probe = entries[ADAPTER+POLICIES+'/sihai_covert78.txt'].decode()
     gate = block(probe, 'sh78_policy_probe')
     need('modifier={sh78_live=yeshas_spynetwork_flag=sh86_bid_probesh78_probe=yesweight=20}' in compact(gate),
@@ -358,7 +362,7 @@ sh166_blind_bid = {
                        '        modifier = { sh114_can_probe = yes sh124_gap = yes sh166_blind_bid = no sh211_pact_bid = no factor = 1.5 }\n'
                        '        modifier = { sh114_can_probe = yes sh114_security = no sh114_market = no sh124_gap = no sh166_verify = yes sh166_blind_bid = no factor = 1.5 }\n'
                        '        modifier = { sh114_context = yes sh114_current = yes sh166_verify = no factor = 0.5 }\n    }\n}\n').encode()
-    # Multipliers leave an upstream zero score at zero. No change to the
+    # Gather multipliers leave the operation's eligibility intact. No change to the
     # separate partner selector, budgets, operation costs or target_value.
     for filename,names in PEACE.items():
         path=PREFIX+STRATEGIES+'/'+filename

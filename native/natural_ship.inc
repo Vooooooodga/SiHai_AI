@@ -6,6 +6,9 @@ inline constinit OrdinaryPost originalPost{};
 inline constinit std::atomic<unsigned long long> activeBatch{};
 inline constinit std::atomic<unsigned> skipMask{};
 inline constinit std::atomic_flag firstWindow{};
+// An unchanged purchase provides a control observation only. It neither
+// authorizes a veto nor consumes the one permission to change a decision.
+inline constinit std::atomic_flag controlSeen{};
 
 // Bracket the original synchronous country dispatch. No AI object, queue
 // or flag view is shared across worker threads or retained on return.
@@ -49,6 +52,7 @@ inline void postNatural(void* minister, const void* ship, const void* yard, Word
     if (flags.naturalRun.id() != expectedRun) return pass(11, "wrong_session");
     if (!flags.stellar || !flags.context.start || !flags.context.campaign ||
         flags.context.retired || flags.subject) return pass(12, "ineligible_country");
+    if (!flags.hold && controlSeen.test()) return post();
 
     // In the domestic list the raw ship size equals the slot. Federation
     // and community variants use a different owner type and a slot offset.
@@ -68,13 +72,16 @@ inline void postNatural(void* minister, const void* ship, const void* yard, Word
     if (!matches(size, layout::size) || value<Word>(size,8) != slot)
         return pass(6, "other_navy");
 
-    // The script confirms an optional, paid-for reserve path today.
+    // The script confirms a live discretionary reserve today.
     // Never delay a baseline fleet, a threatened empire, an exposed actor,
     // a refit or a regular release. An unrelated pending action is fine.
     const auto& c = flags.context;
-    const bool hold = flags.hold && flags.save && flags.deadline && flags.expansion &&
-        !flags.push && !flags.otherConflict && !flags.order && !c.cast && c.modeValid &&
-        c.edge && !c.alert && !c.watching && !c.priority && !c.paused;
+    const bool hold = flags.hold;
+    if (hold && (!flags.save || !flags.deadline || !flags.expansion || flags.push))
+        return pass(13, "reserve_changed");
+    if (hold && (flags.otherConflict || flags.order || c.cast || !c.modeValid ||
+                 !c.edge || c.alert || c.watching || c.priority || c.paused))
+        return pass(14, "priority_changed");
     const auto prior = value<View>(ai, 0x540);
     std::array<const void*, 254> prefix{};
     if (!prior.valid(prefix.size())) return pass(7, "unknown_list");
@@ -86,15 +93,19 @@ inline void postNatural(void* minister, const void* ship, const void* yard, Word
         if (matches(cmd, layout::queueCommand) && value<Word>(cmd,40) == payer &&
             value<Word>(cmd,44) == queue) return pass(8, "same_queue");
     }
-    if (!accepting() || activeBatch.load() != tick || claimed.test_and_set()) return post();
-    if (!spendTrial() || !accepting()) return pass(9, "permission_or_shutdown");
-    record("SH_NATURAL decision=%s tick=%llu run=%llu country=%u design=%u stage=%u queue=%u "
+    if (!accepting() || activeBatch.load() != tick || claimed.test()) return post();
+    if (hold) {
+        if (claimed.test_and_set()) return post();
+        if (!spendTrial() || !accepting()) return pass(9, "permission_or_shutdown");
+    } else if (controlSeen.test_and_set()) return post();
+    const char* tag = hold ? "" : "control ";
+    record("SH_NATURAL %sdecision=%s tick=%llu run=%llu country=%u design=%u stage=%u queue=%u "
            "slot=%u before=%u save=%u push=%u hold=%u",
-           hold ? "defer" : "forward", tick, static_cast<unsigned long long>(expectedRun),
+           tag,hold ? "defer" : "forward", tick, static_cast<unsigned long long>(expectedRun),
            payer,design,stage,queue,slot,prior.count,unsigned(flags.save),unsigned(flags.push),
            unsigned(flags.hold));
     // The stock method makes the paired construction and demand update.
-    // Omit both on defer. A return without a pair is final for this trial.
+    // Omit both on defer. An ordinary purchase is forwarded exactly once.
     if (!hold) post();
     const auto after = value<View>(ai, 0x540);
     bool intact = after.valid(256) && after.count >= prior.count;
@@ -106,6 +117,6 @@ inline void postNatural(void* minister, const void* ship, const void* yard, Word
         value<Word>(value<const void*>(after.item(prior.count),32),0x534) == stage;
     const char* result = pair ? "pending_pair" :
         delta.valid && delta.total == prior.count ? (hold ? "deferred" : "no_append") : "unconfirmed";
-    record("SH_NATURAL result=%s tick=%llu country=%u calls=%u after=%u intact=%u",
-           result,tick,payer,unsigned(!hold),after.count,unsigned(intact));
+    record("SH_NATURAL %sresult=%s tick=%llu country=%u calls=%u after=%u intact=%u",
+           tag,result,tick,payer,unsigned(!hold),after.count,unsigned(intact));
 }

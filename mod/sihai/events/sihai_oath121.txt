@@ -17,14 +17,22 @@ country_event = {
         OR = {
             sh_mask121_patron = no
             NOT = { exists = from }
-            from = { OR = { sh_mask121_actor = no is_at_war = yes } }
+            NOT = { has_communications = from }
+            from = { OR = { sh_mask121_actor = no is_at_war = yes NOT = { has_communications = root } } }
         }
     }
+    # No oath or contract without an affirmative player choice.
+    option = { name = SIHAI121_OATH_NO default_hide_option = yes log = "SIHAI121 OATH refused" }
     option = {
         name = SIHAI121_OATH_PRIVATE
         from = {
             if = {
-                limit = { sh_mask121_actor = yes is_at_war = no root = { sh_mask121_patron = yes } }
+                limit = {
+                    sh_mask121_actor = yes
+                    is_at_war = no
+                    has_communications = root
+                    root = { sh_mask121_patron = yes has_communications = prev }
+                }
                 set_country_flag = sh121_oath@root
                 log = "SIHAI121 OATH private"
             }
@@ -47,7 +55,6 @@ country_event = {
             else = { root = { country_event = { id = sihaiwater.12102 } } }
         }
     }
-    option = { name = SIHAI121_OATH_NO log = "SIHAI121 OATH refused" }
 }
 
 country_event = {

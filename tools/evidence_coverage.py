@@ -298,9 +298,8 @@ def _timeout_stock(rows, i, material, ready, events, stocks):
         key = next((key for key in reasons if k < i and rows[k] == (date, 'SIHAI166 FINAL '+key+suffix)), None)
         expected = {'priority': 'priority', 'short': 'baseline'}.get(key, 'final')
         if (len(closing) != 1 or date-opened != 359
-                or not key or snapshot[3] == 'unavailable' or (interrupted and (
-                    (key == 'short' and snapshot[1] != 'alloys')
-                    or rows[j+1] != (date, 'SIHAI197 INTERRUPT '+expected+suffix)))):
+                or not key or snapshot[3] == 'unavailable' or (interrupted and
+                    rows[j+1] != (date, 'SIHAI197 INTERRUPT '+expected+suffix))):
             text += '未能独立核对第 359 天库存与暂缓原因。'
         else:
             stock = Decimal(snapshot[3])
@@ -1212,14 +1211,14 @@ def report(rows) -> list[str]:
     if not rows:
         return ['未收到可核对的战局记录。']
     counts = Counter(msg for _, msg in rows)
-    if sum(counts[f'SIHAI COLLECTION 1.1.0 RC{rc}'] for rc in (26, 27, 28, 29, 30)) != 1:
-        return ['本项只核对 1.1.0 RC26 至 RC30，未对其他版本套用计数规则。']
+    if sum(counts[f'SIHAI COLLECTION 1.1.0 RC{rc}'] for rc in (26, 27, 28, 29, 30, 31)) != 1:
+        return ['本项只核对 1.1.0 RC26 至 RC31，未对其他版本套用计数规则。']
     if (sum(n for msg, n in counts.items()
             if msg.startswith(('SIHAI START ', 'SIHAI NATIVE RESUME '))) != 1
             or any(a[0] > b[0] for a, b in zip(rows, rows[1:]))):
         return ['起点不唯一或日期倒退，不跨战局汇总。']
     observed = counts['SIHAI147 OBS ready'] == 1
-    mobilization = _mobilization(rows, observed) if any(counts[f'SIHAI COLLECTION 1.1.0 RC{rc}'] for rc in (28,29,30)) else []
+    mobilization = _mobilization(rows, observed) if any(counts[f'SIHAI COLLECTION 1.1.0 RC{rc}'] for rc in (28,29,30,31)) else []
     if not observed:
         return ['未确认逐项观察已开启，不能从日志空白判断各领域的表现。'] + mobilization
     mobilization.extend(_combat(rows))

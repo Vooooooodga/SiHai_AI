@@ -986,9 +986,38 @@ def report(root):
             issues.append("Mixed synthetic and natural decision records")
         if schema != 6 or mandates["version"] != 6:
             issues.append("Unexpected observation schema")
+        rosters, windows, frontier, eligible = 0, [], 0, 0
         with log_path(root, "user/logs/game.log").open(encoding="utf-8-sig") as log:
-            rosters = sum(1 for line in log if EFFECT.search(line) and line.rstrip().endswith(". SIHAI218 ROSTER"))
-        evidence = natural_report(mandates.get("natural", []), runs, issues, rosters)
+            for line in log:
+                if "SIHAI218 ROSTER" not in line and ". SIHAI219 " not in line:
+                    continue
+                if not EFFECT.search(line):
+                    continue
+                if line.rstrip().endswith(". SIHAI218 ROSTER"):
+                    rosters += 1
+                elif window := re.search(r"\. SIHAI219 WINDOW days=([0-9]{1,5})$", line.rstrip()):
+                    windows.append(int(window[1]))
+                elif ". SIHAI219 FRONTIER country=" in line:
+                    frontier += 1
+                elif ". SIHAI219 OPTIONAL country=" in line:
+                    eligible += 1
+                    if eligible > frontier:
+                        issues.append("More eligible reserve periods than opened periods")
+                else:
+                    issues.append("Malformed trial roster or trial horizon")
+        evidence = natural_report(mandates.get("natural", []), runs, issues, rosters, windows)
+        if windows:
+            evidence["frontier_periods"] = frontier
+            evidence["periods_with_eligible_day"] = eligible
+            if not eligible and evidence["decision"]:
+                issues.append("Deferral without a live optional window")
+                evidence.update(evidence="invalid", changed_original_choice=None,
+                                pending_pair_matched=False)
+            if not issues and not evidence["decision"]:
+                evidence["last_confirmed_step"] = (
+                    "eligible_day_no_matching_intervention" if eligible else
+                    "frontier_reserve_never_eligible" if frontier else
+                    "no_frontier_reserve_in_window")
         return {"mode": mode, "exit_code": exit_code, "natural": evidence,
                 "issues": issues, "unknown": unknown}
     if mandates.get("natural"):

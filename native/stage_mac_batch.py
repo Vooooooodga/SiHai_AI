@@ -64,7 +64,7 @@ def extend(data):
                 install(ship, reinterpret_cast<void*>(&postNatural),
                         reinterpret_cast<void**>(&originalPost));
             if (!originalPost) stopAccepting();
-            record("SH_NATURAL ready=%u run=%llu", unsigned(originalPost != nullptr),
+            record("SH_NATURAL ready=%u run=%llu policy=2", unsigned(originalPost != nullptr),
                    static_cast<unsigned long long>(expectedRun));
         }
 #endif""")

@@ -267,9 +267,14 @@ def check_fleet_evidence(route, budgets):
     last = compact(one(closing, 'immediate'))
     material_check = compact(one(release, 'sh197_review_material'))
     contains(material_check,
-             'has_country_flag = sh197_track_alloy sh218_buffer_open = no } sh197_interrupt = { WHY = baseline }')
-    contains(one(release, 'sh197_start'),
-             'limit = { sh166_alloy = yes sh218_buffer_open = yes } sh197_begin = { NAVY = alloy GOOD = alloys }')
+             'has_country_flag = sh166_save sh218_buffer_open = no } sh197_interrupt = { WHY = baseline }')
+    funded = one(one(release, 'sh197_start'), 'if')
+    contains(funded, 'limit = { sh218_buffer_open = yes }')
+    contains(last, 'limit = { has_country_flag = sh190_wait has_global_flag = sh_runtime40_ready '
+             'sh166_ready = yes sh166_room = yes sh166_still = yes sh150_muster_yard = yes '
+             'sh166_bid_open = yes sh210_refresh_span = yes } remove_country_flag = sh190_wait')
+    need(last.index('remove_country_flag = sh190_wait') < last.index('sh166_save_live = no')
+         and last.count('remove_country_flag') == 1, 'Resume a recovered reserve only before final validation')
     contains(material_check, 'has_country_flag = sh166_save', 'sh197_interrupt = { WHY = material }')
     contains(review, 'sh197_review_material = yes if = { limit = { has_country_flag = sh166_save sh166_ready = yes }')
     contains(review, 'limit = { has_country_flag = sh166_save sh166_ready = yes sh210_refresh_span = no } '
@@ -301,7 +306,7 @@ def check_fleet_evidence(route, budgets):
     for material, good in (('alloy','alloys'), ('food','food'), ('mineral','minerals')):
         args = ' = { NAVY = '+material+' GOOD = '+good+' }'
         contains(material_check, 'has_country_flag = sh197_track_'+material+' sh166_'+material+' = no')
-        contains(one(release, 'sh197_start'), 'sh197_begin'+args)
+        contains(funded, 'sh197_begin'+args)
         contains(one(release, 'sh197_elapsed'), 'has_country_flag = sh197_track_'+material+
                  ' sh166_'+material+' = yes } sh197_shortfall'+args)
     contains(one(release, 'sh166_end'), 'sh197_clear_run = yes')

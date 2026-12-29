@@ -118,7 +118,7 @@ sh194_naval_first = {
     has_country_flag = sh166_deadline
     OR = { sh166_save_live = yes sh166_push_live = yes }
     sh166_bid_open = yes
-    # A waiting alloy reserve cannot displace a civil vote below the
+    # A waiting reserve cannot displace a civil vote below the
     # baseline. A funded PUSH is still free to rebuild the fleet.
     OR = { has_country_flag = sh166_push sh218_buffer_open = yes }
 }

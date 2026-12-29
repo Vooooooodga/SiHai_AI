@@ -5,7 +5,7 @@ A natural proposal approved unchanged is not a new SiHai-generated order.
 """
 import re
 
-READY = re.compile(r"ready=([01]) run=([1-9][0-9]{15})")
+READY = re.compile(r"ready=([01]) run=([1-9][0-9]{15})( policy=2)?")
 WINDOW = re.compile(r"window=([1-9][0-9]*)")
 PASS = re.compile(r"pass=([a-z_]+) tick=([1-9][0-9]*)")
 CHOICE = re.compile(
@@ -17,8 +17,8 @@ RESULT = re.compile(
     r"country=(\d+) calls=([01]) after=(\d+) intact=([01])", re.ASCII)
 
 
-def receipt(lines, runs, issues, rosters):
-    """Fail closed on truncated, mixed or repeated evidence, even for payer zero."""
+def _receipt(lines, runs, issues, rosters):
+    """Check exactly one ordered decision/return pair, even for payer zero."""
     ready = choice = result = window = None
     passes = {}
     for line, text in lines:
@@ -74,3 +74,45 @@ def receipt(lines, runs, issues, rosters):
                                         False if evidence in ('pending_pair','no_append') else None),
             'pending_pair_matched': evidence == 'pending_pair',
             'limits': ['No durable construction ID, payment or delivery in this receipt']}
+
+
+def receipt(lines, runs, issues, rosters, windows=()):
+    """RC31 separates an unchanged observation from the sole intervention.
+
+    Both may arrive in one batch on different workers. Never borrow a
+    return from the other channel, or infer a deferral from a missing pair.
+    """
+    active, sample = [], []
+    policy2 = False
+    for line, text in lines:
+        ready = READY.fullmatch(text)
+        if ready:
+            policy2 = bool(ready[3])
+        if text.startswith("control "):
+            if not policy2:
+                issues.append(f"plugin.log line {line}: control without RC31 registration")
+            sample.append((line, text[len("control "):]))
+            continue
+        active.append((line, text))
+        if ready or WINDOW.fullmatch(text):
+            sample.append((line, text))
+    if not policy2:
+        if windows:
+            issues.append("RC31 overlay without RC31 native registration")
+        return _receipt(active, runs, issues, rosters)
+    if len(windows) != rosters or any(d < 350 or d > 17990 or (d+10) % 360 for d in windows):
+        issues.append("Invalid or missing RC31 trial horizon")
+    control = _receipt(sample, runs, issues, rosters)
+    if control["decision"] and control["decision"]["action"] != "forward":
+        issues.append("Control observation modified a proposal")
+    result = _receipt(active, runs, issues, rosters)
+    if result["decision"] and result["decision"]["action"] != "defer":
+        issues.append("Unchanged proposal counted as an intervention")
+    if issues:
+        result.update(evidence="invalid", changed_original_choice=None)
+    elif control["decision"] and not result["decision"]:
+        result.update(evidence="control_only", changed_original_choice=False)
+    result.update(window_days=windows[0] if len(windows) == 1 else None,
+                  control={k: control[k] for k in ("decision", "return")},
+                  pending_pair_matched=not issues and control["pending_pair_matched"])
+    return result

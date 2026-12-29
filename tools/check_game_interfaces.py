@@ -1988,6 +1988,34 @@ def check_reports(base, local, events, links, ids, docs):
     pieces(triggers['sh_mask121_power'], 'type = alloys amount >= 5000',
            'used_naval_capacity_integer >= 150 fleet_power >= 25000')
     pieces(effects['sh_mask121_share'],'which = sh121_fraction value = 0.30','subtract_variable = { which = sh121_margin value = prev.sh121_fraction }')
+    pieces(effects['sh_mask121_council'],
+           'any_war = { exists = defender defender = { is_same_value = root } '
+           'using_war_goal = { type = wg_declared_crisis owner = attacker } }')
+    pieces(triggers['sh_mask121_formal'],
+           'root = { has_communications = prev NOR = { is_megacorp = yes has_civic = civic_inwards_perfection '
+           'has_country_flag = heir_of_the_khan_khan } }',
+           'NOR = { has_civic = civic_inwards_perfection has_origin = origin_nomadic_purger }',
+           'OR = { root = { has_origin = origin_imperial_vassal_overlord } tech_unlocked_ratio = { who = root ratio >= 0.4 } }')
+    expect(bodies[12101].split('option = {', 1)[1].startswith(' name = SIHAI121_OATH_NO default_hide_option = yes ')
+           and bodies[12101].count('default_hide_option') == 1, 'Never pledge on behalf of a player')
+    pieces(bodies[12101], 'has_communications = root root = { sh_mask121_patron = yes has_communications = prev } } '
+           'set_country_flag = sh121_oath@root',
+           'trigger = { from = { sh_mask121_formal = yes } } from = { if = { '
+           'limit = { sh_mask121_formal = yes root = { sh_mask121_patron = yes } } '
+           'set_subject_of = { who = root preset = preset_vassal } if = { '
+           'limit = { exists = overlord overlord = { is_same_value = root } } sh_fund121_tick = yes')
+    oath = effects['sh_mask121_oath']
+    pieces(oath, 'every_relation = { limit = { root = { has_country_flag = sh121_oath@prev } }',
+           'sh_mask121_patron = yes has_communications = root root = { has_communications = prev is_at_war = no '
+           'sh_deficit = no has_resource = { type = alloys amount >= 2000 } NOT = { has_country_flag = sh121_paid } } } '
+           'export_resource_maximum_to_variable = { resource = alloys variable = sh121_room } '
+           'export_resource_stockpile_to_variable = { resource = alloys variable = sh121_balance } '
+           'subtract_variable = { which = sh121_room value = sh121_balance } '
+           'if = { limit = { check_variable = { which = sh121_room value >= 200 } } '
+           'root = { set_timed_country_flag = { flag = sh121_paid days = 360 } add_resource = { alloys = -200 } } '
+           'add_resource = { alloys = 200 }', 'clear_variable = sh121_balance clear_variable = sh121_room')
+    expect(oath.count('add_resource =') == 2 and 'export_resource_maximum_to_variable - ' in read(docs/'effects.log'),
+           'Only settle one paired tribute when the recipient can store all 200 alloys')
     pieces(bodies[9902],'sh_mask99_line = yes } } sh_mask121_confirm = yes')
     expect('sh_mask121_confirm' not in effects['sh_mask80_prepare'], 'Opening a budget is not evidence')
     expect('sh_mask81_rest' not in effects['sh_mask99_nominate'], 'No cooldown on an unfunded intent')
@@ -4794,6 +4822,7 @@ def check(game, docs):
         'add_resource = { alloys = 100 mult = sh_fund121_pool }',
         'add_resource = { alloys = -200 }','add_resource = { alloys = 200 }',
         'set_subject_of = { who = root preset = preset_vassal }',
+        'tech_unlocked_ratio = { who = root ratio >= 0.4 }',
         'propose_resolution = { resolution = resolution_declare_crisis target = event_target:sh121_crisis }',
         'propose_resolution = { resolution = resolution_declare_crisis_empire target = event_target:sh121_crisis }',
     ):

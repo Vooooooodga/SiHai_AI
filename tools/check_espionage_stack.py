@@ -489,10 +489,11 @@ def check_final_menus(game, root, order):
                   'OR={sh_probe28_station=yesAND={NOT={exists=leader}owner={sh79_clear=yessh79_post_spare=yes'
                   'NOT={any_envoy={has_envoy_task={task=spy_networktarget=prevprev.target}}}}}}')
     watch = 'sh166_verify=yes'+direct_net
-    invader = ('exists=ownerexists=targetowner={sh_mask121_invader={PEER=prev.target}'
-               'NOR={has_country_flag=sh130_pause_fleet@prev.target'
-               'has_country_flag=sh120_reserved@prev.targethas_country_flag=sh120_review@prev.target'
-               'sh_trend_fresh={PEER=prev.targetINTEL=relative_fleet}}}'+direct_net)
+    security = ('exists=ownerexists=targetowner={OR={sh_mask121_invader={PEER=prev.target}'
+                'has_country_flag=sh_incoming_claim@prev.targethas_country_flag=sh_watch79@prev.target'
+                'has_claim=prev.targethas_rival=prev.targetsh_attribution={PEER=prev.target}}'
+                'NOR={has_country_flag=sh120_reserved@prev.targethas_country_flag=sh120_review@prev.target}}'
+                'sh114_security=yes'+direct_net)
     strategies = dict(rows(tables[STRATEGIES]))
     if Counter(name for name,body in rows(tables[STRATEGIES])
                for _ in re.finditer(r'\bsh166_\w+',body)) != Counter(peace):
@@ -504,10 +505,11 @@ def check_final_menus(game, root, order):
                          r'\b(?:sh86_bid_\w+|sh79_network|sh78_live|sh166_\w+|sh_mask121_invader)\b', body)]
         bids = ''.join('AND={has_spynetwork_flag=sh86_bid_'+k+'sh78_'+k+'=yes}'
                        for k,(_,_,names) in BID_SLOTS.items() if name in names)
-        if modifiers != ['OR={AND={'+partner+'}AND={'+probe+'}AND={has_spynetwork_flag=sh78_nominated'
-                         'sh78_live=yesOR={'+bids+'}}AND={'+watch+'}AND={'+invader+'}'
-                         'AND={sh211_pact_interest=yes'+direct_net+'}}factor=2']:
-            raise ValueError('Review single live network multiplier for '+name)
+        if modifiers != ['exists=ownerexists=targetowner={NOT={is_in_federation_with=prev.target}}'
+                         'OR={AND={'+partner+'}AND={'+probe+'}AND={has_spynetwork_flag=sh78_nominated'
+                         'sh78_live=yesOR={'+bids+'}}AND={'+watch+'}AND={'+security+'}'
+                         'AND={sh211_pact_interest=yes'+direct_net+'}}weight=5']:
+            raise ValueError('Review single funded network preference for '+name)
     gather = ''.join(policies['sh106_gather'].split())
     if gather != ('weight={base=10modifier={'+probe+'factor=3}'
                 'modifier={exists=ownerexists=targetowner={has_country_flag=sh79_partnerhas_country_flag=sh79_peer@prev.target}'

@@ -471,6 +471,23 @@ country_event = {
         sh_028_active = yes
     }
     immediate = {
+        # A pause can outlast the last monthly pulse (e.g. temporary
+        # priority loss). Resume only a fully funded, still executable
+        # plan at this last review. Never reopen the saving deadline.
+        if = {
+            limit = {
+                has_country_flag = sh190_wait
+                has_global_flag = sh_runtime40_ready
+                sh166_ready = yes
+                sh166_room = yes
+                sh166_still = yes
+                sh150_muster_yard = yes
+                sh166_bid_open = yes
+                sh210_refresh_span = yes
+            }
+            remove_country_flag = sh190_wait
+            log = "SIHAI166 RESUME save country=[Root.GetName]"
+        }
         if = {
             limit = { sh166_save_live = no }
             sh197_interrupt = { WHY = final }
