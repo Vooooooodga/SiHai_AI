@@ -42,6 +42,19 @@ sh189_window = {
     }
 }
 
+# Observer, PREV neighbour. A missing report alone cannot displace a
+# treaty, a witnessed rescue or a domestic pause on frontier activity.
+sh222_unpledged = {
+    NOR = {
+        has_non_aggression_pact = prev
+        has_commercial_pact = prev
+        has_research_agreement = prev
+        has_country_flag = sh_hurt28_relief@prev
+        has_country_flag = sh_aid28_proven@prev
+        has_country_flag = sh_skip32_edge
+    }
+}
+
 # A separate, inquiry-only route. Absence of information is not evidence
 # of military superiority. Never inspect the target's ships or resources.
 sh166_uncertain = {
@@ -77,6 +90,18 @@ sh166_uncertain = {
                 OR = {
                     has_country_flag = sh_watch79@prev
                     has_stale_intel = { who = prev intel = relative_fleet }
+                }
+            }
+            # On an unfamiliar border, the inquiry menu already allows a
+            # first question without a previous spy report (sh93_border_question).
+            # Let the annual choice name that same type of neighbour.
+            AND = {
+                sh222_unpledged = yes
+                OR = {
+                    is_xenophobe = yes
+                    has_valid_civic = civic_shadow_council
+                    has_valid_civic = civic_criminal_heritage
+                    AND = { is_militarist = yes has_valid_civic = civic_distinguished_admiralty }
                 }
             }
         }

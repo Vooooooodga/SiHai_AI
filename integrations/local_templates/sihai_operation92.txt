@@ -459,7 +459,22 @@ espionage_operation_event = {
                         limit = {
                             has_espionage_type = operation_gather_information
                             OR = {
-                                has_espionage_operation_flag = sh120_gap@root.spynetwork.target
+                                has_espionage_operation_flag = sh130_fleet@root.spynetwork.target
+                                has_espionage_operation_flag = sh92_gap@root.spynetwork.target
+                                AND = {
+                                    has_espionage_operation_flag = sh146_independent
+                                    has_espionage_operation_flag = sh120_gap@root.spynetwork.target
+                                }
+                            }
+                        }
+                        # These question stamps are consumed before the terminal asset review.
+                        set_espionage_operation_flag = sh222_fleet
+                    }
+                    if = {
+                        limit = {
+                            has_espionage_type = operation_gather_information
+                            OR = {
+                                has_espionage_operation_flag = sh222_fleet
                                 has_espionage_operation_flag = sh146_treaty
                             }
                         }

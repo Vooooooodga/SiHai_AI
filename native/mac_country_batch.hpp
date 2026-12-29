@@ -120,6 +120,8 @@ struct Flags {
     bool idle{}, sampled{};
 #if defined(SIHAI_MAC_MUSTER_TRIAL) && SIHAI_MAC_MUSTER_TRIAL == 1
     policy::Run musterRun{};
+    policy::Sample roster{};
+    bool alarm{}, disadvantaged{}, assessed{}, reviewed{};
     bool baseline{}, otherConflict{}, subject{};
     bool funded{}, shipBid{}, committed{}, mandateWindow{};
 #endif
@@ -168,6 +170,11 @@ inline Flags readFlags(const void* country, View names) noexcept {
         if (musterTrial && name == "sh_w30_committed") { flags.committed = true; continue; }
         if (name == "sh_w30_window") flags.mandateWindow = true;
         if (name == "sh220_funded") flags.funded = true;
+        if (name == "sh222_alarm") flags.alarm = true;
+        if (name == "sh222_reviewed") flags.reviewed = true;
+        if (name == "sh_defend") flags.disadvantaged = true;
+        if (name == "sh_any_assessment") flags.assessed = true;
+        if (name.starts_with("sh222_slot")) flags.roster.see(name,"sh222_slot");
         if (name.starts_with(musterTag)) flags.musterRun.see(name, musterTag);
         else if (name == "sh220_base") flags.baseline = true;
         else if (name != "sh166_save" && policy::conflicting(name)) flags.otherConflict = true;

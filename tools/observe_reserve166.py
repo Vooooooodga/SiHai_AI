@@ -1,4 +1,4 @@
-"""Reserve stock snapshots and STOP witnesses for the isolated RC33 observer."""
+"""Reserve stock snapshots and STOP witnesses for the isolated RC34 observer."""
 import re
 from textwrap import indent
 
@@ -510,7 +510,9 @@ def trace_watch_followup(mod, gates, priority, yard):
                      'has_country_flag = sh120_review@from }'),
         ('busy', 'is_running_espionage_operation = yes'),
         ('influence', 'NOT = { has_resource = { type = influence amount >= 20 } }'),
-        ('energy', 'NAND = { has_resource = { type = energy amount >= 400 } has_monthly_income = { resource = energy value >= 4 } }'),
+        ('energy_both', 'NOR = { has_resource = { type = energy amount >= 400 } has_monthly_income = { resource = energy value >= 4 } }'),
+        ('energy_stock', 'NOT = { has_resource = { type = energy amount >= 400 } }'),
+        ('energy_income', 'NOT = { has_monthly_income = { resource = energy value >= 4 } }'),
         ('funding', 'sh78_funded = no'),
         ('absent', 'NOT = { '+network('')+' }'),
         ('context', 'NOT = { '+network('sh114_context = yes')+' }'),
@@ -689,7 +691,7 @@ def trace_push_delivery(mod, start):
 
 def instrument(mod):
     start = read(mod, 'events/sihai_start.txt')
-    if 'SIHAI COLLECTION 1.1.0 RC33"' not in start:
+    if 'SIHAI COLLECTION 1.1.0 RC34"' not in start:
         return
     name = 'events/sihai_reserve166.txt'
     need(mod.name == 'sihai_collection_462' and not mod.is_symlink()

@@ -902,6 +902,36 @@ def _inquiries(data, last, issues, rows, followups):
                 yield f'{_date(stamp[0])} {label}复查{REVIEWS[p]}，未见前一天的同对结案'
 
 
+def _border_and_sources(rows):
+    """Keep voluntary caution, unresolved questions and a real hiring start separate."""
+    reasons = {'existing':'已有核查', 'verify_xenophobe':'排外暂缓',
+               'verify_council':'影子内阁暂缓', 'verify_military_command':'军事统治暂缓',
+               'inquire':'普通核查'}
+    topics = {'fleet':'军情仍缺', 'terms':'协定仍缺', 'opened':'招募已启动'}
+    traces = defaultdict(Counter)
+    for day, message in rows:
+        if not message.startswith('SIHAI222 '):
+            continue
+        border = re.fullmatch(r'SIHAI222 BORDER (\w+) country=(.+?) target=(.+)', message)
+        hiring = re.fullmatch(r'SIHAI222 HIRE (\w+) (.+?) / (.+)', message)
+        if not (border or hiring):
+            continue
+        kind, actor, target = (border or hiring).groups()
+        label = (reasons if border else topics).get(kind)
+        if (not label or actor == target or any(
+                n in ('不明帝国','Unknown Empire','<gone>') or ' / ' in n or re.search(r'[\[\]=\x00-\x1f]', n)
+                for n in (actor, target))):
+            continue
+        traces[actor,target][label] += 1
+    if not traces:
+        return []
+    out = ['边境核查和招募按方向、显示国名分列。暂缓只涉及新的自愿通行承诺。'
+           '同次调查可缺两项情报。已启动不代表招到线人，也不能证明加权决定了选择。']
+    for (actor,target), counts in traces.items():
+        out.append(actor+' → '+target+'　'+'，'.join(f'{key} {value}' for key,value in counts.items()))
+    return out
+
+
 def report(rows, bid_days=None) -> list[str]:
     """Developer diagnostics for already filtered, chronological game-day messages."""
     if not rows:
@@ -1005,4 +1035,4 @@ def report(rows, bid_days=None) -> list[str]:
         if bid_days == 240 and any(p=='operation' for data in groups.values() for _,p in data['SIHAI117 BID']):
             output.insert(0,'按普通提名最长 240 天查找。收集情报可保持 240 天，另外五类的专项偏好只保持 120 天。')
         output.insert(0,'按行动国 → 目标国核对。同名同日只作关联。军力和协定指当时的情报有效性。结案不证明取得情报，复查也可能反映其他来源。')
-    return output
+    return output + _border_and_sources(rows)

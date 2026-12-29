@@ -1,0 +1,51 @@
+{
+  "mode": "muster-once",
+  "exit_code": 0,
+  "muster": {
+    "window_days": 17990,
+    "baseline_snapshots": 0,
+    "strategy_only": true,
+    "baseline_display_names": 0,
+    "mobilize_mode_entries": 0,
+    "reserve_starts": 4,
+    "reserve_releases": 3,
+    "funded_snapshots": 0,
+    "roster_size": 16,
+    "alarm_snapshots": 0,
+    "first_passes": {
+      "unstamped": 2,
+      "no_demand_signal": 6,
+      "at_war": 3335
+    },
+    "bid": {
+      "tick": 7742,
+      "country": 8,
+      "slot": 23,
+      "before": 0,
+      "route": "push",
+      "old": 0,
+      "new": 1,
+      "change": "admit",
+      "roster_slot": 9,
+      "opening_name": "科尔-阿赞共和国",
+      "same_name_signal": true
+    },
+    "result": {
+      "status": "no_append",
+      "after": 0,
+      "intact": true,
+      "design": null,
+      "queue": null,
+      "slot": null,
+      "other_positive_query": true
+    },
+    "evidence": "no_append",
+    "matched_pending_pair": false,
+    "paid": null,
+    "delivered": null
+  },
+  "issues": [],
+  "unknown": [
+    "Submission, payment and completion"
+  ]
+}

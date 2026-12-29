@@ -899,6 +899,9 @@ def _mobilization(rows, observed):
         'PATH changed':'对象或依据已改变', 'PATH reserved':'同一目标已有调查或等待复查',
         'PATH busy':'已有行动',
         'PATH influence':'影响力不足', 'PATH energy':'能量或月收入不足',
+        'PATH energy_both':'能量币不足 400 且月收入低于 4',
+        'PATH energy_stock':'仅能量币库存低于 400',
+        'PATH energy_income':'仅能量币月收入低于 4',
         'PATH funding':'经费或国内条件未通过', 'PATH absent':'未见对应网络',
         'PATH context':'另有任务或限制', 'PATH personnel':'无驻员且无可用特使',
         'PATH excluded':'其他选网条件未通过', 'PATH posting':'符合派驻条件',
@@ -1217,14 +1220,14 @@ def report(rows) -> list[str]:
     if not rows:
         return ['未收到可核对的战局记录。']
     counts = Counter(msg for _, msg in rows)
-    if sum(counts[f'SIHAI COLLECTION 1.1.0 RC{rc}'] for rc in range(26, 34)) != 1:
-        return ['本项只核对 1.1.0 RC26 至 RC33，未对其他版本套用计数规则。']
+    if sum(counts[f'SIHAI COLLECTION 1.1.0 RC{rc}'] for rc in range(26, 35)) != 1:
+        return ['本项只核对 1.1.0 RC26 至 RC34，未对其他版本套用计数规则。']
     if (sum(n for msg, n in counts.items()
             if msg.startswith(('SIHAI START ', 'SIHAI NATIVE RESUME '))) != 1
             or any(a[0] > b[0] for a, b in zip(rows, rows[1:]))):
         return ['起点不唯一或日期倒退，不跨战局汇总。']
     observed = counts['SIHAI147 OBS ready'] == 1
-    mobilization = _mobilization(rows, observed) if any(counts[f'SIHAI COLLECTION 1.1.0 RC{rc}'] for rc in range(28, 34)) else []
+    mobilization = _mobilization(rows, observed) if any(counts[f'SIHAI COLLECTION 1.1.0 RC{rc}'] for rc in range(28, 35)) else []
     if not observed:
         return ['未确认逐项观察已开启，不能从日志空白判断各领域的表现。'] + mobilization
     mobilization.extend(_combat(rows))

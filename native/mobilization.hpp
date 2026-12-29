@@ -44,9 +44,9 @@ struct Sample {
     static constexpr std::string_view prefix{"sh169_slot"};
     Bits index{};
     bool invalid{};
-    constexpr void see(std::string_view name) noexcept {
-        if (!name.starts_with(prefix)) return;
-        name.remove_prefix(prefix.size());
+    constexpr void see(std::string_view name, std::string_view tag = prefix) noexcept {
+        if (!name.starts_with(tag)) return;
+        name.remove_prefix(tag.size());
         if (index || name.size() != 2 || name[0] < '0' || name[0] > '9' ||
             name[1] < '0' || name[1] > '9') {
             invalid = true;

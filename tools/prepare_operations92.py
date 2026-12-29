@@ -25,8 +25,17 @@ ACQUIRE="""
                     has_spynetwork_flag = sh146_vacancy
                 }
             }
-            spynetwork = { remove_spynetwork_flag = sh146_vacancy }
-            if = { limit = { owner = { sh_028_active = yes } } log = "SIHAI146 HIRE started" }
+            spynetwork = {
+                remove_spynetwork_flag = sh146_vacancy
+                remove_spynetwork_flag = sh222_fleet
+                remove_spynetwork_flag = sh222_terms
+                remove_spynetwork_flag = sh222_human
+            }
+            if = {
+                limit = { owner = { sh_028_active = yes } exists = spynetwork.target }
+                log = "SIHAI146 HIRE started"
+                spynetwork.target = { log = "SIHAI222 HIRE opened [Root.Owner.GetName] / [This.GetName]" }
+            }
         }
     """
 
@@ -543,20 +552,52 @@ sh146_receipt = {
 """)
     # A report flag alone does not answer the question. An independent
     # dispatch may reuse the country review, never the nomination receipt.
-    text.append("""sh146_report = {
+    text.append(r"""sh146_report = {
     if = {
         limit = {
             has_espionage_operation_flag = sh146_vacant
             has_espionage_type = operation_gather_information
             sh86_link = yes
+            OR = { has_espionage_operation_flag = sh188_valid has_espionage_operation_flag = sh79_observed }
+            owner = { sh_observer28_pair = { PEER = root.spynetwork.target } }
+            OR = {
+                AND = { has_espionage_operation_flag = sh146_human root.spynetwork.target = { sh_player28 = yes } }
+                AND = { NOT = { has_espionage_operation_flag = sh146_human } root.spynetwork.target = { sh_active = yes } }
+            }
             has_espionage_operation_flag = sh146_owner@root.owner
             has_espionage_operation_flag = sh146_peer@root.spynetwork.target
             num_espionage_assets = 0
             spynetwork = { num_espionage_assets = 0 NOT = { has_spynetwork_flag = sh146_vacancy } }
         }
         remove_espionage_operation_flag = sh146_vacant
-        spynetwork = { set_timed_spynetwork_flag = { flag = sh146_vacancy days = 1080 } }
-        log = "SIHAI146 HIRE considered"
+        # Keep the original questions on this network, not the whole country.
+        # An unanswered investigation can justify a paid source even while
+        # another gather is deferred. A current report needs no new source.
+        if = {
+            limit = {
+                has_espionage_operation_flag = sh222_fleet
+                owner = { NOT = { sh_trend_fresh = { PEER = root.spynetwork.target INTEL = relative_fleet } } }
+            }
+            spynetwork = { set_timed_spynetwork_flag = { flag = sh222_fleet days = 1080 } }
+            spynetwork.target = { log = "SIHAI222 HIRE fleet \\[Root.Owner.GetName] / \\[This.GetName]" }
+        }
+        if = {
+            limit = {
+                has_espionage_operation_flag = sh146_treaty
+                owner = { NOT = { sh_trend_fresh = { PEER = root.spynetwork.target INTEL = diplomatic_pacts } } }
+            }
+            spynetwork = { set_timed_spynetwork_flag = { flag = sh222_terms days = 1080 } }
+            spynetwork.target = { log = "SIHAI222 HIRE terms \\[Root.Owner.GetName] / \\[This.GetName]" }
+        }
+        if = {
+            limit = { spynetwork = { OR = { has_spynetwork_flag = sh222_fleet has_spynetwork_flag = sh222_terms } } }
+            spynetwork = { set_timed_spynetwork_flag = { flag = sh146_vacancy days = 1080 } }
+            if = {
+                limit = { has_espionage_operation_flag = sh146_human }
+                spynetwork = { set_timed_spynetwork_flag = { flag = sh222_human days = 1080 } }
+            }
+            log = "SIHAI146 HIRE considered"
+        }
     }
     if = {
         limit = {

@@ -423,6 +423,46 @@ sh166_assess = {
                         limit = { prev = { is_ai = no } }
                         set_timed_country_flag = { flag = sh166_human@prev days = 385 }
                     }
+                    # A cautious cabinet can withhold NEW transit offers while
+                    # asking about this one neighbour. Use the existing inquiry-
+                    # only posture until the first review, even without an envoy.
+                    # Never shorten a prior watch or displace a hostile bid.
+                    if = {
+                        limit = { has_country_flag = sh_watch79@prev }
+                        log = "SIHAI222 BORDER existing country=\\[Root.GetName] target=\\[Prev.GetName]"
+                    }
+                    else_if = {
+                        limit = {
+                            is_pacifist = no
+                            sh222_unpledged = yes
+                            NOR = {
+                                has_country_flag = sh_incoming_claim@prev
+                                has_rival = prev
+                                has_claim = prev
+                                sh_attribution = { PEER = prev }
+                            }
+                            OR = {
+                                is_xenophobe = yes
+                                has_valid_civic = civic_shadow_council
+                                AND = {
+                                    is_militarist = yes
+                                    OR = { is_dictatorial_authority = yes is_imperial_authority = yes }
+                                }
+                            }
+                        }
+                        set_timed_country_flag = { flag = sh_watch79@prev days = 120 }
+                        # Log the first sufficient reason, never a second draw.
+                        if = {
+                            limit = { is_xenophobe = yes }
+                            log = "SIHAI222 BORDER verify_xenophobe country=\\[Root.GetName] target=\\[Prev.GetName]"
+                        }
+                        else_if = {
+                            limit = { has_valid_civic = civic_shadow_council }
+                            log = "SIHAI222 BORDER verify_council country=\\[Root.GetName] target=\\[Prev.GetName]"
+                        }
+                        else = { log = "SIHAI222 BORDER verify_military_command country=\\[Root.GetName] target=\\[Prev.GetName]" }
+                    }
+                    else = { log = "SIHAI222 BORDER inquire country=\\[Root.GetName] target=\\[Prev.GetName]" }
                     # One named check before the 193-day selection interval.
                     country_event = { id = sihaiwater.16605 days = 120 scopes = { from = prev } }
                 }

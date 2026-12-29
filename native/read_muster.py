@@ -2,8 +2,8 @@
 import re
 
 BID = re.compile(r"bid tick=([1-9][0-9]*) run=([1-9][0-9]{15}) country=([0-9]+) "
-                 r"slot=([0-9]+) before=([0-9]+) route=(push|base|funded) "
-                 r"old=(0|[1-9][0-9]{0,9}) new=([1-9][0-9]{0,9})")
+                 r"slot=([0-9]+) before=([0-9]+) route=(push|base|funded|alarm) "
+                 r"old=(0|[1-9][0-9]{0,9}) new=([1-9][0-9]{0,9})(?: actor=([0-9]{1,2}))?")
 RESULT = re.compile(r"result=(pending_pair|other_slot|no_append|unconfirmed) tick=([1-9][0-9]*) "
                     r"country=([0-9]+) after=([0-9]+) intact=([01]) design=([0-9]+) "
                     r"queue=([0-9]+) slot=([0-9]+)(?: other_positive=([01]))?")
@@ -12,25 +12,45 @@ RESULT = re.compile(r"result=(pending_pair|other_slot|no_append|unconfirmed) tic
 def receipt(records, runs, issues, effects):
     days, rosters, baseline, pushes = [], 0, 0, 0
     baseline_names, plans, saves, funded = set(), 0, 0, 0
+    actors = {}
+    needs_review = False
+    reviews = 0
+    signals = {key: set() for key in ("push", "funded", "alarm", "base")}
+    alarms = 0
     strategy_only = False
     for message in effects:
         if message == "SIHAI220 ROSTER":
             rosters += 1
         elif message == "SIHAI220 STRATEGY_ONLY" and not strategy_only:
             strategy_only = True
+        elif message == "SIHAI220 REVIEW_AFTER_MONTH" and not needs_review:
+            needs_review = True
+        elif message.startswith("SIHAI220 REVIEWED country=") and needs_review:
+            reviews += 1
         elif horizon := re.fullmatch(r"SIHAI220 WINDOW days=([0-9]{1,5})", message):
             days.append(int(horizon[1]))
+        elif actor := re.fullmatch(r"SIHAI220 ACTOR slot=([0-9]{2}) country=(.+)", message):
+            index = int(actor[1])
+            if index != len(actors) + 1 or index > 64:
+                issues.append("Missing, repeated or unordered roster label")
+            actors[index] = actor[2]
         elif message.startswith("SIHAI220 BASE country="):
             baseline += 1
             baseline_names.add(message.partition("country=")[2])
+            signals["base"].add(message.partition("country=")[2])
         elif message.startswith("SIHAI MASTER mobilize "):
             plans += 1
         elif message.startswith("SIHAI220 FUNDED country="):
             funded += 1
+            signals["funded"].add(message.partition("country=")[2])
+        elif message.startswith("SIHAI220 ALARM country="):
+            alarms += 1
+            signals["alarm"].add(message.partition("country=")[2])
         elif message.startswith("SIHAI166 SAVE country="):
             saves += 1
         elif message.startswith("SIHAI166 PUSH country="):
             pushes += 1
+            signals["push"].add(message.partition("country=")[2])
         elif message.startswith("SIHAI220 "):
             issues.append("Unrecognized muster record in game.log")
     if rosters != 1 or len(days) != 1 or not (350 <= days[0] <= 17990 and (days[0]+10) % 360 == 0):
@@ -49,7 +69,7 @@ def receipt(records, runs, issues, effects):
                 issues.append(error+"invalid trial or repeated skip")
             passes[match[1]] = int(match[2])
         elif window and not choice and (match := BID.fullmatch(text)):
-            tick, run, payer, slot, before, path, old, new = match.groups()
+            tick, run, payer, slot, before, path, old, new, actor = match.groups()
             old, new = int(old), int(new)
             if new != old + 1 or new > 0x7fffffff:
                 issues.append(error+"invalid deficit change")
@@ -57,8 +77,20 @@ def receipt(records, runs, issues, effects):
                           route=path, old=old, new=new,
                           change="admit" if not old else "reprioritize")
             if (run != session or int(tick) < window or int(payer) >= 0xffffffff or int(slot) >= 4096
-                    or int(before) > 254 or not {"base":baseline, "push":pushes, "funded":funded}[path]):
+                    or int(before) > 254 or not signals[path]):
                 issues.append(error+"candidate without a corresponding local signal")
+            if path == "push" and needs_review and not reviews:
+                issues.append(error+"mobilization did not pass a subsequent spending review")
+            if actor is not None or actors:
+                index = int(actor or "0")
+                name = actors.get(index)
+                choice.update(roster_slot=index, opening_name=name)
+                # Names can change and multiple empires can share a name.
+                # Only the short private roster ID joins the script to C++.
+                choice["same_name_signal"] = bool(name and name in signals[path]
+                                                  and list(actors.values()).count(name) == 1)
+                if not name:
+                    issues.append(error+"missing actor label")
         elif choice and not result and (match := RESULT.fullmatch(text)):
             status = match[1]
             tick, payer, after, intact, design, queue, slot = map(int,match.groups()[1:8])
@@ -75,6 +107,9 @@ def receipt(records, runs, issues, effects):
                     issues.append(error+"invalid pending command pair")
             elif status == "no_append" and (after != choice["before"] or min(design,queue,slot)!=0xffffffff):
                 issues.append(error+"inconsistent unchanged list")
+            elif status == "no_append":
+                # UINT32_MAX indicates no new command, not a design or queue ID.
+                result.update(design=None, queue=None, slot=None)
             elif status == "unconfirmed":
                 issues.append(error+"ambiguous new commands")
         else:
@@ -91,6 +126,8 @@ def receipt(records, runs, issues, effects):
                 **({"strategy_only": True} if strategy_only else {}),
                 baseline_display_names=len(baseline_names), mobilize_mode_entries=plans,
                 reserve_starts=saves, reserve_releases=pushes, funded_snapshots=funded,
+                **({"roster_size": len(actors), "alarm_snapshots": alarms} if actors or alarms else {}),
+                **({"spending_reviews": reviews} if needs_review else {}),
                 first_passes=passes, bid=choice, result=result,
                 evidence="invalid" if issues else result["status"] if result else "no_change",
                 matched_pending_pair=bool(not issues and result and result["status"]=="pending_pair"),

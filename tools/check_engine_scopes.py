@@ -1241,12 +1241,13 @@ def check_scopes(mod, docs, base, profile=None, collection=None):
             written.add(('country',flag))
         print('Checked preset country flag sources. Actual spawning is unverified.')
     optional = set()
-    # Both monthly snapshots have consumers only in the private Mac trial.
+    # The monthly snapshots and roster labels have consumers in the private Mac trial.
     if (common/'on_actions/sihai_muster220.txt').is_file():
         native = DEFAULT.parents[1]/'native'
         reader = read(native/'mac_country_batch.hpp')
         decision = read(native/'natural_ship.inc')
-        snapshots = {('country','sh220_funded')}
+        labels = {('country',f'sh222_slot{n:02d}') for n in range(1,65)}
+        snapshots = labels | {('country','sh220_funded'), ('country','sh222_alarm'), ('country','sh222_reviewed')}
         start = read(mod/'events/sihai_start.txt')
         if 'SIHAI220 STRATEGY_ONLY' in start:
             if any(k in start for k in ('sh220_base', 'sh220_initial', 'SIHAI220 BASE')):
@@ -1256,7 +1257,17 @@ def check_scopes(mod, docs, base, profile=None, collection=None):
         if (not (mod/'events/sihai_observe158.txt').is_file()
                 or 'name == "sh220_base") flags.baseline = true;' not in reader
                 or 'name == "sh220_funded") flags.funded = true;' not in reader
-                or '!flags.push && !flags.baseline' not in decision
+                or 'name == "sh222_alarm") flags.alarm = true;' not in reader
+                or 'name == "sh222_reviewed") flags.reviewed = true;' not in reader
+                or 'flags.push && !flags.reviewed' not in decision
+                or 'timed_flag_days_left = { flag = sh166_deadline value < 121 }' not in start
+                or 'sh166_alloy_push = yes' not in start
+                or 'flags.roster.see(name,"sh222_slot")' not in reader
+                or 'flags.roster.slot()' not in decision
+                or 'flags.alarm && flags.disadvantaged && flags.assessed' not in decision
+                or '!flags.push && !alarm && !flags.baseline' not in decision
+                or 'sh128_alarm = yes' not in start
+                or start.count('SIHAI220 ACTOR slot=') != len(labels)
                 or 'flags.funded && flags.shipBid && flags.committed && flags.mandateWindow' not in decision
                 or not snapshots <= written):
             raise ValueError('Missing private demand consumer or isolated script snapshot')

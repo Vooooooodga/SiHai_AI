@@ -33,6 +33,7 @@ struct Ballot {
     unsigned long long tick;
     Word payer, slot, before;
     const char* route;
+    Word roster;
     bool altered{}, seen{}, otherPositive{};
 };
 inline constinit thread_local Ballot* reviewing{};
@@ -117,9 +118,9 @@ __attribute__((noinline)) inline std::int32_t readDemand(const void* ai, Word li
     }
     b.altered = true;
     const auto adjusted = score + 1;
-    record("SH_MUSTER bid tick=%llu run=%llu country=%u slot=%u before=%u route=%s old=%d new=%d",
+    record("SH_MUSTER bid tick=%llu run=%llu country=%u slot=%u before=%u route=%s old=%d new=%d actor=%u",
            b.tick,static_cast<unsigned long long>(expectedRun),b.payer,b.slot,b.before,b.route,
-           int(score),int(adjusted));
+           int(score),int(adjusted),b.roster);
     return adjusted;
 }
 
@@ -149,10 +150,13 @@ inline void reviewShips(void* minister, Word kind) {
     if (!flags.musterRun.id()) return pass(4,"unstamped");
     if (flags.musterRun.id() != expectedRun) return pass(5,"wrong_session");
     const bool mandate = flags.funded && flags.shipBid && flags.committed && flags.mandateWindow;
+    // The same owner must still have an adverse assessment. A newer
+    // mobilization replaces this short-lived defensive request, never adds to it.
+    const bool alarm = flags.alarm && flags.disadvantaged && flags.assessed;
     if (flags.shipBid || flags.committed || flags.funded) {
         if (!mandate) return pass(19,"no_funded_mandate");
         if (flags.push || flags.baseline) return pass(22,"overlapping_bid");
-    } else if (!flags.push && !flags.baseline) return pass(6,"no_demand_signal");
+    } else if (!flags.push && !alarm && !flags.baseline) return pass(6,"no_demand_signal");
     const auto& c = flags.context;
     if (!flags.stellar || !c.start || !c.campaign || c.retired || flags.subject)
         return pass(7,"ineligible_country");
@@ -160,9 +164,12 @@ inline void reviewShips(void* minister, Word kind) {
     if (flags.otherConflict || flags.order) return pass(24,"competing_order");
     if (c.priority) return pass(25,"other_priority");
     if (flags.save) return pass(8,"saving_reserve");
-    if (!mandate && !flags.push && c.cast) return pass(26,"secret_baseline");
+    if (!mandate && !flags.push && !alarm && c.cast) return pass(26,"secret_baseline");
     if (flags.push && !flags.deadline) return pass(27,"expired_push");
     if (flags.push && c.material != policy::ShipInput::alloy) return pass(28,"different_material");
+    // Do not spend the one change during the initial fleet-share refresh.
+    // The signal expires monthly and cannot outlive its own live PUSH.
+    if (flags.push && !flags.reviewed) return pass(30,"awaiting_spending_review");
     const auto slot = corvetteSlot();
     if (slot == UINT32_MAX) return pass(9,"unknown_hull");
     const auto prior = value<View>(ai,0x540);
@@ -178,7 +185,8 @@ inline void reviewShips(void* minister, Word kind) {
             value<Word>(cmd,32) == slot && value<Word>(cmd,44) == payer)
             return pass(12,"pending_adjustment");
     }
-    Ballot ballot{ai,tick,payer,slot,prior.count,mandate ? "funded" : flags.push ? "push" : "base"};
+    const char* route = mandate ? "funded" : flags.push ? "push" : alarm ? "alarm" : "base";
+    Ballot ballot{ai,tick,payer,slot,prior.count,route,flags.roster.slot()};
     {
         ReviewScope scope(&ballot);
         run();

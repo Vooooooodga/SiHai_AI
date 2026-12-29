@@ -430,6 +430,17 @@ def check_final_menus(game, root, order):
             'is_spynetwork_level>=30has_available_spy_power>=30' not in fresh):
         raise ValueError('Review recruitment capacity, budget or network conditions')
 
+    if ('sh130_pause_' in fresh or fresh.count('factor=') != 1 or
+            'has_resource={type=influenceamount>=45}has_resource={type=energyamount>=400}'
+            'has_monthly_income={resource=energyvalue>=6}' not in fresh or
+            'NOR={has_country_flag=sh120_review@prev.targethas_country_flag=sh130_review_fleet@prev.target'
+            'has_country_flag=sh130_review@prev.target}' not in fresh or
+            'OR={AND={has_spynetwork_flag=sh222_humantarget={sh_player28=yes}}'
+            'AND={NOT={has_spynetwork_flag=sh222_human}target={sh_active=yes}}}' not in fresh or
+            'OR={AND={has_spynetwork_flag=sh222_fleetowner={NOT={sh_trend_fresh={PEER=prev.targetINTEL=relative_fleet}}}}'
+            'AND={has_spynetwork_flag=sh222_termsowner={NOT={sh_trend_fresh={PEER=prev.targetINTEL=diplomatic_pacts}}}}}' not in fresh):
+        raise ValueError('Paid recruitment must use the unanswered original question, not a gather cooldown')
+
     def direct(body):
         # A guard inside NOT, OR or another scope cannot authorize a score.
         while '{' in body:
@@ -780,6 +791,21 @@ def check_receipts(adapter, creation=False, *, operation_root=None):
         expect(cancel,'sh146_receipt = { PHASE = cancelled }')
         staffing=code(((operation_root or adapter)/'common/scripted_effects/sihai_assets146.txt').read_bytes())
         independent = ' '.join(dict(top(staffing))['sh146_report'].split())
+        expect(assign, 'has_espionage_operation_flag = sh130_fleet@root.spynetwork.target '
+               'has_espionage_operation_flag = sh92_gap@root.spynetwork.target '
+               'AND = { has_espionage_operation_flag = sh146_independent '
+               'has_espionage_operation_flag = sh120_gap@root.spynetwork.target } } } '
+               'set_espionage_operation_flag = sh222_fleet')
+        expect(independent, 'has_espionage_operation_flag = sh146_vacant '
+               'has_espionage_type = operation_gather_information sh86_link = yes '
+               'OR = { has_espionage_operation_flag = sh188_valid has_espionage_operation_flag = sh79_observed }',
+               'has_espionage_operation_flag = sh146_owner@root.owner '
+               'has_espionage_operation_flag = sh146_peer@root.spynetwork.target num_espionage_assets = 0 '
+               'spynetwork = { num_espionage_assets = 0 NOT = { has_spynetwork_flag = sh146_vacancy } }')
+        for topic, stamp, intel in (('fleet','sh222_fleet','relative_fleet'),('terms','sh146_treaty','diplomatic_pacts')):
+            expect(independent, 'has_espionage_operation_flag = '+stamp+' '
+                   'owner = { NOT = { sh_trend_fresh = { PEER = root.spynetwork.target INTEL = '+intel+' } } } } '
+                   'spynetwork = { set_timed_spynetwork_flag = { flag = sh222_'+topic+' days = 1080 } }')
         expect(create,
                'has_espionage_type = operation_gather_information NOR = { '
                'has_espionage_operation_flag = sh92_checked has_espionage_operation_flag = sh86_matched '

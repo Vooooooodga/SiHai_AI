@@ -583,6 +583,17 @@ def prepare(game, ws):
          'Missing original privateer handler')
     path = 'common/scripted_effects/zz_diplo_vanilla_scripted_effects.txt'
     s = read(eed, path, 119800)
+    # Becoming a regular country fires the creation callbacks synchronously.
+    # Resolve the species' ship graphics while the country is still pre-FTL,
+    # before any of those callbacks can observe an industrial hull set.
+    transition = block(s, 'achieve_ftl_effect')
+    handoff = '\tset_country_type = default\n\tchange_country_flag = random\n'
+    graphics = '\tset_species_graphical_culture = yes\n'
+    need(transition.count(handoff + graphics) == 1 and
+         transition.count('set_species_graphical_culture') == 1 and
+         transition.count('set_country_type') == 1,
+         'Review EED pre-FTL ship graphics and type change')
+    s = s.replace(transition, transition.replace(handoff + graphics, graphics + handoff), 1)
     # The generic roller switches to owner (country). Only the operation
     # type test belongs on ROOT. Leave the owner's history and odds intact.
     generic=block(read(game,'common/scripted_effects/espionage_event_effects.txt'),

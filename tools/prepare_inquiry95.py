@@ -488,15 +488,26 @@ sh146_hire = {
                 has_resource = { type = influence amount >= 45 }
                 has_resource = { type = energy amount >= 400 }
                 has_monthly_income = { resource = energy value >= 6 }
-                OR = {
-                    NOR = {
-                        has_country_flag = sh130_pause_fleet@prev.target
-                        sh_trend_fresh = { PEER = prev.target INTEL = relative_fleet }
-                    }
-                    NOR = {
-                        has_country_flag = sh130_pause_treaties@prev.target
-                        sh_trend_fresh = { PEER = prev.target INTEL = diplomatic_pacts }
-                    }
+                # Wait for the day-one and day-two readings. Question pauses
+                # apply to another gather, not to the alternative of hiring.
+                NOR = {
+                    has_country_flag = sh120_review@prev.target
+                    has_country_flag = sh130_review_fleet@prev.target
+                    has_country_flag = sh130_review@prev.target
+                }
+            }
+            OR = {
+                AND = { has_spynetwork_flag = sh222_human target = { sh_player28 = yes } }
+                AND = { NOT = { has_spynetwork_flag = sh222_human } target = { sh_active = yes } }
+            }
+            OR = {
+                AND = {
+                    has_spynetwork_flag = sh222_fleet
+                    owner = { NOT = { sh_trend_fresh = { PEER = prev.target INTEL = relative_fleet } } }
+                }
+                AND = {
+                    has_spynetwork_flag = sh222_terms
+                    owner = { NOT = { sh_trend_fresh = { PEER = prev.target INTEL = diplomatic_pacts } } }
                 }
             }
             factor = 1.5
