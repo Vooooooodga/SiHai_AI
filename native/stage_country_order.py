@@ -19,11 +19,11 @@ import sys
 ROOT = Path(__file__).resolve().parents[1]
 sys.dont_write_bytecode = True
 sys.path.insert(0, str(ROOT / "tools"))
-from prepare_dpe46 import block, compact, need as require, read
+from prepare_dpe46 import block, compact, masked, need as require, read
 from prepare_eed80 import event_spans
 from observe_reserve166 import _gates, render_reserve
 from prepare_market133 import MARKET, MATERIALS, NAVAL, RECEIPT, SHIP_BUY
-from prepare_reserve166 import reserve_targets
+from prepare_reserve166 import INPUTS, ROUTE, reserve_targets
 
 
 MOD = Path("mod/sihai_collection_462")
@@ -44,7 +44,18 @@ PEER_STAMPS = (("sh169_peer1", "sh192_selected_ai", False),
                ("sh169_peer5", "sh192_selected_ai", True),
                ("sh169_peer6", "sh192_selected_player", True))
 PEER_TICKETS = tuple(key for key, _, _ in PEER_STAMPS)
-PERMISSION = ("sh_native_order1", *TICKETS, *PEER_TICKETS)
+# Each key matches exactly one sh203_* release record. The mixed case
+# requires BOTH live budgets. A food approval cannot pay for minerals.
+# Only the country's own planner consumes this permission. It cannot
+# authorize a specific design or provide a quote for fleet reinforcement.
+SHIP_INPUTS = {
+    "alloy": ("uses_standard_ship_sizes = yes", ("alloy",)),
+    "mineral": ("uses_standard_ship_sizes = yes", ("mineral",)),
+    "food": ("country_uses_bio_ships = yes uses_fauna_ship_sizes = no", ("food",)),
+    "mixed": ("OR = { uses_fauna_ship_sizes = yes country_uses_bio_ships = yes }", ("food", "mineral")),
+}
+MATERIAL_TICKETS = tuple("sh212_" + kind for kind in SHIP_INPUTS)
+PERMISSION = ("sh_native_order1", *TICKETS, *PEER_TICKETS, *MATERIAL_TICKETS)
 # A staging copy, not a process, owns this diagnostic ID. Substitute it
 # only in the generated fragments, never across the input observer.
 RUN_MARKER = "shrun_RUN_ID"
@@ -95,7 +106,7 @@ def defer_review(source):
                     has_global_flag = sh_native_fresh2
                     has_country_flag = sh166_push
                     has_country_flag = sh166_deadline
-                    has_country_flag = sh203_alloy
+                    sh203_same_input = yes
                     NOR = {{ has_country_flag = sh_native_order1 has_country_flag = sh166_save {pending} }}
                 }}
                 set_timed_country_flag = {{ flag = {mark} days = 2 }}
@@ -205,8 +216,35 @@ def same_peer(label):
         for key, condition in peer_stamps())+" }"
 
 
+def material_routes(check):
+    """Require a matching hull family, Stellar budget or approval copy."""
+    branches = []
+    for kind, (family, budgets) in SHIP_INPUTS.items():
+        if check == "family":
+            rule = family
+        elif check == "navy":
+            rule = " ".join(f"stellarai_{key}_navy = yes" for key in budgets)
+        elif check == "push":
+            rule = family + " " + " ".join(f"sh166_{key}_push = yes" for key in budgets)
+        elif check == "ticket":
+            rule = only_flag("sh212_" + kind, MATERIAL_TICKETS)
+        else:
+            raise ValueError("Unknown material check " + check)
+        branches.append(f"AND = {{ has_country_flag = sh203_{kind} {rule} }}")
+    return "OR = { " + " ".join(branches) + " }"
+
+
+def material_stamp():
+    # APPROVAL requires a single live release. Verify the one-day copy
+    # before issuing the order and again on a repeated same-day callback.
+    return "\n                    else_".join(
+        f"if = {{ limit = {{ has_country_flag = sh203_{kind} }} "
+        f"set_timed_country_flag = {{ flag = sh212_{kind} days = 1 }} }}"
+        for kind in SHIP_INPUTS)
+
+
 def purpose_branches():
-    # sh166_alloy_push already requires sh166_still. Keep the one-motive
+    # Each push route already requires sh166_still. Keep the one-motive
     # requirement explicit on the actual admission path as well.
     branches = []
     for live, ticket, label in PURPOSES:
@@ -226,7 +264,10 @@ def purpose_branches():
                         limit = {{ {sole_live(live)} }}
                         set_timed_country_flag = {{ flag = {ticket} days = 1 }}{stamp}
                         if = {{
-                            limit = {{ {only_flag(ticket, TICKETS)} {same_peer(label)} }}
+                            limit = {{
+                                {only_flag(ticket, TICKETS)} {same_peer(label)}
+                                {material_routes("ticket")}
+                            }}
                             set_timed_country_flag = {{ flag = sh_native_order1 days = 1 }}
                             if = {{
                                 limit = {{ has_country_flag = sh_native_order1 }}
@@ -249,24 +290,48 @@ def same_purpose():
         "AND = { "+sole_live(live)+" "+only_flag(ticket, TICKETS)+" "+same_peer(label)+" }"
         for live, ticket, label in PURPOSES)+" }"
 
-# The local collection generates this country trigger after merging Stellar.
-# A similarly named country flag would not be an equivalent condition.
-ALLOY_RULE = """
-sh166_alloy_push = {
-    has_country_flag = sh166_push
-    is_ai = yes
-    is_at_war = no
-    NOT = { has_country_flag = sh_mask121_response }
-    sh166_alloy = yes
-    stellarai_alloy_navy = yes
-    stellarai_managed_empire = yes
-    stellarai_energy_critical = no
-    stellarai_economic_crisis = no
-    stellarai_war_fleet_push = no
-    sh128_alarm = no
-    sh166_push_live = yes
-}
-"""
+
+def check_ship_budgets(mod):
+    """Check generated Stellar triggers and spending rows in the actual input."""
+    targets = reserve_targets(read(mod, "common/scripted_triggers/sihai_reserve166.txt"))
+    route = read(mod, ROUTE)
+    require(set(targets) == {key for _, budgets in SHIP_INPUTS.values() for key in budgets},
+            "Review the domestic planner's budget families")
+    for leaf, resource, navy, _, _ in INPUTS:
+        budget = read(mod, f"common/ai_budget/{leaf}.txt")
+        ships = block(budget, resource + "_expenditure_ships")
+        buffer = block(budget, resource + "_expenditure_buffer")
+        target = str(targets[navy])
+        require(compact(buffer).count("add=" + target + "sh166_" + navy + "_save=yes") == 1 and
+                (navy != "alloy" or "desired_max={base=" + target + "}" in compact(buffer)) and
+                buffer.count('log = "SIHAI166 READ save country=[This.GetName]"') == 1 and
+                compact(ships).count("factor=1.45sh166_" + navy + "_push=yes") == 1 and
+                ships.count('log = "SIHAI166 READ push country=[This.GetName]"') == 1,
+                "Review the reserve and spending weights for " + navy)
+        primary = f"sh166_{navy} = yes"
+        if navy == "mineral":
+            primary = """OR = {
+                sh166_mineral = yes
+                AND = { sh166_food = yes sh166_needs_minerals = yes stellarai_food_navy = yes
+                        resource_income_compare = { resource = minerals value > 6 } }
+            }"""
+        expected = f"""
+            sh166_{navy}_push = {{
+                has_country_flag = sh166_push
+                is_ai = yes
+                is_at_war = no
+                NOT = {{ has_country_flag = sh_mask121_response }}
+                {primary}
+                stellarai_{navy}_navy = yes
+                stellarai_managed_empire = yes
+                stellarai_energy_critical = no
+                stellarai_economic_crisis = no
+                stellarai_war_fleet_push = no
+                sh128_alarm = no
+                sh166_push_live = yes
+            }}"""
+        require(compact(block(route, f"sh166_{navy}_push")) == compact(expected),
+                "Review the generated spending trigger for " + navy)
 
 # Matching an A/B generation and controller type cannot distinguish two
 # live neighbours. Require a unique target when issuing or retaining a
@@ -287,8 +352,9 @@ def hold_reasons(source):
         ("sample", "NOT = { has_country_flag = sh169_sampled }"),
         ("missing_proof", "NAND = { has_country_flag = sh166_proof2 has_country_flag = shrun_RUN_ID }"),
         ("deadline", "NOT = { has_country_flag = sh166_deadline }"),
-        ("nonstandard", "uses_standard_ship_sizes = no"),
-        ("other_material", "sh166_alloy = no"),
+        ("nonstandard", "NOT = { "+material_routes("family")+" }"),
+        ("other_material", "has_country_flag = sh203_mixed "
+                           "resource_income_compare = { resource = minerals value <= 6 }"),
         ("saving", "has_country_flag = sh166_save"),
         ("cooldown", "has_country_flag = sh166_rest"),
         # Build and upgrade are already named by sh190_safety below.
@@ -296,7 +362,7 @@ def hold_reasons(source):
           for name in ("due", "loss")),
         ("refit_handoff", RETURN_OPEN),
         ("response", "has_country_flag = sh_mask121_response"),
-        ("other_navy", "stellarai_alloy_navy = no"),
+        ("other_navy", "NOT = { "+material_routes("navy")+" }"),
         ("unmanaged", "stellarai_managed_empire = no"),
         ("energy", "stellarai_energy_critical = yes"),
         ("economy", "stellarai_economic_crisis = yes"),
@@ -343,7 +409,7 @@ APPROVAL = """
                     has_country_flag = shrun_RUN_ID
                     has_country_flag = sh166_push
                     has_country_flag = sh166_deadline
-                    uses_standard_ship_sizes = yes
+                    sh203_same_input = yes
                     NOR = {
                         has_country_flag = sh190_wait
                         has_country_flag = sh166_rest
@@ -354,7 +420,7 @@ APPROVAL = """
                         """ + RETURN_OPEN + """
                         has_country_flag = sh_refit28_loss
                     }
-                    sh166_alloy_push = yes
+                    """ + material_routes("push") + """
                     OR = { NOT = { has_country_flag = sh166_response } """+ONE_PEER+""" }"""
 
 # ROOT remains the paying country. An empty annual review observes the
@@ -450,6 +516,7 @@ HOLD_REASONS
                 if = {
                     limit = {""" + APPROVAL + """
                     }
+                    """ + material_stamp() + """
                     """ + purpose_branches() + """
                 }
             }
@@ -458,6 +525,7 @@ HOLD_REASONS
                     has_country_flag = sh_native_order1
                     NAND = {""" + APPROVAL + """
                         """ + same_purpose() + """
+                        """ + material_routes("ticket") + """
                     }
                 }
                 """ + revoke_sample(16) + """
@@ -479,21 +547,10 @@ def observer_scripts(source):
             "Expected the isolated single-mod profile")
     mod = source / MOD
     start = read(mod, START)
-    budget = read(mod, "common/ai_budget/01_alloys_budget.txt")
-    ships = block(budget, "alloys_expenditure_ships")
-    buffer = block(budget, "alloys_expenditure_buffer")
-    target = str(reserve_targets(read(mod, "common/scripted_triggers/sihai_reserve166.txt"))["alloy"])
     require(start.count('log = "SIHAI COLLECTION 1.1.0 RC29"') == 2 and
-            start.count('log = "SIHAI147 OBS ready"') == 2 and
-            compact(buffer).count("add=" + target + "sh166_alloy_save=yes") == 1 and
-            "desired_max={base=" + target + "}" in compact(buffer) and
-            buffer.count('log = "SIHAI166 READ save country=[This.GetName]"') == 1 and
-            compact(ships).count("factor=1.45sh166_alloy_push=yes") == 1 and
-            ships.count('log = "SIHAI166 READ push country=[This.GetName]"') == 1,
+            start.count('log = "SIHAI147 OBS ready"') == 2,
             "Only the RC29 decision observer is supported")
-    route = read(mod, "common/scripted_triggers/sihai_mask80_route.txt")
-    require(compact(block(route, "sh166_alloy_push")) == compact(ALLOY_RULE),
-            "Review the generated alloy trigger")
+    check_ship_budgets(mod)
     refit = read(mod, "events/sihai_refit.txt")
     returning = [compact(refit[a:b]) for key, _, a, b in event_spans(refit)
                  if key == "sihaiwater.283"]
@@ -542,7 +599,7 @@ def observer_scripts(source):
         raw = path.read_bytes()
         require(not any(key.encode() in raw for key in (*SESSION_FLAGS, "sh_native_fresh2",
                                                          "sh169_number", "sh169_activate", "sh169_withdraw",
-                                                         "sh169_slot", "sh169_used", "sh169_peer",
+                                                         "sh169_slot", "sh169_used", "sh169_peer", "sh212_",
                                                          "shrun_", "shobs_", "SIHAI NATIVE RUN")),
                 "Existing native markers in " + str(path))
     # An early observer carried the right version and budget logs but was
@@ -727,8 +784,11 @@ def overrides(events, effects, start_events, run_id):
                                     "                sh_028_active = yes\n"
                                     "                OR = { has_country_flag = sh166_save "
                                     "has_country_flag = sh166_push }", 1)
-            sample = defer_sampled_release("monthly", run_id) + events[head:at].rstrip() + sample
-            at = head
+            # Insert the two fragments at their own boundaries. The braces
+            # between them close the release branch and must occur only once.
+            events = events[:at].rstrip(" \t\n") + sample + "\n    " + events[at:]
+            events = events[:head] + defer_sampled_release("monthly", run_id) + events[head:]
+            continue
         events = events[:at].rstrip(" \t\n") + sample + "\n    " + events[at:]
     # The market can finish a SAVE after today's sample. Preserve the
     # promote / PUSH / optional FOLLOW sequence before withdrawing it.
@@ -762,6 +822,16 @@ def stage(source, out):
             "Overlay must be new and outside the input")
     run_id = str(secrets.randbelow(9_000_000_000_000_000) + 1_000_000_000_000_000)
     files = overrides(*observer_scripts(source), run_id)
+    # Check the finished overlay, not just the source events. event_spans
+    # stops at an event's first matching brace and skips stray closing braces.
+    for name, text in files.items():
+        depth = 0
+        for line_number, line in enumerate(masked(text).splitlines(), 1):
+            for token in line:
+                depth += (token == "{") - (token == "}")
+                if depth < 0:
+                    raise ValueError(f"Unmatched closing brace in {name} line {line_number}")
+        require(depth == 0, "Unclosed script block in " + name)
     out.mkdir(mode=0o700)
     for name, text in files.items():
         target = out / MOD / name

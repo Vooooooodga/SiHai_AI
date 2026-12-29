@@ -70,6 +70,38 @@ inline constexpr std::array purposes{
     Pair{Purpose::hidden, "sh166_hidden", "sh169_hidden"},
     Pair{Purpose::frontier, "sh166_expansion", "sh169_frontier"}
 };
+// A mixed navy needs two budgets, but is a single spending decision.
+// The 150-day release and the one-day order must specify the same route.
+enum class ShipInput : Bits {
+    none = 0, alloy = 1, mineral = 2, food = 4, mixed = 8, invalid = 15
+};
+struct MaterialRule {
+    ShipInput input;
+    std::string_view release, approval;
+};
+inline constexpr std::array materials{
+    MaterialRule{ShipInput::alloy,   "sh203_alloy",   "sh212_alloy"},
+    MaterialRule{ShipInput::mineral, "sh203_mineral", "sh212_mineral"},
+    MaterialRule{ShipInput::food,    "sh203_food",    "sh212_food"},
+    MaterialRule{ShipInput::mixed,   "sh203_mixed",   "sh212_mixed"}
+};
+static_assert([] {
+    Bits used{};
+    for (const auto& rule : materials) {
+        const auto bit = static_cast<Bits>(rule.input);
+        if (!bit || (bit & (bit - 1)) || (used & bit) ||
+            rule.release.size() > 22 || rule.approval.size() > 22 ||
+            !rule.release.starts_with("sh203_") || !rule.approval.starts_with("sh212_") ||
+            rule.release.substr(6) != rule.approval.substr(6)) return false;
+        used |= bit;
+    }
+    return used == static_cast<Bits>(ShipInput::invalid);
+}());
+
+// The exact-design submission still requires an independently priced
+// conventional alloy hull. Only the game's own planner selects other hulls.
+enum class OrderPath { quotedAlloy, domesticPlanner };
+
 inline constexpr std::array<std::string_view, 6> conflicts{
     "sh166_save", "sh_refit28_build", "sh_refit28_upgrade", "sh_refit28_due",
     "sh_refit28_loss", "sh_mask121_response"
@@ -150,9 +182,30 @@ struct Context {
     // Snapshot issued with the defence decision, before the first native
     // observation. 0 is absent. 7 is malformed or ambiguous and stays so.
     Bits peerTicket{};
-    // The script owns the fleet-class and affordability checks. The
-    // alloy-only pilot must also see its original, unique release marker.
-    Bits material{};
+    ShipInput material{}, approvedMaterial{};
+
+    constexpr void seeMaterial(std::string_view name, bool approval) noexcept {
+        auto& destination = approval ? approvedMaterial : material;
+        if (destination == ShipInput::none) {
+            for (const auto& rule : materials) {
+                if (name == (approval ? rule.approval : rule.release)) {
+                    destination = rule.input;
+                    return;
+                }
+            }
+        }
+        // Unknown or duplicate entries cannot be repaired by a later flag.
+        destination = ShipInput::invalid;
+    }
+
+    [[nodiscard]] constexpr bool accepts(OrderPath path) const noexcept {
+        if (material != approvedMaterial) return false;
+        if (path == OrderPath::quotedAlloy) return material == ShipInput::alloy;
+        if (path == OrderPath::domesticPlanner)
+            for (const auto& rule : materials)
+                if (rule.input == material) return true;
+        return false;
+    }
 
     // The script binds a single A/B selection to its controller. These
     // local witnesses cannot identify a foreign empire or read its data.
@@ -171,10 +224,8 @@ struct Context {
             else if (name == "sh169_peer6") peerTicket = 6;
             else peerTicket = 7;
         }
-        else if (name == "sh203_alloy") material |= 1U;
-        else if (name == "sh203_mineral") material |= 2U;
-        else if (name == "sh203_food") material |= 4U;
-        else if (name == "sh203_mixed") material |= 8U;
+        else if (name.starts_with("sh203_")) seeMaterial(name, false);
+        else if (name.starts_with("sh212_")) seeMaterial(name, true);
         else if (name == "sh_start") start = true;
         else if (name == "sh_campaign_028") campaign = true;
         else if (name == "sh_retired" || name == "sihai_l3_initial_ai" ||
@@ -205,14 +256,14 @@ struct Context {
         }
     }
 
-    [[nodiscard]] constexpr Veto veto(Purpose purpose) const noexcept {
+    [[nodiscard]] constexpr Veto veto(Purpose purpose, OrderPath path) const noexcept {
         if (!start || !campaign || retired) return Veto::campaign;
         if (paused) return Veto::pause;
         // sh_mode30_civil and sh166_edge_gap both exclude sh_task290_live.
         // A single lingering project flag cannot establish that conjunction.
         // The actual sh_mode30 variable remains a script-side check.
         if (priority || !modeValid || (committed && planLive && midpoint)) return Veto::priority;
-        if (material != 1U) return Veto::material;
+        if (!accepts(path)) return Veto::material;
         // The first national launch can clear the watch before the
         // original fleet receives a same-family replacement (event 283).
         if (fleetAccepts && familyKnown) return Veto::handoff;

@@ -186,7 +186,8 @@ def committed_lots(body, root, targets):
     For small navies the normal target is below the minimum *opening*
     stock for postwar replacement. Aim for one small batch over that
     minimum, without raising the batch cap or bypassing any price check.
-    Stellar multiplies the food target by two. Never change a mixed navy.
+    Stellar multiplies the food and mineral targets by two. A hybrid
+    saving food can finish that one reserve without buying minerals.
     """
     variables = masked(read(root, 'common/scripted_variables/stellarai_vars_market.txt'))
     for name, level in (('small_buffer', 500), ('small_batch', SMALL_LOT),
@@ -265,7 +266,7 @@ def committed_lots(body, root, targets):
         scale = 1 if kind == 'alloy' else 2
         need(targets[kind] > SMALL_LOT and targets[kind] % scale == 0, '请复核储备目标 '+kind)
         margin += f'''   if = {{
-    limit = {{ stellarai_{kind}_navy = yes }}
+    limit = {{ sh166_{kind} = yes }}
     set_variable = {{ which = stellarai_market_buffer value = {(targets[kind] + SMALL_LOT) // scale} }}
    }}
 '''
@@ -278,6 +279,10 @@ def committed_lots(body, root, targets):
         need(body.count(old)==1, 'Review material purchase filter '+good)
         test = ('NAND = { is_variable_set = sh142_bid check_variable = { which = sh142_bid value = 8 } '
                 'has_resource = { type = '+good+' amount > '+str(threshold)+' } }')
+        # An unaffordable food lot must never fall through to a mineral
+        # purchase. Other Stellar purchases and earlier bids stay intact.
+        test += (' NAND = { is_variable_set = sh142_bid check_variable = { which = sh142_bid value = 10 } '
+                 'sh166_'+kind+' = no }')
         body = body.replace(old, old.replace(' = yes }', ' = yes '+test+' }'))
     return body
 
@@ -327,14 +332,28 @@ RECOVERY = '''NOT = { is_variable_set = sh142_bid }
    sh139_refit_priority = yes'''
 
 
+def reserve_route(kind):
+    # Dispatch by the primary SAVE material. For a mixed navy Stellar
+    # names two currencies. Require its mineral budget to stay usable,
+    # both before purchase and on the same-call receipt. sh166_save_live
+    # also checks the mineral stock and the original yard and mandate.
+    if kind == 'food':
+        return ('sh166_food = yes stellarai_alloy_navy = no stellarai_food_navy = yes '
+                'OR = { AND = { sh166_needs_minerals = no stellarai_mineral_navy = no } '
+                'AND = { sh166_needs_minerals = yes stellarai_mineral_navy = yes '
+                'has_resource = { type = minerals amount > 650 } '
+                'resource_income_compare = { resource = minerals value > 6 } } }')
+    navy = ' '.join('stellarai_'+k+'_navy = '+('yes' if kind == k else 'no')
+                    for _, _, k, _, _ in INPUTS)
+    return f'sh166_{kind} = yes {navy}'
+
+
 def reserve_terms(targets):
     # A specific live mandate can refine a generic intelligence bid (#7).
     # Never displace a named commitment, preflight or postwar review.
     routes, choices = [], []
     for _, good, kind, _, _ in INPUTS:
-        navy = ' '.join('stellarai_'+k+'_navy = '+('yes' if kind == k else 'no')
-                        for _, _, k, _, _ in INPUTS)
-        routes.append(f'AND = {{ sh166_{kind} = yes {navy} }}')
+        routes.append('AND = { '+reserve_route(kind)+' }')
         choices.append(f'AND = {{ sh166_{kind} = yes has_resource = {{ type = {good} amount >= {targets[kind] - SMALL_LOT} }} }}')
     yield 'window', 'has_country_flag = sh166_last_lot'
     yield 'saving', 'has_country_flag = sh166_save'
@@ -361,9 +380,8 @@ RECEIPT = 'set_variable = { which = sh195_receipt value = 1 }'
 def reserve_receipt(good):
     """Certify the lot before snapshots expire. The caller reviews it on return."""
     kind = next(kind for _, item, kind, _, _ in INPUTS if item == good)
-    single = ' sh166_needs_minerals = no' if good == 'food' else ''
     return f'''    if = {{
-     limit = {{ check_variable = {{ which = sh142_bid value = 10 }} sh166_{kind} = yes{single} }}
+     limit = {{ check_variable = {{ which = sh142_bid value = 10 }} {reserve_route(kind)} }}
      {RECEIPT}
     }}'''
 
@@ -594,19 +612,32 @@ def verify(base, root):
                      'OR={NOT={has_country_flag=sh166_expansion}sh166_frontier={DAYS=1}}'
                      '}set_variable={which=sh142_bidvalue=10}}') == 1,
          '请复核末批付款前的防御和拓疆依据是否覆盖次日刷新')
-    need(gates.count('if={limit={'+compact(reserve_lot(reserve_targets(core)))+'}set_variable={which=sh142_bidvalue=10}}') == 1
+    targets = reserve_targets(core)
+    need(gates.count('if={limit={'+compact(reserve_lot(targets))+'}set_variable={which=sh142_bidvalue=10}}') == 1
          and gates.count('which=sh142_bidvalue=10}}remove_country_flag=sh166_last_lot') == 1
          and gates.startswith(SHIP_BUY+'={if={limit={is_variable_set=sh195_receipt}clear_variable=sh195_receipt}')
          and gates.count('sh195_receipt') == 2 + len(MATERIALS)
          and gates.count('set_variable={which=sh195_receiptvalue=1}') == len(MATERIALS)
          and 'sh195_filled=' not in gates and 'sh166_release=' not in gates,
          '请复核末批储备采购及转交核心复核的权限')
+    mixed = ('sh166_needs_minerals=yesstellarai_mineral_navy=yes'
+             'has_resource={type=mineralsamount>650}resource_income_compare={resource=mineralsvalue>6}')
+    need(gates.count(mixed) == 2 and mixed in compact(reserve_receipt('food')),
+         '请复核混合舰最后一笔食物补买的矿物余量和回执')
     for good,threshold in (('alloys',450),('food',650),('minerals',650)):
         need(gates.count(f'which=sh142_bidvalue=8}}has_resource={{type={good}amount>{threshold}}}') == 1,
              '请复核待审动员所缺的舰材 '+good)
         before='limit={check_variable={which=stellarai_market_bought_'+good+'value=0}}export_resource_stockpile_to_variable={resource='+good+'variable=sh142_old_'+good+'}'
         after='limit={is_variable_set=sh142_old_'+good+'check_variable={which=stellarai_market_bought_'+good+'value=1}}'
         charge='script=stellarai/market_ship_resourceRESOURCE='+good
+        kind = next(kind for _, item, kind, _, _ in INPUTS if item == good)
+        guard = ('NAND={is_variable_set=sh142_bidcheck_variable={which=sh142_bidvalue=10}'
+                 'sh166_'+kind+'=no}}inline_script={'+charge)
+        scale = 1 if kind == 'alloy' else 2
+        buffer = (targets[kind] + SMALL_LOT) // scale
+        need(gates.count(guard) == 1 and
+             gates.count(f'limit={{sh166_{kind}=yes}}set_variable={{which=stellarai_market_buffervalue={buffer}}}') == 1,
+             '请复核末批采购只使用当前舰制的主材 '+good)
         receipt = 'log = "SIHAI142 NAVY paid '+good+r' country=\\[Root.GetName]"'
         need(naval.count(receipt+'\n'+reserve_receipt(good)) == 1,
              '仅本笔已确认、与主材相符的末批采购可转交核心 '+good)

@@ -35,11 +35,13 @@ PURPOSES = {1: "response", 2: "hidden", 4: "frontier"}
 VETOES = {0: "none", 1: "sihai_ineligible", 2: "paused_or_cooldown",
           3: "other_priority", 4: "defence_alert_withdrawn", 5: "no_longer_hidden",
           6: "frontier_direction_invalid", 7: "invalid_motive", 8: "defence_peer_invalid",
-          9: "defence_ticket_mismatch", 10: "missing_or_incompatible_alloy_mandate",
+          9: "defence_ticket_mismatch", 10: "missing_or_incompatible_ship_material",
           11: "postwar_fleet_handoff"}
 MANDATE = re.compile(r"MANDATE tick=([0-9]+) country=([0-9]+) live=([0-7]) ticket=([0-7])")
 MANDATE_PEER = re.compile(MANDATE.pattern + r" selected=([01256]) peer_ticket=([012567])")
 MANDATE_INPUT = re.compile(MANDATE_PEER.pattern + r" material=([0-9]|1[0-5])")
+MANDATE_APPROVAL = re.compile(MANDATE_PEER.pattern +
+                              r" material=([01248]|15) approved_material=([01248]|15)")
 PEERS = {0: None, 1: "A_ai", 2: "A_player", 5: "B_ai", 6: "B_player", 7: "invalid"}
 BITS = "probe order push deadline conflict grant minister valid".split()
 COUNTRY = "tick country wars original_pending original_builds original_pairs".split()
@@ -377,6 +379,9 @@ def native_counts(root, issues, mandates=None):
             if not line.endswith("\n"):
                 issues.append("Incomplete final line in plugin.log; ignored")
                 continue
+            refused = re.search(r"\bSH_TRIAL rejected=([a-z_]+)\s*$", line)
+            if refused:
+                raise ValueError(f"Native startup refused before play: {refused[1]}")
             _, sep, message = line.rstrip().partition("SIHAI ")
             if not sep or not message:
                 continue
@@ -404,14 +409,15 @@ def native_counts(root, issues, mandates=None):
                 baseline_for = None
             if kind == "MANDATE":
                 domestic_tick = None
-                if message in ("MANDATE version=1", "MANDATE version=2", "MANDATE version=3"):
+                if message in ("MANDATE version=1", "MANDATE version=2", "MANDATE version=3", "MANDATE version=4"):
                     new_version = int(message[-1])
                     if (version or schema not in (2, 3, 4, 5, 6) or rows or batches or domestic
-                            or (new_version >= 2 and schema < 5)):
+                            or (new_version >= 2 and schema < 5) or (new_version == 4 and schema != 6)):
                         issues.append(f"plugin.log line {line_no}: misordered mandate header")
                     version = new_version
                     continue
-                mark = {2: MANDATE_PEER, 3: MANDATE_INPUT}.get(version, MANDATE).fullmatch(message)
+                fmt = {2: MANDATE_PEER, 3: MANDATE_INPUT, 4: MANDATE_APPROVAL}
+                mark = fmt.get(version, MANDATE).fullmatch(message)
                 if not version or not mark:
                     issues.append(f"plugin.log line {line_no}: missing header or malformed mandate")
                     continue
@@ -466,8 +472,8 @@ def native_counts(root, issues, mandates=None):
                        for key, value in raw.items()}
                 if "veto" in row and (row["veto"] not in VETOES or not tokens[-2].startswith("veto=")
                                       or (row["veto"] == 8 and schema < 5)
-                                      or (row["veto"] == 9 and version not in (2, 3))
-                                      or (row["veto"] == 10 and version != 3)
+                                      or (row["veto"] == 9 and version not in (2, 3, 4))
+                                      or (row["veto"] == 10 and version not in (3, 4))
                                       or (row["veto"] == 11 and schema != 6)):
                     raise ValueError
                 if row["tick"] < 2 or (kind == "COUNTRY" and
@@ -502,7 +508,8 @@ def native_counts(root, issues, mandates=None):
                             "live": PURPOSES.get(int(live)), "approved": PURPOSES.get(int(ticket)),
                             "selected": int(peer[0]) if peer else None,
                             "peer_ticket": int(peer[1]) if peer else None,
-                            "material_mask": int(peer[2]) if len(peer) == 3 else None,
+                            "material_mask": int(peer[2]) if len(peer) >= 3 else None,
+                            "approved_material": int(peer[3]) if len(peer) == 4 else None,
                             "veto": row.get("veto"),
                         })
                     if (at != str(tick) or payer != str(row["country"]) or not row["order"]
@@ -510,13 +517,18 @@ def native_counts(root, issues, mandates=None):
                         issues.append(f"tick {tick}: invalid or mismatched campaign mandate")
                     else:
                         row["purpose"] = PURPOSES[int(live)]
-                        if version == 3 and schema >= 5:
+                        if version in (3, 4) and schema >= 5:
                             row["material_mask"] = int(peer[2])
+                            compatible = row["material_mask"] == 1
+                            if version == 4:
+                                row["approved_material"] = int(peer[3])
+                                compatible = (row["material_mask"] in (1, 2, 4, 8)
+                                              and row["material_mask"] == row["approved_material"])
                             # Campaign, pause and national priorities are
                             # evaluated before the release material.
                             if row["veto"] not in (1, 2, 3) and (
-                                    (row["material_mask"] != 1) != (row["veto"] == 10)):
-                                issues.append(f"tick {tick}: inconsistent alloy mandate veto")
+                                    (not compatible) != (row["veto"] == 10)):
+                                issues.append(f"tick {tick}: inconsistent ship material veto")
                         if peer and schema >= 5:
                             check_peer(row, int(peer[0]), int(peer[1]), issues)
                 elif version and row["order"]:
@@ -536,7 +548,7 @@ def native_counts(root, issues, mandates=None):
     if not schema:
         raise ValueError("Missing observer header")
     mandates["version"] = version
-    if schema == 6 and version != 3:
+    if schema == 6 and version not in (3, 4):
         issues.append("Schema 6 requires the release material and defence ticket records")
     if pending is not None:
         issues.append("Unterminated MANDATE")
@@ -819,6 +831,7 @@ def link_probes(probes, rows, mismatches):
             "after_idle": p["after_idle"], "purpose": p["purpose"], "grant": row["grant"],
             "initial_veto": VETOES[row["veto"]] if row.get("veto") else None,
             "material_mask": row.get("material_mask"),
+            "approved_material": row.get("approved_material"),
             "peer_window": row.get("peer_window"),
             "adjacent_defence": p.get("adjacent_defence"),
             "original_pending": row["original_pending"] if row["valid"] else None,
@@ -874,7 +887,7 @@ def report(root):
     probes, runs = [], []
     issued, holds, pushes = script_counts(root, issues, probes, runs, schema)
     for p in probes:
-        if bool(p.get("peer_ticket")) != (mandates["version"] in (2, 3) and p["purpose"] == "response"):
+        if bool(p.get("peer_ticket")) != (mandates["version"] in (2, 3, 4) and p["purpose"] == "response"):
             issues.append(f"tick {p['tick']} slot {p['slot']}: missing or unexpected defence ticket")
     script, probes, withdrawals = outstanding(issued, probes, rows, issues)
     closed_slots = set()
@@ -1012,12 +1025,12 @@ def report(root):
         unknown.append("No outstanding positive script authorization sample")
     receipt = planner_receipt(domestic, mode, rows, batches, script, issues, unknown, schema)
     following = next_inbox(receipt, mandates.get("recheck"), schema, rows, batches, issues, unknown)
-    if mandates["version"] != 3:
+    if mandates["version"] not in (3, 4):
         if live_totals["AUTHORIZE1"]:
             unknown.append("Legacy approvals do not record the release material")
         if receipt and receipt["skipped"].get("recheck_material"):
             issues.append("Material refusal without material support")
-    if mandates["version"] not in (2, 3):
+    if mandates["version"] not in (2, 3, 4):
         if any(r.get("purpose") == "response" for countries in rows.values() for r in countries):
             unknown.append("No approval-time defence selection in legacy records")
         if receipt and receipt["skipped"].get("recheck_ticket"):
@@ -1038,6 +1051,7 @@ def report(root):
             key = push["tick"], push["country"]
             push["initial_veto"] = matched[key]["initial_veto"]
             push["material_mask"] = matched[key]["material_mask"]
+            push["approved_material"] = matched[key]["approved_material"]
             if matched[key]["peer_window"]:
                 push["peer_window"] = matched[key]["peer_window"]
                 push["adjacent_defence"] = matched[key]["adjacent_defence"]

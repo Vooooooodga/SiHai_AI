@@ -356,8 +356,8 @@ Report submitOne(const Authorization& grant, const Opportunity& o) noexcept {
         o.motive.confirmed() != approval.purpose ||
         approval.day != o.currentDay) return {Status::mandate};
     if (!allowed(a, o) || !approval.approvedContext || !o.currentContext ||
-        approval.approvedContext->veto(approval.purpose) != policy::Veto::none ||
-        o.currentContext->veto(approval.purpose) != policy::Veto::none)
+        approval.approvedContext->veto(approval.purpose, policy::OrderPath::quotedAlloy) != policy::Veto::none ||
+        o.currentContext->veto(approval.purpose, policy::OrderPath::quotedAlloy) != policy::Veto::none)
         return {Status::policy};
     // The defensive purpose can survive a change of selection. Both
     // readings must agree on the A/B window and the controller type.

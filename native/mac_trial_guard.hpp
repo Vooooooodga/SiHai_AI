@@ -5,8 +5,9 @@
 #include <cstddef>
 #include <cstdint>
 #include <cstring>
+#include <crt_externs.h>
 #include <fcntl.h>
-#include <mach-o/dyld.h>
+#include <mach-o/loader.h>
 #include <sys/stat.h>
 #include <unistd.h>
 
@@ -23,23 +24,30 @@ inline Address localImage() noexcept {
         0x71,0x87,0x79,0x1d,0x52,0x27,0x3b,0x7c,
         0xa4,0xd1,0xe3,0x97,0x60,0xed,0x1d,0xa2
     };
-    const auto* h = reinterpret_cast<const mach_header_64*>(_dyld_get_image_header(0));
+    // In a process with a startup library, image index zero can be that
+    // library. Ask the runtime for the executable, then validate it here
+    // independently of the host module's own selection.
+    const auto* h = _NSGetMachExecuteHeader();
     if (!h || h->magic != MH_MAGIC_64 || h->cputype != CPU_TYPE_ARM64 ||
-        h->filetype != MH_EXECUTE) return 0;
+        h->filetype != MH_EXECUTE || !h->ncmds || h->sizeofcmds > 16u * 1024u * 1024u ||
+        h->ncmds > h->sizeofcmds / sizeof(load_command)) return 0;
     const auto* p = reinterpret_cast<const std::byte*>(h + 1);
     auto left = h->sizeofcmds;
+    bool verified = false;
     for (Word i = 0; i < h->ncmds; ++i) {
         if (left < sizeof(load_command)) return 0;
         const auto* c = reinterpret_cast<const load_command*>(p);
-        if (c->cmdsize < sizeof(*c) || c->cmdsize > left) return 0;
-        if (c->cmd == LC_UUID && c->cmdsize == sizeof(uuid_command)) {
+        if (c->cmdsize < sizeof(*c) || c->cmdsize > left || (c->cmdsize & 7u)) return 0;
+        if (c->cmd == LC_UUID) {
+            if (verified || c->cmdsize != sizeof(uuid_command)) return 0;
             const auto* u = reinterpret_cast<const uuid_command*>(p);
-            return std::memcmp(u->uuid, id, sizeof(id)) == 0 ? reinterpret_cast<Address>(h) : 0;
+            if (std::memcmp(u->uuid, id, sizeof(id)) != 0) return 0;
+            verified = true;
         }
         left -= c->cmdsize;
         p += c->cmdsize;
     }
-    return 0;
+    return verified && left == 0 ? reinterpret_cast<Address>(h) : 0;
 }
 
 // One non-reusable permission per isolated trial, even on reload or

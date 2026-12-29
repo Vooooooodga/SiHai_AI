@@ -14,6 +14,7 @@
 #include <pthread.h>
 #include <string_view>
 #if defined(SIHAI_MAC_DOMESTIC_TRIAL) && SIHAI_MAC_DOMESTIC_TRIAL == 1
+#include <mach-o/dyld.h>
 #include "mac_trial_guard.hpp"
 #endif
 
@@ -42,24 +43,34 @@ inline constinit std::atomic_flag claimed{};
 
 inline bool begin(Address image, mts::mac::MacLogFn log) noexcept {
     const auto* mode = std::getenv("SIHAI_RC29_BATCH");
-    if (!log || !image || !mode || enabled()) return false;
+    if (!log || enabled()) return false;
+    auto reject = [log](const char* why) {
+        log("SH_TRIAL rejected=%s", why);
+        return false;
+    };
+    if (!mode || !*mode) return reject("missing_mode");
+    if (!image) return reject("missing_host_image");
     if (std::strcmp(mode, "observe") != 0) {
 #if defined(SIHAI_MAC_DOMESTIC_TRIAL) && SIHAI_MAC_DOMESTIC_TRIAL == 1
-        if (std::strcmp(mode, "domestic-once") != 0 ||
-            image != ::sihai::trial::localImage()) return false;
-        // A missing or invalid ID can still produce diagnostics but cannot
-        // consume the one-shot permission, even with a matching daily slot.
+        if (std::strcmp(mode, "domestic-once") != 0) return reject("unsupported_mode");
+        const auto executable = ::sihai::trial::localImage();
+        if (!executable) return reject("executable_identity");
+        if (image != executable) return reject("host_image_mismatch");
+        // Index zero is diagnostic only. Never trust it as authorization.
+        log("SH_TRIAL executable_verified=1 first_image_is_executable=%u",
+            unsigned(reinterpret_cast<Address>(_dyld_get_image_header(0)) == executable));
         const auto* expected = std::getenv("SIHAI_RC29_RUN");
         expectedRun = expected ? policy::Run::parse(expected) : 0;
+        if (!expectedRun) return reject("invalid_run");
         domesticTrial = true;
 #else
-        return false;
+        return reject("observer_only_build");
 #endif
     }
     base = image;
     record = log;
     log("SIHAI BATCH mode=%s version=9281 schema=6", mode);
-    log("SIHAI MANDATE version=3");
+    log("SIHAI MANDATE version=4");
     running.store(true, std::memory_order_release);
     return true;
 }
@@ -106,7 +117,8 @@ struct Flags {
         return valid && probe && proof && order && deadline && push && stellar && !save && !conflict;
     }
     policy::Veto veto() const noexcept {
-        return order ? context.veto(motive.confirmed()) : policy::Veto::none;
+        return order ? context.veto(motive.confirmed(), policy::OrderPath::domesticPlanner)
+                     : policy::Veto::none;
     }
 };
 
@@ -243,6 +255,7 @@ struct DomesticBid {
     // dereference a saved address or carry it across days.
     const void *firstAI{}, *firstCountry{}, *firstMinister{};
     Word firstSelection{};
+    policy::ShipInput firstMaterial{};
     bool alreadyOccupied{};
     std::uint64_t seen{};
     bool unnumbered{}, wrongRun{};
@@ -293,6 +306,8 @@ struct DomesticBid {
             return decline("reason");
         if (const auto now = fresh.veto(); now != policy::Veto::none)
             return decline(policy::changed(now));
+        if (fresh.context.material != firstMaterial)
+            return decline("recheck_material");
         if (purpose == policy::Purpose::response && fresh.context.selection() != firstSelection)
             return decline("recheck_peer");
         const auto before = pending(ai, payer);
@@ -411,15 +426,19 @@ void observe(std::uint64_t tick, char path, void* const* countries, int end,
             bid.firstCountry = country;
             bid.firstMinister = minister;
             bid.firstSelection = flags.context.selection();
+            bid.firstMaterial = flags.context.material;
             bid.alreadyOccupied = before.total != 0;
             bid.purpose = flags.motive.confirmed();
             bid.veto = flags.veto();
         }
 #endif
-        if (flags.order || flags.motive.ticket || flags.context.peerTicket)
-            record("SIHAI MANDATE tick=%llu country=%u live=%u ticket=%u selected=%u peer_ticket=%u material=%u",
+        if (flags.order || flags.motive.ticket || flags.context.peerTicket ||
+            flags.context.approvedMaterial != policy::ShipInput::none)
+            record("SIHAI MANDATE tick=%llu country=%u live=%u ticket=%u selected=%u peer_ticket=%u "
+                   "material=%u approved_material=%u",
                    seq, id, flags.motive.live, flags.motive.ticket,
-                   flags.context.selection(), flags.context.peerTicket, flags.context.material);
+                   flags.context.selection(), flags.context.peerTicket,
+                   Word(flags.context.material), Word(flags.context.approvedMaterial));
         record("SIHAI COUNTRY tick=%llu branch=%c country=%u probe=%u proof=%u order=%u save=%u push=%u "
                "deadline=%u conflict=%u grant=%u minister=%u wars=%u valid=%u "
                "original_pending=%u original_builds=%u original_pairs=%u veto=%u slot=%u run=%llu",

@@ -1212,12 +1212,33 @@ def check_scopes(mod, docs, base, profile=None, collection=None):
                 or any(CALL.findall(merged_effects['stellarai_run_monthly_market']).count(k) != 1
                        or len(effect_paths[k]) > 3 for k in (cover, refill))):
             raise ValueError('Check purchase call depth: '+' -> '.join(market_path))
+        def selected(rows,marker):
+            for item in rows:
+                if item[0]==marker:
+                    yield item
+                elif isinstance(item[1],list):
+                    yield from selected(item[1],marker)
         if 'sh195_filled' in merged_effects:
             handoff = ''.join(merged_effects[refill].split())
             if (handoff.count('stellarai_ship_resource_market_purchase=yesif={limit={is_variable_set=sh195_receipt}'
                               'sh195_filled=yesclear_variable=sh195_receipt}') != 1
                     or handoff.count('sh195_filled=') != 1 or len(effect_paths['sh195_filled']) > 2):
                 raise ValueError('Review synchronous ship purchase receipt and release depth')
+            # This country effect is entered only through the Stellar refill
+            # above. Follow the actual body, including the trial's deferred
+            # approval, before deciding which markers have no visible writer.
+            filled = 'sh195_filled'
+            if (filled not in defs or
+                    read(folder/'scripted_effects/sihai_reserve166.txt') !=
+                    read(mod/'common/scripted_effects/sihai_reserve166.txt')):
+                raise ValueError('Mismatched post-purchase reserve effects')
+            walk(defs[filled], ('country',), ('country',), {}, refill, filled)
+            absent = used_flags - written
+            if ('country', 'sh207_market') in used_flags:
+                stamps = [named(row, 'days') for _, row, _ in selected(defs[filled], 'set_timed_country_flag')
+                          if named(row, 'flag') == 'sh207_market']
+                if stamps != ['2'] or ('country', 'sh207_market') not in written:
+                    raise ValueError('Missing or duplicate deferred review after market settlement')
         print('Monthly market literal effect depth:',len(market_path))
         changes.update(merged_effects)
         documented.update(conditions | changes)
@@ -1284,12 +1305,6 @@ def check_scopes(mod, docs, base, profile=None, collection=None):
             body,=[rows for kind,rows,_ in statements(events_dir,filename+'.txt')
                    if kind=='espionage_operation_event' and named(rows,'id')==ident]
             return body
-        def selected(rows,marker):
-            for item in rows:
-                if item[0]==marker:
-                    yield item
-                elif isinstance(item[1],list):
-                    yield from selected(item[1],marker)
         create=operation('sihai_operation92','sihaioperation92.1')
         task='sihaioperation92.7'
         events[task]=(types[0],operation('sihai_operation92',task))
