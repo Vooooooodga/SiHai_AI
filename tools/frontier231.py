@@ -1,4 +1,4 @@
-"""Opt-in RC38 observer experiment. No new pulse, receipt, draw or order."""
+"""Opt-in RC39 observer experiment. No new pulse, receipt, draw or order."""
 from textwrap import dedent, indent
 
 from prepare_dpe46 import block, need, read
@@ -177,14 +177,14 @@ def stage(mod):
     receipts = read(mod, 'events/sihai_settlement.txt')
     ready = 'log = "SIHAI147 OBS ready"'
     need(mod.name == 'sihai_collection_462' and not mod.is_symlink()
-         and sources[start].count('SIHAI COLLECTION 1.1.0 RC38"') == 2
+         and sources[start].count('SIHAI COLLECTION 1.1.0 RC39"') == 2
          and sources[start].count(ready) == 2
          and 'SIHAI85 ROSTER ' in read(mod, 'events/sihai_cast80.txt')
          and all('flag = '+flag+'@owner days = 1080' in receipts
                  for flag in ('sh_settle_post', 'sh_settle_established'))
          and all((mod/p).stat().st_nlink == 1 and 'sh231_' not in s and 'SIHAI231 ' not in s
                  for p,s in sources.items()),
-         'Local feedback requires a fresh RC38 observer and active receipts')
+         'Local feedback requires a fresh RC39 observer and active receipts')
     sources[civil] = _ballot(sources[civil])
     sources[survey] += _rules(mod)
     sources[start] = sources[start].replace(ready, ready+'\n        log = "SIHAI231 OBS ready"')

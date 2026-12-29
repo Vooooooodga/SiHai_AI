@@ -1,11 +1,11 @@
-"""Compare the same RC38 ballot with and without its local feedback."""
+"""Compare one RC38+ ballot with and without its local feedback."""
 from collections import Counter, defaultdict
 import re
 
 if __package__:
-    from .evidence_borders import _BID, _READ, _TICKET, _VOTE
+    from .evidence_borders import _BID, _READ, _SELECT, _TICKET, _VOTE
 else:
-    from evidence_borders import _BID, _READ, _TICKET, _VOTE
+    from evidence_borders import _BID, _READ, _SELECT, _TICKET, _VOTE
 
 
 _LOCAL = re.compile(r'SIHAI231 (SITE|POST|PROJECT|AXIS) '+_TICKET+r' (.+)')
@@ -81,7 +81,8 @@ def _compare(seq):
     # where the comparison would have selected a different project or axis.
     if not seq['bid'] or not (first == last == '2' and prior == actual == '3'):
         return result
-    if (len(seq['bid']) != 1 or len(seq['39 ADVICE edge']) != 1 or len(seq['44 PROJECT post']) != 1
+    if (len(seq['bid']) != 1 or len(seq['selected']) != 1
+            or len(seq['39 ADVICE edge']) != 1 or len(seq['44 PROJECT post']) != 1
             or any(sum(len(xs) for tag,xs in seq.items() if tag.startswith(prefix)) != 1
                    for prefix in ('39 ADVICE ', '44 PROJECT '))):
         result['unbound'] = 1
@@ -89,14 +90,23 @@ def _compare(seq):
     i, t, score, payer, site = seq['bid'][0]
     j, u = seq['39 ADVICE edge'][0]
     k, v = seq['44 PROJECT post'][0]
-    if not (axis < j < i < k and day == t == u == v and (score, payer, site) == (after, who, new)):
+    # National approval may follow the proposal by several days. It does
+    # not restart the original 90-day budget window.
+    pick, when, owner, target = seq['selected'][0]
+    if not (axis < j < i < k < pick and day == t == u == v and 0 <= when-day < 90
+            and score == after and (payer,site) == (who,new) == (owner,target)):
+        result['unbound'] = 1
+        return result
+    # Repeated monthly reads are normal. A mismatched party, date or
+    # weight on the same ticket makes the whole attribution ambiguous.
+    if any(idx <= pick or not when <= date < day+90 or label != _stance(after) or name != who
+           for idx,date,label,name in seq['read']):
         result['unbound'] = 1
         return result
     result['budget'] = 1
     if _stance(before) != _stance(after):
         result['shift'] = 1
-        result['read'] = any(idx > k and 0 <= date-day < 90 and label == _stance(after) and name == who
-                             for idx,date,label,name in seq['read'])
+        result['read'] = bool(seq['read'])
     return result
 
 
@@ -105,7 +115,10 @@ def report(rows):
     if not any(msg == 'SIHAI231 OBS ready' for _,msg in rows):
         return []
     starts = [s for _,s in rows if s.startswith(('SIHAI START ', 'SIHAI NATIVE RESUME ', 'SIHAI COLLECTION '))]
-    if starts != ['SIHAI START 1.1.0 single player', 'SIHAI COLLECTION 1.1.0 RC38']:
+    if len(starts) != 2 or starts[0] != 'SIHAI START 1.1.0 single player':
+        return []
+    edition = re.fullmatch(r'SIHAI COLLECTION 1\.1\.0 RC([1-9]\d{0,3})', starts[1])
+    if not edition or int(edition[1]) < 38:
         return []
     if any(sum(s == mark for _,s in rows) != 1 for mark in ('SIHAI147 OBS ready', 'SIHAI231 OBS ready')):
         return ['观察标记缺失或重复，无法核对局部反馈。']
@@ -131,6 +144,8 @@ def report(rows):
                 records[vote[2]][vote[1]].append((i,day))
         elif msg.startswith('SIHAI230 BID ') and (bid := _BID.fullmatch(msg)):
             records[bid[1]]['bid'].append((i,day,int(bid[2]),bid[3],bid[4]))
+        elif msg.startswith('SIHAI232 SELECT ') and (selected := _SELECT.fullmatch(msg)):
+            records[selected[1]]['selected'].append((i,day,selected[2],selected[3]))
         elif msg.startswith('SIHAI230 READ ') and (read := _READ.fullmatch(msg)):
             records[read[3]]['read'].append((i,day,read[2],read[4]))
     for key in active:
@@ -147,7 +162,7 @@ def report(rows):
             f"最优前哨得分改变 {stats['post']} 轮，首选星系改变 {stats['target']} 轮。"
             f"边疆项目首选改变 {stats['project']} 轮，最佳项目分差改变 {stats['margin']} 轮。",
             f"保留实际项目带来的其他加分，可核对国家方向 {stats['axis']} 轮，改变 {stats['direction']} 轮。",
-            f"两种评分都首选边疆前哨且能核对提案的有 {stats['budget']} 份，预算分档改变 {stats['shift']} 份，"
+            f"两种评分都首选前哨且国家选中同票同星的有 {stats['budget']} 份，预算分档改变 {stats['shift']} 份，"
             f"其中 90 天内读取新权重 {stats['read']} 份。中性档无专用读取记录。读取不能证明下单。"
         ])
     if stats['excluded'] or stats['malformed'] or stats['unbound']:

@@ -10,6 +10,7 @@ country_event = {
         set_country_flag = sh_start
         set_country_flag = sh_campaign_028
         sh_d35_init = yes
+        if = { limit = { years_passed < 1 } sh234_survey_next = yes }
         if = { limit = { has_paragon_dlc = yes years_passed < 1 } set_country_flag = sh_council69_seen }
         # We can account for all subsequent launches from game start.
         # Existing saves instead begin observing through .290.
@@ -322,6 +323,7 @@ country_event = {
         }
         else_if = {
             limit = { sh_active = yes }
+            sh234_survey_next = yes
             # Retire only in-flight construction observations on handoff.
             # Keep the project cooldown so stale timers cannot score a new site.
             # Planet .232 still owns site cleanup even after sh_dev_stop.

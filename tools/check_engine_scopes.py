@@ -878,6 +878,11 @@ def check_scopes(mod, docs, base, profile=None, collection=None):
     # Verify the global observer's counter holder against its creation site.
     targets = {}
     targets['event_target:sh229_peer']='country'
+    for name in ('sh234_boat','sh234_chosen'):
+        targets['event_target:'+name]='fleet'
+    for name in ('sh234_prospect','sh234_plain_post','sh234_plain_claim',
+                 'sh234_first_post','sh234_first_claim','sh234_other_post','sh234_other_claim'):
+        targets['event_target:'+name]='galactic_object'
     for name in ('sh230_post', 'sh230_claim', 'sh232_site@root', 'sh232_site@this',
                  'sh232_other@root', 'sh232_other@this'):
         targets['event_target:'+name]='galactic_object'
@@ -1022,8 +1027,11 @@ def check_scopes(mod, docs, base, profile=None, collection=None):
             if key=='timed_flag_days_left' and group:
                 label=family(named(rhs,'flag'),args)
                 if re.match(r'sh(?:v?\d+)?_',label):
-                    used_flags.add((current,label))
-                    readers.setdefault((current,label),set()).add(('',loc[0]))
+                    # On galactic_object the corresponding writer is
+                    # set_timed_star_flag, not set_timed_galactic_object_flag.
+                    flag_scope = 'star' if current == 'galactic_object' else current
+                    used_flags.add((flag_scope,label))
+                    readers.setdefault((flag_scope,label),set()).add(('',loc[0]))
             if key=='queue_actions' and group:
                 # Only the postwar singleton may ask to join the exact
                 # fleet on the previous scope. No move/clear operation.
@@ -1342,6 +1350,28 @@ def check_scopes(mod, docs, base, profile=None, collection=None):
         # The core-only walk cannot see the flattened Stellar adapter.
         # Verify actual consumers, never infer one from the generator.
         folder=collection/'common'
+        # The survey action only exists after local assembly. A planet
+        # action receives the ship's fleet as FROM, including for ai.weight.
+        actions = list(statements(folder/'scripted_actions', 'sihai_survey234.txt'))
+        if len(actions) != 1 or actions[0][0] != 'sh234_survey':
+            raise ValueError('Missing or duplicate science survey action')
+        action = actions[0][1]
+        ai = named(action, 'ai')
+        if (named(action, 'user_scope') != 'fleet' or named(action, 'scope') != 'planet'
+                or named(action, 'specific_behavior') != 'scripted_survey_order'
+                or not ai or named(ai, 'ai_minister') != 'interior'
+                or named(ai, 'max_jumps') != '2'):
+            raise ValueError('Review survey command scope and reach')
+        for body, branch, root in ((action, 'possible', ('planet', 'fleet')),
+                                   (ai, 'weight', ('planet', 'fleet')),
+                                   (action, 'button_visible', ('fleet',)),
+                                   (action, 'button_clickable', ('fleet',))):
+            section = named(body, branch)
+            if not section:
+                raise ValueError('Missing survey action check '+branch)
+            check_role(section, 'condition')
+            walk(section, root[:1], root, {}, 'sh234_survey', branch)
+        print('Checked survey action target, fleet, AI weight and button conditions.')
         plan=folder/'scripted_triggers/sihai_plan.txt'
         from prepare_war94 import check_viable, _viable_rule
         from prepare_stellar90 import naval_inputs, NAVAL_PLAN, NAVAL_PEACE, NAVAL_TREND

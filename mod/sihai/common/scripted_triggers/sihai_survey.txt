@@ -12,7 +12,8 @@ sh_chart28_open = {
 # neighbour must be present. Never inspect someone else's industry.
 sh229_site_post = {
     has_star_flag = sh_chart28_mine@root
-    sh_chart28_mine = yes
+    timed_flag_days_left = { flag = sh_chart28_mine@root value > 230 }
+    sh234_charted = yes
 }
 sh229_site_claim = {
     is_in_sensor_range_of_country = root
@@ -62,6 +63,36 @@ sh_chart28_mine = {
         num_minerals > 0
     }
 }
+# The legacy per-star key can also represent an already charted gap.
+# A known lane and even a sensor reading alone never admit an outpost.
+sh234_charted = {
+    OR = {
+        sh_chart28_mine = yes
+        AND = {
+            sh_chart28_open = yes
+            is_surveyed = { who = root status = yes }
+            count_neighbor_system = { count >= 2 limit = { is_owned_by = root } }
+        }
+    }
+}
+sh234_free = {
+    is_ship_class = shipclass_science_ship
+    is_ship_size = science
+    is_owned_by = root is_controlled_by = root is_leased = no
+    exists = leader exists = solar_system
+    is_fleet_idle = yes has_auto_move_target = no
+    is_disabled = no is_in_combat = no is_system_locked = no is_mobile = yes
+}
+sh234_unknown = {
+    sh_chart28_open = yes
+    is_surveyed = { who = root status = no }
+    any_neighbor_system = {
+        has_hyperlane_to = prev is_owned_by = root exists = starbase
+        starbase = { is_controlled_by = root }
+    }
+    NOT = { any_system_planet = { is_being_surveyed = { who = event_target:sh234_boat } } }
+    event_target:sh234_boat = { can_access_system = prev }
+}
 sh_chart28_witness = {
     has_country_flag = sh_chart28_lead
     any_owned_starbase = {
@@ -71,7 +102,7 @@ sh_chart28_witness = {
             is_owned_by = root
             any_neighbor_system = {
                 has_star_flag = sh_chart28_mine@root
-                sh_chart28_mine = yes
+                sh234_charted = yes
             }
         }
     }
@@ -99,7 +130,7 @@ sh232_ticket = {
 # recheck its immediate approaches, even if another opening is available.
 sh232_open = {
     has_star_flag = sh_chart28_mine@root
-    sh_chart28_mine = yes
+    sh234_charted = yes
     any_neighbor_system = {
         is_owned_by = root
         exists = starbase

@@ -1237,14 +1237,14 @@ def report(rows) -> list[str]:
     if not rows:
         return ['未收到可核对的战局记录。']
     counts = Counter(msg for _, msg in rows)
-    if sum(counts[f'SIHAI COLLECTION 1.1.0 RC{rc}'] for rc in range(26, 39)) != 1:
-        return ['本项只核对 1.1.0 RC26 至 RC38，未对其他版本套用计数规则。']
+    if sum(counts[f'SIHAI COLLECTION 1.1.0 RC{rc}'] for rc in range(26, 40)) != 1:
+        return ['本项只核对 1.1.0 RC26 至 RC39，未对其他版本套用计数规则。']
     if (sum(n for msg, n in counts.items()
             if msg.startswith(('SIHAI START ', 'SIHAI NATIVE RESUME '))) != 1
             or any(a[0] > b[0] for a, b in zip(rows, rows[1:]))):
         return ['起点不唯一或日期倒退，不跨战局汇总。']
     observed = counts['SIHAI147 OBS ready'] == 1
-    mobilization = _mobilization(rows, observed) if any(counts[f'SIHAI COLLECTION 1.1.0 RC{rc}'] for rc in range(28, 39)) else []
+    mobilization = _mobilization(rows, observed) if any(counts[f'SIHAI COLLECTION 1.1.0 RC{rc}'] for rc in range(28, 40)) else []
     if not observed:
         return ['未确认逐项观察已开启，不能从日志空白判断各领域的表现。'] + mobilization
     mobilization.extend(_combat(rows))

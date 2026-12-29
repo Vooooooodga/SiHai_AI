@@ -72,7 +72,7 @@ def witness(rows, run, slot, claim, treatment):
 
 def analyze(game, plugin):
     _, rows, _ = read_campaign(game, require_new_trial=True)
-    need(any(s == 'SIHAI COLLECTION 1.1.0 RC38' for _,s in rows), '仅支持 RC38 新局')
+    need(any(s in ('SIHAI COLLECTION 1.1.0 RC38', 'SIHAI COLLECTION 1.1.0 RC39') for _,s in rows), '仅支持 RC38 或 RC39 新局')
     run, arm = one([m.groups() for _,s in rows if (m := RUN.fullmatch(s))], '隔离场景')
     claim = arm.startswith('claim-')
     trial = arm.endswith('once')

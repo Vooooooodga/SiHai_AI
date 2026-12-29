@@ -16,7 +16,7 @@ from stage_collection79 import stage
 
 NAME = 'sihai_collection_462'
 LABEL = '四海 AI · 本地合集（单机）'
-EDITION = '1.1.0 RC38'
+EDITION = '1.1.0 RC39'
 
 
 def mark_collection(rel, raw, version):
@@ -288,10 +288,12 @@ def build(game, ws, out):
         check_owners(base)
         # Keep stock hull definitions on the player's machine. Changes are
         # applied only to this new profile, never to installed or Workshop data.
-        from prepare_hull138 import apply_hulls, verify_hulls
+        from prepare_hull138 import SURVEY, apply_hulls, verify_hulls
         size_dir = base/'common/ship_sizes'
         prior = set(size_dir.glob('*.txt'))
         apply_hulls(game,base)
+        ordinary(base/SURVEY)
+        files[SURVEY] = base/SURVEY
         for path in set(size_dir.glob('*.txt'))-prior:
             ordinary(path)
             files[path.relative_to(base).as_posix()] = path

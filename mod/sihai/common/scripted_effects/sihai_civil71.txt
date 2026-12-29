@@ -268,6 +268,16 @@ sh229_rank = {
         solar_system = {
             every_neighbor_system = {
                 limit = { sh229_site_$KIND$ = yes }
+                # A gap can be reached from several of our own stations.
+                # Count real alternatives by system, never by approach.
+                if = {
+                    limit = { NOT = { exists = event_target:sh234_first_$KIND$ } }
+                    save_event_target_as = sh234_first_$KIND$
+                }
+                else_if = {
+                    limit = { NOT = { is_same_value = event_target:sh234_first_$KIND$ } }
+                    save_event_target_as = sh234_other_$KIND$
+                }
                 root = {
                     set_variable = { which = sh229_edges value = 0 }
                     set_variable = { which = sh229_posts value = 0 }
@@ -299,7 +309,8 @@ sh229_rank = {
                 if = {
                     limit = {
                         sh229_risk_$KIND$ = yes
-                        prev = {
+                        any_neighbor_system = {
+                            is_owned_by = root
                             exists = starbase
                             starbase = { NOT = { has_starbase_size >= starbase_starport } }
                             any_system_planet = {
@@ -329,6 +340,21 @@ sh229_rank = {
                     subtract_variable = { which = sh229_raw value = sh229_edges }
                     subtract_variable = { which = sh229_raw value = sh229_posts }
                     subtract_variable = { which = sh229_raw value = sh229_doubt }
+                    # Only surveyed, unowned sites can earn a mineral point.
+                    if = {
+                        limit = {
+                            prev = {
+                                has_owner = no is_surveyed = { who = root status = yes }
+                                any_system_planet = {
+                                    is_in_sensor_range_of_country = root
+                                    is_surveyed = { who = root status = yes }
+                                    has_orbital_station = no has_deposit_for = shipclass_mining_station
+                                    num_minerals >= 3
+                                }
+                            }
+                        }
+                        change_variable = { which = sh229_raw value = 1 }
+                    }
                     set_variable = { which = sh229_view value = sh229_raw }
                     # Ethics price exposure. Civics affect feasible methods.
                     if = {
@@ -388,6 +414,7 @@ sh229_rank = {
                     if = {
                         limit = { OR = { NOT = { is_variable_set = sh229_plain } check_variable = { which = sh229_raw value > sh229_plain } } }
                         set_variable = { which = sh229_plain value = sh229_raw }
+                        prev = { save_event_target_as = sh234_plain_$KIND$ }
                     }
                     if = {
                         limit = { OR = { NOT = { is_variable_set = sh229_self } check_variable = { which = sh229_view value > sh229_self } } }
@@ -472,8 +499,18 @@ sh_c71_sites = {
         if = {
             limit = { is_variable_set = sh229_self }
             set_variable = { which = sh230_post_score value = sh229_self }
+            if = {
+                limit = { exists = event_target:sh234_other_post exists = event_target:sh234_plain_post exists = event_target:sh230_post }
+                if = {
+                    limit = { event_target:sh234_plain_post = { is_same_value = event_target:sh230_post } }
+                    log = "SIHAI234 COMPARE same \\[Root.GetName] / \\[event_target:sh234_plain_post.GetName] / \\[event_target:sh230_post.GetName]"
+                }
+                else = {
+                    log = "SIHAI234 COMPARE changed \\[Root.GetName] / \\[event_target:sh234_plain_post.GetName] / \\[event_target:sh230_post.GetName]"
+                }
+            }
+            sh_c71_submit = { ID = 2 DRAW = ticket39_b }
         }
-        sh_c71_submit = { ID = 2 DRAW = ticket39_b }
     }
     if = {
         limit = { has_country_flag = sh_c76_build sh_large_project = yes }

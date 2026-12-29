@@ -505,7 +505,8 @@ def check_final_menus(game, root, order):
             raise ValueError('Changed upstream policy or missing live bid guards '+k)
     # A second nomination must neither veto gathering nor double-count a network.
     probe = 'has_spynetwork_flag=sh86_bid_probesh78_live=yessh78_probe=yes'
-    if ''.join(policies['sh_special_probe'].split()) != 'weight={base=10modifier={'+probe+'factor=3}}':
+    retry = 'modifier={sh234_retry=yes'+probe+'factor=1.75}'
+    if ''.join(policies['sh_special_probe'].split()) != 'weight={base=10modifier={'+probe+'factor=3}'+retry+'}':
         raise ValueError('Review special inquiry live nomination and unchanged fallback')
     partner = ('exists=ownerexists=targetowner={has_country_flag=sh79_partnerhas_country_flag=sh79_peer@prev.target}'
                'sh79_network=yesOR={sh_probe28_station=yesAND={NOT={exists=leader}'
@@ -539,7 +540,7 @@ def check_final_menus(game, root, order):
                 'AND={OR={AND={'+security+'}sh211_pact_interest=yes}sh166_verify=no'+direct_net+'}}weight=5']:
             raise ValueError('Review exclusive funded inquiry and fallback for '+name)
     gather = ''.join(policies['sh106_gather'].split())
-    if gather != ('weight={base=10modifier={'+probe+'factor=4}'
+    if gather != ('weight={base=10modifier={'+probe+'factor=4}'+retry+
                 'modifier={exists=ownerexists=targetowner={has_country_flag=sh79_partnerhas_country_flag=sh79_peer@prev.target}'
                 'sh79_network=yessh_probe28_station=yesis_spynetwork_level>=10has_available_spy_power>=10factor=4}'
                 'modifier={sh166_blind_bid=yessh114_can_probe=yessh114_security=yesfactor=4}'
@@ -726,7 +727,7 @@ def check_receipts(adapter, creation=False, *, operation_root=None):
     expect(gates['sh78_probe'], 'OR = { AND = { NOT = { has_spynetwork_flag = sh86_bid_probe } '
            'owner = { OR = { sh224_fleet = yes sh224_treaties = yes } } } '
            'AND = { has_spynetwork_flag = sh86_bid_probe owner = { sh130_open = { PEER = prev.target } } } }')
-    questions = []
+    questions, retries = [], []
     for key, intel in (('fleet','relative_fleet'), ('treaties','diplomatic_pacts')):
         reviews = ('has_country_flag = sh120_review@prev.target has_country_flag = sh130_review_fleet@prev.target '
                    if key=='fleet' else 'has_country_flag = sh130_review@prev.target ')
@@ -737,9 +738,14 @@ def check_receipts(adapter, creation=False, *, operation_root=None):
             raise ValueError('Review pair-specific retry finance and pending question: '+key)
         expect(annual, 'limit = { sh224_'+key+' = yes } set_timed_country_flag = { '
                'flag = sh130_need_'+key+'@prev.target days = 250 }')
+        retries.append('AND = { has_country_flag = sh130_need_'+key+'@prev.target '
+                       'has_country_flag = sh130_miss_'+key+'@prev.target sh224_'+key+' = yes }')
         questions.append('AND = { has_country_flag = sh130_need_'+key+'@$PEER$ NOR = { '
                          'has_country_flag = sh130_pause_'+key+'@$PEER$ '
                          'sh_trend_fresh = { PEER = $PEER$ INTEL = '+intel+' } } }')
+    if gates.get('sh234_retry') != ('exists = owner exists = target owner = { has_country_flag = sh130_pending '
+                                   'OR = { '+' '.join(retries)+' } }'):
+        raise ValueError('Retry must be funded, still missing and nominated for the same pair and question')
     if gates['sh130_open'] != ('OR = { NOR = { has_country_flag = sh130_pending '
                               'has_country_flag = sh130_need_fleet@$PEER$ has_country_flag = sh130_need_treaties@$PEER$ } '
                               'AND = { sh130_same = { PEER = $PEER$ HUMAN = sh130_human } OR = { '
@@ -760,6 +766,10 @@ def check_receipts(adapter, creation=False, *, operation_root=None):
                                         for k,op in actions.items()):
         raise ValueError('Review covert operation menu')
     expect(policies['sh78_policy_probe'], 'sh78_probe = yes weight = 30 }')
+    expect(policies['sh78_policy_probe'], 'modifier = { sh234_retry = yes has_spynetwork_flag = sh86_bid_probe '
+           'sh78_live = yes sh78_probe = yes factor = 1.75 }')
+    if sum(body.count('sh234_retry') for body in policies.values()) != 1:
+        raise ValueError('One retry factor only in the nominated inquiry slot')
     for name,op in actions.items():
         bid = 'sh86_bid_'+name
         expect(annual, f'limit = {{ sh78_{name} = yes }} set_timed_spynetwork_flag = {{ flag = {bid} days = {240 if name == "probe" else 120} }}')

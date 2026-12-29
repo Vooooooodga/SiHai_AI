@@ -141,7 +141,21 @@ ship_event = {
                         }
                     }
                     sh232_clear = yes
-                    remove_country_flag = sh_chart28_lead
+                    # ROOT is the station, not the country here. Preserve
+                    # a second surveyed site's own, independent lifetime.
+                    if = {
+                        limit = {
+                            NOT = {
+                                any_owned_starbase = {
+                                    exists = solar_system
+                                    solar_system = {
+                                        any_neighbor_system = { has_star_flag = sh_chart28_mine@root.owner }
+                                    }
+                                }
+                            }
+                        }
+                        remove_country_flag = sh_chart28_lead
+                    }
                     remove_country_flag = sh_chart28_route
                 }
                 log = "SIHAI SURVEY outpost observed in recorded system"

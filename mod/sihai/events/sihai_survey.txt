@@ -12,7 +12,6 @@ country_event = {
         sh_028_active = yes
         is_difficulty > 2
         is_nomadic = no
-        NOT = { has_country_flag = sh_chart28_lead }
         exists = from
     }
     immediate = {
@@ -72,19 +71,35 @@ country_event = {
                 set_timed_global_flag = { flag = sh_survey33_ship days = 3600 }
                 log = "SIHAI SURVEY ship fleet confirmed"
             }
+            # Only a completed survey by an actual science ship reaches
+            # here. A different friendly ship can finish the same system.
+            if = {
+                limit = { has_country_flag = sh234_search from = { has_star_flag = sh234_scout@root } }
+                if = {
+                    limit = { fromfrom = { fleet = { has_fleet_flag = sh234_scout } } }
+                    log = "SIHAI234 DONE assigned [This.GetName] / [From.GetName]"
+                }
+                else = { log = "SIHAI234 DONE other [This.GetName] / [From.GetName]" }
+                from = { remove_star_flag = sh234_scout@root }
+                remove_country_flag = sh234_search
+                every_owned_fleet = {
+                    limit = { has_fleet_flag = sh234_scout }
+                    remove_fleet_flag = sh234_scout
+                }
+            }
+            # Each star has its own lifetime. The country timer is only
+            # a cheap hint. No new discovery can revoke a different bid.
             if = {
                 limit = {
-                    NOR = { has_country_flag = sh_chart28_follow has_country_flag = sh_chart28_route }
                     from = {
-                        sh_chart28_mine = yes
+                        NOT = { has_star_flag = sh_chart28_mine@root }
+                        sh234_charted = yes
                         any_neighbor_system = { is_owned_by = root }
                     }
                 }
-                # Never let a new survey renew an earlier, expired witness.
-                if = { limit = { is_variable_set = sh232_a } sh232_clear = yes }
                 from = { set_timed_star_flag = { flag = sh_chart28_mine@root days = 510 } }
                 set_timed_country_flag = { flag = sh_chart28_lead days = 510 }
-                log = "SIHAI SURVEY nearby mineral opening"
+                log = "SIHAI234 CHART [This.GetName] / [From.GetName]"
             }
         }
     }

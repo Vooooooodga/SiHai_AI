@@ -26,7 +26,7 @@ def frontier(rows):
     records = defaultdict(lambda: defaultdict(list))
     reasons = defaultdict(set)
     stats = Counter()
-    bound = any(line == 'SIHAI COLLECTION 1.1.0 RC38' for _,line in rows)
+    bound = any(line in ('SIHAI COLLECTION 1.1.0 RC38', 'SIHAI COLLECTION 1.1.0 RC39') for _,line in rows)
     for i,(day,line) in enumerate(rows):
         if not line.startswith(('SIHAI230 ', 'SIHAI232 SELECT ', 'SIHAI71 ', 'SIHAI44 ', 'SIHAI39 ', 'SIHAI72 ', 'SIHAI147 ')):
             continue
@@ -143,6 +143,59 @@ def frontier(rows):
     return out
 
 
+def survey(rows):
+    """The game verifies the actor/ship/star. Cross-check its event sequence."""
+    if not any(line.startswith('SIHAI234 ') for _, line in rows):
+        return []
+    if sum(line.startswith('SIHAI COLLECTION ') for _, line in rows) != 1 or any(
+            b[0] < a[0] for a, b in zip(rows, rows[1:])):
+        return ['多局或日期倒退，未跨时间线关联科研船记录。']
+    c, pending = Counter(), {}
+    for day, line in rows:
+        if not line.startswith('SIHAI234 '):
+            continue
+        if m := re.fullmatch(r'SIHAI234 COMPARE (same|changed) (.+)', line):
+            names = m[2].split(' / ')
+            if len(names) == 3 and all(_pair(names[0]+' / '+x) for x in names[1:]):
+                # The flag compares object identity. Two stars can share a name.
+                c[m[1]] += 1
+            else:
+                c['invalid'] += 1
+            continue
+        m = re.fullmatch(r'SIHAI234 (PICK|SCAN|DONE assigned|DONE other|CHART) (.+)', line)
+        if not m or not (pair := _pair(m[2])):
+            c['invalid'] += 1
+            continue
+        action, country = m[1], pair[0]
+        if action == 'CHART':
+            c[action] += 1
+            continue
+        record = pending.get(country)
+        if action == 'PICK':
+            c[action] += 1
+            overlap = record is not None and day < record[0] + 360
+            pending[country] = (day, None if overlap else pair, False)
+            if overlap:
+                c['invalid'] += 1
+        elif not record or record[1] != pair or not 0 <= day - record[0] < 360:
+            c['invalid'] += 1
+        elif action == 'SCAN':
+            if not record[2]:
+                c[action] += 1
+                pending[country] = (record[0], pair, True)
+        else:
+            c[action] += 1
+            c['confirmed'] += int(record[2] and action == 'DONE assigned')
+            del pending[country]
+    return [
+        f"勘测提名 {c['PICK']} 次，到场且有勘测命令 {c['SCAN']} 次，提名船完成整星 {c['DONE assigned']} 次，"
+        f"其中同时见到命令 {c['confirmed']} 次。其他船完成 {c['DONE other']} 次，未归因 {c['invalid']} 条。"
+        "月度抽查可能错过短命令，不能据此判定下令来源。",
+        f"各船新登记候选 {c['CHART']} 次。多星系比较 {c['changed']+c['same']} 次，"
+        f"加入性格与经历后改变首选 {c['changed']} 次。这是四海内部比较，未测原版落点。"
+    ]
+
+
 def report(rows):
     readings = defaultdict(lambda: defaultdict(list))
     axes = {'EDGE': {'near','far'}, 'relative_fleet': {'fresh','stale','missing'},
@@ -195,4 +248,4 @@ def report(rows):
         out.append(f"局部压力评估　前哨 {front['post']} 次，宣称 {front['claim']} 次。"
                    f"同候选同抽签，最终首选与原评分不同 {changed} 次，与中性地理评分不同 {identity} 次。"
                    "两种比较有重叠。不能视为国家已通过或在对应星系执行。")
-    return out + frontier(rows)
+    return out + survey(rows) + frontier(rows)

@@ -87,6 +87,51 @@ country_event = {
                 else = { log = "SIHAI130 FOLLOW yielded [Root.GetName] / [This.GetName]" }
             }
         }
+        # Use only an empty annual slot. A disputed border or an earlier
+        # choice to address domestic shortages must never lose its place.
+        if = {
+            limit = {
+                is_difficulty > 4 has_country_flag = sh_stellar79
+                NOR = {
+                    has_country_flag = sh_observing
+                    has_country_flag = sh_w130_live
+                    has_country_flag = sh166_watch
+                    has_country_flag = sh166_alert
+                    has_country_flag = sh166_save
+                    has_country_flag = sh166_push
+                    any_neighbor_country = { sh_pressure = yes }
+                }
+                sh_discretionary = yes
+                sh_focus28_competes = no
+            }
+            random_neighbor_country = {
+                limit = {
+                    sh236_quiet = yes
+                    root = { NOT = { has_country_flag = sh_trend_rest@prev } }
+                }
+                weights = {
+                    base = 1
+                    # Prefer an observable adverse shift over a first look.
+                    modifier = {
+                        factor = 4
+                        root = {
+                            OR = {
+                                AND = {
+                                    has_country_flag = sh_trend_fleet_lead@prev
+                                    relative_power = { who = prev category = fleet value <= equivalent }
+                                }
+                                AND = {
+                                    has_country_flag = sh_trend_fleet_even@prev
+                                    relative_power = { who = prev category = fleet value < equivalent }
+                                }
+                            }
+                        }
+                    }
+                }
+                root = { sh_focus28_border = yes }
+                log = "SIHAI236 BORDER selected [Root.GetName] / [This.GetName]"
+            }
+        }
     }
 }
 country_event = {
@@ -105,6 +150,7 @@ country_event = {
         # the 75-day receipt for this selected neighbour can carry it over.
         OR = {
             from = { sh_pressure = yes }
+            from = { sh236_quiet = yes }
             AND = {
                 has_country_flag = sh_w130_follow@from
                 from = { sh_w130_open = yes sh_w140_claim_review = yes }

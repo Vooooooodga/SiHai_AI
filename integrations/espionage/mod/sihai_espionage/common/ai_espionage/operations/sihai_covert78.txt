@@ -3,6 +3,7 @@ sh78_policy_probe = {
     weight = {
         base = 0
         modifier = { sh78_live = yes has_spynetwork_flag = sh86_bid_probe sh78_probe = yes weight = 30 }
+        modifier = { sh234_retry = yes has_spynetwork_flag = sh86_bid_probe sh78_live = yes sh78_probe = yes factor = 1.75 }
         modifier = { factor = 1.5 owner = { OR = { is_xenophobe = yes has_valid_civic = civic_police_state } } }
     }
 }

@@ -33,3 +33,105 @@ sh232_clear = {
     clear_variable = sh232_c
     clear_variable = sh232_d
 }
+
+# The prospective system is THIS and the idle science fleet is local to
+# this event. Compare only visible approaches. No planet yields here.
+sh234_consider = {
+    if = {
+        limit = { sh234_unknown = yes }
+        root = {
+            set_variable = { which = sh234_score value = 1 }
+            if = {
+                limit = { prev = { is_same_value = event_target:sh234_boat.solar_system } }
+                change_variable = { which = sh234_score value = 3 }
+            }
+            if = {
+                limit = { prev = { count_neighbor_system = { count >= 2 limit = { is_owned_by = root } } } }
+                change_variable = { which = sh234_score value = 1 }
+                if = {
+                    limit = { OR = { is_pacifist = yes is_xenophobe = yes has_country_flag = sh_recent_defeat } }
+                    change_variable = { which = sh234_score value = 2 }
+                }
+            }
+            if = {
+                limit = {
+                    OR = { sh229_tool_post = yes is_militarist = yes }
+                    NOT = { has_country_flag = sh_recent_defeat }
+                    prev = {
+                        any_neighbor_system = {
+                            is_in_sensor_range_of_country = root
+                            NOT = { is_owned_by = root }
+                        }
+                    }
+                }
+                change_variable = { which = sh234_score value = 2 }
+            }
+            if = {
+                limit = { check_variable = { which = sh234_score value > sh234_best } }
+                set_variable = { which = sh234_best value = sh234_score }
+                prev = { save_event_target_as = sh234_prospect }
+                event_target:sh234_boat = { save_event_target_as = sh234_chosen }
+            }
+        }
+    }
+}
+
+# One pending pair, no new pulse. Do not touch automation, assign a
+# leader, cancel a project or reveal the contents of an unknown system.
+sh234_survey_next = {
+    # A ship performing a real survey in the nominated system is stronger
+    # evidence than a nomination. It still cannot identify the order issuer.
+    if = {
+        limit = { has_country_flag = sh234_search }
+        every_owned_fleet = {
+            limit = {
+                has_fleet_flag = sh234_scout
+                NOT = { has_fleet_flag = sh234_seen }
+                is_controlled_by = root is_leased = no exists = solar_system
+                solar_system = { has_star_flag = sh234_scout@root }
+                has_fleet_order = survey_planet_order
+            }
+            set_timed_fleet_flag = { flag = sh234_seen days = 360 }
+            solar_system = { log = "SIHAI234 SCAN \\[Root.GetName] / \\[This.GetName]" }
+        }
+    }
+    if = {
+        limit = {
+            is_ai = yes is_country_type = default is_ironman = no is_multiplayer = no
+            is_difficulty > 2 is_nomadic = no is_at_war = no
+            NOR = {
+                has_country_flag = sh234_search has_country_flag = sh234_hold
+                has_country_flag = sh_defend has_country_flag = sh_military_call
+                has_country_flag = sh_retired
+            }
+        }
+        set_timed_country_flag = { flag = sh234_hold days = 60 }
+        set_variable = { which = sh234_best value = 0 }
+        every_owned_fleet = {
+            limit = { sh234_free = yes }
+            save_event_target_as = sh234_boat
+            solar_system = {
+                sh234_consider = yes
+                every_neighbor_system = {
+                    limit = { has_hyperlane_to = prev is_in_sensor_range_of_country = root }
+                    sh234_consider = yes
+                }
+            }
+        }
+        if = {
+            limit = {
+                check_variable = { which = sh234_best value > 0 }
+                exists = event_target:sh234_chosen exists = event_target:sh234_prospect
+            }
+            event_target:sh234_chosen = {
+                remove_fleet_flag = sh234_seen
+                set_timed_fleet_flag = { flag = sh234_scout days = 360 }
+            }
+            event_target:sh234_prospect = { set_timed_star_flag = { flag = sh234_scout@root days = 360 } }
+            set_timed_country_flag = { flag = sh234_search days = 360 }
+            log = "SIHAI234 PICK \\[Root.GetName] / \\[event_target:sh234_prospect.GetName]"
+        }
+        clear_variable = sh234_best
+        clear_variable = sh234_score
+    }
+}

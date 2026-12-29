@@ -144,6 +144,28 @@ sh224_treaties = {
         sh_inquiry_payback = yes
     }
 }
+# Network scope, in the operation menu only. Misses belong to the same
+# observer, neighbour AND original question. sh224 rechecks its funding,
+# review, pause and current intelligence. Both misses buy one preference.
+sh234_retry = {
+    exists = owner
+    exists = target
+    owner = {
+        has_country_flag = sh130_pending
+        OR = {
+            AND = {
+                has_country_flag = sh130_need_fleet@prev.target
+                has_country_flag = sh130_miss_fleet@prev.target
+                sh224_fleet = yes
+            }
+            AND = {
+                has_country_flag = sh130_need_treaties@prev.target
+                has_country_flag = sh130_miss_treaties@prev.target
+                sh224_treaties = yes
+            }
+        }
+    }
+}
 sh78_probe = {
     is_spynetwork_level >= 10
     has_available_spy_power >= 10

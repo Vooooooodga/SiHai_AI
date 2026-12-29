@@ -796,7 +796,7 @@ def check_decision_evidence(base, docs, links, events, effects, triggers):
     expect(not any(key in effects for key in ('sh_chart28_queue','sh_chart28_assign','sh_chart28_choose'))
            and not any(key in triggers for key in ('sh_chart28_window','sh_chart28_pair','sh_chart28_staff'))
            and not any(re.fullmatch(r'sihaiwater\.38[0-356]', name) for _,name in links)
-           and 'sh_chart28_mine = yes' in events[384]
+           and 'sh234_charted = yes' in events[384]
            and 'sh_chart28_witness = yes' in effects['sh_chart28_reconsider'],
            'Review native science staffing and independent survey evidence')
     # Sampling, scoring and an already queued second observation each need
@@ -1491,6 +1491,28 @@ def check_reports(base, local, events, links, ids, docs):
     pieces(effects['sh_trend69_measure'],'has_country_flag = sh_trend69_peer@from',
            'which = sh_trend69_floor value = trigger:fleet_power','which = sh_trend69_floor value = 0.80',
            'which = sh_trend69_high value = 1.20')
+    # Peacetime monitoring must use a spare place in the same annual
+    # review and date only the observer's current, comparable report.
+    quiet = triggers['sh236_quiet']
+    pieces(quiet, 'sh_w130_open = yes', 'OR = { sh_active = yes sh_player28 = yes }',
+           'sh_pressure = no root = { sh_028_active = yes is_difficulty > 4',
+           'sh_trend_fresh = { PEER = prev INTEL = relative_fleet }',
+           'relative_power = { who = prev category = fleet value < equivalent }',
+           'relative_power = { who = prev category = fleet value >= equivalent }')
+    pieces(bodies[10], 'NOR = { has_country_flag = sh_observing has_country_flag = sh_w130_live',
+           'any_neighbor_country = { sh_pressure = yes } } sh_discretionary = yes sh_focus28_competes = no',
+           'random_neighbor_country = { limit = { sh236_quiet = yes',
+           'root = { sh_focus28_border = yes }')
+    pieces(bodies[11], 'has_country_flag = sh_observe@from OR = { from = { sh_pressure = yes } from = { sh236_quiet = yes }')
+    pieces(trend, 'from = { OR = { sh_pressure = yes sh236_quiet = yes } }',
+           'if = { limit = { from = { sh_pressure = yes } } sh_trend_sample = { AXIS = economy')
+    for body, peer in ((effects['sh_trend69_measure'], 'from'), (bodies[10], 'prev')):
+        for old, comparison in (('lead','<='),('even','<')):
+            pieces(body, f'has_country_flag = sh_trend_fleet_{old}@{peer} '
+                   f'relative_power = {{ who = {peer} category = fleet value {comparison} equivalent }}')
+    expect(not re.search(r'\b(fleet_power|has_resource|has_monthly_income|add_resource|country_event)\b',
+                         quiet+' '+bodies[10].split('random_neighbor_country = {')[-1]),
+           'Quiet observation may neither access private strength nor issue independent orders')
     pieces(bodies[6392],'flag = sh_mask69_recheck@from days = 295')
     pieces(effects['sh_mask45_review'],'flag = sh_mask69_recheck@prev value > 35',
            'flag = sh_mask45_peer@prev value > 35','which = sh_mask69_power value = 1.15','flag = sh_mask45_surge days = 35')
@@ -2332,7 +2354,21 @@ def check_reports(base, local, events, links, ids, docs):
         pieces(effects['sh_c71_sites'], 'sh229_rank = { KIND = '+kind+' }')
         for family in ('site', 'risk', 'tool'):
             expect('sh229_'+family+'_'+kind in triggers, 'Missing local '+kind+' '+family)
-    pieces(triggers['sh229_site_post'], 'sh_chart28_mine = yes', 'has_star_flag = sh_chart28_mine@root')
+    pieces(triggers['sh229_site_post'], 'sh234_charted = yes', 'has_star_flag = sh_chart28_mine@root',
+           'timed_flag_days_left = { flag = sh_chart28_mine@root value > 230 }')
+    pieces(triggers['sh234_charted'], 'sh_chart28_mine = yes', 'sh_chart28_open = yes',
+           'is_surveyed = { who = root status = yes }', 'count_neighbor_system = { count >= 2')
+    pieces(triggers['sh234_free'], 'is_fleet_idle = yes', 'has_auto_move_target = no',
+           'is_owned_by = root is_controlled_by = root is_leased = no', 'exists = leader')
+    pieces(triggers['sh234_unknown'], 'is_surveyed = { who = root status = no }',
+           'has_hyperlane_to = prev', 'event_target:sh234_boat = { can_access_system = prev }')
+    pieces(effects['sh234_survey_next'], 'limit = { sh234_free = yes }',
+           'solar_system = { has_star_flag = sh234_scout@root }',
+           'has_fleet_order = survey_planet_order',
+           'flag = sh234_scout days = 360', 'flag = sh234_scout@root days = 360')
+    expect(not any(token in effects['sh234_consider'] + triggers['sh234_unknown']
+                   for token in ('num_minerals','has_deposit_for','is_colonizable')),
+           'Uncharted resources must not affect survey selection')
     pieces(triggers['sh229_site_claim'], 'is_in_sensor_range_of_country = root', 'is_owned_by = event_target:sh229_peer')
     pieces(frontier, 'every_owned_starbase =', 'is_controlled_by = root', 'count_neighbor_system = { count = 1',
            'any_system_planet = { is_colony = yes is_owned_by = root is_controlled_by = root',

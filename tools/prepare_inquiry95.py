@@ -198,6 +198,11 @@ def prepare(entries, order):
     need('modifier={sh78_live=yeshas_spynetwork_flag=sh86_bid_probesh78_probe=yesweight=30}' in compact(gate),
          'Review live probe selector')
     live = 'has_spynetwork_flag = sh86_bid_probe sh78_live = yes sh78_probe = yes'
+    # An unresolved first window earns a single higher-priority second
+    # attempt for the original question. Only score a real nomination.
+    # In a regular menu this takes 40 to 70, just above recruitment's 60.
+    retry = 'modifier = { sh234_retry = yes '+live+' factor = 1.75 }'
+    need(compact(gate).count(compact(retry)) == 1, 'Review second inquiry preference')
     score = 'sh106_gather'
     output = ADAPTER+POLICIES+'/sihai_gather106.txt'
     need(output not in entries, 'Duplicate investigation policy')
@@ -472,6 +477,7 @@ sh166_blind_bid = {
     bids = watch_gather_terms()
     entries[output] = (score+' = {\n    weight = {\n        base = 10\n'
                        '        modifier = { '+live+' factor = 4 }\n'
+                       '        '+retry+'\n'
                        '        modifier = { '+ready+' factor = 4 }\n'
                        '        modifier = { '+bids['security']+' factor = 4 }\n'
                        '        modifier = { '+bids['inquiry']+' factor = 2.5 }\n'
@@ -517,7 +523,8 @@ sh166_blind_bid = {
     # sh78_live requires a peacetime owner even in the insurrectionist
     # strategy (which may also run during war). No unrequested bonuses.
     entries[output] += ('\nsh_special_probe = {\n    weight = {\n        base = 10\n'
-                        '        modifier = { '+live+' factor = 3 }\n    }\n}\n').encode()
+                        '        modifier = { '+live+' factor = 3 }\n'
+                        '        '+retry+'\n    }\n}\n').encode()
     for filename, names in SPECIAL_INQUIRY.items():
         paths = [descriptor[:-4]+'/'+STRATEGIES+'/'+filename for descriptor in order]
         provider = next((path for path in reversed(paths) if path in entries), None)

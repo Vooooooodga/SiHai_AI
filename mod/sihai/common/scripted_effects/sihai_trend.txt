@@ -76,8 +76,18 @@ sh_trend69_measure = {
         }
         if = {
             limit = {
-                OR = { has_country_flag = sh_trend_fleet_lead@from has_country_flag = sh_trend_fleet_even@from }
-                relative_power = { who = from category = fleet value < equivalent }
+                # Losing a lead down to parity is also a deterioration.
+                # Own attrition can explain it just as it can a deficit.
+                OR = {
+                    AND = {
+                        has_country_flag = sh_trend_fleet_lead@from
+                        relative_power = { who = from category = fleet value <= equivalent }
+                    }
+                    AND = {
+                        has_country_flag = sh_trend_fleet_even@from
+                        relative_power = { who = from category = fleet value < equivalent }
+                    }
+                }
                 is_variable_set = sh_trend69_floor
                 is_variable_set = sh_trend69_high
             }
@@ -201,7 +211,7 @@ sh_trend_observe = {
             sh_028_active = yes
             is_difficulty > 4
             is_at_war = no
-            from = { sh_pressure = yes }
+            from = { OR = { sh_pressure = yes sh236_quiet = yes } }
             NOT = { has_truce = from }
             NOT = { has_country_flag = sh_trend69_regroup }
         }
@@ -213,8 +223,25 @@ sh_trend_observe = {
             sh_trend69_measure = yes
         }
         sh_trend_sample = { AXIS = fleet INTEL = relative_fleet }
-        sh_trend_sample = { AXIS = economy INTEL = intel_economy_relative_power }
-        sh_trend_sample = { AXIS = technology INTEL = intel_tech_relative_power }
+        if = {
+            limit = { from = { sh_pressure = yes } }
+            sh_trend_sample = { AXIS = economy INTEL = intel_economy_relative_power }
+            sh_trend_sample = { AXIS = technology INTEL = intel_tech_relative_power }
+        }
+        else_if = {
+            limit = { NOT = { has_country_flag = sh_trend_rest@from } }
+            if = {
+                limit = { has_country_flag = sh_trend69_cut@from }
+                log = "SIHAI236 BORDER own_loss \\[Root.GetName] / \\[From.GetName]"
+            }
+            else_if = {
+                limit = {
+                    OR = { has_country_flag = sh_trend_fleet_slip@from has_country_flag = sh_trend_fleet_gap@from }
+                }
+                log = "SIHAI236 BORDER changed \\[Root.GetName] / \\[From.GetName]"
+            }
+            else = { log = "SIHAI236 BORDER sample \\[Root.GetName] / \\[From.GetName]" }
+        }
         if = {
             limit = { NOT = { has_country_flag = sh_trend_rest@from } }
             set_timed_country_flag = { flag = sh_trend_rest@from days = 240 }

@@ -1,7 +1,7 @@
-"""Align mobilization and replacement funding with actual hull demand.
+"""Align hull demand and offer an AI-only survey action to science ships.
 
-The engine normalizes eligible fractions over naval capacity. This neither
-creates a ship nor requests a particular fleet, yard or order.
+Hull budgets still leave ship construction to the game. The survey action
+uses a separately authorized, already existing fleet and visible target.
 """
 from pathlib import Path
 
@@ -9,6 +9,66 @@ from check_espionage_stack import top
 from prepare_dpe46 import block, compact, masked, need, read
 
 FOLDER = Path('common/ship_sizes')
+SURVEY = 'common/scripted_actions/sihai_survey234.txt'
+# A normal survey order, evaluated only after regular interior tasks.
+# Idleness is a selection condition, never a reason to cancel a survey.
+SURVEY_ACTION = """sh234_survey = {
+    user_scope = fleet
+    scope = planet
+    specific_behavior = scripted_survey_order
+    context_menu_name = SURVEY_ORDER
+    tooltip = AUTOMATION_SURVEY_TT
+    icon = GFX_fleet_order_button_survey_small
+    icon_selected = GFX_fleet_order_button_survey_small_selected
+    hide_from_context_menu = { always = yes }
+    button_visible = { has_fleet_flag = sh234_scout is_leased = no exists = controller controller = { is_ai = yes } }
+    button_clickable = { has_fleet_flag = sh234_scout is_leased = no exists = controller controller = { is_ai = yes } }
+    category = sh234_survey
+    category_limit = 1
+    possible = {
+        from = {
+            has_fleet_flag = sh234_scout
+            exists = controller exists = owner exists = leader exists = solar_system
+            is_owned_by = from.controller
+            is_controlled_by = from.owner
+            controller = {
+                is_valid = yes is_ai = yes is_multiplayer = no is_ironman = no
+                has_country_flag = sh234_search sh_028_active = yes
+                is_at_war = no is_nomadic = no is_difficulty > 2
+                NOR = { has_country_flag = sh_defend has_country_flag = sh_military_call has_country_flag = sh_retired }
+            }
+            is_ship_class = shipclass_science_ship is_ship_size = science is_leased = no is_disabled = no
+            is_in_combat = no is_mobile = yes is_system_locked = no
+            NOT = { has_fleet_order = evade_hostiles_order }
+        }
+        solar_system = {
+            has_star_flag = sh234_scout@from.controller
+            has_owner = no is_in_sensor_range_of_country = from.controller
+            has_access_fleet = from.controller
+            is_surveyed = { who = from.controller status = no }
+            NOT = { hostile_military_power = { who = from.controller safety_buffer = yes value > 0 } }
+            any_neighbor_system = {
+                has_hyperlane_to = prev is_owned_by = from.controller
+                exists = starbase starbase = { is_controlled_by = from.controller }
+            }
+            NOT = { any_system_planet = { is_being_surveyed = { who = from } } }
+            from.controller = { count_controlled_fleet = { count = 1 limit = { has_fleet_flag = sh234_scout } } }
+            from = { can_access_system = prev }
+        }
+        is_in_sensor_range_of_country = from.controller
+        is_surveyed = { who = from.controller status = no }
+    }
+    ai = {
+        ai_minister = interior
+        max_jumps = 2
+        good_enough_weight = 10
+        weight = {
+            base = 10
+            modifier = { factor = 0 from = { OR = { is_fleet_idle = no has_auto_move_target = yes } } }
+        }
+    }
+}
+"""
 ROUTE = 'common/scripted_triggers/sihai_mask80_route.txt'
 REFIT = 'common/scripted_triggers/sihai_refit.txt'
 FOOD = 'common/ai_budget/00_food_budget.txt'
@@ -196,6 +256,25 @@ def _colony_target(game, base, source):
     return source.replace(hull, hull.replace(ai, changed))
 
 
+def _survey_target(game, base, source, final):
+    folder = Path(SURVEY).parent
+    for root in (game, base):
+        need(not (root/folder).is_symlink(), 'Linked action directory')
+        for path in (root/folder).glob('*.txt'):
+            if final and path == base/SURVEY:
+                continue
+            need(path.name.casefold() != Path(SURVEY).name and all(
+                key.casefold() != 'sh234_survey' for key, _ in top(masked(read(root, path.relative_to(root))))),
+                'Conflicting science action in '+path.name)
+    stock = block(read(game, folder/'03_arkships.txt'), 'arkship_survey')
+    hull = block(source, 'science')
+    marker = 'class = shipclass_science_ship'
+    need('specific_behavior=scripted_survey_order' in compact(stock)
+         and hull.count(marker) == 1 and 'scripted_action=' not in compact(hull),
+         'Review science ship survey interface')
+    return source.replace(hull, hull.replace(marker, marker+'\n\tscripted_action = { sh234_survey }'))
+
+
 def _providers(root, generated):
     """Check final providers by filename AND top-level ship-size key."""
     folder = root/FOLDER
@@ -304,6 +383,7 @@ def _expected(game, base, final):
                  'Conflicting ship size '+name)
         if leaf == '00_ship_sizes.txt':
             source = _colony_target(game, base, source)
+            source = _survey_target(game, base, source, final)
         if leaf in CAPITAL:
             source = _capital_minimum(base, leaf, source)
         result[leaf] = _patch(source, targets, leaf in SOURCES).encode('utf-8')
@@ -325,6 +405,9 @@ def apply_hulls(game: Path, base: Path) -> None:
         need(raw.count(before) == 1 and path.stat().st_nlink == 1,
              'Review generated postwar input '+name)
         updates[path] = raw.replace(before, after, 1)
+    (base/SURVEY).parent.mkdir(exist_ok=True)
+    with (base/SURVEY).open('xb') as stream:
+        stream.write(SURVEY_ACTION.encode('utf-8'))
     for name, data in hulls.items():
         with (folder/name).open('xb') as stream:
             stream.write(data)
@@ -336,6 +419,9 @@ def apply_hulls(game: Path, base: Path) -> None:
 def verify_hulls(game: Path, base: Path) -> None:
     """Re-derive from the installed originals and verify each target and guard."""
     hulls, _ = _expected(game, base, True)
+    need(read(base, SURVEY) == SURVEY_ACTION and
+         block(hulls['00_ship_sizes.txt'].decode('utf-8'), 'science').count('sh234_survey') == 1,
+         'Unexpected science survey action or hull binding')
     remaining = set(MOBILIZE)
     for leaf, data in hulls.items():
         path = base/FOLDER/leaf
