@@ -877,6 +877,11 @@ def check_scopes(mod, docs, base, profile=None, collection=None):
             raise ValueError('Check fleet/system callback signature: '+hook)
     # Verify the global observer's counter holder against its creation site.
     targets = {}
+    targets['event_target:sh229_peer']='country'
+    if 'shpersona228.1' in events:
+        for name in ('persona_peer','militarist','pacifist','memory_actor','memory_peer',
+                     'intel_actor','intel_peer','intel_other'):
+            targets['event_target:sh228_'+name]='country'
     cco = cco_countries(profile,mod,base,events,pointers,outputs)
     if cco:
         targets.update({'event_target:cco_support_sponsor':'country','event_target:cco_support_target':'country'})
@@ -907,7 +912,7 @@ def check_scopes(mod, docs, base, profile=None, collection=None):
     for file in sorted((common/'on_actions').glob('*.txt')):
         for hook,b,d in blocks(source(file)):
             if not d:
-                for name in re.findall(r'\b(?:sihaiwater|sihaiobs|sihaicovert|sihaicouncil|sihaistellar|sihaivassals|sihaimask|sihaipolitics|sihailoss|sihaisubject89|sihaidpe80|sihainetwork112|sihaiindirect109|sihaiobserve136|sihaiobserve158|sihaiobserve160|sihaiobserve163)\.\d+',b):
+                for name in re.findall(r'\b(?:sihaiwater|sihaiobs|sihaicovert|sihaicouncil|sihaistellar|sihaivassals|sihaimask|sihaipolitics|sihailoss|sihaisubject89|sihaidpe80|sihainetwork112|sihaiindirect109|sihaiobserve136|sihaiobserve158|sihaiobserve160|sihaiobserve163|shpersona228|shmemory228|sihaiscenariointel228)\.\d+',b):
                     # 4.6.2 actually delivered a ship in the 0.28.32 live run.
                     # Check that contract as well as the fleet in the vanilla comment.
                     if hook == 'on_system_survey':
@@ -994,6 +999,10 @@ def check_scopes(mod, docs, base, profile=None, collection=None):
             if re.fullmatch(r'(?:FROM)+',key):
                 key=key.lower()
             group=isinstance(rhs,list)
+            if key=='save_event_target_as' and not group:
+                dest='event_target:'+subst(rhs,args)
+                if dest in targets and current!=targets[dest]:
+                    raise ValueError('Review target scope '+dest+' in '+origin)
             # Compare the declared flag family only. Dynamic object identity
             # and the overlap of two time windows require live observations.
             signal=flag_command.fullmatch(key)
@@ -1619,6 +1628,29 @@ def check_scopes(mod, docs, base, profile=None, collection=None):
         from prepare_hull138 import HULLS, MOBILIZE
         from prepare_dpe46 import block as naval_block
         from observe_demand155 import mobilize_sites
+        if 'sh230_alloy_gap' in defs:
+            def expansion(data):
+                return naval_block(data,'alloys_expenditure_starbases_expand')
+            (_,row,_), = statements(folder/'ai_budget','01_alloys_budget.txt',extract=expansion)
+            potential=named(row,'potential')
+            weight=named(row,'weight')
+            if (named(row,'category')!='starbases' or named(row,'resource')!='alloys'
+                    or named(potential,'has_ai_expansion_plan')!='yes'
+                    or named(weight,'weight')!='0.2' or named(named(row,'desired_min'),'base')!='150'):
+                raise ValueError('Unexpected starbase expansion allocation')
+            for stance,factor in [('advance','1.25'),('caution','0.8')]:
+                flag='sh230_'+stance
+                branch,=[v for k,v,_ in weight if k=='modifier' and named(v,'has_country_flag')==flag]
+                gates=[item for item in branch if item[0]!='factor']
+                labels={v for k,v,_ in gates if k=='has_country_flag'}
+                if (named(branch,'factor')!=factor or named(branch,'is_ai')!='yes'
+                        or named(branch,'is_at_war')!='no'
+                        or not {'sh_site63_guide_post','sh_aim31_edge','sh_chart28_route',
+                                'sh_chart28_lead','sh_mode30_valid'} <= labels):
+                    raise ValueError('Missing national and local conditions on '+flag)
+                check_role(gates,'condition')
+                walk(gates,('country',),('country',),{},flag,'modifier')
+            print('Verified opposite preferences in the existing starbase expansion weight.')
         if mobilize_sites(collection):
             for leaf,(_,sizes) in HULLS.items():
                 for hull in sorted(sizes.keys() & MOBILIZE.keys()):
@@ -1696,6 +1728,21 @@ def observer_sources(core, player, observer, dest):
         'events/sihai_observe160.txt','common/on_actions/sihai_observe160.txt',
     }
     from observe_birth163 import sources as birth_sources
+    scenarios = {place+'/sihai_scenario_'+kind+'.txt'
+                 for place in ('events','common/on_actions') for kind in ('persona','intel','memory')}
+    if any((player/rel).exists() for rel in scenarios) or 'sh228_trial' in source(player/'events/sihai_start.txt'):
+        raise ValueError('Test-only scenario in player collection')
+    if any((observer/rel).exists() for rel in scenarios):
+        required.update(scenarios)
+        import scenario_intel228, scenario_memory228, scenario_persona228
+        header = source(observer/'events/sihai_start.txt')
+        options = dict(muster='sh220_trial' in header, baseline='sh220_initial' in header)
+        if 'flag = sh228_trial days = 65' not in header or 'remove_global_flag = sh228_trial' not in header:
+            raise ValueError('Check isolated first-year scenario and load boundaries')
+        suite = {**scenario_intel228.scripts(), **scenario_memory228.scripts(),
+                 **scenario_persona228.scripts(**options)}
+        if set(suite)!=scenarios or any(read(observer/rel)!=body for rel,body in suite.items()):
+            raise ValueError('Regenerate first-year scenario scripts')
     muster = 'common/on_actions/sihai_muster220.txt'
     if (player/muster).exists() or 'sihaiwater.22000' in source(player/'events/sihai_start.txt'):
         raise ValueError('Private ship trial in the player collection')

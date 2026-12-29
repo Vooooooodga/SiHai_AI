@@ -1,34 +1,47 @@
 """Private new-game probe of sh200_contest, not a fleet order or an intel grant.
 
-ROOT is the initial single-player empire. Two real AI countries must already
-match its fleet bracket. Only the parity report and repeated claim are seeded,
+The initial single-player empire only schedules the test. Two real AI countries
+must already match a third AI's fleet bracket. Only the parity report and repeated claim are seeded,
 synchronously and only on empty pairs. No diplomacy, action, budget, mandate,
 or other event runs between applying the inputs and verifying their removal.
 """
 
 
-def scripts() -> dict[str, str]:
+def scripts(*, muster=False, baseline=False) -> dict[str, str]:
+    session = ('is_multiplayer = no is_ironman = no years_passed < 1 '
+               'has_global_flag = sh228_trial')
+    omit = ''
+    if muster:
+        omit = ('NOR = { has_country_flag = sh220_funded has_country_flag = sh222_alarm '
+                'has_country_flag = sh222_reviewed ' + ('has_country_flag = sh220_base ' if baseline else '') + '}')
     flags = ('sh_parity', 'sh_repeated_claim')
     conflicts = flags + ('sh_incoming_claim', 'sh_outmatched', 'sh_defend',
                          'sh_hurt28_relief', 'sh_aid28_proven')
-    empty = 'NOR = { ' + ' '.join('has_country_flag = '+f+'@root' for f in conflicts) + ' }'
-    equivalent = 'fleet_power > 0 relative_power = { who = root category = fleet value = equivalent }'
     actors = ('militarist', 'pacifist')
+    peer = 'sh_028_active = yes is_at_war = no fleet_power > 0'
+
+    def empty(target):
+        return 'NOR = { ' + ' '.join('has_country_flag = '+f+'@'+target for f in conflicts) + ' }'
+
+    def equivalent(target):
+        return 'fleet_power > 0 relative_power = { who = '+target+' category = fleet value = equivalent }'
+
+    def eligible(ethic, opposite, target, initial):
+        return f"""NOR = {{ is_same_value = {initial} is_same_value = {target} }}
+                    sh_028_active = yes is_at_war = no
+                    {omit}
+                    OR = {{ has_ethic = ethic_{ethic} is_fanatic_{ethic} = yes }}
+                    NOR = {{ has_ethic = ethic_{opposite} is_fanatic_{opposite} = yes }}
+                    {equivalent(target)}
+                    {empty(target)}"""
 
     def select(ethic, opposite):
         return f"""every_country = {{
-                limit = {{
-                    NOT = {{ exists = event_target:sh228_{ethic} }}
-                    NOT = {{ is_same_value = root }}
-                    sh_028_active = yes is_at_war = no
-                    NOR = {{ has_country_flag = sh220_funded has_country_flag = sh220_base
-                            has_country_flag = sh222_alarm has_country_flag = sh222_reviewed }}
-                    OR = {{ has_ethic = ethic_{ethic} is_fanatic_{ethic} = yes }}
-                    NOR = {{ has_ethic = ethic_{opposite} is_fanatic_{opposite} = yes }}
-                    {equivalent}
-                    {empty}
+                limit = {{ {eligible(ethic, opposite, 'root', 'from')} }}
+                if = {{
+                    limit = {{ NOT = {{ exists = event_target:sh228_{ethic} }} }}
+                    save_event_target_as = sh228_{ethic}
                 }}
-                save_event_target_as = sh228_{ethic}
             }}"""
 
     def both(body):
@@ -38,12 +51,13 @@ def scripts() -> dict[str, str]:
     # Enter the peer's scope from each actor, matching the production PREV.
     live = 'root = { sh200_contest = { DAYS = 0 } }'
     reject = 'NOT = { '+live+' }'
-    clean = both(empty+' '+reject)
+    clean = both(empty('root')+' '+reject)
     seed = both(' '.join('set_timed_country_flag = { flag = '+f+'@root days = 3 }' for f in flags))
     remove = both(' '.join('remove_country_flag = '+f+'@root' for f in flags))
     # Read the two exact flags back using the production dynamic scope.
-    ready = both(equivalent+' root = { prev = { '+' '.join(
-        'timed_flag_days_left = { flag = '+f+'@prev value > 0 }' for f in flags)+' } }')
+    ready = both(equivalent('root')+' root = { prev = { '+' '.join(
+        'has_country_flag = '+f+'@prev timed_flag_days_left = { flag = '+f+'@prev value > 0 } '
+        'timed_flag_days_left = { flag = '+f+'@prev value < 4 }' for f in flags)+' } }')
     stale = both('NOT = { root = { sh200_contest = { DAYS = 4 } } }')
 
     return {
@@ -66,15 +80,40 @@ country_event = {{
     id = shpersona228.2
     hide_window = yes
     is_triggered_only = yes
-    trigger = {{ is_multiplayer = no is_ironman = no years_passed < 1 }}
+    trigger = {{ {session} }}
+    immediate = {{
+        every_country = {{
+            limit = {{ {peer} NOT = {{ is_same_value = root }} }}
+            if = {{
+                limit = {{
+                    NOT = {{ exists = event_target:sh228_persona_peer }}
+                    any_country = {{ {eligible(*actors, 'prev', 'root')} }}
+                    any_country = {{ {eligible(*reversed(actors), 'prev', 'root')} }}
+                }}
+                save_event_target_as = sh228_persona_peer
+            }}
+        }}
+        if = {{
+            limit = {{ exists = event_target:sh228_persona_peer }}
+            event_target:sh228_persona_peer = {{
+                country_event = {{ id = shpersona228.3 scopes = {{ from = root }} }}
+            }}
+        }}
+        else = {{ log = "SIHAI228 PERSONA skip no_private_roster_or_peer" }}
+    }}
+}}
+
+country_event = {{
+    id = shpersona228.3
+    hide_window = yes
+    is_triggered_only = yes
+    trigger = {{ {session} }}
     immediate = {{
         log = "SIHAI228 PERSONA begin gate=sh200_contest peer=[Root.GetName]"
         if = {{
             limit = {{
-                any_country = {{
-                    OR = {{ has_country_flag = sh_seen85_tzynn has_country_flag = sh_seen85_glebsig }}
-                }}
-                is_country_type = default is_at_war = no fleet_power > 0
+                exists = from NOT = {{ is_same_value = from }}
+                {peer}
             }}
             {select(*actors)}
             {select(*reversed(actors))}

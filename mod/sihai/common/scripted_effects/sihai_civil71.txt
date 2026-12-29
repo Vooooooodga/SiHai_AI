@@ -256,17 +256,14 @@ sh_c75_review = {
 }
 
 # One pass at the existing site hearing, only for already eligible bids.
-# Each adjacent site may witness more than one colony. Take MAX, never sum.
+# The survey and the vote must use the same controlled frontier, including
+# outposts far from a colony. Repeated approaches to one site are not votes.
 # Quarter points, capped at one ordinary vote. No data survives the ballot.
 sh229_rank = {
-    every_owned_colony = {
+    every_owned_starbase = {
         limit = {
-            is_controlled_by = root is_under_colonization = no
-            exists = solar_system
-            solar_system = {
-                is_owned_by = root exists = starbase
-                starbase = { is_controlled_by = root }
-            }
+            is_controlled_by = root
+            exists = solar_system solar_system = { is_owned_by = root }
         }
         solar_system = {
             every_neighbor_system = {
@@ -302,7 +299,14 @@ sh229_rank = {
                 if = {
                     limit = {
                         sh229_risk_$KIND$ = yes
-                        prev = { starbase = { NOT = { has_starbase_size >= starbase_starport } } }
+                        prev = {
+                            exists = starbase
+                            starbase = { NOT = { has_starbase_size >= starbase_starport } }
+                            any_system_planet = {
+                                is_colony = yes is_owned_by = root is_controlled_by = root
+                                is_under_colonization = no
+                            }
+                        }
                     }
                     root = { set_variable = { which = sh229_cover value = 2 } }
                 }
@@ -345,6 +349,25 @@ sh229_rank = {
                             change_variable = { which = sh229_view value = 1 }
                         }
                     }
+                    # A garrison-minded polity values each existing garrison
+                    # it can free. Never reward a narrow lane just for degree.
+                    if = {
+                        limit = {
+                            OR = {
+                                has_valid_civic = civic_inwards_perfection
+                                has_valid_civic = civic_sovereign_guardianship
+                                has_valid_civic = civic_citizen_service
+                            }
+                        }
+                        if = {
+                            limit = { check_variable = { which = sh229_posts value < 0 } }
+                            change_variable = { which = sh229_view value = 1 }
+                        }
+                        else_if = {
+                            limit = { check_variable = { which = sh229_posts value > 0 } }
+                            subtract_variable = { which = sh229_view value = 1 }
+                        }
+                    }
                     # Bias affects unknowns only. A recent loss cancels
                     # optimism. A democratic review still prices missing proof.
                     if = {
@@ -369,6 +392,7 @@ sh229_rank = {
                     if = {
                         limit = { OR = { NOT = { is_variable_set = sh229_self } check_variable = { which = sh229_view value > sh229_self } } }
                         set_variable = { which = sh229_self value = sh229_view }
+                        prev = { save_event_target_as = sh230_$KIND$ }
                         log = "SIHAI229 SITE $KIND$ \\[Root.sh229_edges] \\[Root.sh229_posts] \\[Root.sh229_cover] \\[Root.sh229_doubt] \\[Root.sh229_raw] \\[Root.sh229_view] / \\[Root.GetName]"
                     }
                 }
@@ -445,6 +469,10 @@ sh_c71_sites = {
         if = { limit = { has_country_flag = sh_c71_inward } subtract_variable = { which = sh_c71_cost value = 2 } }
         if = { limit = { has_country_flag = sh_settle_unclear_outpost } subtract_variable = { which = sh_c71_cost value = 2 } }
         sh229_rank = { KIND = post }
+        if = {
+            limit = { is_variable_set = sh229_self }
+            set_variable = { which = sh230_post_score value = sh229_self }
+        }
         sh_c71_submit = { ID = 2 DRAW = ticket39_b }
     }
     if = {
@@ -524,6 +552,15 @@ sh_c71_sites = {
     if = {
         limit = { NOT = { check_variable = { which = sh229_flat value = sh_c71_pick } } }
         log = "SIHAI229 PERSONA \\[Root.sh229_flat] -> \\[Root.sh_c71_pick] / \\[Root.GetName]"
+    }
+    # Pass only the change in the best available bid, not the winning
+    # site's entire score. A close alternative softens a bad route.
+    if = {
+        limit = { OR = { exists = event_target:sh230_post exists = event_target:sh230_claim } }
+        set_variable = { which = sh230_neutral value = sh229_neutral }
+        subtract_variable = { which = sh230_neutral value = sh229_best }
+        set_variable = { which = sh230_delta value = sh_c71_best }
+        subtract_variable = { which = sh230_delta value = sh229_best }
     }
     clear_variable = sh229_neutral
     clear_variable = sh229_flat
@@ -850,9 +887,25 @@ sh_c71_regular = {
             sh_c71_identity = { AXIS = exchange DRAW = ticket39_d KIND = pact EXTERNAL = yes }
         }
     }
+    # Hold this hearing's project, context, costs and draws fixed. Compare
+    # only the incremental frontier margin. No floor bypass or second order.
+    if = {
+        limit = { is_variable_set = sh230_delta check_variable = { which = sh_c71_edge value > 99999 } }
+        sh_c71_compare = yes
+        set_variable = { which = sh230_before value = sh_c71_pick }
+        change_variable = { which = sh_c71_edge value = sh230_neutral }
+        sh_c71_compare = yes
+        set_variable = { which = sh230_flat value = sh_c71_pick }
+        subtract_variable = { which = sh_c71_edge value = sh230_neutral }
+        change_variable = { which = sh_c71_edge value = sh230_delta }
+    }
     sh_c71_compare = yes
     set_variable = { which = sh_c71_choice value = sh_c71_pick }
     # Would the unresolved report actually change our preferred action?
+    if = {
+        limit = { is_variable_set = sh230_before }
+        log = "SIHAI230 AXIS \\[This.sh230_before] \\[This.sh230_flat] \\[This.sh_c71_choice] \\[This.sh230_neutral] \\[This.sh230_delta] / \\[This.GetName]"
+    }
     # Compare the two outlooks over the exact same eligible set and draws.
     if = {
         limit = {
@@ -951,6 +1004,11 @@ sh_civil71_plan = {
 }
 
 sh_c71_release = {
+    clear_variable = sh230_post_score
+    clear_variable = sh230_delta
+    clear_variable = sh230_neutral
+    clear_variable = sh230_before
+    clear_variable = sh230_flat
     remove_country_flag = sh_c75_settle
     remove_country_flag = sh_c75_refit
     remove_country_flag = sh_c75_review_claim

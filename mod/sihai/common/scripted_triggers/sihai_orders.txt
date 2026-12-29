@@ -315,7 +315,7 @@ sh_jobs50_farmer = {
 sh_jobs50_foundry = {
     has_country_flag = sh_aim31_edge
     country_uses_bio_ships = no
-    has_resource = { type = alloys amount < 450 }
+    sh230_alloy_gap = yes
     sh_jobs50_room = yes
     sh_treasury = yes
     sh_prep48_inputs = yes

@@ -46,18 +46,18 @@ def mobilize_sites(mod):
 
 
 def _has_early_floor(start):
-    return any(f'SIHAI COLLECTION 1.1.0 RC{rc}"' in start for rc in (35, 36))
+    return any(f'SIHAI COLLECTION 1.1.0 RC{rc}"' in start for rc in (35, 36, 37))
 
 
 def reserve_sites(mod):
     # Six predicates across seven rows. Food has two additive ship budgets.
     start = (mod/'events/sihai_start.txt').read_text(encoding='utf-8-sig')
-    if not any('SIHAI COLLECTION 1.1.0 RC'+rc+'"' in start for rc in ('28','29','30','31','32','33','34','35','36')):
+    if not any('SIHAI COLLECTION 1.1.0 RC'+rc+'"' in start for rc in ('28','29','30','31','32','33','34','35','36','37')):
         return {}
     from prepare_reserve166 import INPUTS, reserve_targets, push_weight
     current = _has_early_floor(start)
     targets = {'alloy': 150, 'food': 225, 'mineral': 225}
-    if any('SIHAI COLLECTION 1.1.0 RC'+rc+'"' in start for rc in ('29','30','31','32','33','34','35','36')):
+    if any('SIHAI COLLECTION 1.1.0 RC'+rc+'"' in start for rc in ('29','30','31','32','33','34','35','36','37')):
         core = (mod/'common/scripted_triggers/sihai_reserve166.txt').read_text(encoding='utf-8-sig')
         if 'has_country_flag=sh166_deadline' in ''.join(block(core, 'sh166_save_live').split()):
             targets = reserve_targets(core)
@@ -206,7 +206,31 @@ def expansion_sites(text, life):
     return sites
 
 
+def post_sites(mod):
+    from prepare_reserve166 import POST_FACTORS, post_modifier
+    if 'SIHAI COLLECTION 1.1.0 RC37"' not in read(mod,'events/sihai_start.txt'):
+        return {}
+    # Distinguish a visit during the preference window from actually
+    # satisfying the weight. Both witnesses are confined to this row.
+    replacements = {}
+    for stance in POST_FACTORS:
+        marker = post_modifier(stance)
+        fields = ' '.join('[This.sh_trace44_'+c+']' for c in 'abcd')
+        live = 'has_country_flag = sh230_'+stance
+        need(marker.count(live)==1, 'Review the expansion window before instrumenting it')
+        def trace(event):
+            return ' OR = { log = "SIHAI230 '+event+' '+stance+' '+fields+' / [This.GetName]" always = yes }'
+        replacements[marker] = observed(marker.replace(live,live+trace('VISIT'),1),trace('READ'))
+    return replacements
+
+
 def check_sites(mod):
+    from prepare_reserve166 import POST_ROW
+    posts = post_sites(mod)
+    if posts:
+        starbases = block(read(mod,'common/ai_budget/01_alloys_budget.txt'),POST_ROW)
+        need(all(block(starbases,'weight').count(probe)==1 for probe in posts.values()),
+             'Missing or misplaced expansion budget reader')
     reserve=reserve_sites(mod)
     retries=retry_sites(mod, reserve)
     fronts=front_sites(mod, reserve)
@@ -227,6 +251,8 @@ def check_sites(mod):
     refs=Counter()
     for path in mod.rglob('*.txt'):
         raw=path.read_bytes()
+        need(raw.count(b'SIHAI230 READ ') == (len(posts) if path == mod/'common/ai_budget/01_alloys_budget.txt' else 0),
+             'Expansion evidence belongs only to the starbase expansion row')
         if b'SIHAI223 READ ' in raw:
             from prepare_reserve166 import EARLY_FLOOR, NORMAL_FLOOR
             need(path == mod/'common/ai_budget/01_alloys_budget.txt' and raw.count(b'SIHAI223 READ ')==1,
@@ -324,6 +350,9 @@ def instrument(mod):
         path=common/'ai_budget'/(leaf+'.txt')
         text=path.read_text(encoding='utf-8')
         if material == 'alloys' and leaf in reserve:
+            for marker,probe in post_sites(mod).items():
+                need(text.count(marker)==1, 'Review starbase expansion bias')
+                text=text.replace(marker,probe,1)
             from prepare_reserve166 import EARLY_FLOOR
             if EARLY_FLOOR in text:
                 text=insert(text,EARLY_FLOOR,'floor',(('sh166_push',180),),prefix='SIHAI223')

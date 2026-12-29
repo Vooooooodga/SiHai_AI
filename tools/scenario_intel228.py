@@ -11,6 +11,7 @@ _A = 'event_target:sh228_intel_actor'
 _B = 'event_target:sh228_intel_peer'
 _C = 'event_target:sh228_intel_other'
 _GUARD = 'is_multiplayer = no is_ironman = no'
+_SESSION = _GUARD + ' years_passed < 1 has_global_flag = sh228_trial'
 _FLEET = 'sh130_pause_fleet'
 _PACTS = 'sh130_pause_treaties'
 _GAP = 'sh_trend_fleet_gap'
@@ -53,11 +54,12 @@ def _checks(clean):
         _expect('initial', _against(_B, opened), _against(_C, opened)),
         # Treaty follow-up alone must not occupy the fleet inquiry window.
         _put(_B, _PACTS, 540),
-        _expect('different_question', _against(_B, f'has_country_flag = {_PACTS}@prev '+opened)),
+        _expect('different_question', _against(_B, f'has_country_flag = {_PACTS}@prev '
+                f'timed_flag_days_left = {{ flag = {_PACTS}@prev value > 384 }} '+opened)),
         _put(_B, _FLEET, 540),
         _expect('same_target_only',
                 _against(_B, f'has_country_flag = {_FLEET}@prev sh189_window = no'),
-                _against(_C, opened)),
+                _against(_C, clean+' '+opened)),
         _remove(_B, _FLEET),
         _put(_B, _FLEET, 120),
         _expect('short_hold', _against(_B, f'has_country_flag = {_FLEET}@prev '+opened)),
@@ -69,8 +71,12 @@ def _checks(clean):
         _put(_B, 'sh_defend', 359),
         _put(_B, 'sh143_navy', 240),
         _put(_C, _GAP, 120),
-        _expect('no_cross_peer', _against(_C, f'has_country_flag = {_GAP}@prev'),
-                _against(_B, absent)),
+        _expect('no_cross_peer',
+                _against(_C, f'has_country_flag = {_GAP}@prev '
+                         f'timed_flag_days_left = {{ flag = {_GAP}@prev value > 30 }} '+absent),
+                _against(_B, 'timed_flag_days_left = { flag = sh_defend@prev value > 30 } '
+                         'timed_flag_days_left = { flag = sh143_navy@prev value > 30 } '
+                         f'NOT = {{ has_country_flag = {_GAP}@prev }} '+absent)),
         _put(_B, _GAP, 120),
         _expect('same_peer', _against(_B, dated)),
         _remove(_B, _GAP),
@@ -90,6 +96,11 @@ def _checks(clean):
 def scripts() -> dict[str, str]:
     clean = 'NOR = { '+' '.join('has_country_flag = '+flag+'@prev'
                                 for flag in _INPUTS+_EXCLUDE)+' }'
+    # Both iterators enter a potential peer directly from the actor. Skip
+    # an actor with too few empty pairs instead of borrowing a live record.
+    candidate = f'''sh_028_active = yes
+                        NOR = {{ is_same_value = root is_same_value = prev }}
+                        prev = {{ {clean} }}'''
     # Use the same new-game human hook as sihaiwater.221. The original
     # country can be AI-controlled by day 45 after switching to observe.
     events = f'''namespace = sihaiscenariointel228
@@ -106,12 +117,15 @@ country_event = {{
     id = sihaiscenariointel228.2
     hide_window = yes
     is_triggered_only = yes
-    trigger = {{ {_GUARD} }}
+    trigger = {{ {_SESSION} }}
     immediate = {{
         every_country = {{
             limit = {{ sh_028_active = yes NOT = {{ is_same_value = root }} }}
             if = {{
-                limit = {{ NOT = {{ exists = {_A} }} }}
+                limit = {{
+                    NOT = {{ exists = {_A} }}
+                    count_country = {{ count >= 2 limit = {{ {candidate} }} }}
+                }}
                 save_event_target_as = sh228_intel_actor
             }}
         }}
@@ -119,11 +133,7 @@ country_event = {{
             limit = {{ exists = {_A} }}
             {_A} = {{
                 every_country = {{
-                    limit = {{
-                        sh_028_active = yes
-                        NOR = {{ is_same_value = root is_same_value = {_A} }}
-                        {_A} = {{ {clean} }}
-                    }}
+                    limit = {{ {candidate} }}
                     if = {{
                         limit = {{ NOT = {{ exists = {_B} }} }}
                         save_event_target_as = sh228_intel_peer
@@ -136,7 +146,12 @@ country_event = {{
             }}
         }}
         if = {{
-            limit = {{ exists = {_A} exists = {_B} exists = {_C} }}
+            limit = {{
+                exists = {_A} exists = {_B} exists = {_C}
+                {_B} = {{ NOT = {{ is_same_value = {_C} }} }}
+                {_against(_B, clean)}
+                {_against(_C, clean)}
+            }}
             log = "SIHAI228 INTEL begin [{_A}.GetName] / [{_B}.GetName] / [{_C}.GetName]"
 {indent(_checks(clean), '            ')}
             log = "SIHAI228 INTEL end"

@@ -24,6 +24,36 @@ EARLY_GATE = ('has_country_flag = sh166_push years_passed < 33 '
 EARLY_FLOOR = 'modifier = { factor = 33 '+EARLY_GATE+' }'
 NORMAL_FLOOR = 'modifier = { factor = trigger:years_passed NAND = { '+EARLY_GATE+' } }'
 
+# The expansion row has its own native potential. No extra pool and no
+# replacement of installation, fleet, colony or frontier defence budgets.
+POST_ROW = 'alloys_expenditure_starbases_expand'
+POST_FACTORS = {'advance': '1.25', 'caution': '0.8'}
+
+
+def post_modifier(stance):
+    return ('modifier = { factor = '+POST_FACTORS[stance]+' has_country_flag = sh230_'+stance+
+            ' has_global_flag = sh_runtime40_ready is_ai = yes is_same_value = root '
+            'has_country_flag = sh_stellar79 stellarai_managed_empire = yes '
+            'is_at_war = no country_uses_bio_ships = no '
+            'has_country_flag = sh_site63_guide_post has_country_flag = sh_aim31_edge '
+            'has_country_flag = sh_chart28_lead has_country_flag = sh_chart28_route '
+            'has_country_flag = sh_mode30_valid check_variable = { which = sh_mode30 value = 0 } '
+            'NOR = { has_country_flag = sh166_push has_country_flag = sh166_save '
+            'has_country_flag = sh_military_call has_country_flag = sh_defend '
+            'has_country_flag = sh_course48_stalled has_country_flag = sh_stage48_recover } '
+            'sh_settle_outpost_cost = yes stellarai_energy_critical = no stellarai_economic_crisis = no }')
+
+
+def _post(entry):
+    weight = block(entry, 'weight')
+    need(compact(entry).startswith(POST_ROW+'={resource=alloystype=expenditurecategory=starbases')
+         and 'has_ai_expansion_plan=yes' in compact(block(entry, 'potential'))
+         and compact(weight) == 'weight={weight=0.2modifier={factor=0.5country_uses_bio_ships=yes}}'
+         and compact(block(entry, 'desired_min')) == 'desired_min={base=150}',
+         'Review the existing expansion row and station minimum')
+    additions = ''.join('\n\t\t'+post_modifier(key) for key in POST_FACTORS)
+    return entry.replace(weight, weight[:-1].rstrip()+additions+'\n\t}', 1)
+
 
 def push_weight(navy):
     # Stellar already prioritises peaceful rearmament on this row. Avoid
@@ -354,11 +384,12 @@ def prepare(base, game):
     for leaf, resource, navy, active, weight in INPUTS:
         amount = targets[navy]
         rules += _rules(navy, 'save') + _rules(navy, 'push')
+        extra = ((POST_ROW, _post),) if resource == 'alloys' else ()
         stage('common/ai_budget/'+leaf+'.txt', (
             (resource+'_expenditure_buffer',
              lambda old: _buffer(old, resource, navy, active, weight, amount)),
             (resource+'_expenditure_ships', lambda old: _ships(old, navy)),
-        ))
+        ) + extra)
     stage('common/ai_budget/stellarai_strategy_budgets.txt', (
         ('stellarai_food_routine_ships', lambda old: _ships(old, 'food', routine=True)),
     ))

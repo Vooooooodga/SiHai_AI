@@ -80,6 +80,8 @@ def prepare(game, source, dest):
     trace_quantity_targets(dest/mod)
     trace_transfers(dest/mod)
     trace_transitions(dest/mod)
+    age = dest/mod/'common/scripted_effects/pre_ftl_scripted_effects.txt'
+    age.write_text(trace_machine_age(game, age.read_text(encoding='utf-8')), encoding='utf-8')
     trace_solarpunk(dest/mod)
     from observe_birth163 import instrument as observe_birth
     observe_birth(dest/mod)
@@ -92,12 +94,51 @@ def prepare(game, source, dest):
     (dest/'dlc_load.json').write_text('{"disabled_dlcs":[],"enabled_mods":["mod/sihai_collection_462.mod"]}\n',encoding='utf-8')
     print('Observer setup only. Check actual roster on start. No event outcome forced.')
 
+def trace_machine_age(game, source):
+    """Observe the non-gestalt draw itself. Identical snapshots do not prove failure."""
+    import re
+    from prepare_dpe46 import read
+    age = block(source, 'set_pre_ftl_age_effect')
+    ordinary = block(age, r'^\t\tif')
+    machine = block(ordinary, 'machine_age')
+    draw = block(machine, 'change_government')
+    civics = ('civic_increasing_urbanization', 'civic_atmospheric_pollution')
+    need(compact(ordinary).startswith('if={limit={is_gestalt=no}switch={trigger=has_country_flag')
+         and compact(draw) == 'change_government={authority=randomcivics={civic='+civics[0]+'civic='+civics[1]+'}}'
+         and 'SIHAI163 PREFTL' not in source, 'Review the machine-age authority draw')
+    ethics = re.findall(r'(?m)^(ethic_\w+)\s*=\s*\{', masked(read(game, 'common/ethics/00_ethics.txt')))
+    authorities = re.findall(r'(?m)^(auth_\w+)\s*=\s*\{',
+                             masked(read(game, 'common/governments/authorities/00_authorities.txt')))
+    need(len(ethics) == 25 and len(authorities) == 8, 'Review 4.6.2 government inputs')
+
+    def snapshot(phase):
+        def log(label):
+            return f'log = "SIHAI163 PREFTL machine_age {phase} {label} country=[This.GetName]"'
+        rows = ['if = { limit = { is_multiplayer = no is_country_type = primitive }',
+                log('origin=[This.GetOriginName]'), 'switch = { trigger = has_authority']
+        rows.extend(key+' = { '+log(key)+' }' for key in authorities + ['default'])
+        rows.append('}')
+        if phase == 'before':
+            rows.extend('if = { limit = { has_ethic = '+key+' } '+log(key)+' }' for key in ethics)
+        for key in civics:
+            rows.extend(('if = { limit = { has_valid_civic = '+key+' } '+log(key+' valid')+' }',
+                         'else_if = { limit = { has_invalid_civic = '+key+' } '+log(key+' invalid')+' }',
+                         'else_if = { limit = { has_civic = '+key+' } '+log(key+' unconfirmed')+' }',
+                         'else = { '+log(key+' absent')+' }'))
+        # Preserve country localization through scripted-effect expansion.
+        return ('\n'.join('\t'*5+line for line in rows+['}'])).replace('[', r'\\[')
+
+    traced = snapshot('before')+'\n'+draw+'\n'+snapshot('after')
+    need(traced.count('{') == traced.count('}'), 'Unbalanced machine-age trace')
+    return source.replace(age, age.replace(machine, machine.replace(draw, traced, 1), 1), 1)
+
+
 def trace_solarpunk(mod):
     """Check the specific transition and its outcome without choosing a personality."""
     from prepare_eed80 import event_spans
     path=mod/'events/first_contact_dlc_events.txt'
     text=path.read_text(encoding='utf-8-sig')
-    if 'SIHAI COLLECTION 1.1.0 RC36"' not in (mod/'events/sihai_start.txt').read_text(encoding='utf-8-sig'):
+    if 'SIHAI COLLECTION 1.1.0 RC37"' not in (mod/'events/sihai_start.txt').read_text(encoding='utf-8-sig'):
         return
     [(a,b)]=[(a,b) for k,t,a,b in event_spans(text) if k=='fircon.5045']
     body=text[a:b]
@@ -1300,5 +1341,10 @@ if __name__=='__main__':
     parser=ArgumentParser(description=__doc__)
     for arg in ('game','source','dest'):
         parser.add_argument(arg,type=Path)
+    parser.add_argument('--frontier-learning',action='store_true',
+                        help='Isolated local frontier experiment. Changes scoring in this copy only.')
     args=parser.parse_args()
     prepare(args.game,args.source,args.dest)
+    if args.frontier_learning:
+        from frontier231 import stage
+        stage(args.dest/'mod/sihai_collection_462')

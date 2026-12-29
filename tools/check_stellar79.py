@@ -962,13 +962,17 @@ def check_naval_inputs(entries, layers):
     lab=('AND = { has_country_flag = sh_aim31_lab country_uses_consumer_goods = yes '
          'OR = { has_resource = { type = consumer_goods amount < 300 } '
          'resource_income_compare = { resource = consumer_goods value < 0 } } }')
+    contains(one(plan, 'sh230_alloy_gap'), 'has_resource = { type = alloys amount <= 450 }',
+             'has_country_flag = sh_site63_guide_post', 'has_country_flag = sh_chart28_lead',
+             'has_country_flag = sh_chart28_route','has_resource = { type = alloys amount >= 200 }')
+    civil_stock = 'NAND = { OR = { stellarai_alloy_navy = no sh230_alloy_gap = no } '+' '.join(ready[1:])+' }'
     need(compact(one(plan,'sh_course48_short')) ==
          'OR = { NOT = { sh_treasury = yes } sh_risk46 = { MONTHS = 12 } '+lab+
-         ' AND = { has_country_flag = sh_aim31_edge NAND = { '+' '.join(ready)+' } } }'
+         ' AND = { has_country_flag = sh_aim31_edge '+civil_stock+' } }'
          and compact(one(plan,'sh_route50_pause')) ==
          'has_country_flag = sh_stage48_execute OR = { AND = { has_country_flag = sh_aim31_edge '
          'OR = { has_country_flag = sh_mask45_low has_country_flag = sh_mask45_surge '
-         'sh_w98_stock = no '+' '.join(overdue)+' } } '+lab+' }',
+         +civil_stock+' '+' '.join(overdue)+' } } '+lab+' }',
          'Check frontier preparation and interruption against the actual ship inputs')
 
 

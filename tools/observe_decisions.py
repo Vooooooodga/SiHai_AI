@@ -1,5 +1,58 @@
 """Log unresolved plans and the wartime exit margin inside the observer only."""
-from prepare_dpe46 import need, read
+from textwrap import indent
+
+from prepare_dpe46 import block, compact, need, read
+
+
+def _post_snapshot(stage, ticket, short):
+    # WINDOW has exactly one primary reason per review. A mineral route can
+    # expire while the treasury or a ship input is still short. Record those
+    # facts independently, including on the annual reading before any wait.
+    old_alloy = 'has_resource = { type = alloys amount <= 450 }'
+    alloy = 'sh230_alloy_gap = yes' if 'sh230_alloy_gap=no' in short else old_alloy
+    materials = (
+        ('material_alloys', 'stellarai_alloy_navy = yes '+alloy),
+        ('material_food', 'stellarai_food_navy = yes has_resource = { type = food amount <= 650 }'),
+        ('material_minerals', 'stellarai_mineral_navy = yes has_resource = { type = minerals amount <= 650 }'),
+    )
+    need(all(compact(c.replace(' = yes', ' = no').replace(' <= ', ' > ')) in short for _,c in materials),
+         'Review frontier material checks')
+    post_checks = (
+        ('treasury', 'sh_treasury = no'),
+        ('risk', 'sh_risk46 = { MONTHS = 12 }'),
+        ('risk24', 'is_difficulty > 3 NOT = { sh_risk46 = { MONTHS = 12 } } sh_risk46 = { MONTHS = 24 }'),
+        *materials,
+        ('route_lost', 'NOT = { has_country_flag = sh_chart28_route }'),
+        ('lead_lost', 'NOT = { has_country_flag = sh_chart28_lead }'),
+        ('lead_short', 'has_country_flag = sh_chart28_lead NOT = { timed_flag_days_left = { flag = sh_chart28_lead value > 125 } }'),
+        ('cost_lost', 'sh_settle_outpost_cost = no'),
+        ('post_closed', 'sh_site63_post_open = no'),
+        ('no_scout', 'NOT = { has_country_flag = sh_scout }'),
+        ('no_asset_plan', 'sh_asset_plan = no'),
+        ('reserve', 'sh_route50_pause = yes'),
+    )
+    if alloy != old_alloy:
+        post_checks += (
+            ('below_200', 'sh166_alloy = yes has_resource = { type = alloys amount < 200 }'),
+            ('through_450_clear', 'stellarai_alloy_navy = yes '+old_alloy+' sh230_alloy_gap = no'),
+            # Only snapshots, not a witness to the economic AI visiting a row.
+            ('has_colony_plan', 'ai_colonize_plans > 0'),
+            ('threat_50', 'highest_threat >= 50'),
+            ('budget_crisis', 'OR = { stellarai_energy_critical = yes stellarai_economic_crisis = yes }'),
+            ('budget_priority', 'OR = { has_country_flag = sh166_push has_country_flag = sh166_save '
+             'has_country_flag = sh_military_call has_country_flag = sh_defend '
+             'has_country_flag = sh_course48_stalled has_country_flag = sh_stage48_recover }'),
+            ('outside_civil', 'NAND = { has_country_flag = sh_mode30_valid check_variable = { which = sh_mode30 value = 0 } }'),
+        )
+
+    def log(reason):
+        return f'log = "SIHAI230 POST {stage} {reason} {ticket}"'
+    body = ['if = {', '    limit = { has_country_flag = sh_trace44_live has_country_flag = sh_advice39_edge '
+            'has_country_flag = sh_aim31_edge has_country_flag = sh_site63_guide_post }',
+            '    if = { limit = { sh_course48_short = yes } '+log('short')+' }',
+            '    else = { '+log('not_short')+' }']
+    body.extend('    if = { limit = { '+check+' } '+log(reason)+' }' for reason, check in post_checks)
+    return '\n'.join(body+['}', ''])
 
 
 def instrument(mod):
@@ -12,7 +65,7 @@ def instrument(mod):
     plan = 'events/sihai_plan.txt'
     mode = 'common/scripted_effects/sihai_national71.txt'
     sources = {key: read(mod, key) for key in (start, pulse, plan, mode)}
-    need(not any('SIHAI147 WINDOW ' in s or 'SIHAI147 BAND ' in s
+    need(not any('SIHAI230 POST ' in s.replace('SIHAI230 POST close expired ', '') or 'SIHAI147 WINDOW ' in s or 'SIHAI147 BAND ' in s
                  or 'SIHAI147 OBS ' in s for s in sources.values()), 'Decision traces already present')
 
     def insert(key, site, extra, before=False, count=1):
@@ -24,6 +77,14 @@ def instrument(mod):
     ticket = ' '.join('[This.sh_trace44_'+c+']' for c in 'abcd')
     def note(reason):
         return 'log = "SIHAI147 WINDOW '+reason+' '+ticket+'"'
+
+    short = compact(block(read(mod, 'common/scripted_triggers/sihai_plan.txt'), 'sh_course48_short'))
+    insert(plan, '        if = { limit = { has_country_flag = sh_trace44_live } log = "SIHAI44 STEP annual '+ticket+'" }\n',
+           indent(_post_snapshot('open', ticket, short), ' '*8))
+    # A successful resume consumes the wait before the pulse snapshot.
+    # Observe .554 before it tests the original vote, including expired bids.
+    insert(plan, '    immediate = {\n        remove_country_flag = sh_review47_pending\n',
+           indent(_post_snapshot('review', ticket, short), ' '*8))
 
     # A ruler election or succession can clear the wait before its next review.
     for tag, suffix in [('election', '        if = {\n            limit = { has_country_flag = sh_n71_hearing }'),
@@ -59,12 +120,13 @@ def instrument(mod):
         limit = 'has_country_flag = sh_input74_wait has_country_flag = sh_trace44_live'
         if final:
             limit += ' sh_input148_last_month = yes'
-        indent = ' ' * (16 if final else 20)
+        padding = ' ' * (16 if final else 20)
         body = ['if = {', '    limit = { '+limit+' }']
         for i,(tag,check) in enumerate(conditions):
             body.append('    '+('else_' if i else '')+'if = { limit = { '+check+' } '+note(prefix+tag)+' }')
-        body += ['    else = { '+note(prefix+'unknown')+' }', '}']
-        return ''.join(indent+line+'\n' for line in body)
+        body += ['    else = { '+note(prefix+'unknown')+' }',
+                 indent(_post_snapshot('last' if final else 'check', ticket, short).rstrip(), ' '*4), '}']
+        return indent('\n'.join(body)+'\n', padding)
 
     insert(pulse, '                if = {\n                    limit = { NOT = { has_country_flag = sh_d35_review_wait } }\n',
            snapshot(True), before=True)

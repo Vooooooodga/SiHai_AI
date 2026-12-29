@@ -13,7 +13,7 @@ fieldset input{width:auto}label{cursor:pointer}legend{font-weight:600} .score{fo
 <h1>多守一条线，能否换来更短的边界？</h1>
 <p>同一个起点 H，三个扩张名额，所有资源价值相同。拖动进度，比较两种顺序。每条橙色虚线都是一条从己方通向外部的航道。</p>
 <div class="flex"><label for="step">已新增 <output id="count"></output> 个星系</label><input id="step" type="range" min="0" max="3" value="3" step="1"><button id="next">回到开局</button></div>
-<div class="grid" aria-live="polite">
+<div class="grid" id="routes" aria-live="polite">
 <article><div class="flex"><h2>甲　先走窄道</h2><span class="stat"></span></div><svg viewBox="0 0 355 178" role="img"></svg><b class="route"></b><p class="note"></p></article>
 <article><div class="flex"><h2>乙　先拿岔口</h2><span class="stat"></span></div><svg viewBox="0 0 355 178" role="img"></svg><b class="route"></b><p class="note"></p></article>
 </div>
@@ -41,7 +41,29 @@ fieldset input{width:auto}label{cursor:pointer}legend{font-weight:600} .score{fo
 <article><h2>军国 · 帝制 · 民族主义热忱</h2><small>进取，对未知风险估计偏低</small><div class="score" id="a"></div><p id="explainA"></p></article>
 <article><h2>排外 · 民主 · 无相关扩张理念</h2><small>谨慎，要求更多证据</small><div class="score" id="b"></div><p id="explainB"></p></article>
 </div>
-<p>数字为 RC36 局部修正，单位是边疆提案分。每项最多加减 1 分。图中只计算这一项，不显示原评分、同分抽签、其他候选、实际订单或预期胜率。</p>
+<p>每项最多加减 1 分。上例是针对邻国的宣称评估，不能用它调整前哨预算。</p>
+</section>
+<section>
+<h2>如果这里是一处无主矿区呢？</h2>
+<p>切换航道条件，观察同一个机会在两国眼里有多大差别。假定矿区已勘探、邻接己方，所在国已获边疆授权且预算条件满足。这里没有殖民地受袭。国家已有的其他目标、库存和游戏订单均保持不变。</p>
+<fieldset><legend>候选矿区周围的航道</legend>
+<label><input type="radio" name="shape" id="pass" checked> 走廊 · 1 内 1 外</label>
+<label><input type="radio" name="shape" id="hub"> 枢纽 · 3 内 3 外</label>
+<label><input type="radio" name="shape" id="fork"> 岔口 · 1 内 2 外</label>
+<label><input type="checkbox" id="other"> 己方邻点各有其他外连</label>
+<label><input type="checkbox" id="blind"> 看不清所有出口</label>
+</fieldset>
+<fieldset><legend>只改变一个维度</legend>
+<label><input type="checkbox" id="explorer" checked> 甲有探索类理念</label>
+<label><input type="checkbox" id="guard" checked> 乙有守备类理念</label>
+<label><input type="checkbox" id="recent"> 甲刚经历战败</label>
+</fieldset>
+<p id="metrics" aria-live="polite"></p>
+<div class="grid" aria-live="polite">
+<article><h2>甲　进取 · 非民主制</h2><small>无排外或和平思潮</small><div class="score" id="first"></div><p id="rateA"></p></article>
+<article><h2>乙　谨慎 · 民主制</h2><small>排外思潮</small><div class="score" id="second"></div><p id="rateB"></p></article>
+</div>
+<p>RC37 只调整原有扩张星堡的合金权重，最多 90 天。0.20 是这条预算的相对权重，不能解读为合金占比或建成概率。战争、动员或路线失效都会使偏好失效。</p>
 <small>研究用途 · 原始数据与分析方法见文末链接。图形和算式均可离线使用。</small>
 </section>
 <footer>只比较边界航道数。没有纳入对手、产能、旅行时间或战争胜负。<a href="https://github.com/Vooooooodga/SiHai_AI/blob/main/research/FRONTIER-CUT.zh.md">方法与文献</a></footer>
@@ -56,7 +78,7 @@ const notes=[
 const slider=document.querySelector('#step'), next=document.querySelector('#next');
 function draw(){
  const n=Number(slider.value);document.querySelector('#count').value=n;next.textContent=n===3?'回到开局':'下一步';
- document.querySelectorAll('article').forEach((el,i)=>{
+ document.querySelectorAll('#routes article').forEach((el,i)=>{
   const route=plans[i].slice(0,n+1), svg=el.querySelector('svg');
   let html='', count=0, sites=new Set();
   for(const [a,b] of edges){
@@ -88,6 +110,16 @@ function show(){
  put('b',score(common-1+riskB));
  put('explainA','民族主义热忱 +1。'+(danger?'军国重视受压殖民地，再加 1。':'没有额外的防御动机。')+(missing?(loss?'战败使进取改为谨慎，减 1。':'进取抵消了未知带来的 1 点扣分。'):'条约已知，进取偏差归零。'));
  put('explainB','新增航道使排外倾向扣 1。'+(missing?'缺少条约情报，谨慎与民主审查各扣 1。':'条约已知，无额外的证据扣分。'));
+ const blind=flag('blind'), inside=flag('hub')?3:1, outside=flag('fork')?2:inside;
+ const lanes=blind?0:outside-inside, posts=blind?0:1-(flag('other')?0:inside);
+ const neutral=-lanes-posts-Number(blind);
+ const a=neutral+Number(lanes>0&&flag('explorer'))+(blind?(flag('recent')?-1:1):0);
+ const b=neutral-Number(lanes>0)-(flag('guard')?Math.sign(posts):0)-2*Number(blind);
+ put('metrics',(blind?'出口不明，暂不使用两项地理分。':'边境航道净增 '+lanes+'，设防点净增 '+posts+'。')+'中性修正 '+score(neutral));
+ for(const [name,rate,value] of [['first','rateA',a],['second','rateB',b]]){
+   put(name,score(value));
+   put(rate,value>0?'提高扩张优先级　0.20 × 1.25 = 0.25':value<0?'降低扩张优先级　0.20 × 0.80 = 0.16':'维持原优先级　0.20');
+ }
 }
 document.querySelectorAll('fieldset input').forEach(x=>x.onchange=show);show();
 </script>

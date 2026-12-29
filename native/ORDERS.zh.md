@@ -1,5 +1,17 @@
 # Mac 原生造舰的接入状态
 
+## RC37
+
+本轮两局均只启用六线程距离矩阵。性格、情报、记忆测试可以单独准备，不再要求启用造舰试验。前哨预算读取与建成来自游戏脚本和自然扩张，不能据此判定 C++ 订单已入队。
+
+### 工程船与军用船坞
+
+现有 `mac_shipbuilding.hpp` 处理国家、设计、船坞、造舰队列和舰体需求。前哨选址需要另一条执行路径。脚本里的 `sh230_post` 只在本次提案内保存星系。引擎预算项接收国家偏好，没有接收工程船和目标星系编号。
+
+本机 4.6.2 arm64 文件包含 `CCountryExpansionCommand`、`CCountryCancelExpansionCommand` 和 `CFleetSetExpansionFlag` 类型名。仅凭名称不能证明它们是普通 AI 的选址入口。在导出的脚本里，`has_ai_expansion_plan` 检查是否有计划，`has_fleet_order` 检查命令类别，`create_starbase` 直接创建星堡。三者都不能证明某艘工程船正在按四海的意图执行一笔正常付费建造。
+
+接管验收需要同一次原生决策中可区分的原首选、四海首选、实际目标和工程船，并核对正式建造、支付和完成。优先检验原评分与四海首选不同的情况。避免额外派第二艘船。详见 [RC37 实测](../research/RC37.zh.md)。
+
 ## RC36 隔离版
 
 [RC35 回执](../research/RC35-mac.json)显示需求从 1 调到 2，待办仍为 0。[下一轮条件](../research/RC36.zh.md)要求原始缺口为 0。仅隔离用的 `--marker-arm control` 保留 0，`--marker-arm treatment` 才允许一次改成 1。玩家包不含试验库，两个条件都未进游戏。

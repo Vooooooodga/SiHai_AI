@@ -20,7 +20,7 @@ def date(day):
     return f'{year}.{month+1:02}.{d+1:02}'
 
 
-def scenario_report(rows):
+def scenario_report(rows, game=None):
     """Procedural checks only. No credit for partial or duplicated traces."""
     scenarios = {
         'PERSONA': 'baseline militarist_accept pacifist_reject insufficient_lifetime cleanup',
@@ -34,6 +34,15 @@ def scenario_report(rows):
     if sum(s == 'SIHAI228 SUITE' for _, s in marks) != 1:
         return ['受控场景标记缺失或重复，不能验收。']
     report = ['开发场景只核对条件与清理，不计为自然行为。']
+    issues = defaultdict(set)
+    if game is not None:
+        errors = game.with_name('error.log')
+        if not game.parent.is_symlink() and not errors.is_symlink() and errors.is_file():
+            with errors.open(encoding='utf-8', errors='replace') as stream:
+                for line in stream:
+                    issue = re.search(r'Undefined event target: (sh228_\w+),.*?events/sihai_scenario_(persona|memory|intel)\.txt line: (\d+)', line)
+                    if issue:
+                        issues[issue[2].upper()].add((issue[1],int(issue[3])))
     for name, labels in scenarios.items():
         prefix = 'SIHAI228 '+name+' '
         trace = [(d, s[len(prefix):]) for d, s in marks if s.startswith(prefix)
@@ -49,7 +58,10 @@ def scenario_report(rows):
                 steps.append(entry.lower())
         failure = next((v for v in steps if v.startswith('fail')), None)
         skipped = next((v for v in steps if v.startswith('skip')), None)
-        if failure:
+        if issues[name]:
+            verdict = '未通过，同局测试事件对象引用失效 ' + '、'.join(
+                f'{key}（第 {n} 行）' for key,n in sorted(issues[name]))
+        elif failure:
             verdict = '未通过 '+failure
         elif skipped:
             verdict = '未覆盖 '+skipped
@@ -433,18 +445,18 @@ def main():
     parser = ArgumentParser(description=__doc__)
     parser.add_argument('log',type=Path)
     parser.add_argument('--design-errors', action='store_true',
-                        help='同时核对该隔离新局同目录的 error.log 与建国观察时间')
+                        help='同时核对该隔离新局同目录的 error.log、受控场景与建国观察时间')
     parser.add_argument('--bid-days',type=int,choices=(120,240),help='按该局实际脚本指定普通谍报提名天数')
     args = parser.parse_args()
     try:
         header,rows,withdrawals = read_campaign(args.log)
         days = args.bid_days
-        if any(re.fullmatch(r'SIHAI COLLECTION 1\.1\.0 RC(?:1[6789]|2[0-9]|3[0123456])',s) for _,s in rows):
+        if any(re.fullmatch(r'SIHAI COLLECTION 1\.1\.0 RC(?:1[6789]|2[0-9]|3[01234567])',s) for _,s in rows):
             if days not in (None,240):
-                raise ValueError('RC16 至 RC36 的普通调查提名期限为 240 天')
+                raise ValueError('RC16 至 RC37 的普通调查提名期限为 240 天')
             days = 240
         print(*header,sep='\n')
-        checks = scenario_report(rows)
+        checks = scenario_report(rows, args.log if args.design_errors else None)
         if checks:
             print('\n受控条件', *checks, sep='\n')
         for title, group in [('决策与执行覆盖', evidence_coverage.report(rows)),

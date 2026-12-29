@@ -1,4 +1,4 @@
-"""Stage an observation or natural-order overlay for a fresh RC36 observer.
+"""Stage an observation or natural-order overlay for a fresh RC37 observer.
 
     python3 -B native/stage_country_order.py FRESH_OBSERVER --out NEW_OVERLAY
 
@@ -546,9 +546,9 @@ def observer_scripts(source):
             "Expected the isolated single-mod profile")
     mod = source / MOD
     start = read(mod, START)
-    require(start.count('log = "SIHAI COLLECTION 1.1.0 RC36"') == 2 and
+    require(start.count('log = "SIHAI COLLECTION 1.1.0 RC37"') == 2 and
             start.count('log = "SIHAI147 OBS ready"') == 2,
-            "Only the RC36 decision observer is supported")
+            "Only the RC37 decision observer is supported")
     check_ship_budgets(mod)
     refit = read(mod, "events/sihai_refit.txt")
     returning = [compact(refit[a:b]) for key, _, a, b in event_spans(refit)
@@ -607,7 +607,7 @@ def observer_scripts(source):
     # event, not merely its revision name or the presence of a log string.
     expected = render_reserve(mod, read(ROOT / "mod/sihai", EVENTS))
     observed = read(mod, EVENTS)
-    require(observed == expected, "Regenerate the RC36 observer with current reserve diagnostics")
+    require(observed == expected, "Regenerate the RC37 observer with current reserve diagnostics")
     return observed, effects, start
 
 
@@ -986,18 +986,42 @@ def stage(source, out, *, muster=False, years=1, strategy_only=None, marker_arm=
     require(muster or years == 1, "Only a muster trial has a decision window")
     require(not strategy_only or muster, "Strategy-only selection requires --muster-once")
     require(muster or marker_arm is None, "A marker arm requires --muster-once")
-    files = (muster_window(scripts[2], scripts[0], run_id, years, strategy_only=strategy_only,
-                           marker_arm="control" if marker_arm is None else marker_arm) if muster
-             else overrides(*scripts, run_id))
+    if muster:
+        files = muster_window(scripts[2], scripts[0], run_id, years, strategy_only=strategy_only,
+                              marker_arm="control" if marker_arm is None else marker_arm)
+    elif scenarios:
+        # Script-only research never installs routine ship permissions.
+        files = {'events/sihai_start.txt': scripts[2]}
+    else:
+        files = overrides(*scripts, run_id)
     if scenarios:
         import scenario_intel228, scenario_persona228, scenario_memory228
         start = 'events/sihai_start.txt'
         anchor = 'log = "SIHAI START 1.1.0 single player"'
         require(files.get(start, '').count(anchor) == 1, "Missing unique scenario header")
-        files[start] = files[start].replace(anchor, anchor+'\n        log = "SIHAI228 SUITE"')
+        resume = 'log = "SIHAI NATIVE RESUME 1.1.0"'
+        require(files[start].count(resume)==1 and 'sh228_trial' not in files[start],
+                "Missing unique load boundary or duplicate scenario suite")
+        files[start] = files[start].replace(
+            anchor, anchor+'\n        log = "SIHAI228 SUITE"'
+            '\n        set_timed_global_flag = { flag = sh228_trial days = 65 }'
+        ).replace(resume, resume+'\n        remove_global_flag = sh228_trial')
         for suite in (scenario_intel228, scenario_persona228, scenario_memory228):
-            for name, body in suite.scripts().items():
+            options = {'muster': muster, 'baseline': not strategy_only} if suite is scenario_persona228 else {}
+            for name, body in suite.scripts(**options).items():
                 require(name not in files and not (source / MOD / name).exists(), "Scenario file collision")
+                # A child called with explicit scopes gets ROOT and FROM.
+                # The parent's saved event targets disappeared on 4.6.2.
+                if name.startswith('events/'):
+                    for tag, previous in (('shmemory228', ('memory_actor','memory_peer')),
+                                          ('shpersona228', ('persona_peer',))):
+                        if 'namespace = '+tag not in body:
+                            continue
+                        parent, boundary, child = body.partition('id = '+tag+'.3\n')
+                        require(boundary and parent.count('id = '+tag+'.3 scopes =')==1
+                                and 'exists = from' in child and 'is_same_value = from' in child
+                                and not any('event_target:sh228_'+p in child for p in previous),
+                                'Recheck explicit player/peer event handoff '+tag)
                 files[name] = body
     # Check the finished overlay, not just the source events. event_spans
     # stops at an event's first matching brace and skips stray closing braces.
@@ -1015,7 +1039,7 @@ def stage(source, out, *, muster=False, years=1, strategy_only=None, marker_arm=
         target.parent.mkdir(parents=True, exist_ok=True)
         with target.open("xb") as handle:
             handle.write(text.encode("utf-8"))
-    print("SIHAI_RC29_RUN=" + run_id)
+    print("SIHAI228 SCRIPT ONLY" if scenarios and not muster else "SIHAI_RC29_RUN=" + run_id)
 
 
 if __name__ == "__main__":
@@ -1029,7 +1053,7 @@ if __name__ == "__main__":
     parser.add_argument("--marker-arm", choices=("control", "treatment"),
                         help="Keep zero unchanged (default) or test zero to one in the same natural review.")
     parser.add_argument("--scenarios", action="store_true",
-                        help="Add private first-year controlled probes for persona, intel and memory.")
+                        help="Run private first-year persona, intel and memory probes. Without --muster-once, scripts only.")
     selection = parser.add_mutually_exclusive_group()
     selection.add_argument("--strategy-only", action="store_true",
                            help="Use strategic signals alone (the default for --muster-once).")

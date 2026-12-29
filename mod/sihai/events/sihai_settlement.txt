@@ -92,8 +92,19 @@ ship_event = {
                 solar_system = { has_star_flag = sh_chart28_mine@root.owner }
                 owner = { has_country_flag = sh_chart28_lead }
             }
+            if = {
+                limit = {
+                    owner = {
+                        has_country_flag = sh_trace44_live has_country_flag = sh_site63_guide_post
+                        has_country_flag = sh_aim31_edge
+                    }
+                }
+                solar_system = { log = "SIHAI230 BUILT [Root.Owner.sh_trace44_a] [Root.Owner.sh_trace44_b] [Root.Owner.sh_trace44_c] [Root.Owner.sh_trace44_d] / [Root.Owner.GetName] / [This.GetName]" }
+            }
             solar_system = { remove_star_flag = sh_chart28_mine@root.owner }
             owner = {
+                remove_country_flag = sh230_advance
+                remove_country_flag = sh230_caution
                 if = {
                     limit = {
                         has_country_flag = sh_account28_post

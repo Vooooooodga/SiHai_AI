@@ -2076,9 +2076,21 @@ def check_reports(base, local, events, links, ids, docs):
     pieces(triggers['sh_bill_safe'],'sh_route50_pause = no')
     pieces(triggers['sh_route50_pause'],'sh_stage48_execute','sh_aim31_edge','sh_aim31_lab',
            'sh_mask45_low','sh_mask45_surge','country_uses_consumer_goods = yes')
+    pieces(triggers['sh230_alloy_gap'], 'type = alloys amount < 450', 'type = alloys amount >= 200',
+           'has_country_flag = sh_site63_guide_post','has_country_flag = sh_aim31_edge',
+           'has_country_flag = sh_chart28_route','has_country_flag = sh_chart28_lead',
+           'sh_settle_outpost_cost = yes','is_at_war = no')
+    pieces(triggers['sh_settle_room'], 'has_country_flag = sh_bill_site has_country_flag = sh_site63_post '
+           'has_country_flag = sh_site63_guide_post sh166_alloy = yes sh230_alloy_gap = no')
+    pieces(bodies[6], 'has_country_flag = sh_input74_wait has_country_flag = sh_site63_guide_post',
+           'NAND = { has_country_flag = sh_chart28_route has_country_flag = sh_chart28_lead '
+           'timed_flag_days_left = { flag = sh_chart28_lead value > 125 } }',
+           'remove_country_flag = sh_input74_wait remove_country_flag = sh230_advance remove_country_flag = sh230_caution')
     for selector, good, floor in (('sh166_food = no sh166_needs_minerals = no','alloys',450),
                                   ('sh166_food = yes','food',650), ('sh166_needs_minerals = yes','minerals',650)):
         stock = 'has_resource = { type = '+good+' amount < '+str(floor)+' }'
+        if good == 'alloys':
+            stock = 'sh230_alloy_gap = yes'
         pieces(triggers['sh_course48_short'], 'AND = { '+selector+' '+stock+' }')
         pieces(triggers['sh_route50_pause'], 'AND = { '+selector+' OR = { '+stock+
                ' sh_due46 = { GOOD = '+good+' MONTHS = 12 } } }')
@@ -2322,7 +2334,9 @@ def check_reports(base, local, events, links, ids, docs):
             expect('sh229_'+family+'_'+kind in triggers, 'Missing local '+kind+' '+family)
     pieces(triggers['sh229_site_post'], 'sh_chart28_mine = yes', 'has_star_flag = sh_chart28_mine@root')
     pieces(triggers['sh229_site_claim'], 'is_in_sensor_range_of_country = root', 'is_owned_by = event_target:sh229_peer')
-    pieces(frontier, 'every_owned_colony =', 'count_neighbor_system = { count = 1',
+    pieces(frontier, 'every_owned_starbase =', 'is_controlled_by = root', 'count_neighbor_system = { count = 1',
+           'any_system_planet = { is_colony = yes is_owned_by = root is_controlled_by = root',
+           'has_valid_civic = civic_sovereign_guardianship',
            'is_in_sensor_range_of_country = root', 'INTEL = diplomatic_pacts',
            'has_country_flag = sh_recent_defeat', 'is_democratic_authority = yes',
            'is_militarist = yes', 'is_pacifist = yes', 'sh229_tool_$KIND$ = yes')
@@ -2333,6 +2347,13 @@ def check_reports(base, local, events, links, ids, docs):
     expect(not any(token in frontier for token in ('random_', 'add_resource', 'country_event =',
                'set_country_flag', 'add_claims', 'every_system =')), 'Frontier scoring must stay local and deterministic')
     expect(effects['sh_c71_submit'].count('value = sh_$DRAW$') == 1, 'Frontier must reuse its draw')
+    pieces(effects['sh_c71_sites'], 'which = sh230_delta value = sh_c71_best',
+           'subtract_variable = { which = sh230_delta value = sh229_best }')
+    pieces(effects['sh_c71_regular'], 'which = sh_c71_edge value > 99999',
+           'subtract_variable = { which = sh_c71_edge value = sh230_neutral }',
+           'change_variable = { which = sh_c71_edge value = sh230_delta }')
+    for key in ('post_score','delta','neutral','before','flat'):
+        pieces(effects['sh_c71_release'], 'clear_variable = sh230_'+key)
     # An old plan may occupy the last day before the annual vote. Only a
     # reviewed, matched outpost permits a nomination (not a second order).
     pieces(bodies[127], 'sh_task290_live = yes', 'has_country_flag = sh_bill44_enacted',

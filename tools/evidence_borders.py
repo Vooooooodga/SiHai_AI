@@ -1,9 +1,126 @@
 """Neighbour-only, reciprocal observations. Neither radar coverage nor map ownership is logged."""
 from collections import Counter, defaultdict
+import re
 if __package__:
     from .evidence_coverage import _pair
 else:
     from evidence_coverage import _pair
+
+
+_TICKET = r'([1-9]\d\d [1-9]\d\d [1-9]\d\d [1-9]\d\d)'
+_VOTE = re.compile(r'SIHAI(71 PROPOSAL|39 ADVICE \w+|44 PROJECT \w+|72 HEARING \w+|'
+                   r'44 (?:STEP|ENACT|SELECT) \w+|147 WINDOW last_short) '+_TICKET)
+_AXIS = re.compile(r'SIHAI230 AXIS ([0-4]) ([0-4]) ([0-4]) (-?\d+) (-?\d+) / (.+)')
+_POST = re.compile(r'SIHAI230 POST (open|check|last|review|close) (\w+) '+_TICKET)
+_BID = re.compile(r'SIHAI230 BID '+_TICKET+r' (-?\d+) / (.+?) / (.+)')
+_READ = re.compile(r'SIHAI230 (VISIT|READ) (advance|caution) '+_TICKET+r' / (.+)')
+_BUILT = re.compile(r'SIHAI230 BUILT '+_TICKET+r' / (.+?) / (.+)')
+# The 4.6.2 script log joins a macro argument to the previous word and
+# leaves a trailing dollar sign. Accept both encodings with the full payload.
+_FRONT = re.compile(r'SIHAI229 FRONT(?: (claim|post)|(claim|post)\$) (-?\d+) (-?\d+) / (.+)')
+
+
+def frontier(rows):
+    """Only correlate one campaign, one unique ballot, one actor and surveyed site."""
+    records = defaultdict(lambda: defaultdict(list))
+    reasons = defaultdict(set)
+    stats = Counter()
+    for i,(day,line) in enumerate(rows):
+        if not line.startswith(('SIHAI230 ', 'SIHAI71 ', 'SIHAI44 ', 'SIHAI39 ', 'SIHAI72 ', 'SIHAI147 ')):
+            continue
+        if v := _VOTE.fullmatch(line):
+            records[v[2]][v[1]].append((i,day))
+        elif q := _AXIS.fullmatch(line):
+            if any(abs(int(delta))>1000 for delta in q.group(4,5)):
+                stats['invalid'] += 1
+                continue
+            stats['axis'] += 1
+            stats['margin'] += q[4] != q[5]
+            stats['direction'] += q[1] != q[3]
+            stats['identity'] += q[2] != q[3]
+        elif f := _POST.fullmatch(line):
+            reasons[f[3]].add(f[2])
+        elif b := _BID.fullmatch(line):
+            records[b[1]]['bid'].append((i,day,int(b[2]),b[3],b[4]))
+        elif m := _READ.fullmatch(line):
+            records[m[3]][m[1].lower()].append((i,day,m[2],m[4]))
+        elif c := _BUILT.fullmatch(line):
+            records[c[1]]['built'].append((i,day,c[2],c[3]))
+        elif line.startswith('SIHAI230 '):
+            stats['invalid'] += 1
+    causes = Counter()
+    for key,seq in records.items():
+        if not seq.get('44 PROJECT post'):
+            if seq.get('bid') or seq.get('read') or seq.get('visit') or seq.get('built'):
+                stats['unbound'] += 1
+            continue
+        start = ['71 PROPOSAL','39 ADVICE edge','44 PROJECT post']
+        if (any(len(seq[tag])!=1 for tag in start)
+                or any(sum(len(xs) for tag,xs in seq.items() if tag.startswith(prefix))!=1
+                       for prefix in ('39 ADVICE ', '44 PROJECT '))
+                or not seq[start[0]][0][0] < seq[start[1]][0][0] < seq[start[2]][0][0]
+                or seq[start[0]][0][1]!=seq[start[2]][0][1]):
+            stats['unbound'] += 1
+            continue
+        pos,day = seq[start[2]][0]
+        stats['total'] += 1
+        for tag in ('72 HEARING permitted','44 SELECT edge','44 STEP prerequisites','44 STEP input_wait',
+                    '147 WINDOW last_short','44 STEP submitted','44 ENACT site'):
+            stats[tag] += len(seq[tag])==1 and pos<seq[tag][0][0] and 0<=seq[tag][0][1]-day<359
+        causes.update(reasons[key])
+        if len(seq['bid'])!=1:
+            stats['unbound'] += bool(seq['bid'] or seq['read'] or seq['visit'] or seq['built'])
+            continue
+        rank,dt,score,actor,star=seq['bid'][0]
+        if (not seq[start[1]][0][0]<rank<pos or dt!=day or score%250 or abs(score)>1000 or
+                any(not name.strip() or ' / ' in name or '[' in name for name in (actor,star))):
+            stats['unbound'] += 1
+            continue
+        stance='advance' if score>0 else 'caution' if score<0 else 'neutral'
+        stats['bid'] += 1
+        stats[stance] += 1
+        def matching(kind):
+            hits = [j for j,t,mode,who in seq[kind] if who==actor and mode==stance and j>pos and 0<=t-day<90]
+            stats['mismatch'] += len(seq[kind])-len(hits)
+            stats[kind] += bool(hits)
+            return hits
+        visits,reads = matching('visit'),matching('read')
+        stats['gated'] += bool(visits and not reads)
+        if not seq['built']:
+            continue
+        if len(seq['built'])!=1:
+            stats['unbound'] += 1
+            continue
+        j,t,who,site=seq['built'][0]
+        if j<=pos or not 0<=t-day<359 or (actor,star)!=(who,site):
+            stats['unbound'] += 1
+            continue
+        stats['built'] += 1
+        stats['chain'] += bool(reads and min(reads)<j)
+        approvals = seq['44 ENACT site']
+        if len(approvals)==1 and pos < approvals[0][0] < j:
+            stats['approved_chain'] += any(approvals[0][0] < r < j for r in reads)
+    out = []
+    if stats['axis']:
+        out.append(f"固定已选项目与同分抽签后比较 {stats['axis']} 次，新增性格项改变边疆分差 {stats['margin']} 次。"
+                   f"最终方向相对原评分改变 {stats['direction']} 次，相对中性评估改变 {stats['identity']} 次。")
+    if stats['total']:
+        out.append(f"可核前哨提案 {stats['total']} 份，初审允许 {stats['72 HEARING permitted']}，"
+                   f"新选边疆 {stats['44 SELECT edge']}，前置未齐 {stats['44 STEP prerequisites']}，"
+                   f"进入补资等待 {stats['44 STEP input_wait']}，等到末次仍缺 {stats['147 WINDOW last_short']}，"
+                   f"已提交 {stats['44 STEP submitted']}，同票批准建设 {stats['44 ENACT site']}。各项可重叠。")
+    if causes:
+        out.append('前哨复查按票去重，同票可有多个原因。'+'，'.join(f'{k} {v}' for k,v in sorted(causes.items()))+'。')
+    if stats['visit']:
+        out.append(f"预算求值命中有效偏好 {stats['visit']} 份，其中尚未通过全部加权条件 {stats['gated']} 份。")
+    if stats['bid']:
+        out.append(f"具名前哨 {stats['bid']} 份，加权 {stats['advance']}，中性 {stats['neutral']}，降权 {stats['caution']}。"
+                   f"90 天内同票同国同方向预算读取 {stats['read']} 份，期限内同星系建成 {stats['built']} 份，"
+                   f"先读后建 {stats['chain']} 份，其中同票先批准建设再读取并建成 {stats['approved_chain']} 份。"
+                   "读取可能只是预览。这些记录没有工程船订单来源，不能据此认定四海决定了选址。")
+    if stats['invalid'] or stats['unbound'] or stats['mismatch']:
+        out.append(f"未归因的边境记录　格式或数值异常 {stats['invalid']}，无法绑定 {stats['unbound']} 组，预算读取不符 {stats['mismatch']} 次。")
+    return out
 
 
 def report(rows):
@@ -50,11 +167,12 @@ def report(rows):
         out.append('按实际记录日期分组，末段可能不足十年。同一对可重复出现，不能由此推断雷达覆盖或判断正确率。')
     else:
         out = ['未取得同日可核对的接壤双方记录。']
-    front = Counter(s.split()[2] for _, s in rows if s.startswith(('SIHAI229 FRONT post ', 'SIHAI229 FRONT claim ')))
+    front = Counter(m[1] or m[2] for _,s in rows if (m := _FRONT.fullmatch(s))
+                    and all(abs(int(x)) <= 1000 for x in m.group(3,4)))
     changed = sum(s.startswith('SIHAI229 SWITCH ') for _, s in rows)
     identity = sum(s.startswith('SIHAI229 PERSONA ') for _, s in rows)
     if front or changed or identity:
         out.append(f"局部压力评估　前哨 {front['post']} 次，宣称 {front['claim']} 次。"
                    f"同候选同抽签，最终首选与原评分不同 {changed} 次，与中性地理评分不同 {identity} 次。"
                    "两种比较有重叠。不能视为国家已通过或在对应星系执行。")
-    return out
+    return out + frontier(rows)

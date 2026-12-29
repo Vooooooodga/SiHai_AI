@@ -199,6 +199,21 @@ sh_bridge39_accept = {
         else_if = {
             limit = { has_country_flag = sh_site63_offer_post }
             set_timed_country_flag = { flag = sh_site63_guide_post days = 359 }
+            # One short preference on the existing allocation. The survey
+            # witness, national frontier objective and native expansion
+            # potential must all still hold when the engine reads it.
+            if = {
+                limit = { is_variable_set = sh230_post_score exists = event_target:sh230_post }
+                if = {
+                    limit = { check_variable = { which = sh230_post_score value > 0 } }
+                    set_timed_country_flag = { flag = sh230_advance days = 90 }
+                }
+                else_if = {
+                    limit = { check_variable = { which = sh230_post_score value < 0 } }
+                    set_timed_country_flag = { flag = sh230_caution days = 90 }
+                }
+                log = "SIHAI230 BID \\[This.sh_trace44_a] \\[This.sh_trace44_b] \\[This.sh_trace44_c] \\[This.sh_trace44_d] \\[This.sh230_post_score] / \\[This.GetName] / \\[event_target:sh230_post.GetName]"
+            }
             log = "SIHAI44 PROJECT post \\[This.sh_trace44_a] \\[This.sh_trace44_b] \\[This.sh_trace44_c] \\[This.sh_trace44_d]"
         }
         else_if = {
@@ -426,6 +441,8 @@ sh_trace44_clear = {
     remove_country_flag = sh_exchange67_guide_firm
     remove_country_flag = sh_exchange67_guide_pact
     remove_country_flag = sh_site63_guide_post
+    remove_country_flag = sh230_advance
+    remove_country_flag = sh230_caution
     remove_country_flag = sh_site63_guide_mega
     remove_country_flag = sh_site63_guide_colony
     remove_country_flag = sh_col87_guide

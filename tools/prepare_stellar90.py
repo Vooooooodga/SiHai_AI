@@ -252,14 +252,20 @@ def frontier_inputs(text):
     short = block(text, '^sh_course48_short')
     old = '''            has_country_flag = sh_aim31_edge
             OR = {
-                AND = { sh166_food = no sh166_needs_minerals = no has_resource = { type = alloys amount < 450 } }
+                AND = { sh166_food = no sh166_needs_minerals = no sh230_alloy_gap = yes }
                 AND = { sh166_food = yes has_resource = { type = food amount < 650 } }
                 AND = { sh166_needs_minerals = yes has_resource = { type = minerals amount < 650 } }
             }'''
     need(short.count(old) == 1, 'Review frontier preparation supplies')
-    # This branch is reached through the deepest civilian eligibility chain.
-    # Reuse the assembled three stock checks without adding a ninth call.
+    # Copy, never alter, naval reserves. Only a civilian outpost with a
+    # current survey and national advice can use the smaller alloy floor.
+    gap = block(text, '^sh230_alloy_gap')
+    need(gap.count('amount < 450') == 1, 'Review civilian outpost threshold')
+    text = text.replace(gap, gap.replace('amount < 450', 'amount <= 450'), 1)
     stock = block(text, '^sh_w98_stock').partition('{')[2].rsplit('}',1)[0]
+    need(stock.count('has_resource = { type = alloys amount > 450 }') == 1,
+         'Review the normal fleet reserve before applying a local exception')
+    stock = stock.replace('has_resource = { type = alloys amount > 450 }', 'sh230_alloy_gap = no')
     deficit = 'NAND = {\n' + '\n'.join('                '+line.strip() for line in stock.splitlines()
                                       if line.strip()) + '\n            }'
     arm = '            has_country_flag = sh_aim31_edge\n            '+deficit
@@ -270,7 +276,7 @@ def frontier_inputs(text):
                     sh166_food = no
                     sh166_needs_minerals = no
                     OR = {
-                        has_resource = { type = alloys amount < 450 }
+                        sh230_alloy_gap = yes
                         sh_due46 = { GOOD = alloys MONTHS = 12 }
                     }
                 }
@@ -289,7 +295,7 @@ def frontier_inputs(text):
                     }
                 }'''
     need(pause.count(old) == 1, 'Review frontier interruption supplies')
-    tests = '''                sh_w98_stock = no
+    tests = '                '+deficit+'''
                 AND = { stellarai_alloy_navy = yes sh_due46 = { GOOD = alloys MONTHS = 12 } }
                 AND = { stellarai_food_navy = yes sh_due46 = { GOOD = food MONTHS = 12 } }
                 AND = { stellarai_mineral_navy = yes sh_due46 = { GOOD = minerals MONTHS = 12 } }'''

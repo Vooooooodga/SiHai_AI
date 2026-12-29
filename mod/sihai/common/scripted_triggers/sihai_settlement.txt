@@ -27,7 +27,14 @@ sh_settle_room = {
     }
     has_resource = { type = energy amount > 600 }
     has_monthly_income = { resource = energy value > 3 }
-    has_resource = { type = alloys amount > 450 }
+    OR = {
+        has_resource = { type = alloys amount > 450 }
+        AND = {
+            has_country_flag = sh_bill_site has_country_flag = sh_site63_post
+            has_country_flag = sh_site63_guide_post
+            sh166_alloy = yes sh230_alloy_gap = no
+        }
+    }
     has_monthly_income = { resource = alloys value > 6 }
 }
 # Once a virtual economy has several colonies, do not add discretionary
