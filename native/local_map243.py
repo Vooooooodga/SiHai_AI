@@ -29,8 +29,9 @@ def pulse(mod):
     """Add a local observation to existing country pulses only in the experiment."""
     tests = read(mod, 'common/scripted_triggers/sihai_survey.txt')
     prospect = block(tests, 'sh238_prospect')
-    need('exists=root.species' in compact(prospect) and
-         compact(block(prospect, 'any_system_planet')) == compact(WORLD),
+    habitat = block(tests, '^sh249_habitat')
+    need('sh249_habitat=yes' in compact(prospect) and 'exists=root.species' in compact(habitat) and
+         compact(block(habitat, 'any_system_planet')) == compact(WORLD),
          'Review the visible colony prospect before taking a local sample')
     survey = read(mod, 'events/sihai_survey.txt')
     need('sh234_search' not in survey and 'sh234_scout' not in survey and

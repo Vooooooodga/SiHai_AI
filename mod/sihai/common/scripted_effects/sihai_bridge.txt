@@ -226,6 +226,16 @@ sh_bridge39_accept = {
             if = {
                 limit = { check_variable = { which = sh230_post_score value > 0 } }
                 set_timed_country_flag = { flag = sh230_advance days = 90 }
+                # Only a one-quarter lead could fall to neutral by losing
+                # the indirect opportunity. Share the existing expiry.
+                if = {
+                    limit = {
+                        check_variable = { which = sh230_post_score value = 250 }
+                        NOT = { has_country_flag = sh_c71_fragile }
+                        event_target:sh230_post = { sh238_prospect = no sh249_passage = yes }
+                    }
+                    set_timed_country_flag = { flag = sh249_via days = 90 }
+                }
             }
             else_if = {
                 limit = { check_variable = { which = sh230_post_score value < 0 } }

@@ -2359,12 +2359,17 @@ def check_reports(base, local, events, links, ids, docs):
     pieces(triggers['sh234_charted'], 'sh_chart28_mine = yes', 'sh_chart28_open = yes',
            'is_surveyed = { who = root status = yes }', 'count_neighbor_system = { count >= 2',
            'sh238_prospect = yes')
-    pieces(triggers['sh238_prospect'], 'sh_chart28_open = yes', 'exists = root.species',
-           'has_hyperlane_to = prev is_owned_by = root', 'is_controlled_by = root',
+    pieces(triggers['sh238_prospect'], 'sh_chart28_open = yes','sh249_habitat = yes',
+           'has_hyperlane_to = prev is_owned_by = root', 'is_controlled_by = root')
+    pieces(triggers['sh249_habitat'], 'exists = root.species',
            'any_system_planet = { is_in_sensor_range_of_country = root',
            'is_colonizable = yes', 'habitability = { who = root.species value >= 0.35 }')
-    expect(triggers['sh238_prospect'].count('is_surveyed = { who = root status = yes }') == 2
-           and 'can_colonize =' not in triggers['sh238_prospect'], 'Prospect is outside the border')
+    expect(triggers['sh249_habitat'].count('is_surveyed = { who = root status = yes }') == 2
+           and 'can_colonize =' not in triggers['sh238_prospect']+triggers['sh249_habitat'],
+           'Prospect is outside the border')
+    pieces(triggers['sh249_passage'], 'sh_chart28_open = yes', 'sh249_habitat = yes',
+           'has_hyperlane_to = prev', 'NOT = { any_neighbor_system = { has_hyperlane_to = prev is_owned_by = root } }',
+           'is_surveyed = { who = root status = yes }','sh249_seeking = yes')
     pieces(bodies[142], 'has_country_flag = sh_site63_colony', 'sh_settle_room = yes',
            'sh239_colony_ready = yes sh_settle_post_world = yes',
            'sh_home_choice = yes } else_if = { limit = { sh_access_start = yes }')

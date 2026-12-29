@@ -86,6 +86,32 @@ country_event = {
                 set_timed_country_flag = { flag = sh_chart28_lead days = 600 }
                 from = { sh247_classify = yes }
             }
+            # If B was surveyed after A, recheck only its immediate
+            # neighbours. A survey of B can never count as a survey of A.
+            if = {
+                limit = {
+                    sh249_seeking = yes
+                    from = {
+                        sh_chart28_open = yes
+                        NOT = { any_neighbor_system = { has_hyperlane_to = prev is_owned_by = root } }
+                        sh249_habitat = yes
+                        sh229_risk_post = no
+                    }
+                }
+                from = {
+                    every_neighbor_system = {
+                        limit = {
+                            has_hyperlane_to = from
+                            NOT = { has_star_flag = sh_chart28_mine@root }
+                            sh249_passage = yes
+                        }
+                        set_timed_star_flag = { flag = sh_chart28_mine@root days = 600 }
+                        root = { set_timed_country_flag = { flag = sh_chart28_lead days = 600 } }
+                        log = "SIHAI249 LINK [Root.GetName] / [This.GetName] / [From.GetName]"
+                        sh247_classify = yes
+                    }
+                }
+            }
         }
     }
 }

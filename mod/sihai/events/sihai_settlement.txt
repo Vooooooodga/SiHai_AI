@@ -352,13 +352,17 @@ carrier_event = {
         }
     }
     immediate = {
-        # Invalidating an unbuilt option must not release a hold imposed
-        # by a different colony.
+        # A landing or an unfunded option never established a hold.
+        remove_planet_flag = sh_settle_landing@fromfrom
         if = {
-            limit = { OR = { has_planet_flag = sh_settle_landing@fromfrom has_planet_flag = sh_settle_established@fromfrom } }
-            remove_planet_flag = sh_settle_landing@fromfrom
+            limit = { has_planet_flag = sh_settle_established@fromfrom }
             remove_planet_flag = sh_settle_established@fromfrom
-            fromfrom = { remove_country_flag = sh_settle_consolidate }
+            fromfrom = {
+                if = {
+                    limit = { sh239_release_hold = yes }
+                    remove_country_flag = sh_settle_consolidate
+                }
+            }
         }
         remove_planet_flag = sh239_bid@fromfrom
         remove_planet_flag = sh239_landing@fromfrom
@@ -379,11 +383,16 @@ carrier_event = {
         }
     }
     immediate = {
+        remove_planet_flag = sh_settle_landing@owner
         if = {
-            limit = { OR = { has_planet_flag = sh_settle_landing@owner has_planet_flag = sh_settle_established@owner } }
-            remove_planet_flag = sh_settle_landing@owner
+            limit = { has_planet_flag = sh_settle_established@owner }
             remove_planet_flag = sh_settle_established@owner
-            owner = { remove_country_flag = sh_settle_consolidate }
+            owner = {
+                if = {
+                    limit = { sh239_release_hold = yes }
+                    remove_country_flag = sh_settle_consolidate
+                }
+            }
         }
         remove_planet_flag = sh239_bid@owner
         remove_planet_flag = sh239_landing@owner

@@ -1361,6 +1361,9 @@ sh230_alloy_gap = {
                 resource_income_compare = { resource = alloys value >= 10 }
                 NOR = {
                     has_country_flag = sh230_caution
+                    # An indirect settlement needs another station later.
+                    # Keep the normal reserve even with a positive score.
+                    has_country_flag = sh249_via
                     has_country_flag = sh166_save has_country_flag = sh166_push
                     has_country_flag = sh_military_call has_country_flag = sh_defend
                     has_country_flag = sh_border_risk has_country_flag = sh_recent_defeat

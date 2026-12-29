@@ -55,6 +55,26 @@ def change(rows, focus, old, new):
 
 
 class Outposts(unittest.TestCase):
+    def test_via_requires_declaration_and_adjacent_matching_ticket(self):
+        rows = case()
+        self.assertNotIn('两跳机会',''.join(report(rows)))
+        via = (2,f'SIHAI249 VIA {T} / Alpha / Starlight')
+        bid = next(i for i,(_,m) in enumerate(rows) if 'SIHAI230 BID' in m)
+        rows.insert(bid,via)
+        with self.assertRaises(ValueError):
+            funnel(rows)
+        rows.insert(len(campaign()),(0,'SIHAI249 OBS ready'))
+        c,_,_ = funnel(rows)
+        for k in ('via','via_selected','via_read','via_built','via_read_built'):
+            self.assertEqual(c[k],1,k)
+        for bad in (change(rows,'VIA','Alpha','Beta'),change(rows,'VIA','Starlight','Other'),
+                    change(rows,'VIA',T,'102 202 303 404'),change(rows,'BID','250','500'),
+                    rows[:bid+1]+[via]+rows[bid+1:],rows[:bid+1]+rows[bid+2:bid+3]+[via]+rows[bid+3:]):
+            c,_,_ = funnel(bad)
+            self.assertEqual((c['via'],c['via_read_built']),(0,0))
+        c,_,_ = funnel([(d,m) for d,m in rows if 'SIHAI230 READ' not in m])
+        self.assertEqual((c['via'],c['via_built'],c['via_read_built']),(1,1,0))
+
     def test_clock_is_per_log_not_per_release(self):
         # Old and new observers use the same package version. Compare both
         # in one process and then read the unmarked capture again.

@@ -1,6 +1,7 @@
 """Compare the ordinary colony weight with Stellar and test both outpost receipts.
 
 Usage: python3 -IB tools/check_colony_weight.py GENERATED_MOD STELLAR
+       python3 -IB tools/check_colony_weight.py --feedback
 Evaluates priority, the weight and its same-outpost witness. Named economic, plan,
 ship, and planet predicates are supplied facts. This does not simulate the AI.
 """
@@ -28,6 +29,10 @@ def holds(body, state):
         key, value, place = item
         if key in ('is_difficulty','value') and item.operator == '>':
             return state[key] > int(value)
+        if key in ('free_housing','planet_stability','free_jobs') and item.operator == '<':
+            return state[key] < int(value)
+        if key == 'num_unemployed' and item.operator == '>=':
+            return state[key] >= int(value)
         need(item.operator == '=', str(place))
         if key == 'timed_flag_days_left':
             flag, days = value
@@ -299,7 +304,108 @@ def review(mod):
     print(f'{len(controls)+2} priority comparisons passed. Deferral remains possible.')
 
 
+def feedback(mod):
+    """Replay the cleanup while the departed planet can still be in the old list."""
+    actors = {named(entry,'id'):entry for k,entry,_ in statements(mod/'events','sihai_settlement.txt')
+              if k=='carrier_event'}
+    triggers = {k:v for k,v,_ in statements(mod/'common/scripted_triggers','sihai_settlement.txt')}
+    release = triggers['sh239_release_hold']
+    # Mirror active checks only. The original booking tags are read-only
+    # leftovers on old saves, never evidence of a current project.
+    review = block(read(mod,'common/scripted_effects/sihai_settlement.txt'),'sh_settle_review_worlds')
+    normal = block(review.split('else_if')[0],'any_owned_colony')
+    recent = block(read(mod,'common/scripted_triggers/sihai_settlement.txt'),'sh_settle_recent_world')
+    booking = block(read(mod,'common/scripted_triggers/sihai_development.txt'),'sh_open_site')
+    def inside(text):
+        return text.split('{',1)[1].rsplit('}',1)[0]
+    legacy = block(booking,'NOR')
+    need(compact(legacy)=='NOR={has_carrier_flag=sh_site_busyhas_carrier_flag=sh_site_unclear'
+                          'has_carrier_flag=sh_booking@root}', 'Review legacy-only booking exclusions')
+    active_booking = inside(booking).replace(legacy,'')
+    normal = normal.replace('sh_settle_recent_world = yes',inside(recent)).replace('sh_open_site = yes',active_booking)
+    guard = block(read(mod,'common/scripted_triggers/sihai_settlement.txt'),'sh239_release_hold')
+    need(compact(normal).replace('root','prevprev')==compact(block(guard,'any_owned_colony')),
+         'Loss review no longer matches the original strain and ownership checks')
+    hold = 'sh_settle_consolidate'
+    def world(**changes):
+        facts = dict(has_planet_flag={'sh_settle_established@prevprev'},is_owned_by='prevprev',
+                     is_controlled_by='prevprev',is_colony='yes',is_under_colonization='no',
+                     is_occupied_flag='no',is_special_colony_type='no',has_orbital_bombardment='no',
+                     has_building_construction='no',has_carrier_flag=set(),free_housing=2,
+                     planet_stability=39,num_unemployed=0,free_jobs=0)
+        return dict(exists={'planet'},planet=dict(facts,**changes))
+
+    marks = {'sh_settle_established','sh_settle_landing','sh239_bid','sh239_landing'}
+    def lose(event, key, others, flags=('sh_settle_established',), active=True, listed=True):
+        # A carrier can already be absent from the old list, or still
+        # returned on destruction. Test a second owner's flags separately.
+        departed = world(has_planet_flag={'sh_settle_established@prevprev'}
+                         if 'sh_settle_established' in flags else set())
+        foreign = {flag+'@other' for flag in marks}
+        planet_flags = foreign | {flag+'@'+key for flag in flags}
+        country = dict(has_country_flag={hold} if active else set(),
+                       any_owned_colony=[departed,*others] if listed else others)
+        carrier = dict(has_planet_flag=planet_flags,exists={key},has_global_flag={'sh_runtime40_ready'})
+        need(holds(named(event,'trigger'),carrier),'Settlement cleanup must match the old owner')
+        def apply(body,scope):
+            for name,value,place in body:
+                if name=='limit':
+                    continue
+                if name=='if':
+                    if scope is country:
+                        scope['sh239_release_hold'] = 'yes' if holds(release,country) else 'no'
+                    if holds(named(value,'limit'),scope):
+                        apply(value,scope)
+                elif name==key and scope is carrier:
+                    apply(value,country)
+                elif name=='remove_planet_flag' and scope is carrier:
+                    planet_flags.discard(value)
+                    if value=='sh_settle_established@'+key:
+                        departed['planet']['has_planet_flag'].clear()
+                elif name=='remove_country_flag' and scope is country and value==hold:
+                    country['has_country_flag'].discard(value)
+                else:
+                    raise ValueError('Unexpected cleanup or timer renewal at '+str(place))
+        apply(named(event,'immediate'),carrier)
+        need(planet_flags==foreign,'Stale evidence on lost colony or removed another owner’s flags')
+        need(not holds(named(event,'trigger'),carrier),'A repeated loss must not rerun cleanup')
+        return hold in country['has_country_flag']
+
+    for number,key in ((352,'fromfrom'),(353,'owner')):
+        event = actors['sihaiwater.'+str(number)]
+        trigger = named(event,'trigger')
+        draft = dict(has_planet_flag={flag+'@'+key for flag in marks},
+                     has_global_flag={'sh_runtime40_ready'},exists={key})
+        for bad in (dict(exists=set()), dict(has_global_flag=set()),
+                    dict(has_planet_flag={flag+'@other' for flag in marks})):
+            need(not holds(trigger,dict(draft,**bad)),'Cleanup accepted a missing owner, session or marker')
+        for flag in marks-{'sh_settle_established'}:
+            need(lose(event,key,[],[flag]),'A proposal or landing released a hold')
+        need(not lose(event,key,[],marks,listed=False),'Stale hold after the last colony left the list')
+        need(not lose(event,key,[world()],active=False),'Transfer created a new hold')
+        for strained in (world(),world(planet_stability=40,free_housing=-1),
+                         world(planet_stability=40,num_unemployed=50),
+                         world(has_carrier_flag={'sh_booking@other'}),
+                         world(has_carrier_flag={'sh_site_busy','sh_site_unclear','sh_booking@prevprev'})):
+            for listed in (False,True):
+                need(lose(event,key,[world(planet_stability=80),strained],listed=listed),
+                     'Lost another colony’s hold')
+        for safe in ([],[dict(exists=set())],[world(planet_stability=40,num_unemployed=49)],
+                     [world(planet_stability=40,free_housing=0,num_unemployed=50,free_jobs=1)],
+                     [world(is_owned_by='other')],[world(is_controlled_by='other')],
+                     [world(is_occupied_flag='yes')],[world(has_orbital_bombardment='yes')],
+                     [world(is_under_colonization='yes')],[world(is_colony='no')],
+                     [world(is_special_colony_type='yes')],
+                     [world(has_planet_flag=set())],[world(has_building_construction='yes')]):
+            need(not lose(event,key,safe),'Last eligible colony gone but the old hold survived')
+    print('Colony transfer and destruction retain only the existing hold for other strained colonies.')
+
+
 if __name__ == '__main__':
+    if sys.argv[1:]==['--feedback']:
+        feedback(Path(__file__).resolve().parents[1]/'mod/sihai')
+        raise SystemExit
     outposts(Path(sys.argv[1]))
     check(*map(Path, sys.argv[1:]))
     review(Path(sys.argv[1]))
+    feedback(Path(sys.argv[1]))

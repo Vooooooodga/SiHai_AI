@@ -36,15 +36,19 @@ def site(name, own, external, *, retired=0, hidden=0, habitat=False, minerals=Fa
                   num_minerals=3 if minerals else 0)
     return dict(name=name,neighbours=friendly+visible+dark,has_owner='no',
                 is_surveyed='yes',sh229_site_post='yes',sh229_risk_post='no',
-                sh238_prospect='yes' if habitat else 'no',planets=[planet])
+                sh238_prospect='yes' if habitat else 'no',planets=[planet],sh249_passage='no',
+                sh_chart28_mine='yes' if minerals else 'no')
 
 
-def ballot(rules, candidates, flags=(), civics=(), pacifist=False, tool=False, democratic=False):
+def ballot(rules, candidates, flags=(), civics=(), pacifist=False, tool=False, democratic=False,
+           *, militarist=False, seeking=False, income=15, other_score=100500):
     rank,submit=rules
     stations=[dict(is_controlled_by='root',solar_system=dict(is_owned_by='root',neighbours=candidates))]
     country=dict(is_at_war='no',is_pacifist='yes' if pacifist else 'no', is_xenophobe='no',
                  is_democratic_authority='yes' if democratic else 'no',
-                 sh229_tool_post='yes' if tool else 'no',ai_colonize_plans=1)
+                 sh229_tool_post='yes' if tool else 'no',ai_colonize_plans=0 if seeking else 1,
+                 num_owned_colonies=1, is_militarist='yes' if militarist else 'no',
+                 sh249_seeking='yes' if seeking else 'no')
     values,targets={},{}
     ops={'=':operator.eq,'<':operator.lt,'>':operator.gt,'>=':operator.ge,'<=':operator.le}
     def number(v):
@@ -64,6 +68,10 @@ def ballot(rules, candidates, flags=(), civics=(), pacifist=False, tool=False, d
             return v in flags
         if k=='has_valid_civic':
             return v in civics
+        if k=='resource_income_compare':
+            need(scope is country and named(v,'resource')=='minerals' and len(v)==2,
+                 'Unexpected income source')
+            return ops[v[1].operator](income,int(named(v,'value')))
         if k=='exists':
             v=subst(v,params)
             return v in targets if v.startswith('event_target:') else v in scope
@@ -124,8 +132,8 @@ def ballot(rules, candidates, flags=(), civics=(), pacifist=False, tool=False, d
     # Two already eligible site projects. Keep the existing project at
     # 100500 and the candidate at 100600 before local adjustments.
     params={'ID':'2','DRAW':'ticket39_b'}
-    values.update(sh_c71_cost=100,sh_ticket39_b=600,sh_c71_best=100500,sh_c71_pick=1,
-                  sh229_best=100500,sh229_neutral=100500)
+    values.update(sh_c71_cost=100,sh_ticket39_b=600,sh_c71_best=other_score,sh_c71_pick=1,
+                  sh229_best=other_score,sh229_neutral=other_score)
     run(submit,country)
     return best,neutral,actual,values['sh_c71_pick']
 

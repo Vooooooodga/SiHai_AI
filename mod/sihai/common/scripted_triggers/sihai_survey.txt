@@ -66,14 +66,9 @@ sh_chart28_mine = {
 # Estimate a future opening from our own survey and primary species only.
 # In 4.6.2 ordinary empires cannot colonize outside their borders. Check
 # can_colonize and actual plans separately once a station has been built.
-sh238_prospect = {
-    sh_chart28_open = yes
+sh249_habitat = {
     is_surveyed = { who = root status = yes }
     exists = root.species
-    any_neighbor_system = {
-        has_hyperlane_to = prev is_owned_by = root exists = starbase
-        starbase = { is_controlled_by = root }
-    }
     any_system_planet = {
         is_in_sensor_range_of_country = root
         is_surveyed = { who = root status = yes }
@@ -83,6 +78,56 @@ sh238_prospect = {
         is_terraforming = no
         is_colonizable = yes
         habitability = { who = root.species value >= 0.35 }
+    }
+}
+sh238_prospect = {
+    sh_chart28_open = yes
+    any_neighbor_system = {
+        has_hyperlane_to = prev is_owned_by = root exists = starbase
+        starbase = { is_controlled_by = root }
+    }
+    sh249_habitat = yes
+}
+
+# A second step is worth considering only while still looking for a
+# settlement. Neither the remote system nor a particular ship is reserved.
+sh249_seeking = {
+    ai_colonize_plans < 1
+    num_owned_colonies < 4
+    is_at_war = no
+    NOR = {
+        has_country_flag = sh_recent_defeat
+        has_country_flag = sh_settle_consolidate
+        has_country_flag = sh_defend
+    }
+}
+# System A is the approach. Allow one extra exposed lane at most and
+# only if taking A would open a previously non-adjacent surveyed world B.
+sh249_passage = {
+    root = {
+        sh249_seeking = yes
+        # Expand the first level of is_militarist to keep the full chain
+        # inside the existing depth limit, including absolute militarism.
+        OR = {
+            has_ethic = ethic_militarist is_fanatic_militarist = yes
+            sh229_tool_post = yes has_country_flag = sh_temper31_outward
+        }
+    }
+    sh_chart28_open = yes
+    is_surveyed = { who = root status = yes }
+    any_neighbor_system = {
+        has_hyperlane_to = prev is_owned_by = root exists = starbase
+        starbase = { is_controlled_by = root }
+    }
+    NOT = { any_neighbor_system = { has_hyperlane_to = prev NOT = { is_in_sensor_range_of_country = root } } }
+    count_neighbor_system = { count <= 2 limit = { has_hyperlane_to = prev NOT = { is_owned_by = root } } }
+    sh229_risk_post = no
+    any_neighbor_system = {
+        has_hyperlane_to = prev
+        sh_chart28_open = yes
+        NOT = { any_neighbor_system = { has_hyperlane_to = prev is_owned_by = root } }
+        sh249_habitat = yes
+        sh229_risk_post = no
     }
 }
 # The legacy per-star key can also represent a gap or a colony prospect.
@@ -96,6 +141,7 @@ sh234_charted = {
             count_neighbor_system = { count >= 2 limit = { is_owned_by = root } }
         }
         sh238_prospect = yes
+        sh249_passage = yes
     }
 }
 
@@ -154,6 +200,12 @@ sh232_witness = {
     sh232_ticket = yes
     exists = event_target:sh232_site@root
     event_target:sh232_site@root = { sh232_open = yes }
+    # A may remain eligible as a mine after the path beyond it vanishes.
+    # Do not keep a positive spending preference earned only via that path.
+    OR = {
+        NOT = { has_country_flag = sh249_via }
+        event_target:sh232_site@root = { sh249_passage = yes }
+    }
 }
 sh232_candidate = {
     has_country_flag = sh232_live

@@ -177,6 +177,33 @@ sh_settle_recent_world = {
     has_orbital_bombardment = no
     sh_open_site = yes
 }
+# Only after an established colony leaves, with its marker already removed.
+# ROOT is the departing carrier. Check real construction and pressure
+# against PREVPREV (old owner). No retired project tags or timer renewals.
+sh239_release_hold = {
+    has_country_flag = sh_settle_consolidate
+    NOT = {
+        any_owned_colony = {
+            exists = planet
+            planet = {
+                has_planet_flag = sh_settle_established@prevprev
+                is_owned_by = prevprev
+                is_controlled_by = prevprev
+                is_colony = yes
+                is_under_colonization = no
+                is_occupied_flag = no
+                is_special_colony_type = no
+                has_orbital_bombardment = no
+                has_building_construction = no
+                OR = {
+                    free_housing < 0
+                    planet_stability < 40
+                    AND = { num_unemployed >= 50 free_jobs < 1 }
+                }
+            }
+        }
+    }
+}
 # Starbase and planet under the reviewing country ROOT. A promising survey
 # outside the border cannot pass these post-construction checks.
 sh239_post = {

@@ -441,6 +441,7 @@ country_event = {
                     remove_country_flag = sh_input74_wait
                     remove_country_flag = sh230_advance
                     remove_country_flag = sh230_caution
+                    remove_country_flag = sh249_via
                 }
                 if = {
                     limit = { NOT = { has_country_flag = sh_d35_review_wait } }

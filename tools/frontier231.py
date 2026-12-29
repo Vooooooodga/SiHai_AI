@@ -230,7 +230,8 @@ def stage(mod):
     civil = 'common/scripted_effects/sihai_civil71.txt'
     survey = 'common/scripted_effects/sihai_survey.txt'
     start = 'events/sihai_start.txt'
-    sources = {p: read(mod, p) for p in (civil, start, survey)}
+    bridge = 'common/scripted_effects/sihai_bridge.txt'
+    sources = {p: read(mod, p) for p in (civil, start, survey, bridge)}
     receipts = read(mod, 'events/sihai_settlement.txt')
     ready = 'log = "SIHAI147 OBS ready"'
     need(mod.name == 'sihai_collection_462' and not mod.is_symlink()
@@ -251,14 +252,23 @@ def stage(mod):
          'Observer must not replay local learning')
     sources[civil] = observer
     need('flag = sh_consult39_rest days = 353' in sources[civil]
-         and all(text.count('flag = '+flag+' days = 600 }') == text.count('flag = '+flag+' days = ') == 1
-                 for text in (sources[survey],read(mod,'events/sihai_survey.txt'))
+         and all(text.count('flag = '+flag+' days = 600 }') == text.count('flag = '+flag+' days = ') == expected
+                 for text,expected in ((sources[survey],1),(read(mod,'events/sihai_survey.txt'),2))
                  for flag in ('sh_chart28_mine@root','sh_chart28_lead'))
          and sources[start].count('log = "SIHAI248 CHART_DAYS 600"') == 1
          and 'flag = sh_chart28_mine@root value > 230' in read(mod,'common/scripted_triggers/sihai_survey.txt'),
          'Review chart expiry versus hearing cooldown')
     sources[survey] = _clock(sources[survey])
-    sources[start] = sources[start].replace(ready, ready+'\n        log = "SIHAI231 OBS ready"\n        log = "SIHAI247 OBS ready"')
+    # Log only the branch that actually registered the contingent preference.
+    via = 'set_timed_country_flag = { flag = sh249_via days = 90 }'
+    bids = [line.strip() for line in sources[bridge].splitlines() if 'log = "SIHAI230 BID ' in line]
+    score = r' \\[This.sh230_post_score]'
+    need(len(bids)==1 and bids[0].count(score)==1 and sources[bridge].count(via)==1
+         and sources[bridge].index(via) < sources[bridge].index(bids[0])
+         and 'SIHAI249 VIA' not in sources[bridge], 'Review conditional frontier preference')
+    mark = bids[0].replace('SIHAI230 BID ', 'SIHAI249 VIA ').replace(score, '')
+    sources[bridge] = sources[bridge].replace(via,via+'\n                    '+mark)
+    sources[start] = sources[start].replace(ready, ready+'\n        log = "SIHAI231 OBS ready"\n        log = "SIHAI247 OBS ready"\n        log = "SIHAI249 OBS ready"')
     need(all(s.count('{') == s.count('}') for s in sources.values()), 'Unbalanced local feedback')
     for file, text in sources.items():
         (mod/file).write_text(text, encoding='utf-8')

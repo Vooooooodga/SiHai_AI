@@ -87,7 +87,8 @@ def check(mod):
          'Do not discount the machine surcharge')
     for flag in flags-{'sh_aim31_edge'}:
         need(not can_plan(remove=[flag]),'Released reserve without '+flag)
-    for danger in ('sh230_caution','sh166_save','sh166_push','sh_military_call','sh_defend',
+    need(can_plan(200,extra=['sh249_via']),'Normal reserve unavailable for an indirect opportunity')
+    for danger in ('sh230_caution','sh249_via','sh166_save','sh166_push','sh_military_call','sh_defend',
                    'sh_border_risk','sh_recent_defeat'):
         need(not can_plan(extra=[danger]),'Released reserve despite '+danger)
     for case in (dict(sh_treasury='no'),dict(sh_risk46=True),dict(is_at_war='yes'),

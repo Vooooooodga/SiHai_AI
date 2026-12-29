@@ -14,6 +14,7 @@ from evidence_frontier231 import _LOCAL, _local_fields, _compare, _stance
 
 
 _MID = re.compile(r'SIHAI44 CHECKPOINT (\w+) '+_TICKET)
+_VIA = re.compile(r'SIHAI249 VIA '+_TICKET+r' / (.+?) / (.+)')
 _GATE = re.compile(r'SIHAI247 (?:HEARING|GATE ([a-z_]+)) '+_TICKET+r' / ([^\[\]=\x00-\x1f]+)')
 _CAUSES = dict(context='方向冲突',incumbent='在任计划待复核',shortage='短缺分支',repeat_bill='重复提案',
                placement='殖民选址待定',skip='跳过扩张',repeat_edge='近期重复扩张',direction='方向不符',
@@ -51,8 +52,11 @@ def _index(rows, numbered):
             traces[m[3]]['budget'].append((i,m[1],m[2],m[4]))
         elif m := _MID.fullmatch(msg):
             traces[m[2]]['midpoint'].append((i,m[1]))
+        elif m := _VIA.fullmatch(msg):
+            traces[m[1]]['via'].append((i,m.group(2,3)))
         elif msg!='SIHAI231 OBS ready' and msg.startswith(('SIHAI231 ','SIHAI230 POST ',
                                                           'SIHAI230 VISIT ','SIHAI230 READ ',
+                                                          'SIHAI249 VIA',
                                                           'SIHAI247 GATE','SIHAI247 HEARING')):
             raise ValueError('前哨观测行残缺')
     return hearings,traces
@@ -197,6 +201,11 @@ def funnel(rows):
     if numbered>1:
         raise ValueError('入口标记重复')
     hearings,traces = _index(rows,numbered)
+    via_ready = [i for i,(_,msg) in enumerate(rows) if msg=='SIHAI249 OBS ready']
+    via_rows = [i for t in traces.values() for i,_ in t.get('via',())]
+    if (len(via_ready)>1 or (via_ready and not numbered)
+            or (via_rows and (not via_ready or min(via_rows)<=via_ready[0]))):
+        raise ValueError('两跳提案观测标记缺失、重复或顺序不符')
     sites = _unique_charts(events,dates,life)
     def find(pair,i):
         return next((j for j in events['CHART'].get(pair,()) if j in sites and j<i
@@ -205,6 +214,7 @@ def funnel(rows):
     stats = Counter(charts=count['CHART'],unique=len(sites),numbered=numbered,life=life,window=window)
     linked = _gates(hearings,ballots,stats) if numbered else {}
     stats['invalid_records'] = sum(bool(s['invalid']) for s in hearings.values())
+    stats.update(via_ready=len(via_ready),via_rows=len(via_rows))
     scored,verified,witnesses = _scored(hearings,find,stats)
     stats.update(scored=len(scored),verified=len(verified))
     proposed, scored_bids, selected_sites, extended = set(),set(),set(),set()
@@ -229,11 +239,17 @@ def funnel(rows):
         if (key,site) in witnesses:
             scored_bids.add(site)
         stats['tickets'] += 1
+        # One marker immediately before the matching BID. Registration alone
+        # says nothing about either a later decision or a ship's destination.
+        via = (int(m[2])==250 and traces[key].get('via')==[(bid-1,pair)]
+               and dates[bid-1]==dates[bid])
+        stats['via'] += via
         sel = stages.get('selected')
         if sel is None:
             continue
         selected_sites.add(site)
         stats['selected'] += 1
+        stats['via_selected'] += via
         t = traces[key]
         reads = _budget(t['budget'],dates,bid,sel,pair[0],_stance(int(m[2])),stats)
         read = reads[0] if reads else None
@@ -253,6 +269,10 @@ def funnel(rows):
             if anchor is not None:
                 clocks[stage].append((dates[-1]-dates[anchor],deadline-dates[anchor]))
         stats['built'] += built is not None
+        if via:
+            stats['via_read'] += read is not None
+            stats['via_built'] += built is not None
+            stats['via_read_built'] += read is not None and built is not None and read<built
         stats['awaiting'] += built is None and dates[-1]<deadline
         stats['read_built'] += read is not None and built is not None and read<built
         if approved is not None:
@@ -349,6 +369,10 @@ def report(rows):
         f"同票同星建成回执 {c['built']} 份，其中先读后建 {c['read_built']} 份。"
         f"未收回执仍在窗 {c['awaiting']} 票，已过窗 {c['selected']-c['built']-c['awaiting']} 票。"
     ]
+    if c['via_ready']:
+        lines.append(f"两跳机会决定正向预算的提案 {c['via']} 票，无法绑定 {c['via_rows']-c['via']} 条。"
+                     f"选中 {c['via_selected']} 票，有读取 {c['via_read']} 票，同星建成 {c['via_built']} 票，"
+                     f"先读后建 {c['via_read_built']} 票。仅能确认事件顺序。")
     if c['numbered']:
         def reasons(prefix):
             return '、'.join(f'{label} {c[prefix+k]}' for k,label in _CAUSES.items() if c[prefix+k]) or '无'

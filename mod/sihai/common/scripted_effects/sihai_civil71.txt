@@ -438,7 +438,16 @@ sh229_rank = {
                     subtract_variable = { which = sh229_raw value = sh229_edges }
                     subtract_variable = { which = sh229_raw value = sh229_posts }
                     subtract_variable = { which = sh229_raw value = sh229_doubt }
-                    # Only surveyed, unowned sites can earn a mineral point.
+                    # A mineral shortfall favours only surveyed deposits this
+                    # country could still exploit. Count the need once per site.
+                    if = {
+                        limit = {
+                            resource_income_compare = { resource = minerals value < 15 }
+                            prev = { has_owner = no sh_chart28_mine = yes }
+                        }
+                        change_variable = { which = sh229_raw value = 2 }
+                    }
+                    # Large deposits have value even without a current shortfall.
                     if = {
                         limit = {
                             prev = {
@@ -456,29 +465,40 @@ sh229_rank = {
                     set_variable = { which = sh229_view value = sh229_raw }
                     # One prospective settlement per surveyed *system*, not
                     # per planet. This does not count as a colonization plan.
-                    # A colony-oriented nation values an early opening more
-                    # if it has nowhere ready, no pressing danger and the
-                    # additional approach would not lengthen its frontier.
+                    # The same incentive never pays twice. A forward-looking
+                    # polity can tolerate one more lane for immediate settlement.
                     if = {
                         limit = { prev = { has_owner = no sh238_prospect = yes } }
                         change_variable = { which = sh229_raw value = 1 }
                         change_variable = { which = sh229_view value = 1 }
                         if = {
                             limit = {
-                                ai_colonize_plans < 1
-                                num_owned_colonies < 4
+                                sh249_seeking = yes
                                 check_variable = { which = sh229_doubt value = 0 }
-                                check_variable = { which = sh229_edges value <= 0 }
                                 prev = { sh229_risk_post = no }
-                                NOR = { has_country_flag = sh_c71_fragile has_country_flag = sh_recent_defeat }
+                                NOT = { has_country_flag = sh_c71_fragile }
                                 OR = {
-                                    is_pacifist = yes
-                                    has_valid_civic = civic_agrarian_idyll
-                                    has_valid_civic = civic_private_prospectors
+                                    AND = {
+                                        check_variable = { which = sh229_edges value <= 0 }
+                                        OR = { is_pacifist = yes has_valid_civic = civic_agrarian_idyll }
+                                    }
+                                    AND = {
+                                        check_variable = { which = sh229_edges value <= 1 }
+                                        OR = { is_militarist = yes sh229_tool_post = yes has_country_flag = sh_temper31_outward }
+                                    }
                                 }
                             }
                             change_variable = { which = sh229_view value = 1 }
                         }
+                    }
+                    # A is the sole candidate. B can improve its value but
+                    # never counts as an immediate settlement, budget or order.
+                    else_if = {
+                        limit = {
+                            NOT = { has_country_flag = sh_c71_fragile }
+                            prev = { has_owner = no sh249_passage = yes }
+                        }
+                        change_variable = { which = sh229_view value = 1 }
                     }
                     # Ethics price exposure. Civics affect feasible methods.
                     if = {
@@ -633,7 +653,6 @@ sh_c71_sites = {
         limit = { has_country_flag = sh_c76_build sh_site63_post_open = yes timed_flag_days_left = { flag = sh_chart28_lead value > 230 } }
         set_variable = { which = sh_c71_cost value = 102 }
         subtract_variable = { which = sh_c71_cost value = sh_c71_caution }
-        if = { limit = { resource_income_compare = { resource = minerals value < 15 } } change_variable = { which = sh_c71_cost value = 2 } }
         if = { limit = { sh_early = yes } change_variable = { which = sh_c71_cost value = 1 } }
         if = { limit = { sh_direction34_edge_ethic = yes } change_variable = { which = sh_c71_cost value = 1 } }
         if = { limit = { sh_direction34_edge_civic = yes } change_variable = { which = sh_c71_cost value = 1 } }

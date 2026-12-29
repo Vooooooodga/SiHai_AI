@@ -20,6 +20,9 @@ def priority(good):
     # Read the original buyer's evidence in country ROOT. Treat contradictory
     # tickets as no instruction. No partner is charged or credited here.
     if good == 'minerals':
+        # The monthly worker can run days after sh_inquiry28_screen.
+        # Recheck its 2/5-month alarm against *current* stocks and net flow.
+        # A supplier's TIGHT answer and a domestic quote are separate cases.
         return """NOR = { has_country_flag = sh_supplier_signal has_country_flag = sh_supplier_spot }
 OR = {
   sh_tight140_ticket = yes
@@ -27,6 +30,14 @@ OR = {
     has_country_flag = sh_inquiry28_urgent
     NOR = { has_country_flag = sh_quote_wait has_country_flag = sh_tight140_market }
     sh_inquiry28_liquid = yes
+    OR = {
+      sh_due46 = { GOOD = minerals MONTHS = 2 }
+      AND = {
+        is_difficulty > 4
+        NOT = { has_country_flag = sh_loss }
+        sh_due46 = { GOOD = minerals MONTHS = 5 }
+      }
+    }
   }
   AND = {
     NOR = { has_country_flag = sh_inquiry28_urgent has_country_flag = sh_tight140_market }

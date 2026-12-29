@@ -1,4 +1,4 @@
-"""Replay one domestic quote through the generated Stellar basic purchase routines.
+"""Replay supply decisions through the generated Stellar basic purchase routines.
 
 python3 -IB tools/check_market_priority.py GENERATED_MOD [--preview STELLAR]
 Preview replaces just the market fragment in memory for a pre-build check.
@@ -24,11 +24,22 @@ def check(mod, preview=None, observe=False):
     root = mod/'common'
     def definitions(folder, *names):
         return {k:v for name in names for k,v,_ in statements(root/folder, name+'.txt')}
-    triggers = definitions('scripted_triggers', 'sihai', 'sihai_market', 'sihai_minerals', 'sihai_strategy',
+    triggers = definitions('scripted_triggers', 'sihai', 'sihai_market', 'sihai_minerals', 'sihai_orders', 'sihai_strategy',
                            'sihai_plan', 'sihai_quotes', 'stellarai_reactive_triggers')
-    effects = definitions('scripted_effects', 'sihai_strategy', 'sihai_quotes', 'sihai_plan')
+    effects = definitions('scripted_effects', 'sihai_strategy', 'sihai_quotes', 'sihai_plan',
+                          'sihai_market','sihai_minerals')
     review, = [v for k,v,_ in statements(mod/'events','sihai_strategy.txt')
                if k=='country_event' and named(v,'id')=='sihaiwater.166']
+    monthly, = [named(v,'immediate') for k,v,_ in statements(mod/'events','sihai.txt')
+                if k=='country_event' and named(v,'id')=='sihaiwater.6']
+    inquiry, = [rule for k,v,_ in monthly if k=='if'
+                for rule in v if rule[0]=='if' and named(rule[1],'sh_consider_supply')=='yes']
+    pivot, = [named(v,'immediate') for k,v,_ in statements(mod/'events','sihai_minerals.txt')
+              if k=='country_event' and named(v,'id')=='sihaiwater.440']
+    schedule = definitions('scripted_effects','stellarai_scheduling_effects')['stellarai_queue_monthly_planning']
+    slots = [int(named(v,'DELAY')) for k,v,_ in schedule if k=='inline_script' and
+             named(v,'script')=='stellarai/planning_slot_arm']
+    need(slots and min(slots)>0,'Review monthly market timing')
     src = prepare(preview) if preview else (mod/MARKET).read_text(encoding='utf-8-sig')
     if observe:
         src = instrument(src)
@@ -58,19 +69,21 @@ def check(mod, preview=None, observe=False):
     compare = {'>':operator.gt, '<':operator.lt, '=':operator.eq, '>=':operator.ge, '<=':operator.le}
 
     def replay(*, permit=True, elapsed=30, changed=None, remove=(), add=(),
+               ore=None, difficulty=5, loss=False, pending=(), tight=False,
                price=260, blocked=False, sold=False, war=False, urgent=False, omit=None):
         # Mild mineral shortfall (20 months). Food lasts six months, goods 1.5.
         stock = dict(food=600, consumer_goods=60, minerals=600, energy=900, trade=515)
-        income = dict(food=-100, consumer_goods=-40, minerals=-30, energy=10)
+        income = dict(food=-100, consumer_goods=-40, minerals=-30, energy=10, trade=25)
         unit = dict(food=D('1.3'), consumer_goods=D('2.6'), minerals=D('1.3'), energy=D('1.3'))
         flags = dict.fromkeys(('sh_start','sh_campaign_028','sh_mode30_valid'),360)
         if not permit:
-            flags['sh_supplier_rest'] = 330
+            flags['sh_supplier_rest' if ore is None else 'sh_quote_lock'] = 330
         facts = dict(is_same_value='root',has_global_flag='sh_runtime40_ready',
                      is_at_war='no', is_nomadic='no', is_multiplayer='no', is_ai='yes',
                      country_uses_consumer_goods='yes', country_uses_food='yes',
                      is_country_type='default', stellarai_managed_empire='yes',
                      has_actual_deficit='no', is_gestalt='no', is_wilderness_empire='no',
+                     is_subject='no',is_homicidal='no',has_valid_civic='none',sh_early='no',
                      sh_special_danger='no', sh_unmanaged36='no')
         variables = dict(sh_mode30=D(3),stellarai_energy_critical_level=0)
         for good in GOODS:
@@ -78,7 +91,10 @@ def check(mod, preview=None, observe=False):
         order, trades, closed, delayed = [], [], set(), []
         witnesses = []
         def params(body,env):
-            return {k:subst(v,env) for k,v,_ in body} if isinstance(body,list) else {}
+            return {k:subst(v,env) if isinstance(v,str) else v for k,v,_ in body} if isinstance(body,list) else {}
+        def address(key):
+            # One named supplier, FROM at .440 and PREV at the market.
+            return key.replace('@from','@prev')
         def num(x):
             if x.startswith('value:'):
                 func,_,good,*args = x.split('|')
@@ -101,18 +117,27 @@ def check(mod, preview=None, observe=False):
                 checks = (test(rule,env) for rule in v)
                 return all(checks)==(k=='AND') if k in ('AND','NAND') else any(checks)==(k=='OR')
             if k=='is_difficulty':
-                return compare[row.operator](5,int(v))
+                return compare[row.operator](difficulty,int(v))
             need(row.operator=='=', str(at))
             if k in facts:
                 return facts[k]==(v if isinstance(v,str) else 'yes')
             if k=='has_country_flag':
-                return subst(v,env) in flags
+                return address(subst(v,env)) in flags
+            if k=='timed_flag_days_left':
+                flag,remaining = v
+                return compare[remaining.operator](flags.get(address(flag[1]),0),int(remaining[1]))
+            if k in ('root','from','any_relation'):
+                need(tight,'Unexpected partner lookup')
+                return all(test(t,env) for t in v)
+            if k=='sh_contact':
+                need(tight and v=='yes','Unexpected contact')
+                return True  # eligibility of the one public trading contact
             if k=='is_variable_set':
                 return subst(v,env) in variables
             if k=='can_buy_on_market':
                 return subst(v,env) not in closed
             args = params(v,env)
-            if k in ('resource_income_compare','resource_stockpile_compare','has_resource',
+            if k in ('resource_income_compare','has_monthly_income','resource_stockpile_compare','has_resource',
                      'market_resource_price','check_variable','check_variable_arithmetic'):
                 if k.startswith('check_'):
                     lhs = num(args['which'])
@@ -122,7 +147,7 @@ def check(mod, preview=None, observe=False):
                 elif k=='market_resource_price':
                     need(args['trade_type']=='market_buy','Wrong side')
                     lhs = unit[args['resource']]*num(args['amount'])
-                elif k=='resource_income_compare':
+                elif k in ('resource_income_compare','has_monthly_income'):
                     lhs = income[args['resource']]
                 else:
                     lhs = stock[args.get('resource',args.get('type'))]
@@ -150,9 +175,12 @@ def check(mod, preview=None, observe=False):
                 if k=='country_event':
                     delayed.append((args['id'],int(args['days'])))
                 elif k=='set_timed_country_flag':
-                    flags[args['flag']] = int(args['days'])
+                    flags[address(args['flag'])] = int(args['days'])
                 elif k=='remove_country_flag':
-                    flags.pop(v,None)
+                    flags.pop(address(subst(v,env)),None)
+                elif k=='export_trigger_value_to_variable':
+                    need(args['trigger']=='resource_income_compare','Unexpected projection')
+                    variables[args['variable']] = income[named(named(v,'parameters'),'resource')]
                 elif k=='inline_script':
                     run(scripts[args.get('script',v)],args)
                 elif k=='clear_variable':
@@ -174,21 +202,49 @@ def check(mod, preview=None, observe=False):
                         order.append(k.removeprefix('sh133_market_'))
                     run(effects[k],args)
 
-        # Start with an admitted focus, two months of losses before .166.
-        # The later price and market snapshots are independently controlled.
-        current = stock.copy()
-        for good in GOODS:
-            stock[good] -= 2*income[good]
-        need(all(test(t,{'GOOD':'consumer_goods'}) for t in triggers['sh_first46']),
-             'Consumer goods could not have been the initial focus')
-        run(effects['sh_focus34_set_consumer_goods'])
-        run(effects['sh_watch_shortfall'])
-        need(delayed==[('sihaiwater.166',65)],'Unexpected review schedule')
-        flags = {k:n-65 for k,n in flags.items() if n>65}
-        stock.update(current)
-        need(all(test(t,{}) for t in named(review,'trigger')),'Review was ineligible')
-        run(named(review,'immediate'))
-        need(('sh_supplier_spot' in flags)==permit,'Wrong domestic decision')
+        if ore is None:
+            # Start with an admitted focus, two months of losses before .166.
+            current = stock.copy()
+            for good in GOODS:
+                stock[good] -= 2*income[good]
+            need(all(test(t,{'GOOD':'consumer_goods'}) for t in triggers['sh_first46']),
+                 'Consumer goods could not have been the initial focus')
+            run(effects['sh_focus34_set_consumer_goods'])
+            run(effects['sh_watch_shortfall'])
+            need(delayed==[('sihaiwater.166',65)],'Unexpected review schedule')
+            flags = {k:n-65 for k,n in flags.items() if n>65}
+            stock.update(current)
+            need(all(test(t,{}) for t in named(review,'trigger')),'Review was ineligible')
+            run(named(review,'immediate'))
+            need(('sh_supplier_spot' in flags)==permit,'Wrong domestic decision')
+        else:
+            # One country's two readings. The second one changes only its
+            # own net drain. A TIGHT review has no near-depletion alarm.
+            stock.update(minerals=300,consumer_goods=600)
+            income.update(minerals=-ore[0],consumer_goods=0)
+            flags.update(sh_short=44,sh_confirmed_short=44)
+            flags.update(dict.fromkeys(pending,60))
+            if loss:
+                flags['sh_loss'] = 720
+            if tight:
+                flags.update(sh_funds28_local=359,sh_retry_local=359)
+                flags['sh_source@prev'] = 89
+                choice = pivot[0][1]
+                need(all(test(t,{}) for t in named(choice,'limit')),'Ineligible TIGHT')
+                # Select just the offer arm of the existing random draw.
+                run([t for t in named(named(choice,'random_list'),'25') if t[0]!='modifier'])
+                need('sh_tight140_market' in flags,'TIGHT not authorized')
+            else:
+                run([inquiry])
+                horizon = 5 if difficulty>4 and not loss else 2
+                alarm = ore[0]*horizon>=stock['minerals']
+                need(('sh_inquiry28_urgent' in flags)==(permit and alarm and not pending),
+                     'Wrong alarm at issue')
+                need(not any(k.startswith('sh_inquiry28_') for k in variables),'Stale projection')
+                if not alarm and not pending:
+                    need('sh_quote_wait' in flags,'No ordinary market quote')
+                need(all(flags.get(key)==60 for key in pending),'Pending reply modified')
+            income['minerals'] = -ore[1]
         flags = {k:n-elapsed for k,n in flags.items() if n>elapsed and k not in remove}
         flags.update(dict.fromkeys(add,30))
         stock.update(changed or {})
@@ -204,7 +260,8 @@ def check(mod, preview=None, observe=False):
             # Only check authorization. The upstream war purchase tree is out of scope.
             facts['is_at_war'] = 'yes'
             return all(test(t,{}) for t in named(cover[end-2][1],'limit'))
-        run(cover[start:end])
+        run(cover[start:end+1])
+        need('sh_tight140_market' not in flags,'An addressed one-shot ticket survived the worker')
         if watching:
             need(not any(k.startswith('sh248_obs_') for k in variables),'Purchase probe leaked')
             expected = (['unconfirmed' if omit else 'rescue'] if order[0]=='consumer_goods' else [])
@@ -233,6 +290,33 @@ def check(mod, preview=None, observe=False):
         expected = replay(permit=False,**case)
         need(replay(**case)==expected and expected[0]==GOODS,'Unexpected priority '+str(case))
     need(not replay(war=True),'War admitted a peacetime quote')
+    # The monthly worker must not spend stale urgency on a now ten-month
+    # stock at the expense of six-month food. No new ticket is manufactured.
+    food_first = (GOODS,[('trade',-260),('food',200)],255)
+    ore_first = (('minerals','food','consumer_goods','energy'),[('trade',-260),('minerals',200)],255)
+    for tier,loss,threshold in ((3,False,150),(4,False,150),(5,True,150),(5,False,60),(6,False,60)):
+        scenario = dict(difficulty=tier,loss=loss)
+        need(replay(ore=(threshold,threshold),elapsed=max(slots),**scenario)==ore_first,
+             'Current alarm ignored at the boundary')
+        need(replay(ore=(threshold,threshold-1),elapsed=min(slots),**scenario)==food_first,
+             'Priority survived beyond its issue horizon')
+    for slot in slots:
+        need(replay(ore=(75,30),elapsed=slot)==food_first,'Ten-month mineral inventory preempted food')
+        need(replay(ore=(75,75),elapsed=slot)==ore_first,'No priority while mineral urgency persisted')
+    need(replay(ore=(75,75),elapsed=8,permit=False)==food_first,'Mineral quote lock ignored')
+    need(replay(ore=(75,75),elapsed=28)==food_first,'Expired alarm')
+    for flag in ('sh_report','sh_asking','sh_market_review'):
+        need(replay(ore=(75,75),elapsed=8,pending=[flag])==food_first,'Pending '+flag)
+        need(replay(ore=(75,75),elapsed=8,add=[flag])==food_first,'Late '+flag)
+    # Both paths below can legitimately prioritize a ten-month inventory.
+    # Neither received the urgent ticket. They have separate guards.
+    small = (ore_first[0],[('trade',-130),('minerals',100),('trade',-130),('food',100)],255)
+    need(replay(ore=(30,30),elapsed=8,changed={'food':700})==small,'Ordinary quote lost')
+    need(replay(ore=(30,30),elapsed=30,tight=True)==small,'Addressed TIGHT lost')
+    for case in (dict(elapsed=31),dict(remove=['sh_source@prev']),dict(add=['sh_decline@prev']),
+                 dict(remove=['sh_tight140_peer@prev'],add=['sh_tight140_peer@other'])):
+        need(replay(ore=(30,30),tight=True,**case)==food_first,'Invalid TIGHT '+str(case))
+    print(f'Mineral alarm rechecked at 2/5 months across {len(slots)} slots. Local quote and TIGHT retained.')
     if watching:
         for missing in ('trade','consumer_goods'):
             replay(omit=missing)

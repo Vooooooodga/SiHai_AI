@@ -88,6 +88,7 @@ struct Candidate {
     g::View facts;
     unsigned newSurveys{};
     int retired{};
+    Mask beyondUncharted{},beyondHabitable{};
     bool operator==(const Candidate&) const noexcept = default;
 };
 using Menu=std::vector<Candidate>;
@@ -104,12 +105,14 @@ Mask sight(const Lanes& links,const Owner& owner,int me) {
     return seen;
 }
 
-Menu observe(const Map& m,const Owner& owner,int me,Mask seen,Mask chart,Mask habitat,Mask exits) {
+Menu observe(const Map& m,const Owner& owner,int me,Mask seen,Mask chart,Mask habitat,Mask exits,
+             bool localPassage=false) {
     Menu menu;
     for (int i : m.order) {
         if (!seen[i] || owner[i]!=-1) continue;
         g::View v;
         unsigned newSurveys=0;
+        Mask pending,confirmed;
         if (chart[i] && habitat[i]) v.traits|=g::habitable;
         for (int j : m.links[i]) {
             if (!seen[j] && !(chart[i] && exits[j])) v.traits|=g::uncertain;
@@ -117,11 +120,27 @@ Menu observe(const Map& m,const Owner& owner,int me,Mask seen,Mask chart,Mask ha
             else {
                 ++v.open;
                 if (owner[j]!=-1) v.traits|=g::risky;
-                else if (!seen[j] && !chart[j]) ++newSurveys;
+                else if (!seen[j]) {
+                    // Beyond ordinary reach but visible through an existing
+                    // surveyed exit. The endpoint needs its own survey.
+                    check(chart[i] && exits[j]);
+                    if (!chart[j]) { ++newSurveys; pending.set(j); }
+                    else if (habitat[j]) {
+                        // The approach i and the remote system j have each
+                        // been surveyed. Check neighbours of j only against
+                        // the current visible set. Never reveal a third ring.
+                        if (localPassage && std::any_of(m.links[j].begin(),m.links[j].end(),[&](int k){
+                            return (seen[k] || exits[k]) && owner[k]>=0 && owner[k]!=me;
+                        })) continue;
+                        confirmed.set(j);
+                    }
+                }
             }
         }
         check(v.valid());
-        menu.push_back({i,chart[i],v,newSurveys});
+        if (localPassage && (v.open>2 || (v.traits&(g::uncertain|g::risky))))
+            confirmed.reset();
+        menu.push_back({i,chart[i],v,newSurveys,0,pending,confirmed});
     }
     return menu;
 }
@@ -129,9 +148,11 @@ Menu observe(const Map& m,const Owner& owner,int me,Mask seen,Mask chart,Mask ha
 struct Audit {
     int probes{},hidden{},unknown{};
     bool opening{},probe{},wide{},delay{},oneSystem{};
+    bool localPassage{}; // filters the engineering opportunity only
     std::function<void(const Menu&,unsigned,int)> inspect;
     int focalPosture=-1; // role-controlled experiments only
     std::function<int(const Menu&,unsigned,int)> breakTie;
+    std::function<int(const Menu&,unsigned,int,int,Mask&)> openingRoute;
     void verify(const Map& m,Owner altered,int me,Mask seen,Mask chart,const Menu& actual,Mask exits) {
         // Change every unseen owner while preserving the observer's holdings,
         // plus all uncharted planet yields (including visible candidates).
@@ -142,7 +163,7 @@ struct Audit {
         for (auto& item : actual) unknown+=!item.charted;
         Mask other=m.habitable ^ ~chart;
         check(seen==sight(m.links,altered,me));
-        check(actual==observe(m,altered,me,seen,chart,other,exits));
+        check(actual==observe(m,altered,me,seen,chart,other,exits,localPassage));
         ++probes;
     }
 };
@@ -220,6 +241,8 @@ struct Outcome {
     Shape atSize;
     int surveyHab=rounds+1,firstHab=rounds+1,reroute{},old=-1,replacement=-1;
     bool options{};
+    int surveys{},remote{};
+    std::array<unsigned char,N> completed{},remoteAt{};
 };
 
 // At most one diversion before acquiring the first habitable system.
@@ -267,7 +290,7 @@ Outcome run(const Map& m,int focal,int rotation,int arm,bool reverse,Audit& audi
             if (postTurn && audit.wide) for (int i=0;i<N;++i)
                 if (seen[i] && chart[a][i] && owner[i]==-1)
                     for (int j:m.links[i]) exits.set(j);
-            Menu menu=observe(m,owner,a,seen,chart[a],m.habitable,exits);
+            Menu menu=observe(m,owner,a,seen,chart[a],m.habitable,exits,a==focal && audit.localPassage);
             if (a==focal) {
                 audit.verify(m,owner,a,seen,chart[a],menu,exits);
                 if (reverse) std::reverse(menu.begin(),menu.end());
@@ -285,6 +308,23 @@ Outcome run(const Map& m,int focal,int rotation,int arm,bool reverse,Audit& audi
                 if (a==focal && build[a]>=0 && audit.breakTie) {
                     depth248::mark(menu,m.links,out.owned,seen);
                     build[a]=audit.breakTie(menu,profile,build[a]);
+                }
+                if (a==focal && build[a]>=0 && audit.openingRoute) {
+                    Mask requested;
+                    build[a]=audit.openingRoute(menu,profile,t+1,build[a],requested);
+                    if (requested.any() && scan[a]>=0) {
+                        // Reassign, never add, a survey. Use the same encounter
+                        // order as for nearby stars without inspecting yield.
+                        check((requested & ~exits).none() && (requested & (seen|chart[a])).none());
+                        for (int i=0;i<N;++i) {
+                            int s=m.order[reverse ? N-1-i : i];
+                            if (requested[s]) { scan[a]=s; break; }
+                        }
+                        check(requested[scan[a]] && owner[scan[a]]==-1);
+                        ++out.remote;
+                        check(!out.remoteAt[scan[a]]);
+                        out.remoteAt[scan[a]]=static_cast<unsigned char>(t+1);
+                    }
                 }
                 if (audit.opening && a==focal && build[a]>=0 &&
                     (!audit.oneSystem || out.owned.count()==1))
@@ -312,8 +352,10 @@ Outcome run(const Map& m,int focal,int rotation,int arm,bool reverse,Audit& audi
         // Orders use the same pre-turn snapshot. A new survey cannot pay
         // for this turn's outpost. A lost conflict still costs its action.
         for (int a=0;a<P;++a) if (scan[a]>=0) chart[a].set(scan[a]);
-        if (scan[focal]>=0 && m.habitable[scan[focal]])
-            out.surveyHab=std::min(out.surveyHab,t+1);
+        if (scan[focal]>=0) {
+            ++out.surveys;
+            if (m.habitable[scan[focal]]) out.surveyHab=std::min(out.surveyHab,t+1);
+        }
         for (int a=0;a<P;++a) if (build[a]>=0) {
             int site=build[a];
             const auto& priority=m.priority[t][site];
@@ -328,6 +370,7 @@ Outcome run(const Map& m,int focal,int rotation,int arm,bool reverse,Audit& audi
             owner[site]=a;
             if (a==focal) {
                 out.owned.set(site);
+                out.completed[site]=static_cast<unsigned char>(t+1);
                 out.habitats+=m.habitable[site];
                 if (m.habitable[site]) out.firstHab=std::min(out.firstHab,t+1);
                 out.knownRisk+=risk;
@@ -379,9 +422,12 @@ struct Stats {
 #include "growth_post243.inc"
 #include "growth_value247.inc"
 #include "growth_depth248.inc"
+#include "growth_opportunity249.inc"
 } // namespace
 
 int main(int argc,char** argv) {
+    if (argc==2 && std::string_view(argv[1])=="--opportunity") return opportunity249::study();
+    if (argc==2 && std::string_view(argv[1])=="--opportunity-local") return opportunity249::study(true);
     if (argc==2 && std::string_view(argv[1])=="--depth") return depth248::study(false);
     if (argc==2 && std::string_view(argv[1])=="--depth-known") return depth248::study(true);
     if (argc==2 && std::string_view(argv[1])=="--value-screen") return value247::study({});
@@ -394,7 +440,7 @@ int main(int argc,char** argv) {
     const bool allTen=argc==2 && std::string_view(argv[1])=="--all-h10";
     const bool keep=allTen || (argc==2 && std::string_view(argv[1])=="--keep-ties");
     if (argc!=1 && !keep) {
-        std::puts("usage: growth_world243 [--keep-ties | --screen | --confirm H8|H10|H12|safe|cap | --all-h10 | --opening | --post-screen | --post-confirm E1|E1.5|E2|E2C|K1.5|K2 | --value-screen | --value-confirm S2.5 | --depth | --depth-known]");
+        std::puts("usage: growth_world243 [--keep-ties | --screen | --confirm H8|H10|H12|safe|cap | --all-h10 | --opening | --post-screen | --post-confirm E1|E1.5|E2|E2C|K1.5|K2 | --value-screen | --value-confirm S2.5 | --depth | --depth-known | --opportunity | --opportunity-local]");
         return 2;
     }
     std::puts(keep ? "Ties keep control choice" : "Ties keep first maximum");
