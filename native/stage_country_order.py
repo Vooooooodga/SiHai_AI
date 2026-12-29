@@ -21,7 +21,7 @@ sys.dont_write_bytecode = True
 sys.path.insert(0, str(ROOT / "tools"))
 from prepare_dpe46 import block, compact, masked, need as require, read
 from prepare_eed80 import event_spans
-from observe_reserve166 import _gates, render_reserve
+from observe_reserve166 import _gates, _terms, render_reserve
 from prepare_market133 import MARKET, MATERIALS, NAVAL, RECEIPT, SHIP_BUY
 from prepare_reserve166 import INPUTS, ROUTE, reserve_targets
 
@@ -294,7 +294,19 @@ def same_purpose():
 
 def check_ship_budgets(mod):
     """Check generated Stellar triggers and spending rows in the actual input."""
-    targets = reserve_targets(read(mod, "common/scripted_triggers/sihai_reserve166.txt"))
+    reserve = read(mod, "common/scripted_triggers/sihai_reserve166.txt")
+    targets = reserve_targets(reserve)
+    live = _terms(block(reserve, "sh166_push_live"))
+    require(all(rule in live for rule in (
+        "has_country_flag = sh166_push", "has_country_flag = sh166_deadline",
+        "sh203_same_input = yes", "sh166_room = yes", "sh166_still = yes",
+        "sh166_floor = yes", "sh150_muster_yard = yes",
+        *("NOT = { has_country_flag = "+name+" }" for name in ("sh166_save", "sh190_wait", "sh166_rest"))
+    )), "Review authoritative naval release conditions")
+    require("sh190_safety = yes" in _terms(block(reserve, "sh166_room")) and
+            any(all(f"has_country_flag = sh_refit28_{kind}" in term for kind in ("build", "upgrade"))
+                for term in _terms(block(reserve, "sh190_safety")) if term.startswith("NOR =")),
+            "Review refit and naval task exclusion")
     route = read(mod, ROUTE)
     require(set(targets) == {key for _, budgets in SHIP_INPUTS.values() for key in budgets},
             "Review the domestic planner's budget families")
@@ -403,20 +415,15 @@ def hold_reasons(source):
     return "\n".join(" "*24+line for line in lines)
 
 
+# The chosen Stellar spending route already calls sh166_push_live, which
+# owns the live deadline, materials, conflict, solvency and yard checks.
+# Keep only same-day handoff checks and the unique peer constraint here.
 APPROVAL = """
                     has_country_flag = sh169_sampled
                     has_country_flag = sh_native_probe1
                     has_country_flag = sh166_proof2
                     has_country_flag = shrun_RUN_ID
-                    has_country_flag = sh166_push
-                    has_country_flag = sh166_deadline
-                    sh203_same_input = yes
                     NOR = {
-                        has_country_flag = sh190_wait
-                        has_country_flag = sh166_rest
-                        has_country_flag = sh166_save
-                        has_country_flag = sh_refit28_build
-                        has_country_flag = sh_refit28_upgrade
                         has_country_flag = sh_refit28_due
                         """ + RETURN_OPEN + """
                         has_country_flag = sh_refit28_loss
@@ -813,7 +820,7 @@ def overrides(events, effects, start_events, run_id):
             START: fresh_session(start_events, run_id)}
 
 
-def exercise(start, run_id):
+def exercise(start, run_id, reserve):
     """Opt-in integration check. No strategic release, stock or demand changes.
 
     Try to select ONE qualified AI in the first year. Later checks can
@@ -834,8 +841,7 @@ def exercise(start, run_id):
             "sh166_food = yes sh166_needs_minerals = no" if kind == "food" else f"sh166_{kind} = yes")
         navy = " ".join(f"stellarai_{k}_navy = {'yes' if k in budgets else 'no'}"
                         for _, _, k, _, _ in INPUTS)
-        extra = "resource_income_compare = { resource = minerals value > 6 }" if kind == "mixed" else ""
-        route = f"{family} {hull} {navy} {extra}"
+        route = f"{family} {hull} {navy}"
         routes.append("AND = { " + route + " }")
         stamps.append(f"""if = {{
                 limit = {{ {route} }}
@@ -848,15 +854,20 @@ def exercise(start, run_id):
     exclude = " ".join("has_country_flag = "+name.replace("RUN_ID", run_id) for name in absent)
     # One pass, first failed condition per AI. Do not repeat a second set
     # of eligibility checks just to explain what rejected an application.
+    # Request a normal evaluation. The campaign stockpile, net income and
+    # strategic plan are not prerequisites for asking the game to decide.
+    # Share the actual competing work and emergency exclusions with the core.
+    priority = [rule for rule in _terms(block(reserve, "sh190_safety")) if rule.startswith("NOR =")]
+    require(len(priority) == 1 and "sh_rationing = yes" in priority[0] and
+            "sh_special_danger = yes" in priority[0], "Review naval scheduling exclusions")
     checks = (
-        ("peace", "is_at_war = no is_subject = no is_nomadic = no"),
-        ("registration", "has_country_flag = sh_stellar79 has_country_flag = sh_mode30_valid"),
+        ("peace", "is_at_war = no is_subject = no is_nomadic = no recently_lost_war = no"),
+        ("registration", "sh_028_active = yes has_country_flag = sh_stellar79 has_country_flag = sh_mode30_valid"),
         ("capacity", "used_naval_capacity_percent < 0.8"),
         ("other_request", f"NOR = {{ {exclude} {RETURN_OPEN} }}"),
-        ("stock", "sh166_floor = yes"),
+        ("priority", priority[0] + " sh_task290_live = no"),
         ("yard", "sh150_muster_yard = yes"),
         ("budget", "sh166_bid_open = yes"),
-        ("plan_or_income", "sh166_room = yes"),
         ("hull", "OR = { " + " ".join(routes) + " }"),
     )
     screening = "\n        else_".join(
@@ -931,7 +942,8 @@ def stage(source, out, *, routine=False):
     run_id = str(secrets.randbelow(9_000_000_000_000_000) + 1_000_000_000_000_000)
     files = overrides(*observer_scripts(source), run_id)
     if routine:
-        files[START] = exercise(files[START], run_id)
+        files[START] = exercise(files[START], run_id,
+                                read(source / MOD, "common/scripted_triggers/sihai_reserve166.txt"))
     # Check the finished overlay, not just the source events. event_spans
     # stops at an event's first matching brace and skips stray closing braces.
     for name, text in files.items():
