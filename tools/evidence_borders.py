@@ -26,7 +26,7 @@ def frontier(rows):
     records = defaultdict(lambda: defaultdict(list))
     reasons = defaultdict(set)
     stats = Counter()
-    bound = any(line in ('SIHAI COLLECTION 1.1.0 RC38', 'SIHAI COLLECTION 1.1.0 RC39') for _,line in rows)
+    bound = any(line in ('SIHAI COLLECTION 1.1.0 RC38', 'SIHAI COLLECTION 1.1.0 RC39', 'SIHAI COLLECTION 1.1.0 RC40') for _,line in rows)
     for i,(day,line) in enumerate(rows):
         if not line.startswith(('SIHAI230 ', 'SIHAI232 SELECT ', 'SIHAI71 ', 'SIHAI44 ', 'SIHAI39 ', 'SIHAI72 ', 'SIHAI147 ')):
             continue
@@ -143,6 +143,14 @@ def frontier(rows):
     return out
 
 
+_WAIT = {'no_ship':'无科研船','no_leader':'缺科学家','busy':'船忙碌或不可用',
+         'no_border':'无可见安全边境','no_body':'无可见待查天体','no_access':'不可达',
+         'reserved':'正在调查','cooldown':'目标暂缓'}
+_RELEASE = {'policy':'战略变化','missing':'对象消失','vessel':'船不再适用',
+            'site':'星系不再适用','diverted':'改道','idle':'仍空闲',
+            'no_scan':'未见到场勘测','timeout':'期限届满'}
+
+
 def survey(rows):
     """The game verifies the actor/ship/star. Cross-check its event sequence."""
     if not any(line.startswith('SIHAI234 ') for _, line in rows):
@@ -150,9 +158,24 @@ def survey(rows):
     if sum(line.startswith('SIHAI COLLECTION ') for _, line in rows) != 1 or any(
             b[0] < a[0] for a, b in zip(rows, rows[1:])):
         return ['多局或日期倒退，未跨时间线关联科研船记录。']
-    c, pending = Counter(), {}
+    c, pending, waits, closed = Counter(), {}, Counter(), Counter()
     for day, line in rows:
         if not line.startswith('SIHAI234 '):
+            continue
+        if m := re.fullmatch(r'SIHAI234 WAIT (\w+) (.+)', line):
+            if m[1] in _WAIT:
+                waits[_WAIT[m[1]]] += 1
+            else:
+                c['invalid'] += 1
+            continue
+        if m := re.fullmatch(r'SIHAI234 RELEASE (\w+) (.+?) / (.+)', line):
+            record = pending.pop(m[2], None)
+            if (not record or not record[1] or m[1] not in _RELEASE or
+                    m[3] not in (record[1][1], '<gone>') or
+                    (day - record[0] >= 360) != (m[1] == 'timeout')):
+                c['invalid'] += 1
+            else:
+                closed[_RELEASE[m[1]]] += 1
             continue
         if m := re.fullmatch(r'SIHAI234 COMPARE (same|changed) (.+)', line):
             names = m[2].split(' / ')
@@ -187,13 +210,17 @@ def survey(rows):
             c[action] += 1
             c['confirmed'] += int(record[2] and action == 'DONE assigned')
             del pending[country]
-    return [
+    out = [
         f"勘测提名 {c['PICK']} 次，到场且有勘测命令 {c['SCAN']} 次，提名船完成整星 {c['DONE assigned']} 次，"
         f"其中同时见到命令 {c['confirmed']} 次。其他船完成 {c['DONE other']} 次，未归因 {c['invalid']} 条。"
         "月度抽查可能错过短命令，不能据此判定下令来源。",
         f"各船新登记候选 {c['CHART']} 次。多星系比较 {c['changed']+c['same']} 次，"
         f"加入性格与经历后改变首选 {c['changed']} 次。这是四海内部比较，未测原版落点。"
     ]
+    for title, counts in (('未提名提示（限频）', waits), ('提前释放或到期', closed)):
+        if counts:
+            out.append(title + '，' + '，'.join(f'{k} {v}' for k,v in counts.most_common()) + '。')
+    return out
 
 
 def report(rows):

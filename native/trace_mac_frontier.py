@@ -92,10 +92,49 @@ def contract(g):
     for entry in hooks.values():
         need(all(g.word(entry+i) & 0xff4003e0 == 0xa90003e0 for i in (0, 4, 8)),
              'unexpected prologue')
+    # The standard survey planner and its local sort are distinct from
+    # the scripted-action fallback. Check the two argument lists, row
+    # layout, consuming loop, validated command and subsequent submission.
+    survey, order = 0xfbebd8, 0xfd2ff0
+    check(0xfb9a04, 0xaa1303e1, 0xaa1503e2, 0xaa1603e3)
+    call(0xfb9a10, survey)
+    check(survey, 0x6db923e9, 0xa9016ffc, 0xa90267fa)
+    check(0xfbebfc, 0xaa0303f6)
+    check(0xfbec04, 0xaa0103f4)
+    check(0xfbecb0, 0xf900013b, 0xb9000928)
+    check(0xfbeef8, 0x8b34511a)
+    check(0xfbef30, 0xd10283a2, 0xf85483a0, 0xaa1a03e1, 0xaa1803e3, 0xaa1903e4, 0xaa1b03e5)
+    call(0xfbef48, order)
+    check(order, 0xa9ba6ffc, 0xa90167fa, 0xa9025ff8)
+    check(0xfd303c, 0xb85f82a8, 0xb9400a69, 0x6b09011f, 0x54fffe6d)
+    check(0xfbefcc, 0xf868693a)
+    call(0xfbf3ac, 0x1c919c)
+    check(0xfbf39c, 0xf85383a1, 0xaa1a03e2)
+    need(g.has_type(0x1c919c, '32CFleetSurveyDepositHolderCommand'), 'system survey command')
+    check(0x1c91c8, 0xb9403028)
+    check(0x1c91d4, 0xb9001c08)
+    check(0x1c91f4, 0xb9400848, 0xb9003008)
+    call(0xfbf3b8, 0x1c97a0)
+    check(0xfbf428, 0xb9003028)
+    call(0xfbf438, 0xf32f40)
+    # Fleet flag namespace: follow the trigger's scope bit through the
+    # actual dispatch table, then verify the fleet ID and container.
+    check(g.method('13CHasFleetFlag', 15), 0x52800800)
+    check(g.method('13CHasFleetFlag', 32), 0xaa0103e0, 0x1787c771)
+    check(0x52a408, 0xd1000509, 0xf100fd3f, 0x54000e68, 0x90014e0a,
+          0x9105d94a, 0x1000008b, 0x7869794c, 0x8b0c096b, 0xd61f0160)
+    need(0x2eea176 in g.scan(0x52a250)[1] and
+         0x52a42c + 4 * (g.word(0x2eea176 + 63*2) & 65535) == 0x52a970,
+         'fleet flag scope dispatch')
+    check(0x52a978, 0x90018408, 0x91194108)
+    check(0x52a9ac, 0xb940310a)
+    check(0x52a9c4, 0x91122100)
+    hooks.update(surveyPlan=survey, surveySort=order)
     return dict(**hooks, claimReturn=0xf36538, outpostPickReturn=0xfbc428, outpostOpenReturn=0xfbb120,
                 outpostLastReturn=0xfbb494, planet=planet, orbital=secondary,
                 planetPool=0x35aa520, systemPool=system_pool, systemTable=g.table('15CGalacticObject'),
-                fleetTable=g.table('6CFleet')), hooks
+                fleetTable=g.table('6CFleet'), surveyPlanReturn=0xfb9a14, surveySortReturn=0xfbef4c,
+                fleetPool=0x35aa650, fleetFlags=0x488), hooks
 
 
 def write(g, output):
@@ -107,7 +146,7 @@ def write(g, output):
             for name, entry in hooks.items():
                 sig = ','.join(map(str, g.image[g.base+entry:g.base+entry+12]))
                 out.write(f'inline constexpr std::uint8_t {name}Signature[12] = {{'+sig+'};\n')
-    print('Verified 7 expansion inputs, fleet selection, planet-to-system identity, two candidate checks and claim ranking.')
+    print('Verified expansion, claims and normal survey selection, fleet flags, ranked rows and survey request.')
     print('File evidence only. No callback, dispatch, spending or construction observed.')
 
 

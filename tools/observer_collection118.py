@@ -138,7 +138,7 @@ def trace_solarpunk(mod):
     from prepare_eed80 import event_spans
     path=mod/'events/first_contact_dlc_events.txt'
     text=path.read_text(encoding='utf-8-sig')
-    if 'SIHAI COLLECTION 1.1.0 RC39"' not in (mod/'events/sihai_start.txt').read_text(encoding='utf-8-sig'):
+    if 'SIHAI COLLECTION 1.1.0 RC40"' not in (mod/'events/sihai_start.txt').read_text(encoding='utf-8-sig'):
         return
     [(a,b)]=[(a,b) for k,t,a,b in event_spans(text) if k=='fircon.5045']
     body=text[a:b]
@@ -1342,7 +1342,7 @@ if __name__=='__main__':
     for arg in ('game','source','dest'):
         parser.add_argument(arg,type=Path)
     parser.add_argument('--frontier-learning',action='store_true',
-                        help='Isolated local frontier experiment. Changes scoring in this copy only.')
+                        help='Measure local frontier learning against the same ballot with experience removed.')
     parser.add_argument('--outpost-rule',choices=('observe','control','treatment'),
                         help='Isolated construction-rule experiment only. Do not combine with native site selection.')
     args=parser.parse_args()

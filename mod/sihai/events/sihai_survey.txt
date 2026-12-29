@@ -74,18 +74,20 @@ country_event = {
             # Only a completed survey by an actual science ship reaches
             # here. A different friendly ship can finish the same system.
             if = {
-                limit = { has_country_flag = sh234_search from = { has_star_flag = sh234_scout@root } }
+                limit = {
+                    has_country_flag = sh234_search
+                    exists = event_target:sh234_site@root
+                    from = { has_star_flag = sh234_scout@root is_same_value = event_target:sh234_site@root }
+                }
                 if = {
-                    limit = { fromfrom = { fleet = { has_fleet_flag = sh234_scout } } }
+                    limit = {
+                        exists = event_target:sh234_fleet@root
+                        fromfrom = { fleet = { has_fleet_flag = sh234_scout is_same_value = event_target:sh234_fleet@root } }
+                    }
                     log = "SIHAI234 DONE assigned [This.GetName] / [From.GetName]"
                 }
                 else = { log = "SIHAI234 DONE other [This.GetName] / [From.GetName]" }
-                from = { remove_star_flag = sh234_scout@root }
-                remove_country_flag = sh234_search
-                every_owned_fleet = {
-                    limit = { has_fleet_flag = sh234_scout }
-                    remove_fleet_flag = sh234_scout
-                }
+                sh234_clear = yes
             }
             # Each star has its own lifetime. The country timer is only
             # a cheap hint. No new discovery can revoke a different bid.

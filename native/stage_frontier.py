@@ -8,8 +8,67 @@ BRIDGE = 'common/scripted_effects/sihai_bridge.txt'
 CLEAR = 'common/scripted_effects/sihai_survey.txt'
 
 
+ARMS = ('control','once','claim-control','claim-once','survey-control','survey-once')
+
+
+def survey_overlay(start, clear, load, run, arm):
+    start_bid = "set_timed_country_flag = { flag = sh234_search days = 360 }"
+    stop_bid = "    remove_country_flag = sh234_search"
+    need(clear.count(start_bid) == clear.count(stop_bid) == 1 and
+         clear.count("save_global_event_target_as = sh234_fleet@root") == 1 and
+         clear.count("save_global_event_target_as = sh234_site@root") == 1,
+         "Expected one scientist and system binding")
+    entries, revoke = [], []
+    label = 'shst' if arm.endswith('once') else 'shsc'
+    for i, letter in enumerate(SLOTS):
+        tag = label + letter + '_' + run
+        need(len(tag) == 22 and tag not in clear, 'Unexpected survey key')
+        revoke.append(f'    remove_country_flag = {tag}')
+        entries.append(rf"""
+                {'if' if i == 0 else 'else_if'} = {{
+                    limit = {{ NOT = {{ has_global_flag = sh233_used_{letter} }} }}
+                    set_global_flag = sh233_used_{letter}
+                    set_timed_country_flag = {{ flag = {tag} days = 360 }}
+                    event_target:sh234_chosen = {{ set_timed_fleet_flag = {{ flag = {tag} days = 360 }} }}
+                    event_target:sh234_prospect = {{ set_timed_star_flag = {{ flag = {tag} days = 360 }} }}
+                    if = {{
+                        limit = {{
+                            has_country_flag = {tag}
+                            event_target:sh234_fleet@root = {{ has_fleet_flag = {tag} }}
+                            event_target:sh234_site@root = {{ has_star_flag = {tag} }}
+                        }}
+                        log = "SIHAI237 PAIR {run} {letter} \\[Root.GetName] / \\[event_target:sh234_prospect.GetName]"
+                    }}
+                    else = {{
+                        remove_country_flag = {tag}
+                        log = "SIHAI237 UNPAIRED {run} {letter}"
+                    }}
+                }}""")
+    # The common cancellation path revokes the actor. Old fleet and star
+    # tags expire on their own. No new proposal may reuse the old bit.
+    removal = '\n'.join(revoke)
+    bind = """
+            if = {
+                limit = {
+                    has_global_flag = sh233_trial is_multiplayer = no is_ironman = no
+                    is_ai = yes is_country_type = default is_same_value = root
+                    is_at_war = no has_country_flag = sh_stellar79
+                    exists = event_target:sh234_fleet@root exists = event_target:sh234_site@root
+                }""" + ''.join(entries) + """
+                else_if = {
+                    limit = { NOT = { has_global_flag = sh233_full } }
+                    set_global_flag = sh233_full
+                    log = "SIHAI237 FULL"
+                }
+            }"""
+    start = start.replace(load, load + '\n        remove_global_flag = sh233_trial'
+                          '\n        every_country = {\n' + removal + '\n        }')
+    clear = clear.replace(stop_bid, stop_bid + '\n' + removal).replace(start_bid, start_bid + bind)
+    return {START:start, CLEAR:clear}
+
+
 def overlay(mod, start, run, arm):
-    need(arm in ('control', 'once', 'claim-control','claim-once') and len(run) == 16
+    need(arm in ARMS and len(run) == 16
          and run.isdecimal(), 'Frontier trial parameters')
     claim = arm.startswith('claim-')
     need('SIHAI232 RULE' not in read(mod, 'common/game_rules/00_rules.txt'),
@@ -35,6 +94,8 @@ def overlay(mod, start, run, arm):
     # C++ accepts a short tag only if present on the same country AND
     # one of the systems still offered to its fleet. Do not trust display
     # names or parse the game's undocumented dynamic flag suffix.
+    if arm.startswith('survey-'):
+        return survey_overlay(start,clear,load,run,arm)
     entries, revoke = [], []
     label = ('shx' if claim else 'shf')+('t' if arm.endswith('once') else 'c')
     for i, letter in enumerate(SLOTS):

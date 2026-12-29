@@ -55,7 +55,7 @@ inline void stopAccepting() noexcept {
 
 #if defined(SIHAI_MAC_MUSTER_TRIAL) && SIHAI_MAC_MUSTER_TRIAL == 1
 inline constinit bool musterTrial{};
-inline constinit bool frontierTrial{}, frontierChange{}, claimTrial{};
+inline constinit bool frontierTrial{}, frontierChange{}, claimTrial{}, surveyTrial{};
 inline constinit std::uint64_t expectedRun{};
 inline constinit std::atomic_flag claimed{};
 #endif
@@ -74,7 +74,8 @@ inline bool begin(Address image, mts::mac::MacLogFn log, bool standalone) noexce
         bool site = false;
 #if defined(SIHAI_MAC_FRONTIER_TRIAL) && SIHAI_MAC_FRONTIER_TRIAL == 1
         claimTrial = !std::strcmp(mode, "claim-control") || !std::strcmp(mode, "claim-once");
-        site = claimTrial || !std::strcmp(mode, "frontier-control") || !std::strcmp(mode, "frontier-once");
+        surveyTrial = !std::strcmp(mode, "survey-control") || !std::strcmp(mode, "survey-once");
+        site = surveyTrial || claimTrial || !std::strcmp(mode, "frontier-control") || !std::strcmp(mode, "frontier-once");
 #endif
         if ((!site && std::strcmp(mode, "muster-once")) || !standalone ||
             std::getenv("SIHAI_RC29_REVIEW")) return reject("unsupported_mode");
@@ -83,7 +84,8 @@ inline bool begin(Address image, mts::mac::MacLogFn log, bool standalone) noexce
         expectedRun = expected ? policy::Run::parse(expected) : 0;
         if (!expectedRun) return reject("invalid_run");
         frontierTrial = site;
-        frontierChange = site && (!std::strcmp(mode, "frontier-once") || !std::strcmp(mode,"claim-once"));
+        frontierChange = site && (!std::strcmp(mode, "frontier-once") || !std::strcmp(mode,"claim-once") ||
+                                  !std::strcmp(mode, "survey-once"));
         musterTrial = !site;
 #else
         return reject("observer_only_build");
@@ -289,7 +291,8 @@ inline bool spendTrial() noexcept {
     const int fd = open(path, O_DIRECTORY | O_RDONLY | O_NOFOLLOW | O_CLOEXEC);
     if (fd < 0) return false;
     struct stat token{};
-    const char* permission = claimTrial ? "sihai-claim-once.allow" :
+    const char* permission = surveyTrial ? "sihai-survey-once.allow" :
+                             claimTrial ? "sihai-claim-once.allow" :
                              frontierTrial ? "sihai-frontier-once.allow" : "sihai-muster-once.allow";
     const bool ok = fstatat(fd, permission, &token, AT_SYMLINK_NOFOLLOW) == 0 &&
                     S_ISREG(token.st_mode) && token.st_nlink == 1 && token.st_size == 0 &&
@@ -301,6 +304,7 @@ inline bool spendTrial() noexcept {
 #include "natural_ship.inc"
 #if defined(SIHAI_MAC_FRONTIER_TRIAL) && SIHAI_MAC_FRONTIER_TRIAL == 1
 #include "natural_frontier.inc"
+#include "natural_survey.inc"
 #endif
 #endif
 

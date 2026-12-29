@@ -8,10 +8,12 @@ else:
     from evidence_borders import _BID, _READ, _SELECT, _TICKET, _VOTE
 
 
-_LOCAL = re.compile(r'SIHAI231 (SITE|POST|PROJECT|AXIS) '+_TICKET+r' (.+)')
+_LOCAL = re.compile(r'SIHAI231 (SITE|SCORES|POST|PROJECT|AXIS) '+_TICKET+r' (.+)')
 _FIELDS = {
     'SITE': r'(-?\d{1,4}) (-?\d{1,4}) / (.+?) / (.+)',
+    'SCORES': r'(-?\d{1,4}) (-?\d{1,4}) (-?\d{1,4}) (-?\d{1,4}) / (.+?) / (.+)',
     'POST': r'(-?\d+) (-?\d+) / (.+?) / (.+?) / (.+)',
+    'POST40': r'(-?\d+) (-?\d+) ([1-9]\d*) / (.+?) / (.+?) / (.+)',
     'PROJECT': r'([1-4]) ([1-4]) (-?\d+) (-?\d+) / (.+)',
     'AXIS': r'([0-4]) ([0-4]) / (.+)',
 }
@@ -25,13 +27,17 @@ def _stance(score):
     return 'advance' if score > 0 else 'caution' if score < 0 else 'neutral'
 
 
-def _compare(seq):
+def _compare(seq, full=False):
     """Require a unique proposal and an ordered, self-consistent comparison."""
     if (any(len(seq[tag]) != 1 for tag in ('71 PROPOSAL', 'POST', 'PROJECT'))
             or len(seq['AXIS']) > 1 or seq['invalid']):
         return None
     start, day = seq['71 PROPOSAL'][0]
-    pos, dt, (before, after, who, old, new) = seq['POST'][0]
+    pos, dt, fields = seq['POST'][0]
+    if full:
+        before, after, count, who, old, new = fields
+    else:
+        before, after, who, old, new = fields
     end, when, (first, last, base, final, actor) = seq['PROJECT'][0]
     before, after, base, final = map(int, (before, after, base, final))
     if (not start < pos < end or day != dt or day != when or who != actor
@@ -39,10 +45,38 @@ def _compare(seq):
             or before % 250 or after % 250 or abs(after-before) > 250):
         return None
 
+    scores = Counter()
+    changes = seq['SITE']
+    if full:
+        # RC40 logs *all* approaches, including unchanged ones. Match the
+        # game's first-wins-on-ties comparison before applying its cap.
+        if changes or len(seq['SCORES']) != int(count):
+            return None
+        candidates = {}
+        changes = []
+        for i, d, (geo, viewed, learned_geo, final_view, country, name) in seq['SCORES']:
+            values = tuple(map(int, (geo, viewed, learned_geo, final_view)))
+            step = values[2]-values[0]
+            if (not start < i < pos or d != day or country != who
+                    or abs(step) > 1 or step != values[3]-values[1]
+                    or candidates.setdefault(name, values) != values):
+                return None
+            if step:
+                changes.append((i,d,(viewed, final_view, country, name)))
+        plain, personal, neutral, actual = (
+            max(candidates, key=lambda site: candidates[site][col]) for col in range(4))
+        if ((personal, actual) != (old, new) or _cap(candidates[old][1]) != before
+                or _cap(candidates[new][3]) != after):
+            return None
+        scores = Counter(sites=len(candidates), multi=len(candidates) > 1,
+                         persona=plain != personal, learned_persona=neutral != actual,
+                         net=plain != actual, combined=personal != actual and plain == actual)
+    elif seq['SCORES']:
+        return None
     # A system can be visited from more than one adjacent base. Report
     # one observation per ballot and display name, excluding disagreements.
     sites = {}
-    for i, d, (raw, revised, country, name) in seq['SITE']:
+    for i, d, (raw, revised, country, name) in changes:
         shift = int(revised)-int(raw)
         pair = _cap(int(raw)), _cap(int(revised))
         if (abs(shift) != 1 or not start < i < pos or d != day or country != who
@@ -64,6 +98,7 @@ def _compare(seq):
         return None
     result = Counter(ballots=1, target=old != new, post=before != after,
                      project=first != last, margin=base != final)
+    result.update(scores)
     for shift, (a, b) in sites.values():
         result['gain' if shift > 0 else 'loss'] += 1
         result['effective'] += a != b
@@ -120,6 +155,7 @@ def report(rows):
     edition = re.fullmatch(r'SIHAI COLLECTION 1\.1\.0 RC([1-9]\d{0,3})', starts[1])
     if not edition or int(edition[1]) < 38:
         return []
+    full = int(edition[1]) >= 40
     if any(sum(s == mark for _,s in rows) != 1 for mark in ('SIHAI147 OBS ready', 'SIHAI231 OBS ready')):
         return ['观察标记缺失或重复，无法核对局部反馈。']
 
@@ -134,7 +170,7 @@ def report(rows):
                 continue
             kind, key, body = m.groups()
             active.add(key)
-            hit = re.fullmatch(_FIELDS[kind], body)
+            hit = re.fullmatch(_FIELDS['POST40' if full and kind == 'POST' else kind], body)
             if not hit or any(not part.strip() or ' / ' in part or '[' in part for part in hit.groups()):
                 records[key]['invalid'].append(i)
             else:
@@ -149,12 +185,18 @@ def report(rows):
         elif msg.startswith('SIHAI230 READ ') and (read := _READ.fullmatch(msg)):
             records[read[3]]['read'].append((i,day,read[2],read[4]))
     for key in active:
-        result = _compare(records[key])
+        result = _compare(records[key], full)
         if result is None:
             stats['excluded'] += 1
         else:
             stats.update(result)
     out = [f"同票保留性格、地理和抽签，只移除近期开发反馈，核实 {stats['ballots']} 轮前哨评估。"]
+    if full and stats['ballots']:
+        out.append(f"共 {stats['sites']} 个候选次，{stats['multi']} 轮有多个不同地点。"
+                   f"以地理和已知资源为起点，加入性格后有 {stats['persona']} 轮改选，"
+                   f"再加入开发经验后有 {stats['target']} 轮改选，其中 {stats['combined']} 轮回到原地点。"
+                   f"最终与起点不同 {stats['net']} 轮。固定开发经验只改变性格时，有 {stats['learned_persona']} 轮改选。"
+                   "比较范围仅限四海内部提案，无法证明工程船去向已被改变。")
     if stats['ballots']:
         out.extend([
             f"按票号和候选星系去重，发展加分 {stats['gain']} 次，殖民受挫减分 {stats['loss']} 次。"

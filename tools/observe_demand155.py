@@ -46,18 +46,18 @@ def mobilize_sites(mod):
 
 
 def _has_early_floor(start):
-    return any(f'SIHAI COLLECTION 1.1.0 RC{rc}"' in start for rc in range(35, 40))
+    return any(f'SIHAI COLLECTION 1.1.0 RC{rc}"' in start for rc in range(35, 41))
 
 
 def reserve_sites(mod):
     # Six predicates across seven rows. Food has two additive ship budgets.
     start = (mod/'events/sihai_start.txt').read_text(encoding='utf-8-sig')
-    if not any(f'SIHAI COLLECTION 1.1.0 RC{rc}"' in start for rc in range(28, 40)):
+    if not any(f'SIHAI COLLECTION 1.1.0 RC{rc}"' in start for rc in range(28, 41)):
         return {}
     from prepare_reserve166 import INPUTS, reserve_targets, push_weight
     current = _has_early_floor(start)
     targets = {'alloy': 150, 'food': 225, 'mineral': 225}
-    if any(f'SIHAI COLLECTION 1.1.0 RC{rc}"' in start for rc in range(29, 40)):
+    if any(f'SIHAI COLLECTION 1.1.0 RC{rc}"' in start for rc in range(29, 41)):
         core = (mod/'common/scripted_triggers/sihai_reserve166.txt').read_text(encoding='utf-8-sig')
         if 'has_country_flag=sh166_deadline' in ''.join(block(core, 'sh166_save_live').split()):
             targets = reserve_targets(core)
@@ -208,7 +208,7 @@ def expansion_sites(text, life):
 
 def post_sites(mod):
     from prepare_reserve166 import POST_FACTORS, post_modifier
-    if 'SIHAI COLLECTION 1.1.0 RC39"' not in read(mod,'events/sihai_start.txt'):
+    if 'SIHAI COLLECTION 1.1.0 RC40"' not in read(mod,'events/sihai_start.txt'):
         return {}
     # Distinguish a visit during the preference window from actually
     # satisfying the weight. Both witnesses are confined to this row.

@@ -2361,12 +2361,16 @@ def check_reports(base, local, events, links, ids, docs):
     pieces(triggers['sh234_free'], 'is_fleet_idle = yes', 'has_auto_move_target = no',
            'is_owned_by = root is_controlled_by = root is_leased = no', 'exists = leader')
     pieces(triggers['sh234_unknown'], 'is_surveyed = { who = root status = no }',
-           'has_hyperlane_to = prev', 'event_target:sh234_boat = { can_access_system = prev }')
+           'has_hyperlane_to = prev')
+    pieces(effects['sh234_consider'], 'sh234_unknown = yes', 'sh234_rate = yes',
+           'event_target:sh234_boat = { can_access_system = prev }')
+    pieces(effects['sh234_clear'], 'clear_global_event_target = sh234_site@root',
+           'clear_global_event_target = sh234_fleet@root', 'remove_country_flag = sh234_search')
     pieces(effects['sh234_survey_next'], 'limit = { sh234_free = yes }',
            'solar_system = { has_star_flag = sh234_scout@root }',
            'has_fleet_order = survey_planet_order',
            'flag = sh234_scout days = 360', 'flag = sh234_scout@root days = 360')
-    expect(not any(token in effects['sh234_consider'] + triggers['sh234_unknown']
+    expect(not any(token in effects['sh234_consider'] + triggers['sh234_unknown'] + effects['sh234_rate']
                    for token in ('num_minerals','has_deposit_for','is_colonizable')),
            'Uncharted resources must not affect survey selection')
     pieces(triggers['sh229_site_claim'], 'is_in_sensor_range_of_country = root', 'is_owned_by = event_target:sh229_peer')

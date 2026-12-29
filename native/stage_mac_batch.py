@@ -68,7 +68,13 @@ def extend(data):
             };
             probe("sihai_ai_inbox",layout::appendAI,layout::appendSignature,
                   reinterpret_cast<void*>(&actions::receive),reinterpret_cast<void**>(&actions::original));
-            if (claimTrial && actions::original) {
+            if (surveyTrial && actions::original) {
+                probe("sihai_survey_sort",layout::surveySort,layout::surveySortSignature,
+                      reinterpret_cast<void*>(&survey::rank),reinterpret_cast<void**>(&survey::stockRank));
+                if (survey::stockRank)
+                    probe("sihai_survey_plan",layout::surveyPlan,layout::surveyPlanSignature,
+                          reinterpret_cast<void*>(&survey::plan),reinterpret_cast<void**>(&survey::stockPlan));
+            } else if (claimTrial && actions::original) {
                 probe("sihai_claim_score",layout::claimScore,layout::claimScoreSignature,
                       reinterpret_cast<void*>(&frontier::claim),reinterpret_cast<void**>(&frontier::stockScore));
             } else if (actions::original) {
@@ -80,10 +86,12 @@ def extend(data):
                     probe("sihai_site_pick",layout::outpostPick,layout::outpostPickSignature,
                           reinterpret_cast<void*>(&frontier::pick),reinterpret_cast<void**>(&frontier::stockPick));
             }
-            const bool ready = (claimTrial ? frontier::stockScore!=nullptr : frontier::stockPick!=nullptr)
+            const bool ready = (surveyTrial ? survey::stockPlan!=nullptr :
+                                claimTrial ? frontier::stockScore!=nullptr : frontier::stockPick!=nullptr)
                                && !g_ai.hooks_failed;
             if (!ready) stopAccepting();
-            record(claimTrial ? "SH_CLAIM ready=%u run=%llu mode=%s" : "SH_SITE ready=%u run=%llu mode=%s", unsigned(ready),
+            record(surveyTrial ? "SH_SURVEY ready=%u run=%llu mode=%s" :
+                   claimTrial ? "SH_CLAIM ready=%u run=%llu mode=%s" : "SH_SITE ready=%u run=%llu mode=%s", unsigned(ready),
                    static_cast<unsigned long long>(expectedRun),frontierChange ? "once" : "control");
         }
 #endif

@@ -1,4 +1,4 @@
-"""Stage an observation or natural-order overlay for a fresh RC39 observer.
+"""Stage an observation or natural-order overlay for a fresh RC40 observer.
 
     python3 -B native/stage_country_order.py FRESH_OBSERVER --out NEW_OVERLAY
 
@@ -546,9 +546,9 @@ def observer_scripts(source):
             "Expected the isolated single-mod profile")
     mod = source / MOD
     start = read(mod, START)
-    require(start.count('log = "SIHAI COLLECTION 1.1.0 RC39"') == 2 and
+    require(start.count('log = "SIHAI COLLECTION 1.1.0 RC40"') == 2 and
             start.count('log = "SIHAI147 OBS ready"') == 2,
-            "Only the RC39 decision observer is supported")
+            "Only the RC40 decision observer is supported")
     check_ship_budgets(mod)
     refit = read(mod, "events/sihai_refit.txt")
     returning = [compact(refit[a:b]) for key, _, a, b in event_spans(refit)
@@ -607,7 +607,7 @@ def observer_scripts(source):
     # event, not merely its revision name or the presence of a log string.
     expected = render_reserve(mod, read(ROOT / "mod/sihai", EVENTS))
     observed = read(mod, EVENTS)
-    require(observed == expected, "Regenerate the RC39 observer with current reserve diagnostics")
+    require(observed == expected, "Regenerate the RC40 observer with current reserve diagnostics")
     return observed, effects, start
 
 
@@ -1065,7 +1065,7 @@ if __name__ == "__main__":
                            help="Use strategic signals alone (the default for --muster-once).")
     selection.add_argument("--include-baseline", action="store_true",
                            help="Also allow the old first-year interface check to use the single change.")
-    parser.add_argument("--frontier", choices=("control","once","claim-control","claim-once"),
+    parser.add_argument("--frontier", choices=("control","once","claim-control","claim-once","survey-control","survey-once"),
                         help="Private trial of the original outpost or claim ranking. Excludes ship trials.")
     args = parser.parse_args()
     if args.include_baseline and not args.muster_once:

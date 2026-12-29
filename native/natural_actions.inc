@@ -55,6 +55,9 @@ __attribute__((noinline)) inline void* receive(void* inbox, Word pos, const void
         value<Word>(cmd,40)==0) {
         fleet = value<Word>(cmd,28);
         subject = value<Word>(cmd,44); // planet handle of the primary star
+    } else if (surveyTrial && name=="FleetSurveyDepositHolder") {
+        fleet = value<Word>(cmd,28);
+        subject = value<Word>(cmd,48); // whole-system orders only. A body can have no system ID.
     } else if (name=="AddSystemClaim" && value<Word>(cmd,28)==actor) {
         subject = value<Word>(cmd,32); // system handle, never a planet
     } else if (prior) return result; // bound chatter from routine fleet movement

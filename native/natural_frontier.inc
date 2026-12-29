@@ -24,7 +24,7 @@ struct Marks {
     Word slots{};
     Word peers{};
     bool started{}, campaign{}, retired{}, bill{}, bound{}, enacted{};
-    bool live{}, selected{}, edge{}, guide{}, stellar{}, danger{}, positive{}, cautious{};
+    bool live{}, selected{}, edge{}, guide{}, stellar{}, danger{}, positive{}, cautious{}, search{};
     bool approved() const noexcept {
         return started && campaign && !retired && slots && !(slots & (slots-1)) &&
                live && selected && edge && guide &&
@@ -33,8 +33,8 @@ struct Marks {
 };
 
 inline constexpr std::string_view alphabet{"0123456789abcdefghijklmnopqrstuv"};
-inline Marks marks(const void* owner, bool system, bool peerOnly=false) noexcept {
-    const auto ids = value<View>(owner, (system ? 0x6b0 : 0x1e20) + 16);
+inline Marks marks(const void* owner, bool system, bool peerOnly=false, bool fleet=false) noexcept {
+    const auto ids = value<View>(owner, (fleet ? layout::fleetFlags : system ? 0x6b0 : 0x1e20) + 16);
     const auto names = value<View>(reinterpret_cast<const void*>(base + layout::flagNames), 8);
     if (!ids.valid(8192) || !names.valid(65535)) return {};
     Marks m;
@@ -49,12 +49,14 @@ inline Marks marks(const void* owner, bool system, bool peerOnly=false) noexcept
         if (len == 22 && key[5] == '_' && policy::Run::parse(key.substr(6)) == expectedRun) {
             const auto slot = alphabet.find(key[4]);
             if (slot == alphabet.npos) continue;
-            const auto tag = claimTrial ? (frontierChange ? "shxt" : "shxc")
+            const auto tag = surveyTrial ? (frontierChange ? "shst" : "shsc")
+                           : claimTrial ? (frontierChange ? "shxt" : "shxc")
                                         : (frontierChange ? "shft" : "shfc");
             if (key.starts_with(tag)) m.slots |= Word(1) << slot;
             if (key.starts_with("shxp")) m.peers |= Word(1) << slot;
         }
-        if (system || peerOnly) continue;
+        if (system || fleet || peerOnly) continue;
+        m.search |= key == "sh234_search";
         m.started |= key == "sh_start";
         m.campaign |= key == "sh_campaign_028";
         m.retired |= key == "sh_retired";

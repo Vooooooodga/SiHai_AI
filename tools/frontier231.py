@@ -1,102 +1,35 @@
-"""Opt-in RC39 observer experiment. No new pulse, receipt, draw or order."""
-from textwrap import dedent, indent
-
+"""RC40 observer. Measure the player's existing feedback without applying it twice."""
 from prepare_dpe46 import block, need, read
 
 
-def _rules(mod):
-    # Lift the actual planet tests, including the pending-work veto. The
-    # national summary flag could refer to an entirely different frontier.
+def _check_rules(mod, civil):
+    # The live vote reuses the planet checks from settlement review. Refuse
+    # a comparison if those checks drift apart after either one changes.
     review = block(read(mod, 'common/scripted_effects/sihai_settlement.txt'),
                    'sh_settle_review_worlds')
     clauses = review.split('any_owned_colony = {')
     need(len(clauses) == 3 and 'sh_settle_consolidate' in clauses[1]
          and 'sh_settle_thriving' in clauses[2], 'Review settlement feedback sources')
-    rules = """
-sh231_control = {
-    is_owned_by = root
-    is_in_sensor_range_of_country = root
-    exists = starbase
-    starbase = {
-        is_controlled_by = root
-        exists = ship
-        ship = { is_owned_by = root is_disabled = no is_in_combat = no }
-    }
-}
-sh231_mine = {
-    any_neighbor_system = {
-        sh231_control = yes
-        starbase = { ship = { has_ship_flag = sh_settle_post@root } }
-        any_system_planet = {
-            is_in_sensor_range_of_country = root
-            has_mining_station = yes
-            exists = orbital_station
-            orbital_station = { is_owned_by = root is_controlled_by = root }
-        }
-    }
-}
-"""
-    for name, section in zip(('strain', 'stable'), clauses[1:]):
-        world = dedent(block(section, 'planet'))
-        need('sh_settle_recent_world = yes' in world, 'Missing recent colony check')
-        rules += ('sh231_'+name+' = {\n    any_neighbor_system = {\n'
-                  '        sh231_control = yes\n'
-                  + indent('any_system_'+world, ' '*8)+'\n    }\n}\n')
-    return rules
-
-
-# ROOT evaluates a surveyed, unowned mineral site in PREV. A troubled new
-# colony takes precedence over further growth on the same local frontier.
-# A mine alone supports the next mineral site if the country needs minerals
-# or favours exploration. Even multiple matches supply just one step.
-_LOCAL = r'''if = {
-    limit = { prev = { has_owner = no } }
-    if = {
-        limit = { OR = { NOT = { is_variable_set = sh231_post } check_variable = { which = sh229_view value > sh231_post } } }
-        set_variable = { which = sh231_post value = sh229_view }
-        prev = { save_event_target_as = sh231_original }
-    }
-    if = {
-        limit = {
-            check_variable = { which = sh229_cover value = 0 }
-            check_variable = { which = sh229_doubt value = 0 }
-            prev = { sh229_risk_post = no }
-            is_at_war = no
-        }
-        if = {
-            limit = { prev = { sh231_strain = yes } }
-            set_variable = { which = sh231_step value = -1 }
-        }
-        else_if = {
-            limit = {
-                check_variable = { which = sh229_edges value <= 0 }
-                check_variable = { which = sh229_posts value <= 0 }
-                NOT = { has_country_flag = sh_recent_defeat }
-                OR = {
-                    prev = { sh231_stable = yes }
-                    AND = {
-                        OR = {
-                            resource_income_compare = { resource = minerals value < 15 }
-                            sh229_tool_post = yes
-                            has_country_flag = sh_temper31_enterprising
-                        }
-                        prev = { sh231_mine = yes }
-                    }
-                }
-            }
-            set_variable = { which = sh231_step value = 1 }
-        }
-        if = {
-            limit = { is_variable_set = sh231_step }
-            set_variable = { which = sh229_test value = sh229_view }
-            change_variable = { which = sh229_view value = sh231_step }
-            change_variable = { which = sh229_raw value = sh231_step }
-            log = "SIHAI231 SITE @ticket \\[Root.sh229_test] \\[Root.sh229_view] / \\[Root.GetName] / \\[Prev.GetName]"
-            clear_variable = sh229_test
-            clear_variable = sh231_step
-        }
-    }
-}'''
+    rank = block(civil, '^sh229_rank')
+    # Check the inline branch in the existing owned-neighbour loop. An
+    # additional scripted effect here would exceed the engine depth limit.
+    start = 'root = { subtract_variable = { which = sh229_edges value = 1 } }'
+    end = 'limit = { count_neighbor_system = { count = 1'
+    need(rank.count(start) == rank.count(end) == 1 and rank.index(start) < rank.index(end),
+         'Review owned neighbour loop')
+    neighbour = ' '.join(rank.split(start)[1].split(end)[0].split())
+    for section in clauses[1:]:
+        world = ' '.join(block(section, 'planet').split())
+        need('sh_settle_recent_world = yes' in world and 'any_system_'+world in neighbour,
+             'Review local colony feedback')
+    need(all(term in neighbour for term in ('prev = { has_owner = no }',
+             'is_in_sensor_range_of_country = root', 'has_ship_flag = sh_settle_post@root',
+             'orbital_station = { is_owned_by = root is_controlled_by = root }',
+             'prev = { sh_chart28_mine = yes }', 'which = sh231_step value = -1',
+             'which = sh231_step value = 1')), 'Review frontier feedback scope')
+    need(rank.count('set_variable = { which = sh231_step value = 0 }') == 1 and
+         all(rank.count('change_variable = { which = sh229_'+key+' value = sh231_step }') == 1
+             for key in ('view', 'raw')), 'Expected one local update per scale')
 
 
 def _ballot(before):
@@ -111,8 +44,31 @@ def _ballot(before):
         body = extra.replace('@ticket', ticket).replace('\n', '\n'+pad)
         before = before.replace(anchor, (anchor+'\n'+pad+body if after else body+'\n'+pad+anchor))
 
-    # Observe before the two maxima, after every existing personality term.
-    insert('if = {\n                        limit = { OR = { NOT = { is_variable_set = sh229_plain }', _LOCAL)
+    # Preserve both pre-learning scores. The original feedback and its
+    # eligibility checks stay in place, with no additional draw or order.
+    insert('if = {\n                        limit = {\n                            NOT = { check_variable = { which = sh231_step value = 0 } }',
+           '''if = {
+    limit = { prev = { has_owner = no } }
+    set_variable = { which = sh231_geo value = sh229_raw }
+    set_variable = { which = sh229_test value = sh229_view }
+    if = {
+        limit = { NOT = { is_variable_set = sh231_post } }
+        set_variable = { which = sh231_rows value = 0 }
+    }
+    change_variable = { which = sh231_rows value = 1 }
+    if = {
+        limit = { OR = { NOT = { is_variable_set = sh231_post } check_variable = { which = sh229_view value > sh231_post } } }
+        set_variable = { which = sh231_post value = sh229_view }
+        prev = { save_event_target_as = sh231_original }
+    }
+}''')
+    insert('if = {\n                        limit = { OR = { NOT = { is_variable_set = sh229_plain }',
+           r'''if = {
+    limit = { is_variable_set = sh231_geo }
+    log = "SIHAI231 SCORES @ticket \\[Root.sh231_geo] \\[Root.sh229_test] \\[Root.sh229_raw] \\[Root.sh229_view] / \\[Root.GetName] / \\[Prev.GetName]"
+    clear_variable = sh231_geo
+    clear_variable = sh229_test
+}''')
     # Apply the same cap *after* selecting each maximum. The leading site
     # without feedback can be different from the actual winner.
     rank = block(before, '^sh229_rank')
@@ -122,7 +78,8 @@ def _ballot(before):
     insert(cap[-1], 'if = {\n    limit = { is_variable_set = sh231_post }\n    '+
            '\n    '.join(cap).replace('sh229_self', 'sh231_post')+
            r'''
-    log = "SIHAI231 POST @ticket \\[Root.sh231_post] \\[Root.sh229_self] / \\[Root.GetName] / \\[event_target:sh231_original.GetName] / \\[event_target:sh230_post.GetName]"
+    log = "SIHAI231 POST @ticket \\[Root.sh231_post] \\[Root.sh229_self] \\[Root.sh231_rows] / \\[Root.GetName] / \\[event_target:sh231_original.GetName] / \\[event_target:sh230_post.GetName]"
+    clear_variable = sh231_rows
 }''', after=True)
 
     # Borrow the temporary neutral accumulator before its usual reset. All
@@ -171,24 +128,26 @@ clear_variable = sh231_pick''')
 
 def stage(mod):
     civil = 'common/scripted_effects/sihai_civil71.txt'
-    survey = 'common/scripted_triggers/sihai_survey.txt'
     start = 'events/sihai_start.txt'
-    sources = {p: read(mod, p) for p in (civil, survey, start)}
+    sources = {p: read(mod, p) for p in (civil, start)}
     receipts = read(mod, 'events/sihai_settlement.txt')
     ready = 'log = "SIHAI147 OBS ready"'
     need(mod.name == 'sihai_collection_462' and not mod.is_symlink()
-         and sources[start].count('SIHAI COLLECTION 1.1.0 RC39"') == 2
+         and sources[start].count('SIHAI COLLECTION 1.1.0 RC40"') == 2
          and sources[start].count(ready) == 2
          and 'SIHAI85 ROSTER ' in read(mod, 'events/sihai_cast80.txt')
          and all('flag = '+flag+'@owner days = 1080' in receipts
                  for flag in ('sh_settle_post', 'sh_settle_established'))
-         and all((mod/p).stat().st_nlink == 1 and 'sh231_' not in s and 'SIHAI231 ' not in s
+         and all((mod/p).stat().st_nlink == 1 and 'sh231_geo' not in s and 'SIHAI231 ' not in s
                  for p,s in sources.items()),
-         'Local feedback requires a fresh RC39 observer and active receipts')
-    sources[civil] = _ballot(sources[civil])
-    sources[survey] += _rules(mod)
+         'Local feedback requires a fresh RC40 observer and active receipts')
+    _check_rules(mod, sources[civil])
+    observer = _ballot(sources[civil])
+    need(observer.count('value = sh231_step') == sources[civil].count('value = sh231_step'),
+         'Observer must not replay local learning')
+    sources[civil] = observer
     sources[start] = sources[start].replace(ready, ready+'\n        log = "SIHAI231 OBS ready"')
     need(all(s.count('{') == s.count('}') for s in sources.values()), 'Unbalanced local feedback')
     for file, text in sources.items():
         (mod/file).write_text(text, encoding='utf-8')
-    print('Experimental local frontier feedback enabled in observer only.')
+    print('Tracing geography, personality and existing local feedback on the same candidates.')

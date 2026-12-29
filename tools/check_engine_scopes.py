@@ -880,6 +880,11 @@ def check_scopes(mod, docs, base, profile=None, collection=None):
     targets['event_target:sh229_peer']='country'
     for name in ('sh234_boat','sh234_chosen'):
         targets['event_target:'+name]='fleet'
+    for actor in ('root','this','from.controller'):
+        targets['event_target:sh234_fleet@'+actor]='fleet'
+        targets['event_target:sh234_site@'+actor]='galactic_object'
+    for flag in ('cooldown','reserved','blocked','no_body'):
+        targets['event_target:sh234_'+flag]='galactic_object'
     for name in ('sh234_prospect','sh234_plain_post','sh234_plain_claim',
                  'sh234_first_post','sh234_first_claim','sh234_other_post','sh234_other_claim'):
         targets['event_target:'+name]='galactic_object'
@@ -973,6 +978,8 @@ def check_scopes(mod, docs, base, profile=None, collection=None):
         current=stack[0]
 
         def pointer(path,loc):
+            if path in targets:
+                return targets[path]
             typ=current
             for i,part in enumerate(path.split('.')):
                 if part in targets:

@@ -10,8 +10,10 @@ from prepare_dpe46 import block, compact, masked, need, read
 
 FOLDER = Path('common/ship_sizes')
 SURVEY = 'common/scripted_actions/sihai_survey234.txt'
-# A normal survey order, evaluated only after regular interior tasks.
-# Idleness is a selection condition, never a reason to cancel a survey.
+# The interior minister tries this only after regular tasks. Keep the
+# fleet/planet fields first. In possible and ai.weight, FROM is the fleet.
+# Never let a leftover flag (e.g. after a transfer) substitute for the
+# country's actual fleet and target. No cancellation or player automation.
 SURVEY_ACTION = """sh234_survey = {
     user_scope = fleet
     scope = planet
@@ -29,13 +31,13 @@ SURVEY_ACTION = """sh234_survey = {
         from = {
             has_fleet_flag = sh234_scout
             exists = controller exists = owner exists = leader exists = solar_system
+            exists = event_target:sh234_fleet@from.controller
+            is_same_value = event_target:sh234_fleet@from.controller
             is_owned_by = from.controller
             is_controlled_by = from.owner
             controller = {
-                is_valid = yes is_ai = yes is_multiplayer = no is_ironman = no
-                has_country_flag = sh234_search sh_028_active = yes
-                is_at_war = no is_nomadic = no is_difficulty > 2
-                NOR = { has_country_flag = sh_defend has_country_flag = sh_military_call has_country_flag = sh_retired }
+                is_valid = yes is_ai = yes
+                has_country_flag = sh234_search sh234_eligible = yes
             }
             is_ship_class = shipclass_science_ship is_ship_size = science is_leased = no is_disabled = no
             is_in_combat = no is_mobile = yes is_system_locked = no
@@ -43,6 +45,9 @@ SURVEY_ACTION = """sh234_survey = {
         }
         solar_system = {
             has_star_flag = sh234_scout@from.controller
+            exists = event_target:sh234_site@from.controller
+            is_same_value = event_target:sh234_site@from.controller
+            OR = { is_same_value = from.solar_system has_hyperlane_to = from.solar_system }
             has_owner = no is_in_sensor_range_of_country = from.controller
             has_access_fleet = from.controller
             is_surveyed = { who = from.controller status = no }
@@ -51,12 +56,11 @@ SURVEY_ACTION = """sh234_survey = {
                 has_hyperlane_to = prev is_owned_by = from.controller
                 exists = starbase starbase = { is_controlled_by = from.controller }
             }
-            NOT = { any_system_planet = { is_being_surveyed = { who = from } } }
-            from.controller = { count_controlled_fleet = { count = 1 limit = { has_fleet_flag = sh234_scout } } }
-            from = { can_access_system = prev }
         }
         is_in_sensor_range_of_country = from.controller
         is_surveyed = { who = from.controller status = no }
+        NOT = { is_being_surveyed = { who = from } }
+        from = { can_access_system = prev.solar_system }
     }
     ai = {
         ai_minister = interior
@@ -256,21 +260,59 @@ def _colony_target(game, base, source):
     return source.replace(hull, hull.replace(ai, changed))
 
 
+def _survey_contract(stock, action):
+    """Confirm actual order semantics and protect ordinary human science ships."""
+    # These two scopes must be the first two fields per the installed game's
+    # 99_README_SCRIPTED_ACTIONS. The override does not fire a custom callback.
+    head = '={user_scope=fleetscope=planetspecific_behavior=scripted_survey_order'
+    for key, text in (('arkship_survey', stock), ('sh234_survey', action)):
+        possible = compact(block(text, 'possible'))
+        need(compact(text).startswith(key + head)
+             and 'ai_minister=interior' in compact(block(text, 'ai'))
+             and 'is_surveyed={who=from.controllerstatus=no}' in possible
+             and 'NOT={is_being_surveyed={who=from}}' in possible,
+             'Review fleet to planet survey contract '+key)
+    guard = '={has_fleet_flag=sh234_scoutis_leased=noexists=controllercontroller={is_ai=yes}}'
+    script = compact(action)
+    need(all(compact(block(action, k)) == k+guard for k in ('button_visible','button_clickable'))
+         and 'hide_from_context_menu={always=yes}' in script
+         and not any(k in script for k in ('automation=', 'shortcut=', 'on_queued=', 'on_completed=')),
+         'Review human science ship controls')
+    possible = compact(block(action, 'possible'))
+    need('controller={is_valid=yesis_ai=yeshas_country_flag=sh234_searchsh234_eligible=yes}' in possible
+         and all(('exists=event_target:'+name+'is_same_value=event_target:'+name) in possible
+                 for name in ('sh234_fleet@from.controller', 'sh234_site@from.controller')),
+         'Missing survey actor or system identity')
+
+
 def _survey_target(game, base, source, final):
     folder = Path(SURVEY).parent
     for root in (game, base):
         need(not (root/folder).is_symlink(), 'Linked action directory')
-        for path in (root/folder).glob('*.txt'):
+        for path in (root/folder).glob('*'):
+            if path.suffix.casefold() != '.txt':
+                continue
             if final and path == base/SURVEY:
                 continue
             need(path.name.casefold() != Path(SURVEY).name and all(
                 key.casefold() != 'sh234_survey' for key, _ in top(masked(read(root, path.relative_to(root))))),
                 'Conflicting science action in '+path.name)
     stock = block(read(game, folder/'03_arkships.txt'), 'arkship_survey')
+    _survey_contract(stock, SURVEY_ACTION)
+    # A stale core carrying the same loose flags would silently leave this
+    # action unreachable. Require its actual country-scoped pair and cleanup.
+    survey = read(base, 'common/scripted_effects/sihai_survey.txt')
+    issue = compact(block(survey, 'sh234_survey_next'))
+    clear = compact(block(survey, 'sh234_clear'))
+    for key in ('sh234_fleet@root', 'sh234_site@root'):
+        need(issue.count('save_global_event_target_as='+key) == 1
+             and clear.count('clear_global_event_target='+key) == 1,
+             'Review survey nomination and cleanup '+key)
     hull = block(source, 'science')
     marker = 'class = shipclass_science_ship'
-    need('specific_behavior=scripted_survey_order' in compact(stock)
-         and hull.count(marker) == 1 and 'scripted_action=' not in compact(hull),
+    need(source.count(hull) == 1 and masked(hull).count(marker) == 1
+         and hull.count(marker) == 1 and 'scripted_action=' not in compact(hull)
+         and 'is_civilian=yes' in compact(hull) and 'hero_ship=' not in compact(hull),
          'Review science ship survey interface')
     return source.replace(hull, hull.replace(marker, marker+'\n\tscripted_action = { sh234_survey }'))
 
@@ -439,4 +481,4 @@ def verify_hulls(game: Path, base: Path) -> None:
                 need(share.count(mobilize_modifier(name)) == 1, 'Missing mobilization demand '+name)
                 remaining.remove(name)
     need(not remaining, 'Missing mobilization hulls '+str(sorted(remaining)))
-    print('Verified 7 mobilization and 15 postwar fractions, 3 capital ship targets and the ordinary colony ship target.')
+    print('Verified 7 mobilization and 15 postwar fractions, 3 capital ship targets, the ordinary colony ship target and AI-only survey action.')
