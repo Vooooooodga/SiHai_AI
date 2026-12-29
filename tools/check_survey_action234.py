@@ -100,11 +100,15 @@ def audit(game, mod):
          'Survey completion must remain subscribed')
     receipts = read(mod,'events/sihai_survey.txt')
     event = compact(block(receipts,r'country_event(?=\s*=\s*\{\s*id\s*=\s*sihaiwater\.384\b)'))
+    classify = block(read(mod,'common/scripted_effects/sihai_survey.txt'),'sh247_classify')
     need('fleet={is_ship_class=shipclass_science_shipis_owned_by=rootis_controlled_by=rootis_leased=no'
          'exists=solar_systemsolar_system={is_same_value=from.solar_system}' in event
          and 'from={is_in_sensor_range_of_country=rootis_surveyed={who=rootstatus=yes}}' in event
          and event.index('sh234_charted=yes') < event.index('flag=sh_chart28_mine@rootdays=510')
-         and 'sh238_prospect=yes' in event, 'Lost natural completion, actor, visibility or future colony evidence')
+         and event.index('flag=sh_chart28_mine@rootdays=510') < event.index('from={sh247_classify=yes}')
+         and 'limit={sh238_prospect=yes}' in compact(classify)
+         and r'log = "SIHAI234 CHART \\[Root.GetName] / \\[This.GetName]"' in classify,
+         'Lost natural completion, actor, visibility or future colony evidence')
     for key, flag in [('383','pending'),('386','observe')]:
         old = block(receipts,r'country_event(?=\s*=\s*\{\s*id\s*=\s*sihaiwater\.'+key+r'\b)')
         need(compact(block(old,'immediate'))=='immediate={remove_country_flag=sh_chart28_'+flag+'}',

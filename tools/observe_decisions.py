@@ -34,6 +34,11 @@ def _post_snapshot(stage, ticket, short):
     if alloy != old_alloy:
         post_checks += (
             ('below_200', 'sh166_alloy = yes has_resource = { type = alloys amount < 200 }'),
+            ('below_150', 'sh166_alloy = yes has_resource = { type = alloys amount < 150 }'),
+            ('low_net', 'sh166_alloy = yes resource_income_compare = { resource = alloys value < 10 }'),
+            ('machine_cost', 'is_machine_empire = yes'),
+            ('margin_used', 'stellarai_alloy_navy = yes has_resource = { type = alloys amount >= 150 } '
+             'has_resource = { type = alloys amount < 200 } sh230_alloy_gap = no'),
             ('through_450_clear', 'stellarai_alloy_navy = yes '+old_alloy+' sh230_alloy_gap = no'),
             # Only snapshots, not a witness to the economic AI visiting a row.
             ('has_colony_plan', 'ai_colonize_plans > 0'),

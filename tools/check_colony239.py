@@ -191,11 +191,44 @@ class ColonyAttribution(unittest.TestCase):
         self.check(self.rows[:10]+[check,self.rows[11],self.rows[10]],
                    '复核通过 1 次','同票同星建成回执 0','同日新站记录 0')
 
+    def test_observation_outlives_approval_without_renewal(self):
+        watch=(154,'SIHAI245 WATCH open 101 202 303 404 / A / S')
+        def finish(when):
+            return [(when-1,'SIHAI239 CHECK open A / S'),(when,'SIHAI239 POST A / S'),
+                    (when,'SIHAI245 LATE open A / S')]
+        rows=self.rows[:10]+[watch]
+        for when in (365,513):
+            self.check(rows+finish(when),'同国同星复核并记入经验 1 份','同票同星建成回执 0')
+        old=rows[:-1]+[(154,watch[1].replace('WATCH open','WATCHopen$'))]
+        receipt=(365,'SIHAI246 POST a_1234567890123456 3 / S')
+        self.check(old+finish(365)[:-1]+[receipt,finish(365)[-1]],'同国同星复核并记入经验 1 份')
+        self.check(rows,'窗口内未见结果 1')
+        self.check(rows+[(514,'SIHAI239 REVIEW A')],'过窗缺结果 1')
+        for bad in (rows+finish(514),rows+[watch]+finish(365),rows+finish(365)+finish(365)[-1:],
+                    rows+finish(365)[1:],rows+finish(365)[:-1]+[(365,'SIHAI245 LATE risk A / S')],
+                    rows+[(210,'SIHAI245 DROP renewed A / S')]+finish(365),
+                    rows[:-1]+[(154,watch[1].replace('404','405'))]+finish(365),
+                    rows[:-1]+[(154,watch[1].replace('A / S','A / T'))]+finish(365),
+                    rows[:-1]+[(155,watch[1])]+finish(365)):
+            self.check(bad,'同国同星复核并记入经验 0 份')
+
+    def test_border_registration_is_not_a_second_survey(self):
+        records=[(0,'SIHAI239 CHECK open A / B'),(1,'SIHAI239 POST A / B'),
+                 (1,'SIHAI247 BORDER A / S / B')]
+        self.check(self.rows[:2]+records+self.rows[2:],'新站邻接后补登已有勘测 1 处，后续提案 1 处，选中 1 处')
+        for wrong in ((1,'SIHAI238 PROSPECT also B / S'),(1,'SIHAI238 PROSPECT only A / T')):
+            self.check(self.rows[:2]+records+[wrong]+self.rows[3:],'新站邻接后补登已有勘测 0 处','未能配对 1 条')
+        for bad in (records[1:],records[:-1]+[(1,'SIHAI247 BORDER A / T / B')],
+                    records[:-1]+[(1,'SIHAI247 BORDER A / S / C')]):
+            self.check(self.rows[:2]+bad+self.rows[2:],'新站邻接后补登已有勘测 0 处','未能配对 1 条')
+
     def test_site_feedback_requires_matching_approval_and_receipt(self):
         rows = self.rows[:10]+[(4,'SIHAI239 CHECK open A / S')]+self.rows[10:]
-        learned = (21,'SIHAI245 LEARN 101 202 303 404 / A')
+        learned = (154,'SIHAI245 LEARN 101 202 303 404 / A')
         self.check(rows+[learned],'前哨经验与同票建成核对通过 1 次')
-        for bad in (self.rows+[learned],rows+[learned,learned],rows+[(21,learned[1][:-1]+'B')],
+        self.check(rows[:2]+rows[3:]+[learned],'前哨经验与同票建成核对通过 1 次')
+        for bad in (self.rows+[learned],rows+[learned,learned],rows+[(154,learned[1][:-1]+'B')],
+                    rows+[(153,learned[1])],rows+[(155,learned[1])],
                     rows[:9]+rows[10:]+[learned],rows+[(500,learned[1])]):
             self.check(bad,'前哨经验与同票建成核对通过 0 次')
 

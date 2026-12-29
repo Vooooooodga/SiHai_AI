@@ -1335,9 +1335,10 @@ sh_course48_feasible = {
         }
     }
 }
-# One surveyed outpost costs 100 base alloys in 4.6.2. Retain a second
-# base cost as a margin. This is only a planning floor. The game still
-# charges actual costs. A general frontier or fleet keeps its own floor.
+# Planning only. A conventional outpost costs 100 base alloys, machines
+# spend 50 more. A positive, live civilian bid can release 50 of the
+# ordinary buffer if five months of current net income replace it.
+# Keep the whole buffer for competing colony plans and emergencies.
 sh230_alloy_gap = {
     has_resource = { type = alloys amount < 450 }
     NAND = {
@@ -1349,7 +1350,23 @@ sh230_alloy_gap = {
         sh_settle_outpost_cost = yes
         is_at_war = no
         country_uses_bio_ships = no
-        has_resource = { type = alloys amount >= 200 }
+        OR = {
+            has_resource = { type = alloys amount >= 200 }
+            AND = {
+                has_country_flag = sh232_live
+                has_country_flag = sh230_advance
+                is_machine_empire = no
+                ai_colonize_plans < 1
+                has_resource = { type = alloys amount >= 150 }
+                resource_income_compare = { resource = alloys value >= 10 }
+                NOR = {
+                    has_country_flag = sh230_caution
+                    has_country_flag = sh166_save has_country_flag = sh166_push
+                    has_country_flag = sh_military_call has_country_flag = sh_defend
+                    has_country_flag = sh_border_risk has_country_flag = sh_recent_defeat
+                }
+            }
+        }
     }
 }
 

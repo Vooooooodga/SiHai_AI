@@ -232,11 +232,21 @@ country_event = {
                 }
             }
             log = "SIHAI239 POST [Root.GetName] / [From.GetName]"
+            # The original survey and budget may both have expired. Only
+            # this verified same-country station can resolve the record.
+            if = {
+                limit = {
+                    exists = event_target:sh245_post@this
+                    event_target:sh245_post@this = { is_same_value = from }
+                }
+                sh245_receipt = yes
+            }
             set_timed_country_flag = { flag = sh_settle_check_posts days = 1080 }
             if = {
                 limit = { has_country_flag = sh_settle_outpost }
                 sh_settle_seen = { ROUTE = outpost }
             }
+            sh247_border = yes
         }
         # End the month-boundary exception even on a failed confirmation.
         if = {

@@ -3,6 +3,22 @@ from prepare_dpe46 import block, need, read
 
 
 def _check_rules(mod, civil):
+    # Decline reasons refer to existing predicates. Never label a stale
+    # influence threshold after a colony or budget patch changes it.
+    def trigger(file, key):
+        return ' '.join(block(read(mod, 'common/scripted_triggers/sihai_'+file+'.txt'),'^'+key).split())
+    cost = trigger('settlement','sh_settle_outpost_cost')
+    site = trigger('plan','sh_site63_post_open')
+    admission = trigger('adaptation','sh_admission39_edge')
+    need(all(t in cost for t in ('has_ai_expansion_plan = yes','has_resource = { type = influence amount > 125 }',
+         'has_monthly_income = { resource = influence value > 0 }')) and
+         all(t in site for t in ('has_country_flag = sh_chart28_route','has_country_flag = sh_chart28_lead',
+         'NOR = { has_country_flag = sh_settle_consolidate has_country_flag = sh_settle_lock }',
+         'sh_settle_outpost_cost = yes')) and
+         'NOR = { has_country_flag = sh_aim31_home has_country_flag = sh_aim31_lab has_country_flag = sh_aim31_exchange }' in admission and
+         'OR = { NOT = { has_country_flag = sh_course48_term } has_country_flag = sh_aim31_edge }' in admission and
+         'has_country_flag = sh_c76_build sh_site63_post_open = yes timed_flag_days_left = { flag = sh_chart28_lead value > 230 }' in civil,
+         'Review observer eligibility labels')
     # The live vote reuses the planet checks from settlement review. Refuse
     # a comparison if those checks drift apart after either one changes.
     review = block(read(mod, 'common/scripted_effects/sihai_settlement.txt'),
@@ -30,6 +46,62 @@ def _check_rules(mod, civil):
     need(rank.count('set_variable = { which = sh231_step value = 0 }') == 1 and
          all(rank.count('change_variable = { which = sh229_'+key+' value = sh231_step }') == 1
              for key in ('view', 'raw')), 'Expected one local update per scale')
+
+
+def _gates(before, ticket):
+    """One outcome per existing civil ballot. Never repeat a witness/planet scan."""
+    def note(reason):
+        kind = 'GATE '+reason if reason else 'HEARING'
+        return 'log = "SIHAI247 '+kind+' '+ticket+r' / \\[Root.GetName]"'
+
+    def reasons(cases, last):
+        return '\n    '.join(['else_if = { limit = { '+test+' } '+note(tag)+' }'
+                             for test,tag in cases]+['else = { '+note(last)+' }'])
+
+    def splice(anchor, new):
+        nonlocal before
+        need(before.count(anchor) == 1, 'Review civil hearing at '+anchor[:80])
+        before = before.replace(anchor, new)
+
+    draw = 'sh_ticket42_draw = { MIN = 100 MAX = 549 }'
+    splice(draw,draw+'\n    '+note(''))
+    for line,tag in [('SIHAI71 CIVIL inconsistent context','context'),
+                     ('SIHAI71 CIVIL incumbent review pending','incumbent'),
+                     (r'SIHAI226 CIVIL defer \\[This.GetName]','repeat_bill')]:
+        anchor = 'log = "'+line+'"'
+        splice(anchor,anchor+'\n        '+note(tag))
+    splice('sh_c71_shortage = yes',note('shortage')+' sh_c71_shortage = yes')
+
+    # Only diagnose a declined branch, in priority order. Later thresholds
+    # may also fail. The residual case is intentionally not a diagnosis.
+    exchange = '    if = {\n        limit = {\n            NOT = { has_country_flag = sh_skip32_exchange }'
+    splice(exchange,'    '+reasons([
+        ('has_country_flag = sh_c75_settle NAND = { is_difficulty > 2 has_ai_expansion_plan = yes country_uses_bio_ships = no }','placement'),
+        ('has_country_flag = sh_skip32_edge','skip'),
+        ('NOT = { has_country_flag = sh_course48_term } has_country_flag = sh_repeat41_edge','repeat_edge'),
+        ('OR = { has_country_flag = sh_aim31_home has_country_flag = sh_aim31_lab has_country_flag = sh_aim31_exchange '
+         'AND = { has_country_flag = sh_course48_term NOT = { has_country_flag = sh_aim31_edge } } }','direction')
+    ],'admission')+'\n'+exchange)
+    ranked = '        if = {\n            limit = { is_difficulty > 2 country_uses_bio_ships = no }\n            if = {'
+    splice(ranked,'        if = { limit = { is_difficulty < 3 } '+note('low')+' }\n'
+                  '        else_if = { limit = { country_uses_bio_ships = yes } '+note('bio')+' }\n'+ranked)
+    sites = 'sh_c71_sites = yes\n            }'
+    splice(sites,sites+'\n            else = { '+note('no_plan')+' }')
+
+    submit = 'sh_c71_submit = { ID = 2 DRAW = ticket39_b }\n        }'
+    splice(submit,note('scored')+'\n            '+submit+'\n        else = { '+note('no_site')+' }')
+    large = '    if = {\n        limit = { has_country_flag = sh_c76_build sh_large_project = yes }'
+    splice(large,'    '+reasons([
+        ('has_ai_expansion_plan = no','no_plan'),
+        ('NOT = { has_country_flag = sh_c76_build }','no_mandate'),
+        ('NOT = { has_country_flag = sh_chart28_route }','no_route'),
+        ('NOT = { has_country_flag = sh_chart28_lead }','no_lead'),
+        ('NOT = { timed_flag_days_left = { flag = sh_chart28_lead value > 230 } }','stale'),
+        ('OR = { has_country_flag = sh_settle_consolidate has_country_flag = sh_settle_lock }','settle'),
+        ('NOT = { has_resource = { type = influence amount > 125 } }','influence'),
+        ('NOT = { has_monthly_income = { resource = influence value > 0 } }','income')
+    ],'other_gate')+'\n'+large)
+    return before
 
 
 def _ballot(before):
@@ -65,7 +137,7 @@ def _ballot(before):
     insert('if = {\n                        limit = { OR = { NOT = { is_variable_set = sh229_plain }',
            r'''if = {
     limit = { is_variable_set = sh231_geo }
-    log = "SIHAI231 SCORES @ticket \\[Root.sh231_geo] \\[Root.sh229_test] \\[Root.sh229_raw] \\[Root.sh229_view] / \\[Root.GetName] / \\[Prev.GetName]"
+    log = "SIHAI231 SCORES @ticket N=\\[Root.sh231_rows] \\[Root.sh231_geo] \\[Root.sh229_test] \\[Root.sh229_raw] \\[Root.sh229_view] / \\[Root.GetName] / \\[Prev.GetName]"
     clear_variable = sh231_geo
     clear_variable = sh229_test
 }''')
@@ -123,13 +195,33 @@ clear_variable = sh231_pick''')
     limit = { is_variable_set = sh231_pick }
     log = "SIHAI231 AXIS @ticket \\[Root.sh231_pick] \\[Root.sh_c71_choice] / \\[Root.GetName]"
 }''')
-    return before
+    return _gates(before,ticket)
+
+
+def _clock(survey):
+    # Both a newly finished survey and a prior survey recovered at a new
+    # border call this one effect. This measurement must not refresh either.
+    marker = r'log = "SIHAI234 CHART \\[Root.GetName] / \\[This.GetName]"'
+    need(survey.count(marker)==1 and marker in block(survey,'^sh247_classify'),
+         'Missing chart clock anchor')
+    return survey.replace(marker,marker+r'''
+    if = {
+        limit = {
+            root = {
+                has_country_flag = sh_consult39_rest
+                timed_flag_days_left = { flag = sh_consult39_rest value > 279 }
+            }
+        }
+        log = "SIHAI247 CLOCK blocked \\[Root.GetName] / \\[This.GetName]"
+    }
+    else = { log = "SIHAI247 CLOCK other \\[Root.GetName] / \\[This.GetName]" }''')
 
 
 def stage(mod):
     civil = 'common/scripted_effects/sihai_civil71.txt'
+    survey = 'common/scripted_effects/sihai_survey.txt'
     start = 'events/sihai_start.txt'
-    sources = {p: read(mod, p) for p in (civil, start)}
+    sources = {p: read(mod, p) for p in (civil, start, survey)}
     receipts = read(mod, 'events/sihai_settlement.txt')
     ready = 'log = "SIHAI147 OBS ready"'
     need(mod.name == 'sihai_collection_462' and not mod.is_symlink()
@@ -149,7 +241,13 @@ def stage(mod):
     need(observer.count('value = sh231_step') == sources[civil].count('value = sh231_step'),
          'Observer must not replay local learning')
     sources[civil] = observer
-    sources[start] = sources[start].replace(ready, ready+'\n        log = "SIHAI231 OBS ready"')
+    need('flag = sh_consult39_rest days = 353' in sources[civil]
+         and 'flag = sh_chart28_mine@root days = 510' in sources[survey]
+         and 'flag = sh_chart28_mine@root days = 510' in read(mod,'events/sihai_survey.txt')
+         and 'flag = sh_chart28_mine@root value > 230' in read(mod,'common/scripted_triggers/sihai_survey.txt'),
+         'Review chart expiry versus hearing cooldown')
+    sources[survey] = _clock(sources[survey])
+    sources[start] = sources[start].replace(ready, ready+'\n        log = "SIHAI231 OBS ready"\n        log = "SIHAI247 OBS ready"')
     need(all(s.count('{') == s.count('}') for s in sources.values()), 'Unbalanced local feedback')
     for file, text in sources.items():
         (mod/file).write_text(text, encoding='utf-8')

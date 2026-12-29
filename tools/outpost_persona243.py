@@ -49,6 +49,16 @@ def _toggle(ballot, bit):
     return _effect(vector(actual),vector(actual ^ bit))
 
 
+def _habitat_test(views, mask):
+    """Paired S2.5 versus H10, both doubled to avoid fractional comparisons."""
+    expand = bool(mask & 2) and not mask & 4
+    protect = bool(mask & 5)
+    delta = 5*(int(expand)-int(protect))
+    before = [2*score(False,*v,mask) for v in views]
+    after = [s+(delta if v[2]&4 else 0) for s,v in zip(before,views)]
+    return _effect(before,after)
+
+
 def _line(direction, effects):
     n = len(effects)
     if not n:
@@ -103,6 +113,8 @@ def report(game, plugin):
         lines.append(_line('假设只添加该项，',on))
     lines.append('每次只切换一项。等比缩放按正比例核对，虽改变分差大小但不改排名。'
                  '翻转分母只含前后各有唯一最高分的局面，并列不按输入顺序强判。')
+    tests = [_habitat_test([v for _,v in b.sites],int(b.choice['persona'])) for b in scenes]
+    lines.append(_line('离线试验，保留实际性格，只调整已知宜居价值 ±2.5 分，',tests))
     lines.append('这是对照日志中的四海评分反事实。待办回执只对应游戏原选，不能据此推断真实改派、建站或胜率。')
     return lines
 

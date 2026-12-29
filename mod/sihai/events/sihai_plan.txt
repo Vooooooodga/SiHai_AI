@@ -270,13 +270,15 @@ country_event = {
                     has_country_flag = sh_site63_post
                     has_country_flag = sh_account28_terms
                     has_country_flag = sh_account28_post
-                    has_country_flag = sh_progress_site
                     NOR = {
                         has_country_flag = sh_site63_mega has_country_flag = sh_site63_colony
                         has_country_flag = sh_account28_mega has_country_flag = sh_account28_colony
                     }
                 }
-                set_timed_country_flag = { flag = sh_claim130_reviewed days = 225 }
+                if = {
+                    limit = { has_country_flag = sh_progress_site }
+                    set_timed_country_flag = { flag = sh_claim130_reviewed days = 225 }
+                }
                 # A verified completion is a milestone, not proof the
                 # budget caused it or that the colony will be profitable.
                 # Keep this account separate from the claim review window.
@@ -289,8 +291,38 @@ country_event = {
                             AND = { has_country_flag = sh_trial39_risk has_country_flag = sh_outlook_risk }
                         }
                     }
-                    sh_adapt39_outcome = { KIND = site REWARD = 0.2 }
-                    log = "SIHAI245 LEARN [This.sh_bill44_a] [This.sh_bill44_b] [This.sh_bill44_c] [This.sh_bill44_d] / [This.GetName]"
+                    if = {
+                        limit = { has_country_flag = sh_progress_site }
+                        sh_adapt39_outcome = { KIND = site REWARD = 0.2 }
+                        log = "SIHAI245 LEARN [This.sh_bill44_a] [This.sh_bill44_b] [This.sh_bill44_c] [This.sh_bill44_d] / [This.GetName]"
+                    }
+                    else_if = {
+                        # 4.6.2 base outpost time is 360 days. On day 150
+                        # release the plan normally; only remember the site.
+                        limit = {
+                            has_country_flag = sh232_selected sh232_ticket = yes sh232_bill = yes
+                            has_country_flag = sh_aim31_edge sh_direction41_single = yes
+                            exists = event_target:sh232_site@root
+                            event_target:sh232_site@root = {
+                                has_star_flag = sh_chart28_mine@root
+                                is_in_sensor_range_of_country = root
+                                is_surveyed = { who = root status = yes }
+                                OR = {
+                                    has_owner = no
+                                    AND = { is_owned_by = root has_star_flag = sh244_selected@root }
+                                }
+                            }
+                        }
+                        if = {
+                            limit = { exists = event_target:sh245_post@this }
+                            sh245_drop = { WHY = replaced }
+                        }
+                        if = {
+                            limit = { has_country_flag = sh_trial39_open }
+                            sh245_observe = { SKY = open }
+                        }
+                        else = { sh245_observe = { SKY = risk } }
+                    }
                 }
             }
             sh_task290_release = yes
@@ -552,6 +584,15 @@ country_event = {
             limit = { has_country_flag = sh232_live NOT = { has_country_flag = sh232_selected } }
             if = {
                 limit = { sh_mode30_muster = no sh232_candidate = yes }
+                # Repeated selection of this very system supersedes a
+                # previous observation, even if the new bill later fails.
+                if = {
+                    limit = {
+                        exists = event_target:sh245_post@this
+                        event_target:sh245_post@this = { is_same_value = event_target:sh232_site@root }
+                    }
+                    sh245_drop = { WHY = renewed }
+                }
                 set_timed_country_flag = { flag = sh232_selected days = 359 }
                 event_target:sh232_site@root = {
                     log = "SIHAI232 SELECT [Root.sh_trace44_a] [Root.sh_trace44_b] [Root.sh_trace44_c] [Root.sh_trace44_d] / [Root.GetName] / [This.GetName]"

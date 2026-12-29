@@ -26,7 +26,71 @@ sh_adapt39_outcome = {
         remove_country_flag = sh_trial39_risk
     }
 }
+# A single outstanding observation, never a mandate. ROOT is the builder.
+# The ledger, monthly funding window and survey ticket close independently.
+sh245_observe = {
+    remove_country_flag = sh245_open
+    remove_country_flag = sh245_risk
+    set_timed_country_flag = { flag = sh245_$SKY$ days = 360 }
+    event_target:sh232_site@root = {
+        save_global_event_target_as = sh245_post@root
+        log = "SIHAI245 WATCH $SKY$ \\[Root.sh_bill44_a] \\[Root.sh_bill44_b] \\[Root.sh_bill44_c] \\[Root.sh_bill44_d] / \\[Root.GetName] / \\[This.GetName]"
+    }
+}
+sh245_clear = {
+    if = {
+        limit = { exists = event_target:sh245_post@this }
+        clear_global_event_target = sh245_post@this
+    }
+    remove_country_flag = sh245_open
+    remove_country_flag = sh245_risk
+}
+sh245_drop = {
+    event_target:sh245_post@this = { log = "SIHAI245 DROP $WHY$ \\[Prev.GetName] / \\[This.GetName]" }
+    sh245_clear = yes
+}
+
+# .244 has rechecked the actual station, owner and control in FROM.
+# Never borrow a newer bill, write progress to it, or consume its trial.
+sh245_receipt = {
+    if = {
+        limit = { NOR = { has_country_flag = sh245_open has_country_flag = sh245_risk } }
+        sh245_drop = { WHY = expired }
+    }
+    else_if = {
+        limit = {
+            sh_028_active = yes is_difficulty > 2 is_nomadic = no
+            sh_free_plan = yes sh_treasury = yes
+            NOR = {
+                has_country_flag = sh_hold has_country_flag = sh_outlook_mixed
+                has_country_flag = sh_outlook62_revised
+                AND = { has_country_flag = sh245_open has_country_flag = sh245_risk }
+                AND = { has_country_flag = sh_outlook_open has_country_flag = sh_outlook_risk }
+            }
+            from = {
+                is_in_sensor_range_of_country = root
+                is_surveyed = { who = root status = yes }
+            }
+            OR = {
+                AND = { has_country_flag = sh245_open has_country_flag = sh_outlook_open }
+                AND = { has_country_flag = sh245_risk has_country_flag = sh_outlook_risk }
+            }
+        }
+        if = {
+            limit = { has_country_flag = sh245_open }
+            sh_adapt39_update = { FIELD = open_site GAIN = 0.2 }
+            log = "SIHAI245 LATE open \\[Root.GetName] / \\[From.GetName]"
+        }
+        else = {
+            sh_adapt39_update = { FIELD = risk_site GAIN = 0.2 }
+            log = "SIHAI245 LATE risk \\[Root.GetName] / \\[From.GetName]"
+        }
+        sh245_clear = yes
+    }
+    else = { sh245_drop = { WHY = invalid } }
+}
 sh_adapt39_retire = {
+    sh245_clear = yes
     remove_country_flag = sh_recent39_open_lab
     clear_variable = sh_value39_open_lab
     remove_country_flag = sh_recent39_open_civic

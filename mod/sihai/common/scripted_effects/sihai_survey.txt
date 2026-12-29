@@ -16,6 +16,49 @@ sh_chart28_reconsider = {
     }
 }
 
+# System scope for either route. Prospects here are not colony plans.
+sh247_classify = {
+    if = {
+        limit = { sh238_prospect = yes }
+        if = {
+            limit = {
+                OR = {
+                    sh_chart28_mine = yes
+                    count_neighbor_system = { count >= 2 limit = { is_owned_by = root } }
+                }
+            }
+            log = "SIHAI238 PROSPECT also \\[Root.GetName] / \\[This.GetName]"
+        }
+        else = { log = "SIHAI238 PROSPECT only \\[Root.GetName] / \\[This.GetName]" }
+    }
+    log = "SIHAI234 CHART \\[Root.GetName] / \\[This.GetName]"
+}
+
+# A survey can finish before the border reaches it. A new station is
+# the only new information here. Look just one lane from that station.
+# ROOT = its verified owner, FROM = the system passed to .244.
+sh247_border = {
+    if = {
+        limit = { is_nomadic = no is_difficulty > 2 }
+        from = {
+            every_neighbor_system = {
+                limit = {
+                    has_hyperlane_to = from
+                    NOT = { has_star_flag = sh_chart28_mine@root }
+                    sh_chart28_open = yes
+                    is_surveyed = { who = root status = yes }
+                    sh234_charted = yes
+                }
+                # Never renew a live site, bind a bill or pick a ship.
+                set_timed_star_flag = { flag = sh_chart28_mine@root days = 510 }
+                root = { set_timed_country_flag = { flag = sh_chart28_lead days = 510 } }
+                log = "SIHAI247 BORDER \\[Root.GetName] / \\[This.GetName] / \\[From.GetName]"
+                sh247_classify = yes
+            }
+        }
+    }
+}
+
 # Can also be called with a ship, war or another country as ROOT.
 # Resolve the one pointer belonging to THIS country. Never search for it.
 sh232_clear = {

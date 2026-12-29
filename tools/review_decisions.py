@@ -466,6 +466,12 @@ def main():
         checks = scenario_report(rows, args.log if args.design_errors else None)
         if checks:
             print('\n受控条件', *checks, sep='\n')
+        if any(msg=='SIHAI247 OBS ready' for _,msg in rows):
+            import site_funnel247
+            try:
+                print('\n前哨选址与资金复核', *site_funnel247.report(rows),sep='\n')
+            except ValueError as exc:
+                print('\n前哨选址与资金复核未通过校验。',exc)
         for title, group in [('决策与执行覆盖', evidence_coverage.report(rows)),
                              ('建国和临时设计', evidence_birth.report(rows, args.log if args.design_errors else None)),
                              ('主状态',stability(rows)), ('计划',plans(rows,withdrawals)),

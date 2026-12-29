@@ -907,7 +907,7 @@ def check_scopes(mod, docs, base, profile=None, collection=None, *, observer=Fal
     for name in ('sh234_prospect','sh234_plain_post','sh234_plain_claim',
                  'sh234_first_post','sh234_first_claim','sh234_other_post','sh234_other_claim'):
         targets['event_target:'+name]='galactic_object'
-    for name in ('sh230_post', 'sh230_claim', 'sh232_site@root', 'sh232_site@this',
+    for name in ('sh230_post', 'sh230_claim', 'sh232_site@root', 'sh232_site@this', 'sh245_post@this',
                  'sh232_other@root', 'sh232_other@this'):
         targets['event_target:'+name]='galactic_object'
     if 'shpersona228.1' in events:

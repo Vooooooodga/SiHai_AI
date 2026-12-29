@@ -128,6 +128,7 @@ struct Audit {
     int probes{},hidden{},unknown{};
     bool opening{},probe{},wide{},delay{},oneSystem{};
     std::function<void(const Menu&,unsigned,int)> inspect;
+    int focalPosture=-1; // role-controlled experiments only
     void verify(const Map& m,Owner altered,int me,Mask seen,Mask chart,const Menu& actual,Mask exits) {
         // Change every unseen owner while preserving the observer's holdings,
         // plus all uncharted planet yields (including visible candidates).
@@ -253,6 +254,7 @@ Outcome run(const Map& m,int focal,int rotation,int arm,bool reverse,Audit& audi
         bool risk=false,contact=false;
         for (int a=0;a<P;++a) {
             unsigned profile=profiles[(a+rotation)%P];
+            if (a==focal && audit.focalPosture>=0) profile=unsigned(audit.focalPosture);
             const int mode=a==focal ? arm : 3;
             Mask seen=sight(m.links,owner,a);
             // Extra local visibility is a separate, symmetric model assumption.
@@ -368,9 +370,12 @@ struct Stats {
 #include "growth_tradeoff.inc"
 #include "growth_tradeoff.opening.inc"
 #include "growth_post243.inc"
+#include "growth_value247.inc"
 } // namespace
 
 int main(int argc,char** argv) {
+    if (argc==2 && std::string_view(argv[1])=="--value-screen") return value247::study({});
+    if (argc==3 && std::string_view(argv[1])=="--value-confirm") return value247::study(argv[2]);
     if (argc==2 && std::string_view(argv[1])=="--post-screen") return postStudy({});
     if (argc==3 && std::string_view(argv[1])=="--post-confirm") return postStudy(argv[2]);
     if (argc==2 && std::string_view(argv[1])=="--opening") return opening();
@@ -379,7 +384,7 @@ int main(int argc,char** argv) {
     const bool allTen=argc==2 && std::string_view(argv[1])=="--all-h10";
     const bool keep=allTen || (argc==2 && std::string_view(argv[1])=="--keep-ties");
     if (argc!=1 && !keep) {
-        std::puts("usage: growth_world243 [--keep-ties | --screen | --confirm H8|H10|H12|safe|cap | --all-h10 | --opening | --post-screen | --post-confirm E1|E1.5|E2|E2C|K1.5|K2]");
+        std::puts("usage: growth_world243 [--keep-ties | --screen | --confirm H8|H10|H12|safe|cap | --all-h10 | --opening | --post-screen | --post-confirm E1|E1.5|E2|E2C|K1.5|K2 | --value-screen | --value-confirm S2.5]");
         return 2;
     }
     std::puts(keep ? "Ties keep control choice" : "Ties keep first maximum");

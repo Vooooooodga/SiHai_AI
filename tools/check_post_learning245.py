@@ -1,6 +1,6 @@
 """Offline replay of the post checkpoint and the next annual tie using player scripts.
 
-python3 -IB tools/check_post_learning245.py [PLAYER_MOD]
+python3 -IB tools/check_post_learning245.py [PLAYER_MOD [GAME]]
 The actual receipt and a legally admitted candidate set are inputs. For the
 object-level receipt guards run check_colony_weight.py. No orders are simulated.
 """
@@ -11,15 +11,16 @@ import sys
 
 sys.path.insert(0,str(Path(__file__).resolve().parent))
 from check_engine_scopes import named, statements, subst
+from check_colony_weight import holds
 from prepare_dpe46 import need
 
 
-def check(mod):
+def check(mod,game=None):
     def rows(where, file):
         return statements(mod/where,'sihai'+('_'+file if file else '')+'.txt')
     def collect(group, names):
         return {k:v for file in names for k,v,_ in rows('common/scripted_'+group,file)}
-    tr = collect('triggers',['plan','adaptation','account','national71'])
+    tr = collect('triggers',['plan','adaptation','account','national71','survey'])
     fx = collect('effects',['civil71','plan','adaptation','account'])
     event, = [v for k,v,_ in rows('events','plan') if k=='country_event' and named(v,'id')=='sihaiwater.127']
     checkpoint = named(event,'immediate')[0]
@@ -48,13 +49,16 @@ def check(mod):
          'Generic site bill double counts post history')
 
     # Run the small country-only subset exercised here. Unknown keys fail.
-    flags, values = set(), {}
+    flags, values, timers = set(), {}, {}
+    selected, watch = 'event_target:sh232_site@root','event_target:sh245_post@this'
+    sites = {}
     facts = dict(sh_028_active='yes', sh_active='yes', is_nomadic='no', is_at_war='no',
                  sh_rationing='no', sh_urgent_front='no', sh_treasury='yes', always='yes',
                  sh_direction34_edge_ethic='no', sh_direction34_edge_authority='no',
                  sh_direction34_edge_civic='no', sh_context39_edge='no', sh_direction34_home_ethic='no',
                  sh_direction34_home_authority='no', sh_direction34_home_civic='no', sh_context39_home='no',
-                 is_homicidal='no',sh_mode30_civil='yes',sh_w89_mandate='yes',sh_w130_means='yes')
+                 is_homicidal='no',sh_mode30_civil='yes',sh_w89_mandate='yes',sh_w130_means='yes',
+                 country_uses_bio_ships='no',sh_adopt65_changed='no')
     def args(v, env):
         return {k:subst(r,env) for k,r,_ in v} if isinstance(v,list) else {}
     def num(val):
@@ -76,6 +80,14 @@ def check(mod):
             return subst(v,env) in flags
         if k=='is_variable_set':
             return subst(v,env) in values
+        if k=='exists':
+            return v in sites
+        if k in (selected,watch,'from'):
+            target = dict(sites[k])
+            if named(v,'is_same_value'):
+                other = named(v,'is_same_value')
+                target['is_same_value'] = other if sites[k] is sites[other] else 'other'
+            return holds(v,target)
         if k in facts:
             return facts[k]==subst(v,env)
         nested = args(v,env)
@@ -95,9 +107,19 @@ def check(mod):
             elif k in ('limit','log'):
                 continue
             elif k=='set_timed_country_flag':
-                flags.add(subst(named(v,'flag'),env))
+                flag = subst(named(v,'flag'),env)
+                timers[flag] = int(named(v,'days'))
+                flags.add(flag)
             elif k=='remove_country_flag':
                 flags.discard(subst(v,env))
+            elif k==selected:
+                need(named(v,'save_global_event_target_as')=='sh245_post@root','Wrong observer')
+                sites[watch] = sites[selected]
+            elif k==watch:
+                need(k in sites and [r[0] for r in v]==['log'],'Unexpected observer mutation')
+            elif k=='clear_global_event_target':
+                need(v=='sh245_post@this','Cleared unrelated pointer')
+                del sites[watch]
             elif k in ('set_variable','change_variable','subtract_variable','multiply_variable'):
                 field = subst(named(v,'which'),env)
                 delta = num(subst(named(v,'value'),env))
@@ -180,9 +202,148 @@ def check(mod):
         need(ballot(2,other)==home,'Wrong outlook used')
         flags.discard('sh_recent39_'+climate+'_site')
         need(ballot(2,climate)==home,'Expired history remained active')
+    # Natural building often outlives both the vote and the survey.
+    def event_body(file,number):
+        result, = [named(v,'immediate') for k,v,_ in rows('events',file)
+                   if k.endswith('_event') and named(v,'id')=='sihaiwater.'+str(number)]
+        return result
+    def branch(body, key, value=None):
+        matches = [v for v in calls(body,'if') if any(k==key and
+                   (value is None or named(w,'WHY')==value) for k,w,_ in v)]
+        result, = matches
+        return [('if',result,None)]
+
+    receipt = branch(named(event_body('settlement',244),'else'),'sh245_receipt')
+    reselect = branch(event_body('plan',125),'sh245_drop','renewed')
+    retire = fx['sh_adapt39_retire']
+    monthly, = [v for v in calls(event_body('',6),'if') if named(named(v,'limit'),'exists')==watch
+                and any(named(w,'WHY')=='expired' for w in calls(v,'sh245_drop'))]
+    month = [('if',monthly,None)]
+    authorization, = [int(named(v,'days')) for v in calls(fx['sh_enact'],'country_event')
+                      if named(v,'id')=='sihaiwater.127']
+    confirm, = [int(named(v,'days')) for v in calls(event_body('settlement',243),'country_event')
+                if named(v,'id')=='sihaiwater.244']
+    durations = {named(v,'flag'):int(named(v,'days')) for body in
+                 (fx['sh_enact'],fx['sh_account28_start'],fx['sh_bill44_bind'],event_body('plan',125))
+                 for v in calls(body,'set_timed_country_flag') if named(v,'days').isdigit()}
+    need(authorization==150 and confirm==1 and
+         all(durations[key]>authorization for key in ('sh_plan_midpoint','sh_task290_active',
+             'sh_bill44_enacted','sh_account28_post','sh_account28_terms','sh_plan_live')) and
+         durations['sh_bill44_bound']>authorization+45,'A required flag expires before the checkpoint')
+    build = 360
+    if game:
+        stock = game/'common/ship_sizes/00_starbases.txt'
+        path = mod/'common/ship_sizes'/stock.name
+        if not path.exists():
+            path = stock
+        outpost, = [v for k,v,_ in statements(path.parent,path.name) if k=='starbase_outpost']
+        build = int(named(outpost,'base_buildtime'))
+        variables = stock.parent.parent/'scripted_variables/03_scripted_variables_ships.txt'
+        prices = {k:v for k,v,_ in statements(variables.parent,variables.name)}
+        costs = {named(cost,'alloys'):named(named(named(cost,'trigger'),'from'),'is_machine_empire')
+                 for cost in calls(outpost,'cost')
+                 if named(named(named(cost,'trigger'),'from'),'country_uses_bio_ships')=='no'}
+        need(build==360 and costs=={'@outpost_cost':'','@outpost_machine_extra_cost':'yes'}
+             and prices['@outpost_cost']=='100' and prices['@outpost_machine_extra_cost']=='50',
+             'Review outpost base build time or price')
+    need(authorization<durations['sh_account28_terms']<durations['sh232_selected']<build+confirm,
+         'Expected the base station to outlive the normal plan and selection')
+
+    def await_post(climate='open', *, mismatch=False, hold=False, retain=False):
+        if not retain:
+            sites.clear()
+        flags.intersection_update({x for x in flags if x.startswith(('sh_recent39_','sh245_'))})
+        flags.update(('sh_plan_midpoint','sh_task290_active','sh_plan_live','sh_bill_site',
+                      'sh_site63_post','sh_chart28_route','sh_bill44_bound','sh_bill44_enacted',
+                      'sh_outlook_'+climate,'sh_aim31_edge','sh232_selected','sh_advice39_edge',
+                      'sh_site63_guide_post','sh_chart28_lead','sh_trace44_live'))
+        run(fx['sh_account28_start'])
+        for prefix in ('sh232_','sh_bill44_','sh_trace44_'):
+            values.update({prefix+key:D(i+100) for i,key in enumerate('abcd')})
+        if mismatch:
+            values['sh_bill44_d'] += 1
+        if hold:
+            flags.add('sh_hold')
+        star = dict(has_star_flag={'sh_chart28_mine@root'},is_in_sensor_range_of_country='root',
+                    is_surveyed=dict(who='root',status='yes'),has_owner='no')
+        sites[selected] = star
+        run([checkpoint])
+        need('sh_claim130_reviewed' not in flags and 'sh_task290_active' not in flags,
+             'Waiting for a station extended the mandate or granted claim priority')
+        # Retire the vote and advance past the 359-day ticket and survey window.
+        run(fx['sh_bill44_clear'])
+        run(fx['sh_account28_close'])
+        flags.intersection_update({s for s in flags if s.startswith(('sh_recent39_','sh245_','sh_outlook_'))})
+        values_copy = {k:v for k,v in values.items() if k.startswith('sh_value39_')}
+        values.clear()
+        values.update(values_copy)
+        del sites[selected]
+        star['has_star_flag'].clear()
+        return star
+
+    def finish(star, day, climate='open', new_bill=False):
+        if day>=authorization+timers['sh245_'+climate]:
+            flags.discard('sh245_'+climate)
+        # A different bill can be live now. Its approval and climate are unrelated.
+        account = {'sh_account28_terms','sh_trial39_risk','sh_bill44_bound','sh_bill44_enacted'}
+        if new_bill:
+            flags.update(account)
+        sites['from'] = star
+        run(receipt)
+        need('sh_progress_site' not in flags and 'sh_claim130_reviewed' not in flags and
+             (flags & account)==(account if new_bill else set()),'Receipt spent a new mandate')
+    values.clear()
+    for mismatch,hold in ((True,False),(False,True)):
+        await_post(mismatch=mismatch,hold=hold)
+        need(watch not in sites,'Mismatched or blocked project started watching')
+    first = await_post()
+    second = await_post(retain=True)
+    need(sites[watch] is second,'A newer approved observation did not replace the old one')
+    finish(first,361)
+    need(watch in sites and not values,'Unrelated completion consumed evidence')
+    sites[selected] = second
+    run(reselect)
+    need(watch not in sites,'A repeated selection inherited old credit')
+    for failure in ('control','war','transfer','expired','revised','changed','obscured','unsurveyed','late'):
+        star = await_post()
+        if failure=='control':
+            run(retire)
+        elif failure=='war':
+            facts['is_at_war']='yes'
+            run(month)
+            facts['is_at_war']='no'
+        elif failure=='transfer':
+            star.update(has_owner='yes',is_owned_by='other')
+            run(month)
+        elif failure=='expired':
+            flags.remove('sh245_open')
+            run(month)
+        elif failure=='revised':
+            flags.add('sh_outlook62_revised')
+        elif failure=='changed':
+            flags.remove('sh_outlook_open')
+            flags.add('sh_outlook_risk')
+        elif failure=='obscured':
+            star['is_in_sensor_range_of_country']='other'
+        elif failure=='unsurveyed':
+            star['is_surveyed']['status']='no'
+        finish(star,510 if failure=='late' else 415)
+        need(watch not in sites and not values,'Wrong late observation: '+failure)
+    for climate in ('open','risk'):
+        field = 'sh_value39_'+climate+'_site'
+        for day,goal,winner in ((build+confirm,D('.2'),home),(509,D('.32'),post)):
+            star = await_post(climate)
+            need(timers['sh245_'+climate]==360 and sites[watch] is star,'Observation duration or target')
+            run(month)
+            finish(star,day,climate,True)
+            finish(star,day,climate,True)
+            need(watch not in sites and values[field]==goal and ballot(2,climate)==winner,
+                 'Delayed station was lost, counted twice, or ignored by next ballot')
+    print('Post timeline: day 150 closed the account, confirmations on days 361 and 509 learned; day 510 expired.')
     print('Post feedback (offline): open / risk 0 -> 0.20 -> 0.32; same draws, home -> home -> edge.')
     print('Only post ID 2 changes, fixed home 100600 vs edge 100400 / 101400.')
 
 
 if __name__=='__main__':
-    check(Path(sys.argv[1]) if len(sys.argv)>1 else Path(__file__).resolve().parents[1]/'mod/sihai')
+    check(Path(sys.argv[1]) if len(sys.argv)>1 else Path(__file__).resolve().parents[1]/'mod/sihai',
+          Path(sys.argv[2]) if len(sys.argv)>2 else None)

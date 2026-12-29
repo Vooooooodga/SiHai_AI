@@ -174,20 +174,115 @@ def _chart_report(sites, prospects, progress, dates, recorded):
 
 _LEARN = re.compile(r'SIHAI245 LEARN '+_TICKET+r' / ([^\[\]\x00-\x1f]+)')
 _REUSE = re.compile(r'SIHAI245 REUSE '+r'(\d{1,6}) '*5+r'([0-4]) / [^\[\]\x00-\x1f]+')
+_WATCH = re.compile(r'SIHAI245 WATCH (open|risk) '+_TICKET+r' / (.+?) / (.+)')
+_END = re.compile(r'SIHAI245 (LATE|DROP) (\w+) (.+?) / (.+)')
+_JOINED = re.compile(r'^SIHAI245 (WATCH|DROP)(open|risk|expired|invalid|replaced|renewed)\$ ')
+
+
+def _late_receipts(rows, approved, confirmed):
+    """An expired project has no spending authority. Link its later observation
+    only through a unique WATCH on the exact earlier ticket and next-day POST."""
+    active, received, stats = {},{},Counter()
+    watches, duplicates = Counter(),set()
+    outcomes = Counter((day,m[3],m[4]) for day,line in rows
+                       if (m := _END.fullmatch(line)) and m[1]=='LATE')
+    for i,(day,line) in enumerate(rows):
+        if not line.startswith(('SIHAI245 WATCH','SIHAI245 DROP','SIHAI245 LATE')):
+            continue
+        line = _JOINED.sub(r'SIHAI245 \1 \2 ',line)
+        if m := _WATCH.fullmatch(line):
+            climate,ticket,name,system = m.groups()
+            watches[ticket]+=1
+            old = active.pop(name,None)
+            if old:
+                duplicates.update((old[0],ticket))
+            source = approved.get(ticket)
+            if not source or source[1]!=(name,system) or day-rows[source[0]][0]!=150:
+                stats['invalid']+=1
+                continue
+            active[name] = ticket,climate,system,day
+            stats['opened']+=1
+            continue
+        m = _END.fullmatch(line)
+        if not m:
+            stats['invalid']+=1
+            continue
+        kind,reason,name,system = m.groups()
+        pending = active.pop(name,None)
+        if not pending or system!=pending[2]:
+            stats['invalid']+=1
+            if pending:
+                duplicates.add(pending[0])
+            continue
+        ticket,climate,_,start = pending
+        if kind=='DROP' and reason in ('renewed','expired','invalid','replaced'):
+            stats['drop_invalid' if reason=='invalid' else reason]+=1
+            continue
+        # A private site-number receipt, if enabled, sits between the two logs.
+        j = i-1
+        if j>=0 and re.match(r'^SIHAI246 POST(?: |[0-9a-v]_)',rows[j][1]):
+            j-=1
+        if (kind!='LATE' or reason!=climate or outcomes[day,name,system]!=1 or not 0<=day-start<360
+                or (confirmed or {}).get(j,-1)<=approved[ticket][0]
+                or rows[j]!=(day,'SIHAI239 POST '+name+' / '+system)):
+            stats['invalid']+=1
+            continue
+        received[ticket] = j
+    if not stats:
+        return {},[]
+    valid = {p:approved[t][2] for t,p in received.items() if t not in duplicates and watches[t]==1}
+    expired = sum(rows[-1][0]-day>=360 for _,_,_,day in active.values())
+    return valid,[
+        f"批准后第 150 天保留观察 {stats['opened']} 份，随后同国同星复核并记入经验 {len(valid)} 份。"
+        f"新提案取消 {stats['renewed']}，替换 {stats['replaced']}，到期 {stats['expired']}，条件失效 {stats['drop_invalid']}。"
+        f"窗口内未见结果 {len(active)-expired}，过窗缺结果 {expired}，记录待核 {stats['invalid']+len(received)-len(valid)}。"
+        "控制权转移等清理可能不留结案记录。"
+        "旧提案到期后不再占用预算。晚到的结果与原票内建成可能重叠，不相加。"]
+
+
+def _new_border(rows,events,confirmed,progress,sites):
+    """A chart that only became relevant after an adjacent station finished."""
+    registered, ignored = set(),0
+    for i,(day,line) in enumerate(rows):
+        if not line.startswith('SIHAI247 BORDER '):
+            continue
+        names = line[len('SIHAI247 BORDER '):].split(' / ')
+        chart = i+1
+        if chart<len(rows) and rows[chart][1].startswith('SIHAI238 PROSPECT '):
+            if (rows[chart][0]!=day or
+                    not any(chart in events[tag][tuple(names[:2])] for tag in ('only','also'))):
+                ignored+=1
+                continue
+            chart+=1
+        if len(names)!=3 or len(set(names))!=3 or chart not in sites or rows[chart][0]!=day:
+            ignored+=1
+            continue
+        actor,star,source = names
+        matches = [p for p in events['POST'][actor,source] if p<i and rows[p][0]==day]
+        if (chart not in events['CHART'][actor,star] or len(matches)!=1
+                or matches[0] not in (confirmed or {})):
+            ignored+=1
+            continue
+        registered.add(chart)
+    if not registered and not ignored:
+        return []
+    return [f"新站邻接后补登已有勘测 {len(registered)} 处，后续提案 {len(registered & progress['bid'])} 处，"
+            f"选中 {len(registered & progress['selected'])} 处，未能配对 {ignored} 条。"
+            "补登已计入总登记，不能当成科研船又完成一次勘测。"]
 
 
 def _preference(rows, verified):
     """Replay the country ballot only. No guesses across repeated actor names."""
     learned, seen = Counter(),Counter()
     for i,(day,line) in enumerate(rows):
-        if not line.startswith('SIHAI245 '):
+        if not line.startswith(('SIHAI245 LEARN','SIHAI245 REUSE')):
             continue
         note = _LEARN.fullmatch(line)
         if note:
             ticket,name = note.groups()
             seen[ticket]+=1
-            origin = verified.get((ticket,name))
-            if origin is not None and origin<i and day-rows[origin][0]<_BUILD_WINDOW:
+            entry = verified.get((ticket,name))
+            if entry is not None and entry[0]<i and day-rows[entry[1]][0]==150:
                 learned[ticket]+=1
             continue
         vote = _REUSE.fullmatch(line)
@@ -257,7 +352,7 @@ def report(rows):
                     continue
                 charts[i+1] = tag
     posts = defaultdict(list)
-    learned_posts = {}
+    learned_posts, approvals = {},{}
     for ticket,seq in ballots.items():
         if not seq.get('bid'):
             continue
@@ -278,6 +373,7 @@ def report(rows):
                     progress['can_build'].add(chart)
             if stage=='approved':
                 approved = i
+                approvals[ticket] = i,pair,chart
             if stage=='built':
                 # POST is emitted for ordinary game construction too.
                 same_day = [p for p in events['POST'][pair] if i<p and dates[i]==dates[p]]
@@ -286,12 +382,17 @@ def report(rows):
                 if confirmed is not None and (len(same_day)!=1 or confirmed.get(same_day[0],-1)<=selected_at):
                     count['invalid'] += 1
                     break
-                if len(same_day)==1 and chart in charts:
+                if len(same_day)==1:
                     posts[same_day[0]].append(chart)
                     if confirmed is not None and approved is not None and approved<confirmed[same_day[0]]:
-                        learned_posts[ticket,pair[0]] = same_day[0]
+                        learned_posts[ticket,pair[0]] = same_day[0],approved
             progress[stage].add(chart)
     links = {p:c[0] for p,c in posts.items() if len(c)==1}
+    eligible_posts = {k:v for k,v in learned_posts.items() if v[0] in links}
+    late,late_report = _late_receipts(rows,approvals,confirmed)
+    for post,entry in late.items():
+        if post not in posts:
+            links[post] = entry
     progress['post'].update(links.values())
 
     # Different worlds at the same outpost can lead to one and the same
@@ -340,8 +441,10 @@ def report(rows):
     prospects = set(charts)
     n = Counter({key:len(items & prospects) for key,items in progress.items()})
     only = sum(tag=='only' for tag in charts.values())
-    eligible_posts = {k:p for k,p in learned_posts.items() if p in links}
-    return station_report + _preference(rows,eligible_posts) + _chart_report(sites,prospects,progress,dates,count['CHART']) + [
+    border = _new_border(rows,events,confirmed,progress,sites)
+    if late_report:
+        late_report.append("以下旧票期限内建成统计不补入后续观察。殖民进度可沿后续确认的唯一新站继续核对。")
+    return station_report + border + late_report + _preference(rows,eligible_posts) + _chart_report(sites,prospects,progress,dates,count['CHART']) + [
         f"适居前景勘测 {len(charts)} 处，其中仅靠适居入选 {only} 处，兼有矿区或补缺 {len(charts)-only} 处。"
         f"未关联前哨提案 {len(charts)-n['bid']} 处，同票提案 {n['bid']}，国家选中 {n['selected']}，"
         f"获准建设 {n['approved']}，同星建成回执 {n['built']}，同日新站记录 {n['post']}。审批与建成分开核对。",

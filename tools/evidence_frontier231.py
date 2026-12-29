@@ -19,6 +19,18 @@ _FIELDS = {
 }
 
 
+def _local_fields(kind, body, full, numbered, ordinal):
+    """New logs distinguish adjacent identical approaches by consecutive ordinal."""
+    if numbered and kind == 'SCORES':
+        rank = re.fullmatch(r'N=([1-9]\d{0,5}) (.+)',body)
+        if not rank or int(rank[1]) != ordinal:
+            return None
+        body = rank[2]
+    hit = re.fullmatch(_FIELDS['POST40' if full and kind == 'POST' else kind], body)
+    if hit and all(part.strip() and ' / ' not in part and '[' not in part for part in hit.groups()):
+        return hit.groups()
+
+
 def _cap(score):
     return max(-4, min(4, score))*250
 
@@ -156,6 +168,9 @@ def report(rows):
     if not edition or int(edition[1]) < 38:
         return []
     full = int(edition[1]) >= 40
+    numbered = sum(s == 'SIHAI247 OBS ready' for _,s in rows)
+    if numbered > 1 or numbered and int(edition[1]) < 43:
+        return ['候选行号观察标记无效，无法核对局部反馈。']
     if any(sum(s == mark for _,s in rows) != 1 for mark in ('SIHAI147 OBS ready', 'SIHAI231 OBS ready')):
         return ['观察标记缺失或重复，无法核对局部反馈。']
 
@@ -170,11 +185,11 @@ def report(rows):
                 continue
             kind, key, body = m.groups()
             active.add(key)
-            hit = re.fullmatch(_FIELDS['POST40' if full and kind == 'POST' else kind], body)
-            if not hit or any(not part.strip() or ' / ' in part or '[' in part for part in hit.groups()):
+            fields = _local_fields(kind,body,full,numbered,len(records[key]['SCORES'])+1)
+            if not fields:
                 records[key]['invalid'].append(i)
             else:
-                records[key][kind].append((i,day,hit.groups()))
+                records[key][kind].append((i,day,fields))
         elif msg.startswith(('SIHAI71 PROPOSAL ', 'SIHAI39 ADVICE ', 'SIHAI44 PROJECT ')):
             if vote := _VOTE.fullmatch(msg):
                 records[vote[2]][vote[1]].append((i,day))

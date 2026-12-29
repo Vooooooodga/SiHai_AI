@@ -6,7 +6,7 @@ import unittest
 from unittest.mock import Mock
 
 sys.path.insert(0,str(Path(__file__).resolve().parent))
-from outpost_persona243 import _effect, report
+from outpost_persona243 import _effect, _habitat_test, report
 from check_growth243 import control, fixture, RUN, NONE
 
 
@@ -33,6 +33,16 @@ def summary(*parts):
 
 
 class Effects(unittest.TestCase):
+    def test_habitat_only_when_supported_by_local_evidence(self):
+        infill,wide,narrow = (2,0,0),(1,5,4),(1,2,4)
+        self.assertEqual(_habitat_test([infill,wide],2)[1],'flip')
+        for mask in (1,4,6):
+            self.assertEqual(_habitat_test([infill,narrow],mask)[1],'flip')
+        self.assertEqual(_habitat_test([infill,wide],3),('zero','same'))
+        for mask in range(8):
+            self.assertEqual(_habitat_test([infill,(1,2,0)],mask),('zero','same'))
+            self.assertEqual(_habitat_test([narrow,wide],mask)[1],'same')
+
     def test_score_vector_categories(self):
         for before,after,category in [
                 ([0,0],[0,0],'zero'),([-1,2],[2,5],'plus'),([2,2],[1,1],'minus'),

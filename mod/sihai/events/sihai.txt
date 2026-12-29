@@ -342,9 +342,29 @@ country_event = {
                 log = "SIHAI89 PROJECT delegated without score"
             }
             sh_role65_review = yes
+            if = {
+                limit = { exists = event_target:sh245_post@this }
+                if = {
+                    limit = { NOR = { has_country_flag = sh245_open has_country_flag = sh245_risk } }
+                    sh245_drop = { WHY = expired }
+                }
+                else_if = {
+                    limit = {
+                        OR = {
+                            is_at_war = yes
+                            has_country_flag = sh_after_war
+                            event_target:sh245_post@this = {
+                                is_in_sensor_range_of_country = root has_owner = yes
+                                NOT = { is_owned_by = root }
+                            }
+                        }
+                    }
+                    sh245_drop = { WHY = invalid }
+                }
+            }
             # Reuse this review for the registered site only. The short
-            # preference expires on its own. A later completion still needs
-            # the original trace (359 days at most) and survey evidence.
+            # preference expires on its own. Direct project credit still needs
+            # the original trace. The separate late watch can only teach.
             if = {
                 limit = {
                     is_variable_set = sh232_a

@@ -370,7 +370,7 @@ def check_owners(bodies, actions, text):
         'remove_country_flag = sh_orbit39_transition }'),
         'Review control change guard')
     local = {k:' '.join(b.split()) for k,b,d in blocks(text)
-             if not d and (k.startswith('sh_') or k == 'sh232_clear')}
+             if not d and (k.startswith('sh_') or k in ('sh232_clear','sh245_clear'))}
     check_monthly_handoff(bodies['sihaiwater.6'], actions, local)
     retire = [' '.join(b.split()) for k,b,d in blocks(text) if not d and k == 'sh_retire28']
     require(retire == ['remove_country_flag = sh_n71_pending remove_country_flag = sh_n71_quarter '
@@ -406,6 +406,15 @@ def check_owners(bodies, actions, text):
         if key in seen:
             continue
         seen.add(key)
+        if key == 'sh245_clear':
+            # Do not allow a generic target lookup or mutation on handoff.
+            # Only discard this country's pending observation and its timer.
+            require(local[key] ==
+                    'if = { limit = { exists = event_target:sh245_post@this } '
+                    'clear_global_event_target = sh245_post@this } '
+                    'remove_country_flag = sh245_open remove_country_flag = sh245_risk',
+                    'Review the exact per-country late outpost cleanup on handoff')
+            continue
         if key == 'sh232_clear':
             require(local[key] ==
                     'if = { limit = { exists = event_target:sh232_site@this } '
@@ -454,6 +463,8 @@ def check_owners(bodies, actions, text):
             pending.append(op)
     require({'sh_recall_access','sh_cap28_close','sh_cancel_session','sh_cancel_campaign','sh_service28_stop','sh_dispatch28_cancel','sh_aid28_stop'} <= seen, 'Missing handoff cleanup')
     require(port_ops.keys() <= seen, 'Missing starbase handoff cleanup')
+    require('sh245_clear' in seen and local['sh_adapt39_retire'].startswith('sh245_clear = yes '),
+            'Missing unconditional late outpost cleanup on handoff')
     print('Selection and monthly handoff revoke AI registration even while disconnected. Local cleanup blocks:',len(seen))
     print('Player letter declarations (no live option or timeout test):')
     for number, stamp, days, check, neutral in (
