@@ -89,7 +89,7 @@ inline bool begin(Address image, mts::mac::MacLogFn log, bool standalone) noexce
     record = log;
     standaloneBatch = standalone;
     log("SIHAI BATCH mode=%s version=9281 schema=6", mode);
-    log("SIHAI MANDATE version=5");
+    log("SIHAI MANDATE version=6");
     running.store(true, std::memory_order_release);
     return true;
 }
@@ -289,6 +289,34 @@ struct DomesticBid {
     policy::Purpose purpose{policy::Purpose::none};
     policy::Veto veto{policy::Veto::none};
     bool inconsistent{};
+    Word routineGrants{};
+
+    // Only the explicit single-call test can nominate peers. Every peer
+    // supplies its own material, minister, slot and authorization. In a
+    // mixed or strategic batch retain the old last-row diagnostic and
+    // refuse multiple grants. Never transfer an actual empire's mandate.
+    bool routineBatch(Word grants) const noexcept {
+        return reviewRequested && grants && routineGrants == grants;
+    }
+    void consider(int position, Word id, Word count, const Flags& flags, const Pending& inbox,
+                  const void* ai, const void* country, const void* minister) noexcept {
+        routineGrants += flags.routine();
+        // Keep the first eligible native row in traversal order. The
+        // final busy row is retained only to explain a full refusal.
+        if (routineBatch(count) && index >= 0 && !alreadyOccupied && veto == policy::Veto::none)
+            return;
+        index = position;
+        payer = id;
+        slot = flags.sampleSlot();
+        firstAI = ai;
+        firstCountry = country;
+        firstMinister = minister;
+        firstSelection = flags.context.selection();
+        firstMaterial = flags.context.material;
+        alreadyOccupied = inbox.total != 0;
+        purpose = flags.motive.confirmed();
+        veto = flags.veto();
+    }
 
     template<typename Resolve>
     void finish(unsigned long long tick, char path, const Totals& totals, int end,
@@ -300,10 +328,10 @@ struct DomesticBid {
                    tick, payer, reason, totals.grants);
         };
         // Branch 1 is the only outer path observed in our first local run.
-        // Never choose arbitrarily between two eligible empires in a pilot.
         if (path != '1' || !pthread_main_np() || base != ::sihai::trial::localImage())
             return decline("context");
-        if (inconsistent || totals.grants != 1 || index < 0 || index >= end ||
+        if (inconsistent || (totals.grants != 1 && !routineBatch(totals.grants)) ||
+            index < 0 || index >= end ||
             totals.actors != static_cast<Word>(end) || totals.sets != totals.actors)
             return decline("ambiguous_batch");
         // Require traceability in the single-use trial, in addition to
@@ -449,19 +477,8 @@ void observe(std::uint64_t tick, char path, void* const* countries, int end,
             if (bid.seen & bit) bid.unnumbered = true;
             bid.seen |= bit;
         } else bid.unnumbered = true;
-        if (flags.granted()) {
-            bid.index = i;
-            bid.payer = id;
-            bid.slot = slot;
-            bid.firstAI = ai;
-            bid.firstCountry = country;
-            bid.firstMinister = minister;
-            bid.firstSelection = flags.context.selection();
-            bid.firstMaterial = flags.context.material;
-            bid.alreadyOccupied = before.total != 0;
-            bid.purpose = flags.motive.confirmed();
-            bid.veto = flags.veto();
-        }
+        if (flags.granted())
+            bid.consider(i, id, total.grants, flags, before, ai, country, minister);
 #endif
         if (flags.order || flags.motive.ticket || flags.context.peerTicket ||
             flags.context.approvedMaterial != policy::ShipInput::none)

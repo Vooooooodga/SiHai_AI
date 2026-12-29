@@ -500,4 +500,12 @@ def report(rows: list[tuple[int, str]]) -> list[str]:
     lines.extend(ship_targets(msg for _, msg in rows))
     lines.extend(_prewar_votes(rows))
     lines.extend(_defence(rows))
+    floors = defaultdict(Counter)
+    for _, msg in rows:
+        hit = re.fullmatch(r'SIHAI217 BASELINE (?:save|review|final) (below|met) country=(.+)', msg)
+        if hit:
+            floors[hit[2]][hit[1]] += 1
+    for name, samples in sorted(floors.items()):
+        lines.append(f"{name} 合金储备复核时舰容使用率低于和平目标 {samples['below']} 次，达标 "
+                     f"{samples['met']} 次。仅记录复核当日，未据此认定有预算读取或扣款。")
     return lines

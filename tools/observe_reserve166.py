@@ -157,16 +157,25 @@ def _gates(source, plan, edge=False, section='sh166_room'):
         yield '}'
 
 
-def _stock(stage, choices):
+def _stock(stage, choices, fleet_floor=None):
     """Read only the current ship input. Never overwrite a pre-existing variable."""
     branches = []
     for which, good, target in choices:
         prefix = f'SIHAI169 STOCK {stage} {good} {target}'
+        # This is a stock snapshot, not proof that the engine read a budget.
+        fleet = ''
+        if good == 'alloys' and fleet_floor:
+            fleet = f"""
+    if = {{
+        limit = {{ used_naval_capacity_percent < {fleet_floor} }}
+        log = "SIHAI217 BASELINE {stage} below country=[Root.GetName]"
+    }}
+    else = {{ log = "SIHAI217 BASELINE {stage} met country=[Root.GetName]" }}"""
         unavailable = f'log = "{prefix} unavailable country=[Root.GetName]"'
         # Use the fleet observer's economy guard. An uninitialised ledger
         # can return zero even when the stockpile has not been read.
         branches.append(f"""if = {{
-    limit = {{ {which} }}
+    limit = {{ {which} }}{fleet}
     if = {{
         limit = {{
             sh_028_active = yes
@@ -190,7 +199,7 @@ def _stock(stage, choices):
     return '\nelse_'.join(branches)
 
 
-def trace(events, source, plan):
+def trace(events, source, plan, fleet_floor=None):
     """Keep STOP through END contiguous and sample before any monthly decision."""
     (start, end), = [(a, b) for key, kind, a, b in event_spans(events)
                      if key == 'sihaiwater.16602' and kind == 'country_event']
@@ -233,10 +242,10 @@ def trace(events, source, plan):
     immediate = '    immediate = {'
     need(opening.count(save) == 1 and review.count(immediate) == 1,
          'Review reserve stock observation points')
-    opening = opening.replace(save, save+'\n'+indent(_stock('save', choices), ' '*20))
+    opening = opening.replace(save, save+'\n'+indent(_stock('save', choices, fleet_floor), ' '*20))
     sample = ('        if = {\n'
               '            limit = { has_country_flag = sh166_save NOT = { has_country_flag = sh166_push } }\n'
-              +indent(_stock('review', choices), ' '*12)+'\n        }')
+              +indent(_stock('review', choices, fleet_floor), ' '*12)+'\n        }')
     review = review.replace(immediate, immediate+'\n'+sample)
     stop_labels = ['changed', 'timeout', 'floor']
     if new_material:
@@ -276,7 +285,7 @@ def trace(events, source, plan):
         final = tail[a:b]
         need(final.count(immediate) == 1 and final.count('SIHAI166 FINAL promote ') == 1,
              'Review final stock observation point')
-        final = final.replace(immediate, immediate+'\n'+indent(_stock('final', choices), ' '*8))
+        final = final.replace(immediate, immediate+'\n'+indent(_stock('final', choices, fleet_floor), ' '*8))
         tail = tail[:a]+final+tail[b:]
     return opening+review+tail
 
@@ -541,7 +550,11 @@ def render_reserve(mod, events):
     folder = 'common/scripted_triggers/'
     source = read(mod, folder+'sihai_reserve166.txt')
     plan = read(mod, folder+'sihai_plan.txt')
-    output = trace(events, source, plan)
+    from prepare_reserve166 import BASELINE
+    budget = read(mod, 'common/ai_budget/01_alloys_budget.txt')
+    potential = compact(block(block(budget, 'alloys_expenditure_buffer'), 'potential'))
+    floor = BASELINE if 'used_naval_capacity_percent>='+BASELINE in potential else None
+    output = trace(events, source, plan, floor)
     if 'sh166_bid_open' in events:
         output = _admission(output, source, plan)
         priority = _priority(mod)

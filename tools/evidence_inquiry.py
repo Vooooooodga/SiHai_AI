@@ -236,6 +236,10 @@ def _partner_bids(data, windows, last, issues):
     # schedules .5 on day 150. A staffing check is never an operation receipt.
     bids = [(s, p, s[0] + (300 if p == 'post' else 120))
             for s,p in data['SIHAI117 BID'] if p in ('post','staffed')]
+    # A staffed but immature station is a retention preference only. Never
+    # promote it to a ready nomination; require the separate CREATE receipt.
+    bids += [(s, p, s[0] + 180) for s,p in data['SIHAI218 VERIFY'] if p == 'growing']
+    bids.sort()
     states = {'absent':'当日未见合格驻员', 'superseded':'原调查问题已失效',
               'assigned':'特使有同目标任务，驻网未确认',
               'leader_only':'同一网络有领袖，派驻任务未确认',
@@ -246,7 +250,8 @@ def _partner_bids(data, windows, last, issues):
         reviews[stamp[0]].append(phase)
     receipts = {start:(end,status) for start,end,status in windows}
     for start,kind,limit in bids:
-        text = _date(start[0]) + (' 申请派驻特使' if kind == 'post' else ' 提名已驻员伙伴调查')
+        text = _date(start[0]) + {'post':' 申请派驻特使', 'staffed':' 提名已驻员伙伴调查',
+                                  'growing':' 保留已驻员的 8–9 级网络偏好 180 天，尚未达到调查门槛'}[kind]
         hits = [s for s,p in data['SIHAI92 CREATE'] if p=='partner' and start<s and s[0]<limit]
         unique = len(hits)==1 and sum(s<hits[0] and hits[0][0]<end for s,_,end in bids)==1
         if kind == 'post':
@@ -904,8 +909,11 @@ def report(rows, bid_days=None) -> list[str]:
     groups = defaultdict(lambda: defaultdict(list))
     created = defaultdict(list)
     issues, unnamed = Counter(), Counter()
+    blocked, gaps = Counter(), Counter()
+    levels = {'target':'无目标','leader':'有目标但无领袖','level':'有领袖但等级不足 10',
+              'power':'等级够但可用谍报能力不足 10','changed':'复核时条件已变化'}
     tags = {'SIHAI117 BID', 'SIHAI117 REVIEW', 'SIHAI117 RESULT', 'SIHAI92 CREATE', 'SIHAI92 GAP', 'SIHAI120 PROBE',
-            'SIHAI158 POST','SIHAI158 POSTCHECK','SIHAI158 NETWORK',
+            'SIHAI158 POST','SIHAI158 POSTCHECK','SIHAI158 NETWORK','SIHAI218 VERIFY',
             'SIHAI130 TERMS', 'SIHAI103 START', 'SIHAI103 TERMS', 'SIHAI211 BID', 'SIHAI211 TERMS', 'SIHAI211 EXCLUDE',
             'SIHAI146 ASSET', 'SIHAI146 TRY', 'SIHAI146 VERIFIED', 'SIHAI146 END'}
     for i,(day,msg) in enumerate(rows):
@@ -915,6 +923,14 @@ def report(rows, bid_days=None) -> list[str]:
         if len(parts) < 3:
             continue
         key,phase = ' '.join(parts[:2]),parts[2]
+        if key == 'SIHAI128 BLOCK':
+            blocked[phase] += 1
+        if key == 'SIHAI217 NETWORK' and phase in levels and i and rows[i-1][0] == day:
+            # Incomplete logs, mixed countries or intervening records do
+            # not explain a specific denial, even on the same game date.
+            who = msg.partition(' country=')[2]
+            if who and rows[i-1][1] == 'SIHAI128 BLOCK no_ready_network '+who:
+                gaps[phase] += 1
         if key == 'SIHAI101 VERIFY' and len(parts) == 4:
             if phase == 'posted':
                 phase,_,parts[3] = parts[3].partition(' ')
@@ -958,6 +974,13 @@ def report(rows, bid_days=None) -> list[str]:
     followups = probe_followups(rows, output)
     if output:
         output.insert(0, '本国可见军力触发的复议单列，不代表谍报结案或已下单。')
+    if blocked['no_network'] or blocked['no_ready_network']:
+        unavailable = blocked['no_ready_network']
+        detail = [f'{label} {gaps[k]}' for k,label in levels.items() if gaps[k]]
+        if unavailable > sum(gaps.values()):
+            detail.append(f'无配对明细 {unavailable-sum(gaps.values())}')
+        output.append(f"谍报筛选中无己方网络 {blocked['no_network']} 次，有网络但未就绪 {unavailable} 次。"
+                      + ('，'.join(detail)+'。' if detail else '')+'按检查次数统计，同一次只记首个不满足的条件。')
     for pair,data in groups.items():
         title = ' → '.join(pair)+'　'
         bids = _bids(pair,data,created,last,issues,days)

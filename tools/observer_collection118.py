@@ -1011,6 +1011,24 @@ def trace_pending_inquiries(mod):
     events=mod/'events'
     p=events/'sihai_covert78.txt'
     existing=p.read_text()
+    # Only when the original selector saw networks but none passed all
+    # four checks. Each step must be satisfied by a single owned network.
+    # No new random pick, no saved target, no reads of foreign networks.
+    marker128='log = "SIHAI128 BLOCK no_ready_network [Root.GetName]"'
+    own='exists = owner owner = { is_same_value = root }'
+    criteria=[
+        ('target','exists = target'), ('leader','exists = leader'),
+        ('level','is_spynetwork_level >= 10'), ('power','has_available_spy_power >= 10'),
+    ]
+    missing=[]
+    for label,term in criteria:
+        own+=' '+term
+        missing.append((label,'NOT = { any_spynetwork = { '+own+' } }'))
+    need(existing.count(marker128)==1 and
+         'limit = { '+missing[-1][1]+' } '+marker128 in existing,
+         'Review the original no-ready-network condition')
+    report128=first_reason(missing,'SIHAI217 NETWORK','changed')
+    existing=existing.replace(marker128,marker128+'\n'+report128)
     marker='country_event = { id = sihairetry130.1 days = 241 scopes = { from = prev.target } }'
     need(existing.count(marker)==1,'Review ordinary inquiry dispatch')
     # At this point the owner has just recorded the missing intel on PREV,

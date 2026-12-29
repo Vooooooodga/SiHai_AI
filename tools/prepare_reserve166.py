@@ -16,6 +16,7 @@ INPUTS = (
     ('00_minerals_budget', 'minerals', 'mineral', 'yes', '0.05'),
 )
 ROUTE = 'common/scripted_triggers/sihai_mask80_route.txt'
+BASELINE = '@stellarai_baseline_fleet_target'
 
 
 def reserve_targets(core):
@@ -99,8 +100,12 @@ def _buffer(entry, resource, navy, active, weight, amount):
     # The normally inactive alloy buffer has a cap only during this mandate.
     cap = ''
     if navy == 'alloy':
+        # While rebuilding the baseline fleet, leave the previously disabled
+        # alloy buffer off. Do not cancel the mandate, gate ordinary ships,
+        # change the stock goal, or extend the original deadline.
         entry = entry.replace(block(entry, 'potential'),
-                              '    potential = { sh166_alloy_save = yes }')
+                              '    potential = { sh166_alloy_save = yes '
+                              'used_naval_capacity_percent >= '+BASELINE+' }')
         weight = '0.05'
         cap = '    desired_max = { base = '+str(amount)+' }\n'
     entry = entry.replace(block(entry, 'weight'), f"""    weight = {{
@@ -208,6 +213,14 @@ def prepare(base):
          'has_war_flag=sh_front41_war@root' in compact(block(campaign, 'sh_front41_live')),
          'Review the marked wartime front and the current shipyard before using its bid')
     targets = reserve_targets(core)
+    fleet_vars = base/'common/scripted_variables/stellarai_vars_fleet.txt'
+    need(fleet_vars.is_file() and not fleet_vars.is_symlink() and
+         fleet_vars.resolve().is_relative_to(base.resolve()),
+         'Review the Stellar AI peacetime fleet target')
+    levels = re.findall(r'(?m)^\s*'+re.escape(BASELINE)+r'\s*=\s*([^\s#]+)',
+                        fleet_vars.read_text(encoding='utf-8-sig'))
+    need(len(levels) == 1 and re.fullmatch(r'0\.60*', levels[0]),
+         'Review the Stellar AI peacetime fleet target')
     room = compact(block(core, 'sh166_room'))
     safety = compact(block(core, 'sh190_safety'))
     need(compact(block(core, 'sh166_food')) ==

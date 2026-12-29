@@ -315,6 +315,10 @@ def check_ship_budgets(mod):
         ships = block(budget, resource + "_expenditure_ships")
         buffer = block(budget, resource + "_expenditure_buffer")
         target = str(targets[navy])
+        if navy == "alloy":
+            require(compact(block(buffer, "potential")) ==
+                    "potential={sh166_alloy_save=yesused_naval_capacity_percent>=@stellarai_baseline_fleet_target}",
+                    "Review the Stellar baseline fleet before reserving alloys")
         require(compact(buffer).count("add=" + target + "sh166_" + navy + "_save=yes") == 1 and
                 (navy != "alloy" or "desired_max={base=" + target + "}" in compact(buffer)) and
                 buffer.count('log = "SIHAI166 READ save country=[This.GetName]"') == 1 and
@@ -823,9 +827,9 @@ def overrides(events, effects, start_events, run_id):
 def exercise(start, run_id, reserve):
     """Opt-in integration check. No strategic release, stock or demand changes.
 
-    Try to select ONE qualified AI in the first year. Later checks can
-    only look for a first eligible country. No reissue after selection,
-    including if the native planner refuses or returns nothing.
+    Nominate one day's cohort. The game-side callback selects at most
+    one payer with an empty inbox. Later dates run only after zero
+    nominations. No reissue after a refusal, crash or empty result.
     """
     anchor = "set_global_flag = sh_native_fresh2"
     require(start.count(anchor) == 1 and 'sihaiwater.2140' not in start,
@@ -883,18 +887,20 @@ country_event = {{
     hide_window = yes
     trigger = {{
         is_multiplayer = no is_ironman = no has_global_flag = sh_native_fresh2
-        NOT = {{ has_global_flag = sh214_selected }}
+        NOT = {{ has_global_flag = sh214_nominated }}
     }}
     immediate = {{
+        set_global_flag = sh214_screening
         every_country = {{
-            limit = {{ is_ai = yes is_country_type = default NOT = {{ is_same_value = root }} }}
-            if = {{
-                limit = {{ NOT = {{ has_global_flag = sh214_selected }} }}
-                country_event = {{ id = sihaiwater.21402 }}
+            limit = {{
+                is_ai = yes is_country_type = default NOT = {{ is_same_value = root }}
+                NOT = {{ has_global_flag = sh169_used64 }}
             }}
+            country_event = {{ id = sihaiwater.21402 }}
         }}
+        remove_global_flag = sh214_screening
         if = {{
-            limit = {{ NOT = {{ has_global_flag = sh214_selected }} }}
+            limit = {{ NOT = {{ has_global_flag = sh214_nominated }} }}
             log = "SIHAI214 REVIEW no_candidate"
         }}
     }}
@@ -905,14 +911,15 @@ country_event = {{
     hide_window = yes
     trigger = {{
         is_multiplayer = no is_ironman = no has_global_flag = sh_native_fresh2
-        NOT = {{ has_global_flag = sh214_selected }}
+        has_global_flag = sh214_screening
+        NOT = {{ has_global_flag = sh169_used64 }}
         is_ai = yes is_country_type = default
     }}
     immediate = {{
         {screening}
         else = {{
-        set_global_flag = sh214_selected
-        log = "SIHAI214 REVIEW selected country=[Root.GetName]"
+        set_global_flag = sh214_nominated
+        log = "SIHAI214 REVIEW candidate country=[Root.GetName]"
         {" else_".join(stamps)}
         set_timed_country_flag = {{ flag = sh214_review days = 1 }}
         set_timed_country_flag = {{ flag = sh214_ticket days = 1 }}

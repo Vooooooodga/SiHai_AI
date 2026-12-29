@@ -97,6 +97,34 @@ sh101_frontier = {
 
 sh93_border_question = {
     OR = {
+        # The border itself can justify scouting before the first dispute.
+        # sh79_interest already checks contact, missing or stale fleet intel,
+        # constitutional restraint, protected relations and the fleet pause.
+        AND = {
+            NOR = {
+                has_non_aggression_pact = $PEER$
+                has_commercial_pact = $PEER$
+                has_research_agreement = $PEER$
+                has_claim = $PEER$
+                has_rival = $PEER$
+                has_country_flag = sh_incoming_claim@$PEER$
+                has_country_flag = sh_hurt28_relief@$PEER$
+                has_country_flag = sh_skip32_edge
+            }
+            OR = {
+                is_xenophobe = yes
+                has_valid_civic = civic_shadow_council
+                has_valid_civic = civic_criminal_heritage
+                AND = {
+                    is_militarist = yes
+                    OR = {
+                        has_country_flag = sh_aim31_edge
+                        has_valid_civic = civic_distinguished_admiralty
+                        has_stale_intel = { who = $PEER$ intel = relative_fleet }
+                    }
+                }
+            }
+        }
         # A declared rival can justify gathering missing military intel.
         # The caller still requires direct contact and a legal current target.
         AND = {
