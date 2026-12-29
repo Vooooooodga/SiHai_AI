@@ -382,6 +382,16 @@ def private_readiness(stellar):
              'Review fleet funding in '+budget)
     need(source.count(entry)==1 and 'sh_mask80_stellar' not in source,
          'Changed Stellar military budget')
+    # The alarm's disadvantage test already checks sh128_pair. Share the
+    # country predicates without another trigger level or neighbour scan.
+    rearm = """    has_country_flag = sh_any_assessment
+    is_militarist = yes
+    sh_028_active = yes
+    is_at_war = no
+    used_naval_capacity_percent < 1
+    stellarai_managed_empire = yes
+    sh_mask80_route = yes
+    OR = { sh_mode30_civil = yes sh_mode30_muster = yes }"""
     return {
         **conquest(stellar),
         **intel_budgets(stellar),
@@ -437,14 +447,7 @@ sh149_commit = {
     stellarai_war_fleet_push = no
 }
 sh_intel123_rearm = {
-    has_country_flag = sh_any_assessment
-    is_militarist = yes
-    sh_028_active = yes
-    is_at_war = no
-    used_naval_capacity_percent < 1
-    stellarai_managed_empire = yes
-    sh_mask80_route = yes
-    OR = { sh_mode30_civil = yes sh_mode30_muster = yes }
+"""+rearm+"""
     any_neighbor_country = { sh128_pair = yes }
 }
 # This is the neighbour, PREV is the assessing country. Never combine
@@ -491,7 +494,7 @@ sh128_weaker = {
 # on Stellar's strong readiness. It never stacks with our routine bias.
 sh128_alarm = {
     has_country_flag = sh_defend
-    sh_intel123_rearm = yes
+"""+rearm+"""
     any_neighbor_country = {
         sh128_disadvantage = yes
         prev = {

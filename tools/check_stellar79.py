@@ -367,7 +367,8 @@ def check_fleet_evidence(route, budgets):
     contains(one(alert, 'sh166_danger'), 'OR = { sh166_fleet = { DAYS = $DAYS$ } '
              'sh166_pressure = { DAYS = $DAYS$ } sh200_contest = { DAYS = $DAYS$ } }')
     contest = one(alert, 'sh200_contest')
-    contains(contest, 'is_militarist = yes is_pacifist = no has_country_flag = sh_parity@prev',
+    contains(contest, 'OR = { has_ethic = ethic_militarist is_fanatic_militarist = yes } '
+             'NOR = { has_ethic = ethic_pacifist is_fanatic_pacifist = yes } has_country_flag = sh_parity@prev',
              'has_country_flag = sh_hurt28_relief@prev has_country_flag = sh_aid28_proven@prev',
              'has_rival = prev has_country_flag = sh_incoming_claim@prev',
              'relative_power = { who = prev category = fleet value = equivalent }')
@@ -650,9 +651,21 @@ def check_fleet_evidence(route, budgets):
     contains(opening, 'is_same_value = from is_subject = no NOR = { has_country_flag = sh166_recent '
              'has_country_flag = sh166_rest } sh166_alert_live = yes } sh166_renew = yes')
     renew = one(warnings, 'sh166_renew')
-    contains(renew, 'count_neighbor_country = { count = 1 limit = { sh166_alert_peer = yes } }',
-             'sh166_alert_peer = yes sh166_danger = { DAYS = 30 } root = { '
-             'timed_flag_days_left = { flag = sh143_navy@prev value > 30 }',
+    def renewal_window(days):
+        cutoff = days+1
+        return (f'timed_flag_days_left = {{ flag = sh143_navy@prev value > {days} }} '
+                f'timed_flag_days_left = {{ flag = sh_read_mid@prev value > {days} }} '
+                f'OR = {{ timed_flag_days_left = {{ flag = sh166_alert value < {cutoff} }} '
+                f'timed_flag_days_left = {{ flag = sh166_alert@prev value < {cutoff} }} '
+                'AND = { has_country_flag = sh166_b OR = { '
+                f'timed_flag_days_left = {{ flag = sh166_b value < {cutoff} }} '
+                f'timed_flag_days_left = {{ flag = sh166_b@prev value < {cutoff} }} }} }} '
+                'AND = { NOT = { has_country_flag = sh166_b } '
+                f'timed_flag_days_left = {{ flag = sh166_a@prev value < {cutoff} }} }} }}')
+    contains(renew, 'limit = { count_neighbor_country = { count = 1 limit = { sh166_alert_peer = yes } } } '
+             'every_neighbor_country = { limit = { sh166_alert_peer = yes OR = { '
+             'AND = { sh166_danger = { DAYS = 30 } root = { '+renewal_window(30)+' } } '
+             'AND = { root = { sh166_ready = yes '+renewal_window(1)+' } sh166_danger = { DAYS = 1 } } } } '
              'sh166_stamp = yes root = { remove_country_flag = sh166_alert')
     need(renew.count('sh166_stamp') == 1 and renew.count('set_timed_country_flag') == 2
          and all(k not in renew for k in ('sh_assess_visible', 'random_neighbor_country', 'country_event')),
@@ -717,7 +730,8 @@ def check_fleet_evidence(route, budgets):
     need(compact(one(route,'sh128_weaker')) ==
          'any_neighbor_country = { sh128_pair = yes prev = { relative_power = { who = prev category = fleet value < equivalent } } }',
          'Review current fleet disadvantage on the assessed neighbour')
-    contains(one(route,'sh128_alarm'), 'has_country_flag = sh_defend sh_intel123_rearm = yes any_neighbor_country = { sh128_disadvantage = yes '
+    rearm = compact(one(route, 'sh_intel123_rearm')).removesuffix(' any_neighbor_country = { sh128_pair = yes }')
+    contains(one(route,'sh128_alarm'), 'has_country_flag = sh_defend '+rearm+' any_neighbor_country = { sh128_disadvantage = yes '
              'prev = { OR = { has_country_flag = sh_incoming_claim@prev AND = { '
              'has_country_flag = sh_hurt28_invaded@prev NOT = { has_country_flag = sh_hurt28_relief@prev }')
     contains(one(route,'sh128_ship_bias'), 'sh_intel123_rearm = yes', 'sh128_alarm = no', 'sh132_dispatch = no',

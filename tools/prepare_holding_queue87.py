@@ -1,4 +1,4 @@
-"""Locally assembled full collection. Avoid concurrent orders of six common holdings.
+"""Locally assembled full collection. Avoid competing orders on one subject colony.
 
 4.6.2 common/buildings/00_example.txt distinguishes allow from cancellation
 and destruction. The engine still chooses, queues, pays and owns completion.
@@ -9,9 +9,11 @@ from prepare_dpe46 import need, read, masked
 from prepare_owners80 import PREFIX, spans
 
 REL = 'common/buildings/15_overlord_holdings.txt'
+REQUISITIONS = ('holding_energy_requisitorium', 'holding_material_requisitorium',
+                'holding_produce_requisitorium')
 KINDS = ('holding_garrison','holding_orbital_assembly_complex',
          'holding_propaganda_office','holding_satellite_campus','holding_emporium',
-         'holding_aid_agency')
+         'holding_aid_agency') + REQUISITIONS
 
 
 ELIGIBLE = '''                exists = owner
@@ -66,7 +68,7 @@ def prepare(game,entries,order):
              and 'has_building_construction' not in body,'Review construction constraints '+key)
         offset=body.index('{')+1
         allows=[(i,j) for k,i,j in spans(body[offset:-1]) if k=='allow']
-        need(len(allows)==int(key in ('holding_propaganda_office','holding_aid_agency')),
+        need(len(allows)==int(key in ('holding_propaganda_office','holding_aid_agency') + REQUISITIONS),
              'Review existing allow '+key)
         if allows:
             pos=start+offset+allows[0][1]-1

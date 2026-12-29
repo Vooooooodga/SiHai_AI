@@ -384,7 +384,17 @@ def _stop_details(rows, reserve=None, stocks=None):
         'sh_mask80_orders':'潜伏备战占用', 'task_live':'其他项目执行中',
         'sh_debate':'已有议案在复议或等候签批',
         'rest':'上轮计划结束后还在冷却',
-        'prepare_short':'准备期缺口', 'policy':'当前计划不允许储备',
+        'prepare_short':'准备期有资源缺口', 'policy':'常规和边境例外两条储备路径均未通过',
+        'mode_invalid':'战略状态未确认', 'not_develop':'当前不在发展阶段',
+        'gap_not_prepare':'边境例外要求处于准备期', 'gap_not_edge':'当前没有选择边境方向',
+        'gap_treasury':'边境例外所需能源或矿物的库存或月收入未过线',
+        'gap_risk':'未来 12 个月有资源风险', 'gap_missing':'未能识别主要舰材',
+        'gap_alloys':'合金超过 450，不适用缺料例外',
+        'gap_food':'食物超过 650，不适用缺料例外',
+        'gap_minerals':'矿物超过 650，不适用缺料例外',
+        'primary_missing':'主舰材类型未确认', 'hold':'决策暂缓', 'peace':'未通过和平发展检查',
+        'sh_aim31_lab':'科研方向优先', 'sh_course48_stalled':'现有计划停滞',
+        'sh_military_call':'已有军事需求', 'sh_wear_limit':'战争负担过高',
         'timeout':'期限已到，旧记录未区分阶段', 'floor':'动员库存已到停止线',
         'material':'造舰材料改变或缺少原动员材料记录',
         'no_push':'动员已撤销', 'no_deadline':'动员已过期', 'paused':'仍处于暂缓期',
@@ -419,7 +429,7 @@ def _stop_details(rows, reserve=None, stocks=None):
     if not any(msg.startswith('SIHAI168 ') for _, msg in rows):
         return out
     materials = {'alloys':'合金', 'food':'食物', 'minerals':'矿物'}
-    out.append('逐次中止原因　同一行可有多个条件。gap 项说明未获边境储备例外。')
+    out.append('逐次中止原因　同一行可有多个条件。缺料例外只适用于边境方向，材料高于例外门槛仍可能低于动员线。')
     if stocks:
         out.append('储备到期只比较同一显示名、同一材料与动员线的记录。月检之间的库存未知，达线不能证明通过预算评议或下单。')
     for i, (day, message) in enumerate(rows):

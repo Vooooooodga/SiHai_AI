@@ -427,7 +427,8 @@ def check_final_menus(game, root, order):
         bids = ''.join('AND={has_spynetwork_flag=sh86_bid_'+k+'sh78_'+k+'=yes}'
                        for k,(_,_,names) in BID_SLOTS.items() if name in names)
         if modifiers != ['OR={AND={'+partner+'}AND={'+probe+'}AND={has_spynetwork_flag=sh78_nominated'
-                         'sh78_live=yesOR={'+bids+'}}AND={'+watch+'}AND={'+invader+'}}factor=2']:
+                         'sh78_live=yesOR={'+bids+'}}AND={'+watch+'}AND={'+invader+'}'
+                         'AND={sh211_pact_interest=yes'+direct_net+'}}factor=2']:
             raise ValueError('Review single live network multiplier for '+name)
     gather = ''.join(policies['sh106_gather'].split())
     if gather != ('weight={base=10modifier={'+probe+'factor=3}'
@@ -436,8 +437,9 @@ def check_final_menus(game, root, order):
                 'modifier={sh166_blind_bid=yessh114_can_probe=yessh114_security=yesfactor=4}'
                 'modifier={sh166_blind_bid=yessh114_can_probe=yessh114_security=nofactor=2.5}'
                 'modifier={sh114_can_probe=yessh114_security=yessh166_blind_bid=nofactor=3}'
-                'modifier={sh114_can_probe=yessh114_security=nosh114_market=yessh166_blind_bid=nofactor=2}'
-                'modifier={sh114_can_probe=yessh124_gap=yessh166_blind_bid=nofactor=1.5}'
+                'modifier={sh114_can_probe=yessh114_security=nosh166_blind_bid=nosh211_pact_bid=yesfactor=3}'
+                'modifier={sh114_can_probe=yessh114_security=nosh114_market=yessh166_blind_bid=nosh211_pact_bid=nofactor=2}'
+                'modifier={sh114_can_probe=yessh124_gap=yessh166_blind_bid=nosh211_pact_bid=nofactor=1.5}'
                 'modifier={sh114_can_probe=yessh114_security=nosh114_market=nosh124_gap=nosh166_verify=yessh166_blind_bid=nofactor=1.5}'
                 'modifier={sh114_context=yessh114_current=yessh166_verify=nofactor=0.5}}'):
         raise ValueError('Review direct investigation factors and nomination priority')
@@ -485,6 +487,28 @@ def check_direct_pauses(source):
         raise ValueError('Review same-target WATCH bid, funding and pending receipt exclusions')
     if any('sh130_pause_' in rules[key] for key in ('sh114_context','sh114_can_probe','sh79_network')):
         raise ValueError('Ordinary investigation pause applied to a shared gate')
+    claim = rules.get('sh211_pact_interest', '')
+    if (not claim.startswith('exists = owner exists = target owner = { is_difficulty > 2 ')
+            or 'is_neighbor_of = prev.target has_claim = prev.target NOR = { '
+               'has_country_flag = sh130_pause_treaties@prev.target '
+               'has_country_flag = sh188_reserved@prev.target '
+               'has_country_flag = sh130_review@prev.target '
+               'has_country_flag = sh130_review_fleet@prev.target ' not in claim
+            or not claim.endswith(
+                'sh_w89_mandate = yes sh201_mandate = yes '
+                'NOT = { sh_trend_fresh = { PEER = prev.target INTEL = diplomatic_pacts } } '
+                'sh_trend_fresh = { PEER = prev.target INTEL = relative_fleet } '
+                'OR = { AND = { has_country_flag = sh_aim31_edge '
+                'relative_power = { who = prev.target category = fleet value = equivalent } '
+                'OR = { is_democratic_authority = yes has_country_flag = sh_temper31_careful '
+                'is_militarist = yes has_country_flag = sh_temper31_enterprising } } '
+                'AND = { relative_power = { who = prev.target category = fleet value > equivalent } '
+                'OR = { is_militarist = yes has_country_flag = sh_temper31_enterprising } } } }')
+            or 'target = {' in claim or 'sh130_pause_fleet' in claim
+            or rules.get('sh211_pact_bid') != (
+                'sh211_pact_interest = yes owner = { sh_observer28_pair = { PEER = prev.target } '
+                'NOT = { sh_probe62_pause = { PEER = prev.target } } sh78_funded = yes }')):
+        raise ValueError('Review claimed neighbour, current military evidence and unknown treaties')
 
 
 def check_receipts(adapter, creation=False, *, operation_root=None):
@@ -657,6 +681,37 @@ def check_receipts(adapter, creation=False, *, operation_root=None):
         expect(finish,'sh146_report = yes sh146_receipt = { PHASE = finished }')
         expect(cancel,'sh146_receipt = { PHASE = cancelled }')
         staffing=code(((operation_root or adapter)/'common/scripted_effects/sihai_assets146.txt').read_bytes())
+        independent = ' '.join(dict(top(staffing))['sh146_report'].split())
+        expect(create,
+               'has_espionage_type = operation_gather_information NOR = { '
+               'has_espionage_operation_flag = sh92_checked has_espionage_operation_flag = sh86_matched '
+               'has_espionage_operation_flag = sh79_observed } spynetwork = { sh114_context = yes } '
+               'owner = { sh_observer28_pair = { PEER = root.spynetwork.target } NOR = { '
+               'has_country_flag = sh130_pause_treaties@root.spynetwork.target '
+               'sh_trend_fresh = { PEER = root.spynetwork.target INTEL = diplomatic_pacts } } } } '
+               'set_espionage_operation_flag = sh211_owner@root.owner '
+               'set_espionage_operation_flag = sh211_terms@root.spynetwork.target',
+               'set_espionage_operation_flag = sh211_human',
+               'has_espionage_operation_flag = sh146_independent '
+               'has_espionage_operation_flag = sh211_terms@root.spynetwork.target } '
+               'owner = { sh_observer28_pair = { PEER = root.spynetwork.target } NOR = { '
+               'has_country_flag = sh188_reserved@root.spynetwork.target')
+        expect(independent,
+               'has_espionage_operation_flag = sh211_owner@root.owner '
+               'has_espionage_operation_flag = sh211_terms@root.spynetwork.target',
+               'has_espionage_operation_flag = sh188_valid OR = { AND = { '
+               'has_espionage_operation_flag = sh211_human root.spynetwork.target = { sh_player28 = yes } }',
+               'else = { has_espionage_operation_flag = sh188_valid OR = { AND = { '
+               'has_espionage_operation_flag = sh146_human root.spynetwork.target = { sh_player28 = yes } }',
+               'has_espionage_operation_flag = sh146_used has_espionage_operation_flag = sh146_topic_terms',
+               'country_event = { id = sihaioperation92.5 days = 1 scopes = { from = root.spynetwork.target } }')
+        if (create.index('set_espionage_operation_flag = sh211_terms@') > create.index('num_espionage_assets > 0')
+                or independent.count('id = sihaioperation92.5 ') != 1 or 'sh146_report = yes' in cancel):
+            raise ValueError('Keep the independent treaty review separate from staffing and cancellation')
+        for terminal in (finish, cancel):
+            expect(terminal, 'remove_espionage_operation_flag = sh211_owner@root.owner '
+                   'remove_espionage_operation_flag = sh211_terms@root.spynetwork.target '
+                   'remove_espionage_operation_flag = sh211_human')
         dispatch=' '.join(dict(top(staffing))['sh146_assign'].split())
         expect(dispatch,'assign_espionage_asset = $TYPE$ if = { limit = { num_espionage_assets = 1 has_espionage_asset = $TYPE$ }',
                'set_espionage_operation_flag = sh146_used')
@@ -722,7 +777,7 @@ def check_receipts(adapter, creation=False, *, operation_root=None):
         prior, fresh = follow.split('sh_assess_visible = yes')
         if ('sihaioperation92.4' in chapter + cancel or finish.count('sihaioperation92.4') != 1
                 or prior.count('sh166_report = yes') != 1 or fresh.count('sh166_report = yes') != 1
-                or not re.search(r'else \{ if = \{ limit = \{ sh205_earlier_report = yes \} log =\s*\} $', prior)
+                or not prior.endswith('else = { if = { limit = { sh205_earlier_report = yes } log = } ')
                 or prior.index('sh166_report = yes') < prior.index('flag = sh143_navy@from value > 238')):
             raise ValueError('Keep fresh and reused assessments mutually exclusive')
         expect(follow.split('sh_assess_visible')[0],

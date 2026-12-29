@@ -90,13 +90,29 @@ def prepare(game, entries, order):
          'Review holdings trace collision')
     rel = 'common/buildings/15_overlord_holdings.txt'
     need(not any(k.endswith('/'+rel) for k in entries), 'Review holding definitions')
-    text = masked(read(game, rel))
+    terms = entries[PREFIX+'common/agreement_term_values/00_agreement_term_values.txt'].decode('utf-8-sig')
+    for path, payload in sources(game, terms).items():
+        entries[PREFIX+path] = payload
+
+
+def instrument(game, mod):
+    """Restore the same holding receipts for the single-mod observer profile."""
+    terms = read(mod, 'common/agreement_term_values/00_agreement_term_values.txt')
+    additions = sources(game, terms)
+    need(not any((mod/path).exists() for path in additions) and
+         not any(NS.encode() in p.read_bytes() for p in mod.rglob('*.txt')),
+         'Holding trace already present')
+    for path, payload in additions.items():
+        with (mod/path).open('xb') as output:
+            output.write(payload)
+
+
+def sources(game, terms):
+    text = masked(read(game, 'common/buildings/15_overlord_holdings.txt'))
     holdings = [k for k, i, j in spans(text) if k.startswith('holding_')
                 and 'owner_type = subject_holding' in text[i:j]]
-    need(len(set(holdings)) == len(holdings) == 30 and
-         {'holding_garrison', 'holding_orbital_assembly_complex', 'holding_propaganda_office',
-          'holding_satellite_campus'} <= set(holdings), 'Review 4.6.2 holdings')
-    terms = entries[PREFIX+'common/agreement_term_values/00_agreement_term_values.txt'].decode('utf-8-sig')
+    need(len(set(holdings)) == len(holdings) == 30 and set(KINDS) <= set(holdings),
+         'Review 4.6.2 holdings')
     need({f'subject_holdings_limit_{n}' for n in range(5)} <= {k for k, _, _ in spans(terms)},
          'Review holding term values')
     callbacks = ['on_building_queued', 'on_building_unqueued', 'on_building_complete',
@@ -159,5 +175,4 @@ agreement_event = {{
 """
     need([k for k, _, _ in spans(events)] == ['carrier_event']*3+['agreement_event']
          and [k for k, _, _ in spans(hooks)] == callbacks, 'Review holding trace balance')
-    entries[PREFIX+EVENTS] = events.encode('utf-8')
-    entries[PREFIX+HOOKS] = hooks.encode('utf-8')
+    return {EVENTS: events.encode('utf-8'), HOOKS: hooks.encode('utf-8')}

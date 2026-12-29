@@ -227,24 +227,54 @@ sh166_renew = {
         every_neighbor_country = {
             limit = {
                 sh166_alert_peer = yes
-                sh166_danger = { DAYS = 30 }
-                root = {
-                    timed_flag_days_left = { flag = sh143_navy@prev value > 30 }
-                    timed_flag_days_left = { flag = sh_read_mid@prev value > 30 }
-                    OR = {
-                        timed_flag_days_left = { flag = sh166_alert value < 31 }
-                        timed_flag_days_left = { flag = sh166_alert@prev value < 31 }
-                        AND = {
-                            has_country_flag = sh166_b
+                OR = {
+                    AND = {
+                        sh166_danger = { DAYS = 30 }
+                        root = {
+                            timed_flag_days_left = { flag = sh143_navy@prev value > 30 }
+                            timed_flag_days_left = { flag = sh_read_mid@prev value > 30 }
                             OR = {
-                                timed_flag_days_left = { flag = sh166_b value < 31 }
-                                timed_flag_days_left = { flag = sh166_b@prev value < 31 }
+                                timed_flag_days_left = { flag = sh166_alert value < 31 }
+                                timed_flag_days_left = { flag = sh166_alert@prev value < 31 }
+                                AND = {
+                                    has_country_flag = sh166_b
+                                    OR = {
+                                        timed_flag_days_left = { flag = sh166_b value < 31 }
+                                        timed_flag_days_left = { flag = sh166_b@prev value < 31 }
+                                    }
+                                }
+                                AND = {
+                                    NOT = { has_country_flag = sh166_b }
+                                    timed_flag_days_left = { flag = sh166_a@prev value < 31 }
+                                }
                             }
                         }
-                        AND = {
-                            NOT = { has_country_flag = sh166_b }
-                            timed_flag_days_left = { flag = sh166_a@prev value < 31 }
+                    }
+                    # A funded response needs this peer through tomorrow only.
+                    # Renew only if the existing alert or its active selection
+                    # would lapse first. Never extend the underlying readings.
+                    AND = {
+                        root = {
+                            sh166_ready = yes
+                            timed_flag_days_left = { flag = sh143_navy@prev value > 1 }
+                            timed_flag_days_left = { flag = sh_read_mid@prev value > 1 }
+                            OR = {
+                                timed_flag_days_left = { flag = sh166_alert value < 2 }
+                                timed_flag_days_left = { flag = sh166_alert@prev value < 2 }
+                                AND = {
+                                    has_country_flag = sh166_b
+                                    OR = {
+                                        timed_flag_days_left = { flag = sh166_b value < 2 }
+                                        timed_flag_days_left = { flag = sh166_b@prev value < 2 }
+                                    }
+                                }
+                                AND = {
+                                    NOT = { has_country_flag = sh166_b }
+                                    timed_flag_days_left = { flag = sh166_a@prev value < 2 }
+                                }
+                            }
                         }
+                        sh166_danger = { DAYS = 1 }
                     }
                 }
             }

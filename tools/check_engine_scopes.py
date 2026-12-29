@@ -1484,6 +1484,12 @@ def observer_sources(core, player, observer, dest):
         if (player/rel).exists() or read(observer/rel) != content:
             raise ValueError('Review isolated country creation observer '+rel)
         required.add(rel)
+    from trace_holdings86 import EVENTS as holding_events, HOOKS as holding_hooks
+    for rel in (holding_events, holding_hooks):
+        if (player/rel).exists():
+            raise ValueError('Holding observer in player profile')
+        if (observer/holding_events).exists() or (observer/holding_hooks).exists():
+            required.add(rel)
     if any((player/p).exists() for p in required if '158.' in p or '136.' in p or '160.' in p):
         raise ValueError('Diagnostic event in player profile')
     shutil.copytree(core, dest)

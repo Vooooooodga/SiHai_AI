@@ -46,7 +46,6 @@ sh_campaign_recheck = {
     }
 }
 sh_campaign_clear_peer = {
-    sh_sol_clear_peer = { PEER = $PEER$ }
     if = {
         limit = {
             OR = {

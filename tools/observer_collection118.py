@@ -51,6 +51,8 @@ def prepare(game, source, dest):
     trace_support(dest)
     trace_navy(dest/mod)
     trace_subject(dest/mod)
+    from trace_holdings86 import instrument as holdings
+    holdings(game, dest/mod)
     trace_probe(dest/mod)
     trace_pending_inquiries(dest/mod)
     from observe_post158 import trace_postings
@@ -957,9 +959,10 @@ def trace_support(dest):
 def trace_probe(mod):
     """Observe each existing operation callback without taking action."""
     import re
+    from evidence_inquiry import trace_context
     events=mod/'events'
     p=events/'sihai_operation92.txt'
-    text=p.read_text()
+    text=trace_context(mod,p.read_text())
     kinds=re.findall(r'has_espionage_type = (\w+) } log = "SIHAI117 TYPE (\w+)"',text)
     need(len(kinds)==6,'Review probe types')
     def logs(phase):

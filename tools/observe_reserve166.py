@@ -296,7 +296,7 @@ def _gather_sites():
 def trace_watch_gather(mod):
     # Eight peaceful strategies share one policy. Read its actual modifier
     # in network scope, after the predicates and before the original factor.
-    from prepare_inquiry95 import POLICIES
+    from prepare_inquiry95 import POLICIES, treaty_gather_terms
     name = POLICIES+'/sihai_gather106.txt'
     source = read(mod, name)
     weight = block(block(source, 'sh106_gather'), 'weight')
@@ -304,13 +304,19 @@ def trace_watch_gather(mod):
          'Review isolated WATCH operation policy')
     if 'sh166_blind_bid' not in masked(weight):
         return  # Earlier candidates have only the network preference.
+    sites = list(_gather_sites())
+    if 'sh211_pact_bid' in masked(weight):
+        start = 'modifier = { '+treaty_gather_terms()+' '
+        end = 'factor = 3 }'
+        marker = 'OR = { log = "SIHAI211 BID claim [This.Owner.GetName] / [This.Target.GetName]" always = yes } '
+        sites.append((start+end, start+marker+end))
     updated = weight
-    for plain, observed in _gather_sites():
+    for plain, observed in sites:
         need(weight.count(plain) == 1, 'Review WATCH gather factor')
         updated = updated.replace(plain, observed, 1)
     output = source.replace(weight, updated, 1)
     restored = output
-    for plain, observed in _gather_sites():
+    for plain, observed in sites:
         need(restored.count(observed) == 1, 'Misplaced WATCH gather witness')
         restored = restored.replace(observed, plain, 1)
     need(source.count(weight) == 1 and restored == source,
@@ -435,7 +441,11 @@ def _danger_vetoes(warning):
     """
     # A current assessment uses today's horizon. Never leak an unbound
     # trigger parameter into the isolated event tracing that assessment.
-    strength, observer = _terms(block(warning, 'sh166_danger').replace('$DAYS$', '0'))
+    # Parameterised calls also use "= { ... }". Only the top-level
+    # definition contains the predicates that this probe must mirror.
+    from check_stellar79 import one
+    definition = one(masked(warning), 'sh166_danger')
+    strength, observer = _terms('trigger = { '+definition.replace('$DAYS$', '0')+' }')
     dated, exclusions, reasons = _terms(observer)
     need(strength in ('OR = { sh166_fleet = yes sh166_pressure = yes }',
                       'OR = { sh166_fleet = { DAYS = 0 } sh166_pressure = { DAYS = 0 } sh200_contest = { DAYS = 0 } }')
@@ -600,11 +610,18 @@ def trace_push_delivery(mod, start):
     # new poll and no inference about who commissioned the completed hull.
     path = mod/'events/sihai_watch120.txt'
     text = read(mod, 'events/sihai_watch120.txt')
+    refit = masked(read(mod, 'common/scripted_triggers/sihai_refit.txt'))
+    # Pre-209 observers have neither definition. Never pair a widened
+    # ownership test with the old age test, which admits grown fauna.
+    pair = [len(re.findall(r'(?m)^'+key+r'\s*=\s*\{', refit))
+            for key in ('sh_front209_own', 'sh_front209_new_hull')]
+    need(pair in ([0, 0], [1, 1]), 'Review national ship delivery triggers')
+    own = 'sh_refit28_own = { COUNTRY = root.owner }'
     audience = 'OR = { has_country_flag = sh_mask80_cast has_country_flag = sh_any_assessment }'
     before = '        if = { limit = { owner = { has_country_flag = sh_mask80_cast } } log = "SIHAI120 NAVY built'
     marker = 'log = "SIHAI147 OBS ready"'
     need(text.count(audience) == text.count(before) == 1 and
-         'sh_refit28_own = { COUNTRY = root.owner }' in text.split(before)[0] and
+         text.split(before)[0].count(own) == 1 and
          start.count(marker) == 2 and 'SIHAI199 ' not in start+text,
          'Review campaign marker and ship delivery callback')
     receipt = '''        if = {
@@ -621,7 +638,30 @@ def trace_push_delivery(mod, start):
         }
 '''
     text = text.replace(audience, audience[:-1]+'has_country_flag = sh166_push }')
-    path.write_text(text.replace(before, receipt+before), encoding='utf-8')
+    if pair[0]:
+        # Keep the two original counters on their original hull set, even
+        # when a covert empire is also mobilising. Leave the loss event alone.
+        ship = block(text, 'ship_event')
+        trigger = block(ship, 'trigger')
+        actions = block(ship, 'immediate')
+        need(own in trigger and before in actions and actions.count('SIHAI123 NAVY built ') == 1,
+             'Review existing national ship counters')
+        admitted = '''OR = {
+            sh_refit28_own = { COUNTRY = root.owner }
+            AND = {
+                owner = { has_country_flag = sh166_push }
+                sh_front209_own = { COUNTRY = root.owner }
+            }
+        }'''
+        receipt = receipt.replace('sh_refit68_new_hull = yes', 'sh_front209_new_hull = yes')
+        old = actions.split('{', 1)[1].rsplit('}', 1)[0].lstrip('\n').rstrip()
+        revised = ('    immediate = {\n'+receipt+'        if = {\n'
+                   '            limit = { '+own+' }\n'+indent(old, '    ')+'\n        }\n    }')
+        text = text.replace(ship, ship.replace(trigger, trigger.replace(own, admitted))
+                                      .replace(actions, revised))
+    else:
+        text = text.replace(before, receipt+before)
+    path.write_text(text, encoding='utf-8')
     (mod/'events/sihai_start.txt').write_text(
         start.replace(marker, marker+'\n        log = "SIHAI199 OBS ready"'), encoding='utf-8')
 

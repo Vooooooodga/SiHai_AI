@@ -176,7 +176,7 @@ def expansion_sites(text, life):
         probe = ('OR = { '+gate+' AND = { timed_flag_days_left = { flag = sh166_push value > '
                  +str(life-32)+' } log = "SIHAI199 EXEMPT '+label+' country=[This.GetName]" always = no } }')
         original = site.replace(probe, gate)
-        need(original.count(gate) == 1 and original.split(gate)[1].strip() == '}',
+        need(original.count(gate) == 1 and compact(original.split(gate)[1]) == '}',
              'Review final expansion exemption '+label)
         sites[original] = original.replace(gate, probe)
     clean = '\n'.join(site.replace(gate, '') for site in sites)

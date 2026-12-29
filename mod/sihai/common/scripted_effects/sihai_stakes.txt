@@ -67,6 +67,7 @@ sh_forget_stakes = {
         remove_country_flag = sh_floor28_repeat_opposed@$PEER$
         remove_country_flag = sh_warning28_direct@$PEER$
     }
+    sh_sol_clear_peer = { PEER = $PEER$ }
     sh_campaign_clear_peer = { PEER = $PEER$ }
     sh_forget_bulletin = { PEER = $PEER$ }
     # A study names one peer for 125 days, within the 320-day access lock.

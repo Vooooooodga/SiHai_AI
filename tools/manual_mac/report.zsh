@@ -118,7 +118,7 @@ END {
     pref113=reserve113=empty113=compatible121=0
     path116=fleet116=pacts116=0
     grant112=aid112=edge112=nemesis115=0
-    state113=front113=rest113=security114=market114=current114=neutral114=excluded114=0
+    state113=front113=rest113=security114=treaties114=market114=current114=neutral114=excluded114=0
     blocked111=raid111=raidEmpty111=aid111=aidEmpty111=0
     refused110=obs0x0=obs0x1=obs0x2=obs1x0=obs1x1=obs1x2=obs1x3=obs2x0=obs2x1=obs2x2=obs2x3=obs2x4=obs2x5=obs2x6=obs2x7=obs2x8=obs3x0=obs3x1=obs3x2=0
     state105=hold105=inputs105=deficit105=runway105=project105=rival105=0
@@ -182,7 +182,8 @@ END {
     pair130=$0
     sub(/^.*\. SIHAI130 RETRY (fleet|treaties) confirmed /,"",pair130)
     if (split(pair130,peers130," / ")==2 && peers130[1]!=peers130[2] &&
-        peers130[1] !~ /^(|不明帝国|Unknown Empire|<gone>)$/ && peers130[2] !~ /^(|不明帝国|Unknown Empire|<gone>)$/ &&
+        length(peers130[1]) && length(peers130[2]) &&
+        peers130[1] !~ /^(不明帝国|Unknown Empire|<gone>)$/ && peers130[2] !~ /^(不明帝国|Unknown Empire|<gone>)$/ &&
         pair130 !~ /[][]/ && peers130[1] !~ /^ | $/ && peers130[2] !~ /^ | $/) rest130++
     else note132["retryLegacy"]++
   }
@@ -293,7 +294,8 @@ END {
     sub(/ country=.*/,"",action166)
     sub(/^[^=]+=/,"",pair166)
     if (split(pair166,peers166," target=")==2 && peers166[1]!=peers166[2] &&
-        peers166[1] !~ /^(|不明帝国|Unknown Empire|<gone>)$/ && peers166[2] !~ /^(|不明帝国|Unknown Empire|<gone>)$/ &&
+        length(peers166[1]) && length(peers166[2]) &&
+        peers166[1] !~ /^(不明帝国|Unknown Empire|<gone>)$/ && peers166[2] !~ /^(不明帝国|Unknown Empire|<gone>)$/ &&
         pair166 !~ /[][]/ && peers166[1] !~ /^ | $/ && peers166[2] !~ /^ | $/) {
       key166=day SUBSEP pair166
       if (!note132["seen166 " action166 SUBSEP key166]++) note132[action166]++
@@ -500,6 +502,7 @@ END {
   if (/\. SIHAI116 GAP fleet$/) fleet116++
   if (/\. SIHAI116 GAP pacts$/) pacts116++
   if (/\. SIHAI114 CONTEXT security$/) security114++
+  if (/\. SIHAI114 CONTEXT claim_treaties$/) treaties114++
   if (/\. SIHAI114 CONTEXT market$/) market114++
   if (/\. SIHAI114 CONTEXT current$/) current114++
   if (/\. SIHAI114 CONTEXT neutral$/) neutral114++
@@ -822,7 +825,7 @@ END {
   if (blocked111+raid111+raidEmpty111+aid111+aidEmpty111 > 0)
     printf "私掠被抢先 %d 次。创建时有船／暂未见船，私掠 %d／%d 支，秘密援军 %d／%d 支。未验证实际参战。\n",blocked111,raid111,raidEmpty111,aid111,aidEmpty111
   if (state113+front113+rest113) printf "秘密备战让位原因，主状态 %d，前线 %d，承诺或冷却 %d。\n",state113,front113,rest113
-  if (security114+market114+current114+neutral114+excluded114) printf "调查创建时，安全 %d，商业 %d，情报有效 %d，中性 %d，不满足直接评分条件 %d。不能据此归因。\n",security114,market114,current114,neutral114,excluded114
+  if (security114+treaties114+market114+current114+neutral114+excluded114) printf "调查创建时，安全 %d，宣称对象的协定 %d，商业 %d，情报有效 %d，中性 %d，不满足直接评分条件 %d。不能据此归因。\n",security114,treaties114,market114,current114,neutral114,excluded114
   if (fleet116+pacts116) printf "中性调查中缺有效军情 %d，缺有效协定情报 %d。两者可能重叠。\n",fleet116,pacts116
   if (path116) print "潜伏者开局符合天灾倾向，尚须满足实际飞升条件。"
   if (nemesis115) printf "未曝光身份选中星海天罚 %d 次。不证明由四海加权促成。\n",nemesis115
@@ -834,7 +837,7 @@ END {
   print "分阶段统计，创建、完结和实际生效不能互相替代。潜伏者身份在行动创建时判定。"
   printf "动员筛选邻国次数，缺宣称 %d，条约 %d，军情不足 %d，军力不足 %d，动机、代价或战争规则 %d，合格 %d。\n",claim107,treaty107,intel107,power107,other107,pass107
   if (peer104+self104+neither104+present104+absent104)
-    printf "五种电脑地产入队时，同地可见异类施工 %d，仅见本类 %d，五种均未见 %d。完工回调时本类已建 %d，未见 %d。单次观察不能证明订单成败。\n",peer104,self104,neither104,present104,absent104
+    printf "电脑地产入队时，同地可见异类施工 %d，仅见本类 %d，监测范围内均未见 %d。完工回调时本类已建 %d，未见 %d。单次观察不能证明订单成败。\n",peer104,self104,neither104,present104,absent104
   printf "非宿敌重复宣称进入候选 %d，同一非宿敌获反宣称记录 %d。分别计数，不能据此判定预算促成宣称。\n",claim103,seen103
   printf "边疆意向 %d，已中断 %d，其他事务优先 %d，目标失效 %d，准备不足 %d，通过复查 %d。待复查可能跨年。\n",wait980,wait981,wait982,wait983,wait984,wait985
   printf "动员暂停 %d，暂停期间造舰完成 %d，恢复 %d，提前终止 %d，到期未确认 %d。未确认不能视作战败。\n",held81,launch81,resume81,stop81,expired81

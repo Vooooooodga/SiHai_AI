@@ -151,7 +151,7 @@ def holding_review(rows):
         print('地产记录按国名和地点名关联',dict(stats),'未收尾',sum(sum(c.values()) for c in pending.values()))
         print('不同名、漏报或同名均可影响统计。完工回调本身不证明建造成功。')
     if engine:
-        print('五种电脑地产的同地施工与完工快照',dict(engine))
+        print('受监测的电脑地产在同一地点的施工与完工快照',dict(engine))
     if sites:
         print('每次完整回调中有地产的殖民地数及频次',dict(sites))
 

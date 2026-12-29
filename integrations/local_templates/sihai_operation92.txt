@@ -49,6 +49,7 @@ espionage_operation_event = {
                 spynetwork = {
                     if = { limit = { sh114_context = no } log = "SIHAI114 CONTEXT excluded" }
                     else_if = { limit = { sh114_security = yes } log = "SIHAI114 CONTEXT security" }
+                    else_if = { limit = { sh211_pact_interest = yes } log = "SIHAI114 CONTEXT claim_treaties" }
                     else_if = { limit = { sh114_market = yes } log = "SIHAI114 CONTEXT market" }
                     else_if = { limit = { sh114_current = yes } log = "SIHAI114 CONTEXT current" }
                     else = {
@@ -268,6 +269,34 @@ espionage_operation_event = {
                 spynetwork.target = { log = "SIHAI92 CREATE pair_only [Root.Owner.GetName] / [This.GetName]" }
             }
             else = { spynetwork.target = { log = "SIHAI92 CREATE outside [Root.Owner.GetName] / [This.GetName]" } }
+            # A paid independent investigation can answer a treaty question
+            # even when the engine has already staffed it, or there are no
+            # assets. Record the question before choosing a specialist.
+            if = {
+                limit = {
+                    has_espionage_type = operation_gather_information
+                    NOR = {
+                        has_espionage_operation_flag = sh92_checked
+                        has_espionage_operation_flag = sh86_matched
+                        has_espionage_operation_flag = sh79_observed
+                    }
+                    spynetwork = { sh114_context = yes }
+                    owner = {
+                        sh_observer28_pair = { PEER = root.spynetwork.target }
+                        NOR = {
+                            has_country_flag = sh130_pause_treaties@root.spynetwork.target
+                            sh_trend_fresh = { PEER = root.spynetwork.target INTEL = diplomatic_pacts }
+                        }
+                    }
+                }
+                set_espionage_operation_flag = sh211_owner@root.owner
+                set_espionage_operation_flag = sh211_terms@root.spynetwork.target
+                if = {
+                    limit = { root.spynetwork.target = { sh_player28 = yes } }
+                    set_espionage_operation_flag = sh211_human
+                }
+                spynetwork.target = { log = "SIHAI211 TERMS opened [Root.Owner.GetName] / [This.GetName]" }
+            }
             # Preserve a paid operation's actual question. Let the engine
             # finish its own assignments before looking for an empty slot.
             if = {
@@ -318,7 +347,7 @@ espionage_operation_event = {
                                 has_espionage_operation_flag = sh103_terms@root.spynetwork.target
                                 AND = {
                                     has_espionage_operation_flag = sh146_independent
-                                    owner = { NOT = { sh_trend_fresh = { PEER = root.spynetwork.target INTEL = diplomatic_pacts } } }
+                                    has_espionage_operation_flag = sh211_terms@root.spynetwork.target
                                 }
                             }
                         }
@@ -338,6 +367,7 @@ espionage_operation_event = {
                         has_espionage_operation_flag = sh130_terms@root.spynetwork.target
                         has_espionage_operation_flag = sh130_fleet@root.spynetwork.target
                         has_espionage_operation_flag = sh146_independent
+                        has_espionage_operation_flag = sh211_terms@root.spynetwork.target
                     }
                     owner = {
                         sh_observer28_pair = { PEER = root.spynetwork.target }

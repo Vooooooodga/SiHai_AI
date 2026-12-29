@@ -40,8 +40,9 @@ def check_reconnect(stock, actions, country, gates, effects):
     # the invader. A former invader alone cannot end an unrelated watch.
     has(gates['sh_contact_memory'], 'has_country_flag = sh_aid28_watch@$PEER$',
         'AND = { has_country_flag = sh_aid28_pledged has_country_flag = sh_aid28_against@$PEER$ }')
-    has(reset, 'sh_campaign_clear_peer = { PEER = $PEER$ }')
-    has(effects['sh_campaign_clear_peer'], 'sh_sol_clear_peer = { PEER = $PEER$ }')
+    has(reset, 'sh_sol_clear_peer = { PEER = $PEER$ } sh_campaign_clear_peer = { PEER = $PEER$ }')
+    expect(reset.count('sh_sol_clear_peer') == 1 and 'sh_sol_clear_peer' not in effects['sh_campaign_clear_peer'],
+           'Peer aid cleanup must run exactly once before campaign cleanup')
     has(effects['sh_sol_clear_peer'], 'sh_aid28_disconnect = { PEER = $PEER$ }')
     disconnect = effects['sh_aid28_disconnect']
     has(disconnect, 'if = { limit = { has_country_flag = sh_aid28_pledged OR = { '
@@ -220,8 +221,8 @@ def check(game):
     has(submit, 'remove_country_flag = sh_ratify97_pending@$PEER$')
     has(effects['sh_ratify89_submit'], 'remove_country_flag = sh_ratify97_passed@from',
         'flag = sh_ratify88_rest@from days = 1800','sh_ratify79 = { PEER = from } '
-        'if = { limit = { has_country_flag = sh_ratify79_hearing@from } } '
-        'set_timed_country_flag = { flag = sh_ratify97_pending@from days = 165 }')
+        'if = { limit = { has_country_flag = sh_ratify79_hearing@from } '
+        'set_timed_country_flag = { flag = sh_ratify97_pending@from days = 165 } }')
     expect(source.count('sh_ratify79 = { PEER = ')==4,'Unexpected basis for approval')
     for credit in ('sh_credit35','sh_aid35_credit'):
         has(gates[credit],'sh_anchor79_credit = { PEER = $PEER$ }','has_country_flag = sh_d35_ready')

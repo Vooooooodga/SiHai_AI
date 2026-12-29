@@ -173,8 +173,9 @@ sh166_pressure = {
 # sh_parity also covers superiority, so a live exact comparison is essential.
 sh200_contest = {
     prev = {
-        is_militarist = yes
-        is_pacifist = no
+        # Inline the outer 4.6 ethics check on the long budget path.
+        OR = { has_ethic = ethic_militarist is_fanatic_militarist = yes }
+        NOR = { has_ethic = ethic_pacifist is_fanatic_pacifist = yes }
         has_country_flag = sh_parity@prev
         timed_flag_days_left = { flag = sh_parity@prev value > $DAYS$ }
         NOR = {

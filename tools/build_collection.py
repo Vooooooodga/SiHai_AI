@@ -132,6 +132,9 @@ def check_owners(base):
          and 'sh166_verify=yes' in unique('sh166_blind_bid')
          and 'NOT={sh_trend_fresh={PEER=prev.targetINTEL=relative_fleet}}' in unique('sh114_security')
          and 'sh_attribution={PEER=prev.target}' in unique('sh114_security')
+         and 'is_neighbor_of=prev.targethas_claim=prev.targetNOR={has_country_flag=sh130_pause_treaties@prev.target' in unique('sh211_pact_interest')
+         and 'NOT={sh_trend_fresh={PEER=prev.targetINTEL=diplomatic_pacts}}sh_trend_fresh={PEER=prev.targetINTEL=relative_fleet}' in unique('sh211_pact_interest')
+         and 'sh211_pact_interest=yesowner={sh_observer28_pair={PEER=prev.target}' in unique('sh211_pact_bid')
          and 'NOT={sh_trend_fresh={PEER=prev.targetINTEL=diplomatic_pacts}}' in unique('sh114_market')
          and unique('sh114_current').count('sh_trend_fresh=')==2,
          '调查评分缺少提名互斥或情报时效条件')

@@ -1,10 +1,11 @@
-"""Move the known incompatible feudal civic removals ahead of Communion."""
+"""Reconcile the pre-FTL Communion change with 4.6 government restrictions."""
 from prepare_dpe46 import block, compact, need, read
 from prepare_eed80 import event_spans
 from prepare_owners80 import PREFIX
 
 REL = 'events/first_contact_dlc_situation_events.txt'
-CIVICS = ('civic_landed_nobility', 'civic_flat_world_theory')
+CIVICS = ('civic_secret_of_fire', 'civic_the_wheel', 'civic_landed_nobility',
+          'civic_flat_world_theory', 'civic_increasing_urbanization', 'civic_atmospheric_pollution')
 SHIFT = '\t\t\t\tshift_ethic = ethic_gestalt_consciousness\n'
 
 
@@ -35,24 +36,42 @@ def prepare(game, entries):
              'change_government={authority=auth_hive_mindremove_invalid_civics=yes'
              'civics=random}species={modify_species={'),
          'Review Communion transition order')
-    # Both civics are excluded by the incoming ethic and already scheduled
-    # for replacement by the native government draw. Leave other pairs alone.
+    # The origin vetoes Gestalt even after both incompatible civics
+    # disappear. Only change the country already undergoing Communion.
+    folder = 'common/governments/civics/'
+    syncretic = block(read(game,folder+'00_origins.txt'), 'origin_syncretic_evolution')
+    fallback = block(read(game,folder+'01_origins_non_playable.txt'), 'origin_default_pre_ftl')
+    swarm = block(read(game,folder+'02_gestalt_civics.txt'), 'civic_hive_devouring_swarm')
+    need('ethics={NOT={value=ethic_gestalt_consciousness}}' in compact(block(syncretic,'possible'))
+         and compact(block(fallback,'possible')) == 'possible={}'
+         and 'authority={value=auth_hive_mind}' in compact(block(swarm,'potential')),
+         'Review pre-FTL origin and swarm eligibility')
+    remove = ''.join('\t'*5+'if = { limit = { has_civic = '+civic+' } force_remove_civic = '+civic+' }\n'
+                     for civic in CIVICS)
     cleanup = """				if = {
 					limit = {
 						is_country_type = primitive
-						has_origin = origin_default_pre_ftl
+						OR = { has_origin = origin_default_pre_ftl has_origin = origin_syncretic_evolution }
 						is_gestalt = no
 						is_hive_empire = no
 						is_machine_empire = no
-						has_civic = civic_landed_nobility
-						has_civic = civic_flat_world_theory
 					}
-					force_remove_civic = civic_landed_nobility
-					force_remove_civic = civic_flat_world_theory
-				}
-"""
-    patched = source.replace(event, event.replace(SHIFT, cleanup + SHIFT, 1), 1)
-    need(communion(patched).replace(cleanup, '', 1) == event and patched != source,
+					if = {
+						limit = { has_origin = origin_syncretic_evolution }
+						set_origin = origin_default_pre_ftl
+					}
+"""+remove+'\t'*4+'}\n'
+    # The later 20% roll runs inside target.owner. Check this country
+    # directly so a failed transition cannot give an oligarchy a hive civic.
+    old_gate = '\t'*8+'owner = {\n'+'\t'*9+'NOT = {\n'+'\t'*10+(
+        'has_valid_civic = civic_hive_devouring_swarm\n')+'\t'*9+'}\n'+'\t'*8+'}'
+    new_gate = '\t'*8+'is_hive_empire = yes\n'+'\t'*8+'has_ethic = ethic_gestalt_consciousness\n'+(
+        '\t'*8+'NOT = { has_valid_civic = civic_hive_devouring_swarm }')
+    need(event.count(old_gate) == 1 and event.index(old_gate) > event.index(SHIFT),
+         'Review the devouring swarm roll in Communion')
+    revised = event.replace(SHIFT, cleanup + SHIFT, 1).replace(old_gate, new_gate, 1)
+    patched = source.replace(event, revised, 1)
+    need(communion(patched).replace(cleanup, '', 1).replace(new_gate, old_gate, 1) == event and patched != source,
          'Unexpected Communion edit')
     # The outpost may already be gone when observation terminates.
     # Keep the situation and carrier cleanup independent of the unlock.

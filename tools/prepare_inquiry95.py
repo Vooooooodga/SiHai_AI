@@ -59,6 +59,13 @@ def watch_gather_terms():
             for label, flag in (('security', 'yes'), ('inquiry', 'no'))}
 
 
+def treaty_gather_terms():
+    # Only the operation bid needs an assigned envoy and a usable network.
+    # The creation callback cannot replay either the cost or the idle test.
+    return ('sh114_can_probe = yes sh114_security = no sh166_blind_bid = no '
+            'sh211_pact_bid = yes')
+
+
 def network_preference(strategy, probe, partner):
     """Score one network once, before a peaceful menu chooses an operation."""
     # Only count hostile bids with an actual operation slot in this menu.
@@ -83,6 +90,7 @@ def network_preference(strategy, probe, partner):
             ' '.join(bids)+' } }\n'
             '\t\t\t\tAND = { '+watch+' }\n'
             '\t\t\t\tAND = { '+invader+' }\n'
+            '\t\t\t\tAND = { sh211_pact_interest = yes '+_direct_network_terms()+' }\n'
             '\t\t\t}\n'
             '\t\t\tfactor = 2\n'
             '\t\t}\n\t')
@@ -194,6 +202,68 @@ sh114_security = {
         }
     }
 }
+# The next annual vote can use treaties to weigh an existing claim. A
+# cautious voter needs parity. An enterprising voter can also assess a
+# weaker opponent. Compare only after checking our current fleet intel.
+# Do not ask for foreign alliances to decide whether they are unknown.
+sh211_pact_interest = {
+    exists = owner
+    exists = target
+    owner = {
+        is_difficulty > 2
+        is_pacifist = no
+        is_homicidal = no
+        is_nomadic = no
+        is_neighbor_of = prev.target
+        has_claim = prev.target
+        NOR = {
+            has_country_flag = sh130_pause_treaties@prev.target
+            has_country_flag = sh188_reserved@prev.target
+            has_country_flag = sh130_review@prev.target
+            has_country_flag = sh130_review_fleet@prev.target
+            has_country_flag = sh_w30_committed
+            has_country_flag = sh_w98_wait
+            has_country_flag = sh121_oath@prev.target
+            has_truce = prev.target
+            is_guaranteeing = prev.target
+            has_defensive_pact = prev.target
+            has_non_aggression_pact = prev.target
+            is_in_federation_with = prev.target
+            has_commercial_pact = prev.target
+            has_research_agreement = prev.target
+            has_overlord = prev.target
+            is_overlord_to = prev.target
+        }
+        sh_w89_mandate = yes
+        sh201_mandate = yes
+        NOT = { sh_trend_fresh = { PEER = prev.target INTEL = diplomatic_pacts } }
+        sh_trend_fresh = { PEER = prev.target INTEL = relative_fleet }
+        OR = {
+            AND = {
+                has_country_flag = sh_aim31_edge
+                relative_power = { who = prev.target category = fleet value = equivalent }
+                OR = {
+                    is_democratic_authority = yes
+                    has_country_flag = sh_temper31_careful
+                    is_militarist = yes
+                    has_country_flag = sh_temper31_enterprising
+                }
+            }
+            AND = {
+                relative_power = { who = prev.target category = fleet value > equivalent }
+                OR = { is_militarist = yes has_country_flag = sh_temper31_enterprising }
+            }
+        }
+    }
+}
+sh211_pact_bid = {
+    sh211_pact_interest = yes
+    owner = {
+        sh_observer28_pair = { PEER = prev.target }
+        NOT = { sh_probe62_pause = { PEER = prev.target } }
+        sh78_funded = yes
+    }
+}
 sh114_market = {
     owner = {
         NOT = { has_country_flag = sh130_pause_treaties@prev.target }
@@ -283,8 +353,9 @@ sh166_blind_bid = {
                        '        modifier = { '+bids['security']+' factor = 4 }\n'
                        '        modifier = { '+bids['inquiry']+' factor = 2.5 }\n'
                        '        modifier = { sh114_can_probe = yes sh114_security = yes sh166_blind_bid = no factor = 3 }\n'
-                       '        modifier = { sh114_can_probe = yes sh114_security = no sh114_market = yes sh166_blind_bid = no factor = 2 }\n'
-                       '        modifier = { sh114_can_probe = yes sh124_gap = yes sh166_blind_bid = no factor = 1.5 }\n'
+                       '        modifier = { '+treaty_gather_terms()+' factor = 3 }\n'
+                       '        modifier = { sh114_can_probe = yes sh114_security = no sh114_market = yes sh166_blind_bid = no sh211_pact_bid = no factor = 2 }\n'
+                       '        modifier = { sh114_can_probe = yes sh124_gap = yes sh166_blind_bid = no sh211_pact_bid = no factor = 1.5 }\n'
                        '        modifier = { sh114_can_probe = yes sh114_security = no sh114_market = no sh124_gap = no sh166_verify = yes sh166_blind_bid = no factor = 1.5 }\n'
                        '        modifier = { sh114_context = yes sh114_current = yes sh166_verify = no factor = 0.5 }\n    }\n}\n').encode()
     # Multipliers leave an upstream zero score at zero. No change to the

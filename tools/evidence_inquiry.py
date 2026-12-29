@@ -4,6 +4,45 @@ from pathlib import Path
 import re
 
 
+# Conditions are replayed at creation only, while THIS is the actual
+# network. They cannot explain the engine's earlier choice or its cost.
+_EXCLUSIONS = {
+    'nominated':'网络已有提名', 'inactive':'四海未管理该国', 'contact':'未建立通信',
+    'war':'正在交战', 'link':'没有接壤、宿敌或对方宣称记录', 'focus':'另有主要军事目标',
+    'window':'本国已有行动提名', 'partner':'本国已有伙伴调查', 'defer':'这对国家暂缓调查',
+    'cancel':'本对调查处于取消冷却', 'empty':'本对调查处于空档期', 'rest':'行动冷却中',
+    'spacing':'未过调查间隔', 'reentry':'不允许重新进入', 'other':'未能识别',
+}
+
+
+def trace_context(mod, event):
+    from observe_reserve166 import _terms
+    from prepare_dpe46 import block, need, read
+    terms = _terms(block(read(mod, 'common/scripted_triggers/sihai_partner79.txt'), 'sh114_context'))
+    need(terms[:3] == ['exists = owner', 'exists = target', 'NOT = { has_spynetwork_flag = sh78_nominated }']
+         and len(terms) == 4 and terms[3].startswith('owner = {'), 'Review direct survey scope')
+    positive = _terms(terms[3])
+    need(len(positive) == 6 and positive[-1].startswith('NOR = {'), 'Review direct survey tests')
+    negative = _terms(positive.pop())
+    keys = ['sh_028_active', 'has_communications', 'is_at_war', 'OR', 'sh78_focus']
+    flags = ['sh78_window', 'sh79_partner', 'sh79_defer@prev.target', 'sh_cancel@prev.target',
+             'sh_empty@prev.target', 'sh78_rest', 'sh_probe_spacing']
+    need([s.split()[0] for s in positive] == keys and
+         negative == ['has_country_flag = '+f for f in flags]+['sh_no_reentry = { PEER = prev.target }'],
+         'Review exclusions before reporting survey reasons')
+    tests = ['has_spynetwork_flag = sh78_nominated']
+    tests.extend('owner = { NOT = { '+term+' } }' for term in positive)
+    tests.extend('owner = { '+term+' }' for term in negative)
+    marker = 'log = "SIHAI114 CONTEXT excluded"'
+    need(event.count(marker) == 1 and len(tests)+1 == len(_EXCLUSIONS), 'Review context marker')
+    lines = [marker]
+    for i,(name,test) in enumerate(zip(_EXCLUSIONS,tests)):
+        lines.append(('else_' if i else '')+'if = { limit = { '+test+' } '
+                     'log = "SIHAI211 EXCLUDE '+name+' [This.Owner.GetName] / [This.Target.GetName]" }')
+    lines.append('else = { log = "SIHAI211 EXCLUDE other [This.Owner.GetName] / [This.Target.GetName]" }')
+    return event.replace(marker, '\n                    '.join(lines))
+
+
 TOPICS = dict(fleet='军情', terms='协定', tech='科技', base='星堡',
               command='舰队指挥', industry='工业', envoy='特使')
 REVIEWS = dict(unknown='无有效军情', unresolved='无法比较', protected='已有友约',
@@ -99,14 +138,17 @@ def _lifetimes(events, starts, ends, issues):
             yield opened, None, None
 
 
-def _review(events, finish, delay, last, issues):
+def _review(events, finish, delay, last, issues, *, treaties=False):
     due = finish[0] + delay
-    results = [p for (day,_),p in events if day == due and p in REVIEWS]
+    results = [(i,p) for (day,i),p in events if day == due and p in REVIEWS]
     if len(results) > 1:
         issues['同日多条复查'] += 1
         verdict = '复查有歧义'
     elif results:
-        verdict = REVIEWS[results[0]]
+        i, phase = results[0]
+        verdict = REVIEWS[phase]
+        if treaties and phase == 'still_unknown' and ((due,i+1),'deferred') in events:
+            verdict += '，同一对象的协定问题暂缓 540 天'
     elif due > last:
         verdict = '未到复查日'
     else:
@@ -746,7 +788,40 @@ def _creation_receipt(rows, start):
     return None, None
 
 
+def _independent_terms(data, last, issues):
+    """Separate engine scoring from paid independent treaty investigations."""
+    for t,reason in data['SIHAI211 EXCLUDE']:
+        yield f'{_date(t[0])} 调查已创建，未获独立调查加权资格，首项未过条件为{_EXCLUSIONS.get(reason, "未知")}（创建时快照）'
+    reads = {t[0] for t,p in data['SIHAI211 BID'] if p == 'claim'}
+    if reads:
+        yield f'宣称对象的协定调查有 {len(reads)} 个评分日，不代表发起'
+    events = data['SIHAI211 TERMS']
+    creates = {t for t,p in data['SIHAI92 CREATE'] if p == 'outside'}
+    scheduled = Counter(t[0] for t,p in events if p == 'scheduled')
+    reviews = data['SIHAI130 TERMS']
+    for start,end,phase in _lifetimes(events, {'opened'}, {'scheduled','skipped','cancelled'}, issues):
+        day, i = start
+        text = f'{_date(day)} 独立协定调查'
+        if (day,i-1) not in creates:
+            issues['独立协定调查缺紧邻的同对创建记录'] += 1
+            yield text+'，创建记录不完整'
+            continue
+        if not end:
+            yield text+'，未见结束记录'
+            continue
+        text += '，'+_date(end[0])
+        if phase != 'scheduled':
+            yield text+(' 已取消' if phase == 'cancelled' else ' 未排复查')
+            continue
+        if scheduled[end[0]] != 1 or end[0]-day >= 1800:
+            issues['独立协定调查时限或归属不明'] += 1
+            yield text+' 已排复查，未归因'
+            continue
+        yield text+' 已排复查'+_review(reviews,end,1,last,issues,treaties=True)
+
+
 def _inquiries(data, last, issues, rows, followups):
+    yield from _independent_terms(data, last, issues)
     probes = data['SIHAI120 PROBE']
     due = Counter(t[0]+2 for t,p in probes if p == 'finished')
     for stamp,p in probes:
@@ -811,9 +886,12 @@ def _inquiries(data, last, issues, rows, followups):
                 elif kind == 'nominated' and any(t < s <= end for s,_ in direct):
                     yield text+'，通用结案与同对取消记录冲突'
                 else:
-                    yield text+f'，{_date(end[0])} 同对结案'+_review(data[reviews],end,1,last,issues)
+                    yield text+f'，{_date(end[0])} 同对结案'+_review(
+                        data[reviews],end,1,last,issues,treaties=kind == 'nominated')
         possible = {t[0]+1 for t,p in data['SIHAI117 RESULT'] if p == 'finished'}
         possible.update(t[0]+1 for t,p in data['SIHAI146 END'] if p == 'terms_finished')
+        if kind == 'nominated':
+            possible.update(t[0]+1 for t,p in data['SIHAI211 TERMS'] if p == 'scheduled')
         for stamp,p in data[reviews]:
             if p in REVIEWS and stamp[0] not in possible:
                 yield f'{_date(stamp[0])} {label}复查{REVIEWS[p]}，未见前一天的同对结案'
@@ -828,7 +906,7 @@ def report(rows, bid_days=None) -> list[str]:
     issues, unnamed = Counter(), Counter()
     tags = {'SIHAI117 BID', 'SIHAI117 REVIEW', 'SIHAI117 RESULT', 'SIHAI92 CREATE', 'SIHAI92 GAP', 'SIHAI120 PROBE',
             'SIHAI158 POST','SIHAI158 POSTCHECK','SIHAI158 NETWORK',
-            'SIHAI130 TERMS', 'SIHAI103 START', 'SIHAI103 TERMS',
+            'SIHAI130 TERMS', 'SIHAI103 START', 'SIHAI103 TERMS', 'SIHAI211 BID', 'SIHAI211 TERMS', 'SIHAI211 EXCLUDE',
             'SIHAI146 ASSET', 'SIHAI146 TRY', 'SIHAI146 VERIFIED', 'SIHAI146 END'}
     for i,(day,msg) in enumerate(rows):
         if i and day < rows[i-1][0]:

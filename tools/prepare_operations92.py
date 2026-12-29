@@ -76,6 +76,76 @@ def question_gate(human, receipt):
                     }}"""
 
 
+def independent_terms():
+    """One review of the original treaty gap, regardless of who staffed it."""
+    # sh188_valid is minted only after consuming this operation's live
+    # reservation. A missing contact or an expired token never qualifies.
+    # A legacy paid dispatch has no sh211 stamp, so retain its narrower
+    # proof of an actual diplomatic assignment and its controller stamp.
+    staff = """has_espionage_operation_flag = sh146_independent
+                    has_espionage_operation_flag = sh146_owner@root.owner
+                    has_espionage_operation_flag = sh146_peer@root.spynetwork.target
+                    has_espionage_operation_flag = sh146_used
+                    has_espionage_operation_flag = sh146_topic_terms"""
+    return r"""
+    if = {
+        limit = {
+            has_espionage_type = operation_gather_information
+            has_espionage_operation_flag = sh92_checked
+            sh86_link = yes
+            NOR = {
+                has_espionage_operation_flag = sh86_matched
+                has_espionage_operation_flag = sh79_observed
+            }
+            OR = {
+                AND = {
+                    has_espionage_operation_flag = sh211_owner@root.owner
+                    has_espionage_operation_flag = sh211_terms@root.spynetwork.target
+                }
+                AND = { STAFF }
+            }
+        }
+        if = {
+            limit = {
+                owner = {
+                    NOR = {
+                        has_country_flag = sh78_window
+                        has_country_flag = sh79_partner
+                        has_country_flag = sh_cancel@root.spynetwork.target
+                    }
+                }
+                if = {
+                    limit = { has_espionage_operation_flag = sh211_terms@root.spynetwork.target }
+                    NEW_GATE
+                }
+                else = { OLD_GATE }
+            }
+            owner = {
+                set_timed_country_flag = { flag = sh130_review@root.spynetwork.target days = 4 }
+                if = {
+                    limit = { root.spynetwork.target = { sh_player28 = yes } }
+                    set_timed_country_flag = { flag = sh130_review_human@root.spynetwork.target days = 4 }
+                }
+                country_event = { id = sihaioperation92.5 days = 1 scopes = { from = root.spynetwork.target } }
+            }
+            if = {
+                limit = { STAFF }
+                log = "SIHAI146 REVIEW terms"
+            }
+            if = {
+                limit = { has_espionage_operation_flag = sh211_terms@root.spynetwork.target }
+                spynetwork.target = { log = "SIHAI211 TERMS scheduled \\[Root.Owner.GetName] / \\[This.GetName]" }
+            }
+        }
+        else_if = {
+            limit = { has_espionage_operation_flag = sh211_terms@root.spynetwork.target }
+            spynetwork.target = { log = "SIHAI211 TERMS skipped \\[Root.Owner.GetName] / \\[This.GetName]" }
+        }
+    }
+""".replace('STAFF',staff).replace('NEW_GATE',question_gate('sh211_human','sh130_review')).replace(
+        'OLD_GATE',question_gate('sh146_human','sh130_review'))
+
+
 def prepare(game,entries,order):
     need('on_create = <effect>' in read(game,FOLDER+'example.txt') and
          order[-1]=='mod/sihai_local80.mod','Review operation creation contract')
@@ -156,7 +226,19 @@ def prepare(game,entries,order):
             replacement+='\n        sh146_report = yes'
         if phase in ('finished','cancelled'):
             replacement+='\n        sh146_receipt = { PHASE = '+phase+' }'
+            closed = ('\n            spynetwork.target = { log = "SIHAI211 TERMS cancelled '
+                      '[Root.Owner.GetName] / [This.GetName]" }' if phase == 'cancelled' else '')
             replacement+="""
+        if = {
+            limit = {
+                sh86_link = yes
+                has_espionage_operation_flag = sh211_owner@root.owner
+                has_espionage_operation_flag = sh211_terms@root.spynetwork.target
+            }""" + closed + """
+            remove_espionage_operation_flag = sh211_owner@root.owner
+            remove_espionage_operation_flag = sh211_terms@root.spynetwork.target
+            remove_espionage_operation_flag = sh211_human
+        }
         if = {
             limit = { has_espionage_operation_flag = sh188_valid }
             remove_espionage_operation_flag = sh188_valid
@@ -484,13 +566,19 @@ sh146_receipt = {
             has_espionage_operation_flag = sh146_owner@root.owner
             has_espionage_operation_flag = sh146_peer@root.spynetwork.target
         }""")
-    for topic,code,review,suffix in (('fleet','mil','sh130_review_fleet',6),('terms','dip','sh130_review',5)):
+    for topic,code in (('fleet','mil'),('terms','dip')):
         text.append('        if = { limit = { has_espionage_operation_flag = sh146_topic_'+topic+' }')
         for level in (3,2,1):
             action='if' if level==3 else 'else_if'
             text.append(f'            {action} = {{ limit = {{ has_espionage_operation_flag = intel_report_{code}_{level} }} '
                         f'log = "SIHAI146 REPORT {topic}_{level}" }}')
         text.append('            else = { log = "SIHAI146 REPORT '+topic+'_unconfirmed" }')
+        if topic == 'terms':
+            # Report the asset outcome here. Schedule the question below
+            # once, including when the military asset won the shared slot.
+            text.append('        }')
+            continue
+        review, suffix = 'sh130_review_fleet', 6
         text.append(f"""            if = {{
                 limit = {{
                     has_espionage_operation_flag = sh146_independent
@@ -514,7 +602,9 @@ sh146_receipt = {
                 }}
             }}
         }}""")
-    text.append('    }\n}\n')
+    text.append('    }')
+    text.append(independent_terms())
+    text.append('}\n')
     result='\n'.join(text)
     need([key for key,_,_ in spans(result)]==['sh146_select','sh146_assign','sh146_receipt','sh146_report'],
          'Review asset dispatch definitions')
