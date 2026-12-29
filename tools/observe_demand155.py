@@ -8,7 +8,7 @@ from collections import Counter
 import re
 
 from prepare_dpe46 import block, compact, need, read
-from prepare_hull138 import SOURCES, CAPITAL, _modifier
+from prepare_hull138 import SOURCES, CAPITAL, EXTRA, HULLS, MOBILIZE, _modifier, mobilize_modifier
 from prepare_stellar90 import intel_factors, patrol_factor
 
 
@@ -34,14 +34,25 @@ def insert(text, marker, label, windows, *, prefix='SIHAI155'):
     return text.replace(marker,observed(marker,witness(label,windows,prefix=prefix)),1)
 
 
+MOBILIZE_WINDOWS = (('sh166_push',180), ('sh_w30_ship',150), ('sh_arm43_ready',120),
+                    ('sh_mask80_orders',180), ('sh_mask121_response',1800), ('sh_front41_build',150))
+
+
+def mobilize_sites(mod):
+    # Older observer inputs have none of the extra hull providers.
+    present = {leaf for leaf in EXTRA if (mod/'common/ship_sizes'/leaf).is_file()}
+    need(not present or present == EXTRA.keys(), 'Incomplete mobilization hull files')
+    return bool(present)
+
+
 def reserve_sites(mod):
     # Six predicates across seven rows. Food has two additive ship budgets.
     start = (mod/'events/sihai_start.txt').read_text(encoding='utf-8-sig')
-    if not any('SIHAI COLLECTION 1.1.0 RC'+rc+'"' in start for rc in ('28','29','30','31')):
+    if not any('SIHAI COLLECTION 1.1.0 RC'+rc+'"' in start for rc in ('28','29','30','31','32')):
         return {}
     from prepare_reserve166 import INPUTS, reserve_targets
     targets = {'alloy': 150, 'food': 225, 'mineral': 225}
-    if any('SIHAI COLLECTION 1.1.0 RC'+rc+'"' in start for rc in ('29','30','31')):
+    if any('SIHAI COLLECTION 1.1.0 RC'+rc+'"' in start for rc in ('29','30','31','32')):
         core = (mod/'common/scripted_triggers/sihai_reserve166.txt').read_text(encoding='utf-8-sig')
         if 'has_country_flag=sh166_deadline' in ''.join(block(core, 'sh166_save_live').split()):
             targets = reserve_targets(core)
@@ -197,6 +208,8 @@ def check_sites(mod):
     reserve_reads=0
     exemptions=0
     expected={'share_'+name for _,hulls in SOURCES.values() for name in hulls}
+    if mobilize_sites(mod):
+        expected.update('share_mobilize_'+name for name in MOBILIZE)
     expected.update('front_'+item[0] for item in fronts.values())
     expected.update('min_'+name for name in ('colonizer',*(item[0] for item in CAPITAL.values())))
     for tag,materials in (('commit','alloys minerals food'),('intel','alloys minerals food food_base'),
@@ -325,13 +338,24 @@ def instrument(mod):
     output=common/'script_values/sihai_demand155.txt'
     need(not output.exists(),'Repeated ship demand instrumentation')
     values=[]
-    for leaf,(_,hulls) in SOURCES.items():
+    mobilize = mobilize_sites(mod)
+    providers = HULLS if mobilize else SOURCES
+    for leaf,(_,hulls) in providers.items():
         path=common/'ship_sizes'/leaf
         text=path.read_text(encoding='utf-8')
         for name in hulls:
-            text=insert(text,_modifier(name),'share_'+name,refit)
-        titan=CAPITAL[leaf][0]
-        absolute=[(titan,'sh154_'+titan,'sihai_capital154',refit)]
+            if leaf in SOURCES:
+                text=insert(text,_modifier(name),'share_'+name,refit)
+            if mobilize and name in MOBILIZE:
+                # Two fauna families have identical eligibility, so insert
+                # at the named ship-size site only, never file-wide.
+                hull = block(text, name)
+                probe = insert(hull, mobilize_modifier(name),'share_mobilize_'+name,MOBILIZE_WINDOWS)
+                text = text.replace(hull,probe,1)
+        absolute=[]
+        if leaf in CAPITAL:
+            titan=CAPITAL[leaf][0]
+            absolute.append((titan,'sh154_'+titan,'sihai_capital154',refit))
         if leaf=='00_ship_sizes.txt':
             absolute.append(('colonizer','sh153_colonizers','sihai_colonizer153',(('sh153_sample',360),)))
         for hull,key,source,window in absolute:

@@ -20,13 +20,14 @@ import sys
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from read_natural import receipt as natural_report
+from read_muster import receipt as muster_report
 
 
 MARKERS = {"PROBE1": "probe", "SAVE1": "save", "PUSH1": "push",
            "DEADLINE1": "deadline", "AUTHORIZE1": "order"}
 EFFECT = re.compile(r"\[([0-9]{4})\.([0-9]{1,2})\.([0-9]{1,2})\] Log effect, "
                     r".*?\. (?=SIHAI(?:[0-9]+)? )")
-HEADER = re.compile(r"BATCH mode=(observe|domestic-once|natural-once) version=9281(?: schema=([23456]))?")
+HEADER = re.compile(r"BATCH mode=(observe|domestic-once|natural-once|muster-once) version=9281(?: schema=([23456]))?")
 RECHECK = re.compile(r"RECHECK source=([0-9]+) tick=([0-9]+) country=([0-9]+) "
                      r"(?:missing=(gap|context|payer|witness|unreadable)|"
                      r"design=([0-9]+) queue=([0-9]+) slot=([0-9]+) "
@@ -421,6 +422,9 @@ def native_counts(root, issues, mandates=None):
             if not line.endswith("\n"):
                 issues.append("Incomplete final line in plugin.log; ignored")
                 continue
+            if "SH_MUSTER " in line:
+                mandates.setdefault("muster", []).append((line_no, line.rstrip().partition("SH_MUSTER ")[2]))
+                continue
             if "SH_NATURAL " in line:
                 mandates.setdefault("natural", []).append((line_no, line.rstrip().partition("SH_NATURAL ")[2]))
                 continue
@@ -613,7 +617,7 @@ def native_counts(root, issues, mandates=None):
         issues.append("Trial without an independent campaign purpose record")
     if open_tick is not None:
         issues.append(f"tick {open_tick}: unterminated COUNTRY group")
-    if mode != "natural-once" and (not batches or next(iter(batches)) != 2):
+    if mode not in ("natural-once", "muster-once") and (not batches or next(iter(batches)) != 2):
         issues.append("Expected first BATCH at tick 2; tick alignment uncertain")
     return mode, schema, rows, batches, domestic
 
@@ -981,6 +985,22 @@ def report(root):
     probes, runs, routines = [], [], []
     issued, holds, pushes = script_counts(root, issues, probes, runs, schema,
                                          version=mandates["version"], routines=routines)
+    if mode == "muster-once":
+        if (domestic or rows or batches or probes or pushes or routines or holds or issued
+                or "routine_permitted" in mandates or mandates.get("natural")):
+            issues.append("Unexpected legacy records in a demand trial")
+        if schema != 6 or mandates["version"] != 6:
+            issues.append("Unexpected demand schema")
+        with log_path(root, "user/logs/game.log").open(encoding="utf-8-sig") as log:
+            markers = (". SIHAI220 ", ". SIHAI166 PUSH ", ". SIHAI166 SAVE ",
+                       ". SIHAI MASTER mobilize ")
+            effects = (line[match.end():].rstrip() for line in log
+                       if any(key in line for key in markers)
+                       and (match := EFFECT.search(line)))
+            evidence = muster_report(mandates.get("muster", []), runs, issues, effects)
+        return {"mode":mode, "exit_code":exit_code, "muster":evidence, "issues":issues, "unknown":unknown}
+    if mandates.get("muster"):
+        issues.append("Unexpected demand change in a different mode")
     if mode == "natural-once":
         if domestic or rows or batches or probes or pushes or routines or holds or "routine_permitted" in mandates:
             issues.append("Mixed synthetic and natural decision records")

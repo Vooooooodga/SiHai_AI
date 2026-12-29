@@ -1,4 +1,4 @@
-"""Stage an observation or natural-order overlay for a fresh RC31 observer.
+"""Stage an observation or natural-order overlay for a fresh RC32 observer.
 
     python3 -B native/stage_country_order.py FRESH_OBSERVER --out NEW_OVERLAY
 
@@ -541,9 +541,9 @@ def observer_scripts(source):
             "Expected the isolated single-mod profile")
     mod = source / MOD
     start = read(mod, START)
-    require(start.count('log = "SIHAI COLLECTION 1.1.0 RC31"') == 2 and
+    require(start.count('log = "SIHAI COLLECTION 1.1.0 RC32"') == 2 and
             start.count('log = "SIHAI147 OBS ready"') == 2,
-            "Only the RC31 decision observer is supported")
+            "Only the RC32 decision observer is supported")
     check_ship_budgets(mod)
     refit = read(mod, "events/sihai_refit.txt")
     returning = [compact(refit[a:b]) for key, _, a, b in event_spans(refit)
@@ -595,14 +595,14 @@ def observer_scripts(source):
                                                          "sh169_number", "sh169_activate", "sh169_withdraw",
                                                          "sh169_slot", "sh169_used", "sh169_peer", "sh212_",
                                                          "shrun_", "shobs_", "shnat_", "shnt2_",
-                                                         "sh218hold", "SIHAI NATIVE RUN")),
+                                                         "sh218hold", "shmt3_", "sh220_", "SIHAI220 ", "SIHAI NATIVE RUN")),
                 "Existing native markers in " + str(path))
     # An early observer carried the right version and budget logs but was
     # missing the STOP witnesses. Require the entire current instrumented
     # event, not merely its revision name or the presence of a log string.
     expected = render_reserve(mod, read(ROOT / "mod/sihai", EVENTS))
     observed = read(mod, EVENTS)
-    require(observed == expected, "Regenerate the RC31 observer with current reserve diagnostics")
+    require(observed == expected, "Regenerate the RC32 observer with current reserve diagnostics")
     return observed, effects, start
 
 
@@ -807,102 +807,102 @@ def overrides(events, effects, start_events, run_id):
             START: fresh_session(start_events, run_id)}
 
 
-def natural_window(start, events, run_id, years):
-    """One control sample and at most one real deferral in an isolated game."""
-    mark = "shnt2_" + run_id
+def muster_window(start, events, run_id, years):
+    """Add time-limited mandates, never schedule a native evaluation."""
+    mark = "shmt3_" + run_id
     require(1 <= years <= 50, "Expected a bounded trial of 1 to 50 years")
-    # Preserve the original 350-day limit unless a longer joint observation
-    # is explicitly staged. Every country loses eligibility on a reload.
     duration = 360 * years - 10
     new = 'log = "SIHAI START 1.1.0 single player"'
     load = 'log = "SIHAI NATIVE RESUME 1.1.0"'
-    require(start.count(new) == start.count(load) == 1 and 'sihaiwater.2180' not in start,
+    require(start.count(new) == start.count(load) == 1 and 'sihaiwater.2200' not in start,
             "Review the new game and load hooks")
     start = start.replace(new, new + f"""
         if = {{
             limit = {{ is_multiplayer = no is_ironman = no }}
             log = "SIHAI NATIVE RUN id={run_id}"
-            set_timed_global_flag = {{ flag = sh218_year days = {duration} }}
-            country_event = {{ id = sihaiwater.21800 days = 4 }}
+            set_timed_global_flag = {{ flag = sh220_trial days = {duration} }}
+            country_event = {{ id = sihaiwater.22000 days = 4 }}
         }}""")
     start = start.replace(load, load + f"""
-        remove_global_flag = sh218_year
+        remove_global_flag = sh220_trial
         every_country = {{
             remove_country_flag = {mark}
-            remove_country_flag = sh218hold
-            remove_country_flag = sh219_noted
-        }}""")
-    # The reserve event is the sole source of a review. Most empires never
-    # enter it. Do not run a calendar loop over the entire roster.
-    anchor = "sh197_start = yes"
-    require(events.count(anchor) == 1 and "sihaiwater.21801" not in events,
-            "Review the frontier reserve entry")
-    events = events.replace(anchor, anchor + f"""
-                    if = {{
-                        limit = {{
-                            has_country_flag = {mark}
-                            has_country_flag = sh166_expansion
-                            sh166_alloy = yes
-                            NOT = {{ has_country_flag = sh_mask80_cast }}
-                        }}
-                        log = "SIHAI219 FRONTIER country=[Root.GetName]"
-                        remove_country_flag = sh219_noted
-                        country_event = {{ id = sihaiwater.21801 }}
-                    }}""")
+            remove_country_flag = sh220_base
+            remove_country_flag = sh220_funded
+        }}
+        remove_global_flag = sh220_initial""")
+    # Only a first-year fleet-level snapshot for the diagnostic fallback.
+    # Mobilization uses the actual country tags, even between pulses.
+    pulse = "common/on_actions/sihai_muster220.txt"
+    on_month = "on_monthly_pulse_country = { events = { sihaiwater.22001 } }\n"
     start += f"""
-# Wait for initial empire generation before enumerating the roster. The
-# player may already be observing by then. Never enrol their initial empire.
 country_event = {{
-    id = sihaiwater.21800
+    id = sihaiwater.22000
     is_triggered_only = yes
     hide_window = yes
-    trigger = {{ is_multiplayer = no is_ironman = no has_global_flag = sh218_year }}
+    trigger = {{ is_multiplayer = no is_ironman = no has_global_flag = sh220_trial }}
     immediate = {{
-        log = "SIHAI218 ROSTER"
-        log = "SIHAI219 WINDOW days={duration}"
+        log = "SIHAI220 ROSTER"
+        log = "SIHAI220 WINDOW days={duration}"
+        set_timed_global_flag = {{ flag = sh220_initial days = 346 }}
         every_country = {{
-            limit = {{ is_ai = yes is_country_type = default NOT = {{ is_same_value = root }} }}
+            limit = {{ is_ai = yes is_country_type = default NOT = {{ is_same_value = root }}
+                    uses_fauna_ship_sizes = no has_technology = tech_corvettes sh166_alloy = yes }}
             set_timed_country_flag = {{ flag = {mark} days = {duration - 4} }}
+            country_event = {{ id = sihaiwater.22001 }}
         }}
     }}
 }}
+
 country_event = {{
-    id = sihaiwater.21801
+    id = sihaiwater.22001
     is_triggered_only = yes
     hide_window = yes
     trigger = {{
-        is_multiplayer = no is_ironman = no has_global_flag = sh218_year
+        is_multiplayer = no is_ironman = no
+        has_global_flag = sh220_trial
         has_country_flag = {mark}
-        is_ai = yes is_country_type = default
-        has_country_flag = sh166_save has_country_flag = sh166_deadline
-        has_country_flag = sh166_expansion
-        NOT = {{ has_country_flag = sh_mask80_cast }}
+        OR = {{ has_global_flag = sh220_initial has_country_flag = sh_w30_ship }}
     }}
     immediate = {{
-        remove_country_flag = sh218hold
+        remove_country_flag = sh220_base
+        remove_country_flag = sh220_funded
         if = {{
             limit = {{
-                sh_028_active = yes has_country_flag = sh_stellar79
-                is_subject = no is_nomadic = no is_at_war = no
-                sh166_alloy_save = yes sh166_ready = no
+                has_country_flag = sh_w30_ship
+                is_ai = yes is_country_type = default
+                is_at_war = no is_subject = no is_nomadic = no
+                has_country_flag = sh_stellar79 sh_028_active = yes
+                sh166_alloy = yes uses_fauna_ship_sizes = no stellarai_alloy_navy = yes
+                used_naval_capacity_percent < 0.8
+                NOT = {{ has_country_flag = sh_arm43_ready }}
+                sh149_commit = yes
             }}
-            set_timed_country_flag = {{ flag = sh218hold days = 1 }}
-            if = {{
-                limit = {{ NOT = {{ has_country_flag = sh219_noted }} }}
-                set_timed_country_flag = {{ flag = sh219_noted days = 360 }}
-                log = "SIHAI219 OPTIONAL country=[Root.GetName]"
-            }}
+            # Reuse the actual funded mandate. Do not treat the objective
+            # alone as authority, schedule another event or release reserves.
+            set_timed_country_flag = {{ flag = sh220_funded days = 30 }}
+            log = "SIHAI220 FUNDED country=[Root.GetName]"
         }}
-        # The next check requires this same, still active reserve.
-        # Never stretch a one-day spending decision across five days.
-        country_event = {{ id = sihaiwater.21801 days = 1 }}
+        else_if = {{
+            limit = {{
+                has_global_flag = sh220_initial
+                NOT = {{ has_country_flag = sh_w30_ship }}
+                is_ai = yes is_country_type = default
+                is_at_war = no is_subject = no is_nomadic = no
+                has_country_flag = sh_stellar79 sh_028_active = yes
+                sh166_alloy = yes uses_fauna_ship_sizes = no
+                sh218_buffer_open = no sh166_bid_open = yes sh150_muster_yard = yes
+            }}
+            set_timed_country_flag = {{ flag = sh220_base days = 30 }}
+            log = "SIHAI220 BASE country=[Root.GetName]"
+        }}
     }}
 }}
 """
-    return {START: start, EVENTS: events}
+    return {START: start, EVENTS: events, pulse: on_month}
 
 
-def stage(source, out, *, natural=False, years=1):
+def stage(source, out, *, muster=False, years=1):
     require(not source.is_symlink(), "Expected an unlinked observer root")
     source = source.resolve(strict=True)
     require(out.name not in {"", ".", ".."}, "Expected a new overlay directory")
@@ -912,8 +912,8 @@ def stage(source, out, *, natural=False, years=1):
             "Overlay must be new and outside the input")
     run_id = str(secrets.randbelow(9_000_000_000_000_000) + 1_000_000_000_000_000)
     scripts = observer_scripts(source)
-    require(natural or years == 1, "Only a natural trial has a decision window")
-    files = (natural_window(scripts[2], scripts[0], run_id, years) if natural
+    require(muster or years == 1, "Only a muster trial has a decision window")
+    files = (muster_window(scripts[2], scripts[0], run_id, years) if muster
              else overrides(*scripts, run_id))
     # Check the finished overlay, not just the source events. event_spans
     # stops at an event's first matching brace and skips stray closing braces.
@@ -938,12 +938,12 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("observer", type=Path)
     parser.add_argument("--out", required=True, type=Path)
-    parser.add_argument("--natural-once", action="store_true",
-                        help="Isolated trial only. Sample one normal purchase and defer at most one eligible proposal.")
-    parser.add_argument("--natural-years", type=int, default=1,
+    parser.add_argument("--muster-once", action="store_true",
+                        help="Isolated trial only. Consider one corvette in a normal review. No extra evaluations.")
+    parser.add_argument("--muster-years", type=int, default=1,
                         help="Bound the isolated trial window (1 to 50 years, less ten days).")
     args = parser.parse_args()
     try:
-        stage(args.observer, args.out, natural=args.natural_once, years=args.natural_years)
+        stage(args.observer, args.out, muster=args.muster_once, years=args.muster_years)
     except (OSError, ValueError) as error:
         parser.error(str(error))

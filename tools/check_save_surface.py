@@ -660,9 +660,106 @@ RETIRED_DELAYS = {
 }
 
 
+# These historical targets retain their original event types. A queued
+# callback may clear only its own observation, never start or score a job.
+SITE_DELAYS = {(kind+'_event','sihaiwater.'+str(n),days,source)
+               for kind,n,days,source in (
+    ('country',44,45,'implicit'), ('country',45,60,'implicit'), ('country',261,175,'implicit'),
+    ('country',512,2,'from = root'), ('planet',167,180,'from = root'), ('planet',194,240,'from = root'),
+    ('planet',232,540,'from = root'), ('planet',332,180,'from = root'), ('planet',431,504,'from = root'),
+    ('planet',439,16,'from = from'), ('planet',495,60,'from = root.owner'), ('planet',496,300,'from = root.owner'),
+    ('planet',513,90,'from = root'), ('planet',513,90,'from = from'), ('planet',7237,270,'from = from'))}
+SITE_UNUSED = {'sihaiwater.'+str(n) for n in (46,47,60,61,62,260,262,394,395)}
+SITE_IDS = SITE_UNUSED | {key for _,key,_,_ in SITE_DELAYS}
+SITE_GOODS = ('energy','minerals','food','alloys','consumer_goods')
+SITE_WRITES = {
+    ('carrier','sh_cap28_site@root'), ('carrier','sh_ore28_built@owner'),
+    ('carrier','sh_ore28_queued@owner'), ('carrier','sh_site_busy'),
+    ('planet','sh_j31_final'), ('planet','sh_jobs60_due@from'),
+    ('planet','sh_meter58_observe'), ('planet','sh_staff28_late@from')
+} | {('country','sh_'+flag) for flag in (
+    'cap28_factory_window','cap28_foundry_window','cap28_lab_window','green','red',
+    'lab46_staff_loss','process_strain','product78_cost','review_earned')
+} | {('country','sh_yield60_'+good) for good in SITE_GOODS}
+SITE_BINDINGS = {('sh_'+step+'_step',key,'sh_'+where+'_'+key.lower())
+    for step in ('cost','fit') for where in ('home','frontier') for key in ('FIT','POOR','AGAIN')
+} | {('sh_order_close','CHECK','sh_kind_'+kind) for kind in ('building','district')}
+
+
+def check_site_cleanup(bodies, text, local):
+    allowed = set(('id hide_window is_triggered_only trigger immediate always is_multiplayer is_ai '
+                   'exists from is_owned_by has_carrier_flag has_planet_flag remove_country_flag '
+                   'remove_carrier_flag remove_planet_flag clear_variable if limit is_variable_set WHO '
+                   'sh_dev_clear_site sh_dev_stop sh_cap28_close sh_drop_project').split())
+    for key in SITE_IDS:
+        body = ' '.join(bodies[key].split())
+        require(len(re.findall(r'\b'+re.escape(key)+r'\b', text)) == 1
+                and body.startswith('id = '+key+' hide_window = yes is_triggered_only = yes ')
+                and not set(re.findall(r'\b(\w+)\s*=', body))-allowed, 'Review retired site '+key)
+        if key in SITE_UNUSED:
+            require(body.endswith('trigger = { always = no } immediate = { }'), 'Review legacy listener '+key)
+        else:
+            require('remove_' in body or 'sh_dev_clear_site = { WHO = from }' in body
+                    or 'sh_cap28_close = yes' in body, 'Missing site cleanup '+key)
+    for key in ('sh_dev_clear_site','sh_dev_stop','sh_cap28_close','sh_drop_project'):
+        require(not set(re.findall(r'\b(\w+)\s*=',local[key]))-{
+            'remove_country_flag','remove_planet_flag','remove_carrier_flag','if','limit',
+            'is_variable_set','clear_variable'}, 'Review cleanup helper '+key)
+
+
+MINE_RULES = {'sh_mine134_'+key for key in ('clear','read','begin','review','recheck','site','same')} | {
+    'sh_inquiry28_local','sh_inquiry28_compare'}
+MINE_DELAYS = {('country_event','sihaiwater.330',64,'implicit'),
+               ('country_event','sihaiwater.331',96,'implicit')}
+MINE_TIMERS = {
+    ('country','sh_ore28_watch'):170, ('country','sh_ore55_now'):1, ('country','sh_ore55_deferred'):100,
+    ('country','sh_mine134_due'):75, ('country','sh_mine134_rest'):110, ('country','sh_mine134_recovering'):35,
+    ('planet','sh_mine134_home@root'):105, ('planet','sh_mine134_other@root'):105,
+}
+MINE_READS = {('has',scope,key) for scope,key in MINE_TIMERS if key!='sh_ore28_watch'} | {
+    (op,'planet','sh_mine134_'+site+'@$WHO$') for op in ('has','remove') for site in ('home','other')}
+MINE_VALUES = {('export_trigger_value_to_variable','variable','sh_mine134_'+name)
+               for name in ('flow','balance','employed','after')} | {
+    ('check_variable','which','sh_mine134_'+name) for name in ('balance','after','workers','local')} | {
+    ('set_variable','which','sh_mine134_'+name) for name in ('workers','local')} | {
+    ('set_variable','value','prev.sh_mine134_'+name) for name in ('balance','employed')}
+
+CREW_RULES = {'sh_chart28_'+key for key in (
+    'queue','choose','assign','boat','staff','explorer','window','can_fund','pair')}
+CREW_FLAGS = {('country','sh_chart28_'+key) for key in (
+    'pending','check','observe','staff_budget','rest','completed','idle')} | {
+    ('fleet','sh_chart28_boat@root'), ('fleet','sh_chart39_idle@root'),
+    ('leader','sh_chart28_team@root'), ('leader','sh_chart28_nominee@root'),
+    ('leader','sh_chart39_idle@root'), ('leader','sh_chart39_success@root')}
+CREW_DELAYS = {('country_event','sihaiwater.383',42,'implicit'),
+               ('country_event','sihaiwater.386',360,'from = prev')}
+
+
 def check_retired_callbacks(bodies, text, pending, defs, flags):
     """Keep old request cleanup and already-issued verification without new recalls."""
     prior = event_bodies(baseline('7c6bed5', '0.80.14'))
+    require(not (defs & MINE_RULES or flags & MINE_TIMERS.keys()
+                 or re.search(r'\b(?:set_colony_type|check_planet_employment)\s*=', text)),
+            'Review retired local industry controls')
+    for _,key,_,_ in MINE_DELAYS:
+        require(key not in pending and ' '.join(bodies[key].split()) ==
+                'id = '+key+' hide_window = yes is_triggered_only = yes '
+                'trigger = { is_multiplayer = no is_ai = yes has_country_flag = sh_ore28_watch } '
+                'immediate = { sh_mine134_close = yes remove_country_flag = sh_ore55_now '
+                'remove_country_flag = sh_ore55_deferred remove_country_flag = sh_ore28_watch }',
+                'Review old mineral cleanup '+key)
+    require(not (defs & CREW_RULES or flags & CREW_FLAGS or re.search(r'\bassign_leader\s*=', text)),
+            'Review retired science vessel staffing')
+    for n in (380,381,382,383,385,386):
+        key = 'sihaiwater.'+str(n)
+        cleanup = {383:'pending',386:'observe'}.get(n)
+        tail = ('trigger = { is_multiplayer = no is_ai = yes is_country_type = default } '
+                'immediate = { remove_country_flag = sh_chart28_'+cleanup+' }'
+                if cleanup else 'trigger = { always = no } immediate = { }')
+        require(len(re.findall(r'\b'+re.escape(key)+r'\b', text))==1
+                and ' '.join(bodies[key].split()) ==
+                'id = '+key+' hide_window = yes is_triggered_only = yes '+tail,
+                'Review retired survey callback '+key)
     require(not (defs & (RETIRED_RULES | RETIRED_BIDS)) and not (flags & RETIRED_WRITES)
             and not re.search(r'\bunassign_leader\s*=', text), 'Review revived economy or recall controls')
     for n, group in [('396','sh_envoy28'), ('484','sh_flank40')]:
@@ -859,6 +956,7 @@ def check(require_upgrade=False, candidate=None, baseline_version=None):
                           evidence.get('sh_ratify80_evidence', ''))):
         reads.add(('has','country','sh_route39_kept@prev'))
     check_retired_callbacks(bodies, text, pending, defs, flags)
+    check_site_cleanup(bodies,text,local)
 
     def compare(label, scripts):
         version = label.split()[0]
@@ -874,6 +972,91 @@ def check(require_upgrade=False, candidate=None, baseline_version=None):
         require(not changed and queued <= events.keys(), label + ' pending event types need review')
         then = delay_forms(scripts,past)
         missing = then - forms
+        if missing & SITE_DELAYS:
+            # Limit retired operations to the exact callbacks from this
+            # archived release. Keep comparing all unrelated fields.
+            prior_sites = {key: ('event = {'+body+'}').encode()
+                           for key,body in event_bodies(scripts).items() if key in SITE_IDS}
+            site_writes, site_reads, _, site_bindings, _ = surface(prior_sites)
+            markers -= SITE_WRITES & site_writes
+            legacy_reads -= site_reads
+            legacy_reads -= {('has','country',key) for scope,key in site_writes & SITE_WRITES if scope=='country'}
+            args -= SITE_BINDINGS & site_bindings
+            old_sites = ' '.join(code(scripts.get('common/scripted_effects/sihai_'+part+'.txt',b''))
+                                 for part in ('strategy','collective','market'))
+            for kind in ('cost','gain'):
+                for good in ('minerals','energy','food','consumer_goods'):
+                    if kind=='cost' and good=='consumer_goods':
+                        continue
+                    key = 'sh_'+kind+'_'+good
+                    if ('has','country',key) in legacy_reads-reads and 'has_country_flag = '+key in old_sites:
+                        legacy_reads.discard(('has','country',key))
+            if ('has','country','sh_cost_consumer_goods') in legacy_reads-reads:
+                require('has_resource = { type = consumer_goods amount < 300 } '
+                        'resource_income_compare = { resource = consumer_goods value < 0 }' in local['sh_cab39_objection'],
+                        'Review national consumer goods threshold')
+                legacy_reads.discard(('has','country','sh_cost_consumer_goods'))
+            queued -= {key for _,key,_,_ in missing & SITE_DELAYS}
+            missing -= SITE_DELAYS
+            # Previously these five timers were created in named wrappers
+            # outside the event bodies. Check both their writer and expiry.
+            for wrapper,path,flag,days in (
+                ('sh_start_project','projects','$CASE$',135),
+                ('sh_start_project','projects','sh_match_plan',135),
+                ('sh_start_project','projects','sh_project_lock',360),
+                ('sh_reconsider_project','context','sh_carry_home',1),
+                ('sh_reconsider_project','context','sh_carry_scout',1)):
+                if ('country',flag) not in markers-flags:
+                    continue
+                old_file = code(scripts.get('common/scripted_effects/sihai_'+path+'.txt',b''))
+                prior = [' '.join(b.split()) for k,b,d in blocks(old_file) if not d and k==wrapper]
+                require(len(prior)==1 and 'set_timed_country_flag = { flag = '+flag+' days = '+str(days)+' }' in prior[0],
+                        'Review project timer '+flag)
+                markers.discard(('country',flag))
+                legacy_reads.discard(('has','country',flag))
+            # These scratch variables are set and cleared inside the old
+            # national decision, independent of the site's event scope.
+            old_plan = code(scripts.get('common/scripted_effects/sihai_civil71.txt',b''))
+            if 'sh_c71_yield' in old_plan and not any(k=='sh_c71_yield' for _,_,k in variables):
+                require('clear_variable = sh_c71_yield' in old_plan, 'Check old national scratch variable')
+                values -= {(op,'which','sh_c71_yield') for op in ('set_variable','check_variable')}
+                if 'check_variable = { which = sh_c71_yield value = $ID$ }' in old_plan:
+                    values.discard(('check_variable','value','$ID$'))
+            for good in SITE_GOODS:
+                key = 'sh_c71_vacant_'+good
+                if ('country',key) in markers and ('country',key) not in flags:
+                    require('set_country_flag = '+key in old_plan and 'remove_country_flag = '+key in old_plan
+                            and ('has','country',key) not in reads, 'Review retired local receipt '+key)
+                    markers.discard(('country',key))
+                    legacy_reads -= {(op,'country',key) for op in ('has','remove')}
+        if markers & MINE_TIMERS.keys():
+            old_mines = ' '.join(' '.join(code(scripts.get(path,b'')) for path in (
+                'common/scripted_effects/sihai_strategy.txt', 'common/scripted_effects/sihai_mine134.txt',
+                'events/sihai_extraction.txt')).split())
+            for scope,name in markers & MINE_TIMERS.keys():
+                days = MINE_TIMERS[scope,name]
+                require('set_timed_'+scope+'_flag = { flag = '+name+' days = '+str(days)+' }' in old_mines
+                        and 'set_'+scope+'_flag = '+name not in old_mines,
+                        'Unexpected retired mine timer '+name)
+            names -= MINE_RULES
+            markers -= MINE_TIMERS.keys()
+            legacy_reads -= MINE_READS
+            values -= MINE_VALUES
+            queued -= {key for _,key,_,_ in missing & MINE_DELAYS}
+            missing -= MINE_DELAYS
+        # Remove only the two historical schedules whose country callbacks
+        # remain above. Do not excuse new timers or changes of event type.
+        if markers & CREW_FLAGS:
+            old = ' '.join(' '.join(map(code, scripts.values())).split())
+            for kind,name in markers & CREW_FLAGS:
+                require('set_timed_'+kind+'_flag = { flag = '+name+' days = ' in old
+                        and 'set_'+kind+'_flag = '+name not in old, 'Review old crew marker '+name)
+            names -= CREW_RULES
+            markers -= CREW_FLAGS
+            legacy_reads -= {(op,kind,name) for op in ('has','remove')
+                             for kind,name in CREW_FLAGS | {('leader','sh_chart28_team@owner')}}
+            queued -= {key for _,key,_,_ in missing & CREW_DELAYS}
+            missing -= CREW_DELAYS
         print('  delayed forms',len(then),'including template destinations',len({x[1] for x in then}),
               'old forms not scheduled today',sorted(missing))
         merged = {('country_event','sihaiwater.312',62,'from = from'),
@@ -1068,9 +1251,9 @@ def check(require_upgrade=False, candidate=None, baseline_version=None):
         if version not in ('0.25.0', '0.26.0', '0.27.2'):
             require(queued <= pending and args <= bindings, label + ' lost delay or argument')
             if version != '0.28.0':
-                require(legacy_reads <= reads, label + ' lost flag use')
+                require(legacy_reads <= reads, label + ' lost flag use '+str(sorted(legacy_reads-reads)))
         require(names <= defs and markers-flags <= retired and values <= variables,
-                label + ' unexpected symbol loss')
+                label + ' unexpected symbol loss '+str((sorted(names-defs),sorted(markers-flags-retired),sorted(values-variables))))
         if label.startswith('0.26'):
             require(legacy_reads <= reads and args <= bindings, label + ' lost flag use or argument')
             print('  sh_local_rest retained as a read lock')

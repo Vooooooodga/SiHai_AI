@@ -309,6 +309,28 @@ def optional_events(roots, outputs):
     # Do not offer the patrol choice when none of its three outcomes exist.
     path='events/diplo_operations_events.txt'
     s=read(eed,path,244543)
+    # The sabotage operation targets a starbase. Only the network target
+    # is the country whose encryption and reverse network matter here.
+    hits = [(i,j) for name,kind,i,j in event_spans(s)
+            if name == 'diplospy.4' and kind == 'country_event']
+    need(len(hits) == 1, 'Review sabotage inspection event')
+    i,j = hits[0]
+    inspection = s[i:j]
+    gate = block(inspection.partition('is_triggered_only = yes')[2].partition('immediate =')[0], 'trigger')
+    need(inspection.count('from.target = {') == 4 and
+         inspection.count('relative_encryption_decryption =') == 3 and
+         inspection.count('any_spynetwork = {') == 1 and
+         inspection.count('owner = { is_same_value = prev }') == 1 and
+         compact(gate) == 'trigger={exists=from}' and inspection.count(gate) == 1,
+         'Review target country and reverse network in diplospy.4')
+    # Only the event trigger tests "exists = from". The operation is not
+    # locked until immediate. Never lock a project without a target.
+    revised = inspection.replace(gate,gate.replace('exists = from',
+        'exists = from\n        exists = from.spynetwork.target'),1)
+    revised = revised.replace('from.target = {','from.spynetwork.target = {')
+    revised = revised.replace('owner = { is_same_value = prev }',
+                              'owner = { is_same_value = prevprev }')
+    s = s[:i]+revised+s[j:]
     m=re.search(r'(?ms)^[ \t]*option\s*=\s*\{\s*name\s*=\s*operation\.5020\.patrol\b.*?^\s*}\s*}\s*}\s*(?=^\})', s)
     need(m and m[0].count('popspyexpanded.')==3 and m[0].count('option =')==1
          and m[0].count('{')==m[0].count('}'),'Review patrol outcome')
@@ -572,6 +594,19 @@ def prepare(game, ws):
              and 'modifier={factor=0.5has_espionage_type=operation_acquire_asset}country_event={id=diplospy.8}' in compact(part),
              'Review operation owner and asset incident: '+handler)
         s=s.replace(part,part.replace(test,'root = { '+test+' }'),1)
+    # These two random lists run directly on an operation. The four
+    # country-scoped generic lists above must keep their direct flag reads.
+    for handler, flags in (
+        ('operation_random_events_sabotage_targeted', ('recent_op_enigmatic',)),
+        ('operation_random_events_deepcover', ('recent_op_operative_spooked','recent_op_enigmatic')),
+    ):
+        part = revised = block(s,handler)
+        for flag in flags:
+            check = 'has_country_flag = '+flag
+            need(part.count(check) == 1 and '\n\t\t\t\t'+check+'\n' in part
+                 and 'owner = { country_event' in part, 'Review operation flag in '+handler)
+            revised = revised.replace(check,'owner = { '+check+' }',1)
+        s = s.replace(part,revised,1)
     s = replace(s, '^create_privateer_fleet =', 'sh80_privateer =', 1)
     for i, key in enumerate(('privateer.x1.trigger.1','privateer.x1.trigger.2',
                              'privateer.x1.trigger.3','create_pirate_fleet_npc.1')):

@@ -1,72 +1,25 @@
 namespace = sihaiwater
+# Retired site and job callbacks only discard old observations.
 carrier_event = {
     id = sihaiwater.60
-    is_triggered_only = yes
     hide_window = yes
-    trigger = { has_global_flag = sh_runtime40_ready exists = owner owner = { sh_active = yes is_nomadic = no is_difficulty > 0 } }
-    immediate = {
-        # A second queue invalidates even a later same-capacity reading.
-        if = { limit = { exists = planet } planet = { remove_planet_flag = sh_jobs72_fresh@owner } }
-        if = {
-            limit = { sh_ore28_observed = yes }
-            sh_ore28_queue = yes
-            if = {
-                limit = { last_district_changed = district_mining }
-                set_timed_carrier_flag = { flag = sh_ore28_queued@owner days = 570 }
-                log = "SIHAI EXTRACTION district queued [Owner.GetName] / [Root.GetName]"
-            }
-            else = { log = "SIHAI EXTRACTION other district queued [Owner.GetName] / [Root.GetName]" }
-        }
-        if = {
-            limit = { OR = { has_carrier_flag = sh_site_busy has_carrier_flag = sh_site_unclear has_carrier_flag = sh_booking@owner } }
-            sh_conflict = yes
-        }
-        else = {
-            set_timed_carrier_flag = { flag = sh_site_busy days = 900 }
-            if = {
-                limit = { owner = { sh_order_candidate = yes } }
-                sh_note_district = yes
-            }
-        }
-    }
+    is_triggered_only = yes
+    trigger = { always = no }
+    immediate = { }
 }
 carrier_event = {
     id = sihaiwater.61
-    is_triggered_only = yes
     hide_window = yes
-    trigger = { has_global_flag = sh_runtime40_ready exists = owner owner = { sh_active = yes is_nomadic = no is_difficulty > 0 } }
-    immediate = {
-        # A second queue invalidates even a later same-capacity reading.
-        if = { limit = { exists = planet } planet = { remove_planet_flag = sh_jobs72_fresh@owner } }
-        if = {
-            limit = { sh_ore28_observed = yes }
-            sh_ore28_queue = yes
-            log = "SIHAI EXTRACTION building queued [Owner.GetName] / [Root.GetName]"
-        }
-        if = {
-            limit = { OR = { has_carrier_flag = sh_site_busy has_carrier_flag = sh_site_unclear has_carrier_flag = sh_booking@owner } }
-            sh_conflict = yes
-        }
-        else = {
-            set_timed_carrier_flag = { flag = sh_site_busy days = 900 }
-            if = {
-                limit = { owner = { sh_order_candidate = yes } }
-                sh_note_building = yes
-            }
-        }
-    }
+    is_triggered_only = yes
+    trigger = { always = no }
+    immediate = { }
 }
 carrier_event = {
     id = sihaiwater.62
-    is_triggered_only = yes
     hide_window = yes
-    trigger = {
-        has_global_flag = sh_runtime40_ready
-        exists = owner
-        owner = { sh_active = yes }
-        OR = { has_carrier_flag = sh_site_busy has_carrier_flag = sh_booking@owner }
-    }
-    immediate = { sh_abandon_site = { WHO = owner } }
+    is_triggered_only = yes
+    trigger = { always = no }
+    immediate = { }
 }
 carrier_event = {
     id = sihaiwater.63
@@ -114,23 +67,25 @@ planet_event = {
     id = sihaiwater.495
     hide_window = yes
     is_triggered_only = yes
-    trigger = {
-        has_global_flag = sh_runtime40_ready
-        exists = from
-        exists = owner
-        is_owned_by = from
-        is_controlled_by = from
-        is_colony = yes
-        has_planet_flag = sh_jobs42_busy
-        from = { always = no } sh_jobs60_same = yes
-        from = { sh_028_active = yes is_regular_empire = yes is_gestalt = no is_wilderness_empire = no is_difficulty > 2 }
-    }
+    trigger = { exists = from is_owned_by = from has_planet_flag = sh_jobs42_busy }
     immediate = {
-        log = "SIHAI JOBS 60 [From.GetName] / [Root.GetName]"
-        set_planet_flag = sh_meter58_observe
-        sh_jobs42_visit = yes
-        remove_planet_flag = sh_meter58_observe
-        # Retain booking values for the live day-105 comparison in .45.
+        remove_planet_flag = sh_jobs42_busy
+        remove_planet_flag = sh_jobs60_due@from
+        remove_planet_flag = sh_jobs66_divert@from
+        remove_planet_flag = sh_jobs42_need_technician@from
+        remove_planet_flag = sh_jobs42_need_miner@from
+        remove_planet_flag = sh_jobs42_need_farmer@from
+        remove_planet_flag = sh_jobs42_need_foundry@from
+        remove_planet_flag = sh_jobs42_need_artisan@from
+        remove_planet_flag = sh_jobs50_stock_technician@from
+        remove_planet_flag = sh_jobs50_stock_miner@from
+        remove_planet_flag = sh_jobs50_stock_farmer@from
+        remove_planet_flag = sh_jobs50_stock_foundry@from
+        remove_planet_flag = sh_jobs50_stock_artisan@from
+        if = { limit = { is_variable_set = sh_product58_workers } clear_variable = sh_product58_workers }
+        if = { limit = { is_variable_set = sh_product58_net } clear_variable = sh_product58_net }
+        if = { limit = { is_variable_set = sh_product60_count } clear_variable = sh_product60_count }
+        if = { limit = { is_variable_set = sh_jobs42_base } clear_variable = sh_jobs42_base }
     }
 }
 
@@ -138,240 +93,34 @@ planet_event = {
     id = sihaiwater.496
     hide_window = yes
     is_triggered_only = yes
-    trigger = {
-        has_global_flag = sh_runtime40_ready
-        exists = from
-        exists = owner
-        is_owned_by = from
-        is_controlled_by = from
-        is_colony = yes
-        has_planet_flag = sh_jobs42_busy
-        from = { sh_028_active = yes is_regular_empire = yes is_gestalt = no is_wilderness_empire = no is_difficulty > 2 }
-    }
+    trigger = { exists = from is_owned_by = from has_planet_flag = sh_jobs42_busy }
     immediate = {
-        if = {
-            limit = { from = { always = no } sh_jobs60_same = yes }
-            # Read the first vacancy before the second observation replaces it.
-            if = {
-                limit = {
-                    is_variable_set = sh_jobs42_base
-                    sh_jobs47_repeat = yes
-                }
-                set_timed_planet_flag = { flag = sh_jobs60_due@from days = 5 }
-                from = { country_event = { id = sihaiwater.512 days = 2 scopes = { from = root } } }
-            }
-            log = "SIHAI JOBS 300 [From.GetName] / [Root.GetName]"
-            set_timed_planet_flag = { flag = sh_j31_final days = 1 }
-            sh_jobs42_visit = yes
-            remove_planet_flag = sh_j31_final
-        }
-        else = {
-            # The first priority still has five days to run. Do not let a
-            # different facility inherit it after a failed second reading.
-            remove_planet_flag = sh_jobs42_need_technician@from
-            remove_planet_flag = sh_jobs42_need_miner@from
-            remove_planet_flag = sh_jobs42_need_farmer@from
-            remove_planet_flag = sh_jobs42_need_foundry@from
-            remove_planet_flag = sh_jobs42_need_artisan@from
-            remove_planet_flag = sh_jobs50_stock_technician@from
-            remove_planet_flag = sh_jobs50_stock_miner@from
-            remove_planet_flag = sh_jobs50_stock_farmer@from
-            remove_planet_flag = sh_jobs50_stock_foundry@from
-            remove_planet_flag = sh_jobs50_stock_artisan@from
-            log = "SIHAI JOBS 300 site or capacity unconfirmed"
-        }
+        remove_planet_flag = sh_jobs42_busy
+        remove_planet_flag = sh_jobs60_due@from
+        remove_planet_flag = sh_jobs66_divert@from
+        remove_planet_flag = sh_jobs42_need_technician@from
+        remove_planet_flag = sh_jobs42_need_miner@from
+        remove_planet_flag = sh_jobs42_need_farmer@from
+        remove_planet_flag = sh_jobs42_need_foundry@from
+        remove_planet_flag = sh_jobs42_need_artisan@from
+        remove_planet_flag = sh_jobs50_stock_technician@from
+        remove_planet_flag = sh_jobs50_stock_miner@from
+        remove_planet_flag = sh_jobs50_stock_farmer@from
+        remove_planet_flag = sh_jobs50_stock_foundry@from
+        remove_planet_flag = sh_jobs50_stock_artisan@from
         if = { limit = { is_variable_set = sh_product58_workers } clear_variable = sh_product58_workers }
         if = { limit = { is_variable_set = sh_product58_net } clear_variable = sh_product58_net }
-        if = {
-            limit = { NOT = { has_planet_flag = sh_jobs60_due@from } }
-            if = { limit = { is_variable_set = sh_product60_count } clear_variable = sh_product60_count }
-            if = { limit = { is_variable_set = sh_jobs42_base } clear_variable = sh_jobs42_base }
-        }
+        if = { limit = { is_variable_set = sh_product60_count } clear_variable = sh_product60_count }
+        if = { limit = { is_variable_set = sh_jobs42_base } clear_variable = sh_jobs42_base }
     }
 }
 
-# ROOT original country, FROM observed planet. The day-300 marker has
-# replaced the first reading. No orders if the original job disappeared.
 country_event = {
     id = sihaiwater.512
     hide_window = yes
     is_triggered_only = yes
-    trigger = {
-        has_global_flag = sh_runtime40_ready
-        exists = from
-        from = { has_planet_flag = sh_jobs60_due@root }
-    }
+    trigger = { exists = from from = { is_owned_by = root has_planet_flag = sh_jobs60_due@root } }
     immediate = {
-        if = {
-            limit = {
-                NAND = {
-                    sh_staff28_room = yes
-                    from = {
-                        is_owned_by = root
-                        is_controlled_by = root
-                        has_carrier_flag = sh_order58_site@root
-                        sh_jobs60_same = yes
-                        is_variable_set = sh_jobs42_base
-                        NOT = { has_planet_flag = sh_jobs47_pending }
-                    }
-                }
-            }
-            log = "SIHAI JOBS 302 site or staffing decision unavailable"
-        }
-        else_if = {
-            limit = {
-                OR = {
-                    AND = {
-                        resource_income_compare = { resource = energy value < 0 }
-                        from = { has_planet_flag = sh_jobs42_need_technician@root }
-                    }
-                    AND = {
-                        from = { has_planet_flag = sh_jobs50_stock_technician@root }
-                        sh_jobs50_technician = yes
-                    }
-                }
-                from = {
-                    has_planet_flag = sh_jobs42_technician@root
-                    has_district = district_generator
-                    num_assigned_jobs = { job = technician value <= sh_jobs42_base }
-                    sh_staff28_site = { JOB = technician MIN = 50 }
-                }
-            }
-            from = { sh_jobs47_apply = { JOB = technician } }
-        }
-        else_if = {
-            limit = {
-                OR = {
-                    AND = {
-                        resource_income_compare = { resource = minerals value < 0 }
-                        from = { has_planet_flag = sh_jobs42_need_miner@root }
-                    }
-                    AND = {
-                        from = { has_planet_flag = sh_jobs50_stock_miner@root }
-                        sh_jobs50_miner = yes
-                    }
-                }
-                from = {
-                    has_planet_flag = sh_jobs42_miner@root
-                    has_district = district_mining
-                    num_assigned_jobs = { job = miner value <= sh_jobs42_base }
-                    sh_staff28_site = { JOB = miner MIN = 50 }
-                }
-            }
-            from = { sh_jobs47_apply = { JOB = miner } }
-        }
-        else_if = {
-            limit = {
-                OR = {
-                    AND = {
-                        resource_income_compare = { resource = food value < 0 }
-                        from = { has_planet_flag = sh_jobs42_need_farmer@root }
-                    }
-                    AND = {
-                        from = { has_planet_flag = sh_jobs50_stock_farmer@root }
-                        sh_jobs50_farmer = yes
-                    }
-                }
-                country_uses_food = yes
-                from = {
-                    has_planet_flag = sh_jobs42_farmer@root
-                    has_district = district_farming
-                    num_assigned_jobs = { job = farmer value <= sh_jobs42_base }
-                    sh_staff28_site = { JOB = farmer MIN = 50 }
-                }
-            }
-            from = { sh_jobs47_apply = { JOB = farmer } }
-        }
-        else_if = {
-            limit = {
-                OR = {
-                    AND = {
-                        resource_income_compare = { resource = alloys value < 0 }
-                        from = { has_planet_flag = sh_jobs42_need_foundry@root }
-                    }
-                    AND = {
-                        from = { has_planet_flag = sh_jobs50_stock_foundry@root }
-                        sh_jobs50_foundry = yes
-                    }
-                }
-                sh_cap28_feed = yes sh_tight_energy = no NOT = { has_country_flag = sh_process_strain }
-                from = {
-                    has_planet_flag = sh_jobs42_foundry@root
-                    has_building = building_foundry_1
-                    num_assigned_jobs = { job = foundry value <= sh_jobs42_base }
-                    sh_staff31_foundry = yes
-                }
-            }
-            from = { sh_jobs47_apply = { JOB = foundry } }
-        }
-        else_if = {
-            limit = {
-                OR = {
-                    AND = {
-                        resource_income_compare = { resource = consumer_goods value < 0 }
-                        from = { has_planet_flag = sh_jobs42_need_artisan@root }
-                    }
-                    AND = {
-                        from = { has_planet_flag = sh_jobs50_stock_artisan@root }
-                        sh_jobs50_artisan = yes
-                    }
-                }
-                country_uses_consumer_goods = yes sh_goods29_local = yes sh_tight_energy = no sh_tight_food = no
-                from = {
-                    has_planet_flag = sh_jobs42_artisan@root
-                    has_building = building_factory_1
-                    num_assigned_jobs = { job = artisan value <= sh_jobs42_base }
-                    sh_staff31_artisan = yes
-                }
-            }
-            from = { sh_jobs47_apply = { JOB = artisan } }
-        }
-        # A new eligible group on the observed colony wins above. Only
-        # when the same opening still lacks labour can a different world
-        # use this decision. The normal vacancy selectors require eligible
-        # residents and keep the 90-day follow-up on the destination.
-        else_if = {
-            limit = {
-                sh_jobs66_divert = { JOB = technician GOOD = energy }
-            }
-            log = "SIHAI JOBS 302 seek alternate technician"
-            sh_staff28_try = { JOB = technician MIN = 50 }
-        }
-        else_if = {
-            limit = {
-                sh_jobs66_divert = { JOB = miner GOOD = minerals }
-                sh_tight_energy = no sh_tight_food = no sh_tight_consumer_goods = no
-            }
-            log = "SIHAI JOBS 302 seek alternate miner"
-            sh_staff28_try = { JOB = miner MIN = 50 }
-        }
-        else_if = {
-            limit = {
-                sh_jobs66_divert = { JOB = farmer GOOD = food }
-                country_uses_food = yes
-            }
-            log = "SIHAI JOBS 302 seek alternate farmer"
-            sh_staff28_try = { JOB = farmer MIN = 50 }
-        }
-        else_if = {
-            limit = {
-                sh_jobs66_divert = { JOB = foundry GOOD = alloys }
-                sh_cap28_feed = yes sh_tight_energy = no NOT = { has_country_flag = sh_process_strain }
-            }
-            log = "SIHAI JOBS 302 seek alternate foundry"
-            sh_staff31_industry = { SITE = sh_staff31_foundry JOB = foundry TYPE = col_foundry }
-        }
-        else_if = {
-            limit = {
-                sh_jobs66_divert = { JOB = artisan GOOD = consumer_goods }
-                country_uses_consumer_goods = yes sh_goods29_local = yes sh_tight_energy = no sh_tight_food = no
-            }
-            log = "SIHAI JOBS 302 seek alternate artisan"
-            sh_staff31_industry = { SITE = sh_staff31_artisan JOB = artisan TYPE = col_factory }
-        }
-        else = { log = "SIHAI JOBS 302 no suitable local or redirect decision" }
-        # Consume on refusal too. Never carry a two-day vacancy request
-        # forward into a different booking.
         from = {
             remove_planet_flag = sh_jobs60_due@root
             remove_planet_flag = sh_jobs66_divert@root
@@ -385,42 +134,8 @@ planet_event = {
     id = sihaiwater.513
     hide_window = yes
     is_triggered_only = yes
-    trigger = { has_global_flag = sh_runtime40_ready has_planet_flag = sh_jobs47_pending }
+    trigger = { has_planet_flag = sh_jobs47_pending }
     immediate = {
-        if = {
-            limit = {
-                exists = from
-                is_colony = yes
-                is_owned_by = from
-                is_controlled_by = from
-                is_variable_set = sh_jobs47_before
-                has_planet_flag = sh_jobs66_checked@from
-                from = { always = no } sh_jobs66_stable = yes
-                from = { sh_028_active = yes is_regular_empire = yes is_gestalt = no is_wilderness_empire = no is_difficulty > 2 }
-            }
-            if = {
-                limit = { has_planet_flag = sh_jobs47_technician@from OR = { has_planet_flag = sh_staff29_general@from sh_jobs66_district = { TYPE = district_generator } } }
-                sh_jobs47_check = { JOB = technician GOOD = energy }
-            }
-            else_if = {
-                limit = { has_planet_flag = sh_jobs47_miner@from OR = { has_planet_flag = sh_staff29_general@from sh_jobs66_district = { TYPE = district_mining } } }
-                sh_jobs47_check = { JOB = miner GOOD = minerals }
-            }
-            else_if = {
-                limit = { has_planet_flag = sh_jobs47_farmer@from OR = { has_planet_flag = sh_staff29_general@from sh_jobs66_district = { TYPE = district_farming } } }
-                sh_jobs47_check = { JOB = farmer GOOD = food }
-            }
-            else_if = {
-                limit = { has_planet_flag = sh_jobs47_foundry@from OR = { has_planet_flag = sh_staff29_general@from num_buildings = { type = building_foundry_1 in_construction = no value = 1 } } }
-                sh_jobs47_check = { JOB = foundry GOOD = alloys }
-            }
-            else_if = {
-                limit = { has_planet_flag = sh_jobs47_artisan@from OR = { has_planet_flag = sh_staff29_general@from num_buildings = { type = building_factory_1 in_construction = no value = 1 } } }
-                sh_jobs47_check = { JOB = artisan GOOD = consumer_goods }
-            }
-            else = { log = "SIHAI STAFF 90 project evidence unavailable" }
-        }
-        else = { log = "SIHAI STAFF 90 observer, site or baseline unconfirmed" }
         # Clear old, owner-specific tags too. Legacy requests had no hold.
         if = {
             limit = { exists = from }

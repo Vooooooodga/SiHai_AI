@@ -140,6 +140,12 @@ sh_basic34_tick = {
 # Only the monthly pulse may count a calm observation. A single good
 # reading never releases a crisis. The second must come in the next window.
 sh_mode30_tick = {
+    # A fleet transfer or a capacity change can also meet the target
+    # without a launch. Retire only the ship bid, never its war objective.
+    if = {
+        limit = { has_country_flag = sh_w30_ship used_naval_capacity_percent >= 0.8 }
+        remove_country_flag = sh_w30_ship
+    }
     # Retire only the obsolete permission. A fresh resource shortage
     # can pause funding without erasing a still-hostile principal.
     if = {
@@ -148,6 +154,7 @@ sh_mode30_tick = {
             OR = {
                 NOT = { has_country_flag = sh_mode30_valid }
                 NOT = { check_variable = { which = sh_mode30 value = 0 } }
+                used_naval_capacity_percent >= 0.8
                 sh_arm149_principal = no
             }
         }
@@ -164,7 +171,15 @@ sh_mode30_tick = {
         set_timed_country_flag = { flag = sh_mode30_low days = 45 }
     }
     else = {
-        remove_country_flag = sh_mode30_low
+        # In recovery only, let last month's warning expire on its own.
+        # One good month absorbs the warning. Two further clean monthly
+        # checks release recovery. No new clock and no delay on defence.
+        if = {
+            limit = {
+                NAND = { has_country_flag = sh_mode30_valid check_variable = { which = sh_mode30 value = 3 } }
+            }
+            remove_country_flag = sh_mode30_low
+        }
         remove_country_flag = sh_mode30_sustained
     }
     if = {
@@ -331,6 +346,13 @@ sh_mode30_tick = {
         if = {
             limit = { has_country_flag = sh_mode30_calm has_country_flag = sh_mode30_low }
             log = "SIHAI RECOVERY warning interrupted calm \\[This.GetName]"
+        }
+        if = {
+            limit = {
+                has_country_flag = sh_mode30_sustained
+                NAND = { has_country_flag = sh_mode30_valid check_variable = { which = sh_mode30 value = 3 } }
+            }
+            log = "SIHAI RECOVERY sustained shortage \\[This.GetName]"
         }
         remove_country_flag = sh_mode30_calm
         sh_mode30_enter = { CODE = 3 }

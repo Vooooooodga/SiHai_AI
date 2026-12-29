@@ -34,7 +34,7 @@ sh_redirect_world = {
                 }
                 else = { sh_yield76_material = { ACCOUNT = $ACCOUNT$ OUT = sh_yield76_before } }
             }
-            set_colony_type = $TYPE$
+
             if = {
                 limit = { has_designation = $TYPE$ }
                 root = { set_timed_country_flag = { flag = sh_local_lock days = 730 } }
@@ -54,7 +54,6 @@ sh_redirect_world = {
                 set_timed_planet_flag = { flag = sh_local_rest@root days = 3600 }
                 set_timed_planet_flag = { flag = sh_process@root days = 260 }
                 set_timed_planet_flag = { flag = $FIELD$ days = 260 }
-                planet_event = { id = sihaiwater.194 days = 240 scopes = { from = root } }
                 log = "SIHAI WORKFORCE designation $TYPE$ read back"
             }
             else = {
@@ -80,7 +79,6 @@ sh_sector_choice = {
             modifier = { factor = 0.6 has_country_flag = sh_cost_alloys }
             modifier = { factor = 1.35 is_militarist = yes }
             modifier = { factor = 1.5 has_country_flag = sh_recent_defeat }
-            modifier = { factor = 0.45 has_country_flag = sh_process_strain }
             sh_redirect_world = { SITE = sh_forge_site PEOPLE = sh_foundry_people PRODUCT = alloys ACCOUNT = alloys TYPE = col_foundry FIELD = sh_industry_steel LAB = no }
         }
         38 = {
@@ -89,7 +87,6 @@ sh_sector_choice = {
             modifier = { factor = 0.6 has_country_flag = sh_cost_research }
             modifier = { factor = 1.45 is_materialist = yes }
             modifier = { factor = 1.25 has_country_flag = sh_science_review }
-            modifier = { factor = 0.45 has_country_flag = sh_process_strain }
             sh_redirect_world = { SITE = sh_science_site PEOPLE = sh_science_people PRODUCT = research ACCOUNT = consumer_goods TYPE = col_research FIELD = sh_industry_lab LAB = yes }
         }
         30 = {

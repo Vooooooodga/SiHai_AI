@@ -13,7 +13,7 @@
 #include <cstring>
 #include <pthread.h>
 #include <string_view>
-#if defined(SIHAI_MAC_NATURAL_TRIAL) && SIHAI_MAC_NATURAL_TRIAL == 1
+#if defined(SIHAI_MAC_MUSTER_TRIAL) && SIHAI_MAC_MUSTER_TRIAL == 1
 #include "mac_trial_guard.hpp"
 #endif
 
@@ -46,8 +46,8 @@ inline void stopAccepting() noexcept {
     closing.store(true, std::memory_order_release);
 }
 
-#if defined(SIHAI_MAC_NATURAL_TRIAL) && SIHAI_MAC_NATURAL_TRIAL == 1
-inline constinit bool naturalTrial{};
+#if defined(SIHAI_MAC_MUSTER_TRIAL) && SIHAI_MAC_MUSTER_TRIAL == 1
+inline constinit bool musterTrial{};
 inline constinit std::uint64_t expectedRun{};
 inline constinit std::atomic_flag claimed{};
 #endif
@@ -62,14 +62,14 @@ inline bool begin(Address image, mts::mac::MacLogFn log, bool standalone) noexce
     if (!mode || !*mode) return reject("missing_mode");
     if (!image) return reject("missing_host_image");
     if (std::strcmp(mode, "observe") != 0) {
-#if defined(SIHAI_MAC_NATURAL_TRIAL) && SIHAI_MAC_NATURAL_TRIAL == 1
-        if (std::strcmp(mode, "natural-once") || !standalone ||
+#if defined(SIHAI_MAC_MUSTER_TRIAL) && SIHAI_MAC_MUSTER_TRIAL == 1
+        if (std::strcmp(mode, "muster-once") || !standalone ||
             std::getenv("SIHAI_RC29_REVIEW")) return reject("unsupported_mode");
         if (image != ::sihai::trial::localImage()) return reject("host_image_mismatch");
         const auto* expected = std::getenv("SIHAI_RC29_RUN");
         expectedRun = expected ? policy::Run::parse(expected) : 0;
         if (!expectedRun) return reject("invalid_run");
-        naturalTrial = true;
+        musterTrial = true;
 #else
         return reject("observer_only_build");
 #endif
@@ -109,8 +109,8 @@ static_assert(sizeof(View) == 16);
 
 inline constexpr std::string_view witnessTag{"shobs_"};
 static_assert(witnessTag.size() + policy::Run::digits <= 22);
-inline constexpr std::string_view naturalTag{"shnt2_"};
-static_assert(naturalTag.size() + policy::Run::digits <= 22);
+inline constexpr std::string_view musterTag{"shmt3_"};
+static_assert(musterTag.size() + policy::Run::digits <= 22);
 struct Flags {
     bool valid{}, probe{}, proof{}, order{}, deadline{}, save{}, push{}, stellar{}, conflict{};
     policy::Decision motive{};
@@ -118,9 +118,10 @@ struct Flags {
     policy::Sample sample{};
     policy::Run run{}, witness{};
     bool idle{}, sampled{};
-#if defined(SIHAI_MAC_NATURAL_TRIAL) && SIHAI_MAC_NATURAL_TRIAL == 1
-    policy::Run naturalRun{};
-    bool hold{}, otherConflict{}, subject{}, expansion{};
+#if defined(SIHAI_MAC_MUSTER_TRIAL) && SIHAI_MAC_MUSTER_TRIAL == 1
+    policy::Run musterRun{};
+    bool baseline{}, otherConflict{}, subject{};
+    bool funded{}, shipBid{}, committed{}, mandateWindow{};
 #endif
     bool routine() const noexcept {
         return motive.confirmed() == policy::Purpose::routine;
@@ -159,14 +160,20 @@ inline Flags readFlags(const void* country, View names) noexcept {
         if (length > 22) continue;
         if (key[length] != '\0') return {};
         const std::string_view name(key, length);
-        flags.context.see(name);
-#if defined(SIHAI_MAC_NATURAL_TRIAL) && SIHAI_MAC_NATURAL_TRIAL == 1
-        if (name.starts_with(naturalTag)) flags.naturalRun.see(name, naturalTag);
-        else if (name == "sh218hold") flags.hold = true;
+#if defined(SIHAI_MAC_MUSTER_TRIAL) && SIHAI_MAC_MUSTER_TRIAL == 1
+        // The ordinary reserve veto counts a conquest bid as a rival.
+        // Keep it separate only in the isolated trial. The original veto
+        // still applies whenever the corresponding funding check is absent.
+        if (musterTrial && name == "sh_w30_ship") { flags.shipBid = true; continue; }
+        if (musterTrial && name == "sh_w30_committed") { flags.committed = true; continue; }
+        if (name == "sh_w30_window") flags.mandateWindow = true;
+        if (name == "sh220_funded") flags.funded = true;
+        if (name.starts_with(musterTag)) flags.musterRun.see(name, musterTag);
+        else if (name == "sh220_base") flags.baseline = true;
         else if (name != "sh166_save" && policy::conflicting(name)) flags.otherConflict = true;
         else if (name == "sh_role65_subject") flags.subject = true;
-        else if (name == "sh166_expansion") flags.expansion = true;
 #endif
+        flags.context.see(name);
         if (name == "sh_native_probe1") flags.probe = true;
         else if (name == "sh166_proof2") flags.proof = true;
         else if (name == "sh_native_order1") flags.order = true;
@@ -243,7 +250,7 @@ struct Totals {
     Word actors{}, resolved{}, sets{}, stellar{}, probes{}, grants{}, ministers{}, pairs{};
 };
 
-#if defined(SIHAI_MAC_NATURAL_TRIAL) && SIHAI_MAC_NATURAL_TRIAL == 1
+#if defined(SIHAI_MAC_MUSTER_TRIAL) && SIHAI_MAC_MUSTER_TRIAL == 1
 // Only the developer build contains this branch. A private trial directory,
 // an explicit empty permit in that directory, and a new in-game decision
 // are all necessary. consume() is shared with both existing order paths.
@@ -253,7 +260,7 @@ inline bool spendTrial() noexcept {
     const int fd = open(path, O_DIRECTORY | O_RDONLY | O_NOFOLLOW | O_CLOEXEC);
     if (fd < 0) return false;
     struct stat token{};
-    const bool ok = fstatat(fd, "sihai-natural-once.allow", &token, AT_SYMLINK_NOFOLLOW) == 0 &&
+    const bool ok = fstatat(fd, "sihai-muster-once.allow", &token, AT_SYMLINK_NOFOLLOW) == 0 &&
                     S_ISREG(token.st_mode) && token.st_nlink == 1 && token.st_size == 0 &&
                     token.st_uid == geteuid() && (token.st_mode & 0777) == 0600 &&
                     ::sihai::trial::consume(fd);
@@ -266,10 +273,10 @@ inline bool spendTrial() noexcept {
 template<typename Resolve>
 void observe(std::uint64_t tick, char path, void* const* countries, int end,
              Resolve resolve) noexcept {
-#if defined(SIHAI_MAC_NATURAL_TRIAL) && SIHAI_MAC_NATURAL_TRIAL == 1
+#if defined(SIHAI_MAC_MUSTER_TRIAL) && SIHAI_MAC_MUSTER_TRIAL == 1
     // Natural purchases are witnessed in the owner's task. No second
     // country scan and no access to another AI's pending commands.
-    if (naturalTrial) return;
+    if (musterTrial) return;
 #endif
     if (!accepting() || !countries || end < 1 || end > 4096 ||
         busy.test_and_set(std::memory_order_acquire)) return;

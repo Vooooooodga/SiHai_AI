@@ -20,7 +20,6 @@ sh_cap28_safe = {
         has_country_flag = sh_military_call
         has_country_flag = sh_settle_funding
         has_country_flag = sh_office28_branch
-        has_country_flag = sh_process_strain
         has_country_flag = sh_dev_live
         has_country_flag = sh_invested
         has_country_flag = sh_hold

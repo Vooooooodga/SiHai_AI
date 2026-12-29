@@ -96,7 +96,16 @@ def stability(rows):
     # Count returns to a previously recorded state. Exclude ambiguous days.
     modes = defaultdict(list)
     reasons, bands = defaultdict(list), defaultdict(list)
+    local = defaultdict(list)
+    for_recovery = (('SIHAI78 DOMESTIC recovery ', '国内危机'),
+                    ('SIHAI117 DPE consumed ', '政治冲击'),
+                    ('SIHAI RECOVERY sustained shortage ', '连续两个月出现短缺或耗尽风险'),
+                    ('SIHAI RECOVERY warning interrupted calm ', '短缺打断恢复'))
     for day, msg in rows:
+        for prefix, label in for_recovery:
+            if msg.startswith(prefix):
+                local[msg[len(prefix):],day].append(label)
+                break
         if not msg.startswith(('SIHAI MASTER ', 'SIHAI118 FSM ', 'SIHAI147 BAND ')):
             continue
         parts = msg.split(' ',3)
@@ -110,6 +119,7 @@ def stability(rows):
         elif msg.startswith('SIHAI147 BAND '):
             bands[actor,day].append(tag)
     changes, returns, uncertain = Counter(), [], 0
+    short = []
     alarms, margin, initial = Counter(), Counter(), Counter()
     for actor, entries in modes.items():
         per_day = Counter(day for day,_ in entries)
@@ -119,7 +129,14 @@ def stability(rows):
             if any(per_day[t] != 1 for t in (start, mid, end)):
                 uncertain += 1
                 continue
-            changes[_MODES[first]+'→'+_MODES[second]+'→'+_MODES[last]] += 1
+            path = _MODES[first]+'→'+_MODES[second]+'→'+_MODES[last]
+            changes[path] += 1
+            seen = []
+            for day in (mid, end):
+                notes = reasons.get((actor,day), []) + local.get((actor,day), [])
+                if notes:
+                    seen.append(date(day)+' '+'、'.join(notes))
+            short.append((mid,actor,end,path,'，'.join(seen) or '两次切换当天未记录具名警报'))
             if (first,second) == ('emergency','war'):
                 cause = '、'.join(reasons[actor,end]) or '未见警报原因'
                 alarms[actor, cause] += 1
@@ -131,6 +148,10 @@ def stability(rows):
     output = ['90 天内回到前一状态，按中间状态的持续天数统计　'+_counts(changes)]
     if uncertain:
         output.append(f'另有 {uncertain} 段同日多次写入，排除。')
+    if short:
+        output.append('最近的短期返回。日期为进入及离开中间状态的时间，同行警报只作同日核对。')
+        for mid,actor,end,path,note in sorted(short)[-12:]:
+            output.append(f'{date(mid)} 至 {date(end)}　{actor}　{path}，持续 {end-mid} 天。{note}。')
     if alarms:
         focus = alarms.most_common(1)[0][0]
         days = [f'{date(mid)} 至 {date(end)}' for a,c,mid,end in returns if (a,c)==focus]
@@ -355,9 +376,9 @@ def main():
     try:
         header,rows,withdrawals = read_campaign(args.log)
         days = args.bid_days
-        if any(re.fullmatch(r'SIHAI COLLECTION 1\.1\.0 RC(?:1[6789]|2[0-9]|3[01])',s) for _,s in rows):
+        if any(re.fullmatch(r'SIHAI COLLECTION 1\.1\.0 RC(?:1[6789]|2[0-9]|3[012])',s) for _,s in rows):
             if days not in (None,240):
-                raise ValueError('RC16 至 RC31 的普通调查提名期限为 240 天')
+                raise ValueError('RC16 至 RC32 的普通调查提名期限为 240 天')
             days = 240
         print(*header,sep='\n')
         for title, group in [('决策与执行覆盖', evidence_coverage.report(rows)),

@@ -542,7 +542,6 @@ sh_council39_survey = {
         has_country_flag = sh_council39_wait
         has_country_flag = sh_council28_lock_chart_the_unknown
         has_modifier = agenda_chart_the_unknown_finish
-        has_country_flag = sh_chart28_idle
         has_country_flag = sh_encounter_attack
         has_country_flag = sh_border_risk
     }

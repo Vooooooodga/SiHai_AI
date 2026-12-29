@@ -291,8 +291,9 @@ ship_event = {
     }
     immediate = {
         owner = {
-            # The ship may already have been queued. End the extra preference
-            # on the first qualifying launch without attributing its cause.
+            # The secret's first launch supplies evidence. Ordinary bids
+            # instead end at the actual funding limit in sh_arm43_funds.
+            # An old order alone says nothing about remaining fleet demand.
             if = {
                 limit = { has_country_flag = sh_mask80_orders has_country_flag = sh_mask80_record sh_mask80_ready = yes }
                 sh_mask121_confirm = yes
@@ -301,7 +302,7 @@ ship_event = {
                 log = "SIHAI99 MASK own launch observed"
             }
             if = {
-                limit = { has_country_flag = sh_w30_ship sh_mode30_muster = yes }
+                limit = { has_country_flag = sh_w30_ship sh_mode30_muster = yes used_naval_capacity_percent >= 0.8 }
                 remove_country_flag = sh_w30_ship
                 if = {
                     limit = { sh_w81_authorized = yes }
@@ -310,7 +311,7 @@ ship_event = {
                 else = { log = "SIHAI81 MUSTER paused launch [Root.Owner.GetName]" }
             }
             if = {
-                limit = { has_country_flag = sh_arm43_ready }
+                limit = { has_country_flag = sh_arm43_ready used_naval_capacity_percent >= 0.8 }
                 remove_country_flag = sh_arm43_ready
                 log = "SIHAI ARM own launch during watch [Root.Owner.GetName]"
             }

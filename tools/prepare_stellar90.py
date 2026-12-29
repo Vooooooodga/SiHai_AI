@@ -428,7 +428,7 @@ sh149_muster = {
     sh_w30_target_valid = yes
 }
 # Only the original, still hostile neighbour after the truce. The existing
-# 120-day bid ends at the first qualifying launch, even for an old order.
+# 120-day bid yields as soon as the fleet reaches the funding limit.
 sh149_after_truce = {
     has_country_flag = sh_arm43_ready
     is_same_value = root

@@ -97,7 +97,7 @@ def trace_solarpunk(mod):
     from prepare_eed80 import event_spans
     path=mod/'events/first_contact_dlc_events.txt'
     text=path.read_text(encoding='utf-8-sig')
-    if 'SIHAI COLLECTION 1.1.0 RC31"' not in (mod/'events/sihai_start.txt').read_text(encoding='utf-8-sig'):
+    if 'SIHAI COLLECTION 1.1.0 RC32"' not in (mod/'events/sihai_start.txt').read_text(encoding='utf-8-sig'):
         return
     [(a,b)]=[(a,b) for k,t,a,b in event_spans(text) if k=='fircon.5045']
     body=text[a:b]
@@ -520,7 +520,7 @@ def trace_delivery(mod):
         key = 'SIHAI150 DELIVERY '+kind+' '
         names = '[Root.Owner.GetName] / [This.GetName]'
         # Evaluate in .499 immediately before the existing one-shot release.
-        # The first eligible delivery ends the bid regardless of its origin.
+        # Only the delivery meeting the fleet threshold ends the bid. Its origin is unknown.
         insert(peace,'                remove_country_flag = '+grant,f'''
                 if = {{
                     limit = {{ count_neighbor_country = {{ count = 1 limit = {{ {target} }} }} }}

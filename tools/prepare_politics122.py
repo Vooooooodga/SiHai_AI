@@ -36,13 +36,16 @@ def prepare(game, entries):
              'change_government={authority=auth_hive_mindremove_invalid_civics=yes'
              'civics=random}species={modify_species={'),
          'Review Communion transition order')
-    # The origin vetoes Gestalt even after both incompatible civics
-    # disappear. Only change the country already undergoing Communion.
+    # Syncretic Evolution vetoes Gestalt. Ocean Paradise is compatible:
+    # retain that origin and remove only the incompatible primitive civics.
     folder = 'common/governments/civics/'
     syncretic = block(read(game,folder+'00_origins.txt'), 'origin_syncretic_evolution')
+    ocean = block(read(game,folder+'00_origins.txt'), 'origin_ocean_paradise')
     fallback = block(read(game,folder+'01_origins_non_playable.txt'), 'origin_default_pre_ftl')
     swarm = block(read(game,folder+'02_gestalt_civics.txt'), 'civic_hive_devouring_swarm')
     need('ethics={NOT={value=ethic_gestalt_consciousness}}' in compact(block(syncretic,'possible'))
+         and 'ethic_gestalt_consciousness' not in compact(ocean)
+         and 'starting_colony=pc_ocean' in compact(ocean)
          and compact(block(fallback,'possible')) == 'possible={}'
          and 'authority={value=auth_hive_mind}' in compact(block(swarm,'potential')),
          'Review pre-FTL origin and swarm eligibility')
@@ -51,7 +54,7 @@ def prepare(game, entries):
     cleanup = """				if = {
 					limit = {
 						is_country_type = primitive
-						OR = { has_origin = origin_default_pre_ftl has_origin = origin_syncretic_evolution }
+						OR = { has_origin = origin_default_pre_ftl has_origin = origin_syncretic_evolution has_origin = origin_ocean_paradise }
 						is_gestalt = no
 						is_hive_empire = no
 						is_machine_empire = no
@@ -99,9 +102,32 @@ def prepare(game, entries):
     # another fleet when the population is already at its cap.
     ending = block(archive, 'end_voidworms_crisis')
     cap = 'value >= value:voidworm_maximum_population'
-    need(ending.count(cap) == 1 and ending.count('while = {') == 1,
+    loop = '\t\t\t\twhile = {\n\t\t\t\t\tlimit = {\n'
+    pick = '\t\t\t\t\trandom_owned_fleet = {\n'
+    after = '\n\t\t\t\tevery_owned_fleet = {'
+    need(ending.count(cap) == 1 and ending.count('while = {') == 1
+         and all(ending.count(k) == 1 for k in (loop, pick, after, 'destroy_fleet = this'))
+         and ending.index(loop) < ending.index(cap) < ending.index(pick) < ending.index(after),
          'Review voidworm crisis population cleanup')
     bounded = ending.replace(cap, 'value > value:voidworm_maximum_population')
+    # A strictly positive excess still reached the engine's 100-pass guard.
+    # One eligible fleet accounts for at least one weighted ship. Stop if
+    # destruction is deferred and the live population did not fall. The
+    # scratch value exists only during this effect, never across game days.
+    population = 'value:voidworm_ships_owned'
+    snapshot = 'set_variable = { which = sh_voidworm_before value = '+population+' }'
+    target = 'any_owned_ship = { is_ship_category = voidworm }'
+    bounded = bounded.replace(loop,
+        '\t'*4 + snapshot + '\n'
+        + '\t'*4 + 'change_variable = { which = sh_voidworm_before value = 1 }\n'
+        + '\t'*4 + 'while = {\n'
+        + '\t'*5 + 'count = '+population+'\n'
+        + '\t'*5 + 'limit = {\n'
+        + '\t'*6 + 'check_variable = { which = sh_voidworm_before value > '+population+' }\n'
+        + '\t'*6 + 'any_owned_fleet = { '+target+' }\n')
+    bounded = bounded.replace(pick, '\t'*5 + snapshot + '\n' + pick
+                              + '\t'*6 + 'limit = { '+target+' }\n')
+    bounded = bounded.replace(after, '\n'+'\t'*4+'clear_variable = sh_voidworm_before'+after)
     archive = archive.replace(ending, bounded, 1)
     entries[PREFIX+rel] = archive.replace(grant, fixed, 1).encode()
 
@@ -212,8 +238,41 @@ def council_traits(game, entries):
     entries[PREFIX+rel]=source.encode()
 
 
+def plague_target(entries):
+    """The observed planet may be depopulated before the next pulse."""
+    def provider(rel):
+        keys = [k for k in entries if k.endswith('/'+rel)]
+        need(len(keys) == 1, 'Review pre-FTL plague provider for '+rel)
+        return keys[0], entries[keys[0]].decode()
+
+    situation, src = provider('common/situations/04_first_contact_dlc_situations.txt')
+    original = block(src, 'situation_pre_ftl_plague')
+    abort = block(original, 'abort_trigger')
+    test = '\t\tOR = {\n\t\t\ttarget = {'
+    species = '\t\t\t\t\ttarget.owner.species = {'
+    need(abort.count(test) == 1 and abort.count('target.owner = { is_primitive = no }') == 1
+         and 'exists = target.owner' not in abort and original.count(species) == 2
+         and original.count('15 = preftl.2061') == 1, 'Review pre-FTL plague checks')
+    updated = original.replace(abort, abort.replace(test,
+        '\t\tOR = {\n\t\t\tNOT = { exists = target.owner }\n\t\t\ttarget = {'))
+    updated = updated.replace(species, '\t'*5 + 'exists = target.owner.species\n'+species)
+
+    event, events = provider('events/!first_contact_dlc_situation_diplo_events.txt')
+    hits = [events[i:j] for name, kind, i, j in event_spans(events)
+            if name == 'preftl.2061' and kind == 'situation_event']
+    lookup = '\t\t\tlimit = {\n\t\t\t\ttarget.owner = {\n\t\t\t\t\tpop_amount '
+    need(len(hits) == 1 and hits[0].count(lookup) == 2 and hits[0].count('kill_single_pop = yes') == 2,
+         'Review pre-FTL plague population events')
+    # The first branch can change the population before the second check.
+    guarded = hits[0].replace(lookup, lookup.replace('target.owner = {',
+                               'exists = target.owner\n\t\t\t\ttarget.owner = {'))
+    entries[situation] = src.replace(original, updated, 1).encode()
+    entries[event] = events.replace(hits[0], guarded, 1).encode()
+
+
 def observation_target(entries):
     """A task force callback can outlive the original pre-FTL country."""
+    plague_target(entries)
     providers=[k for k in entries if k.endswith('/events/!observation_diplo_events.txt')]
     need(len(providers)==1,'Review observation.1104 providers')
     key=providers[0]

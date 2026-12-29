@@ -31,6 +31,17 @@ carrier_event = {
     immediate = {
         remove_planet_flag = sh119_landing@owner
         set_planet_flag = sh119_settled
+        # Take one reading before compensation. The new colony is real,
+        # but a current deficit weakens the case for repeating expansion.
+        owner = {
+            if = {
+                limit = { sh_deficit = yes }
+                sh_cost_step = { FIT = sh_frontier_fit AGAIN = sh_frontier_again POOR = sh_frontier_poor }
+            }
+            else = {
+                sh_fit_step = { FIT = sh_frontier_fit AGAIN = sh_frontier_again POOR = sh_frontier_poor }
+            }
+        }
         owner = { add_resource = { minerals = 150 energy = 100 } }
         log = "SIHAI119 FRONTIER settled [Owner.GetName] / [This.GetName]"
     }

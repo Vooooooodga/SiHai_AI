@@ -209,7 +209,6 @@ country_event = {
             32 = {
                 modifier = { factor = 0 sh_council39_survey = no }
                 modifier = { factor = 1.5 has_country_flag = sh_scout }
-                modifier = { factor = 1.3 has_country_flag = sh_chart28_completed }
                 modifier = { factor = 1.25 has_valid_civic = civic_technocracy }
                 sh_council28_select = { TOPIC = chart_the_unknown }
             }

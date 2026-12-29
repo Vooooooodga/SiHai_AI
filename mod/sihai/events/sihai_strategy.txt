@@ -1,4 +1,5 @@
 namespace = sihaiwater
+# Retired site and job callbacks only discard old observations.
 # Legacy annual fallback. Registered countries use their decision interval. Shortages are reconfirmed first. A government change
 # or a war between observation and review invalidates outstanding requests.
 country_event = {
@@ -64,7 +65,6 @@ country_event = {
                 if = { limit = { sh_free = no } log = "SIHAI RETRY supply committed [Root.GetName]" }
                 else = { log = "SIHAI RETRY no supplier action [Root.GetName]" }
             }
-            if = { limit = { sh_staff28_room = yes } sh_staff28_civil = yes }
             if = { limit = { sh_free = yes NOT = { has_country_flag = sh_d35_supply_first } } sh_supplier_choice = yes }
         }
         remove_country_flag = sh_focus28_goods
@@ -74,63 +74,12 @@ country_event = {
 }
 planet_event = {
     id = sihaiwater.167
-    is_triggered_only = yes
     hide_window = yes
-    trigger = {
-        has_global_flag = sh_runtime40_ready
-        exists = from
-        from = { sh_active = yes }
-        is_colony = yes
-        is_owned_by = from
-        is_controlled_by = from
-        has_planet_flag = sh_specialist@from
-        sh_dev_same = yes
-    }
+    is_triggered_only = yes
+    trigger = { exists = from is_owned_by = from has_carrier_flag = sh_dev_site@from }
     immediate = {
-        if = {
-            limit = {
-                OR = {
-                    AND = {
-                        has_planet_flag = sh_field_power
-                        OR = { has_designation = col_generator has_designation = col_wilderness_generator }
-                        total_workforce_with_job_tag = { tags = { energy } value > 0 }
-                    }
-                    AND = {
-                        has_planet_flag = sh_field_ore
-                        OR = { has_designation = col_mining has_designation = col_wilderness_mining }
-                        total_workforce_with_job_tag = { tags = { minerals } value > 0 }
-                    }
-                    AND = {
-                        has_planet_flag = sh_field_food
-                        OR = { has_designation = col_farming has_designation = col_wilderness_farming }
-                        total_workforce_with_job_tag = { tags = { food } value > 0 }
-                    }
-                }
-            }
-            sh_dev_midpoint = yes
-            if = {
-                limit = { has_carrier_flag = sh_dev_mid@from }
-                if = {
-                    limit = {
-                        OR = {
-                            AND = { has_planet_flag = sh_field_power from = { sh_tight_energy = yes } }
-                            AND = { has_planet_flag = sh_field_ore from = { sh_tight_minerals = yes } }
-                            AND = { has_planet_flag = sh_field_food from = { sh_tight_food = yes } }
-                        }
-                    }
-                    from = {
-                        if = {
-                            limit = { is_difficulty > 2 }
-                            set_timed_country_flag = { flag = sh_previous_shortfall days = 1080 }
-                        }
-                        log = "SIHAI INDUSTRY same shortage after 180 days"
-                    }
-                }
-                else = { log = "SIHAI INDUSTRY designation held shortage absent" }
-            }
-            else = { log = "SIHAI DEVELOPMENT no matching occupation at midpoint" }
-        }
-        else = { log = "SIHAI INDUSTRY designation or workforce not confirmed" }
+        sh_dev_clear_site = { WHO = from }
+        from = { sh_dev_stop = yes }
     }
 }
 
@@ -145,8 +94,7 @@ country_event = {
         remove_country_flag = sh_second_review
         if = {
             limit = { sh_science30_office = yes }
-            if = { limit = { sh_research_site_ready = yes } sh_sector_choice = yes }
-            else_if = { limit = { sh_academic_room = yes } sh_research_choice = yes }
+            if = { limit = { sh_academic_room = yes } sh_research_choice = yes }
         }
         else_if = {
             limit = { sh_security_review = yes any_relation = { sh_withdrawal_case = yes } }
@@ -215,7 +163,6 @@ country_event = {
                 }
             }
         }
-        else_if = { limit = { sh_world_program = yes } sh_sector_choice = yes }
         else_if = {
             limit = { sh_academic_room = yes }
             sh_research_choice = yes

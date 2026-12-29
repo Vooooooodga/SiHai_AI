@@ -63,8 +63,6 @@ sh_jobs72_book = {
             set_timed_planet_flag = { flag = sh_jobs72_window days = 280 }
             set_timed_planet_flag = { flag = sh_jobs72_fresh@from days = 280 }
             set_timed_planet_flag = { flag = sh_jobs72_$JOB$@from days = 280 }
-            planet_event = { id = sihaiwater.7237 days = 270 scopes = { from = from } }
-            log = "SIHAI72 STAFF $JOB$ booked day 360"
         }
         else_if = { limit = { is_variable_set = sh_jobs72_capacity } clear_variable = sh_jobs72_capacity }
     }

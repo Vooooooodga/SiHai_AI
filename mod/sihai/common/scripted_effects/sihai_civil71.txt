@@ -72,14 +72,8 @@ sh_c71_identity = {
         }
         change_variable = { which = sh_c71_$AXIS$ value = 2 }
     }
-    # Successful local production may support an eligible project. It
-    # cannot make an otherwise negative project pass the admission test.
     if = {
         limit = { check_variable = { which = sh_c71_$AXIS$ value > 99 } }
-        if = {
-            limit = { check_variable = { which = sh_c71_yield value = $ID$ } }
-            change_variable = { which = sh_c71_$AXIS$ value = 1 }
-        }
         multiply_variable = { which = sh_c71_$AXIS$ value = 1000 }
         change_variable = { which = sh_c71_$AXIS$ value = sh_$DRAW$ }
     }
@@ -255,7 +249,6 @@ sh_c71_sites = {
                 AND = {
                     has_country_flag = sh_scout
                     sh_asset_plan = yes
-                    NAND = { has_country_flag = sh_c71_vacant_alloys has_resource = { type = alloys amount < 450 } }
                 }
             }
         }
@@ -269,13 +262,6 @@ sh_c71_sites = {
         if = { limit = { has_country_flag = sh_c71_inward } change_variable = { which = sh_c71_cost value = 1 } }
         if = { limit = { sh_direction34_home_civic = yes } change_variable = { which = sh_c71_cost value = 1 } }
         if = { limit = { has_country_flag = sh_settle_unclear_colony } subtract_variable = { which = sh_c71_cost value = 2 } }
-        if = {
-            limit = {
-                NOT = { has_country_flag = sh_course48_term }
-                OR = { has_country_flag = sh_c71_vacant_food has_country_flag = sh_c71_vacant_consumer_goods }
-            }
-            subtract_variable = { which = sh_c71_cost value = 2 }
-        }
         sh_c71_submit = { ID = 1 DRAW = c71_draw }
     }
     if = {
@@ -301,13 +287,6 @@ sh_c71_sites = {
         if = { limit = { sh_direction34_lab_ethic = yes } change_variable = { which = sh_c71_cost value = 1 } }
         if = { limit = { has_country_flag = sh_c71_inward } change_variable = { which = sh_c71_cost value = 1 } }
         if = { limit = { has_country_flag = sh_settle_unclear_nexus } subtract_variable = { which = sh_c71_cost value = 2 } }
-        if = {
-            limit = {
-                NOT = { has_country_flag = sh_course48_term }
-                OR = { has_country_flag = sh_c71_vacant_minerals has_country_flag = sh_c71_vacant_alloys }
-            }
-            subtract_variable = { which = sh_c71_cost value = 2 }
-        }
         sh_c71_submit = { ID = 3 DRAW = ticket39_c }
     }
     remove_country_flag = sh_c76_build
@@ -430,11 +409,9 @@ sh_c71_trade = {
     }
 }
 
-# Resolve each potentially costly observation once. An empty job slot
-# matters only after a matching unsuccessful staffing review.
+# Score current national supply and known threats, without checking individual jobs.
 sh_c71_observe = {
     set_variable = { which = sh_c71_pressure value = 0 }
-    set_variable = { which = sh_c71_yield value = 0 }
     if = { limit = { OR = { has_valid_civic = civic_inwards_perfection is_pacifist = yes } } set_country_flag = sh_c71_inward }
     if = { limit = { sh_risk46 = { MONTHS = 24 } } set_country_flag = sh_c71_fragile }
     if = { limit = { has_resource = { type = energy amount > 500 } resource_income_compare = { resource = energy value > 5 } } set_country_flag = sh_c71_surplus }
@@ -442,14 +419,6 @@ sh_c71_observe = {
     if = { limit = { has_country_flag = sh_c71_gap_fleet } change_variable = { which = sh_c71_pressure value = 1 } }
     if = { limit = { has_country_flag = sh_edge_gap } change_variable = { which = sh_c71_pressure value = 1 } }
     if = { limit = { has_country_flag = sh_outlook_risk NOT = { has_country_flag = sh_outlook_mixed } } change_variable = { which = sh_c71_pressure value = 1 } }
-    if = {
-        limit = { is_difficulty > 2 is_regular_empire = yes is_gestalt = no is_wilderness_empire = no }
-        if = { limit = { sh_jobs66_report = { GOOD = energy JOB = technician } } set_country_flag = sh_c71_vacant_energy }
-        if = { limit = { sh_jobs66_report = { GOOD = minerals JOB = miner } } set_country_flag = sh_c71_vacant_minerals }
-        if = { limit = { country_uses_food = yes sh_jobs66_report = { GOOD = food JOB = farmer } } set_country_flag = sh_c71_vacant_food }
-        if = { limit = { sh_jobs66_report = { GOOD = alloys JOB = foundry } } set_country_flag = sh_c71_vacant_alloys }
-        if = { limit = { country_uses_consumer_goods = yes sh_jobs66_report = { GOOD = consumer_goods JOB = artisan } } set_country_flag = sh_c71_vacant_consumer_goods }
-    }
     if = {
         limit = {
             country_uses_consumer_goods = yes
@@ -470,64 +439,16 @@ sh_c71_observe = {
     if = {
         limit = {
             NOT = { has_country_flag = sh_course48_term }
-            OR = { has_country_flag = sh_c71_lab_short has_country_flag = sh_c71_vacant_energy has_country_flag = sh_c71_vacant_consumer_goods }
+            has_country_flag = sh_c71_lab_short
         }
         set_country_flag = sh_c71_lab_delay
     }
     if = {
         limit = {
             NOT = { has_country_flag = sh_course48_term }
-            OR = {
-                has_country_flag = sh_c71_edge_short
-                has_country_flag = sh_c71_vacant_energy
-                AND = { country_uses_bio_ships = yes has_country_flag = sh_c71_vacant_food }
-                AND = {
-                    country_uses_bio_ships = no
-                    OR = { has_country_flag = sh_c71_vacant_minerals has_country_flag = sh_c71_vacant_alloys }
-                }
-            }
+            has_country_flag = sh_c71_edge_short
         }
         set_country_flag = sh_c71_edge_delay
-    }
-    # History is useful only if current production still supports the plan.
-    # One positive record at most, never an excuse to override a commitment.
-    if = {
-        limit = {
-            is_difficulty > 2 is_regular_empire = yes is_gestalt = no is_wilderness_empire = no
-            has_country_flag = sh_home_fit
-            NOR = { has_country_flag = sh_home_poor has_country_flag = sh_course48_term has_country_flag = sh_c71_fragile }
-        }
-        if = {
-            limit = { has_country_flag = sh_yield60_energy resource_income_compare = { resource = energy value > 0 } }
-            if = {
-                limit = { has_country_flag = sh_c71_surplus NOT = { has_country_flag = sh_c71_lab_delay } }
-                set_variable = { which = sh_c71_yield value = 2 }
-            }
-        }
-        else_if = {
-            limit = { has_country_flag = sh_yield60_minerals resource_income_compare = { resource = minerals value > 0 } }
-            set_variable = { which = sh_c71_yield value = 1 }
-        }
-        else_if = {
-            limit = { has_country_flag = sh_yield60_food country_uses_food = yes resource_income_compare = { resource = food value > 0 } }
-            if = { limit = { country_uses_bio_ships = no } set_variable = { which = sh_c71_yield value = 1 } }
-            else_if = { limit = { NOT = { has_country_flag = sh_c71_edge_delay } } set_variable = { which = sh_c71_yield value = 3 } }
-        }
-        else_if = {
-            limit = { has_country_flag = sh_yield60_alloys resource_income_compare = { resource = alloys value > 0 } }
-            if = {
-                limit = { country_uses_bio_ships = no NOT = { has_country_flag = sh_c71_edge_delay } }
-                set_variable = { which = sh_c71_yield value = 3 }
-            }
-        }
-        else_if = {
-            limit = {
-                has_country_flag = sh_yield60_consumer_goods country_uses_consumer_goods = yes
-                resource_income_compare = { resource = consumer_goods value > 0 }
-                NOT = { has_country_flag = sh_c71_lab_delay }
-            }
-            set_variable = { which = sh_c71_yield value = 2 }
-        }
     }
 }
 
@@ -565,7 +486,7 @@ sh_c71_regular = {
             limit = { used_naval_capacity_percent < 0.45 }
             change_variable = { which = sh_c71_home value = sh_c71_pressure }
         }
-        sh_c71_identity = { AXIS = home ID = 1 DRAW = c71_draw KIND = civic EXTERNAL = no }
+        sh_c71_identity = { AXIS = home DRAW = c71_draw KIND = civic EXTERNAL = no }
     }
     if = {
         limit = {
@@ -592,16 +513,6 @@ sh_c71_regular = {
                     OR = { country_uses_consumer_goods = no resource_income_compare = { resource = consumer_goods value > 0 } }
                 }
             }
-            # A vacancy alone only changes the score. Defer a new research
-            # programme when the same input is also running low at home.
-            NAND = {
-                is_difficulty > 2
-                NOT = { has_country_flag = sh_course48_term }
-                OR = {
-                    AND = { has_country_flag = sh_c71_vacant_energy has_resource = { type = energy amount < 350 } }
-                    AND = { has_country_flag = sh_c71_vacant_consumer_goods has_resource = { type = consumer_goods amount < 300 } }
-                }
-            }
         }
         set_variable = { which = sh_c71_lab value = 100 }
         if = {
@@ -616,7 +527,7 @@ sh_c71_regular = {
         if = { limit = { is_fanatic_materialist = yes } change_variable = { which = sh_c71_lab value = 1 } }
         if = { limit = { has_country_flag = sh_temper31_measured } change_variable = { which = sh_c71_lab value = 1 } }
         if = { limit = { has_country_flag = sh_c71_lab_delay } subtract_variable = { which = sh_c71_lab value = 2 } }
-        sh_c71_identity = { AXIS = lab ID = 2 DRAW = ticket39_b KIND = lab EXTERNAL = no }
+        sh_c71_identity = { AXIS = lab DRAW = ticket39_b KIND = lab EXTERNAL = no }
     }
     if = {
         limit = { NOT = { has_country_flag = sh_course48_term } }
@@ -717,7 +628,7 @@ sh_c71_regular = {
                 }
                 change_variable = { which = sh_c71_edge value = 2 }
             }
-            sh_c71_identity = { AXIS = edge ID = 3 DRAW = ticket39_c KIND = site EXTERNAL = no }
+            sh_c71_identity = { AXIS = edge DRAW = ticket39_c KIND = site EXTERNAL = no }
         }
     }
     if = {
@@ -744,7 +655,7 @@ sh_c71_regular = {
                 }
                 change_variable = { which = sh_c71_exchange value = 2 }
             }
-            sh_c71_identity = { AXIS = exchange ID = 4 DRAW = ticket39_d KIND = pact EXTERNAL = yes }
+            sh_c71_identity = { AXIS = exchange DRAW = ticket39_d KIND = pact EXTERNAL = yes }
         }
     }
     sh_c71_compare = yes

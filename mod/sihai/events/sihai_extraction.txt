@@ -1,220 +1,79 @@
 namespace = sihaiwater
+# Retired site and job callbacks only discard old observations.
 
-# Day 64. Day 65's ordinary decision still handles competing shortages.
+# Existing country callbacks retire their own old state without looking up
+# a planet, issuing another event, or consuming the AI's action budget.
 country_event = {
     id = sihaiwater.330
     hide_window = yes
     is_triggered_only = yes
-    trigger = { has_global_flag = sh_runtime40_ready sh_028_active = yes has_country_flag = sh_ore28_watch }
+    trigger = { is_multiplayer = no is_ai = yes has_country_flag = sh_ore28_watch }
     immediate = {
-        if = {
-            limit = {
-                has_country_flag = sh_mine134_due
-                timed_flag_days_left = { flag = sh_mine134_due value <= 13 }
-            }
-            sh_mine134_review = yes
-        }
-        else_if = {
-            limit = { sh_ore28_case = no }
-            log = "SIHAI134 MINE no_sample"
-        }
-        else_if = {
-            limit = { sh_mode30_supply = yes sh_ore28_room = yes }
-            sh_ore28_choose = yes
-            if = {
-                limit = { sh_free = yes NOT = { has_country_flag = sh_local_lock } }
-                sh_ore28_develop = yes
-            }
-        }
-        else = {
-            # Preserve only the choice of approach for this one delayed check.
-            if = {
-                limit = { has_country_flag = sh_d35_switch_minerals sh_tight_minerals = yes }
-                set_timed_country_flag = { flag = sh_ore55_deferred days = 100 }
-            }
-            log = "SIHAI EXTRACTION deferred to day 160 [Root.GetName]"
-            country_event = { id = sihaiwater.331 days = 96 }
-        }
+        sh_mine134_close = yes
+        remove_country_flag = sh_ore55_now
+        remove_country_flag = sh_ore55_deferred
+        remove_country_flag = sh_ore28_watch
     }
 }
-# Only one retry, inside the original observation. No new spending while busy.
 country_event = {
     id = sihaiwater.331
     hide_window = yes
     is_triggered_only = yes
-    trigger = { has_global_flag = sh_runtime40_ready sh_028_active = yes has_country_flag = sh_ore28_watch }
+    trigger = { is_multiplayer = no is_ai = yes has_country_flag = sh_ore28_watch }
     immediate = {
-        if = {
-            limit = { sh_ore28_case = yes sh_mode30_supply = yes sh_ore28_room = yes }
-            if = {
-                limit = { has_country_flag = sh_ore55_deferred sh_tight_minerals = yes sh_ore28_funds = yes }
-                set_timed_country_flag = { flag = sh_ore55_now days = 1 }
-            }
-            sh_ore28_choose = yes
-            if = {
-                limit = { sh_free = yes NOT = { has_country_flag = sh_local_lock } }
-                sh_ore28_develop = yes
-            }
-        }
-        else = { log = "SIHAI EXTRACTION day 160 case closed [Root.GetName]" }
+        sh_mine134_close = yes
         remove_country_flag = sh_ore55_now
         remove_country_flag = sh_ore55_deferred
         remove_country_flag = sh_ore28_watch
     }
 }
 
-# Renew only while the same site could take another district. Occupied
-# miner jobs and a live income reading are distinct from a completed order.
 planet_event = {
     id = sihaiwater.332
     hide_window = yes
     is_triggered_only = yes
-    trigger = {
-        has_global_flag = sh_runtime40_ready
-        exists = from
-        from = { sh_028_active = yes has_country_flag = sh_dev_minerals }
-        sh_dev_same = yes
-        has_carrier_flag = sh_ore28_review@from
-        OR = {
-            AND = { has_carrier_flag = sh_eval_col_capital has_designation = col_capital }
-            AND = { has_carrier_flag = sh_eval_col_capital_extraction has_designation = col_capital_extraction }
-            AND = { has_carrier_flag = sh_eval_col_mining has_designation = col_mining }
-            AND = { has_carrier_flag = sh_eval_col_city has_designation = col_city }
-        }
-    }
+    trigger = { exists = from is_owned_by = from has_carrier_flag = sh_dev_site@from }
     immediate = {
-        set_timed_carrier_flag = { flag = sh_dev_mid@from days = 380 }
-        if = {
-            limit = {
-                from = { sh_ore28_funds = yes }
-                # Recheck the same job-review exclusion as at project start.
-                # Only the extra budget is withheld, never the day-540 review.
-                sh_site60_clear = yes
-                has_current_purge = no
-                planet_devastation < 10
-                OR = {
-                    AND = {
-                        num_districts = { type = district_mining value > 0 }
-                        num_assigned_jobs = { job = miner value > 0 }
-                    }
-                    AND = {
-                        sh_ore28_zero = yes
-                        sh_ore28_empty = yes
-                        is_under_colonization = no
-                    }
-                }
-                has_building_construction = no
-                NOR = {
-                    has_forbidden_jobs = miner
-                    has_carrier_flag = sh_ore28_order@from
-                    has_carrier_flag = sh_site_busy
-                    has_carrier_flag = sh_site_unclear
-                    has_carrier_flag = sh_booking@from
-                }
-                sh_ore28_expand = yes
-            }
-            # Leave 270 days after expiry before final review (base time 240).
-            from = { set_timed_country_flag = { flag = sh_dev_grant days = 90 } }
-            log = "SIHAI EXTRACTION day 180 budget requested [From.GetName] / [Root.GetName]"
-        }
-        else = { log = "SIHAI EXTRACTION day 180 no new request [From.GetName] / [Root.GetName]" }
+        sh_dev_clear_site = { WHO = from }
+        from = { sh_dev_stop = yes }
     }
 }
 
-# The district-only callback identifies the last change. A dequeue can
-# accompany completion. It does not prove cancellation or refund.
 carrier_event = {
     id = sihaiwater.394
-    is_triggered_only = yes
     hide_window = yes
-    trigger = { has_global_flag = sh_runtime40_ready sh_ore28_observed = yes last_district_changed = district_mining }
-    immediate = {
-        sh_ore28_committed = yes
-        log = "SIHAI EXTRACTION district left queue [Owner.GetName] / [Root.GetName]"
-    }
+    is_triggered_only = yes
+    trigger = { always = no }
+    immediate = { }
 }
 carrier_event = {
     id = sihaiwater.395
-    is_triggered_only = yes
     hide_window = yes
-    trigger = { has_global_flag = sh_runtime40_ready sh_ore28_observed = yes last_district_changed = district_mining }
-    immediate = {
-        sh_ore28_committed = yes
-        log = "SIHAI EXTRACTION district completed [Owner.GetName] / [Root.GetName]"
-        if = {
-            limit = {
-                has_carrier_flag = sh_ore28_queued@owner
-                NOR = {
-                    has_carrier_flag = sh_ore28_mixed@owner
-                    has_carrier_flag = sh_site_unclear
-                }
-            }
-            set_timed_carrier_flag = { flag = sh_ore28_built@owner days = 570 }
-        }
-    }
+    is_triggered_only = yes
+    trigger = { always = no }
+    immediate = { }
 }
 
-# Review on day 504, after the normal 320-day strategy cooldown
-# and 36 days before .232. Confirm the district AND a current vacancy.
-# Do not interpret a completed construction notification as a hire.
 planet_event = {
     id = sihaiwater.431
     hide_window = yes
     is_triggered_only = yes
-    trigger = {
-        has_global_flag = sh_runtime40_ready
-        exists = from
-        from = { sh_028_active = yes has_country_flag = sh_dev_live }
-        is_owned_by = from
-        is_controlled_by = from
-        has_carrier_flag = sh_dev_site@from
-        has_carrier_flag = sh_ore28_review@from
-        has_carrier_flag = sh_ore28_tracked@from
-    }
+    trigger = { exists = from is_owned_by = from has_carrier_flag = sh_dev_site@from }
     immediate = {
-        if = {
-            limit = {
-                from = { sh_staff28_mine_owner = yes }
-                sh_staff28_mine_site = yes
-            }
-            log = "SIHAI EXTRACTION day 504 completed mine staffing [From.GetName] / [Root.GetName]"
-            sh_staff28_finish = yes
-        }
-        else_if = {
-            limit = { sh_staff28_late_queue = yes }
-            set_timed_planet_flag = { flag = sh_staff28_late@from days = 22 }
-            planet_event = { id = sihaiwater.439 days = 16 scopes = { from = from } }
-        }
-        else = { log = "SIHAI EXTRACTION day 504 no staffing request [From.GetName] / [Root.GetName]" }
+        remove_planet_flag = sh_staff28_late@from
+        sh_dev_clear_site = { WHO = from }
+        from = { sh_dev_stop = yes }
     }
 }
 
-# Day 520. The one-shot receipt cannot survive to another project.
 planet_event = {
     id = sihaiwater.439
     hide_window = yes
     is_triggered_only = yes
-    trigger = {
-        has_global_flag = sh_runtime40_ready
-        exists = from
-        from = { sh_028_active = yes has_country_flag = sh_dev_live }
-        is_owned_by = from
-        is_controlled_by = from
-        has_carrier_flag = sh_dev_site@from
-        has_carrier_flag = sh_ore28_review@from
-        has_carrier_flag = sh_ore28_tracked@from
-        has_planet_flag = sh_staff28_late@from
-    }
+    trigger = { exists = from is_owned_by = from has_carrier_flag = sh_dev_site@from }
     immediate = {
         remove_planet_flag = sh_staff28_late@from
-        if = {
-            limit = {
-                from = { sh_staff28_mine_owner = yes }
-                sh_staff28_mine_site = yes
-            }
-            log = "SIHAI EXTRACTION day 520 completed mine staffing [From.GetName] / [Root.GetName]"
-            sh_staff28_finish = yes
-        }
-        else = { log = "SIHAI EXTRACTION day 520 no staffing request [From.GetName] / [Root.GetName]" }
+        sh_dev_clear_site = { WHO = from }
+        from = { sh_dev_stop = yes }
     }
 }

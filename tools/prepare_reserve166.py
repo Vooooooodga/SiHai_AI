@@ -150,18 +150,23 @@ def front_route():
     return 'sh_front209_route = {\n    '+'\n    '.join(rule for _, rule in FRONT_LIMITS)+'\n}'
 
 
+def front_terms(navy):
+    """One live war mandate for the ship allocation and the hull mix."""
+    return ('has_country_flag = sh_front41_build '
+            'has_global_flag = sh_runtime40_ready '
+            'is_ai = yes is_same_value = root is_at_war = yes '
+            'NOT = { has_country_flag = sh_front41_delivered } '
+            f'stellarai_{navy}_navy = yes sh_front209_route = yes '
+            'sh_front41_live = yes sh_front41_funded = yes sh150_muster_yard = yes')
+
+
 def front_modifier(navy):
     """Scale the current Stellar war allocation once, never upkeep or upgrades."""
     # Below the 85% fleet floor Stellar ALWAYS requests a war push.
     # Requiring it to stop would make the front bid unreachable. Its
     # routine readiness boost already excludes war push. Both active food
     # rows share this bid: 1.25*(base + wartime), not two multipliers.
-    return ('modifier = { factor = 1.25 has_country_flag = sh_front41_build '
-            'has_global_flag = sh_runtime40_ready '
-            'is_ai = yes is_same_value = root is_at_war = yes '
-            'NOT = { has_country_flag = sh_front41_delivered } '
-            f'stellarai_{navy}_navy = yes sh_front209_route = yes '
-            'sh_front41_live = yes sh_front41_funded = yes sh150_muster_yard = yes }')
+    return 'modifier = { factor = 1.25 '+front_terms(navy)+' }'
 
 
 def _wartime_food(entry):
@@ -197,6 +202,8 @@ def _ships(entry, navy, routine=False):
                '_push = yes }\n'+front+'    }')
     need(revised.count('sh166_'+navy+'_push = no') == (8 if navy == 'alloy' else 5) and
          revised.count('sh219_rebuild = no') == (3 if navy == 'alloy' else 0) and
+         revised.count('stellarai_'+navy+'_navy = yes sh149_commit = yes') ==
+         int(navy != 'food' or routine) and
          revised.count('sh166_'+navy+'_push = yes') == 1 and
          revised.count('sh_front41_build') == int(not routine),
          'Overlapping mobilization shares '+navy)

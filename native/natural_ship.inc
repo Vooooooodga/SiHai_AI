@@ -1,122 +1,179 @@
-// Included only inside sihai::batch in the opt-in Mac build.
-// The host supplies this particular empire's winning ship proposal. No
-// second planner, parallel scan for a different payer, or synthetic order.
-using OrdinaryPost = void (*)(void*, const void*, const void*, Word);
-inline constinit OrdinaryPost originalPost{};
+// Private Mac build. Let the original domestic evaluation consider one
+// additional candidate. Never call a planner twice or enqueue a command.
+using Review = void (*)(void*, Word);
+using Demand = std::int32_t (*)(const void*, Word, Word, Word);
+inline constinit Review originalReview{};
+inline constinit Demand originalDemand{};
 inline constinit std::atomic<unsigned long long> activeBatch{};
 inline constinit std::atomic<unsigned> skipMask{};
 inline constinit std::atomic_flag firstWindow{};
-// An unchanged purchase provides a control observation only. It neither
-// authorizes a veto nor consumes the one permission to change a decision.
-inline constinit std::atomic_flag controlSeen{};
 
-// Bracket the original synchronous country dispatch. No AI object, queue
-// or flag view is shared across worker threads or retained on return.
-struct NaturalWindow {
+struct MusterWindow {
     bool owner{};
-    explicit NaturalWindow(unsigned long long tick) noexcept {
+    explicit MusterWindow(unsigned long long tick) noexcept {
         unsigned long long idle{};
-        owner = tick && naturalTrial && accepting() && !claimed.test() &&
+        owner = tick && musterTrial && accepting() && !claimed.test() &&
                 activeBatch.compare_exchange_strong(idle, tick);
-        if (owner && !firstWindow.test_and_set()) record("SH_NATURAL window=%llu", tick);
+        if (owner && !firstWindow.test_and_set()) record("SH_MUSTER window=%llu", tick);
     }
-    NaturalWindow(const NaturalWindow&) = delete;
-    ~NaturalWindow() { if (owner) activeBatch.store(0); }
+    MusterWindow(const MusterWindow&) = delete;
+    ~MusterWindow() { if (owner) activeBatch.store(0); }
 };
 
-// Only the first failing check of each kind is useful in a one-shot test.
-// No denial here cancels or repeats a normal order.
-inline void postNatural(void* minister, const void* ship, const void* yard, Word slot) {
-    const auto post = [&] { originalPost(minister, ship, yard, slot); };
+inline void noteMuster(unsigned bit, const char* reason, unsigned long long tick) noexcept {
+    if (bit >= 32) return;
+    if (!(skipMask.fetch_or(1u << bit) & (1u << bit)))
+        record("SH_MUSTER pass=%s tick=%llu", reason, tick);
+}
+
+// Never carry a decision into another country, worker, navy or nested
+// planner. The thread-local pointer is valid only during the stock call.
+struct Ballot {
+    const void* ai;
+    unsigned long long tick;
+    Word payer, slot, before;
+    const char* route;
+    bool altered{}, seen{};
+};
+inline constinit thread_local Ballot* reviewing{};
+struct ReviewScope {
+    Ballot* previous;
+    explicit ReviewScope(Ballot* next) noexcept : previous(reviewing) { reviewing = next; }
+    ReviewScope(const ReviewScope&) = delete;
+    ~ReviewScope() { reviewing = previous; }
+};
+
+inline Word corvetteSlot() noexcept {
+    const auto* sizes = value<const void*>(reinterpret_cast<const void*>(base + layout::shipSizes), 0);
+    if (!sizes) return UINT32_MAX;
+    const auto all = value<View>(sizes, 64);
+    const auto military = value<View>(sizes, 168);
+    if (!all.valid(4096) || !military.valid(all.count)) return UINT32_MAX;
+    Word result = UINT32_MAX;
+    for (Word i=0; i<military.count; ++i) {
+        const auto* size = military.item(i);
+        if (!matches(size, layout::size) || value<unsigned char>(size,39) != 8 ||
+            std::memcmp(static_cast<const char*>(size)+16, "corvette", 9)) continue;
+        const auto slot = value<Word>(size,8);
+        if (result != UINT32_MAX || all.item(slot) != size) return UINT32_MAX;
+        result = slot;
+    }
+    return result;
+}
+
+__attribute__((noinline)) inline std::int32_t readDemand(const void* ai, Word list, Word slot, Word detail) {
+    const auto score = originalDemand(ai,list,slot,detail);
+    if (list != 9 || detail != 0 || !reviewing) return score;
+    auto& b = *reviewing;
+    if (b.ai != ai || b.slot != slot || b.seen || claimed.test()) return score;
+    const auto from = __builtin_extract_return_addr(__builtin_return_address(0));
+    if (reinterpret_cast<Address>(from) != base + layout::demandReturn) {
+        noteMuster(14,"other_query",b.tick);
+        return score;
+    }
+    b.seen = true;
+    if (score != 0) {
+        if (score > 0) noteMuster(15,"positive_demand",b.tick);
+        else noteMuster(20,"negative_demand",b.tick);
+        return score;
+    }
+    // A zero-valued existing row could absorb a later decrement. Only
+    // uplift an absent entry, for which the ordinary decrement is a no-op.
+    const auto rows = value<View>(ai,16 + 9*24);
+    if (!rows.valid(16384)) {
+        noteMuster(16,"invalid_demand",b.tick);
+        return score;
+    }
+    for (Word i=0; i<rows.count; ++i) {
+        const auto* row = rows.item(i);
+        if (!row || (value<Word>(row,8) == slot && value<Word>(row,4) == detail)) {
+            noteMuster(17,"existing_row",b.tick);
+            return score;
+        }
+    }
+    if (!accepting() || activeBatch.load() != b.tick || claimed.test_and_set()) return score;
+    if (!spendTrial() || !accepting() || activeBatch.load() != b.tick) {
+        noteMuster(18,"permission_or_shutdown",b.tick);
+        return score;
+    }
+    b.altered = true;
+    record("SH_MUSTER bid tick=%llu run=%llu country=%u slot=%u before=%u route=%s old=0 new=1",
+           b.tick,static_cast<unsigned long long>(expectedRun),b.payer,b.slot,b.before,b.route);
+    return 1;
+}
+
+inline void reviewShips(void* minister, Word kind) {
+    const auto run = [&] { originalReview(minister,kind); };
+    if (reviewing) {
+        ReviewScope nested(nullptr);
+        return run();
+    }
     const auto tick = activeBatch.load();
-    if (!tick || !accepting() || claimed.test()) return post();
+    if (!tick || kind != 0 || !accepting() || claimed.test()) return run();
     const auto pass = [&](unsigned bit, const char* reason) {
-        if (!(skipMask.fetch_or(1u << bit) & (1u << bit)))
-            record("SH_NATURAL pass=%s tick=%llu", reason, tick);
-        post();
+        noteMuster(bit,reason,tick);
+        run();
     };
-    if (!matches(minister, layout::minister) || !matches(ship, layout::implementation) ||
-        !matches(yard, layout::yardQueue) || value<Word>(yard,44) != 0)
-        return pass(0, "objects");
-    const auto* ai = value<const void*>(minister, 8);
-    if (!matches(ai, layout::countryAI) || interior(ai) != minister) return pass(1, "actor");
+    if (!matches(minister,layout::minister)) return pass(0,"minister");
+    const auto* ai = value<const void*>(minister,8);
+    if (!matches(ai, layout::countryAI) || interior(ai) != minister) return pass(1,"actor");
     const auto payer = value<Word>(ai, mt::kAiCountryHandleOffset);
     using Owner = const void* (*)(const void*);
     const auto* country = reinterpret_cast<Owner>(base + layout::ownerCountry)(ai);
     if (payer == UINT32_MAX || !matches(country, layout::country) ||
-        value<Word>(country, mt::kCountryHandleOffset) != payer ||
-        value<Word>(country, mt::kCountryWarsCntOffset)) return pass(2, "owner_or_war");
+        value<Word>(country, mt::kCountryHandleOffset) != payer) return pass(2,"unknown_owner");
+    if (value<Word>(country, mt::kCountryWarsCntOffset)) return pass(21,"at_war");
     const auto flags = readFlags(country, value<View>(reinterpret_cast<const void*>(base+layout::flagNames),8));
-    if (!flags.valid || flags.naturalRun.invalid) return pass(3, "invalid_flags");
-    if (!flags.naturalRun.id()) return pass(10, "unstamped");
-    if (flags.naturalRun.id() != expectedRun) return pass(11, "wrong_session");
-    if (!flags.stellar || !flags.context.start || !flags.context.campaign ||
-        flags.context.retired || flags.subject) return pass(12, "ineligible_country");
-    if (!flags.hold && controlSeen.test()) return post();
-
-    // In the domestic list the raw ship size equals the slot. Federation
-    // and community variants use a different owner type and a slot offset.
-    const auto queue = value<Word>(yard, 8);
-    const auto design = value<Word>(ship, 0x530);
-    const auto stage = value<Word>(ship, 0x52c);
-    using Valid = bool (*)(const void*);
-    using Stage = const void* (*)(const void*, Word);
-    if (queue == UINT32_MAX || design == UINT32_MAX || slot > INT32_MAX ||
-        !reinterpret_cast<Valid>(base+layout::validDesign)(ship)) return pass(4, "design");
-    const auto* model = reinterpret_cast<Owner>(base+layout::baseDesign)(ship);
-    if (!matches(model, layout::design) || value<Word>(model,16) != design ||
-        value<Word>(model,0x114) != 0 || stage >= value<Word>(model,44))
-        return pass(5, "owner_type");
-    const auto* variant = reinterpret_cast<Stage>(base+layout::stageAt)(model, stage);
-    const auto* size = variant ? value<const void*>(variant,8) : nullptr;
-    if (!matches(size, layout::size) || value<Word>(size,8) != slot)
-        return pass(6, "other_navy");
-
-    // The script confirms a live discretionary reserve today.
-    // Never delay a baseline fleet, a threatened empire, an exposed actor,
-    // a refit or a regular release. An unrelated pending action is fine.
+    if (!flags.valid || flags.musterRun.invalid) return pass(3,"invalid_flags");
+    if (!flags.musterRun.id()) return pass(4,"unstamped");
+    if (flags.musterRun.id() != expectedRun) return pass(5,"wrong_session");
+    const bool mandate = flags.funded && flags.shipBid && flags.committed && flags.mandateWindow;
+    if (flags.shipBid || flags.committed || flags.funded) {
+        if (!mandate) return pass(19,"no_funded_mandate");
+        if (flags.push || flags.baseline) return pass(22,"overlapping_bid");
+    } else if (!flags.push && !flags.baseline) return pass(6,"no_demand_signal");
     const auto& c = flags.context;
-    const bool hold = flags.hold;
-    if (hold && (!flags.save || !flags.deadline || !flags.expansion || flags.push))
-        return pass(13, "reserve_changed");
-    if (hold && (flags.otherConflict || flags.order || c.cast || !c.modeValid ||
-                 !c.edge || c.alert || c.watching || c.priority || c.paused))
-        return pass(14, "priority_changed");
-    const auto prior = value<View>(ai, 0x540);
-    std::array<const void*, 254> prefix{};
-    if (!prior.valid(prefix.size())) return pass(7, "unknown_list");
+    if (!flags.stellar || !c.start || !c.campaign || c.retired || flags.subject)
+        return pass(7,"ineligible_country");
+    if (!c.modeValid || c.paused) return pass(23,"inactive_mode");
+    if (flags.otherConflict || flags.order) return pass(24,"competing_order");
+    if (c.priority) return pass(25,"other_priority");
+    if (flags.save) return pass(8,"saving_reserve");
+    if (!mandate && !flags.push && c.cast) return pass(26,"secret_baseline");
+    if (flags.push && !flags.deadline) return pass(27,"expired_push");
+    if (flags.push && c.material != policy::ShipInput::alloy) return pass(28,"different_material");
+    const auto slot = corvetteSlot();
+    if (slot == UINT32_MAX) return pass(9,"unknown_hull");
+    const auto prior = value<View>(ai,0x540);
+    std::array<const void*,254> prefix{};
+    if (!prior.valid(prefix.size())) return pass(10,"unknown_list");
     for (Word i=0; i<prior.count; ++i) {
         const auto* cmd = prior.item(i);
-        if (!cmd) return pass(7, "unknown_list");
+        if (!cmd) return pass(10,"unknown_list");
         prefix[i] = cmd;
-        // Do not attribute an earlier same-queue proposal to our decision.
-        if (matches(cmd, layout::queueCommand) && value<Word>(cmd,40) == payer &&
-            value<Word>(cmd,44) == queue) return pass(8, "same_queue");
+        if (matches(cmd,layout::queueCommand) && value<Word>(cmd,40) == payer &&
+            matches(value<const void*>(cmd,32),layout::ship)) return pass(11,"pending_ship");
+        if (matches(cmd,layout::adjustment) && value<Word>(cmd,28) == 9 &&
+            value<Word>(cmd,32) == slot && value<Word>(cmd,44) == payer)
+            return pass(12,"pending_adjustment");
     }
-    if (!accepting() || activeBatch.load() != tick || claimed.test()) return post();
-    if (hold) {
-        if (claimed.test_and_set()) return post();
-        if (!spendTrial() || !accepting()) return pass(9, "permission_or_shutdown");
-    } else if (controlSeen.test_and_set()) return post();
-    const char* tag = hold ? "" : "control ";
-    record("SH_NATURAL %sdecision=%s tick=%llu run=%llu country=%u design=%u stage=%u queue=%u "
-           "slot=%u before=%u save=%u push=%u hold=%u",
-           tag,hold ? "defer" : "forward", tick, static_cast<unsigned long long>(expectedRun),
-           payer,design,stage,queue,slot,prior.count,unsigned(flags.save),unsigned(flags.push),
-           unsigned(flags.hold));
-    // The stock method makes the paired construction and demand update.
-    // Omit both on defer. An ordinary purchase is forwarded exactly once.
-    if (!hold) post();
-    const auto after = value<View>(ai, 0x540);
+    Ballot ballot{ai,tick,payer,slot,prior.count,mandate ? "funded" : flags.push ? "push" : "base"};
+    {
+        ReviewScope scope(&ballot);
+        run();
+    }
+    if (!ballot.altered) {
+        if (!ballot.seen && !claimed.test()) noteMuster(13,"no_query",tick);
+        return;
+    }
+    const auto after = value<View>(ai,0x540);
     bool intact = after.valid(256) && after.count >= prior.count;
     for (Word i=0; intact && i<prior.count; ++i) intact = prefix[i] == after.item(i);
     const auto delta = intact ? pending(ai,payer,prior.count) : Pending{};
-    const bool pair = !hold && delta.valid && delta.total == prior.count+2 &&
-        delta.builds == 1 && delta.domesticPairs == 1 && delta.design == design &&
-        delta.queue == queue && delta.slot == slot &&
-        value<Word>(value<const void*>(after.item(prior.count),32),0x534) == stage;
-    const char* result = pair ? "pending_pair" :
-        delta.valid && delta.total == prior.count ? (hold ? "deferred" : "no_append") : "unconfirmed";
-    record("SH_NATURAL %sresult=%s tick=%llu country=%u calls=%u after=%u intact=%u",
-           tag,result,tick,payer,unsigned(!hold),after.count,unsigned(intact));
+    const bool pair = delta.valid && delta.total == prior.count+2 &&
+        delta.builds == 1 && delta.domesticPairs == 1;
+    const char* result = pair ? (delta.slot == slot ? "pending_pair" : "other_slot") :
+        delta.valid && delta.total == prior.count ? "no_append" : "unconfirmed";
+    record("SH_MUSTER result=%s tick=%llu country=%u after=%u intact=%u design=%u queue=%u slot=%u",
+           result,tick,payer,after.count,unsigned(intact),delta.design,delta.queue,delta.slot);
 }

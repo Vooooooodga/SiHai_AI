@@ -265,6 +265,21 @@ def check_inquiry_budget(game, core, adapter):
         raise ValueError('Unexpected standalone optional funding')
     extra=load(adapter,path,'sh90_inquiry')
     case=load(adapter,path,'sh90_case')
+    # The standalone adapter lacks the collection's WATCH and pact menus.
+    # The flattened version must not require a mutually exclusive nomination
+    # for these two bids or let several staffed networks share one request.
+    gate='OR = { has_country_flag = sh78_window has_country_flag = sh79_partner '
+    conflict='any_spynetwork = { owner = { is_same_value = root } exists = leader sh90_case = no }'
+    eligible='sh90_case = yes is_spynetwork_level >= 10 has_available_spy_power >= 10'
+    if core==adapter or 'sh114_can_probe' in extra:
+        gate+=('AND = { OR = { has_country_flag = sh166_watch has_country_flag = sh_aim31_edge } '
+               'is_playable = yes is_galactic_emperor = no is_homicidal = no '
+               'NOT = { has_ascension_perk = ap_become_the_crisis } } ')
+        conflict='count_spynetwork = { count >= 2 limit = { owner = { is_same_value = root } exists = leader } }'
+        eligible=('OR = { AND = { '+eligible+' } AND = { sh114_can_probe = yes OR = { sh166_blind_bid = yes '
+                  'AND = { owner = { has_country_flag = sh_aim31_edge } sh211_pact_bid = yes } } } }')
+    if not extra.startswith(gate+'} '):
+        raise ValueError('Review direct investigation mandate and allocation guards')
     finance='common/scripted_triggers/sihai_funding.txt'
     if (load(core,finance,'sh_inquiry_payback') !=
             'is_difficulty > 3 has_resource = { type = influence amount > 200 } '
@@ -279,9 +294,9 @@ def check_inquiry_budget(game, core, adapter):
                'sh78_funded = yes sh_d35_hold = no sh_mode30_inputs = no '
                'has_monthly_income = { resource = influence value > 0 } '
                'NOT = { sh_grant28_native = { SELF = root } }'),
-        (extra,'any_spynetwork = { owner = { is_same_value = root } exists = leader sh90_case = no } } '
-               'any_spynetwork = { owner = { is_same_value = root } sh90_case = yes '
-               'is_spynetwork_level >= 10 has_available_spy_power >= 10 }'),
+        (extra,'NOR = { sh_joint_alert = yes has_country_flag = sh_hit_unknown '
+               'has_country_flag = sh_observing has_country_flag = sh_gathering has_country_flag = sh_defend '
+               +conflict+' } any_spynetwork = { owner = { is_same_value = root } '+eligible+' }'),
         (case,'sh_probe28_station = yes is_running_espionage_operation = no OR = { '
               'AND = { has_spynetwork_flag = sh78_nominated has_spynetwork_flag = sh86_bid_probe '
               'owner = { has_country_flag = sh78_window has_country_flag = sh86_peer@prev.target } '

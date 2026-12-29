@@ -46,25 +46,33 @@ def extend(data):
                 "const bool shield_main_render =\n        !sihai::batch::enabled() && (prev_depth == 0u)")
     # Retain the stock dispatch and the host's checked registration API.
     # Never give the ordinary observer or the full-MT build an order callback.
-    call = "        g_ai.orig_ai_tpt1(ctx_to_pass, arr_ptr, render_desc);"
-    data = once(data, call, """#if defined(SIHAI_MAC_NATURAL_TRIAL) && SIHAI_MAC_NATURAL_TRIAL == 1
-        sihai::batch::NaturalWindow window(
+    for call in ("        g_ai.orig_ai_tpt1(ctx_to_pass, arr_ptr, render_desc);",
+                 "        g_ai.orig_ai_tptn(arr_ptr, begin, end, mode, prof_desc);"):
+        data = once(data, call, """#if defined(SIHAI_MAC_MUSTER_TRIAL) && SIHAI_MAC_MUSTER_TRIAL == 1
+        sihai::batch::MusterWindow window(
             prev_depth == 0 && pthread_main_np() && begin == 0 && end > 0 && end <= 4096
                 ? g_ai.ai_tick_gen.load(std::memory_order_acquire) : 0u);
 #endif
 """ + call)
     tag = "reinterpret_cast<void**>(&g_ai.orig_ai_tpt1));"
     data = once(data, tag, tag + """
-#if defined(SIHAI_MAC_NATURAL_TRIAL) && SIHAI_MAC_NATURAL_TRIAL == 1
-        if (sihai_trial && sihai::batch::naturalTrial) {
+#if defined(SIHAI_MAC_MUSTER_TRIAL) && SIHAI_MAC_MUSTER_TRIAL == 1
+        if (sihai_trial && sihai::batch::musterTrial) {
             using namespace sihai::batch;
-            MacAiHookSpec ship{"sihai_ordinary_ship", layout::postShip, {}, 12};
-            std::memcpy(ship.expected_sig, layout::shipSignature, sizeof(ship.expected_sig));
-            if (g_ai.hooks_failed == 0 && g_ai.orig_ai_tpt1 && g_ai.orig_ai_tptn)
-                install(ship, reinterpret_cast<void*>(&postNatural),
-                        reinterpret_cast<void**>(&originalPost));
-            if (!originalPost) stopAccepting();
-            record("SH_NATURAL ready=%u run=%llu policy=2", unsigned(originalPost != nullptr),
+            MacAiHookSpec ship{"sihai_ship_review", layout::evaluateShip, {}, 12};
+            MacAiHookSpec demand{"sihai_ship_demand", layout::demand, {}, 12};
+            std::memcpy(ship.expected_sig, layout::evaluateShipSignature, sizeof(ship.expected_sig));
+            std::memcpy(demand.expected_sig, layout::demandSignature, sizeof(demand.expected_sig));
+            if (g_ai.hooks_failed == 0 && g_ai.orig_ai_tpt1 && g_ai.orig_ai_tptn) {
+                install(demand, reinterpret_cast<void*>(&readDemand),
+                        reinterpret_cast<void**>(&originalDemand));
+                if (originalDemand && g_ai.hooks_failed == 0)
+                    install(ship, reinterpret_cast<void*>(&reviewShips),
+                            reinterpret_cast<void**>(&originalReview));
+            }
+            const bool ready = originalReview && originalDemand && !g_ai.hooks_failed;
+            if (!ready) stopAccepting();
+            record("SH_MUSTER ready=%u run=%llu", unsigned(ready),
                    static_cast<unsigned long long>(expectedRun));
         }
 #endif""")

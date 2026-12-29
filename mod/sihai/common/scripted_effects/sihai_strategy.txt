@@ -69,13 +69,6 @@ sh_watch_shortfall = {
     if = {
         limit = { sh_tight_minerals = yes }
         set_timed_country_flag = { flag = sh_watch_ore days = 85 }
-        if = {
-            limit = { sh_028_active = yes is_difficulty > 2 is_gestalt = no }
-            remove_country_flag = sh_ore55_deferred
-            sh_mine134_begin = yes
-            set_timed_country_flag = { flag = sh_ore28_watch days = 170 }
-            country_event = { id = sihaiwater.330 days = 64 }
-        }
     }
     if = {
         limit = { sh_tight_consumer_goods = yes }
@@ -133,7 +126,7 @@ sh_specialise_world = {
                 parameters = { type = $DISTRICT$ }
                 variable = sh_dev_districts
             }
-            set_colony_type = $TYPE$
+
             if = {
                 limit = { has_designation = $TYPE$ }
                 root = { set_timed_country_flag = { flag = sh_local_lock days = 730 } }
@@ -142,7 +135,6 @@ sh_specialise_world = {
                 set_timed_planet_flag = { flag = sh_local_rest@root days = 3600 }
                 set_timed_planet_flag = { flag = sh_specialist@root days = 210 }
                 set_timed_planet_flag = { flag = $FIELD$ days = 210 }
-                planet_event = { id = sihaiwater.167 days = 180 scopes = { from = root } }
                 log = "SIHAI INDUSTRY designation $TYPE$ read back"
             }
             else = {
@@ -327,13 +319,8 @@ sh_supplier_choice = {
                                 OR = {
                                     has_country_flag = sh_acute
                                     sh_funds28_unresolved = yes
-                                    AND = { has_country_flag = sh_seek_power has_country_flag = sh_cost_energy }
-                                    AND = { has_country_flag = sh_seek_food has_country_flag = sh_cost_food }
-                                }
-                                NOR = {
-                                    AND = { has_country_flag = sh_seek_power has_country_flag = sh_gain_energy }
-                                    AND = { has_country_flag = sh_seek_food has_country_flag = sh_gain_food }
-                                    AND = { has_country_flag = sh_seek_goods has_country_flag = sh_gain_consumer_goods }
+                                    AND = { has_country_flag = sh_seek_power resource_income_compare = { resource = energy value < 0 } }
+                                    AND = { has_country_flag = sh_seek_food resource_income_compare = { resource = food value < 0 } }
                                 }
                             }
                         }

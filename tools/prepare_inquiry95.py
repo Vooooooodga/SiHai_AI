@@ -100,6 +100,55 @@ def network_preference(strategy, probe, partner):
             '\t\t}\n\t')
 
 
+def direct_inquiry_funding(entries):
+    """Share the one inquiry allocation with the collection's direct bids."""
+    path = ADAPTER+'common/scripted_triggers/sihai_inquiry90.txt'
+    source = entries[path].decode()
+    gate = 'OR = { has_country_flag = sh78_window has_country_flag = sh79_partner }'
+    # Neither direct bid can have a nomination (sh114_context). Limit the
+    # budget lookup to active watches and frontier planning. The country
+    # flag alone never authorizes an allocation.
+    active = """OR = {
+        has_country_flag = sh78_window
+        has_country_flag = sh79_partner
+        AND = {
+            OR = { has_country_flag = sh166_watch has_country_flag = sh_aim31_edge }
+            is_playable = yes
+            is_galactic_emperor = no
+            is_homicidal = no
+            NOT = { has_ascension_perk = ap_become_the_crisis }
+        }
+    }"""
+    # Two networks can independently qualify. Test cardinality instead of
+    # assuming that all qualifying networks refer to one nominated target.
+    shared = block(block(block(source, 'sh90_inquiry'), 'NOR'), 'any_spynetwork')
+    single = """        count_spynetwork = {
+            count >= 2
+            limit = { owner = { is_same_value = root } exists = leader }
+        }"""
+    nomination = """        sh90_case = yes
+        is_spynetwork_level >= 10
+        has_available_spy_power >= 10"""
+    need(source.count(gate)==1 and compact(shared)==
+         'any_spynetwork={owner={is_same_value=root}exists=leadersh90_case=no}'
+         and source.count(nomination)==1, 'Review direct investigation funding')
+    # Keep direct bids beside the nomination. Routing them through sh90_case
+    # would exceed the trigger depth margin. sh114_can_probe requires the
+    # same live posting, idle network, level and available power as the menu.
+    eligible = """        OR = {
+            AND = { sh90_case = yes is_spynetwork_level >= 10 has_available_spy_power >= 10 }
+            AND = {
+                sh114_can_probe = yes
+                OR = {
+                    sh166_blind_bid = yes
+                    AND = { owner = { has_country_flag = sh_aim31_edge } sh211_pact_bid = yes }
+                }
+            }
+        }"""
+    entries[path] = (source.replace(gate, active, 1).replace(shared, single, 1)
+                     .replace(nomination, eligible, 1)).encode()
+
+
 # These are spy-network weights. Do not zero a country's strategy, block
 # another target, touch a running operation or alter any action's cost.
 # Copy the policy conditions at generation time. Wrapping sh79_network
@@ -348,6 +397,7 @@ sh166_blind_bid = {
 """
     need('sh114_' not in gates, 'Duplicate network context')
     entries[triggers] += direct.encode()
+    direct_inquiry_funding(entries)
     # Missing fleet intelligence already qualifies as security, market or
     # a generic gap. Replace that one factor when the named question is live.
     bids = watch_gather_terms()

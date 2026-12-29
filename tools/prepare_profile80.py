@@ -70,7 +70,18 @@ def specialize(roots, db, files):
     for name in ['paradise_lost','ship_graveyard','private_colony','militarist']:
         rel='common/inline_scripts/game_start/origin_'+name+'.txt'
         need('always = no' in masked(source(rel)), 'Expected inactive origin '+name)
+    # A Lost Colony parent can inherit last_created_species from a different
+    # population. Only invoke the stock transfer when its source exists on
+    # this planet. Do not create replacement pops or mark the effect done.
+    nascent = read(roots[0], 'common/scripted_effects/biogenesis_effects.txt')
+    need(re.search(r'weighted_random_owned_pop_group\s*=\s*\{\s*limit\s*=\s*\{\s*'
+                   r'has_trait = trait_nascent_stage\s+is_sapient = yes\s*\}', nascent)
+         and 'save_event_target_as = nascent_stage_source_pop_group' in nascent,
+         'Review source eligibility for nascent starting populations')
     update('common/scripted_effects/zz_undercoat_start_of_game_effects.txt',[
+        (r'^([ \t]*)make_nascent_starting_pops = yes$',
+         r'\1if = {\n\1\tlimit = { exists = owner any_owned_pop_group = { has_trait = trait_nascent_stage is_sapient = yes } }\n'
+         r'\1\tmake_nascent_starting_pops = yes\n\1}',2),
         (r'^[ \t]*inline_script = "game_start/origin_(?:paradise_lost|ship_graveyard|private_colony|militarist)"$','',4),
         (r'^[ \t]*add_trait = trait_tree_caretaker$','',1)])
     update('common/scripted_effects/zz_undercoat_effects_vanilla.txt',[

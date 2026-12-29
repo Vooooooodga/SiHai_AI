@@ -491,8 +491,6 @@ sh_jobs60_lost = {
     if = {
         limit = { exists = planet }
         planet = {
-            remove_planet_flag = sh_mine134_home@$WHO$
-            remove_planet_flag = sh_mine134_other@$WHO$
             remove_planet_flag = sh_product58_gain@$WHO$
             remove_planet_flag = sh_product78_flat@$WHO$
             remove_planet_flag = sh_jobs60_due@$WHO$
@@ -660,8 +658,6 @@ sh_jobs42_start = {
         }
         set_variable = { which = sh_jobs42_base value = sh_product58_workers }
     }
-    planet_event = { id = sihaiwater.495 days = 60 scopes = { from = root.owner } }
-    planet_event = { id = sihaiwater.496 days = 300 scopes = { from = root.owner } }
 }
 # One incentive for an existing, budgeted job review. No direct hires.
 sh_jobs42_read = {
@@ -812,7 +808,6 @@ sh_jobs47_apply = {
         set_variable = { which = sh_jobs47_before value = sh_staff28_before }
         set_timed_planet_flag = { flag = sh_jobs47_pending days = 105 }
         set_timed_planet_flag = { flag = sh_jobs47_$JOB$@root days = 105 }
-        planet_event = { id = sihaiwater.513 days = 90 scopes = { from = root } }
         sh_staff31_apply = { JOB = $JOB$ }
         log = "SIHAI STAFF review after two vacancies"
     }

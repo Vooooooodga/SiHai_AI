@@ -486,7 +486,6 @@ sh_lab39_viable = {
 }
 sh_research_site_ready = {
     always = no
-    NOT = { has_country_flag = sh_lab46_staff_loss }
     sh_bill_safe = yes
     sh_lab39_viable = yes
     sh_processing_country = yes

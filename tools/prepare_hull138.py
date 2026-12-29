@@ -1,4 +1,4 @@
-"""Align postwar eligibility, spending and hull fractions in the local collection.
+"""Align mobilization and replacement funding with actual hull demand.
 
 The engine normalizes eligible fractions over naval capacity. This neither
 creates a ship nor requests a particular fleet, yard or order.
@@ -36,6 +36,71 @@ CAPITAL = {
     '00_biogenesis.txt': ('bio_titan', 15, 'food'),
     '25_cosmogenesis.txt': ('cosmo_crisis_titan', 3, 'alloys'),
 }
+# An active mobilization shifts only the first recruitable light class
+# per family. Multiplying every class cancels out during normalization.
+# Keep this separate from SOURCES: no new postwar same-family receipts.
+EXTRA = {
+    '20_nemesis.txt': (8140, {'crisis_corvette': 359}),
+    '07_space_monsters.txt': (18159, {'space_amoeba': 59, 'space_whale_3': 59}),
+    '26_grand_archive.txt': (18254, {'voidworms_small': 59, 'cutholoids_hatchling': 59}),
+}
+HULLS = SOURCES | EXTRA
+FAUNA = EXTRA['07_space_monsters.txt'][1].keys() | EXTRA['26_grand_archive.txt'][1].keys()
+MOBILIZE = {
+    'corvette': ('alloy', 'uses_standard_ship_sizes = yes'),
+    'mauler_stage_1': ('food', 'country_uses_bio_ships = yes uses_fauna_ship_sizes = no'),
+    'crisis_corvette': ('mineral', 'uses_fauna_ship_sizes = no'),
+    'space_amoeba': ('food', 'uses_fauna_ship_sizes = yes'),
+    'space_whale_3': ('food', 'uses_fauna_ship_sizes = yes'),
+    'voidworms_small': ('food', 'uses_fauna_ship_sizes = yes stellarai_mineral_navy = yes'),
+    # The hatchling alone asks for 1200 minerals before cost scaling.
+    'cutholoids_hatchling': ('mineral', 'uses_fauna_ship_sizes = yes has_resource = { type = minerals amount >= 1200 }'),
+}
+
+
+def mobilize_modifier(name):
+    """Feed the approved plan into ai_ship_data, not another budget multiplier.
+
+    The player profile already reaches the trigger depth limit through
+    sh149_commit and sh166_*_push. Emit their calls directly at the site.
+    An active postwar replacement keeps its own class preference.
+    """
+    from prepare_reserve166 import front_terms
+    navy, family = MOBILIZE[name]
+    return f'''			modifier = {{
+				factor = 1.20
+				is_ai = yes
+				is_same_value = root
+				has_global_flag = sh_runtime40_ready
+				OR = {{
+					has_country_flag = sh166_push
+					has_country_flag = sh_w30_ship
+					has_country_flag = sh_arm43_ready
+					has_country_flag = sh_mask80_orders
+					has_country_flag = sh_mask121_response
+					has_country_flag = sh_front41_build
+				}}
+				NOR = {{ has_country_flag = sh_refit28_build has_country_flag = sh_refit28_upgrade }}
+				used_naval_capacity_percent < 0.95
+				{family}
+				stellarai_{navy}_navy = yes
+				OR = {{
+					AND = {{
+						is_at_war = no
+						stellarai_managed_empire = yes
+						stellarai_energy_critical = no
+						stellarai_economic_crisis = no
+						stellarai_war_fleet_push = no
+						OR = {{
+							sh166_{navy}_push = yes
+							sh149_commit = yes
+							AND = {{ sh_mask80_stellar = yes sh150_muster_yard = yes }}
+						}}
+					}}
+					AND = {{ {front_terms(navy)} }}
+				}}
+			}}
+'''
 
 
 def _capital_minimum(base, leaf, source):
@@ -74,19 +139,26 @@ def _modifier(size):
 '''
 
 
-def _patch(original, targets):
+def _patch(original, targets, refit):
     text = original
     for name, length in targets.items():
         hull = block(text, name)
         ai = block(hull, 'ai_ship_data')
         share = block(ai, 'fraction')
+        fauna = name in FAUNA
         need(len(compact(share)) == length and share.endswith('\n\t\t}')
-             and share.count('"ai/doctrine_composition_weight"') == 1
+             and share.count('"ai/doctrine_composition_weight"') == int(not fauna)
+             and (not fauna or compact(share) == 'fraction={base=0modifier={add=15uses_fauna_ship_sizes=yes}}')
+             and ('construction_type={starbase_hatcherystarbase_beastport}' if fauna
+                  else 'construction_type=starbase_shipyard') in compact(hull)
              and 'sh135_' not in masked(hull) and text.count(hull) == 1
              and hull.count(ai) == ai.count(share) == 1,
              'Review stock hull composition '+name)
         # Append at the end so zero after any doctrine/tech adjustment stays zero.
-        changed = share[:-3] + _modifier(name) + '\t\t}'
+        additions = _modifier(name) if refit else ''
+        if name in MOBILIZE:
+            additions += mobilize_modifier(name)
+        changed = share[:-3] + additions + '\t\t}'
         text = text.replace(hull, hull.replace(ai, ai.replace(share, changed)))
     return text
 
@@ -133,11 +205,11 @@ def _providers(root, generated):
     for path in sorted(folder.iterdir()):
         if path.suffix.casefold() != '.txt':
             continue
-        if generated and path.name in SOURCES:
+        if generated and path.name in HULLS:
             continue  # checked byte-for-byte separately
         key = path.name.casefold()
         if generated:
-            need(key not in SOURCES, 'Case-conflicting hull override '+path.name)
+            need(key not in HULLS, 'Case-conflicting hull override '+path.name)
         source = masked(read(root, path.relative_to(root)))
         for size, _ in top(source):
             need(size != 'inline_script', 'Review indirect ship definitions '+path.name)
@@ -224,7 +296,7 @@ def _expected(game, base, final):
              and 'sh_bid33_sh_refit28_build_'+material+'=yes' in guard,
              'Missing postwar budget condition '+material)
     result = {}
-    for leaf, (length, targets) in SOURCES.items():
+    for leaf, (length, targets) in HULLS.items():
         source = read(game, FOLDER/leaf, length)
         # The entire file overlays stock. Check even the unchanged hulls in it.
         for name, _ in top(masked(source)):
@@ -232,14 +304,16 @@ def _expected(game, base, final):
                  'Conflicting ship size '+name)
         if leaf == '00_ship_sizes.txt':
             source = _colony_target(game, base, source)
-        result[leaf] = _patch(_capital_minimum(base, leaf, source), targets).encode('utf-8')
+        if leaf in CAPITAL:
+            source = _capital_minimum(base, leaf, source)
+        result[leaf] = _patch(source, targets, leaf in SOURCES).encode('utf-8')
     return result, changes
 
 
 def apply_hulls(game: Path, base: Path) -> None:
     """Check all inputs before writing the newly flattened profile."""
     folder = base/FOLDER
-    need(not any((folder/name).exists() or (folder/name).is_symlink() for name in SOURCES),
+    need(not any((folder/name).exists() or (folder/name).is_symlink() for name in HULLS),
          'A ship size file already overrides stock')
     hulls, changes = _expected(game, base, False)
     updates = {}
@@ -262,14 +336,21 @@ def apply_hulls(game: Path, base: Path) -> None:
 def verify_hulls(game: Path, base: Path) -> None:
     """Re-derive from the installed originals and verify each target and guard."""
     hulls, _ = _expected(game, base, True)
+    remaining = set(MOBILIZE)
     for leaf, data in hulls.items():
         path = base/FOLDER/leaf
         need(not path.is_symlink() and path.is_file() and path.read_bytes() == data,
              'Unexpected final ship size file '+leaf)
         script = data.decode('utf-8')
-        targets = SOURCES[leaf][1]
-        need(script.count('sh135_build_') == len(targets), 'Extra hull bias in '+leaf)
+        targets = HULLS[leaf][1]
+        need(script.count('sh135_build_') == (len(targets) if leaf in SOURCES else 0)
+             and script.count('sh149_commit') == len(targets.keys() & MOBILIZE.keys()), 'Extra hull bias in '+leaf)
         for name in targets:
             share = block(block(block(script, name), 'ai_ship_data'), 'fraction')
-            need(share.count(_modifier(name)) == 1, 'Missing hull condition '+name)
-    print('Verified 15 postwar hull fractions, 3 capital ship targets and the ordinary colony ship target.')
+            if leaf in SOURCES:
+                need(share.count(_modifier(name)) == 1, 'Missing hull condition '+name)
+            if name in MOBILIZE:
+                need(share.count(mobilize_modifier(name)) == 1, 'Missing mobilization demand '+name)
+                remaining.remove(name)
+    need(not remaining, 'Missing mobilization hulls '+str(sorted(remaining)))
+    print('Verified 7 mobilization and 15 postwar fractions, 3 capital ship targets and the ordinary colony ship target.')

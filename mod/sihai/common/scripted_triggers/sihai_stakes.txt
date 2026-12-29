@@ -278,7 +278,6 @@ sh_costly_contest = {
     OR = {
         has_country_flag = sh_previous_shortfall
         has_country_flag = sh_recent_defeat
-        has_country_flag = sh_process_strain
         has_country_flag = sh_dilemma
         AND = { has_country_flag = sh_commons used_naval_capacity_percent > 0.8 }
     }

@@ -367,16 +367,8 @@ country_event = {
                     limit = { NOT = { has_country_flag = sh_d35_review_wait } }
                     sh_d35_review_spent = yes
                     sh_d35_arbitrate = yes
-                    remove_country_flag = sh_input38_retry
-                    # The ordinary planner never competes with the emergency ledger.
-                    if = { limit = { always = no sh_chain37_active = yes } sh_input38_review = yes }
-                    else_if = { limit = { is_variable_set = sh_input38_stock } sh_input38_clear = yes }
-                    # Synchronous within the same country event. Never schedule a retry.
-                    if = {
-                        limit = { has_country_flag = sh_input38_retry }
-                        remove_country_flag = sh_input38_retry
-                        if = { limit = { sh_staff28_room = yes sh_free = yes } sh_input38_vacancy = yes }
-                    }
+                    if = { limit = { has_country_flag = sh_input38_retry } remove_country_flag = sh_input38_retry }
+                    if = { limit = { is_variable_set = sh_input38_stock } sh_input38_clear = yes }
                 }
                 # Last monthly chance for an unpaid first vote. Do not reset
                 # the ordinary review clock or run the supply ledger again.
@@ -385,7 +377,6 @@ country_event = {
                     sh_input148_resume = { FINAL = yes }
                 }
             }
-            if = { limit = { OR = { has_country_flag = sh_home has_country_flag = sh_scout } } sh_project_window = yes }
             if = { limit = { has_country_flag = sh_notice } sh_check_warning = yes }
             if = {
                 limit = {

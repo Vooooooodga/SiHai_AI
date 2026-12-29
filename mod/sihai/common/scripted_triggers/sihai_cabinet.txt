@@ -31,7 +31,6 @@ sh_needs_signoff = {
             OR = {
                 has_country_flag = sh_office_lost
                 has_country_flag = sh_previous_shortfall
-                has_country_flag = sh_process_strain
                 AND = { has_valid_civic = civic_aristocratic_elite has_country_flag = sh_bill_claim }
             }
         }
@@ -184,7 +183,7 @@ sh_cab39_objection = {
                 }
                 AND = {
                     OR = { has_valid_civic = civic_crafters has_valid_civic = civic_corporate_crafters }
-                    has_country_flag = sh_cost_consumer_goods
+                    has_resource = { type = consumer_goods amount < 300 }
                     resource_income_compare = { resource = consumer_goods value < 0 }
                 }
             }

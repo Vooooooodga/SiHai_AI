@@ -117,7 +117,6 @@ sh_staff31_apply = {
             set_timed_planet_flag = { flag = sh_jobs47_pending days = 105 }
             set_timed_planet_flag = { flag = sh_staff29_general@root days = 105 }
             set_timed_planet_flag = { flag = sh_jobs47_$JOB$@root days = 105 }
-            planet_event = { id = sihaiwater.513 days = 90 scopes = { from = root } }
         }
         if = {
             limit = { num_assigned_jobs = { job = $JOB$ value > sh_staff28_before } }
@@ -214,7 +213,7 @@ sh_staff28_evaluate = {
         set_planet_flag = sh_staff68_capture
         sh_meter47_sample = { JOB = $JOB$ }
         remove_planet_flag = sh_staff68_capture
-        check_planet_employment = yes
+
         if = {
             limit = { num_assigned_jobs = { job = $JOB$ value > sh_staff28_before } }
             log = "SIHAI STAFF immediate increase \\[Owner.GetName] / \\[This.GetName]"
@@ -277,7 +276,6 @@ sh_staff28_finish = {
         set_variable = { which = sh_jobs47_before value = sh_staff28_before }
         set_timed_planet_flag = { flag = sh_jobs47_pending days = 105 }
         set_timed_planet_flag = { flag = sh_jobs47_miner@from days = 105 }
-        planet_event = { id = sihaiwater.513 days = 90 scopes = { from = from } }
         # The original project's 730-day lock is still in effect.
         if = {
             limit = { num_assigned_jobs = { job = miner value <= sh_staff28_before } }

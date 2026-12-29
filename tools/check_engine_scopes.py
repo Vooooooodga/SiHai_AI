@@ -133,10 +133,12 @@ class Statement(tuple):
         return row
 
 
-def statements(folder, pattern='*.txt'):
+def statements(folder, pattern='*.txt', *, extract=None):
     """Parse the assignment syntax used by this mod. Quoted data stays opaque."""
     for path in sorted(folder.glob(pattern)):
         data=source(path)
+        if extract is not None:
+            data=extract(data)
         groups=[[]]
         for m in ASSIGN.finditer(data):
             if m[4]:
@@ -513,6 +515,11 @@ def legacy_flag_reads(mod, absent, defs, readers):
         writer(' '.join(code(early['common/scripted_effects/sihai_'+group+'.txt']).split()),
                'planet','sh_local_rest',3600)
 
+    # A pre-RC32 mining watch may still be delivered to .330/.331. Verify
+    # the old writer and let the existing per-file reader check below
+    # reject any new dependency on the obsolete 170-day lock.
+    writer(effects['sh_watch_shortfall'],'country','sh_ore28_watch',170)
+
     # .168 selected the partner, then .396/.484 requested withdrawal.
     # Some current diplomatic predicates still consult these expiring values.
     for stem, number in [('sh_envoy28',396),('sh_flank40',484)]:
@@ -681,7 +688,115 @@ def watch_interfaces(mod, collection):
     return writers
 
 
+def prior_domestic_reads(mod, missing, readers):
+    """Match old, time-bounded project references against the actual RC31 code.
+
+    A reader is not a live signal. A new consumer, changed scope/owner or
+    new name must not silently inherit any of these historical exceptions.
+    """
+    from check_save_surface import baseline, code, SITE_IDS, check_site_cleanup
+    live = {f.relative_to(mod).as_posix():f.read_bytes() for rel in ('events','common/scripted_effects')
+            for f in (mod/rel).glob('sihai*.txt')}
+    current_events = {match[1]:body for path,raw in live.items() if path.startswith('events/')
+                      for key,body,d in blocks(code(raw)) if not d and key.endswith('_event')
+                      and (match := re.search(r'\bid\s*=\s*(sihaiwater\.\d+)\b',body))}
+    check_site_cleanup(current_events, '\n'.join(code(raw) for raw in live.values()),
+                       {key:body for path,raw in live.items() if path.startswith('common/')
+                        for key,body,d in blocks(code(raw)) if not d})
+    old = baseline('0cb92be', '1.1.0')
+    prior = {name:code(data) for name,data in old.items()}
+    goods = 'energy minerals food consumer_goods alloys'.split()
+    jobs = 'technician miner farmer artisan foundry'.split()
+    eligible = {
+        'carrier': set(('booking@* cap28_site@* dev_site@* order58_site@* site74_weak@* '
+                        'site_busy site_unclear').split()) |
+            {'new_district_'+key+'@*' for key in
+             'farming generator hollow_mountains mining orchard_forests photosynthesis_fields'.split()},
+        'country': set(('build_valid cap28_factory_window cap28_foundry_window cap28_lab_window '
+                        'dev_alloys dev_grant dev_live dev_minerals dev_research home_test '
+                        'invested local_lock local_window orbital_window project_lock site_test '
+                        'task290_jobs').split()) |
+            {'input38_'+key for key in 'consumer_goods edge energy exchange home hulls lab minerals organics retry'.split()},
+        'planet': set(('jobs42_busy jobs47_idle@* jobs47_pending jobs60_due@* jobs72_fresh@* '
+                       'jobs72_window staff28_wait@*').split()) |
+            {prefix+name+'@*' for prefix, group in (('j31_retry_',jobs), ('j31_short_',goods),
+               ('jobs42_need_',jobs), ('jobs66_shift_',goods), ('staff68_weak_',jobs)) for name in group}
+    }
+    possible = {(scope,'sh_'+key) for scope,flags in eligible.items() for key in flags} & missing
+    source_text = '\n'.join(prior.values())
+    declared = set()
+    for scope,raw in re.findall(r'\bset_timed_(\w+)_flag\s*=\s*\{\s*flag\s*=\s*([\w@$.]+)\s+days\s*=\s*\d+',source_text):
+        key = re.sub(r'@.*','@*',raw)
+        slots = SUB.findall(key)
+        if not slots:
+            declared.add((scope,key))
+        elif len(slots)==1:
+            arg = slots[0]
+            for value in set(re.findall(r'\b'+arg+r'\s*=\s*(\w+)\b',source_text)):
+                declared.add((scope,subst(key,{arg:value})))
+    def sites(data,kind,raw,ident):
+        hits = Counter()
+        for key,body,d in blocks(data):
+            if d: continue
+            if key.endswith('_event'):
+                key = re.search(r'\bid\s*=\s*([\w.]+)',body)[1]
+            if raw:
+                pattern = r'\bhas_'+kind+'_flag\s*=\s*'+re.escape(raw)+r'(?=\s|\})'
+            else:
+                pattern = r'\btimed_flag_days_left\s*=\s*\{\s*flag\s*=\s*'+re.escape(ident)+r'(?=\s|\})'
+                if ident=='sh_local_lock':
+                    pattern += r'|\btimed_flag_days_left\s*=\s*\{\s*flag\s*=\s*\$LOCK\$'
+            hits[key] += len(re.findall(pattern,body))
+        return hits
+    def without_diagnostics(name):
+        text = source(mod/name)
+        if name not in ('events/sihai_refit.txt','events/sihai.txt') or not (mod/'events/sihai_observe158.txt').exists():
+            return text
+        # The observer copies the same blocker into a log-only branch.
+        # Exclude only those specific conditional diagnostics, never effects.
+        rendered = read(mod/name)
+        for key,body,d in blocks(rendered):
+            if key not in ('if','else_if') or 'has_country_flag = sh_invested' not in body:
+                continue
+            if re.fullmatch(r'\s*limit\s*=\s*\{.*\}\s*log\s*=\s*"SIHAI(?:137 DEFER committed|147 WINDOW [a-z_]*occupied) [^"]+"\s*',body,re.S):
+                if [k for k,_,depth in blocks(body) if depth==0] == ['limit']:
+                    rendered = rendered.replace(body,body.replace('has_country_flag = sh_invested','always = no'))
+        return re.sub(r'"[^"\n]*"|#[^\n]*', ' ',rendered)
+    for flag in possible:
+        if flag not in declared or not readers.get(flag):
+            raise ValueError('No earlier timed project tag: '+str(flag))
+        for raw,file in readers[flag]:
+            name = file if file.startswith('events/') else 'common/'+file
+            if name not in prior:
+                raise ValueError('Unverified historical tag in '+file+' '+str(flag))
+            current = sites(without_diagnostics(name),flag[0],raw,flag[1])
+            if not sum(sites(source(mod/name),flag[0],raw,flag[1]).values()) or set(current-sites(prior[name],flag[0],raw,flag[1]))-SITE_IDS:
+                raise ValueError('New dependency on retired project: '+str((flag,file,raw)))
+    print('RC31 timed project flags with legacy readers only:',len(possible))
+    return possible
+
+
+def check_delegation(folder):
+    """The engine may still deserialize these events. No new deliveries."""
+    retired = {44,45,46,47,60,61,62,167,194,232,260,261,262,330,331,332,380,381,382,383,385,386,394,395,
+               431,439,495,496,512,513,7237}
+    writes = re.compile(r'\b(?:set_colony_type|check_planet_employment|assign_leader|'
+                        r'unassign_leader|add_building|add_district)\s*=')
+    mentions = Counter()
+    for path in folder.rglob('sihai*.txt'):
+        body = source(path)
+        if match := writes.search(body):
+            raise ValueError('Local execution belongs to the engine: '+path.name+' '+match[0])
+        mentions.update(int(n) for n in re.findall(r'\bsihaiwater\.(\d+)\b',body) if int(n) in retired)
+    if mentions != Counter(retired):
+        raise ValueError('Review missing legacy events or renewed dispatch: '+repr(mentions))
+    print('Checked',len(retired),'retired callbacks and local execution boundary.')
+
+
 def check_scopes(mod, docs, base, profile=None, collection=None):
+    check_delegation(mod)
+    if collection:
+        check_delegation(collection)
     external=dpe_receivers(profile,mod) if profile else {}
     common=mod/'common'
     triggers,_=metadata(docs/'triggers.log')
@@ -1046,7 +1161,7 @@ def check_scopes(mod, docs, base, profile=None, collection=None):
         if events['sihaiwater.'+str(n)][0]!='country':
             raise ValueError('Plan must run on a country: '+str(n))
     if events['sihaiwater.7237'][0]!='planet':
-        raise ValueError('Employment recheck needs the original planet')
+        raise ValueError('Legacy employment cleanup needs the original planet')
     # Queued 0.80.14 (7c6bed5) calls retain their original scopes.
     # sihai_strategy.txt:144 dispatches .167 on a planet with FROM = ROOT.
     # sihai_envoy.txt: random_envoy -> envoy_location_country -> ROOT
@@ -1126,6 +1241,20 @@ def check_scopes(mod, docs, base, profile=None, collection=None):
             written.add(('country',flag))
         print('Checked preset country flag sources. Actual spawning is unverified.')
     optional = set()
+    # Both monthly snapshots have consumers only in the private Mac trial.
+    if (common/'on_actions/sihai_muster220.txt').is_file():
+        native = DEFAULT.parents[1]/'native'
+        reader = read(native/'mac_country_batch.hpp')
+        decision = read(native/'natural_ship.inc')
+        snapshots = {('country','sh220_base'), ('country','sh220_funded')}
+        if (not (mod/'events/sihai_observe158.txt').is_file()
+                or 'name == "sh220_base") flags.baseline = true;' not in reader
+                or 'name == "sh220_funded") flags.funded = true;' not in reader
+                or '!flags.push && !flags.baseline' not in decision
+                or 'flags.funded && flags.shipBid && flags.committed && flags.mandateWindow' not in decision
+                or not snapshots <= written):
+            raise ValueError('Missing private demand consumer or isolated script snapshot')
+        used_flags.update(snapshots)
     if 'sh166_uncertain' in defs and 'sh166_report' in defs:
         writers = watch_interfaces(mod, collection)
         if 'sihaioperation92.1' not in events:
@@ -1137,6 +1266,7 @@ def check_scopes(mod, docs, base, profile=None, collection=None):
           len(dynamic),'unresolved templates')
     absent=used_flags-written
     allowed=legacy_flag_reads(mod,absent,defs,readers) | optional
+    allowed |= prior_domestic_reads(mod,absent-allowed,readers)
     # Core reads these only when the separately packaged Stellar adapter
     # has installed a short-lived country marker. Verify its real writers.
     if not (mod/'events/sihai_stellar79.txt').exists():
@@ -1442,6 +1572,25 @@ def check_scopes(mod, docs, base, profile=None, collection=None):
                 walk(conditions_only,('country',),('country',),{},key,key)
         if targets:
             raise ValueError('Missing quantity formulas '+str(sorted(targets)))
+        # Stock hulls contain anonymous slot lists outside the assignment
+        # grammar. Parse only the fraction of each recruitable light class.
+        from prepare_hull138 import HULLS, MOBILIZE
+        from prepare_dpe46 import block as naval_block
+        from observe_demand155 import mobilize_sites
+        if mobilize_sites(collection):
+            for leaf,(_,sizes) in HULLS.items():
+                for hull in sorted(sizes.keys() & MOBILIZE.keys()):
+                    def fraction(data):
+                        ship = naval_block(data,hull)
+                        return naval_block(naval_block(ship,'ai_ship_data'),'fraction')
+                    (_,body,_), = statements(folder/'ship_sizes',leaf,extract=fraction)
+                    candidates = [v for k,v,_ in body if k=='modifier' and any(selected(v,'sh149_commit'))]
+                    if len(candidates)!=1:
+                        raise ValueError('Missing mobilization demand for '+hull)
+                    checks = [item for item in candidates[0] if item[0]!='factor']
+                    check_role(checks,'condition')
+                    walk(checks,('country',),('country',),{},hull,'fraction')
+            print('Checked mobilization in',len(MOBILIZE),'recruitable hull fractions.')
         if obs:
             # All diagnostic call sites are country conditions in the
             # real budget, hull mix, or absolute minimum. No events should
@@ -1487,6 +1636,14 @@ def observer_sources(core, player, observer, dest):
         'events/sihai_observe160.txt','common/on_actions/sihai_observe160.txt',
     }
     from observe_birth163 import sources as birth_sources
+    muster = 'common/on_actions/sihai_muster220.txt'
+    if (player/muster).exists() or 'sihaiwater.22000' in source(player/'events/sihai_start.txt'):
+        raise ValueError('Private ship trial in the player collection')
+    if 'sihaiwater.22000' in source(observer/'events/sihai_start.txt'):
+        required.add(muster)
+        if (re.sub(r'\s+', '', source(observer/muster)) !=
+                'on_monthly_pulse_country={events={sihaiwater.22001}}'):
+            raise ValueError('Review the private first-year fleet snapshot')
     warning = 'common/scripted_effects/sihai_warning166.txt'
     if (core/warning).is_file() and 'sh166_uncertain' in source(core/warning):
         receiver = 'events/sihaiobserve166.txt'

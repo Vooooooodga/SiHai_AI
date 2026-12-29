@@ -110,7 +110,6 @@ sh_dev_begin = {
         set_timed_country_flag = { flag = sh_dev_live days = 570 }
         set_timed_country_flag = { flag = sh_dev_$PRODUCT$ days = 570 }
     }
-    planet_event = { id = sihaiwater.232 days = 540 scopes = { from = root } }
     log = "SIHAI DEVELOPMENT $PRODUCT$ start"
 }
 # Employment is sampled immediately AFTER the confirmed switch.

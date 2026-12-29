@@ -61,6 +61,78 @@ def guard_starting_city(game, entries):
     entries[key] = staged.replace(event, updated, 1).encode('utf-8')
 
 
+def guard_floating_parts(game, entries):
+    """A project and delayed event can outlive the originating divination."""
+    from prepare_eed80 import event_spans
+    rel = 'events/overlord_enclaves_events.txt'
+    if any(k.lower().endswith('/'+rel) for k in entries):
+        print('Skip floating parts guard: another provider')
+        return
+    original = read(game, rel)
+    target = 'event_target:floating_parts_situation'
+    # Never replace an event independently provided under a different path.
+    ids = {'enclave.5130', 'enclave.5136'}
+    for key, data in entries.items():
+        if '/events/' not in key or not key.endswith('.txt') or b'enclave.513' not in data:
+            continue
+        if any(name in ids for name, *_ in event_spans(data.decode('utf-8-sig'))):
+            print('Skip floating parts guard: alternate event provider')
+            return
+    events = list(event_spans(original))
+    found = [item for item in events if item[0] in ids]
+    need(len(found) == 2 and {name for name, *_ in found} == ids and
+         original.count('save_event_target_as = floating_parts_situation') == 1,
+         'Review floating parts event chain')
+    progress = re.compile(r'(?m)^(\t\t)' + re.escape(target) +
+                          r' = \{\n\t\t\tadd_situation_progress = 6\n\t\t\}$')
+    edited = original
+    for name, kind, start, end in reversed(found):
+        event = original[start:end]
+        link = 'FLOATING_PARTS_PROJECT_00' if name == 'enclave.5130' else 'id = enclave.5140'
+        match = progress.search(event)
+        need(kind == 'country_event' and event.count(target) == 1 and match
+             and event.index('option = {') < match.start() < event.index(link),
+             'Review floating parts progress in '+name)
+        # The option, rewards, project and later events must still run.
+        guarded = ('\t\tif = {\n\t\t\tlimit = { exists = '+target+' }\n'
+                   + '\n'.join('\t'+line for line in match[0].splitlines()) + '\n\t\t}')
+        edited = edited[:start+match.start()] + guarded + edited[start+match.end():]
+    need(edited.count('exists = '+target) == 2 and
+         [e[:2] for e in event_spans(edited)] == [e[:2] for e in events],
+         'Review guarded divination options')
+    entries['mod/sihai_local80/'+rel] = edited.encode('utf-8')
+
+
+def guard_wenkwort(game, entries):
+    """Do not add a research deposit over an existing mining site."""
+    from prepare_eed80 import event_spans
+    rel = 'events/federations_events_3.txt'
+    for key, data in entries.items():
+        if key.lower().endswith('/'+rel) or (
+            '/events/' in key and key.endswith('.txt') and b'federations3.135' in data
+            and any(name == 'federations3.135' for name, *_ in event_spans(data.decode('utf-8-sig')))
+        ):
+            print('Skip Wenkwort guard: another provider')
+            return
+    source = read(game, rel)
+    events = list(event_spans(source))
+    targets = [source[i:j] for name, kind, i, j in events
+               if name == 'federations3.135' and kind == 'ship_event']
+    deposit = '\t\t\tadd_deposit = d_society_4'
+    need(len(targets) == 1 and targets[0].count(deposit) == 1 and
+         'event_target:wenkwort_rellrait = {\n'+deposit+'\n\t\t\tadd_modifier = {' in targets[0]
+         and 'pm_wenkwort_zen' in targets[0], 'Review Wenkwort project reward')
+    # Keep the mineral deposit, station and permanent modifier. No free
+    # replacement resources when the original command would have failed.
+    guarded = ('\t\t\tif = {\n\t\t\t\tlimit = { NOT = { has_deposit_for = shipclass_mining_station } }\n'
+               + '\t'+deposit + '\n\t\t\t}')
+    edited = source.replace(targets[0], targets[0].replace(deposit, guarded), 1)
+    need(edited.replace(guarded,deposit,1) == source and
+         [e[:2] for e in event_spans(edited)] == [e[:2] for e in events],
+         'Review Wenkwort event structure')
+    entries['mod/sihai_local80/'+rel] = edited.encode('utf-8')
+
+
 def guard_mercenary_end(game, entries):
     # Apply only to the stock event. Do not displace a Workshop fix.
     rel='events/marauder_events.txt'
@@ -384,6 +456,8 @@ country_event = {
         guard_starting_city(game,entries)
         guard_mercenary_end(game,entries)
         guard_focus_owner(game,entries)
+        guard_floating_parts(game,entries)
+        guard_wenkwort(game,entries)
     from prepare_operations92 import prepare as operation_receipts
     operation_receipts(game,entries,order)
     from prepare_inquiry95 import prepare as inquiry_priority

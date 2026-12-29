@@ -19,7 +19,7 @@ sh_ore28_start = {
     }
     if = {
         limit = { owner = { always = no } has_designation = col_city is_capital = no num_districts = { type = district_mining value > 0 } }
-        set_colony_type = col_mining
+
         if = {
             limit = { has_designation = col_mining }
             set_timed_carrier_flag = { flag = sh_ore28_switched@root days = 570 }
@@ -28,7 +28,7 @@ sh_ore28_start = {
     }
     else_if = {
         limit = { owner = { always = no } sh_ore28_capital = yes }
-        set_colony_type = col_capital_extraction
+
         if = {
             limit = { has_designation = col_capital_extraction }
             set_timed_carrier_flag = { flag = sh_ore28_switched@root days = 570 }
@@ -80,10 +80,6 @@ sh_ore28_start = {
         else = {
             log = "SIHAI EXTRACTION designation only \\[Root.GetName] / \\[This.GetName]"
         }
-        planet_event = { id = sihaiwater.332 days = 180 scopes = { from = root } }
-        # Separate check near the end of the project. The original action
-        # lock lasts 320 days. One late reading only for a pending queue.
-        planet_event = { id = sihaiwater.431 days = 504 scopes = { from = root } }
     }
     else = {
         sh_dev_clear_site = { WHO = root }
@@ -97,7 +93,7 @@ sh_ore28_choose = {
     # project search first. It still falls back to filling vacancies.
     if = {
         limit = {
-            OR = { has_country_flag = sh_d35_switch_minerals has_country_flag = sh_ore55_now }
+            has_country_flag = sh_d35_switch_minerals
             has_country_flag = sh_make_minerals
             sh_ore28_funds = yes
             any_owned_colony = {
@@ -322,7 +318,7 @@ sh_ore28_result = {
                         sh_urgent_front = no
                     }
                 }
-                set_colony_type = col_city
+
                 if = {
                     limit = { has_designation = col_city }
                     from = { sh_strategy_spend = yes }
@@ -402,7 +398,7 @@ sh_ore28_reconsider = {
                 }
             }
         }
-        set_colony_type = col_capital
+
         if = {
             limit = { has_designation = col_capital }
             from = { sh_strategy_spend = yes }

@@ -394,6 +394,61 @@ def planning_layout(g, daily, evaluate, handoff):
     return dict(countryPool=pool, flagNames=names)
 
 
+def demand_layout(g, evaluate):
+    """Check the strategy producer, consumer and later order adjustment together."""
+    ai = "10CCountryAI"
+    refresh = g.method(ai, 16)
+    rebuild = one((f for f in set(g.edges(refresh)) if g.edges(refresh).count(f) == 2
+                   and g.word(f+3352) == 0x52800121), "ship demand refresh")
+    # There are three owner bands. The ordinary design uses the raw ship
+    # size ID. This build registers positive deficits in list 9, detail 0.
+    def verify(f, parts, reason):
+        need(all(g.word(f+i) == w for i, w in parts), reason)
+    verify(rebuild, (
+        (172, 0xb940f6a8), (204, 0xf94076a9), (228, 0xb900f6bf),
+        (244, 0xb9404d00), (248, 0x0b00040c), (1420, 0xf9400115),
+        (1444, 0xb980b6a8), (1452, 0xf94056ba), (2340, 0xb9400b3c),
+        (2308, 0xb8696908), (2312, 0x4b080368), (2320, 0xb8296948),
+        (3328, 0xb8757904), (3332, 0x7100049f), (3336, 0x54ffff6b),
+        (3344, 0xf9400908), (3352, 0x52800121), (3356, 0xaa1503e2),
+        (3360, 0x52800003), (3364, 0x52800025), (3368, 0x52802ca6),
+        (3372, 0xd63f0100)), "positive list-9 ship deficit producer")
+    verify(evaluate, (
+        (372, 0xf940011a), (376, 0xb9804f54), (600, 0xb980b748),
+        (628, 0xf9405759), (920, 0xf9400338), (928, 0xf9400780),
+        (936, 0xf9400008), (960, 0xf9005260), (968, 0x54fffe0b),
+        (1112, 0xeb18011f), (1116, 0x54fff961)), "ordinary demand query and zero skip")
+    def registry(f, at):
+        address = f + at
+        page, low = g.word(address), g.word(address+4)
+        need(page & 0x9f00001f == 0x90000008 and low & 0xffc003ff == 0x91000108,
+             "ship size registry reference")
+        pages = (page >> 3 & 0x1ffffc) | (page >> 29 & 3)
+        if pages & 0x100000:
+            pages -= 0x200000
+        return (address & ~4095) + pages * 4096 + (low >> 10 & 4095)
+    sizes = registry(evaluate, 364)
+    key = g.method("9CShipSize", 5)
+    need(sizes == registry(rebuild, 232) == registry(rebuild, 1412) == registry(key, 116)
+         and sizes in g.scan(evaluate)[1] & g.scan(rebuild)[1], "shared ship sizes")
+    verify(key, ((40, 0xaa0003f6), (1400, 0x910042d7), (1416, 0x39c09ec8),
+                 (1420, 0xf9400ac9), (1428, 0x9a97b139), (1468, 0xf100581f)),
+           "size short key")
+    # A successful post still sends the game's own -1 command. With no
+    # corresponding positive row the updater returns without allocating
+    # a negative one. Never write a synthetic row or a second adjustment.
+    verify(g.method("21CAIAddStrategyCommand", 10), (
+        (80, 0x29438801), (84, 0x29449003), (92, 0xf9400927), (100, 0x52800005),
+        (104, 0x52802ca6), (108, 0xd61f00e0)), "strategy adjustment dispatch")
+    verify(g.method(ai, 2), (
+        (52, 0x36000125), (88, 0x52800308), (92, 0x9ba85028),
+        (96, 0xb9401d09), (104, 0x5400042b), (160, 0xb9400c0c),
+        (164, 0x6b13019f), (236, 0x710002bf), (240, 0x54fffa8d),
+        (256, 0x29005c15), (260, 0x29014c16)), "absent demand cannot go negative")
+    print("Verified positive ship deficits, domestic query, registry and absent-row decrement.")
+    return dict(evaluateShip=evaluate, demandReturn=evaluate+960, shipSizes=sizes)
+
+
 def domestic_ship_layout(g, calls):
     """Validate the domestic order and its separate demand adjustment together."""
     _, execute, build, make, issue, screen, handoff, evaluate, plain, normal, strategy = calls
@@ -453,6 +508,7 @@ def domestic_ship_layout(g, calls):
                 ownerCountry=order[1], validDesign=order[0], baseDesign=resolve,
                 stageAt=stage, canBuild=can_build, demand=g.method(ai, 5),
                 ordinaryFactory=plain, postShip=issue,
+                **demand_layout(g, evaluate),
                 **planning_layout(g, daily, evaluate, handoff))
 
 
@@ -499,10 +555,11 @@ def mac_trial_layout(g, path, result):
 
         # This signature belongs to the validated Mac build only. Keep it
         # with the generated private build input, never in a player package.
-        entry = fields["postShip"]
-        need(entry in g.entries, "ordinary ship decision boundary")
-        signature = ", ".join(str(octet) for octet in g.image[g.base+entry:g.base+entry+12])
-        out.write("inline constexpr std::uint8_t shipSignature[12] = {" + signature + "};\n")
+        for name in ("evaluateShip", "demand"):
+            entry = fields[name]
+            need(entry in g.entries, "ordinary ship decision boundary")
+            signature = ", ".join(str(octet) for octet in g.image[g.base+entry:g.base+entry+12])
+            out.write(f"inline constexpr std::uint8_t {name}Signature[12] = {{" + signature + "};\n")
 
 
 def main():

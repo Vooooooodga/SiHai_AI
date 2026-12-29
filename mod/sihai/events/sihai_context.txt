@@ -109,7 +109,7 @@ country_event = {
                     modifier = { factor = 1.2 is_difficulty > 0 has_country_flag = sh_frontier_fit }
                     modifier = { factor = 1.12 is_difficulty > 4 has_country_flag = sh_frontier_again }
                     modifier = { factor = 0.78 is_difficulty > 2 has_country_flag = sh_frontier_poor }
-                    modifier = { factor = 1.25 is_difficulty > 2 OR = { has_country_flag = sh_site_queue has_country_flag = sh_carry_scout } }
+                    modifier = { factor = 1.25 is_difficulty > 2 has_country_flag = sh_site_queue }
                     modifier = { factor = 0.6 is_difficulty > 2 num_rivals > 1 }
                     set_timed_country_flag = { flag = sh_scout days = 375 }
                 }
@@ -135,7 +135,7 @@ country_event = {
                     modifier = { factor = 1.2 is_difficulty > 0 has_country_flag = sh_home_fit }
                     modifier = { factor = 1.12 is_difficulty > 4 has_country_flag = sh_home_again }
                     modifier = { factor = 0.78 is_difficulty > 2 has_country_flag = sh_home_poor }
-                    modifier = { factor = 1.25 is_difficulty > 2 OR = { has_country_flag = sh_home_queue has_country_flag = sh_carry_home } }
+                    modifier = { factor = 1.25 is_difficulty > 2 has_country_flag = sh_home_queue }
                     modifier = { factor = 1.5 has_valid_civic = civic_inwards_perfection }
                     set_timed_country_flag = { flag = sh_home days = 375 }
                 }
@@ -175,6 +175,5 @@ country_event = {
         remove_country_flag = sh_carry_scout
         remove_country_flag = sh_home_opportunity
         remove_country_flag = sh_placement32
-        sh_project_window = yes
     }
 }

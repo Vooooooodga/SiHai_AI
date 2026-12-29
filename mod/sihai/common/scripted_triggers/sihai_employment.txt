@@ -226,7 +226,6 @@ sh_staff31_steel = {
     sh_processing_country = yes
     sh_steel31_need = yes
     sh_cap28_feed = yes
-    NOT = { has_country_flag = sh_process_strain }
     any_owned_colony = { exists = planet planet = { sh_staff31_foundry = yes } }
 }
 

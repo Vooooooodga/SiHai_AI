@@ -4,12 +4,12 @@ set -eu
 base="${0:A:h}"
 runs="${base:h}/SihaiAI_110_Runs"
 [[ ! -L "$runs" ]] || { print '未读取链接目录。'; exit 1; }
-trials=("$runs"/Test.????????(/Nom))
+trials=("$runs"/(Test|MTTest).????????(/Nom))
 # Original path used before separating the userdir from the Finder folder.
-if (( ! ${#trials} )); then trials=("$base"/Test.????????(/Nom)); fi
+if (( ! ${#trials} )); then trials=("$base"/(Test|MTTest).????????(/Nom)); fi
 (( ${#trials} )) || { print '尚无测试。'; exit 1; }
 trial="${1:-$trials[1]}"
-[[ ( "${trial:h}" = "$runs" || "${trial:h}" = "$base" ) && "${trial:t}" = Test.???????? && ! -L "$trial" ]] || exit 1
+[[ ( "${trial:h}" = "$runs" || "${trial:h}" = "$base" ) && "${trial:t}" = (Test|MTTest).???????? && ! -L "$trial" ]] || exit 1
 logs="$trial/user/logs"
 print -- "本轮记录 $trial"
 ended=0
@@ -27,7 +27,7 @@ else
 fi
 if [[ -e "$trial/requested-mt.txt" ]]; then
   if [[ -f "$trial/loaded-mt.txt" ]] && /usr/bin/grep -Fxq 'distance-only threads=6' "$trial/loaded-mt.txt"; then
-    print '多线程已加载，距离矩阵 6 线程。'
+    print '仅启用了距离矩阵优化，使用 6 线程。'
   else
     print '多线程加载未确认。'
     result=1
@@ -40,6 +40,22 @@ if [[ -e "$trial/requested-mt.txt" ]]; then
       result=1
     fi
   fi
+fi
+if [[ -s "$trial/plugin.log" && ! -L "$trial/plugin.log" ]]; then
+  /usr/bin/awk '
+    /MODULE opt_mac_/ {
+      if ($0 !~ /installed=1 / || $0 !~ /hooks_failed=0 /) next
+      if (/opt_mac_ai / && /bypassdist=0.*lpt=0 opinion_tlv=0 bpcache=0/) trial=1
+      sub(/^.*MODULE opt_mac_/,""); sub(/ .*/,"")
+      modules=modules " " $0
+    }
+    /READY +modules_installed=/ { split($0,a,"modules_installed="); split(a[2],b," "); count=b[1] }
+    /MAC_DISTMATRIX .*threads=/ { split($0,a,"threads="); threads=int(a[2]) }
+    END {
+      if (count) print "插件报告加载模块", count, "其中无安装错误的模块为" modules
+      if (threads) print "距离矩阵实测使用",threads,"线程。该值只描述距离计算。"
+      if (trial) print "AI 模块的四项性能优化均未启用。"
+    }' "$trial/plugin.log"
 fi
 if [[ -f "$trial/stderr" ]] && /usr/bin/grep -F 'Failed to mount ' "$trial/stderr" | /usr/bin/grep -q ' with error not found'; then
   print '发现路径挂载失败，请核对本轮 stderr。'
@@ -58,6 +74,32 @@ done
 if /usr/bin/grep -qE '\. SIHAI NATIVE RESUME [0-9.]+' "$logs/game.log"; then
   print '本次进程曾载入旧局，以下统计不作独立新局验收。不要覆盖旧档。'
   result=1
+else
+  # Compare only consecutive January 1 samples. Exclude the initial menu
+  # and setup interval. Do not estimate a missing date from a later event.
+  /usr/bin/awk '
+    /^\[[0-9:]+\].*: \[22[0-9][0-9]\.0?1\.0?1\] Log effect/ {
+      split(substr($0,2,8),t,":")
+      stamp=t[1]*3600+t[2]*60+t[3]
+      sub(/^.*: \[22/,"22")
+      year=substr($0,1,4)+0
+      if (year<last) rollback=1
+      if (year<2201 || year==last) next
+      if (last && year==last+1) {
+        delta=(stamp-thenStamp+86400)%86400
+        i=int((last-2201)/10)
+        amount[i]+=delta; samples[i]++
+      }
+      last=year; thenStamp=stamp
+    }
+    END {
+      if (rollback || last<2202) exit
+      for (i=0;i<10;i++) if (samples[i]) {
+        first=2201+10*i
+        end=(last<first+10?last:first+10)
+        printf "%d 至 %d 年初，%d 个完整年份平均每年 %.1f 秒，含暂停和后台负载。\n",first,end,samples[i],amount[i]/samples[i]
+      }
+    }' "$logs/game.log"
 fi
 # Some engine messages are concatenated without a line break. Count headers
 # separately from nonempty lines. Do not hide a mixed line as a path warning.
@@ -750,7 +792,7 @@ END {
     printf "舰材组合改变或缺少原记录，停止旧动员 %d 次。\n",note132["material203"]
   if (note132["final166"])
     printf "到期前复查 %d 次，库存仍不足 %d，通过复核 %d，其他条件不满足 %d。通过复核不能证明已下单。\n",note132["final166"],note132["short166"],note132["promote166"],note132["final166"]-note132["short166"]-note132["promote166"]
-  if (edition=="1.1.0 RC28" || edition=="1.1.0 RC29" || edition=="1.1.0 RC30" || edition=="1.1.0 RC31") {
+  if (edition=="1.1.0 RC28" || edition=="1.1.0 RC29" || edition=="1.1.0 RC30" || edition=="1.1.0 RC31" || edition=="1.1.0 RC32") {
     if (note132["annualBlocked166"])
       printf "年度评议有备战理由，但未通过冷却、财政、计划或船坞条件 %d 次。\n",note132["annualBlocked166"]
     if (note132["defer166"] || note132["wait166"])
@@ -793,7 +835,7 @@ END {
       printf "缺报调查结案两天后，因仍无军情而暂停对同一目标的舰力调查 %d 对次。同日同方向只计一次，不含已暂停者，不能据此统计全部调查失败。\n",note132["DRY"]
     printf "和平期记录　观察 %d，同一目标发起调查 %d，预警 %d，储备 %d，动员 %d，结束 %d。储备与动员的预算日志各 %d、%d 行，不能当作订单。\n", note132["WATCH"],note132["PROBE"],note132["ALERT"],note132["SAVE"],note132["PUSH"],note132["END"],note132["saveRead"],note132["pushRead"]
   }
-  if (edition=="1.1.0 RC26" || edition=="1.1.0 RC27" || edition=="1.1.0 RC28" || edition=="1.1.0 RC29" || edition=="1.1.0 RC30" || edition=="1.1.0 RC31") {
+  if (edition=="1.1.0 RC26" || edition=="1.1.0 RC27" || edition=="1.1.0 RC28" || edition=="1.1.0 RC29" || edition=="1.1.0 RC30" || edition=="1.1.0 RC31" || edition=="1.1.0 RC32") {
     split("平民 学员 少尉 上尉 准将 上将 元帅",levels," ")
     ranks=commodore+admiral+grandAdmiral
     if (ranks>1 || (commodore && observedLevel!=4) || (admiral && observedLevel!=5) ||

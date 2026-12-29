@@ -20,7 +20,6 @@ LITERAL = {
     'technology': ('has_technology','has_tech_option','is_researching_technology','last_increased_tech'),
     'espionage_operation_types': ('has_espionage_type',),
     'ethics': ('has_ethic',),
-    'leader_tiers': ('is_leader_tier',),
     'megastructures': ('is_megastructure_type',),
     'planet_classes': ('is_planet_class',),
     'starbase_modules': ('has_starbase_module','is_starbase_building_module'),
@@ -56,21 +55,15 @@ ENTRY = {
     'on_join_federation': (400, 'country'),
     'on_leave_federation': (400, 'country'),
     'on_agreement_change_accepted': (138, 'agreement'),
-    'on_district_queued': (60, 'carrier'),
-    'on_building_queued': (61, 'carrier'),
-    'on_district_unqueued': (394, 'carrier'),
-    'on_district_complete': (395, 'carrier'),
     'on_tech_increased': (392, 'country'),
     'on_policy_changed': (170, 'country'),
     'on_spynetwork_formed': (17, 'country'),
     'on_operation_finished': (12, 'espionage_operation'),
     'on_operation_cancelled': (13, 'espionage_operation'),
     'on_new_country_selected': (389, 'country'),
-    'on_yearly_pulse_country': (380, 'country'),
-    'on_leader_hired': (381, 'leader'),
-    'on_ship_built': (382, 'ship'),
+    'on_yearly_pulse_country': (429, 'country'),
+    'on_ship_built': (438, 'ship'),
     'on_system_survey': (384, 'country'),
-    'on_leader_unassigned': (385, 'leader'),
     'on_building_starbase_outpost': (243, 'ship'),
     'on_colonization_started': (350, 'planet'),
     'on_colonized': (351, 'carrier'),
@@ -562,7 +555,8 @@ def check_inquiry(events, effects, triggers):
     offer=effects['sh_pledge28_offer']
     for n in (3,6):
         expect('sh_consider_supply = yes if = { limit = { NOT = { has_country_flag = sh_inquiry28_pause } } sh_inquiry28_external = yes }' in events[n], 'Supply pause lost')
-    expect('sh_inquiry28_screen = yes } if = { limit = { NOT = { has_country_flag = sh_inquiry28_pause } } sh_inquiry28_compare = yes }' in effects['sh_consider_supply'], 'Shortfall before comparison')
+    expect(effects['sh_consider_supply'] == 'if = { limit = { sh_028_active = yes is_difficulty > 2 } '
+           'sh_inquiry28_screen = yes }', 'National shortage review must not inspect or wait for local jobs')
     expect('sh_consider = yes if = { limit = { has_country_flag = sh_commit } sh_open_partnership = yes sh_strategy_spend = yes }' in effects['sh_update_action'], 'Commit before scheduling and spending')
     stance=triggers['sh_cooperate']
     monthly=events[6]
@@ -749,39 +743,15 @@ def check_inquiry(events, effects, triggers):
     expect(has(effects['sh_inquiry28_screen'],'export_resource_stockpile_to_variable',
                'trigger = resource_income_compare','sh_inquiry28_liquid = yes',
                'clear_variable = sh_inquiry28_stock','clear_variable = sh_inquiry28_flow')
-           and has(triggers['sh_inquiry28_local'],'has_country_flag = sh_mine134_recovering',
-                   'sh_mode30_supply = yes','sh_due46 = { GOOD = minerals MONTHS = 6 }',
-                   'sh_mine134_same = yes','num_assigned_jobs = { job = miner value > 0 }',
-                   'planet_resource_compare = { resource = minerals type = balance value > 0 }')
            and 'sh_inquiry28_end = yes' in effects['sh_reopen'],
-           'Review home evaluation')
-    begin,review=effects['sh_mine134_begin'],effects['sh_mine134_review']
-    expect('sh_ore28_case' not in triggers['sh_inquiry28_local']
-           and 'sh_mine134_begin = yes' in effects['sh_watch_shortfall']
-           and delays(effects['sh_watch_shortfall'],330)==[64]
-           and duration(begin,'sh_mine134_rest') > duration(begin,'sh_mine134_other@root')
-           == duration(begin,'sh_mine134_home@root') > 64+duration(review,'sh_mine134_recovering')
-           and 'sh_mine134_review = yes' in events[330]
-           and has(begin, 'ordered_owned_colony = {','sh_mine134_site = yes','position = 0',
-                   'order_by = value:count_owned_pop_job_type|JOB_TYPE|miner|',
-                   'free_jobs_of_type = { job = miner include_deprioritized_jobs = no value >= 50 }')
-           and has(review,'sh_mine134_same = yes','which = sh_mine134_workers value >= prev.sh_mine134_employed',
-                   'which = sh_mine134_local value >= prev.sh_mine134_balance','which = sh_mine134_after value <= sh_mine134_flow',
-                   'sh_mine134_clear = yes','sh_mine134_close = yes')
-           and has(effects['sh_inquiry28_compare'],'sh_mine134_recheck = yes',
-                   'remove_country_flag = sh_mine134_recovering',
-                   'which = sh_mine134_after value > sh_mine134_flow',
-                   'flag = sh_inquiry28_pause days = 28','sh_mine134_close = yes')
-           and has(effects['sh_mine134_recheck'],'sh_inquiry28_local = yes','sh_mine134_same = yes',
-                   'sh_mine134_read = yes','which = sh_mine134_workers value < prev.sh_mine134_employed',
-                   'which = sh_mine134_local value < prev.sh_mine134_balance',
-                   'variable = sh_mine134_after','sh_mine134_clear = yes')
-           and has(effects['sh_review_quote'],'is_variable_set = sh_mine134_workers',
-                   'NOR = { has_country_flag = sh_mine134_due has_country_flag = sh_mine134_recovering }',
-                   'sh_mine134_close = yes')
-           and not re.search(r'\b(?:add_resource|set_colony_type|check_planet_employment|random_\w+) =',
-                             begin+review+effects['sh_mine134_recheck']),
-           'Review local mineral evidence, expiry or ownership')
+           'Review national mineral balance and inquiry cleanup')
+    expect('sh_mine134_begin' not in effects and 'sh_mine134_review' not in effects
+           and 'sh_inquiry28_compare' not in effects and 'sh_inquiry28_local' not in triggers
+           and 'sh_mine134_close = yes' in effects['sh_review_quote']
+           and 'sh_ore28_watch' not in effects['sh_watch_shortfall'] and delays(effects['sh_watch_shortfall'],166)==[65]
+           and all('sh_mine134_close = yes remove_country_flag = sh_ore55_now '
+                   'remove_country_flag = sh_ore55_deferred remove_country_flag = sh_ore28_watch' in events[n]
+                   for n in (330,331)), 'Retire mining callbacks without opening a new site review')
     print('Mineral reply declarations: explicit AI commitments, one +12 retry, source deadline',remaining,
           'days left, delayed reviews',waits)
 
@@ -823,12 +793,12 @@ def check_decision_evidence(base, docs, links, events, effects, triggers):
            'Review production window and cleanup')
     # Leave scientist assignments to the game. Keep survey
     # intelligence, but never enqueue, assign or score an inherited crew.
-    expect('limit = { always = no' in effects['sh_chart28_queue']
-           and 'always = no' in triggers['sh_chart28_window']
-           and 'remove_country_flag = sh_chart28_pending if = { limit = { sh_chart28_window = yes' in events[383]
-           and 'always = no has_country_flag = sh_chart28_observe fromfrom' in events[384]
-           and 'remove_country_flag = sh_chart28_observe if = { limit = { always = no' in events[386]
-           and 'sh_chart28_mine = yes' in events[384], 'Review science crew restrictions')
+    expect(not any(key in effects for key in ('sh_chart28_queue','sh_chart28_assign','sh_chart28_choose'))
+           and not any(key in triggers for key in ('sh_chart28_window','sh_chart28_pair','sh_chart28_staff'))
+           and not any(re.fullmatch(r'sihaiwater\.38[0-356]', name) for _,name in links)
+           and 'sh_chart28_mine = yes' in events[384]
+           and 'sh_chart28_witness = yes' in effects['sh_chart28_reconsider'],
+           'Review native science staffing and independent survey evidence')
     # Sampling, scoring and an already queued second observation each need
     # their own owner check. Keep the cleanup path available after upgrades.
     expect('always = no has_country_flag = sh_course48_term sh_gap32_ready = yes' in events[7101]
@@ -1321,23 +1291,34 @@ def check_reports(base, local, events, links, ids, docs):
     expect('immediate = { if = { limit = { is_gestalt = no }' in bodies[166]
            and bodies[166].count('sh_supplier_choice = yes') == 2,
            'Keep both supplier choices restricted to non-gestalts')
-    # Never score construction. Preserve cleanup of queued callbacks.
+    # Construction belongs to the local economic AI. Preserve only cleanup
+    # of old pending events, not subscriptions to new construction orders.
+    retired = {44,45,46,47,60,61,62,167,194,232,260,261,262,330,331,332,394,395,431,439,495,496,512,513,7237}
+    forbidden_hooks = {'on_'+who+'_'+step for who in ('district','building')
+                       for step in ('queued','unqueued','complete')}
+    expect(not any(hook in forbidden_hooks or event in {'sihaiwater.'+str(n) for n in retired}
+                   for hook,event in links), 'A new construction listener is active')
+    for n in sorted(retired):
+        ref = r'\bsihaiwater\.'+str(n)+r'\b'
+        expect(len(re.findall(ref, events)) == 1 and not any(re.search(ref,v) for v in effects.values()),
+               'Retired site callback rescheduled: '+str(n))
+    expect(not any(key in bodies[6]+bodies[166]+bodies[168] for key in
+                   ('sh_project_window = yes','sh_input38_vacancy = yes','sh_staff28_civil = yes','sh_sector_choice = yes')),
+           'National shortage review delegated a local job or site')
     expect(all(triggers[t].startswith('always = no sh_project_safe = yes')
                for t in ('sh_project_open','sh_project_pending'))
-           and all('sh_project_pending = yes' in bodies[n] for n in (44,45))
-           and all('sh_project_open = yes' in bodies[n] for n in (40,41,42,43,261))
-           and 'always = no' in bodies[260]
-           and 'always = yes } sh_drop_project = yes if = { limit = { has_country_flag = sh_dev_live } sh_dev_stop = yes }' in bodies[6]
-           and 'sh_dev_live always = no' in triggers['sh_dev_same']
-           and 'is_nomadic = no always = no' in effects['sh_dev_district']
-           and '} sh_dev_clear_site = { WHO = from } from = { sh_dev_stop = yes }' in bodies[232],
+           and all('sh_drop_project = yes' in bodies[n] for n in (44,45))
+           and all('sh_project_open = yes' in bodies[n] for n in (40,41,42,43))
+           and 'sh_cap28_close = yes' in bodies[261]
+           and 'sh_drop_project = yes' in bodies[6] and 'sh_dev_stop = yes' in bodies[6]
+           and all('sh_dev_clear_site = { WHO = from } from = { sh_dev_stop = yes }' in bodies[n]
+                   for n in (167,194,232,332,431,439)),
            'Review construction handoff and old project cleanup')
-    for n,guard,cleanup in [(495,'sh_jobs60_same',None),(496,'sh_jobs60_same','clear_variable = sh_jobs42_base'),
-                            (513,'sh_jobs66_stable','remove_planet_flag = sh_jobs47_pending'),
-                            (7237,'sh_jobs66_stable','remove_planet_flag = sh_jobs72_window')]:
-        marker='from = { always = no } '+guard+' = yes'
-        expect(marker in bodies[n] and (not cleanup or cleanup in bodies[n].split(marker,1)[1]),
-               'Review employment handoff at '+str(n))
+    for n,cleanup in [(495,'clear_variable = sh_jobs42_base'),(496,'clear_variable = sh_jobs42_base'),
+                      (512,'remove_planet_flag = sh_jobs60_due@root'),
+                      (513,'remove_planet_flag = sh_jobs47_pending'),(7237,'remove_planet_flag = sh_jobs72_window')]:
+        expect(cleanup in bodies[n] and 'num_assigned_jobs' not in bodies[n],
+               'Review employment cleanup at '+str(n))
     # Keep diplomatic stance and supplier decisions independent of economic control.
 
     for key in ('sh_staff28_room','sh_ore28_case','sh_ore28_funds','sh_sup_opportunity',
@@ -1613,7 +1594,7 @@ def check_reports(base, local, events, links, ids, docs):
            'exists = fleet fleet = { is_ship_class = shipclass_science_ship is_owned_by = root is_controlled_by = root is_leased = no',
            'from = { is_scope_type = galactic_object exists = solar_system } fromfrom = {',
            'is_leased = no exists = solar_system solar_system = { is_same_value = from.solar_system }', 'is_in_sensor_range_of_country = root',
-           'fromfrom = { fleet = { sh_chart28_pair = yes } }')
+           'is_surveyed = { who = root status = yes }', 'flag = sh_chart28_mine@root days = 510')
     # Own priorities cannot be selected by a foreign reply. The same
     # national-interest filter applies to all cooperative stance changes.
     pieces(bodies[125],'sh_course48_stage = yes','sh_mode30_muster = yes has_country_flag = sh_w30_muster','sh_rally48_try = yes')
@@ -1657,8 +1638,7 @@ def check_reports(base, local, events, links, ids, docs):
     pieces(effects['sh_task290_review'],'sh_task290_crisis = yes','sh_risk46 = { MONTHS = 6 }',
            'sh_task290_warning days = 45','remove_country_flag = sh_task290_warning')
     pieces(effects['sh_schedule_return_review'],'sh_late_existing28@from','id = sihaiwater.192 days = 260','id = sihaiwater.191 days = 260')
-    pieces(effects['sh_staff31_apply'],'sh_jobs47_pending days = 105','id = sihaiwater.513 days = 90')
-    expect(effects['sh_staff28_evaluate'].index('sh_staff29_hold days = 110') < effects['sh_staff28_evaluate'].index('check_planet_employment = yes'),'Reserve before employment review')
+    expect('check_planet_employment' not in effects['sh_staff28_evaluate'], 'Retired workforce command was restored')
     pieces(effects['sh_rally48_send'],'sh_rally50_pending days = 100','sh_rally50_backoff days = 1080')
     pieces(bodies[522],'sh_rally50_capital@root','remove_country_flag = sh_rally50_backoff')
     # One authoritative mode. The plan and the observed receipt may
@@ -1689,6 +1669,11 @@ def check_reports(base, local, events, links, ids, docs):
            'sh_mode30_enter = { CODE = 6 } log = } '
            'else_if = { limit = { is_at_war = yes } sh_mode30_enter = { CODE = 5 }')
     pieces(effects['sh_mode30_enter'],'set_variable = { which = sh_mode30 value = $CODE$ } remove_country_flag = sh_mode30_calm')
+    pieces(effects['sh_mode30_tick'],
+           'set_timed_country_flag = { flag = sh_mode30_low days = 45 } } '
+           'else = { if = { limit = { NAND = { has_country_flag = sh_mode30_valid '
+           'check_variable = { which = sh_mode30 value = 3 } } } '
+           'remove_country_flag = sh_mode30_low } remove_country_flag = sh_mode30_sustained }')
     entry = effects['sh_mode30_enter']
     pieces(entry, 'is_at_war = no has_country_flag = sh_mode30_rebuild sh_risk46 = { MONTHS = 2 }',
                   'flag = sh118_stabilize days = 90')
@@ -2071,7 +2056,12 @@ def check_reports(base, local, events, links, ids, docs):
     # A live reservation can resume after a pause. Execution cannot.
     expect(triggers['sh_w81_authorized'] == valid + muster.replace('sh_peace39_clear = yes','NOT = { has_country_flag = sh_w30_hold }'),
            'A war receipt needs the active, unpaused commitment even after war entry')
-    pieces(bodies[499],'sh_w30_ship sh_mode30_muster = yes } remove_country_flag = sh_w30_ship if = { limit = { sh_w81_authorized = yes }')
+    pieces(triggers['sh_arm43_funds'], 'used_naval_capacity_percent < 0.8')
+    pieces(bodies[499],'sh_w30_ship sh_mode30_muster = yes used_naval_capacity_percent >= 0.8 } '
+           'remove_country_flag = sh_w30_ship if = { limit = { sh_w81_authorized = yes }',
+           'has_country_flag = sh_arm43_ready used_naval_capacity_percent >= 0.8 } remove_country_flag = sh_arm43_ready')
+    pieces(effects['sh_mode30_tick'], 'has_country_flag = sh_w30_ship used_naval_capacity_percent >= 0.8 } '
+           'remove_country_flag = sh_w30_ship')
     pieces(effects['sh_w30_bind'],'sh_w81_authorized = yes','remove_country_flag = sh_w81_pending')
     pieces(effects['sh_w98_commit'],'flag = sh_w81_pending days = 400')
     pieces(effects['sh_mode30_tick'],'has_country_flag = sh_w81_pending NOT = { has_country_flag = sh_w30_window } } sh_w30_cancel = yes')
@@ -2127,7 +2117,7 @@ def check_reports(base, local, events, links, ids, docs):
            'NOT = { any_owned_fleet = { is_ship_class = shipclass_military is_controlled_by = prev is_in_combat = yes } }',
            'sh_war37_review days = 90 } run_ai_strategic_war_data = yes')
     expect(state_text.count('run_ai_strategic_war_data = yes') == 2,'War review outside the two guarded paths')
-    pieces(bodies[6],'always = no sh_chain37_active = yes } sh_input38_review = yes','has_country_flag = sh_input38_retry } remove_country_flag = sh_input38_retry','sh_staff28_room = yes sh_free = yes } sh_input38_vacancy = yes')
+    pieces(bodies[6],'has_country_flag = sh_input38_retry } remove_country_flag = sh_input38_retry','is_variable_set = sh_input38_stock } sh_input38_clear = yes')
     pieces(effects['sh_input38_account'],'trigger = resource_stockpile_compare','trigger = resource_income_compare',
            'sh_staff28_room = yes sh_free = yes','flag = sh_input38_retry days = 1')
     for role in ('energy','minerals','food','consumer_goods','hulls','organics'):
@@ -2250,22 +2240,6 @@ def check_reports(base, local, events, links, ids, docs):
            'Fresh direct reports take precedence')
     expect(not any(x in bodies[7112] for x in ('sihaiwater.7110','sh_civil71_plan','sh_enact = yes','sh_propose = yes')),
            'Information cannot roll another plan or authorize spending')
-    # A single follow-up is bound to the original staffing episode.
-    pieces(effects['sh_jobs66_shift'],'remove_planet_flag = sh_jobs72_fresh@from')
-    for n in (60,61):
-        pieces(bodies[n],'remove_planet_flag = sh_jobs72_fresh@owner')
-    pieces(effects['sh_jobs47_check'],'sh_jobs72_book = { JOB = $JOB$ GOOD = $GOOD$ }')
-    pieces(effects['sh_jobs72_book'],'NOT = { has_planet_flag = sh_jobs72_window }',
-           'flag = sh_jobs72_window days = 280','id = sihaiwater.7237 days = 270 scopes = { from = from }')
-    pieces(bodies[7237],'is_owned_by = from is_controlled_by = from','has_planet_flag = sh_jobs72_fresh@from',
-           'sh_jobs66_stable = yes','remove_planet_flag = sh_jobs72_window')
-    for job,good in (('technician','energy'),('farmer','food'),('miner','minerals'),('foundry','alloys'),('artisan','consumer_goods')):
-        pieces(bodies[7237],'sh_jobs72_'+job+'@from } sh_jobs72_revisit = { JOB = '+job+' GOOD = '+good+' }')
-    pieces(effects['sh_jobs72_revisit'],'which = sh_jobs72_open value = sh_jobs72_capacity',
-           'which = sh_jobs72_now value > sh_jobs72_workers','which = sh_jobs72_balance value > sh_jobs72_net',
-           'remove_planet_flag = sh_j31_retry_$JOB$@from','NOT = { sh_staff28_labour = { JOB = $JOB$ MIN = 50 } }')
-    expect('planet_event =' not in effects['sh_jobs72_revisit'] and 'planet_event =' not in bodies[7237],
-           'The day-360 reading must not reschedule')
     # Guard may yield only once, on the original call and with verified relief.
     pieces(triggers['sh_war72_petition'],'has_country_flag = sh_call44_wait','has_country_flag = sh_aid28_ticket@from',
            'sh_posture42_guard = yes','sh_loss53 = no','count_war = { count = 1','has_country_flag = sh_war72_heard')
@@ -2318,7 +2292,7 @@ def check_reports(base, local, events, links, ids, docs):
     pieces(effects['sh_refresh_outlook'], 'sh_update_outlook = { KIND = exposure68 FRESH = 1.50 OLD = 1.15 }',
            'remove_country_flag = sh_fresh_exposure68')
     pieces(effects['sh_staff28_evaluate'], 'set_planet_flag = sh_staff68_capture sh_meter47_sample = { JOB = $JOB$ } '
-           'remove_planet_flag = sh_staff68_capture check_planet_employment = yes')
+           'remove_planet_flag = sh_staff68_capture')
     pieces(effects['sh_jobs47_check'], 'set_planet_flag = sh_staff68_follow', 'remove_planet_flag = sh_staff68_follow',
            'check_variable = { which = sh_staff68_after value > sh_staff68_before }', 'sh_staff68_weak_$JOB$@from days = 1080')
     pieces(triggers['sh_staff68_marginal'], 'has_planet_flag = sh_staff68_weak_$JOB$@root', 'root = { sh_staff68_gap_$JOB$ = yes }')
@@ -2430,7 +2404,8 @@ def check_reports(base, local, events, links, ids, docs):
     pieces(triggers['sh_arm43_budget'],'sh_mode30_civil = yes sh_arm43_funds = yes sh_arm149_principal = yes')
     pieces(effects['sh_mode30_enter'], 'remove_country_flag = sh_arm43_ready')
     pieces(effects['sh_mode30_tick'], 'has_country_flag = sh_arm43_ready OR = { NOT = { has_country_flag = sh_mode30_valid } '
-           'NOT = { check_variable = { which = sh_mode30 value = 0 } } sh_arm149_principal = no } } remove_country_flag = sh_arm43_ready')
+           'NOT = { check_variable = { which = sh_mode30 value = 0 } } used_naval_capacity_percent >= 0.8 '
+           'sh_arm149_principal = no } } remove_country_flag = sh_arm43_ready')
     pieces(triggers['sh_arm149_principal'], 'sh_arm145_same = { PEER = prev }',
            'has_country_flag = sh_arm43_chosen@prev has_country_flag = sh_arm43_case@prev',
            'OR = { has_claim = prev has_rival = prev }')
@@ -2984,14 +2959,9 @@ def check_reports(base, local, events, links, ids, docs):
            'timed_flag_days_left = { flag = sh_restore39_due value > 79 }',
            'flag = sh_restore39_lock days = 1','flag = sh_restore39_due days = 80','id = sihaiwater.6391 days = 60')
     pieces(bodies[6391],'timed_flag_days_left = { flag = sh_restore39_due value < 21 }')
-    for good in ('energy','food','minerals','alloys','consumer_goods'):
-        pieces(output,'has_country_flag = sh_yield60_'+good,
-               'resource_income_compare = { resource = '+good+' value > 0 }')
-        pieces(effects['sh_yield60_clear'],'remove_country_flag = sh_yield60_'+good)
-    for reset in ('sh_forget_projects','sh_displace'):
-        pieces(effects[reset],'sh_yield60_clear = yes')
-    pieces(output,'has_country_flag = sh_home_fit','NOR = { has_country_flag = sh_home_poor',
-           'country_uses_bio_ships = yes','country_uses_bio_ships = no')
+    expect(not any(key in output for key in ('has_country_flag = sh_yield60_', 'sh_jobs66_report =',
+                                                'set_country_flag = sh_c71_vacant_')),
+           'A retired staffing observation still scores the national plan')
     # Only real, current exchange opportunities can bind a new term.
     pieces(triggers['sh_direction36_exchange_open'],'OR = { sh_coalition = yes sh_new_capital = yes }')
     partner = triggers['sh_trade67_partner']
@@ -3085,65 +3055,18 @@ def check_reports(base, local, events, links, ids, docs):
     pieces(triggers['sh_course48_feasible'],
            'NOT = { has_country_flag = sh_exchange67_guide_pact } sh_new_capital = yes',
            'NOT = { has_country_flag = sh_exchange67_guide_firm } sh_coalition = yes')
-    pieces(output,'has_country_flag = sh_course48_term','has_country_flag = sh_c71_fragile',
+    pieces(output,'has_country_flag = sh_course48_term','sh_risk46 = { MONTHS = 24 } } set_country_flag = sh_c71_fragile',
+           'country_uses_bio_ships = yes','country_uses_bio_ships = no',
            'has_country_flag = sh_c71_lab_short','has_country_flag = sh_c71_edge_short')
-    pieces(identity,'check_variable = { which = sh_c71_$AXIS$ value > 99 }',
-           'check_variable = { which = sh_c71_yield value = $ID$ }')
-    # Re-evaluate the same site, owner and occupation in the acting country.
-    staff = triggers['sh_jobs66_report']
-    pieces(staff, 'has_country_flag = sh_jobs66_shift_$GOOD$',
-           'resource_income_compare = { resource = $GOOD$ value < 0 }',
-           'any_owned_planet = { has_planet_flag = sh_jobs66_shift_$GOOD$@prev',
-           'is_owned_by = prev is_controlled_by = prev',
-           'is_variable_set = sh_jobs66_base_$GOOD$',
-           'num_assigned_jobs = { job = $JOB$ value <= sh_jobs66_base_$GOOD$ }',
-           'has_forbidden_jobs = $JOB$',
-           'free_jobs_of_type = { job = $JOB$ include_deprioritized_jobs = no value >= 50 }')
-    expect('root' not in staff.lower() and staff.index('has_country_flag')<staff.index('any_owned_planet'),
-           'Recheck country scope and prefilter before scanning colonies')
-    pieces(effects['sh_jobs66_shift'],'trigger = num_assigned_jobs parameters = { job = $JOB$ }',
-           'variable = sh_jobs66_base_$RESOURCE$', 'is_variable_set = sh_jobs66_base_$RESOURCE$',
-           'flag = sh_jobs66_shift_$RESOURCE$@from days = 540','flag = sh_jobs66_shift_$RESOURCE$ days = 540')
-    pieces(effects['sh_jobs60_drop_role'],'remove_planet_flag = sh_jobs66_shift_$GOOD$@$WHO$',
-           'clear_variable = sh_jobs66_base_$GOOD$')
-    pairs = [('energy','technician'),('minerals','miner'),('food','farmer'),('alloys','foundry'),('consumer_goods','artisan')]
-    for good,job in pairs:
-        pieces(output,'sh_jobs66_report = { GOOD = '+good+' JOB = '+job+' } } set_country_flag = sh_c71_vacant_'+good)
-        pieces(effects['sh_jobs66_forget'],'remove_country_flag = sh_jobs66_shift_'+good)
-        pieces(effects['sh_c71_release'],'remove_country_flag = sh_c71_vacant_'+good)
-        pieces(bodies[512],'sh_jobs66_divert = { JOB = '+job+' GOOD = '+good+' }')
-    for reset in ('sh_forget_projects','sh_displace'):
-        pieces(effects[reset],'sh_jobs66_forget = yes')
-    pieces(triggers['sh_jobs66_divert'],'sh_task290_live = no','has_planet_flag = sh_jobs66_divert@root',
-           'NOT = { sh_staff28_labour = { JOB = $JOB$ MIN = 50 } }')
-    pieces(staff, 'sh_jobs66_stable = yes')
-    pieces(triggers['sh_jobs66_stable'],'has_building_construction = no','has_current_purge = no',
-           'has_orbital_bombardment = no','has_carrier_flag = sh_booking@owner')
-    meter66 = ' '.join(re.sub(r'(?m)#.*$', '', read(local/'scripted_effects'/'sihai_orders.txt')).split())
-    pieces(meter66,'job = $JOB$ include_deprioritized_jobs = no value >= 50 } } log = "SIHAI JOBS eligible opening at least 50"',
-           'job = $JOB$ include_deprioritized_jobs = no value > 0 } } log = "SIHAI JOBS residual opening below 50"',
-           'SIHAI JOBS no active opening')
-    pieces(triggers['sh_ore28_expand'],'count >= 200 limit = { sh_labour66_available = yes can_work_specific_job = miner')
-    pieces(triggers['sh_labour66_available'],'is_unemployed = yes','is_pop_category = civilian',
-           'free_amenities >= 100','resource_income_compare = { resource = trade value >= 3 }',
-           'habitability = { who = prev value >= 0.65 }')
-    pieces(triggers['sh_cap28_worker'],'count >= $MIN$','sh_labour66_available = yes','can_work_specific_job = $JOB$')
-    pieces(triggers['sh_lab39_pair'],'count >= 120','can_work_specific_job = $FIRST$','can_work_specific_job = $SECOND$')
-    science = ('engineer','physicist','biologist')
-    pieces(triggers['sh_cap28_site'],'count >= 180')
-    for i,job in enumerate(science):
-        pieces(triggers['sh_cap28_site'],'sh_cap28_worker = { JOB = '+job+' MIN = 60 }')
-        for second in science[i+1:]:
-            pieces(triggers['sh_cap28_site'],'sh_lab39_pair = { FIRST = '+job+' SECOND = '+second+' }')
-    for job in ('artisan','foundry'):
-        pieces(triggers['sh_cap28_site'],'sh_cap28_worker = { JOB = '+job+' MIN = 200 }')
+    pieces(identity,'check_variable = { which = sh_c71_$AXIS$ value > 99 }')
+    expect('sh_c71_yield' not in identity and 'has_country_flag = sh_c71_vacant_' not in output,
+           'A new decision consumed a retired local yield or vacancy')
     for good in ('energy','minerals','food','alloys','consumer_goods'):
         pieces(civil,'has_country_flag = sh_gap32_'+good+' sh_gap32_'+good+' = yes')
     for branch in ('sh_inspect_industry','sh_specialise_world'):
         pieces(effects[branch],'NOR = { has_planet_flag = sh_staff29_hold has_planet_flag = sh_jobs47_pending }')
-    pieces(bodies[330],'has_country_flag = sh_d35_switch_minerals','flag = sh_ore55_deferred days = 100')
-    pieces(bodies[331],'sh_ore28_case = yes','has_country_flag = sh_ore55_deferred','sh_ore28_funds = yes','remove_country_flag = sh_ore55_now')
-    pieces(effects['sh_ore28_choose'],'has_country_flag = sh_ore55_now','sh_ore28_funds = yes')
+    expect(all('country_event =' not in bodies[n] and 'planet_event =' not in bodies[n] for n in (330,331)),
+           'Retired mining callbacks must not restart')
     pieces(effects['sh_d35_compare'],'has_country_flag = sh_make_$GOOD$','sh_target_$GOOD$ = yes')
     pieces(effects['sh_mode30_enter'],'flag = sh_cover55_interrupted days = 100')
     pieces(bodies[569],'has_country_flag = sh_cover55_interrupted','sh_peace39_clear = no',
@@ -3430,8 +3353,7 @@ def check_reports(base, local, events, links, ids, docs):
     pieces(effects['sh_dev_clear_site'],'clear_variable = sh_yield76_before','clear_variable = sh_yield76_after')
     for key in ('sh_redirect_world','sh_specialise_world'):
         body=effects[key]
-        expect(body.index('sh_dev_baseline =') < body.index('OUT = sh_yield76_before') <
-               body.index('set_colony_type = $TYPE$'), 'Local pre-designation reading: '+key)
+        expect('set_colony_type' not in body, 'Four Seas may not change colony designation: '+key)
     compare76=effects['sh_dev_compare']
     expect(compare76.index('sh_yield76_science = { OUT = sh_yield76_after }') <
            compare76.index('NOT = { is_variable_set = sh_yield76_after }') < compare76.index('which = sh_yield76_after value >= sh_yield76_before') <
@@ -3468,8 +3390,7 @@ def check_reports(base, local, events, links, ids, docs):
     for key in ('sh_war76_prepared','sh_posture42_can_repair'):
         pieces(triggers[key],'sh_war71_preserve = no','sh_guard61_yard = yes')
     pieces(regular,'has_monthly_income = { resource = unity value > 0 }',
-           'OR = { has_unlocked_all_traditions = no has_agenda_selected = no }',
-           'has_country_flag = sh_c71_vacant_consumer_goods has_resource = { type = consumer_goods amount < 300 }')
+           'OR = { has_unlocked_all_traditions = no has_agenda_selected = no }')
     pieces(effects['sh_c71_sites'],'sh_asset_plan = yes','remove_country_flag = sh_c76_build',
            'has_country_flag = sh_c76_build sh_site63_colony_open = yes',
            'has_country_flag = sh_c76_build sh_site63_post_open = yes',
@@ -3480,7 +3401,6 @@ def check_reports(base, local, events, links, ids, docs):
            bodies[7112].index('sh_trend_fresh ='), 'Check original project before weighing new intelligence')
     pieces(effects['sh_dev_transfer'],'remove_carrier_flag = sh_site74_weak@$WHO$')
     pieces(effects['sh_dev_clear_site'],'clear_variable = sh_site74_base','clear_variable = sh_site74_now')
-    pieces(bodies[332], 'sh_site60_clear = yes')
 
     for forbidden in ('sh_epoch53_reset','sh_bridge39_forget','sh_aim31_choose','sh_posture42_clear','sh_bill44_clear'):
         expect(forbidden not in bodies[550], 'A load must not replace a saved plan: '+forbidden)
@@ -4029,325 +3949,20 @@ def check_economic_plans(base, local):
     print('Stock economic tiers:',len(tiers),'no local economic plans')
 
 
-def check_extraction(base, local, docs):
-    """Compare declarations only. A trait key does not imply its modifier is active."""
-    def defs(text):
-        return {k:b for k,b,d in blocks(TEXT.sub(' ',text)) if not d}
-
-    path=local/'scripted_triggers'
-    mine=defs(read(path/'sihai_extraction.txt'))
-    work=defs(read(path/'sihai_workforce.txt'))
-    action=defs(read(local/'scripted_effects'/'sihai_extraction.txt'))
-    district=defs(read(base/'districts'/'02_rural_districts.txt'))['district_mining']
-    sections=defs(district)
-    for stock, pattern in [
-        ('potential',r'uses_district_set\s*=\s*standard\b'),
-        ('potential',r'uses_district_set\s*=\s*shattered_ring_world\b'),
-        ('potential',r'NOT\s*=\s*\{\s*has_modifier\s*=\s*resort_colony\b'),
-        ('potential',r'is_wilderness_empire\s*=\s*no\b'),
-        ('allow',r'NOT\s*=\s*\{\s*has_carrier_flag\s*=\s*arcology_project_construction\b'),
-        ('prerequisites',r'\btech_mechanized_mining\b')]:
-        expect(re.search(pattern,sections[stock]) and re.search(pattern,mine['sh_ore28_land']),
-               'Review mining district requirement '+stock+' '+pattern)
-    expect(re.search(r'planet_housing_add\s*=\s*200\b',sections['planet_modifier']),
-           'Review mining district housing assumption')
-    def compact(body):
-        return ' '.join(body.split())
-
-    def require(body,*terms):
-        for term in terms:
-            expect(term in compact(body),'Review local production: '+term)
-
-    require(district, 'base_buildtime = 240')
-    require(mine['sh_ore28_expand'],'sh_ore28_land = yes','free_district_slots > 0',
-            'can_work_specific_job = miner','include_deprioritized_jobs = yes value < 1')
-    funded='AND = { root = { sh_ore28_funds = yes } sh_ore28_expand = yes }'
-    require(mine['sh_ore28_existing'],'has_designation = col_capital_extraction',
-            'OR = { sh_ore28_capital = yes '+funded+' }')
-    require(mine['sh_ore28_capital'],'resource_income_compare = { resource = consumer_goods value >= 5 }',
-            'resource_income_compare = { resource = alloys value >= 8 }')
-    require(action['sh_ore28_start'],'OR = { has_carrier_flag = sh_ore28_switched@root '+funded+' }',
-            'has_designation = col_city is_capital = no num_districts = { type = district_mining value > 0 }',
-            'sh_dev_begin = { TYPE = col_city PRODUCT = minerals }',
-            'flag = sh_ore28_tracked@root days = 570','sh_ore28_expand = yes root = { sh_ore28_funds = yes }')
-    require(read(base/'defines'/'00_defines.txt'),'AI_FREE_JOBS_DISTRICT_BUILD_CAP = 200')
-    require(mine['sh_ore28_expand'],'free_jobs <= 200','num_free_districts = { type = district_mining value > 0 }')
-    require(action['sh_ore28_develop'],
-            'is_capital = yes sh_ore28_existing = yes sh_ore28_capital = yes',
-            'sh_ore28_funds = yes } random_owned_colony = { limit = { exists = planet planet = { OR = { sh_ore28_first = yes',
-            'OR = { sh_ore28_urban = yes sh_ore28_existing = yes } sh_ore28_expand = yes')
-    require(mine['sh_ore28_first'],'is_owned_by = root is_controlled_by = root','sh_open_site = yes',
-            'sh_ore28_empty = yes sh_ore28_expand = yes')
-    require(mine['sh_ore28_empty'],'is_capital = yes has_designation = col_capital',
-            'is_capital = no has_designation = col_city','is_capital = no has_designation = col_mining',
-            'num_districts = { type = district_mining value < 1 }','num_assigned_jobs = { job = miner value < 1 }',
-            'has_current_purge = no')
-    expect('tags = { minerals }' not in compact(mine['sh_ore28_empty']), 'Other mineral tags are not miners')
-    require(mine['sh_ore28_zero'],'is_variable_set = sh_dev_jobs_before',
-            'check_variable = { which = sh_dev_jobs_before value >= 0 }')
-    for v in ['sh_dev_districts','sh_ore28_miners']:
-        require(mine['sh_ore28_zero'],'is_variable_set = '+v, 'check_variable = { which = '+v+' value = 0 }')
-    require(read(local.parent/'events'/'sihai_extraction.txt'),'sh_ore28_zero = yes sh_ore28_empty = yes')
-    require(action['sh_ore28_reconsider'],'has_carrier_flag = sh_ore28_switched@from')
-    require(action['sh_ore28_result'],'has_carrier_flag = sh_ore28_order@from')
-    area=local/'scripted_effects'
-    review=defs(read(area/'sihai_development.txt'))
-    require(mine['sh_ore28_evidence'],'has_carrier_flag = sh_ore28_tracked@from',
-            'has_carrier_flag = sh_ore28_mixed@from','has_carrier_flag = sh_ore28_queued@from',
-            'has_carrier_flag = sh_ore28_built@from','num_districts = { type = district_mining value > sh_dev_districts }',
-            'has_carrier_flag = sh_ore28_switched@from NOT = { has_carrier_flag = sh_ore28_order@from }')
-    require(action['sh_ore28_queue'],'has_carrier_flag = sh_ore28_order@owner','flag = sh_ore28_mixed@owner')
-    require(review['sh_dev_clear_site'],*[f'remove_carrier_flag = sh_ore28_{m}@$WHO$'
-            for m in ('mixed','tracked','queued','built','order','review')])
-    compare=review['sh_dev_compare']
-    require(review['sh_lab63_count'], *['parameters = { job = '+job+' }'
-                                         for job in ('engineer','physicist','biologist')])
-    require(read(area/'sihai_workforce.txt'), 'sh_lab63_count = { TOTAL = sh_crew31_before }')
-    require(review['sh_crew31_update'], 'sh_lab63_count = { TOTAL = sh_crew31_now }')
-    require(compare, 'check_variable = { which = sh_crew31_now value > sh_crew31_before }',
-            'check_variable = { which = sh_dev_jobs_after value > sh_dev_jobs_before }')
-    expect(compare.index('sh_ore28_evidence = no')<compare.index('remove_country_flag = sh_gain_'),
-           'A review without evidence must not erase the last observation')
-    require(compare,'num_assigned_jobs = { job = miner value > sh_ore28_miners }',
-            'num_assigned_jobs = { job = miner value <= sh_ore28_miners }')
-    evt=local.parent/'events'
-    expect(read(evt/'sihai_orders.txt').count('sh_ore28_queue = yes')==2,'Review both local queues')
-    require(read(evt/'sihai_extraction.txt'),'flag = sh_dev_grant days = 90',
-            'has_carrier_flag = sh_eval_col_city has_designation = col_city',
-            'has_carrier_flag = sh_ore28_queued@owner NOR = { has_carrier_flag = sh_ore28_mixed@owner')
-    employ=defs(read(area/'sihai_employment.txt'))
-    people=defs(read(path/'sihai_employment.txt'))
-    require(people['sh_staff28_room'],'sh_028_active = yes','is_regular_empire = yes','sh_ore28_room = yes',
-            'sh_project_safe = yes','has_country_flag = sh_local_lock','has_country_flag = sh_dev_live')
-    require(people['sh_staff28_site'],'is_owned_by = root','is_controlled_by = root','sh_open_site = yes',
-            'has_forbidden_jobs = $JOB$','has_planet_flag = sh_staff28_wait@root',
-            'sh_staff28_labour = { JOB = $JOB$ MIN = $MIN$ }')
-    require(people['sh_staff28_labour'],
-            'free_jobs_of_type = { job = $JOB$ include_deprioritized_jobs = no value >= $MIN$ }',
-            'count_owned_pop_amount = { count >= 50 limit = {','is_unemployed = yes has_civilian_job_category = yes',
-            'can_work_specific_job = $JOB$', 'habitability = { who = prev value >= 0.65 }')
-    require(read(docs/'effects.log'),'check_planet_employment = yes Supported Scopes: planet ship colony')
-    require(read(docs/'triggers.log'),'include_deprioritized_jobs = <yes/no>',
-            'num_assigned_jobs = { job = <key> value > 201 }')
-    jobs=set(HEADER.findall(folder(base/'pop_jobs')))
-    sources=TEXT.sub(' ',folder(area)+'\n'+folder(evt))
-    calls=re.findall(r'\bsh_staff28_try\s*=\s*\{\s*JOB\s*=\s*(\w+)\s+MIN\s*=\s*(\d+)\s*\}',sources)
-    expected={'miner':'1','technician':'50','farmer':'50'}
-    for job,designation in [('artisan','col_factory'),('foundry','col_foundry')]:
-        expect(job in jobs, 'Unknown industrial job '+job)
-        require(sources, 'sh_staff31_industry = { SITE = sh_staff31_'+job+' JOB = '+job+' TYPE = '+designation+' }')
-        require(read(path/'sihai_employment.txt'), 'sh_staff28_site = { JOB = '+job+' MIN = 50 }')
-    require(employ['sh_staff31_industry'],'$SITE$ = yes','sh_staff31_apply = { JOB = $JOB$ }')
-    expect(sorted(calls)==sorted(list(expected.items())+[('miner','50')]*3+[('technician','50'),('farmer','50')]*2) and set(expected)<=jobs,
-           'Review vacancy thresholds and stock job names')
-    expect(len(re.findall(r'\bcheck_planet_employment\s*=',sources))==1
-           and len(re.findall(r'\bsh_staff28_evaluate\s*=',sources))==5,
-           'Review extra job evaluation or caller')
-    require(action['sh_ore28_choose'],'sh_staff28_try = { JOB = miner MIN = 50 }')
-    step='sh_ore28_choose = yes if = { limit = { sh_free = yes NOT = { has_country_flag = sh_local_lock } } sh_ore28_develop = yes }'
-    for fn,n in [('sihai_extraction.txt',2),('sihai_minerals.txt',0)]:
-        text=compact(TEXT.sub(' ',read(evt/fn)))
-        expect(text.count(step)==n==text.count('sh_ore28_develop = yes'), 'Mining budget must be rechecked')
-    require(defs(read(path/'sihai_market.txt'))['sh_inquiry28_local'],'sh_mine134_same = yes')
-    require(read(evt/'sihai_strategy.txt'),'sh_staff28_room = yes } sh_staff28_civil = yes')
-    for resource,watch in [('energy','power'),('food','food'),('consumer_goods','goods')]:
-        require(employ['sh_staff28_civil'],'has_country_flag = sh_make_'+resource,
-                'has_country_flag = sh_watch_'+watch, 'sh_tight_'+resource+' = yes',
-                'resource_income_compare = { resource = '+resource+' value < 0 }')
-    # One command shared by the original vacancy selection and the late
-    # review. Count and charge on the target before reading the new value.
-    def ordered(body,*terms):
-        cursor=0
-        for term in terms:
-            cursor=body.index(term,cursor)+len(term)
-    follow47 = compact(read(evt/'sihai_orders.txt'))
-    ordered(follow47,'sh_jobs47_repeat = yes','id = sihaiwater.512 days = 2 scopes = { from = root }',
-            'SIHAI JOBS 300','sh_jobs42_visit = yes','id = sihaiwater.512 hide_window','sh_staff28_room = yes',
-            'is_owned_by = root','is_controlled_by = root','id = sihaiwater.513 hide_window',
-            'is_owned_by = from','is_controlled_by = from','is_variable_set = sh_jobs47_before')
-    for job, good in [('technician','energy'),('farmer','food'),('miner','minerals'),('foundry','alloys'),('artisan','consumer_goods')]:
-        require(follow47,'sh_jobs50_stock_'+job+'@root','sh_jobs50_'+job+' = yes','sh_jobs42_need_'+job+'@root','sh_jobs47_apply = { JOB = '+job+' }',
-                'sh_jobs47_check = { JOB = '+job+' GOOD = '+good+' }')
-    ordered(compact(defs(read(area/'sihai_orders.txt'))['sh_jobs47_apply']),
-            'sh_staff28_evaluate = { JOB = $JOB$ }','is_variable_set = sh_staff28_before',
-            'sh_jobs47_before value = sh_staff28_before','id = sihaiwater.513 days = 90',
-            'sh_staff31_apply = { JOB = $JOB$ }')
-    ordered(compact(action['sh_ore28_develop']),'sh_ore28_funds = yes','sh_ore28_first = yes',
-            'sh_ore28_start = yes','sh_free = yes','sh_staff28_try = { JOB = miner MIN = 1 }',
-            'sh_free = yes','sh_ore28_urban = yes','sh_ore28_capital = yes')
-    job=compact(employ['sh_staff28_try'])
-    ordered(job,'random_owned_colony','planet = { sh_staff28_site = { JOB = $JOB$ MIN = $MIN$ } }',
-            'factor = 0.25','sh_staff31_apply = { JOB = $JOB$ }')
-    for k in ['sh_staff28_try','sh_staff31_industry']:
-        require(employ[k],'planet = { sh_staff28_evaluate = { JOB = $JOB$ } sh_staff31_apply = { JOB = $JOB$ } }')
-    job=compact(employ['sh_staff31_apply'])
-    ordered(job,
-            'limit = { is_variable_set = sh_staff28_before }','value > sh_staff28_before',
-            'flag = sh_local_lock days = 730','flag = sh_staff28_wait@root days = 1440',
-            'clear_variable = sh_staff28_before')
-    expect(job.count('set_timed_country_flag = { flag = sh_local_lock days = 730 }')==1,'Only an observed increase earns a long lock')
-    evaluate=compact(employ['sh_staff28_evaluate'])
-    require(evaluate,'owner = { always = no sh_mode30_supply = yes sh_task290_live = no sh_task290_busy = no }',
-            'owner = { NOT = { has_country_flag = sh_dev_live } }',
-            'has_carrier_flag = sh_dev_site@owner has_carrier_flag = sh_ore28_tracked@owner has_carrier_flag = sh_ore28_review@owner')
-    ordered(evaluate,'trigger = num_assigned_jobs','limit = { is_variable_set = sh_staff28_before }',
-            'owner = { sh_strategy_spend = yes }','check_planet_employment = yes',
-            'value > sh_staff28_before','value < sh_staff28_before')
-    require(action['sh_ore28_start'],'sihaiwater.431 days = 504 scopes = { from = root }')
-    require(review['sh_dev_begin'],'sihaiwater.232 days = 540 scopes = { from = root }')
-    record=compact(TEXT.sub(' ',read(evt/'sihai_extraction.txt')))
-    follow,late=record.split('planet_event = { id = sihaiwater.431',1)[1].split('planet_event = { id = sihaiwater.439 hide_window')
-    ordered(follow,'sh_staff28_finish = yes','else_if = { limit = { sh_staff28_late_queue = yes }',
-            'flag = sh_staff28_late@from days = 22','id = sihaiwater.439 days = 16 scopes = { from = from }')
-    require(people['sh_staff28_late_queue'],'sh_dev_same = yes','sh_dev_mid@from','sh_ore28_queued@from',
-            'has_carrier_flag = sh_site_busy','value = sh_dev_districts','NOR = { has_carrier_flag = sh_ore28_built@from',
-            'has_carrier_flag = sh_ore28_mixed@from','has_carrier_flag = sh_site_unclear')
-    ordered(late,'has_planet_flag = sh_staff28_late@from','remove_planet_flag = sh_staff28_late@from','sh_staff28_mine_site = yes')
-    for n,body in [(431,follow),(439,late)]:
-        ordered(body,'exists = from','sh_028_active = yes has_country_flag = sh_dev_live',
-                'is_owned_by = from','is_controlled_by = from','sh_dev_site@from','sh_ore28_review@from',
-                'sh_ore28_tracked@from','from = { sh_staff28_mine_owner = yes }','sh_staff28_mine_site = yes',
-                'sh_staff28_finish = yes')
-        expect(sources.count('id = sihaiwater.'+str(n))==2 and 'sh_dev_compare' not in body
-               and 'sh_local_lock' not in body and 'sh_local_lock' not in evaluate
-               and 'sh_local_lock' not in employ['sh_staff28_finish'],
-               'Unexpected extra appointment, project judgement or renewed lock')
-    ordered(compact(employ['sh_staff28_finish']),
-            'sh_staff28_evaluate = { JOB = miner }','is_variable_set = sh_staff28_before',
-            'value <= sh_staff28_before','flag = sh_staff28_wait@from days = 1440','clear_variable = sh_staff28_before')
-    require(people['sh_staff28_mine_owner'],'sh_028_active = yes','is_difficulty > 2',
-            'has_country_flag = sh_dev_minerals','has_country_flag = sh_make_minerals',
-            'sh_deficit = yes','resource_income_compare = { resource = minerals value < 0 }',
-            'sh_project_safe = yes','sh_urgent_front = no','sh_ore28_room = yes',
-            'sh_tight_energy = yes','sh_tight_food = yes','sh_tight_consumer_goods = yes')
-    require(people['sh_staff28_mine_site'],'sh_dev_same = yes','sh_dev_mid@from','sh_ore28_order@from',
-            'sh_ore28_queued@from','sh_ore28_built@from','sh_ore28_evidence = yes',
-            'num_districts = { type = district_mining value > sh_dev_districts }',
-            'has_planet_flag = sh_staff28_wait@from','sh_staff28_labour = { JOB = miner MIN = 1 }',
-            'has_carrier_flag = sh_eval_col_capital_extraction OR = { num_assigned_jobs = { job = miner value < 100 }',
-            'percentage < 0.60 limit = { is_pop_category = worker is_unemployed = no }')
-    require(mine['sh_ore28_evidence'],'has_forbidden_jobs = miner','has_building_construction = no',
-            'has_carrier_flag = sh_site_busy','has_carrier_flag = sh_site_unclear')
-    # Pair the queue and physical completion checks by type and reservation key.
-    orders35=defs(read(area/'sihai_orders.txt'))
-    queued=orders35['sh_note_building']
-    finished=defs(read(path/'sihai_orders.txt'))['sh_kind_building']
-    require(finished,'has_carrier_flag = sh_zero35@owner')
-    require(orders35['sh_clear_site'],'remove_carrier_flag = sh_zero35@$WHO$')
-    kinds=re.findall(r'last_building_changed = (building_\w+)',queued)
-    expect(len(kinds)==len(set(kinds))==23, 'Review tracked building types')
-    for i,typ in enumerate(kinds):
-        test='num_buildings = { type = '+typ+' in_construction = no value '
-        require(queued,'last_building_changed = '+typ+' } if = { limit = { '+test+
-               '= 0 } } set_timed_carrier_flag = { flag = sh_zero35@owner days = 900 } } sh_note_kind = { KEY = b'+str(i)+' }')
-        require(finished,'has_carrier_flag = sh_k_b'+str(i)+'@owner last_building_changed = '+typ+' '+test+'> 0 }')
-    order=compact(defs(read(area/'sihai_orders.txt'))['sh_order_close'])
-    ordered(order,'has_carrier_flag = sh_booking@owner','remove_country_flag = sh_invested',
-            'is_controlled_by = owner','NOT = { has_carrier_flag = sh_site_unclear }',
-            'NOT = { AND = { has_carrier_flag = sh_k_d4@owner has_carrier_flag = sh_ore28_review@owner has_carrier_flag = sh_ore28_queued@owner } }',
-            '$CHECK$ = yes','sh_start_project =','remove_country_flag = sh_build_valid','sh_clear_site =')
-    order_checks = defs(read(path/'sihai_orders.txt'))
-    district_order = orders35['sh_note_district']
-    district_end = order_checks['sh_kind_district']
-    kinds=re.findall(r'last_district_changed = (district_\w+)',compact(district_order))
-    expect(len(kinds)==len(set(kinds))==13,'Review tracked district types')
-    require(orders35['sh_order58_count'],'trigger = num_districts parameters = { type = $TYPE$ } variable = sh_order58_before')
-    require(district_end,'is_variable_set = sh_order58_before')
-    for i,kind in enumerate(kinds):
-        key='d'+str(i)
-        require(district_order,'last_district_changed = '+kind+' } sh_note_kind = { KEY = '+key+' } sh_order58_count = { TYPE = '+kind+' }')
-        require(district_end,'has_carrier_flag = sh_k_'+key+'@owner last_district_changed = '+kind+
-                ' num_districts = { type = '+kind+' value > sh_order58_before }')
-    require(orders35['sh_jobs42_book'],'flag = sh_order58_verify days = 135')
-    for metric in ('workers','net'):
-        require(orders35['sh_meter47_sample'],'check_variable = { which = sh_meter47_'+metric+' value > sh_product58_'+metric+' }')
-    require(order_checks['sh_product58_observed'],'has_carrier_flag = sh_order58_site@root',
-            'is_owned_by = root is_controlled_by = root has_planet_flag = sh_product58_gain@root')
-    for job in ('technician','miner','farmer','foundry','artisan'):
-        require(order_checks['sh_jobs47_repeat'],'has_planet_flag = sh_j31_first_'+job+'@from')
-        require(order_checks['sh_product58_observed'],'has_planet_flag = sh_jobs42_'+job+'@root')
-    project45 = compact(read(evt/'sihai_projects.txt')).split('id = sihaiwater.45 ',1)[1].split('id = sihaiwater.46 ',1)[0]
-    ordered(project45,'remove_country_flag = sh_product78_cost','sh_home_test','sh_yield60_clear = yes','sh_order58_verify',
-            'every_owned_colony = { limit = { has_carrier_flag = sh_order58_site@root }',
-            'sh_product58_observed = yes','root = { has_country_flag = sh_green sh_project_solvent = yes }',
-            'sh_product78_flat = yes','set_country_flag = sh_product78_cost','sh_fit_step =',
-            'has_country_flag = sh_red sh_project_stress = yes','has_country_flag = sh_product78_cost',
-            'sh_cost_step =','remove_country_flag = sh_product78_cost','sh_drop_project = yes')
-    expect(project45.count('every_owned_colony')==1 and 'any_owned_colony' not in project45 and
-           project45.count('sh_product58_observed = yes')==1,'Repeat local balance scan')
-    require(order_checks['sh_product78_flat'],'has_carrier_flag = sh_order58_site@root',
-            'is_owned_by = root is_controlled_by = root has_planet_flag = sh_product78_flat@root',
-            'sh_jobs60_same = yes is_variable_set = sh_product58_workers is_variable_set = sh_product58_net')
-    require(orders35['sh_meter47_sample'],'which = sh_meter47_workers value <= sh_product58_workers',
-            'which = sh_meter47_net value <= sh_product58_net','flag = sh_product78_flat@owner days = 60')
-    require(orders35['sh_jobs60_lost'],'remove_planet_flag = sh_product78_flat@$WHO$')
-    require(orders35['sh_jobs42_start'],'remove_planet_flag = sh_product78_flat@owner')
-    require(order_checks['sh_product58_observed'],'sh_jobs60_same = yes','is_variable_set = sh_product58_workers',
-            'is_variable_set = sh_product58_net')
-    require(orders35['sh_jobs42_start'],'flag = sh_order58_site@owner days = 330',
-            'which = sh_jobs42_base value > sh_product58_workers','which = sh_jobs42_base value = sh_product58_workers')
-    require(orders35['sh_jobs60_lost'],'remove_planet_flag = sh_jobs60_due@$WHO$',
-            'remove_planet_flag = sh_product58_gain@$WHO$')
-    for person in ('fromfrom','owner'):
-        require(follow47,'remove_carrier_flag = sh_order58_site@'+person+' sh_jobs60_lost = { WHO = '+person+' }')
-    early=follow47.split('id = sihaiwater.495 hide_window',1)[1].split('id = sihaiwater.496 hide_window',1)[0]
-    require(early,'sh_jobs60_same = yes')
-    expect('clear_variable = sh_product58_' not in early, 'Booking erased before day 105')
-    ordered(follow47,'id = sihaiwater.496 hide_window','sh_jobs60_same = yes','flag = sh_jobs60_due@from days = 5',
-            'clear_variable = sh_product58_workers','clear_variable = sh_product58_net',
-            'id = sihaiwater.512 hide_window','has_planet_flag = sh_jobs60_due@root','sh_jobs60_same = yes',
-            'sh_jobs47_apply =','remove_planet_flag = sh_jobs60_due@root','clear_variable = sh_product60_count')
-    for job,good in [('technician','energy'),('farmer','food'),('miner','minerals'),('foundry','alloys'),('artisan','consumer_goods')]:
-        require(order_checks['sh_product58_observed'],'has_planet_flag = sh_jobs42_'+job+'@root '+
-                'num_assigned_jobs = { job = '+job+' value > sh_product58_workers } '+
-                'planet_resource_compare = { resource = '+good+' type = balance value > sh_product58_net }')
-        require(order_checks['sh_product78_flat'],'has_planet_flag = sh_jobs42_'+job+'@root '+
-                'num_assigned_jobs = { job = '+job+' value <= sh_product58_workers } '+
-                'planet_resource_compare = { resource = '+good+' type = balance value <= sh_product58_net }')
-        require(project45,'has_planet_flag = sh_jobs42_'+job+'@root } root = { set_timed_country_flag = { flag = sh_yield60_'+good+' days = 360 }',
-                'has_country_flag = sh_yield60_'+good)
-        require(follow47,'num_assigned_jobs = { job = '+job+' value <= sh_jobs42_base }')
-        require(work['sh_site60_slack_'+good],'sh_site60_slack = { JOB = '+job+' }')
-    require(work['sh_site60_clear'],'NOR = { has_planet_flag = sh_staff29_hold has_planet_flag = sh_jobs47_pending }')
-    require(work['sh_site60_slack'],'has_planet_flag = sh_j31_retry_$JOB$@root',
-            'free_jobs_of_type = { job = $JOB$ include_deprioritized_jobs = no value >= 50 }')
-    for site in (work['sh_processing_site'],mine['sh_ore28_urban'],mine['sh_ore28_existing'],mine['sh_ore28_first']):
-        require(site,'sh_site60_clear = yes')
-    for key in ('sh_ore28_urban','sh_ore28_capital'):
-        require(mine[key],'sh_j31_fit = { JOB = miner GOOD = minerals }')
-    print('Five jobs, same-site employment and balance, late vacancy, release and placement checks passed statically')
-    refs=defs(folder(base/'traits'))
-    require(work['sh_fitted_group'], 'has_job_type = $JOB$', 'any_job_pop_group',
-            'num_pops_assigned_to_job = { pop_group = prev value >= 50 }')
-    require(people['sh_skill63_available'],'count_owned_pop_amount','sh_skill63_$JOB$ = yes',
-            'can_work_specific_job = $JOB$')
-    for job,size in [('miner',9),('farmer',5),('technician',5),('trader',2)]:
-        source = work['sh_fitted_group' if job=='trader' else 'sh_skill63_'+job]
-        group=set(re.findall(r'\bhas_trait\s*=\s*(trait_\w+)',source))
-        expect(len(group)==size and all(re.search(r'\b'+job+r'_jobs_bonus_workforce_mult\s*=',refs[k])
-                                       for k in group), 'Review assigned workforce '+job)
-        print('Verified job aptitude keys',job,len(group))
-    fields={'trait_natural_engineers':'engineer','trait_natural_physicists':'physicist',
-            'trait_natural_sociologists':'biologist'}
-    for trigger,body,jobs,n in [
-        ('miners',mine['sh_ore28_fit'],('miner',),9),
-        ('industry',work['sh_industry_people'],('artisan','foundry'),6),
-        ('research',work['sh_science_people'],('researcher',),8)]:
-        traits=set(re.findall(r'\bhas_trait\s*=\s*(trait_\w+)',body))
-        expect(len(traits)==n and 'is_being_assimilated = no' in body
-               and 'habitability' in body and 'can_work_specific_job' in body,
-               'Review trait group '+trigger)
-        for key in traits:
-            for job in jobs:
-                target=fields.get(key,job)
-                expect(re.search(r'\b'+target+r'_jobs_bonus_workforce_mult\s*=',refs[key]),
-                       'Review stock workforce modifier '+key+' '+target)
-        if trigger=='research':
-            for key,job in fields.items():
-                expect('has_trait = '+key+' can_work_specific_job = '+job in body,
-                       'Review field-specific research trait '+key)
-        print('Trait definitions with corresponding workforce keys:',trigger,len(traits))
-    print('Mining district filters, capital designation guards and local order declarations checked')
+def check_retired_sites(local):
+    """A former delayed review must never turn into a new local action."""
+    sources = ' '.join(TEXT.sub(' ',folder(local / group))
+                       for group in ('scripted_effects','scripted_triggers','on_actions'))
+    events = TEXT.sub(' ',folder(local.parent/'events'))
+    expect(not re.search(r'\b(set_colony_type|check_planet_employment)\s*=', sources+events),
+           'Return of planetary designation or workforce command')
+    expect(not re.search(r'\bhas_country_flag\s*=\s*sh_(?:process_strain|lab46_staff_loss)\b', sources+events),
+           'Retired site evidence still affects current decisions')
+    expect(not re.search(r'\bsh_(?:mine134_begin|jobs42_visit|jobs47_check|jobs72_revisit|'
+                         r'specialise_world|dev_begin|staff28_try|sector_choice|staff28_civil|'
+                         r'ore28_start|input38_vacancy|input38_review|project_window)\s*=', events),
+           'An event still attempts local construction or staffing')
+    print('No local designation, employment command, queue watch or delayed job review')
 
 
 def check_encounters(game, local, events, links, docs):
@@ -4650,6 +4265,7 @@ def check(game, docs):
     source = '\n'.join(folder(local / sub) for sub in ('scripted_effects','scripted_triggers','ai_budget'))
     events = folder(ROOT / 'events')
     source += '\n' + events
+    expect(not re.search(r'\b(?:un)?assign_leader\s*=', source), 'Unexpected native leader reassignment')
     callbacks = folder(local / 'on_actions')
     hooks = {key for key, _, level in blocks(callbacks) if not level}
     declared = set(re.findall(r'(?m)^\s*(on_\w+)\s*=\s*\{', folder(base / 'on_actions')))
@@ -4778,16 +4394,8 @@ def check(game, docs):
            and side.search(finance['sh_w134_subject_principal']) and len(side.findall(commands))==1,
            'Review original war identity on the defending side')
     commands = side.sub('is_war_participant = { }',commands)
-    ranking = re.compile(r'\bposition\s*=\s*0\s+order_by\s*=\s*value:count_owned_pop_job_type\|JOB_TYPE\|miner\|')
-    expect('ordered_owned_colony - ' in read(docs/'effects.log')
-           and 'order_by = value:count_owned_pop_job_type|JOB_TYPE|$JOB$|' in
-               read(base/'scripted_effects'/'forceofwill_scripted_effects.txt')
-           and re.search(r'\bcount_owned_pop_job_type\s*=\s*\{[^}]*trigger\s*=\s*num_assigned_jobs',
-                         read(base/'script_values'/'09_script_values_forceofwill.txt'))
-           and len(ranking.findall(commands))==1 and
-           ranking.search(read(local/'scripted_effects'/'sihai_mine134.txt')),
-           'Review one ranked mine, job and population source')
-    commands = ranking.sub('',commands)
+    expect('order_by = value:count_owned_pop_job_type|JOB_TYPE|miner|' not in commands,
+           'A ranked mine selector is still active')
     # Only the narrowly scoped, vanilla single-treaty form is used.
     migration = re.compile(r'clear_relations\s*=\s*\{\s*target\s*=\s*from\s+relations\s*=\s*\{\s*migration_access\s*\}\s*\}')
     stock = read(base/'scripted_effects'/'first_contact_dlc_effects.txt')
@@ -4860,7 +4468,7 @@ def check(game, docs):
     check_encounters(game,local,events,links,docs)
     check_inbox(game,local,events,callbacks)
     check_economic_plans(base,local)
-    check_extraction(base,local,docs)
+    check_retired_sites(local)
     check_reports(base,local,events,links,ids,docs)
     check_naval(base,local,events,links,ids,docs)
     check_diplomacy(game,local,source,events,docs)
