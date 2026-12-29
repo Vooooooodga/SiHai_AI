@@ -109,8 +109,9 @@ static_assert(sizeof(View) == 16);
 
 inline constexpr std::string_view witnessTag{"shobs_"};
 static_assert(witnessTag.size() + policy::Run::digits <= 22);
-inline constexpr std::string_view musterTag{"shmt3_"};
-static_assert(musterTag.size() + policy::Run::digits <= 22);
+inline constexpr std::string_view controlTag{"shm4c_"}, treatmentTag{"shm4t_"};
+static_assert(controlTag.size() + policy::Run::digits <= 22 &&
+              treatmentTag.size() + policy::Run::digits <= 22);
 struct Flags {
     bool valid{}, probe{}, proof{}, order{}, deadline{}, save{}, push{}, stellar{}, conflict{};
     policy::Decision motive{};
@@ -120,6 +121,7 @@ struct Flags {
     bool idle{}, sampled{};
 #if defined(SIHAI_MAC_MUSTER_TRIAL) && SIHAI_MAC_MUSTER_TRIAL == 1
     policy::Run musterRun{};
+    bool treatment{};
     policy::Sample roster{};
     bool alarm{}, disadvantaged{}, assessed{}, reviewed{};
     bool baseline{}, otherConflict{}, subject{};
@@ -175,7 +177,12 @@ inline Flags readFlags(const void* country, View names) noexcept {
         if (name == "sh_defend") flags.disadvantaged = true;
         if (name == "sh_any_assessment") flags.assessed = true;
         if (name.starts_with("sh222_slot")) flags.roster.see(name,"sh222_slot");
-        if (name.starts_with(musterTag)) flags.musterRun.see(name, musterTag);
+        // Run::see invalidates a repeated stamp, including mixed arms.
+        if (name.starts_with(controlTag)) flags.musterRun.see(name, controlTag);
+        else if (name.starts_with(treatmentTag)) {
+            flags.musterRun.see(name, treatmentTag);
+            flags.treatment = true;
+        }
         else if (name == "sh220_base") flags.baseline = true;
         else if (name != "sh166_save" && policy::conflicting(name)) flags.otherConflict = true;
         else if (name == "sh_role65_subject") flags.subject = true;

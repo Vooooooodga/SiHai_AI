@@ -69,23 +69,21 @@ country_event = {
                                 set_timed_country_flag = { flag = sh130_human@prev.target days = 250 }
                             }
                             if = {
-                                limit = {
-                                    NOR = {
-                                        has_country_flag = sh130_pause_fleet@prev.target
-                                        sh_trend_fresh = { PEER = prev.target INTEL = relative_fleet }
-                                    }
-                                }
+                                limit = { sh224_fleet = yes }
                                 set_timed_country_flag = { flag = sh130_need_fleet@prev.target days = 250 }
+                                if = {
+                                    limit = { has_country_flag = sh130_miss_fleet@prev.target }
+                                    log = "SIHAI224 REOFFER fleet [Root.GetName] / [Prev.Target.GetName]"
+                                }
                                 log = "SIHAI129 NEED fleet [Root.GetName] / [Prev.Target.GetName]"
                             }
                             if = {
-                                limit = {
-                                    NOR = {
-                                        has_country_flag = sh130_pause_treaties@prev.target
-                                        sh_trend_fresh = { PEER = prev.target INTEL = diplomatic_pacts }
-                                    }
-                                }
+                                limit = { sh224_treaties = yes }
                                 set_timed_country_flag = { flag = sh130_need_treaties@prev.target days = 250 }
+                                if = {
+                                    limit = { has_country_flag = sh130_miss_treaties@prev.target }
+                                    log = "SIHAI224 REOFFER treaties [Root.GetName] / [Prev.Target.GetName]"
+                                }
                                 log = "SIHAI129 NEED treaties [Root.GetName] / [Prev.Target.GetName]"
                             }
                             country_event = { id = sihairetry130.1 days = 241 scopes = { from = prev.target } }

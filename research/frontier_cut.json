@@ -1,0 +1,84 @@
+[
+  {
+    "vertices": 5,
+    "target": 4,
+    "connected": 728,
+    "delta": {
+      "always": 622,
+      "tie_sensitive": 12,
+      "never": 94,
+      "max_gap": 2,
+      "uniform_hit": "45/52",
+      "better": 0,
+      "worse": 0
+    },
+    "narrow": {
+      "always": 622,
+      "tie_sensitive": 12,
+      "never": 94,
+      "max_gap": 2,
+      "uniform_hit": "45/52",
+      "better": 0,
+      "worse": 0
+    },
+    "posts": {
+      "always": 622,
+      "tie_sensitive": 12,
+      "never": 94,
+      "max_gap": 2,
+      "uniform_hit": "45/52",
+      "better": 0,
+      "worse": 0
+    },
+    "two": {
+      "always": 664,
+      "tie_sensitive": 0,
+      "never": 64,
+      "max_gap": 2,
+      "uniform_hit": "83/91",
+      "better": 42,
+      "worse": 0
+    }
+  },
+  {
+    "vertices": 6,
+    "target": 4,
+    "connected": 26704,
+    "delta": {
+      "always": 20939,
+      "tie_sensitive": 3300,
+      "never": 2465,
+      "max_gap": 3,
+      "uniform_hit": "68237/80112",
+      "better": 0,
+      "worse": 0
+    },
+    "narrow": {
+      "always": 20939,
+      "tie_sensitive": 2880,
+      "never": 2885,
+      "max_gap": 3,
+      "uniform_hit": "22469/26704",
+      "better": 0,
+      "worse": 990
+    },
+    "posts": {
+      "always": 21359,
+      "tie_sensitive": 2880,
+      "never": 2465,
+      "max_gap": 3,
+      "uniform_hit": "68917/80112",
+      "better": 840,
+      "worse": 180
+    },
+    "two": {
+      "always": 23219,
+      "tie_sensitive": 900,
+      "never": 2585,
+      "max_gap": 3,
+      "uniform_hit": "23719/26704",
+      "better": 2700,
+      "worse": 510
+    }
+  }
+]

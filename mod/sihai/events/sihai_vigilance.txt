@@ -38,6 +38,7 @@ country_event = {
     immediate = {
         if = {
             limit = { NOT = { exists = from } }
+            remove_country_flag = sh224_station
             remove_country_flag = sh_trend_ports
             remove_country_flag = sh_trend_patrol
             sh_view28_trim = { KIND = sh_defend }

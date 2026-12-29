@@ -1,4 +1,4 @@
-"""One RC26–30 campaign. Report separate observations, never inferred orders."""
+"""One RC26–36 campaign. Report separate observations, never inferred orders."""
 from collections import Counter, defaultdict
 from decimal import Decimal
 import re
@@ -537,7 +537,8 @@ def reserve_lots(rows):
                    'policy':'国家任务冲突', 'income':'收入余量不足', 'motive':'原动机失效',
                    'yard':'船坞不可用', 'plan':'储备状态或时限不符'}
     held = Counter()
-    reason = 'SIHAI142 NAVY reason reserve'
+    reason = re.compile(r'SIHAI142 NAVY reason reserve(?: country=([^\[\]=\x00-\x1f]+))?')
+    detail = re.compile(r'SIHAI227 LOT (alloys|food|minerals)' + r' ([0-9]+(?:\.[0-9]+)?)'*4 + r' country=(.+)')
     paid = re.compile(r'SIHAI142 NAVY paid (alloys|food|minerals) country=([^\[\]=\x00-\x1f]+)')
     decision = re.compile(r'SIHAI195 LOT (promote|short|held) country=(.+)')
     observed = any(msg == 'SIHAI147 OBS ready' for _, msg in rows)
@@ -545,22 +546,34 @@ def reserve_lots(rows):
     # disambiguated. The market's supply cooldown precludes a second lot.
     receipts = Counter((day, msg.partition(' country=')[2]) for day, msg in rows
                        if msg.startswith('SIHAI195 LOT '))
-    starts = [(i, day) for i, (day, msg) in enumerate(rows) if msg == reason]
+    starts = [(i, day, m[1]) for i, (day, msg) in enumerate(rows) if (m := reason.fullmatch(msg))]
     if not starts and not receipts:
         return []
     counts = Counter()
-    for i, day in starts:
+    lots = Counter()
+    for i, day, buyer in starts:
         if i+1 >= len(rows) or rows[i+1][0] != day:
             continue
         payment = paid.fullmatch(rows[i+1][1])
         if not payment:
             continue
         good, country = payment.groups()
+        if buyer is not None and buyer != country:
+            continue
         if country.strip() != country or country in ('不明帝国', 'Unknown Empire', '<gone>'):
             continue
         counts['paid'] += 1
         suffix = ' country='+country
         j = i+2
+        if j < len(rows) and rows[j][1].startswith('SIHAI227 LOT '):
+            record = detail.fullmatch(rows[j][1])
+            if not record or rows[j][0] != day or record[1] != good or record[6] != country:
+                continue
+            delta = Decimal(record[3])-Decimal(record[2])
+            if delta not in (25, 50, 100) or Decimal(record[4]) <= Decimal(record[5]):
+                continue
+            lots[good, int(delta)] += 1
+            j += 1
         snapshot = None
         if j < len(rows) and rows[j][1].startswith('SIHAI142 NAVY reserve '):
             snapshot = rows[j]
@@ -594,6 +607,10 @@ def reserve_lots(rows):
            f"其中具名防御回读 {counts['defence']} 次。仍未达线 {counts['short']} 次，达线暂缓 {counts['held']} 次。",
            f"补缺记录中证据不全或冲突 {len(starts)-linked} 条，另有未配对的购后复核回执 {sum(receipts.values())-linked} 条。"
            "两项可能重合。旧版可能没有购后复核记录。转动员已计入动员总数，不能证明下单或造舰。"]
+    if lots:
+        goods = {'alloys':'合金','food':'食物','minerals':'矿物'}
+        out.append('贸易余额减少并核实入库数量　'+'，'.join(
+            f'{goods[g]}每笔 {amount} 单位共 {n} 笔' for (g,amount),n in sorted(lots.items()))+'。')
     if held:
         out.append('购后暂缓，首个记录的限制　'+'，'.join(f'{label} {n}' for label,n in held.items())+'。')
     return out
@@ -1220,18 +1237,18 @@ def report(rows) -> list[str]:
     if not rows:
         return ['未收到可核对的战局记录。']
     counts = Counter(msg for _, msg in rows)
-    if sum(counts[f'SIHAI COLLECTION 1.1.0 RC{rc}'] for rc in range(26, 36)) != 1:
-        return ['本项只核对 1.1.0 RC26 至 RC35，未对其他版本套用计数规则。']
+    if sum(counts[f'SIHAI COLLECTION 1.1.0 RC{rc}'] for rc in range(26, 37)) != 1:
+        return ['本项只核对 1.1.0 RC26 至 RC36，未对其他版本套用计数规则。']
     if (sum(n for msg, n in counts.items()
             if msg.startswith(('SIHAI START ', 'SIHAI NATIVE RESUME '))) != 1
             or any(a[0] > b[0] for a, b in zip(rows, rows[1:]))):
         return ['起点不唯一或日期倒退，不跨战局汇总。']
     observed = counts['SIHAI147 OBS ready'] == 1
-    mobilization = _mobilization(rows, observed) if any(counts[f'SIHAI COLLECTION 1.1.0 RC{rc}'] for rc in range(28, 36)) else []
+    mobilization = _mobilization(rows, observed) if any(counts[f'SIHAI COLLECTION 1.1.0 RC{rc}'] for rc in range(28, 37)) else []
     if not observed:
         return ['未确认逐项观察已开启，不能从日志空白判断各领域的表现。'] + mobilization
     mobilization.extend(_combat(rows))
-    if counts['SIHAI COLLECTION 1.1.0 RC35']:
+    if any(counts[f'SIHAI COLLECTION 1.1.0 RC{rc}'] for rc in (35,36)):
         floor = {(day, msg) for day, msg in rows if msg.startswith('SIHAI223 READ floor country=')}
         mobilization.append(f'动员前 32 天内，早期合金造舰最低目标被读取 {len(floor)} 个国名日。'
                             '同国名同日去重，不能由此推算实际可用经费或新订单。')

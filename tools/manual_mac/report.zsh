@@ -280,10 +280,10 @@ END {
   # Preserve adjacency across all recognized campaign records. Only
   # materialize the short receipt window following a reserve purchase.
   row195++
-  if (/Log effect, .*\. SIHAI142 NAVY reason reserve$/) {
+  if (/Log effect, .*\. SIHAI142 NAVY reason reserve( country=.+)?$/) {
     starts195++
     note132["start195 " starts195]=row195
-    window195=row195+5
+    window195=row195+6
   }
   if (row195<=window195 || /\. SIHAI195 LOT /) {
     text195=$0
@@ -792,7 +792,7 @@ END {
     printf "舰材组合改变或缺少原记录，停止旧动员 %d 次。\n",note132["material203"]
   if (note132["final166"])
     printf "到期前复查 %d 次，库存仍不足 %d，通过复核 %d，其他条件不满足 %d。通过复核不能证明已下单。\n",note132["final166"],note132["short166"],note132["promote166"],note132["final166"]-note132["short166"]-note132["promote166"]
-  if (edition=="1.1.0 RC28" || edition=="1.1.0 RC29" || edition=="1.1.0 RC30" || edition=="1.1.0 RC31" || edition=="1.1.0 RC32" || edition=="1.1.0 RC33" || edition=="1.1.0 RC34" || edition=="1.1.0 RC35") {
+  if (edition=="1.1.0 RC28" || edition=="1.1.0 RC29" || edition=="1.1.0 RC30" || edition=="1.1.0 RC31" || edition=="1.1.0 RC32" || edition=="1.1.0 RC33" || edition=="1.1.0 RC34" || edition=="1.1.0 RC35" || edition=="1.1.0 RC36") {
     if (note132["annualBlocked166"])
       printf "年度评议有备战理由，但未通过冷却、财政、计划或船坞条件 %d 次。\n",note132["annualBlocked166"]
     if (note132["defer166"] || note132["wait166"])
@@ -835,7 +835,7 @@ END {
       printf "缺报调查结案两天后，因仍无军情而暂停对同一目标的舰力调查 %d 对次。同日同方向只计一次，不含已暂停者，不能据此统计全部调查失败。\n",note132["DRY"]
     printf "和平期记录　观察 %d，同一目标发起调查 %d，预警 %d，储备 %d，动员 %d，结束 %d。储备与动员的预算日志各 %d、%d 行，不能当作订单。\n", note132["WATCH"],note132["PROBE"],note132["ALERT"],note132["SAVE"],note132["PUSH"],note132["END"],note132["saveRead"],note132["pushRead"]
   }
-  if (edition=="1.1.0 RC26" || edition=="1.1.0 RC27" || edition=="1.1.0 RC28" || edition=="1.1.0 RC29" || edition=="1.1.0 RC30" || edition=="1.1.0 RC31" || edition=="1.1.0 RC32" || edition=="1.1.0 RC33" || edition=="1.1.0 RC34" || edition=="1.1.0 RC35") {
+  if (edition=="1.1.0 RC26" || edition=="1.1.0 RC27" || edition=="1.1.0 RC28" || edition=="1.1.0 RC29" || edition=="1.1.0 RC30" || edition=="1.1.0 RC31" || edition=="1.1.0 RC32" || edition=="1.1.0 RC33" || edition=="1.1.0 RC34" || edition=="1.1.0 RC35" || edition=="1.1.0 RC36") {
     split("平民 学员 少尉 上尉 准将 上将 元帅",levels," ")
     ranks=commodore+admiral+grandAdmiral
     if (ranks>1 || (commodore && observedLevel!=4) || (admiral && observedLevel!=5) ||
@@ -989,8 +989,25 @@ END {
       payer195=note132["row195 " (i195+1)]
       if (note132["date195 " (i195+1)]!=date195 || !sub(/^SIHAI142 NAVY paid (alloys|food|minerals) country=/,"",payer195)) continue
       if (!length(payer195) || payer195 ~ /(^[[:space:]]|[[:space:]]$|[[:cntrl:]=]|\[|\]|^(不明帝国|Unknown Empire|<gone>)$)/) continue
+      request195=note132["row195 " i195]
+      if (request195!="SIHAI142 NAVY reason reserve" && request195!=("SIHAI142 NAVY reason reserve country=" payer195)) continue
       paid195++
       j195=i195+2
+      receipt195=note132["row195 " j195]
+      if (receipt195 ~ /^SIHAI227 LOT /) {
+        if (note132["date195 " j195]!=date195) continue
+        split(note132["row195 " (i195+1)],fields195," ")
+        prefix195="SIHAI227 LOT " fields195[4] " "
+        if (index(receipt195,prefix195)!=1) continue
+        receipt195=substr(receipt195,length(prefix195)+1)
+        pos195=index(receipt195," country=")
+        if (!pos195 || substr(receipt195,pos195+9)!=payer195) continue
+        if (split(substr(receipt195,1,pos195-1),fields195," ")!=4) continue
+        if (substr(receipt195,1,pos195-1) ~ /[^0-9. ]/) continue
+        amount195=fields195[2]-fields195[1]
+        if ((amount195!=25 && amount195!=50 && amount195!=100) || fields195[3]+0<=fields195[4]+0) continue
+        j195++
+      }
       snapshot195=note132["row195 " j195]
       if (snapshot195 ~ /^SIHAI142 NAVY reserve /) {
         if (note132["date195 " j195]!=date195) continue

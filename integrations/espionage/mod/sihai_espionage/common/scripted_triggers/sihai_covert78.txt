@@ -115,14 +115,49 @@ sh88_hostile_reserve = {
     has_resource = { type = energy amount >= 800 }
     has_monthly_income = { resource = energy value >= 12 }
 }
+# Country scope, PREV is the candidate network. At the first offer the
+# engine may have an existing allocation even below the new-budget floor.
+# After an unfilled window prefer a different question until the reserve
+# or payback test recovers, or the pair's existing miss expires.
+sh224_fleet = {
+    NOR = {
+        has_country_flag = sh120_review@prev.target
+        has_country_flag = sh130_review_fleet@prev.target
+        has_country_flag = sh130_pause_fleet@prev.target
+        sh_trend_fresh = { PEER = prev.target INTEL = relative_fleet }
+    }
+    OR = {
+        NOT = { has_country_flag = sh130_miss_fleet@prev.target }
+        has_resource = { type = influence amount > 250 }
+        sh_inquiry_payback = yes
+    }
+}
+sh224_treaties = {
+    NOR = {
+        has_country_flag = sh130_review@prev.target
+        has_country_flag = sh130_pause_treaties@prev.target
+        sh_trend_fresh = { PEER = prev.target INTEL = diplomatic_pacts }
+    }
+    OR = {
+        NOT = { has_country_flag = sh130_miss_treaties@prev.target }
+        has_resource = { type = influence amount > 250 }
+        sh_inquiry_payback = yes
+    }
+}
 sh78_probe = {
     is_spynetwork_level >= 10
     has_available_spy_power >= 10
     # The initial draw precedes the snapshot. Every later menu and
     # allocation must still serve at least one of its original questions.
     OR = {
-        NOT = { has_spynetwork_flag = sh86_bid_probe }
-        owner = { sh130_open = { PEER = prev.target } }
+        AND = {
+            NOT = { has_spynetwork_flag = sh86_bid_probe }
+            owner = { OR = { sh224_fleet = yes sh224_treaties = yes } }
+        }
+        AND = {
+            has_spynetwork_flag = sh86_bid_probe
+            owner = { sh130_open = { PEER = prev.target } }
+        }
     }
     owner = {
         # The alternative inquiry menu must also respect a pair's deferral.

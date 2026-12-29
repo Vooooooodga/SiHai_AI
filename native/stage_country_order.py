@@ -1,4 +1,4 @@
-"""Stage an observation or natural-order overlay for a fresh RC35 observer.
+"""Stage an observation or natural-order overlay for a fresh RC36 observer.
 
     python3 -B native/stage_country_order.py FRESH_OBSERVER --out NEW_OVERLAY
 
@@ -546,9 +546,9 @@ def observer_scripts(source):
             "Expected the isolated single-mod profile")
     mod = source / MOD
     start = read(mod, START)
-    require(start.count('log = "SIHAI COLLECTION 1.1.0 RC35"') == 2 and
+    require(start.count('log = "SIHAI COLLECTION 1.1.0 RC36"') == 2 and
             start.count('log = "SIHAI147 OBS ready"') == 2,
-            "Only the RC35 decision observer is supported")
+            "Only the RC36 decision observer is supported")
     check_ship_budgets(mod)
     refit = read(mod, "events/sihai_refit.txt")
     returning = [compact(refit[a:b]) for key, _, a, b in event_spans(refit)
@@ -600,14 +600,14 @@ def observer_scripts(source):
                                                          "sh169_number", "sh169_activate", "sh169_withdraw",
                                                          "sh169_slot", "sh169_used", "sh169_peer", "sh212_",
                                                          "shrun_", "shobs_", "shnat_", "shnt2_",
-                                                         "sh218hold", "shmt3_", "sh220_", "SIHAI220 ", "SIHAI NATIVE RUN")),
+                                                         "sh218hold", "shmt3_", "shm4c_", "shm4t_", "sh220_", "SIHAI220 ", "SIHAI NATIVE RUN")),
                 "Existing native markers in " + str(path))
     # An early observer carried the right version and budget logs but was
     # missing the STOP witnesses. Require the entire current instrumented
     # event, not merely its revision name or the presence of a log string.
     expected = render_reserve(mod, read(ROOT / "mod/sihai", EVENTS))
     observed = read(mod, EVENTS)
-    require(observed == expected, "Regenerate the RC35 observer with current reserve diagnostics")
+    require(observed == expected, "Regenerate the RC36 observer with current reserve diagnostics")
     return observed, effects, start
 
 
@@ -821,9 +821,12 @@ def roster_labels(days):
             }}""" for n in SLOTS)
 
 
-def muster_window(start, events, run_id, years, *, strategy_only=True):
+def muster_window(start, events, run_id, years, *, strategy_only=True, marker_arm="control"):
     """Add time-limited mandates, never schedule a native evaluation."""
-    mark = "shmt3_" + run_id
+    # Each arm has a separate short tag. An old library cannot take a
+    # control roster for an intervention. A new library ignores old tags.
+    require(marker_arm in ("control", "treatment"), "Unknown marker arm")
+    mark = ("shm4c_" if marker_arm == "control" else "shm4t_") + run_id
     require(1 <= years <= 50, "Expected a bounded trial of 1 to 50 years")
     duration = 360 * years - 10
     # Use the same private roster as the C++ receipt. Only a released
@@ -871,6 +874,7 @@ country_event = {{
     trigger = {{ is_multiplayer = no is_ironman = no has_global_flag = sh220_trial }}
     immediate = {{
         log = "SIHAI220 ROSTER"
+        log = "SIHAI220 MARKER {marker_arm} zero_only"
         log = "SIHAI220 WINDOW days={duration}"
         log = "SIHAI220 REVIEW_AFTER_MONTH"
         {initial}
@@ -967,7 +971,7 @@ country_event = {{
     return {START: start, EVENTS: events, pulse: on_month}
 
 
-def stage(source, out, *, muster=False, years=1, strategy_only=None):
+def stage(source, out, *, muster=False, years=1, strategy_only=None, marker_arm=None, scenarios=False):
     require(not source.is_symlink(), "Expected an unlinked observer root")
     source = source.resolve(strict=True)
     require(out.name not in {"", ".", ".."}, "Expected a new overlay directory")
@@ -981,8 +985,20 @@ def stage(source, out, *, muster=False, years=1, strategy_only=None):
         strategy_only = muster
     require(muster or years == 1, "Only a muster trial has a decision window")
     require(not strategy_only or muster, "Strategy-only selection requires --muster-once")
-    files = (muster_window(scripts[2], scripts[0], run_id, years, strategy_only=strategy_only) if muster
+    require(muster or marker_arm is None, "A marker arm requires --muster-once")
+    files = (muster_window(scripts[2], scripts[0], run_id, years, strategy_only=strategy_only,
+                           marker_arm="control" if marker_arm is None else marker_arm) if muster
              else overrides(*scripts, run_id))
+    if scenarios:
+        import scenario_intel228, scenario_persona228, scenario_memory228
+        start = 'events/sihai_start.txt'
+        anchor = 'log = "SIHAI START 1.1.0 single player"'
+        require(files.get(start, '').count(anchor) == 1, "Missing unique scenario header")
+        files[start] = files[start].replace(anchor, anchor+'\n        log = "SIHAI228 SUITE"')
+        for suite in (scenario_intel228, scenario_persona228, scenario_memory228):
+            for name, body in suite.scripts().items():
+                require(name not in files and not (source / MOD / name).exists(), "Scenario file collision")
+                files[name] = body
     # Check the finished overlay, not just the source events. event_spans
     # stops at an event's first matching brace and skips stray closing braces.
     for name, text in files.items():
@@ -1010,6 +1026,10 @@ if __name__ == "__main__":
                         help="Isolated trial only. Consider one corvette in a normal review. No extra evaluations.")
     parser.add_argument("--muster-years", type=int, default=1,
                         help="Bound the isolated trial window (1 to 50 years, less ten days).")
+    parser.add_argument("--marker-arm", choices=("control", "treatment"),
+                        help="Keep zero unchanged (default) or test zero to one in the same natural review.")
+    parser.add_argument("--scenarios", action="store_true",
+                        help="Add private first-year controlled probes for persona, intel and memory.")
     selection = parser.add_mutually_exclusive_group()
     selection.add_argument("--strategy-only", action="store_true",
                            help="Use strategic signals alone (the default for --muster-once).")
@@ -1020,6 +1040,7 @@ if __name__ == "__main__":
         parser.error("The first-year check requires --muster-once")
     try:
         stage(args.observer, args.out, muster=args.muster_once, years=args.muster_years,
-              strategy_only=args.strategy_only or (args.muster_once and not args.include_baseline))
+              strategy_only=args.strategy_only or (args.muster_once and not args.include_baseline),
+              marker_arm=args.marker_arm, scenarios=args.scenarios)
     except (OSError, ValueError) as error:
         parser.error(str(error))

@@ -297,6 +297,7 @@ sh202_annual_alert = {
         set_timed_country_flag = { flag = sh166_alert@prev days = 385 }
     }
     log = "SIHAI166 ALERT country=\\[Root.GetName] target=\\[This.GetName]"
+    sh224_rival_station = yes
 }
 
 # Once per annual review. Minimum spacing also protects A/B reuse if

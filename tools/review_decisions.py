@@ -11,6 +11,7 @@ import evidence_muster
 import evidence_personality
 import evidence_coverage
 import evidence_birth
+import evidence_borders
 
 
 def date(day):
@@ -19,12 +20,54 @@ def date(day):
     return f'{year}.{month+1:02}.{d+1:02}'
 
 
+def scenario_report(rows):
+    """Procedural checks only. No credit for partial or duplicated traces."""
+    scenarios = {
+        'PERSONA': 'baseline militarist_accept pacifist_reject insufficient_lifetime cleanup',
+        'INTEL': ('initial different_question same_target_only short_hold withdrawn '
+                  'no_cross_peer same_peer too_short_for_30 evidence_withdrawn cleanup'),
+        'MEMORY': 'first second partial restored',
+    }
+    marks = [(day, line) for day, line in rows if line.startswith('SIHAI228 ')]
+    if not marks:
+        return []
+    if sum(s == 'SIHAI228 SUITE' for _, s in marks) != 1:
+        return ['受控场景标记缺失或重复，不能验收。']
+    report = ['开发场景只核对条件与清理，不计为自然行为。']
+    for name, labels in scenarios.items():
+        prefix = 'SIHAI228 '+name+' '
+        trace = [(d, s[len(prefix):]) for d, s in marks if s.startswith(prefix)
+                 and s != prefix+'scheduled']
+        steps = []
+        for _, entry in trace:
+            fields = entry.split()
+            if fields and fields[0] in ('step','check') and len(fields) >= 2:
+                steps.append(fields[1])
+            elif entry.startswith('begin ') and entry[6:].strip():
+                steps.append('begin')
+            else:
+                steps.append(entry.lower())
+        failure = next((v for v in steps if v.startswith('fail')), None)
+        skipped = next((v for v in steps if v.startswith('skip')), None)
+        if failure:
+            verdict = '未通过 '+failure
+        elif skipped:
+            verdict = '未覆盖 '+skipped
+        elif len({d for d,_ in trace}) == 1 and steps == ['begin',*labels.split(),'pass','end']:
+            verdict = '检查通过'
+        else:
+            verdict = '未覆盖或记录不完整'
+        report.append(name+'　'+verdict)
+    return report
+
+
 def read_campaign(log, *, require_new_trial=False):
     if log.name != 'game.log' or log.is_symlink() or not log.is_file():
         raise ValueError('需要指定本次隔离测试的 game.log 普通文件')
     segments = 0
     records, withdrawals = [], {}
     invalid = partial = False
+    memory_day = None
     with log.open('rb') as stream:
         for raw in stream:
             if not raw.endswith(b'\n'):
@@ -42,12 +85,20 @@ def read_campaign(log, *, require_new_trial=False):
                 records.clear()
                 withdrawals.clear()
                 invalid = False
+                memory_day = None
             if not segments:
                 continue
             y, m, d = map(int, match.groups()[:3])
             day = y*360+(m-1)*30+d-1
             if not 1 <= m <= 12 or not 1 <= d <= 30 or (records and day < records[-1][0]):
                 invalid = True
+            if msg.startswith('SIHAI228 MEMORY begin '):
+                memory_day = day
+            elif msg == 'SIHAI228 MEMORY end' or memory_day != day:
+                memory_day = None
+            elif msg.startswith('SIHAI REPUTATION '):
+                # Synchronous test writes must never appear as real cooperation.
+                continue
             if msg.startswith('SIHAI44 STEP withdrawn '):
                 # Use the immediate caller in the engine trace. Other actors
                 # can change state on the same day as this withdrawal.
@@ -388,16 +439,20 @@ def main():
     try:
         header,rows,withdrawals = read_campaign(args.log)
         days = args.bid_days
-        if any(re.fullmatch(r'SIHAI COLLECTION 1\.1\.0 RC(?:1[6789]|2[0-9]|3[012345])',s) for _,s in rows):
+        if any(re.fullmatch(r'SIHAI COLLECTION 1\.1\.0 RC(?:1[6789]|2[0-9]|3[0123456])',s) for _,s in rows):
             if days not in (None,240):
-                raise ValueError('RC16 至 RC35 的普通调查提名期限为 240 天')
+                raise ValueError('RC16 至 RC36 的普通调查提名期限为 240 天')
             days = 240
         print(*header,sep='\n')
+        checks = scenario_report(rows)
+        if checks:
+            print('\n受控条件', *checks, sep='\n')
         for title, group in [('决策与执行覆盖', evidence_coverage.report(rows)),
                              ('建国和临时设计', evidence_birth.report(rows, args.log if args.design_errors else None)),
                              ('主状态',stability(rows)), ('计划',plans(rows,withdrawals)),
                              ('外交与记忆',evidence_diplomacy.report(rows)),
                              ('调查与派遣',evidence_inquiry.report(rows, days)),
+                             ('接壤后的情报',evidence_borders.report(rows)),
                              ('性格与军情',evidence_personality.report(rows)),
                              ('动员与战争',evidence_muster.report(rows))]:
             print('\n'+title)

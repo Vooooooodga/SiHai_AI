@@ -255,19 +255,30 @@ def committed_lots(body, root, targets):
    else = { set_variable = { which = stellarai_market_buffer value = 800 } }
   }
 '''
-    # Stellar requires gap >= lot. Even one unit short must leave space
-    # for the small lot. This local margin cannot authorize a second lot
-    # or change the actual release threshold.
+    # Keep enough room for rounding. Bound the final purchase to Stellar's
+    # smallest listed lot covering the gap; its price and liquidity checks
+    # can still choose a smaller lot or refuse this order entirely.
+    lots = masked(read(root, 'common/inline_scripts/stellarai/market_ship_resource.txt'))
+    need(re.findall(r'script\s*=\s*stellarai/market_buy_strategic\s+RESOURCE\s*=\s*\$RESOURCE\$\s+AMOUNT\s*=\s*(\d+)', lots)
+         == ['500','250','100','50','25'], '请复核 Stellar 舰材批次')
     margin += '''  if = {
    limit = { is_variable_set = sh142_bid check_variable = { which = sh142_bid value = 10 } }
    set_variable = { which = stellarai_market_batch_cap value = @stellarai_market_small_batch }
 '''
-    for _, _, kind, _, _ in INPUTS:
+    for _, good, kind, _, _ in INPUTS:
         scale = 1 if kind == 'alloy' else 2
         need(targets[kind] > SMALL_LOT and targets[kind] % scale == 0, '请复核储备目标 '+kind)
         margin += f'''   if = {{
     limit = {{ sh166_{kind} = yes }}
     set_variable = {{ which = stellarai_market_buffer value = {(targets[kind] + SMALL_LOT) // scale} }}
+    if = {{
+     limit = {{ has_resource = {{ type = {good} amount >= {targets[kind] - 25} }} }}
+     set_variable = {{ which = stellarai_market_batch_cap value = 25 }}
+    }}
+    else_if = {{
+     limit = {{ has_resource = {{ type = {good} amount >= {targets[kind] - 50} }} }}
+     set_variable = {{ which = stellarai_market_batch_cap value = 50 }}
+    }}
    }}
 '''
     margin += '  }\n'
@@ -635,8 +646,11 @@ def verify(base, root):
                  'sh166_'+kind+'=no}}inline_script={'+charge)
         scale = 1 if kind == 'alloy' else 2
         buffer = (targets[kind] + SMALL_LOT) // scale
-        need(gates.count(guard) == 1 and
-             gates.count(f'limit={{sh166_{kind}=yes}}set_variable={{which=stellarai_market_buffervalue={buffer}}}') == 1,
+        branch = f'limit={{sh166_{kind}=yes}}set_variable={{which=stellarai_market_buffervalue={buffer}}}'
+        for arm, lot in (('if',25),('else_if',50)):
+            branch += (arm + '={limit={has_resource={type=' + good + 'amount>=' + str(targets[kind]-lot)
+                       + '}}set_variable={which=stellarai_market_batch_capvalue=' + str(lot) + '}}')
+        need(gates.count(guard) == 1 and gates.count(branch+'}') == 1,
              '请复核末批采购只使用当前舰制的主材 '+good)
         receipt = 'log = "SIHAI142 NAVY paid '+good+r' country=\\[Root.GetName]"'
         need(naval.count(receipt+'\n'+reserve_receipt(good)) == 1,

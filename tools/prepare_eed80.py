@@ -5,6 +5,48 @@ from textwrap import indent
 from prepare_dpe46 import block, compact, read, need, masked
 
 
+# EED creates these ships from existing designs. Only repair the ordinary
+# ship set on a new AI empire, never infer a missing design from a warning.
+FTL_HULLS = (('science', 'tech_space_exploration'),
+             ('constructor', 'tech_space_construction'),
+             ('corvette', 'tech_corvettes'))
+
+
+def pre_ftl_designs(text):
+    transition = block(text, 'achieve_ftl_effect')
+    handoff = ('\tset_country_type = default\n\tchange_country_flag = random\n'
+               '\tset_species_graphical_culture = yes\n')
+    anchor = '\t# Governments Done\n'
+    need(transition.count(handoff) == transition.count(anchor) == 1 and
+         transition.count('set_species_graphical_culture') == transition.count('set_country_type') == 1 and
+         'refresh_auto_generated_ship_designs' not in transition and
+         transition.index(handoff) < transition.index('change_government = {') < transition.index(anchor) and
+         all(transition.find('random_existing_design = '+hull) > transition.index(anchor)
+             for hull, _ in FTL_HULLS), 'Review EED pre-FTL government and ship designs')
+    # Keep the stock type -> graphics order. Like cyber.7040, refresh once
+    # after government formation, before even the purifier's first fleet.
+    missing = '\n'.join(
+        '\t\t\t\tAND = { has_technology = '+tech+
+        ' NOT = { any_owned_design = { is_ship_size = '+hull+' } } }'
+        for hull, tech in FTL_HULLS)
+    repair = '''\tif = {
+\t\tlimit = {
+\t\t\tis_country_type = default
+\t\t\tis_ai = yes
+\t\t\thas_country_flag = primitives_can_into_space
+\t\t\tuses_standard_ship_sizes = yes
+\t\t\thas_technology = tech_fission_power
+\t\t\thas_technology = tech_thrusters_1
+\t\t\tOR = {
+''' + missing + '''
+\t\t\t}
+\t\t}
+\t\trefresh_auto_generated_ship_designs = yes
+\t}
+'''
+    return text.replace(transition, transition.replace(anchor, anchor+repair, 1), 1)
+
+
 def replace(source, pattern, value, expected):
     result, count = re.subn(pattern, value, source, flags=re.M)
     need(count == expected, f'Unexpected EED sites for {pattern}: {count}')
@@ -297,6 +339,52 @@ def optional_contact(text):
     return text[:start]+text[end:]
 
 
+def counter_spy_alert(text, effects):
+    # High Alert is a country event dispatched by the operation to its
+    # owner. The delayed reply must retain that operation, not its parent
+    # country. Stages 101 and 103 already send the operation directly.
+    callers = block(effects, 'operation_random_events_counter_espionage')
+    events = {key: (kind, text[i:j]) for key, kind, i, j in event_spans(text)
+              if key in ('diplospy.2', 'diplospy.101', 'diplospy.102', 'diplospy.103')}
+    direct = 'owner={country_event={id=diplospy.102}}'
+    need('owner={country_event={id=diplospy.2}}' in compact(callers) and
+         len(events) == 4 and
+         all(events[key][0] == 'country_event' for key in ('diplospy.2', 'diplospy.102')) and
+         all(events[key][0] == 'espionage_operation_event' and
+             compact(events[key][1]).count(direct) == 1 for key in ('diplospy.101', 'diplospy.103')) and
+         compact(text).count('country_event={id=diplospy.102') == 4,  # handler and three callers
+         'Review EED counter-espionage senders')
+    alert, result = events['diplospy.2'][1], events['diplospy.102'][1]
+    delay = r'(\bid = diplospy\.102\s+days = 15\s+random = 90\s+scopes = \{ from = )fromfrom(?= \})'
+    text = text.replace(alert, replace(alert, delay, r'\g<1>from', 1), 1)
+    gate, after = block(result, 'trigger'), block(result, 'after')
+    need(compact(gate) == 'trigger={exists=from}' and
+         compact(after) == 'after={destroy_espionage_operation=from}' and
+         result.count('recent_counter_spy@from.target') == result.count('from.spynetwork = {') == 1,
+         'Review EED counter-espionage cooldown and dismissal')
+    # A delayed operation can end before the event fires, or while the
+    # human player is reading the notice. Never look up a replacement.
+    live = '''exists = from
+from = { is_scope_type = espionage_operation }
+from = { has_espionage_type = operation_counter_spy }
+exists = from.owner
+from.owner = { is_same_value = root }'''
+    fixed = result.replace(gate, '''    trigger = {
+'''+indent(live, '        ')+'''
+        exists = from.target
+        exists = from.spynetwork
+    }''', 1)
+    fixed = fixed.replace(after, '''    after = {
+        if = {
+            limit = {
+'''+indent(live, '                ')+'''
+            }
+            destroy_espionage_operation = from
+        }
+    }''', 1)
+    return text.replace(result, fixed, 1)
+
+
 def optional_events(roots, outputs):
     game,base,_,eed=roots[:4]
     for root in roots:
@@ -308,7 +396,8 @@ def optional_events(roots, outputs):
 
     # Do not offer the patrol choice when none of its three outcomes exist.
     path='events/diplo_operations_events.txt'
-    s=read(eed,path,244543)
+    s=counter_spy_alert(read(eed,path,244543),
+                        outputs['common/scripted_effects/operation_scripted_effects.txt'])
     # The sabotage operation targets a starbase. Only the network target
     # is the country whose encryption and reverse network matter here.
     hits = [(i,j) for name,kind,i,j in event_spans(s)
@@ -582,18 +671,7 @@ def prepare(game, ws):
     need('create_privateer_fleet = {' in read(game,'common/scripted_effects/pirate_fleet_effects.txt'),
          'Missing original privateer handler')
     path = 'common/scripted_effects/zz_diplo_vanilla_scripted_effects.txt'
-    s = read(eed, path, 119800)
-    # Becoming a regular country fires the creation callbacks synchronously.
-    # Resolve the species' ship graphics while the country is still pre-FTL,
-    # before any of those callbacks can observe an industrial hull set.
-    transition = block(s, 'achieve_ftl_effect')
-    handoff = '\tset_country_type = default\n\tchange_country_flag = random\n'
-    graphics = '\tset_species_graphical_culture = yes\n'
-    need(transition.count(handoff + graphics) == 1 and
-         transition.count('set_species_graphical_culture') == 1 and
-         transition.count('set_country_type') == 1,
-         'Review EED pre-FTL ship graphics and type change')
-    s = s.replace(transition, transition.replace(handoff + graphics, graphics + handoff), 1)
+    s = pre_ftl_designs(read(eed, path, 119800))
     # The generic roller switches to owner (country). Only the operation
     # type test belongs on ROOT. Leave the owner's history and odds intact.
     generic=block(read(game,'common/scripted_effects/espionage_event_effects.txt'),

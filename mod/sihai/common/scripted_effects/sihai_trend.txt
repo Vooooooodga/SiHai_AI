@@ -137,6 +137,7 @@ sh_trend69_suspend = {
             }
         }
     }
+    remove_country_flag = sh224_station
     remove_country_flag = sh_trend_ports
     remove_country_flag = sh_trend_patrol
     remove_country_flag = sh_trend69_regroup
@@ -221,10 +222,77 @@ sh_trend_observe = {
     }
 }
 
+# THIS is the actual rival selected by the annual alert. At 95% naval
+# capacity the normal ship bid is already closed. A first reliable report
+# of inferiority can justify a base without inventing a previous comparison.
+sh224_rival_station = {
+    if = {
+        limit = {
+            root = {
+                used_naval_capacity_percent >= 0.95
+                is_militarist = yes
+                has_rival = prev
+                has_country_flag = sh166_alert@prev
+                NOR = {
+                    has_country_flag = sh_hurt28_relief@prev
+                    has_country_flag = sh_aid28_proven@prev
+                    has_country_flag = sh_trend_ports
+                    has_country_flag = sh_trend_patrol
+                    has_country_flag = sh224_station
+                }
+            }
+            sh_pressure = yes
+            sh166_pressure = { DAYS = 55 }
+        }
+        root = {
+            # The short permit exists only for this decision until accepted.
+            # Do not set the general military call or touch fleet trends.
+            set_timed_country_flag = { flag = sh224_station days = 55 }
+            if = {
+                limit = { NOT = { timed_flag_days_left = { flag = sh143_navy@prev value > 55 } } }
+                log = "SIHAI224 STATION short_report country=\\[Root.GetName] target=\\[Prev.GetName]"
+            }
+            else_if = {
+                limit = { sh_trend_means = no }
+                log = "SIHAI224 STATION constraints country=\\[Root.GetName] target=\\[Prev.GetName]"
+            }
+            else_if = {
+                limit = {
+                    OR = {
+                        sh_free = no
+                        sh161_defence_open = no
+                        sh_posture42_hold = yes
+                        has_country_flag = sh_debate
+                        has_country_flag = sh_supply_call
+                        has_country_flag = sh_mask80_orders
+                        has_country_flag = sh_mask99_standby
+                    }
+                }
+                log = "SIHAI224 STATION priority country=\\[Root.GetName] target=\\[Prev.GetName]"
+            }
+            else_if = {
+                limit = { sh159_port_room = no }
+                log = "SIHAI224 STATION site_or_cost country=\\[Root.GetName] target=\\[Prev.GetName]"
+            }
+            else = {
+                set_timed_country_flag = { flag = sh_trend_ports days = 55 }
+                set_timed_country_flag = { flag = sh_trend_posture@prev days = 55 }
+                country_event = { id = sihaiwater.426 days = 25 scopes = { from = prev } }
+                log = "SIHAI224 STATION preference country=\\[Root.GetName] target=\\[Prev.GetName]"
+            }
+            if = {
+                limit = { NOT = { has_country_flag = sh_trend_ports } }
+                remove_country_flag = sh224_station
+            }
+        }
+    }
+}
+
 # One annual choice. No direct fleet orders or reserve changes.
 sh_trend_defence = {
     if = {
         limit = {
+            NOT = { has_country_flag = sh224_station }
             has_country_flag = sh_trend_fleet_pending
             sh_trend_means = yes
             sh_free = yes

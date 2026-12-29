@@ -1,4 +1,10 @@
-# 四海 AI 1.1.0 RC35 候选版
+# 四海 AI 1.1.0 RC36 候选版
+
+[改动与验收](research/RC36.zh.md) · [边界课题](research/FRONTIER-CUT.zh.md) · [玩家说明](CHANGES_FOR_PLAYERS.md)
+
+新版调整受压边境的提案、谍报复查、星堡偏好与末批采购。已完成静态检查，尚未在游戏中运行。上局 RC35 正常退出，原生需求调整没有新增造舰待办。
+
+## RC35
 
 [本轮改动和验证范围](research/RC35.zh.md) · [玩家说明](CHANGES_FOR_PLAYERS.md)
 

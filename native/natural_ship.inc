@@ -1,5 +1,5 @@
-// Private Mac build. Add one unit to the deficit used in this comparison
-// only. Never call a planner twice or enqueue a command.
+// Private Mac build. Compare a zero-demand control with a single 0 -> 1
+// intervention. Never call a planner twice or enqueue a command.
 using Review = void (*)(void*, Word);
 using Demand = std::int32_t (*)(const void*, Word, Word, Word);
 inline constinit Review originalReview{};
@@ -34,7 +34,7 @@ struct Ballot {
     Word payer, slot, before;
     const char* route;
     Word roster;
-    bool altered{}, seen{}, otherPositive{};
+    bool treatment{}, sampled{}, seen{}, otherPositive{}, repeated{};
 };
 inline constinit thread_local Ballot* reviewing{};
 struct ReviewScope {
@@ -78,22 +78,23 @@ __attribute__((noinline)) inline std::int32_t readDemand(const void* ai, Word li
         b.otherPositive = true;
         return score;
     }
-    if (b.seen || claimed.test()) return score;
-    b.seen = true;
-    if (score < 0 || score == INT32_MAX) {
-        if (score < 0) noteMuster(20,"negative_demand",b.tick);
-        else noteMuster(15,"demand_at_limit",b.tick);
+    if (b.seen) {
+        b.repeated = true;
         return score;
     }
-    // A zero-valued existing row could absorb a later decrement. An
-    // absent row is safe, as is a unique positive row matching the read.
-    // A successful order consumes one real deficit in the latter case.
+    if (claimed.test()) return score;
+    b.seen = true;
+    if (score != 0) {
+        if (score < 0) noteMuster(20,"negative_demand",b.tick);
+        else noteMuster(15,"existing_demand",b.tick);
+        return score;
+    }
+    // A pre-existing row might absorb a decrement. Neither arm samples it.
     const auto rows = value<View>(ai,16 + 9*24);
     if (!rows.valid(16384)) {
         noteMuster(16,"invalid_demand",b.tick);
         return score;
     }
-    bool found = false;
     for (Word i=0; i<rows.count; ++i) {
         const auto* row = rows.item(i);
         if (!row) {
@@ -101,14 +102,7 @@ __attribute__((noinline)) inline std::int32_t readDemand(const void* ai, Word li
             return score;
         }
         if (value<Word>(row,8) != slot || value<Word>(row,4) != detail) continue;
-        if (!score || found || value<std::int32_t>(row,0) != score) {
-            noteMuster(17,"ambiguous_row",b.tick);
-            return score;
-        }
-        found = true;
-    }
-    if (score && !found) {
-        noteMuster(29,"missing_positive_row",b.tick);
+        noteMuster(17,"ambiguous_row",b.tick);
         return score;
     }
     if (!accepting() || activeBatch.load() != b.tick || claimed.test_and_set()) return score;
@@ -116,9 +110,10 @@ __attribute__((noinline)) inline std::int32_t readDemand(const void* ai, Word li
         noteMuster(18,"permission_or_shutdown",b.tick);
         return score;
     }
-    b.altered = true;
-    const auto adjusted = score + 1;
-    record("SH_MUSTER bid tick=%llu run=%llu country=%u slot=%u before=%u route=%s old=%d new=%d actor=%u",
+    b.sampled = true;
+    const auto adjusted = b.treatment ? score + 1 : score;
+    record("SH_MUSTER sample=%s tick=%llu run=%llu country=%u slot=%u before=%u route=%s old=%d new=%d actor=%u",
+           b.treatment ? "treatment" : "control",
            b.tick,static_cast<unsigned long long>(expectedRun),b.payer,b.slot,b.before,b.route,
            int(score),int(adjusted),b.roster);
     return adjusted;
@@ -149,6 +144,7 @@ inline void reviewShips(void* minister, Word kind) {
     if (!flags.valid || flags.musterRun.invalid) return pass(3,"invalid_flags");
     if (!flags.musterRun.id()) return pass(4,"unstamped");
     if (flags.musterRun.id() != expectedRun) return pass(5,"wrong_session");
+    if (!flags.roster.slot()) return pass(29,"missing_actor");
     const bool mandate = flags.funded && flags.shipBid && flags.committed && flags.mandateWindow;
     // The same owner must still have an adverse assessment. A newer
     // mobilization replaces this short-lived defensive request, never adds to it.
@@ -186,12 +182,12 @@ inline void reviewShips(void* minister, Word kind) {
             return pass(12,"pending_adjustment");
     }
     const char* route = mandate ? "funded" : flags.push ? "push" : alarm ? "alarm" : "base";
-    Ballot ballot{ai,tick,payer,slot,prior.count,route,flags.roster.slot()};
+    Ballot ballot{ai,tick,payer,slot,prior.count,route,flags.roster.slot(),flags.treatment};
     {
         ReviewScope scope(&ballot);
         run();
     }
-    if (!ballot.altered) {
+    if (!ballot.sampled) {
         if (!ballot.seen && !claimed.test()) noteMuster(13,"no_query",tick);
         return;
     }
@@ -206,4 +202,14 @@ inline void reviewShips(void* minister, Word kind) {
     record("SH_MUSTER result=%s tick=%llu country=%u after=%u intact=%u design=%u queue=%u slot=%u other_positive=%u",
            result,tick,payer,after.count,unsigned(intact),delta.design,delta.queue,delta.slot,
            unsigned(ballot.otherPositive));
+    // Never emit a positive marker from the demand callback itself. Only
+    // the returned, owner-matched order pair can satisfy this check.
+    record("SH_MUSTER returned tick=%llu country=%u repeat=%u",
+           tick,payer,unsigned(ballot.repeated));
+    if (pair && delta.slot == slot && !ballot.repeated && !ballot.otherPositive &&
+        delta.design != UINT32_MAX && delta.queue != UINT32_MAX) {
+        record("SH_MUSTER marker=%s tick=%llu country=%u slot=%u design=%u queue=%u",
+               ballot.treatment ? "treatment_pair" : "control_pair",
+               tick,payer,slot,delta.design,delta.queue);
+    }
 }

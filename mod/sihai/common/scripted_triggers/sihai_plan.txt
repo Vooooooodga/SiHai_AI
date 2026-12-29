@@ -131,6 +131,44 @@ sh_treasury = {
     has_monthly_income = { resource = minerals value > 0 }
 }
 
+sh226_lab_gap = {
+    has_country_flag = sh_aim31_lab
+    country_uses_consumer_goods = yes
+    resource_income_compare = { resource = consumer_goods value <= 0 }
+    OR = {
+        has_resource = { type = consumer_goods amount < 300 }
+        resource_income_compare = { resource = consumer_goods value < 0 }
+    }
+}
+
+# Only defer a repeat of the standing civilian objective. Never infer a
+# bad project from a low stock, changed ruler or a different shortfall.
+sh226_repeat_bill = {
+    has_country_flag = sh_course48_term
+    is_difficulty > 2
+    exists = ruler
+    has_country_flag = sh226_ruler@ruler
+    sh_direction41_single = yes
+    sh_adopt65_changed = no
+    sh_urgent_front = no
+    NOR = {
+        is_at_war = yes
+        has_country_flag = sh_after_war
+        has_country_flag = sh_vote_open
+        has_country_flag = sh_new_mandate
+        has_country_flag = sh_bloc_changed
+        has_country_flag = sh_aim31_edge
+        sh_risk46 = { MONTHS = 24 }
+    }
+    has_resource = { type = energy amount > 350 }
+    has_resource = { type = minerals amount > 250 }
+    OR = {
+        AND = { has_country_flag = sh226_energy NOT = { has_monthly_income = { resource = energy value > 0 } } }
+        AND = { has_country_flag = sh226_minerals NOT = { has_monthly_income = { resource = minerals value > 0 } } }
+        AND = { has_country_flag = sh226_goods sh_treasury = yes sh226_lab_gap = yes }
+    }
+}
+
 sh_diplomatic_capacity = {
     sh_speaker = yes
     NOR = { has_country_flag = sh_watch has_country_flag = sh_field has_country_flag = sh_listening has_country_flag = sh_gathering has_country_flag = sh_asking has_country_flag = sh_deferred has_country_flag = sh_report }

@@ -97,7 +97,7 @@ def trace_solarpunk(mod):
     from prepare_eed80 import event_spans
     path=mod/'events/first_contact_dlc_events.txt'
     text=path.read_text(encoding='utf-8-sig')
-    if 'SIHAI COLLECTION 1.1.0 RC35"' not in (mod/'events/sihai_start.txt').read_text(encoding='utf-8-sig'):
+    if 'SIHAI COLLECTION 1.1.0 RC36"' not in (mod/'events/sihai_start.txt').read_text(encoding='utf-8-sig'):
         return
     [(a,b)]=[(a,b) for k,t,a,b in event_spans(text) if k=='fircon.5045']
     body=text[a:b]
@@ -397,7 +397,9 @@ def trace_market(mod):
         receipt_line = '     '+RECEIPT
         need(text.count(handoff) == handoff.count(receipt_line) == 1 and
              text.index(receipt) < text.index(handoff), 'Review reserve handoff '+good)
-        witness = r'''     if = {
+        witness = ('     log = "SIHAI227 LOT '+good+
+                   r' \\[This.sh142_old_'+good+r'] \\[This.sh142_received] \\[This.sh142_old_trade] \\[This.sh142_paid] country=\\[Root.GetName]"'+'\n')
+        witness += r'''     if = {
       limit = { sh166_ready = yes }
       log = "SIHAI142 NAVY reserve reached country=\\[Root.GetName]"
      }
@@ -469,7 +471,14 @@ def trace_market(mod):
      limit = { is_variable_set = sh142_old_trade }
      log = "SIHAI142 NAVY reserve no_deal country=[Root.GetName]"
     }
-    else = { log = "SIHAI142 NAVY reserve no_snapshot country=[Root.GetName]" }
+    else = {
+     log = "SIHAI142 NAVY reserve no_snapshot country=[Root.GetName]"
+     if = { limit = { stellarai_foundation_ready = no } log = "SIHAI227 HOLD foundation country=\\\\[Root.GetName]" }
+     else_if = { limit = { stellarai_war_economy_sustainable = no } log = "SIHAI227 HOLD upkeep country=\\\\[Root.GetName]" }
+     else_if = { limit = { stellarai_basic_econ_recovery_needed = yes } log = "SIHAI227 HOLD recovery country=\\\\[Root.GetName]" }
+     else_if = { limit = { OR = { has_deficit = volatile_motes has_deficit = exotic_gases has_deficit = rare_crystals } } log = "SIHAI227 HOLD rare country=\\\\[Root.GetName]" }
+     else = { log = "SIHAI227 HOLD unknown country=\\\\[Root.GetName]" }
+    }
    }
    if = {
     limit = { is_variable_set = sh142_old_trade }
@@ -1247,6 +1256,7 @@ def trace_transfers(mod):
 def trace_transitions(mod):
     """Identify candidate callers without changing the new country's government."""
     import re
+    from observe_birth163 import ftl_snapshot
     for folder in ('events', 'common/scripted_effects'):
         for file in (mod/folder).glob('*.txt'):
             raw=file.read_bytes()
@@ -1260,11 +1270,29 @@ def trace_transitions(mod):
                     return (m[1]+'log = "SIHAI122 TRANSITION type '+file.stem+' [This.GetName]"'+chr(10)+m[0]+chr(10)+
                             m[1]+'if = { limit = { has_valid_ai_personality = yes } log = "SIHAI123 TYPE valid [This.GetName]" }'+chr(10)+
                             m[1]+'else = { log = "SIHAI123 TYPE missing [This.GetName]" }')
-                return m[1]+'log = "SIHAI122 TRANSITION '+label+' '+file.stem+'"'+'\n'+m[0]
+                name = ' [This.GetName]' if folder == 'events' else ''
+                return m[1]+'log = "SIHAI122 TRANSITION '+label+' '+file.stem+name+'"'+'\n'+m[0]
             changed,n=re.subn(pattern,mark,src)
             if n:
                 extra=3*changed.count('SIHAI123 TYPE valid ')
                 need(all(changed.count(b)==src.count(b)+extra for b in '{}'),'Unexpected transition probe')
+                if file.name == 'zz_diplo_vanilla_scripted_effects.txt':
+                    before = block(changed, 'achieve_ftl_effect')
+                    after = before
+                    for command, phase in [('set_species_graphical_culture = yes', 'before_graphics'),
+                                           ('refresh_auto_generated_ship_designs = yes', 'refresh')]:
+                        need(before.count(command) == 1, 'Review EED design witness '+phase)
+                        if phase == 'refresh':
+                            witness = ('log = "SIHAI122 DESIGN refresh country=[This.GetName]"\n'
+                                       + command+'\n'+ftl_snapshot('after_refresh'))
+                        else:
+                            witness = ftl_snapshot(phase)+'\n'+command+'\n'+ftl_snapshot('after_graphics')
+                        after = after.replace(command, witness, 1)
+                    # Names in scripted effects must survive the engine's macro expansion.
+                    after = re.sub(r'(log = "SIHAI122 DESIGN [^"\n]+country=)\[This\.GetName\]',
+                                   lambda m: m[1]+r'\\[This.GetName]', after)
+                    need(after.count('{') == after.count('}'), 'Unbalanced EED design witnesses')
+                    changed = changed.replace(before, after, 1)
                 file.write_bytes(changed.encode('utf-8'))
 
 

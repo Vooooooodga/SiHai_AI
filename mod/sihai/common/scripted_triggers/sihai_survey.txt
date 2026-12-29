@@ -6,6 +6,49 @@ sh_chart28_open = {
     has_owner = no
     NOT = { hostile_military_power = { who = root safety_buffer = yes value > 0 } }
 }
+
+# Geography is a soft preference within .7110. ROOT is the deciding AI.
+# The original outpost witness or a visible system of the SAME approved
+# neighbour must be present. Never inspect someone else's industry.
+sh229_site_post = {
+    has_star_flag = sh_chart28_mine@root
+    sh_chart28_mine = yes
+}
+sh229_site_claim = {
+    is_in_sensor_range_of_country = root
+    is_owned_by = event_target:sh229_peer
+}
+sh229_risk_post = {
+    any_neighbor_system = {
+        is_in_sensor_range_of_country = root
+        exists = owner
+        NOT = { is_owned_by = root }
+        owner = {
+            has_communications = root
+            root = {
+                OR = { has_country_flag = sh_incoming_claim@prev has_country_flag = sh_defend@prev }
+                NOR = { has_truce = prev has_defensive_pact = prev has_non_aggression_pact = prev is_in_federation_with = prev }
+            }
+        }
+    }
+}
+sh229_risk_claim = {
+    owner = {
+        root = { OR = { has_country_flag = sh_incoming_claim@prev has_country_flag = sh_defend@prev } }
+    }
+}
+sh229_tool_post = {
+    OR = {
+        has_valid_civic = civic_eager_explorers
+        has_valid_civic = civic_private_prospectors
+        has_valid_civic = civic_privatized_exploration
+        has_valid_civic = civic_hive_stargazers
+        has_valid_civic = civic_machine_exploration_protocol
+    }
+}
+sh229_tool_claim = {
+    OR = { has_valid_civic = civic_nationalistic_zeal has_valid_civic = civic_distinguished_admiralty }
+}
 # Only a fully surveyed, currently observable opening with an actual
 # mining opportunity can affect expansion. Never sum all galaxy deposits.
 sh_chart28_mine = {

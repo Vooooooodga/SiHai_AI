@@ -42,9 +42,31 @@ sh_trend_current = {
     }
 }
 
+# Keep the first-report station permit out of trend-based decisions.
+sh_trend69_remaining = {
+    if = {
+        limit = { has_country_flag = sh224_station }
+        has_country_flag = sh_trend_ports
+        has_country_flag = sh_trend_posture@$PEER$
+        has_country_flag = sh166_alert
+        has_country_flag = sh166_alert@$PEER$
+        has_rival = $PEER$
+        is_militarist = yes
+        NOR = {
+            has_country_flag = sh_hurt28_relief@$PEER$
+            has_country_flag = sh_aid28_proven@$PEER$
+            has_overlord = $PEER$
+        }
+        timed_flag_days_left = { flag = sh_defend@$PEER$ value > $DAYS$ }
+        timed_flag_days_left = { flag = sh143_navy@$PEER$ value > $DAYS$ }
+        timed_flag_days_left = { flag = sh166_alert@$PEER$ value > $DAYS$ }
+    }
+    else = { sh224_dated_change = { PEER = $PEER$ DAYS = $DAYS$ } }
+}
+
 # Check both the original warning and the dated change in relative tier.
 # The proposal cannot turn either into a new 55-day source of information.
-sh_trend69_remaining = {
+sh224_dated_change = {
     timed_flag_days_left = { flag = sh_defend@$PEER$ value > $DAYS$ }
     # The assessment can expire before either the warning or the trend.
     # Never promise a longer window by refreshing the date at budget time.
@@ -106,7 +128,14 @@ sh_trend_means = {
     sh_028_active = yes
     is_difficulty > 4
     is_subject = no
-    has_country_flag = sh_military_call
+    OR = {
+        has_country_flag = sh_military_call
+        AND = {
+            has_country_flag = sh224_station
+            has_country_flag = sh166_alert
+            NOT = { has_country_flag = sh_trend_patrol }
+        }
+    }
     has_country_flag = sh_defend
     has_country_flag = sh_any_assessment
     is_at_war = no
@@ -184,7 +213,7 @@ sh_trend69_keep_home = {
                 has_country_flag = sh_trend69_cut@prev
                 has_country_flag = sh_trend69_race@prev
             }
-            sh_trend69_remaining = { PEER = prev DAYS = 0 }
+            sh224_dated_change = { PEER = prev DAYS = 0 }
             OR = {
                 has_rival = prev
                 has_country_flag = sh_incoming_claim@prev

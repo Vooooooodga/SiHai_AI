@@ -723,10 +723,20 @@ def check_receipts(adapter, creation=False, *, operation_root=None):
     if 'has_envoy_task = { task = spy_network }' in annual or 'assign_envoy' in annual:
         raise ValueError('No unrelated network veto or forced envoy reassignment')
     expect(gates['sh78_live'], 'has_country_flag = sh86_peer@prev.target sh78_funded = yes')
-    expect(gates['sh78_probe'], 'OR = { NOT = { has_spynetwork_flag = sh86_bid_probe } '
-           'owner = { sh130_open = { PEER = prev.target } } }')
+    expect(gates['sh78_probe'], 'OR = { AND = { NOT = { has_spynetwork_flag = sh86_bid_probe } '
+           'owner = { OR = { sh224_fleet = yes sh224_treaties = yes } } } '
+           'AND = { has_spynetwork_flag = sh86_bid_probe owner = { sh130_open = { PEER = prev.target } } } }')
     questions = []
     for key, intel in (('fleet','relative_fleet'), ('treaties','diplomatic_pacts')):
+        reviews = ('has_country_flag = sh120_review@prev.target has_country_flag = sh130_review_fleet@prev.target '
+                   if key=='fleet' else 'has_country_flag = sh130_review@prev.target ')
+        if gates['sh224_'+key] != ('NOR = { '+reviews+'has_country_flag = sh130_pause_'+key+
+                '@prev.target sh_trend_fresh = { PEER = prev.target INTEL = '+intel+' } } '
+                'OR = { NOT = { has_country_flag = sh130_miss_'+key+'@prev.target } '
+                'has_resource = { type = influence amount > 250 } sh_inquiry_payback = yes }'):
+            raise ValueError('Review pair-specific retry finance and pending question: '+key)
+        expect(annual, 'limit = { sh224_'+key+' = yes } set_timed_country_flag = { '
+               'flag = sh130_need_'+key+'@prev.target days = 250 }')
         questions.append('AND = { has_country_flag = sh130_need_'+key+'@$PEER$ NOR = { '
                          'has_country_flag = sh130_pause_'+key+'@$PEER$ '
                          'sh_trend_fresh = { PEER = $PEER$ INTEL = '+intel+' } } }')

@@ -2313,6 +2313,26 @@ def check_reports(base, local, events, links, ids, docs):
     pieces(effects['sh_site63_accept'], 'sh_bridge39_accept = { AXIS = edge }',
            'remove_country_flag = sh_site63_offer_$PROJECT$', 'remove_country_flag = sh_question62_offer')
     pieces(effects['sh_c71_sites'],'sh_claim70_response = yes','flag = sh_claim70_named@prev days = 18')
+    # .7110 must compare the same ticket with zero, geographic and subjective
+    # adjustments. A bid is not evidence of a claim or a construction order.
+    frontier = effects['sh229_rank']
+    for kind in ('post', 'claim'):
+        pieces(effects['sh_c71_sites'], 'sh229_rank = { KIND = '+kind+' }')
+        for family in ('site', 'risk', 'tool'):
+            expect('sh229_'+family+'_'+kind in triggers, 'Missing local '+kind+' '+family)
+    pieces(triggers['sh229_site_post'], 'sh_chart28_mine = yes', 'has_star_flag = sh_chart28_mine@root')
+    pieces(triggers['sh229_site_claim'], 'is_in_sensor_range_of_country = root', 'is_owned_by = event_target:sh229_peer')
+    pieces(frontier, 'every_owned_colony =', 'count_neighbor_system = { count = 1',
+           'is_in_sensor_range_of_country = root', 'INTEL = diplomatic_pacts',
+           'has_country_flag = sh_recent_defeat', 'is_democratic_authority = yes',
+           'is_militarist = yes', 'is_pacifist = yes', 'sh229_tool_$KIND$ = yes')
+    for term in ('plain','self'):
+        pieces(frontier,'which = sh229_'+term+' value > 4', 'which = sh229_'+term+' value < -4',
+               'multiply_variable = { which = sh229_'+term+' value = 250 }')
+        pieces(effects['sh_c71_submit'],'value = sh229_'+term, 'clear_variable = sh229_'+term)
+    expect(not any(token in frontier for token in ('random_', 'add_resource', 'country_event =',
+               'set_country_flag', 'add_claims', 'every_system =')), 'Frontier scoring must stay local and deterministic')
+    expect(effects['sh_c71_submit'].count('value = sh_$DRAW$') == 1, 'Frontier must reuse its draw')
     # An old plan may occupy the last day before the annual vote. Only a
     # reviewed, matched outpost permits a nomination (not a second order).
     pieces(bodies[127], 'sh_task290_live = yes', 'has_country_flag = sh_bill44_enacted',

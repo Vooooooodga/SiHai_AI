@@ -151,6 +151,9 @@ sh_temper31_init = {
     }
 }
 sh_aim31_clear = {
+    remove_country_flag = sh226_energy
+    remove_country_flag = sh226_minerals
+    remove_country_flag = sh226_goods
     remove_country_flag = sh_w98_wait
     remove_country_flag = sh_mask99_wait
     remove_country_flag = sh_mask80_orders
@@ -2068,6 +2071,57 @@ sh_input148_resume = {
             limit = { has_country_flag = sh_trace44_live }
             log = "SIHAI44 STEP input_lapsed \\[This.sh_trace44_a] \\[This.sh_trace44_b] \\[This.sh_trace44_c] \\[This.sh_trace44_d]"
         }
+    }
+}
+
+# Two consecutive readings of the same unpaid bill. A 35-day sample
+# cannot cross into another annual hearing. The conclusion survives only
+# until the following annual round, and never becomes a spending veto.
+sh226_note_shortfall = {
+    if = {
+        limit = {
+            sh_input74_mandate = yes
+            has_country_flag = sh_input74_ruler@ruler
+            has_country_flag = sh_stage48_prepare
+            has_country_flag = sh_mode30_valid
+            check_variable = { which = sh_mode30 value = 0 }
+            sh_task290_live = no
+            sh_urgent_front = no
+            sh194_naval_first = no
+            NOR = {
+                has_country_flag = sh_aim31_edge
+                has_country_flag = sh_vote148_review
+                has_country_flag = sh_new_mandate
+                sh_rationing = yes
+                sh_risk46 = { MONTHS = 24 }
+            }
+            has_resource = { type = energy amount > 350 }
+            has_resource = { type = minerals amount > 250 }
+        }
+        if = {
+            limit = { NOT = { has_monthly_income = { resource = energy value > 0 } } }
+            sh226_note_bill = { GAP = energy }
+        }
+        else_if = {
+            limit = { NOT = { has_monthly_income = { resource = minerals value > 0 } } }
+            sh226_note_bill = { GAP = minerals }
+        }
+        else_if = {
+            limit = { sh226_lab_gap = yes }
+            sh226_note_bill = { GAP = goods }
+        }
+    }
+}
+sh226_note_bill = {
+    if = {
+        limit = { timed_flag_days_left = { flag = sh_input74_wait value > 30 } }
+        set_timed_country_flag = { flag = sh226_probe_$GAP$ days = 35 }
+    }
+    else_if = {
+        limit = { has_country_flag = sh226_probe_$GAP$ }
+        set_timed_country_flag = { flag = sh226_$GAP$ days = 155 }
+        set_timed_country_flag = { flag = sh226_ruler@ruler days = 155 }
+        log = "SIHAI226 BILL $GAP$ \\[This.sh_trace44_a] \\[This.sh_trace44_b] \\[This.sh_trace44_c] \\[This.sh_trace44_d]"
     }
 }
 

@@ -376,6 +376,25 @@ country_event = {
                     limit = { has_country_flag = sh_input74_wait sh_input148_due = yes }
                     sh_input148_resume = { FINAL = yes }
                 }
+                # Only an unpaid bill still present AFTER this month's vote
+                # may supply evidence for the next annual consultation.
+                if = {
+                    limit = {
+                        has_country_flag = sh_input74_wait
+                        timed_flag_days_left = { flag = sh_input74_wait value < 61 }
+                    }
+                    sh226_note_shortfall = yes
+                }
+                # A recovery between consultations breaks continuity too.
+                else_if = {
+                    limit = {
+                        OR = { has_country_flag = sh226_energy has_country_flag = sh226_minerals has_country_flag = sh226_goods }
+                        sh226_repeat_bill = no
+                    }
+                    remove_country_flag = sh226_energy
+                    remove_country_flag = sh226_minerals
+                    remove_country_flag = sh226_goods
+                }
             }
             if = { limit = { has_country_flag = sh_notice } sh_check_warning = yes }
             if = {

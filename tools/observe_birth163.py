@@ -36,6 +36,21 @@ def _event(index, body):
 '''
 
 
+def ftl_snapshot(phase):
+    """Check design presence, not component validity or ship delivery."""
+    from prepare_eed80 import FTL_HULLS
+    rows = []
+    for hull, tech in FTL_HULLS:
+        def record(status):
+            return f'log = "SIHAI122 DESIGN {phase} {hull} {status} country=[This.GetName]"'
+        rows.append('if = { limit = { any_owned_design = { is_ship_size = '+hull+' } } '+record('present')+' }')
+        rows.append('else_if = { limit = { has_technology = '+tech+' } '+record('missing')+' }')
+        rows.append('else = { '+record('no_tech')+' }')
+    return ('if = { limit = { is_country_type = default is_ai = yes '
+            'has_country_flag = primitives_can_into_space uses_standard_ship_sizes = yes }\n'
+            + '\n'.join(rows) + '\n}')
+
+
 def _snapshot(phase, test_id=None):
     # Both mechanical and biological starter components require the base
     # technology keys. Their category predicates choose different templates.
@@ -61,6 +76,7 @@ def _snapshot(phase, test_id=None):
         _probe(phase, 'bio', 'uses_ship_category = bio_ship'),
         _probe(phase, 'ai', 'is_ai = yes'),
         _probe(phase, 'separatist', 'has_origin = origin_separatists'),
+        ftl_snapshot('d14') if phase == 'changed_d14' else '',
     )))
 
 

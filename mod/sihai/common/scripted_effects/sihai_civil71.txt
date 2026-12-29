@@ -10,6 +10,32 @@
 sh_c71_submit = {
     multiply_variable = { which = sh_c71_cost value = 1000 }
     change_variable = { which = sh_c71_cost value = sh_$DRAW$ }
+    # During the site ballot only, retain the winner with the identical
+    # candidates and draws before local pressure. Never roll a second time.
+    if = {
+        limit = { is_variable_set = sh229_best }
+        if = {
+            limit = { check_variable = { which = sh_c71_cost value > sh229_best } }
+            set_variable = { which = sh229_best value = sh_c71_cost }
+            set_variable = { which = sh229_pick value = $ID$ }
+        }
+        # Compare a neutral geographic evaluation with the same evaluation
+        # adjusted by personality. Preserve the original draw in all three.
+        set_variable = { which = sh229_test value = sh_c71_cost }
+        if = {
+            limit = { is_variable_set = sh229_plain }
+            change_variable = { which = sh229_test value = sh229_plain }
+            change_variable = { which = sh_c71_cost value = sh229_self }
+            clear_variable = sh229_plain
+            clear_variable = sh229_self
+        }
+        if = {
+            limit = { check_variable = { which = sh229_test value > sh229_neutral } }
+            set_variable = { which = sh229_neutral value = sh229_test }
+            set_variable = { which = sh229_flat value = $ID$ }
+        }
+        clear_variable = sh229_test
+    }
     if = {
         limit = { check_variable = { which = sh_c71_cost value > sh_c71_best } }
         set_variable = { which = sh_c71_best value = sh_c71_cost }
@@ -229,10 +255,152 @@ sh_c75_review = {
     }
 }
 
+# One pass at the existing site hearing, only for already eligible bids.
+# Each adjacent site may witness more than one colony. Take MAX, never sum.
+# Quarter points, capped at one ordinary vote. No data survives the ballot.
+sh229_rank = {
+    every_owned_colony = {
+        limit = {
+            is_controlled_by = root is_under_colonization = no
+            exists = solar_system
+            solar_system = {
+                is_owned_by = root exists = starbase
+                starbase = { is_controlled_by = root }
+            }
+        }
+        solar_system = {
+            every_neighbor_system = {
+                limit = { sh229_site_$KIND$ = yes }
+                root = {
+                    set_variable = { which = sh229_edges value = 0 }
+                    set_variable = { which = sh229_posts value = 0 }
+                    set_variable = { which = sh229_doubt value = 0 }
+                    set_variable = { which = sh229_cover value = 0 }
+                }
+                # A retreating boundary retires an old defence site only
+                # when this was its last outward lane. A hidden exit spoils
+                # the geographic comparison, not the original bid.
+                every_neighbor_system = {
+                    if = {
+                        limit = { is_owned_by = root }
+                        root = { subtract_variable = { which = sh229_edges value = 1 } }
+                        if = {
+                            limit = { count_neighbor_system = { count = 1 limit = { NOT = { is_owned_by = root } } } }
+                            root = { subtract_variable = { which = sh229_posts value = 1 } }
+                        }
+                    }
+                    else_if = {
+                        limit = { is_in_sensor_range_of_country = root }
+                        root = { change_variable = { which = sh229_edges value = 1 } }
+                    }
+                    else = { root = { set_variable = { which = sh229_doubt value = 1 } } }
+                }
+                if = {
+                    limit = { any_neighbor_system = { is_in_sensor_range_of_country = root NOT = { is_owned_by = root } } }
+                    root = { change_variable = { which = sh229_posts value = 1 } }
+                }
+                if = {
+                    limit = {
+                        sh229_risk_$KIND$ = yes
+                        prev = { starbase = { NOT = { has_starbase_size >= starbase_starport } } }
+                    }
+                    root = { set_variable = { which = sh229_cover value = 2 } }
+                }
+                root = {
+                    if = {
+                        limit = { check_variable = { which = sh229_doubt value = 1 } }
+                        set_variable = { which = sh229_edges value = 0 }
+                        set_variable = { which = sh229_posts value = 0 }
+                    }
+                    # Uncertainty about a specific opponent, never read its
+                    # alliances or modify the actual relative-power check.
+                    if = {
+                        limit = { prev = { has_owner = yes } }
+                        if = {
+                            limit = { NOT = { sh_trend_fresh = { PEER = prev.owner INTEL = diplomatic_pacts } } }
+                            set_variable = { which = sh229_doubt value = 1 }
+                        }
+                    }
+                    set_variable = { which = sh229_raw value = sh229_cover }
+                    subtract_variable = { which = sh229_raw value = sh229_edges }
+                    subtract_variable = { which = sh229_raw value = sh229_posts }
+                    subtract_variable = { which = sh229_raw value = sh229_doubt }
+                    set_variable = { which = sh229_view value = sh229_raw }
+                    # Ethics price exposure. Civics affect feasible methods.
+                    if = {
+                        limit = { check_variable = { which = sh229_edges value > 0 } }
+                        if = {
+                            limit = { OR = { is_pacifist = yes is_xenophobe = yes } }
+                            subtract_variable = { which = sh229_view value = 1 }
+                        }
+                        if = {
+                            limit = { sh229_tool_$KIND$ = yes }
+                            change_variable = { which = sh229_view value = 1 }
+                        }
+                    }
+                    if = {
+                        limit = { check_variable = { which = sh229_cover value > 0 } }
+                        if = {
+                            limit = { OR = { has_country_flag = sh_temper31_local is_militarist = yes } }
+                            change_variable = { which = sh229_view value = 1 }
+                        }
+                    }
+                    # Bias affects unknowns only. A recent loss cancels
+                    # optimism. A democratic review still prices missing proof.
+                    if = {
+                        limit = { check_variable = { which = sh229_doubt value = 1 } }
+                        if = {
+                            limit = { OR = { has_country_flag = sh_temper31_careful has_country_flag = sh_recent_defeat } }
+                            subtract_variable = { which = sh229_view value = 1 }
+                        }
+                        else_if = {
+                            limit = { has_country_flag = sh_temper31_enterprising }
+                            change_variable = { which = sh229_view value = 1 }
+                        }
+                        if = {
+                            limit = { is_democratic_authority = yes }
+                            subtract_variable = { which = sh229_view value = 1 }
+                        }
+                    }
+                    if = {
+                        limit = { OR = { NOT = { is_variable_set = sh229_plain } check_variable = { which = sh229_raw value > sh229_plain } } }
+                        set_variable = { which = sh229_plain value = sh229_raw }
+                    }
+                    if = {
+                        limit = { OR = { NOT = { is_variable_set = sh229_self } check_variable = { which = sh229_view value > sh229_self } } }
+                        set_variable = { which = sh229_self value = sh229_view }
+                        log = "SIHAI229 SITE $KIND$ \\[Root.sh229_edges] \\[Root.sh229_posts] \\[Root.sh229_cover] \\[Root.sh229_doubt] \\[Root.sh229_raw] \\[Root.sh229_view] / \\[Root.GetName]"
+                    }
+                }
+            }
+        }
+    }
+    if = {
+        limit = { is_variable_set = sh229_plain }
+        if = { limit = { check_variable = { which = sh229_plain value > 4 } } set_variable = { which = sh229_plain value = 4 } }
+        if = { limit = { check_variable = { which = sh229_plain value < -4 } } set_variable = { which = sh229_plain value = -4 } }
+        multiply_variable = { which = sh229_plain value = 250 }
+        if = { limit = { check_variable = { which = sh229_self value > 4 } } set_variable = { which = sh229_self value = 4 } }
+        if = { limit = { check_variable = { which = sh229_self value < -4 } } set_variable = { which = sh229_self value = -4 } }
+        multiply_variable = { which = sh229_self value = 250 }
+        log = "SIHAI229 FRONT $KIND$ \\[Root.sh229_plain] \\[Root.sh229_self] / \\[Root.GetName]"
+        clear_variable = sh229_edges
+        clear_variable = sh229_posts
+        clear_variable = sh229_cover
+        clear_variable = sh229_doubt
+        clear_variable = sh229_raw
+        clear_variable = sh229_view
+    }
+}
+
 # One frontier purpose. Local doctrine and capacity have more influence
 # than a second foreign claim. A lost or disputed site can be refused by
 # the council but cannot turn into a claim during the same hearing.
 sh_c71_sites = {
+    set_variable = { which = sh229_best value = 0 }
+    set_variable = { which = sh229_pick value = 0 }
+    set_variable = { which = sh229_neutral value = 0 }
+    set_variable = { which = sh229_flat value = 0 }
     set_variable = { which = sh_c71_pick value = 0 }
     set_variable = { which = sh_c71_best value = 0 }
     set_variable = { which = sh_c71_caution value = 0 }
@@ -276,6 +444,7 @@ sh_c71_sites = {
         if = { limit = { sh_direction34_edge_civic = yes } change_variable = { which = sh_c71_cost value = 1 } }
         if = { limit = { has_country_flag = sh_c71_inward } subtract_variable = { which = sh_c71_cost value = 2 } }
         if = { limit = { has_country_flag = sh_settle_unclear_outpost } subtract_variable = { which = sh_c71_cost value = 2 } }
+        sh229_rank = { KIND = post }
         sh_c71_submit = { ID = 2 DRAW = ticket39_b }
     }
     if = {
@@ -306,12 +475,12 @@ sh_c71_sites = {
         }
         random_neighbor_country = {
             limit = { sh_claim70_response = yes sh_claim130_pair = yes }
-            # Keep the nominated neighbour in contention when several claims
-            # are eligible. PREV is the AI, even when ROOT is the player.
+            # The existing mandate selects a peer before any local adjustment.
             weights = {
                 base = 1
                 modifier = { factor = 4 prev = { has_country_flag = sh_w130_live has_country_flag = sh_w130_peer@prev } }
             }
+            save_event_target_as = sh229_peer
             prev = {
                 set_variable = { which = sh_c71_cost value = 101 }
                 subtract_variable = { which = sh_c71_cost value = sh_c71_caution }
@@ -325,6 +494,7 @@ sh_c71_sites = {
                 if = { limit = { has_country_flag = sh_c71_gap_fleet } subtract_variable = { which = sh_c71_cost value = 1 } }
                 if = {
                     limit = { check_variable = { which = sh_c71_cost value > 100 } }
+                    sh229_rank = { KIND = claim }
                     sh_c71_submit = { ID = 4 DRAW = ticket39_d }
                     if = {
                         limit = { check_variable = { which = sh_c71_pick value = 4 } }
@@ -347,6 +517,18 @@ sh_c71_sites = {
             }
         }
     }
+    if = {
+        limit = { NOT = { check_variable = { which = sh229_pick value = sh_c71_pick } } }
+        log = "SIHAI229 SWITCH \\[Root.sh229_pick] -> \\[Root.sh_c71_pick] / \\[Root.GetName]"
+    }
+    if = {
+        limit = { NOT = { check_variable = { which = sh229_flat value = sh_c71_pick } } }
+        log = "SIHAI229 PERSONA \\[Root.sh229_flat] -> \\[Root.sh_c71_pick] / \\[Root.GetName]"
+    }
+    clear_variable = sh229_neutral
+    clear_variable = sh229_flat
+    clear_variable = sh229_best
+    clear_variable = sh229_pick
     set_variable = { which = sh_c71_site value = sh_c71_pick }
 }
 
@@ -759,6 +941,12 @@ sh_civil71_plan = {
         log = "SIHAI71 CIVIL incumbent review pending"
     }
     else_if = { limit = { sh_risk46 = { MONTHS = 12 } } sh_c71_shortage = yes }
+    else_if = {
+        limit = { sh226_repeat_bill = yes }
+        # Leave the existing objective intact. The national hearing still
+        # runs tomorrow and decides any emergency or military priority.
+        log = "SIHAI226 CIVIL defer \\[This.GetName]"
+    }
     else = { sh_c71_regular = yes }
 }
 

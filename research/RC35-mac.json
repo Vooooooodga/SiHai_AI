@@ -1,0 +1,58 @@
+{
+  "mode": "muster-once",
+  "exit_code": 0,
+  "muster": {
+    "window_days": 17990,
+    "baseline_snapshots": 0,
+    "strategy_only": true,
+    "baseline_display_names": 0,
+    "mobilize_mode_entries": 0,
+    "reserve_starts": 4,
+    "reserve_releases": 7,
+    "funded_snapshots": 0,
+    "roster_size": 17,
+    "alarm_snapshots": 3,
+    "spending_reviews": 15,
+    "first_passes": {
+      "unstamped": 2,
+      "no_demand_signal": 6,
+      "awaiting_spending_review": 1712
+    },
+    "bid": {
+      "tick": 1742,
+      "country": 1,
+      "slot": 23,
+      "before": 0,
+      "route": "push",
+      "old": 1,
+      "new": 2,
+      "change": "reprioritize",
+      "review_tick": 1742,
+      "release_tick": 1712,
+      "earlier_alloy_reads_by_name": {
+        "push": 1712,
+        "floor": 1712
+      },
+      "roster_slot": 2,
+      "opening_name": "哈兹布赞联合会",
+      "same_name_signal": true
+    },
+    "result": {
+      "status": "no_append",
+      "after": 0,
+      "intact": true,
+      "design": null,
+      "queue": null,
+      "slot": null,
+      "other_positive_query": true
+    },
+    "evidence": "no_append",
+    "matched_pending_pair": false,
+    "paid": null,
+    "delivered": null
+  },
+  "issues": [],
+  "unknown": [
+    "Submission, payment and completion"
+  ]
+}

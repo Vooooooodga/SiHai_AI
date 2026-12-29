@@ -109,6 +109,7 @@ sh_forget_fleet_views = {
     }
     remove_country_flag = sh_est28_history
     remove_country_flag = sh_hedge28_live
+    remove_country_flag = sh224_station
     remove_country_flag = sh_trend_ports
     remove_country_flag = sh_trend_patrol
     remove_country_flag = sh_position_history

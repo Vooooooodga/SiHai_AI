@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>同一张星图，两种边界 · 四海 AI</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f5f3ec;color:#193530;font:16px/1.6 system-ui,"PingFang SC",sans-serif}main{max-width:1020px;margin:auto;padding:4vh 5vw}header,footer,.flex{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}header,footer{font-size:.83rem;letter-spacing:.05em}header{border-bottom:1px solid #bbc7bd;padding-bottom:1em}h1{font:700 clamp(1.75rem,4.7vw,3rem)/1.18 "Songti SC",serif;letter-spacing:-.015em;margin:.7em 0 .3em}p{margin:.5em 0 1em}small,footer,header,p{color:#536863}b{color:#123d34}.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:14px;margin:16px 0}article{border-radius:14px;border:1px solid #c2cfc9;padding:16px;background:white}article:last-child{background:#edf6f0;border-color:#93bcae}svg{display:block;width:100%;margin:.4em auto}svg text{font:600 14px system-ui;text-anchor:middle}h2{font-size:1.05em;margin:0}.stat{font:650 1.1em system-ui;color:#aa431a}input{width:min(360px,65vw);accent-color:#136f5b}button{font:inherit;font-size:.86em;cursor:pointer;color:white;border:0;background:#176452;border-radius:24px;padding:7px 17px}button:disabled{background:#a8b4af;cursor:default}.key{display:inline-block;width:12px;height:12px;border-radius:50%;vertical-align:middle;margin:0 5px}section{border-top:1px solid #bacac1;padding:16px 0}table{width:100%;border-collapse:collapse;font-size:.96em}th,td{text-align:right;padding:8px;border-bottom:1px solid #d6ddd7;font-variant-numeric:tabular-nums}th:first-child,td:first-child{text-align:left}footer{margin-top:1em}a{color:#116657}output{font-variant-numeric:tabular-nums;font-weight:650}article p{margin-bottom:0;font-size:.92em} @media(max-width:650px){.grid{grid-template-columns:1fr}main{padding:20px 14px}svg{max-height:158px}th,td{padding:6px 3px}table{font-size:.83em}}
+
+fieldset{border:1px solid #becfc6;border-radius:9px;margin:.75em 0;padding:.8em 1em;display:flex;flex-wrap:wrap;gap:9px 20px}
+fieldset input{width:auto}label{cursor:pointer}legend{font-weight:600} .score{font-size:1.9em;font-variant-numeric:tabular-nums;color:#176452}
+</style>
+<main>
+<header><b>四海 AI　／　疆域研究 01</b><span>图论反例 · 无游戏数据</span></header>
+<h1>多守一条线，能否换来更短的边界？</h1>
+<p>同一个起点 H，三个扩张名额，所有资源价值相同。拖动进度，比较两种顺序。每条橙色虚线都是一条从己方通向外部的航道。</p>
+<div class="flex"><label for="step">已新增 <output id="count"></output> 个星系</label><input id="step" type="range" min="0" max="3" value="3" step="1"><button id="next">回到开局</button></div>
+<div class="grid" aria-live="polite">
+<article><div class="flex"><h2>甲　先走窄道</h2><span class="stat"></span></div><svg viewBox="0 0 355 178" role="img"></svg><b class="route"></b><p class="note"></p></article>
+<article><div class="flex"><h2>乙　先拿岔口</h2><span class="stat"></span></div><svg viewBox="0 0 355 178" role="img"></svg><b class="route"></b><p class="note"></p></article>
+</div>
+<small><i class="key" style="background:#146a56"></i>己方　<i class="key" style="background:#fff;border:1px solid #849692"></i>外部　<i class="key" style="border:2px solid #d45b24"></i>本步新增　橙色数字表示对外航道数</small>
+<section style="margin-top:20px"><h2>边界怎样变化</h2>
+<p>新星系有 D 条航道，其中 K 条连回己方。取得后，K 条旧边界转为内部，另外 D−K 条变为边界，因此净增 D−2K。甲的边数依次为 2 → 2 → 1 → 2，乙为 2 → 3 → 2 → 1。乙最后只需在 H 方向设防。首步越省，未必最后越省。</p>
+<h2>把同一问题放到全部 26,704 张六星有标号连通图上</h2>
+<p>目标都是从一个固定起点扩到四个相连星系。按所有可能的同分选择，记录最终边数能否达到同等规模的全局最小值。</p>
+<table><thead><tr><th>选择规则</th><th>一定最优</th><th>看同分选择</th><th>一定错过</th></tr></thead>
+<tbody><tr><td>只看净增量</td><td>20,939</td><td>3,300</td><td>2,465</td></tr>
+<tr><td>同分优先窄道</td><td>20,939</td><td>2,880</td><td>2,885</td></tr>
+<tr><td>同分优先少设防点</td><td>21,359</td><td>2,880</td><td>2,465</td></tr>
+<tr><td>向前看两步</td><td>23,219</td><td>900</td><td>2,585</td></tr></tbody></table>
+</section>
+<section><h2>同一段边界，换一种性格</h2>
+<p>独立算例。H 是一颗只有前哨保护的殖民地，己方占有 Z、X、H。对方占有 Y，U 和 V 都是外部星系。对 Y 所属国的宣称已经符合原有条件。两国均无本土偏好。取得 Y 会多一条边境航道，原来的 H 退居内地，Y 接替它，设防点数量不变。</p>
+<fieldset><legend>双方看到相同事实</legend>
+<label><input type="checkbox" id="alarm" checked> 已有对方施压的证据</label>
+<label><input type="checkbox" id="fog" checked> 对方条约情报不明</label>
+<label><input type="checkbox" id="loss"> 刚经历战败</label>
+<label><input type="checkbox" id="base"> H 已有星港</label>
+</fieldset>
+<p id="plain" aria-live="polite"></p>
+<div class="grid" aria-live="polite">
+<article><h2>军国 · 帝制 · 民族主义热忱</h2><small>进取，对未知风险估计偏低</small><div class="score" id="a"></div><p id="explainA"></p></article>
+<article><h2>排外 · 民主 · 无相关扩张理念</h2><small>谨慎，要求更多证据</small><div class="score" id="b"></div><p id="explainB"></p></article>
+</div>
+<p>数字为 RC36 局部修正，单位是边疆提案分。每项最多加减 1 分。图中只计算这一项，不显示原评分、同分抽签、其他候选、实际订单或预期胜率。</p>
+<small>研究用途 · 原始数据与分析方法见文末链接。图形和算式均可离线使用。</small>
+</section>
+<footer>只比较边界航道数。没有纳入对手、产能、旅行时间或战争胜负。<a href="https://github.com/Vooooooodga/SiHai_AI/blob/main/research/FRONTIER-CUT.zh.md">方法与文献</a></footer>
+</main>
+<script>
+const nodes={Z:[27,88],X:[102,88],H:[176,88],Y:[249,88],U:[323,34],V:[323,143]};
+const edges=['ZX','XH','HY','YU','YV'];
+const plans=['HXZY','HYUV'];
+const notes=[
+['先拿 X，边界从 H 推到 X，数量不变。','拿到 Z 后只剩 H—Y，尚余一次扩张。','此时只能拿 Y，必须同时面对 U 和 V。'],
+['先拿 Y，会暂时多出一条对外航道。','拿到 U，剩下 H—X 和 Y—V。','拿到 V，边界只剩 H—X。']];
+const slider=document.querySelector('#step'), next=document.querySelector('#next');
+function draw(){
+ const n=Number(slider.value);document.querySelector('#count').value=n;next.textContent=n===3?'回到开局':'下一步';
+ document.querySelectorAll('article').forEach((el,i)=>{
+  const route=plans[i].slice(0,n+1), svg=el.querySelector('svg');
+  let html='', count=0, sites=new Set();
+  for(const [a,b] of edges){
+   const [x,y]=nodes[a],[z,w]=nodes[b],outside=route.includes(a)!==route.includes(b);
+   if(outside){count++;sites.add(route.includes(a)?a:b)}
+   html+='<line x1="'+x+'" y1="'+y+'" x2="'+z+'" y2="'+w+'" stroke="'+(outside?'#c95121':route.includes(a)?'#146a56':'#b9c8c4')+'" stroke-width="3" '+(outside?'stroke-dasharray="6 4"':'')+'/>';
+  }
+  for(const [id,[x,y]] of Object.entries(nodes)){
+   const own=route.includes(id),last=n>0&&route[n]===id;
+   if(last)html+='<circle cx="'+x+'" cy="'+y+'" r="23" fill="none" stroke="#d45b24" stroke-width="2"/>';
+   html+='<circle cx="'+x+'" cy="'+y+'" r="17" fill="'+(own?'#146a56':'white')+'" stroke="'+(own?'#146a56':'#849692')+'"/><text x="'+x+'" y="'+(y+5)+'" fill="'+(own?'white':'#263d39')+'">'+id+'</text>';
+  }
+  svg.innerHTML=html;svg.setAttribute('aria-label',route+'，边界 '+count+' 条');
+  el.querySelector('.stat').textContent=count+' 条';
+  el.querySelector('.route').textContent=route.split('').join(' → ')+'　·　'+sites.size+' 处接壤';
+  el.querySelector('.note').textContent=n?notes[i][n-1]:'当前的两条边界都可从 H 防守。';
+ })
+}
+slider.oninput=draw;next.onclick=()=>{slider.value=(Number(slider.value)+1)%4;draw()};draw();
+const flag=id=>document.querySelector('#'+id).checked;
+const put=(id,msg)=>{document.querySelector('#'+id).textContent=msg};
+const score=n=>{const x=Math.max(-4,Math.min(4,n))/4;return (x>0?'+':'')+x.toFixed(2)+' 分'};
+function show(){
+ const danger=flag('alarm')&&!flag('base'), missing=flag('fog'), loss=flag('loss');
+ const common=2*Number(danger)-1-Number(missing);
+ const riskA=missing?(loss?-1:1):0, riskB=missing?-2:0;
+ put('plain','中性修正 '+score(common)+'　航道 −1，设防点 0，保护殖民地 '+(danger?'+2':'0')+'，情报缺口 '+(missing?'−1':'0')+'。以上各数再除以 4。');
+ put('a',score(common+1+Number(danger)+riskA));
+ put('b',score(common-1+riskB));
+ put('explainA','民族主义热忱 +1。'+(danger?'军国重视受压殖民地，再加 1。':'没有额外的防御动机。')+(missing?(loss?'战败使进取改为谨慎，减 1。':'进取抵消了未知带来的 1 点扣分。'):'条约已知，进取偏差归零。'));
+ put('explainB','新增航道使排外倾向扣 1。'+(missing?'缺少条约情报，谨慎与民主审查各扣 1。':'条约已知，无额外的证据扣分。'));
+}
+document.querySelectorAll('fieldset input').forEach(x=>x.onchange=show);show();
+</script>
+</html>

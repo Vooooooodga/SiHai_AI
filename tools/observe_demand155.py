@@ -45,15 +45,19 @@ def mobilize_sites(mod):
     return bool(present)
 
 
+def _has_early_floor(start):
+    return any(f'SIHAI COLLECTION 1.1.0 RC{rc}"' in start for rc in (35, 36))
+
+
 def reserve_sites(mod):
     # Six predicates across seven rows. Food has two additive ship budgets.
     start = (mod/'events/sihai_start.txt').read_text(encoding='utf-8-sig')
-    if not any('SIHAI COLLECTION 1.1.0 RC'+rc+'"' in start for rc in ('28','29','30','31','32','33','34','35')):
+    if not any('SIHAI COLLECTION 1.1.0 RC'+rc+'"' in start for rc in ('28','29','30','31','32','33','34','35','36')):
         return {}
     from prepare_reserve166 import INPUTS, reserve_targets, push_weight
-    current = 'SIHAI COLLECTION 1.1.0 RC35"' in start
+    current = _has_early_floor(start)
     targets = {'alloy': 150, 'food': 225, 'mineral': 225}
-    if any('SIHAI COLLECTION 1.1.0 RC'+rc+'"' in start for rc in ('29','30','31','32','33','34','35')):
+    if any('SIHAI COLLECTION 1.1.0 RC'+rc+'"' in start for rc in ('29','30','31','32','33','34','35','36')):
         core = (mod/'common/scripted_triggers/sihai_reserve166.txt').read_text(encoding='utf-8-sig')
         if 'has_country_flag=sh166_deadline' in ''.join(block(core, 'sh166_save_live').split()):
             targets = reserve_targets(core)
@@ -287,7 +291,7 @@ def check_sites(mod):
     need(retry_reads==len(retries), 'Missing reserve retry budget read sites')
     current = 'SIHAI199 OBS ready' in (mod/'events/sihai_start.txt').read_text(encoding='utf-8-sig')
     need(exemptions == (3 if current else 0), 'Review mobilization observer and expansion discounts together')
-    need(floor_reads == int('SIHAI COLLECTION 1.1.0 RC35"' in read(mod,'events/sihai_start.txt')),
+    need(floor_reads == int(_has_early_floor(read(mod,'events/sihai_start.txt'))),
          'Check the early alloy budget read site')
     return len(expected)+reserve_reads+retry_reads+exemptions+floor_reads
 

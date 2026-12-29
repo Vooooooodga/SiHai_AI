@@ -56,6 +56,7 @@ sh_hedge28_review = {
 sh_view28_posture_end = {
     if = {
         limit = { has_country_flag = sh_trend_posture@$PARTY$ }
+        remove_country_flag = sh224_station
         remove_country_flag = sh_trend_ports
         remove_country_flag = sh_trend_patrol
         remove_country_flag = sh_trend_posture@$PARTY$
