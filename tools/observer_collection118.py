@@ -615,7 +615,8 @@ def trace_market(mod):
    else = { log = "SIHAI142 NAVY waiting no_snapshot country=[Root.GetName]" }
   }
 '''+tail)
-    naval.write_text(text, encoding='utf-8')
+    from observe_naval286 import instrument as naval_comparison
+    naval.write_text(naval_comparison(text,mod), encoding='utf-8')
 
 
 def trace_delivery(mod):

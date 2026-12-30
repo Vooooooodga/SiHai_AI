@@ -187,8 +187,24 @@ sh_aid61_tracking = {
         AND = {
             has_fleet_flag = sh_sortie28_depart
             is_fleet_idle = no
+            # Busy at home need not mean moving. Recheck only the pledged
+            # wing still at its origin on day 45. Combat after arrival is valid.
+            is_mobile = yes
+            is_in_combat = no
+            is_disabled = no
+            is_system_locked = no
             exists = solar_system
-            solar_system = { has_star_flag = sh_sortie28_origin@prev }
+            solar_system = {
+                has_star_flag = sh_sortie28_origin@prev
+                # The original offer was one lane away. PREVPREV is this
+                # fleet. Only its marked destination merits a route query.
+                any_neighbor_system = {
+                    has_star_flag = sh_sortie28_dest@prevprev
+                    is_in_sensor_range_of_country = root
+                    has_access_fleet = root
+                    prevprev = { can_access_system = prev }
+                }
+            }
         }
         AND = {
             has_fleet_flag = sh_sortie28_arrived@owner

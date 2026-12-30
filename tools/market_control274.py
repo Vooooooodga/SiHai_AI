@@ -1,9 +1,9 @@
-"""Isolated observer only. Price the ordinary order without executing it.
+"""Isolated observer only. Price the alternative without executing it.
 
 Apply instrument(src, mod) AFTER market_receipt248.instrument. The only
-actual calls are the original purchases. Report only the first two goods
-of one synchronous invocation. A quote in the other order is an estimate,
-never an observed second transaction, supplier delivery or whole-month cost.
+actual calls are the original purchases. Compare the first two goods of
+one invocation. Separately observe regular mineral purchases during an
+inquiry. Neither establishes supplier delivery or whole-month cost.
 """
 from collections import Counter
 from decimal import Decimal
@@ -171,8 +171,101 @@ def instrument(src, mod):
     for field in fields + ['cost','gap','want_food','want_consumer_goods']:
         key = 'sh274_'+field
         after += 'if = { limit = { is_variable_set = '+key+' } clear_variable = '+key+' }\n'
-    return src.replace(entry,indent(before,'      ')+entry).replace(middle,middle+indent(paid,'      ')).replace(
+    return ordinary(src).replace(entry,indent(before,'      ')+entry).replace(middle,middle+indent(paid,'      ')).replace(
         finish,finish+indent(after,'      '))
+
+
+def ordinary(src):
+    """Observe the unchanged last lot while a mineral reply or local price is pending.
+
+    No promotion, receipt flag or peer credit. A before/after balance from
+    the whole market call would also include the preceding food purchases.
+    """
+    need('sh286_count' not in src and 'SIHAI286 ORE ' not in src, 'Duplicate ordinary ledger')
+    opening = """if = {
+  limit = {
+    OR = {
+      has_country_flag = sh_asking
+      AND = { has_country_flag = sh_quote_wait has_country_flag = sh_quote_case }
+    }
+    check_variable = { which = stellarai_market_bought_minerals value = 0 }
+  }
+  set_variable = { which = sh286_count value = stellarai_market_purchase_count }
+  export_resource_stockpile_to_variable = { resource = trade variable = sh286_cash }
+  export_resource_stockpile_to_variable = { resource = minerals variable = sh286_ore }
+}
+"""
+    fields = ('sh286_cash', 'sh286_end', 'sh286_ore', 'sh286_stock', 'sh286_count',
+              'stellarai_market_purchase_count', 'stellarai_market_bought_minerals')
+    line = ' '.join(r'\\[This.' + v + ']' for v in fields) + r' / \\[Root.GetName]'
+    close = """if = {
+  limit = { is_variable_set = sh286_count }
+  export_resource_stockpile_to_variable = { resource = trade variable = sh286_end }
+  export_resource_stockpile_to_variable = { resource = minerals variable = sh286_stock }
+  if = {
+    limit = {
+      FIELDS
+      NOT = { AND = { has_country_flag = sh_asking has_country_flag = sh_quote_wait } }
+    }
+    if = {
+      limit = { has_country_flag = sh_asking }
+      log = "SIHAI286 ORE asking LEDGER"
+    }
+    else = { log = "SIHAI286 ORE quote LEDGER" }
+  }
+  else = { log = "SIHAI286 ORE incomplete" }
+""".replace('FIELDS', '\n      '.join('is_variable_set = '+v for v in fields)).replace('LEDGER', line)
+    for v in fields[:5]:
+        close += f'  if = {{ limit = {{ is_variable_set = {v} }} clear_variable = {v} }}\n'
+    close += '}\n'
+    # Both normal-order paths, with and without a supply ticket. The paid
+    # priority branch and the earlier rare goods/energy rescue are untouched.
+    for pad in ('      ', '    '):
+        head = ''.join(pad+'sh133_market_'+g+' = yes\n' for g in ('food','consumer_goods','energy'))
+        lot = pad+'sh133_market_minerals = yes\n'
+        need(src.count('\n'+head+lot)==1, 'Review ordinary mineral position')
+        src = src.replace('\n'+head+lot, '\n'+head+indent(opening,pad)+lot+indent(close,pad))
+    return src
+
+
+_ORE = re.compile('SIHAI286 ORE (asking|quote)' + r' ([0-9]{1,10}(?:\.[0-9]{1,8})?)'*7 + r' / (.+)')
+
+
+def ordinary_report(rows):
+    indexes = [i for i,(_,s) in enumerate(rows) if s.startswith('SIHAI286 ORE ')]
+    if not indexes:
+        return []
+    starts = [i for i,(_,s) in enumerate(rows) if s == 'SIHAI248 MARKET ready']
+    if len(starts)!=1 or starts[0]>=indexes[0]:
+        return ['普通矿物采购观察起点不明，本局不归因。']
+    unique = Counter((rows[i][0],rows[i][1].partition(' / ')[2]) for i in indexes)
+    details = []
+    empty = 0
+    for i in indexes:
+        day,msg = rows[i]
+        row = _ORE.fullmatch(msg)
+        if not row:
+            continue
+        label = '等待答复' if row[1]=='asking' else '本地询价'
+        name = row[9]
+        if (unique[day,name]!=1 or name!=name.strip() or ' / ' in name
+                or re.search(r'[\[\]\x00-\x1f]',name) or name in ('不明帝国','Unknown Empire','<gone>')):
+            continue
+        cash,end,ore,stock,count,total,bought = map(Decimal,row.groups()[1:-1])
+        if count not in (0,1,2,3):
+            continue
+        if not bought and count==total and cash==end and ore==stock:
+            empty += 1
+            continue
+        if not (bought==1 and count+1==total<=3 and cash>end and stock>ore):
+            continue
+        year,offset = divmod(day,360)
+        month,d = divmod(offset,30)
+        reached = '，本次越过库存撤回线' if ore<1000<=stock else ''
+        details.append(f'{year}.{month+1:02}.{d+1:02}　{label}　{name}　普通顺序支出 {cash-end:g} 贸易，'
+                       f'矿物 {ore:g} → {stock:g}{reached}。')
+    return [f'普通矿物采购实付 {len(details)} 次，未买 {empty} 次，未确认 {len(indexes)-len(details)-empty} 次。'
+            '仅记录询价期间的本地成交，不计为四海改变次序或对方履约。', *details]
 
 
 _PAIR = re.compile('SIHAI274 PAIR' + r' ([0-9]{1,10}(?:\.[0-9]{1,8})?)'*15 + r' / (.+)')
@@ -211,6 +304,10 @@ def _compare(match):
 
 
 def report(rows):
+    return _pairs(rows) + ordinary_report(rows)
+
+
+def _pairs(rows):
     """Do not join by day or country alone. Keep the original 248 triple intact."""
     pairs = [i for i,(_,s) in enumerate(rows) if s.startswith('SIHAI274 PAIR')]
     if not pairs:

@@ -1,0 +1,126 @@
+"""Audit a generated observer, or verify actual call sites beside a single log.
+
+python3 -IB tools/check_naval286.py OBSERVER [--before OLD] [--log game.log]
+"""
+from argparse import ArgumentParser
+from collections import Counter
+from pathlib import Path
+import re
+import sys
+
+sys.path.insert(0,str(Path(__file__).resolve().parent))
+from evidence_navy286 import match, MOTIVE, END
+from observe_naval286 import instrument, TAG, GATE, CLEAR, SNAPSHOT
+from prepare_dpe46 import block, compact, need
+from prepare_market133 import MATERIALS, NAVAL, SHIP_BUY
+from review_decisions import read_campaign, date
+
+
+def check_source(mod):
+    src = (mod/NAVAL).read_text(encoding='utf-8-sig')
+    s = compact(src)
+    # Attribution needs the guard in the actual installed file, not the
+    # current template or just the name printed next to a payment.
+    need(s.startswith(SHIP_BUY+'={') and
+         'NOT={OR={stellarai_opportunity_ready=yesstellarai_war_fleet_push=yes'
+         'stellarai_long_war_refit=yes}}' in s and
+         'check_variable={which=stellarai_market_strategic_donevalue=0}' in s and
+         s.count('set_variable={which=sh142_bidvalue=7}') == 1 and
+         'else_if={limit={sh128_ship_bias=yes}set_variable={which=sh142_bidvalue=7}}' in s,
+         'Unexpected issuer or unguarded intelligence bid')
+    route = (mod/'common/scripted_triggers/sihai_mask80_route.txt').read_text(encoding='utf-8-sig')
+    need('sh_intel123_rearm=yes' in compact(block(route,'^sh128_ship_bias')) and
+         'any_neighbor_country={sh128_pair=yes}' in compact(block(route,'^sh_intel123_rearm')) and
+         'sh_trend_fresh={PEER=prevINTEL=relative_fleet}'
+         'relative_power={who=prevcategory=fleetvalue<=equivalent}'
+         'has_country_flag=sh143_navy@prev' in compact(block(route,'^sh128_pair')),
+         'Review fleet report and directed assessment')
+    motive = 'else_if = { limit = { '+GATE+' } log = "'+MOTIVE
+    need(src.count(motive)==1 and src.index(SNAPSHOT)<src.index(motive)
+         and 'check_variable={which=stellarai_market_strategic_donevalue=1}' in compact(src.split(motive)[0]),
+         'Misplaced motive')
+    for good in MATERIALS:
+        start = 'log = "SIHAI142 NAVY paid '+good+' country='
+        need(src.count(start)==1, 'No unique '+good+' payment')
+        view = compact(src.split(start)[0].split(motive)[-1].split('export_resource_stockpile_to_variable')[-1])
+        need(f'resource={good}variable=sh142_received' in view and
+             'check_variable={which=sh142_paidvalue<sh142_old_trade}' in view and
+             f'check_variable={{which=sh142_receivedvalue>sh142_old_{good}}}' in view
+             and all(f'NAND={{is_variable_set=sh142_old_{other}check_variable={{which=stellarai_market_bought_{other}value=1}}}}'
+                     in view for other in MATERIALS if other != good), 'Ambiguous payment')
+    return src
+
+
+def compare(src,before,mod):
+    # Insertions occur in the two brackets only. Eliminate both and require
+    # the original observer byte for byte, including all earlier diagnostics.
+    need(instrument(before,mod)==src, 'Existing naval call or instrumentation changed')
+    delta = src[len(before.partition(SNAPSHOT)[0])+len(SNAPSHOT):]
+    entry = delta[:delta.index('   if = {\n    limit = { check_variable = { which = sh142_bid value = 8 } }')]
+    tail = src.split(CLEAR)[0].splitlines()[-1]
+    for statement in (entry,tail):
+        need(not re.search(r'\b(?:set|change|clear|remove|add|export|buy|random)_\w+\s*=|inline_script|country_event',statement),
+             'Side effect inside observer')
+    need(src.count(TAG)==6 and 'count_neighbor_country={count=1limit={sh128_pair=yes}}' in compact(entry)
+         and 'has_country_flag=sh_w98_wait' in compact(entry)
+         and 'has_country_flag=sh_refit28_due' in compact(entry) and END in tail, 'Incomplete paired check')
+    print('Before/after differ only by read-only checks surrounding the existing purchase.')
+
+
+def validate(rows,log,src):
+    sites = {}
+    for n,line in enumerate(src.splitlines(),1):
+        if 'SIHAI142 NAVY reason intel' in line or 'SIHAI142 NAVY paid ' in line:
+            sites[n] = line.split('log = "')[1].partition(' country=')[0]
+    records = Counter()
+    for line in log.read_text(encoding='utf-8-sig').splitlines():
+        if '. '+MOTIVE not in line and '. SIHAI142 NAVY paid ' not in line:
+            continue
+        slot = re.search(re.escape(NAVAL)+r':(\d+) @ scripted effect '+SHIP_BUY+r' at ',line)
+        need(slot and ' @ scripted effect stellarai_run_monthly_market at ' in line and
+             sites.get(int(slot[1])) == 'SIHAI142 NAVY '+line.split('. SIHAI142 NAVY ')[-1].partition(' country=')[0],
+             'Mismatched game call site')
+        records[sites[int(slot[1])]] += 1
+    counts,payments=match(rows)
+    need(records['SIHAI142 NAVY reason intel'] == counts['motive'], 'History mismatch')
+    for day,actor,good,status,peer in payments:
+        print(date(day),actor,good,status,peer)
+    print('Confirmed named military intelligence purchases:',len(payments),'of',counts['motive'])
+
+
+def cases():
+    def paid(actor='A',good='alloys'):
+        return 'SIHAI142 NAVY paid '+good+' country='+actor
+    baseline=[(1,TAG+'parity A / B'),(1,MOTIVE+'A'),(1,paid()),(1,END+'A')]
+    def test(rows, expected):
+        _,receipts = match(rows)
+        need([p[3] for p in receipts]==expected,(rows,receipts))
+    test(baseline,['parity'])
+    for kind in ('alternative','inconsistent','multiple'):
+        test([(1,TAG+kind+' country=A')]+baseline[1:],[kind])
+    for good in MATERIALS:
+        test([(1,TAG+'behind A / B'),(1,MOTIVE+'A'),(1,paid(good=good)),(1,END+'A')],['behind'])
+    test(baseline[1:3],['unknown'])
+    test(baseline[:-1],['unknown'])
+    test([(1,TAG+'behind A / A')]+baseline[1:],['unknown'])
+    for i,line in enumerate(baseline):
+        test(baseline[:i]+[line]+baseline[i:],[] if i in (1,2) else ['unknown'])
+    for wrong in [(2,paid()),(1,paid('B')),(1,paid().replace('paid','unconfirmed'))]:
+        test([baseline[1],wrong],[])
+    test([(2,MOTIVE+'A'),(1,paid())],[])
+    test([baseline[1],(1,MOTIVE+'B'),baseline[2]],[])
+    print('Named motive, payment, timing, stale/doubled and missing control checks passed.')
+
+
+if __name__ == '__main__':
+    parser=ArgumentParser(description=__doc__)
+    parser.add_argument('observer',type=Path)
+    parser.add_argument('--before',type=Path)
+    parser.add_argument('--log',type=Path)
+    args=parser.parse_args()
+    source=check_source(args.observer)
+    cases()
+    if args.before:
+        compare(source,check_source(args.before),args.observer)
+    if args.log:
+        validate(read_campaign(args.log,require_new_trial=True)[1],args.log,source)

@@ -13,6 +13,7 @@ import evidence_diplomacy
 import evidence_inquiry
 import evidence_repeats283
 import evidence_muster
+import evidence_navy286
 import evidence_personality
 import evidence_coverage
 import evidence_birth
@@ -211,7 +212,11 @@ def stability(rows):
     reasons, bands = defaultdict(list), defaultdict(list)
     local = defaultdict(list)
     goods = {'food':'食物', 'energy':'能量币', 'minerals':'矿物', 'consumer_goods':'消费品'}
-    repeated = re.compile(r'SIHAI264 SHORTAGE repeat=(energy|minerals|food|consumer_goods)\$? country=(.+)')
+    # 4.6.2 can consume the separator before a log macro and leave its
+    # closing dollar, e.g. repeatenergy$ instead of repeat=energy.
+    # Accept the joined spelling only with that suffix, never edit names.
+    repeated = re.compile(r'SIHAI264 SHORTAGE repeat(?:=|(?=[a-z_]+\$ ))(energy|minerals|food|consumer_goods)\$? country=(.+)')
+    cancelled = re.compile(r'SIHAI270 VOID (inquiry|hearing|muster|standby)(?: |(?=\d\$ ))([03456])\$? (.+)')
     repeats, renewed = Counter(), 0
     watched, lost, voids = False, Counter(), Counter()
     pending={'inquiry':'等待情报的复议','hearing':'一般审议','muster':'动员复查','standby':'潜伏待命复查'}
@@ -223,7 +228,7 @@ def stability(rows):
     for day, msg in rows:
         if msg=='SIHAI270 WATCH ready':
             watched=True
-        if event:=re.fullmatch(r'SIHAI270 VOID (inquiry|hearing|muster|standby) ([03456])\$? (.+)',msg):
+        if event:=cancelled.fullmatch(msg):
             voids[event[3],day,target[event[2]],pending[event[1]]]+=1
         if hit := repeated.fullmatch(msg):
             if hit[2] not in ('Unknown Empire','<gone>','不明帝国') and not re.search(r'[\[\]\x00-\x1f]',hit[2]):
@@ -585,6 +590,7 @@ def main():
                              ('邻近开发经验',evidence_frontier231.report(rows)),
                              ('前哨与殖民',evidence_colony239.report(rows)),
                              ('性格与军情',evidence_personality.report(rows)),
+                             ('军情与舰材实付',evidence_navy286.report(rows)),
                              ('动员与战争',evidence_muster.report(rows))]:
             print('\n'+title)
             if not group:
