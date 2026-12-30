@@ -26,7 +26,7 @@ class Replay:
             mod/'common/scripted_effects','sihai_national71.txt'))
         self.triggers = {k:v for f in ('sihai.txt','sihai_plan.txt')
                          for k,v,_ in statements(mod/'common/scripted_triggers',f)
-                         if k in ('sh_rationing','sh_deficit','sh_due46','sh_risk46','sh_mode30_alarm')
+                         if k in ('sh_rationing','sh_deficit','sh_due46','sh_risk46','sh_mode30_alarm','sh_mode30_recent')
                          or k.startswith('sh_tight_')}
         (event,) = [v for k,v,_ in statements(mod/'events','sihai_external.txt')
                     if k=='country_event' and named(v,'id')=='sihaiwater.31']
@@ -102,6 +102,8 @@ class Replay:
                 if not taken and all(self.test(term,args) for term in named(v,'limit',[])):
                     self.execute(v,args)
                     taken = True
+            elif k=='country_event':
+                self.dispatch(v)
             elif k=='set_timed_country_flag':
                 self.until[subst(named(v,'flag'),args)] = self.day+int(named(v,'days'))
             elif k=='remove_country_flag':
@@ -117,9 +119,12 @@ class Replay:
             else:
                 need(k in ('log','limit'), 'Unmodelled effect '+k+' at '+str(loc))
 
+    def dispatch(self,v):
+        raise ValueError('Unexpected country event '+named(v,'id'))
+
     def tick(self,low=(),**goods):
         self.day += 30
-        self.goods = {g:(200,-2) for g in low}
+        self.goods = {g:(200,-20) for g in low}
         self.goods.update(goods)
         self.run('sh_mode30_tick')
         return self.mode
@@ -142,11 +147,14 @@ def check(mod):
     r.start()
     r.facts.update(country_uses_food=False,country_uses_consumer_goods=False)
     for _ in range(2):
-        need(r.tick(food=(0,-20),consumer_goods=(0,-30),energy=(200,-2)) in (0,3),'Unused inputs')
-    need(not r.live('sh264_low_food') and not r.live('sh264_low_consumer_goods'),'Phantom warning')
+        need(r.tick(food=(0,-20),consumer_goods=(0,-30),energy=(200,-2))==0,'Unused inputs')
+    need(not r.live('sh270_risk_food') and not r.live('sh270_risk_consumer_goods'),'Phantom warning')
     r.start()
-    r.until['sh_mode30_low']=45
+    legacy = ('sh_mode30_low', 'sh264_low_energy', 'sh264_low_minerals', 'sh264_low_food',
+              'sh264_low_consumer_goods')
+    r.until.update(dict.fromkeys(legacy,45))
     need(r.tick(['energy'])==0,'Old save supplied an unknown resource')
+    need(not any(k in r.until for k in legacy),'Obsolete observations left on the country')
     r.day+=30
     need(r.tick(['energy'])==0,'Expired observation counted twice')
     r.start()

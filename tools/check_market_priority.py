@@ -20,7 +20,7 @@ from prepare_market133 import BUY, GOODS, MARKET, prepare
 from market_receipt248 import instrument, mark_reprice
 
 
-def check(mod, preview=None, observe=False):
+def check(mod, preview=None, observe=False, *, supplier_cases=None):
     root = mod/'common'
     def definitions(folder, *names):
         return {k:v for name in names for k,v,_ in statements(root/folder, name+'.txt')}
@@ -56,7 +56,7 @@ def check(mod, preview=None, observe=False):
     watching = 'SIHAI248 BUY ' in src
     if watching:
         receipts = [s for s in src.splitlines() if 'SIHAI248 BUY ' in s]
-        need(len(receipts)==5 and all(r' / \\[Root.GetName]"' in s for s in receipts),
+        need(len(receipts)==(6 if 'SIHAI248 BUY consumer_goods verified ' in src else 5) and all(r' / \\[Root.GetName]"' in s for s in receipts),
              'Malformed domestic receipt subject')
     # The normal parser hides all strings. Keep the upstream quoted inline script.
     clean = TEXT.sub(lambda m: ' ' if m[0].startswith('#') else
@@ -83,7 +83,8 @@ def check(mod, preview=None, observe=False):
     def replay(*, permit=True, elapsed=30, changed=None, remove=(), add=(),
                ore=None, difficulty=5, loss=False, pending=(), tight=False,
                price=260, blocked=False, sold=False, war=False, urgent=False, omit=None,
-               spot_settled=None, pact_break=None, connected=True, reply=None, lead=None, early=None):
+               spot_settled=None, pact_break=None, connected=True, reply=None, lead=None, early=None,
+               supplier=None, food_unavailable=False):
         # Mild mineral shortfall (20 months). Food lasts six months, goods 1.5.
         stock = dict(food=600, consumer_goods=60, minerals=600, energy=900, trade=515)
         income = dict(food=-100, consumer_goods=-40, minerals=-30, energy=10, trade=25)
@@ -133,15 +134,19 @@ def check(mod, preview=None, observe=False):
             if k=='is_difficulty':
                 return compare[row.operator](difficulty,int(v))
             need(row.operator=='=', str(at))
+            if supplier and k in ('has_communications','has_commercial_pact'):
+                need(v in ('root','from'), 'Review named public supplier')
+                return connected_now if k=='has_commercial_pact' else True
             if k in facts:
                 return facts[k]==(v if isinstance(v,str) else 'yes')
             if k=='has_country_flag':
                 return address(subst(v,env)) in flags
             if k=='timed_flag_days_left':
                 flag,remaining = v
-                return compare[remaining.operator](flags.get(address(flag[1]),0),int(remaining[1]))
+                return compare[remaining.operator](flags.get(address(subst(flag[1],env)),0),
+                                                   int(subst(remaining[1],env)))
             if k in ('root','from','any_relation'):
-                need(tight or lead in ('withdrawn','ignored','valid'), 'Unexpected partner lookup')
+                need(tight or lead in ('withdrawn','ignored','valid') or supplier, 'Unexpected partner lookup')
                 return all(test(t,env) for t in v)
             if k=='sh_contact':
                 need(tight and v=='yes','Unexpected contact')
@@ -174,7 +179,7 @@ def check(mod, preview=None, observe=False):
             env = env or {}
             taken = False
             for k,v,at in body:
-                if k=='log' and v in ('rescue','paid','unconfirmed','refusal','search'):
+                if k=='log' and v in ('rescue','verified','paid','unconfirmed','refusal','search'):
                     witnesses.append(v)
                 if k in ('limit','log'):
                     continue
@@ -232,7 +237,9 @@ def check(mod, preview=None, observe=False):
             sender = 'prev'
 
         connected_now = True
-        if early is not None:
+        if supplier:
+            supplier(flags,facts,income,run,test)
+        elif early is not None:
             # A 65-day wait costs two full monthly settlements. Start the
             # SAME worker before settlement 1, with or without an urgent quote.
             flags['sh_d35_ready']=360
@@ -422,11 +429,15 @@ def check(mod, preview=None, observe=False):
         unit['consumer_goods'] = D(price)/100
         if blocked:
             closed.add('consumer_goods')
+        if food_unavailable:
+            closed.add('food')
         if urgent:
             stock['energy'], income['energy'], variables['stellarai_energy_critical_level'] = 20,-30,90
         run(levels)
         if sold:
             variables['stellarai_market_sold_consumer_goods'] = 1
+        if supplier:
+            connected_now = connected
         if war:
             # Only check authorization. The upstream war purchase tree is out of scope.
             facts['is_at_war'] = 'yes'
@@ -437,7 +448,10 @@ def check(mod, preview=None, observe=False):
         need('sh_tight140_market' not in flags,'An addressed one-shot ticket survived the worker')
         if watching:
             need(not any(k.startswith('sh248_obs_') for k in variables),'Purchase probe leaked')
-            expected = (['unconfirmed' if omit else 'rescue'] if order[0]=='consumer_goods' else [])
+            receipt = 'rescue'
+            if supplier:
+                receipt = 'verified' if not food_unavailable and 'SIHAI248 BUY consumer_goods verified ' in src else 'paid'
+            expected = (['unconfirmed' if omit else receipt] if order[0]=='consumer_goods' else [])
             if reply=='declined' and order[0]=='minerals' and not omit:
                 expected=['refusal']
                 need('sh257_obs_price' not in flags,'Unconsumed receipt origin')
@@ -474,6 +488,8 @@ def check(mod, preview=None, observe=False):
                      'A paid local quote preempted food in the second month '+str((order,trades)))
         return first
 
+    if supplier_cases:
+        return supplier_cases(replay,slots,effects,watching)
     normal = replay(permit=False)
     urgent = replay()
     need(normal==(GOODS,[('trade',-260),('food',200),('trade',-130),('consumer_goods',50)],125),

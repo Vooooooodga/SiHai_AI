@@ -211,11 +211,18 @@ def stability(rows):
     goods = {'food':'食物', 'energy':'能量币', 'minerals':'矿物', 'consumer_goods':'消费品'}
     repeated = re.compile(r'SIHAI264 SHORTAGE repeat=(energy|minerals|food|consumer_goods)\$? country=(.+)')
     repeats, renewed = Counter(), 0
+    watched, lost, voids = False, Counter(), Counter()
+    pending={'inquiry':'等待情报的复议','hearing':'一般审议','muster':'动员复查','standby':'潜伏待命复查'}
+    target={'0':'发展','3':'休整','4':'动员','5':'作战','6':'应急'}
     for_recovery = (('SIHAI78 DOMESTIC recovery ', '国内危机'),
                     ('SIHAI117 DPE consumed ', '政治冲击'),
                     ('SIHAI RECOVERY sustained shortage ', '连续两个月出现短缺或耗尽风险'),
                     ('SIHAI RECOVERY warning interrupted calm ', '短缺打断恢复'))
     for day, msg in rows:
+        if msg=='SIHAI270 WATCH ready':
+            watched=True
+        if event:=re.fullmatch(r'SIHAI270 VOID (inquiry|hearing|muster|standby) ([03456])\$? (.+)',msg):
+            voids[event[3],day,target[event[2]],pending[event[1]]]+=1
         if hit := repeated.fullmatch(msg):
             if hit[2] not in ('Unknown Empire','<gone>','不明帝国') and not re.search(r'[\[\]\x00-\x1f]',hit[2]):
                 repeats[goods[hit[1]]]+=1
@@ -238,6 +245,20 @@ def stability(rows):
             reasons[actor,day].append(_REASONS.get(tag,'未识别警报'))
         elif msg.startswith('SIHAI147 BAND '):
             bands[actor,day].append(tag)
+    # Do not infer an interruption from a stray line or from same-day
+    # transitions colliding under one display name.
+    destinations = defaultdict(list)
+    for actor, entries in modes.items():
+        for day, mode in entries:
+            destinations[actor,day].append(_MODES[mode])
+    unmatched = 0
+    for (actor,day,dest,task), count in voids.items():
+        if (not watched or count != 1 or destinations.get((actor,day)) != [dest]
+                or actor in ('Unknown Empire','<gone>','不明帝国') or re.search(r'[\[\]\x00-\x1f]',actor)):
+            unmatched += count
+            continue
+        lost[task+'转入'+dest]+=1
+        local[actor,day].append('撤销'+task)
     changes, returns, uncertain = Counter(), [], 0
     short = []
     alarms, margin, initial = Counter(), Counter(), Counter()
@@ -266,6 +287,11 @@ def stability(rows):
                 initial[{('first_thin',):'三个月内有耗尽风险',('first_clear',):'未见三个月风险'}.get(prior,'无法确认')] += 1
                 returns.append((actor,cause,mid,end))
     output = ['90 天内回到前一状态，按中间状态的持续天数统计　'+_counts(changes)]
+    if watched:
+        output.append('主状态切换时撤销的在办资格　'+(_counts(lost) if lost else '未记录到撤销')+
+                      '。按资格计数，同一次切换可撤销多项。未包含原版在建订单。')
+    if unmatched:
+        output.append(f'另有 {unmatched} 条撤销记录缺少观察标记或无法与同日同国的唯一状态变更配对，排除。')
     if repeats:
         output.append('同一资源连续告警（同月只记第一项）　'+_counts(repeats)+'。告警本身不代表主状态已改变。')
     if renewed:

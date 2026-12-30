@@ -22,7 +22,7 @@ def replay(mod):
     policies=load('ai_espionage/operations','sihai_covert78','sihai_gather106')
 
     def run(questions='ft', miss='', fresh='', review='', pause='', stock=201, income=3,
-            *, extra=(), same=True, pending=True, power=10, tier=4):
+            *, extra=(), same=True, pending=True, power=10, tier=4, cost=0):
         net={'sh78_nominated','sh86_bid_probe'}
         flags={'sh78_window','sh86_peer@B',*extra}
         if pending:
@@ -44,6 +44,11 @@ def replay(mod):
             return all(test(row,owner) for row in body)
         def test(row,owner):
             k,v,_=row
+            if k=='check_modifier_value':
+                value=next(r for r in v if r[0]=='value')
+                need(named(v,'modifier') in ('operations_cost_mult','operations_upkeep_mult')
+                     and value.operator=='<=','Unknown modifier')
+                return cost<=float(value[1])
             if k in ('AND','OR','NOT','NOR'):
                 if k=='AND':
                     return block(v,owner)

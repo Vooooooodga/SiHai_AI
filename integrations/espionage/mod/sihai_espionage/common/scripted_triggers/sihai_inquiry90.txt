@@ -26,6 +26,16 @@ sh90_inquiry = {
             sh90_case = no
         }
     }
+    # Preserve >180 influence after the adjusted gather price, not just
+    # the base 20. Same net surcharge bands as the funded owner check.
+    OR = {
+        has_resource = { type = influence amount > 205 }
+        check_modifier_value = { modifier = operations_cost_mult value <= 0 }
+        AND = { has_resource = { type = influence amount > 204 } check_modifier_value = { modifier = operations_cost_mult value <= 0.20 } }
+        AND = { has_resource = { type = influence amount > 203 } check_modifier_value = { modifier = operations_cost_mult value <= 0.15 } }
+        AND = { has_resource = { type = influence amount > 202 } check_modifier_value = { modifier = operations_cost_mult value <= 0.10 } }
+        AND = { has_resource = { type = influence amount > 201 } check_modifier_value = { modifier = operations_cost_mult value <= 0.05 } }
+    }
     any_spynetwork = {
         owner = { is_same_value = root }
         OR = {
@@ -35,6 +45,26 @@ sh90_inquiry = {
         sh90_case = yes
         is_spynetwork_level >= 10
         has_available_spy_power >= 10
+        # Check projected recovery as well. Five ticks at +4 cover only
+        # 20. Seven at +3 cover 21. Only the same dual case gets seven.
+        OR = {
+            owner = {
+                OR = {
+                    has_resource = { type = influence amount > 250 }
+                    check_modifier_value = { modifier = operations_cost_mult value <= 0 }
+                    resource_income_compare = { resource = influence value >= 5 }
+                }
+            }
+            AND = {
+                sh90_dual_repay = yes
+                owner = {
+                    OR = {
+                        resource_income_compare = { resource = influence value >= 4 }
+                        check_modifier_value = { modifier = operations_cost_mult value <= 0.05 }
+                    }
+                }
+            }
+        }
     }
 }
 # Network scope. A staffed network can only qualify for gathering here.

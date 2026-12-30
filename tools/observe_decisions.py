@@ -78,6 +78,20 @@ def instrument(mod):
              'Review decision trace in '+key+' at '+site.strip()[:70])
         sources[key] = sources[key].replace(site, extra+site if before else site+extra)
 
+    # Read the outstanding permission inside the unique transition branch
+    # before its owner clears it. Re-entering the same mode never emits this.
+    if 'sh270_risk_$GOOD$' in sources[mode]:
+        insert(mode,'        remove_country_flag = sh_n71_hearing\n',
+               r'''        if = {
+            limit = { has_country_flag = sh_n71_hearing }
+            if = { limit = { has_country_flag = sh_i72_wait } log = "SIHAI270 VOID inquiry $CODE$ \\[This.GetName]" }
+            else = { log = "SIHAI270 VOID hearing $CODE$ \\[This.GetName]" }
+        }
+        if = { limit = { has_country_flag = sh_w98_wait } log = "SIHAI270 VOID muster $CODE$ \\[This.GetName]" }
+        if = { limit = { has_country_flag = sh_mask99_wait } log = "SIHAI270 VOID standby $CODE$ \\[This.GetName]" }
+''',before=True)
+        insert(start,'        log = "SIHAI139 TRACK ready"\n','        log = "SIHAI270 WATCH ready"\n',count=2)
+
     # The four numbers belong to the existing proposal, not to a new timer.
     ticket = ' '.join('[This.sh_trace44_'+c+']' for c in 'abcd')
     def note(reason):

@@ -539,6 +539,10 @@ def legacy_flag_reads(mod, absent, defs, readers):
     # reject any new dependency on the obsolete 170-day lock.
     writer(effects['sh_watch_shortfall'],'country','sh_ore28_watch',170)
 
+    # The undifferentiated warning can only be consumed to clear old
+    # readings. Verify its real writer and constrain the remaining reader.
+    writer(effects['sh_mode30_tick'],'country','sh_mode30_low',45)
+
     # .168 selected the partner, then .396/.484 requested withdrawal.
     # Some current diplomatic predicates still consult these expiring values.
     for stem, number in [('sh_envoy28',396),('sh_flank40',484)]:

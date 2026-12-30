@@ -17,7 +17,7 @@ from prepare_dpe46 import need
 from prepare_influence268 import BONUS, BUDGET, MARKER, STOCK, prepare, revised
 
 
-def check(game,mod,before):
+def replay(game,mod,before=None):
     if before:
         need((before/'common/ai_budget').is_dir(),'Missing prior mod root')
     old=(before/STOCK if before and (before/STOCK).exists() else game/STOCK)
@@ -44,7 +44,8 @@ def check(game,mod,before):
            for k,v,_ in statements(mod/'common/scripted_triggers',file+'.txt')}
 
     def run(stock=251,level=20,power=10,topic='f',fresh='',*,extra=(),omit=(),
-            second=None,net=None,energy=400,rate=4,income=4,tradition=False,**facts):
+            second=None,net=None,energy=400,rate=4,income=4,tradition=False,cost=0,upkeep=0,
+            quote=False,**facts):
         flags={'sh78_window','sh130_pending','sh86_peer@B',*extra}
         names={'f':'fleet','t':'treaties'}
         flags.update('sh130_need_'+names[k]+'@B' for k in topic)
@@ -69,6 +70,11 @@ def check(game,mod,before):
             k,v,_=row
             if k in ('log','always'):
                 return k=='always' and v=='yes'
+            if k=='check_modifier_value':
+                value=next(r for r in v if r[0]=='value')
+                need(named(v,'modifier') in ('operations_cost_mult','operations_upkeep_mult')
+                     and value.operator=='<=','Unknown modifier')
+                return {'operations_cost_mult':cost,'operations_upkeep_mult':upkeep}[named(v,'modifier')]<=float(value[1])
             if k=='AND':
                 return block(v,scope,n)
             if k in ('OR','NOR','NOT'):
@@ -130,12 +136,19 @@ def check(game,mod,before):
                 if k=='modifier' and block([r for r in v if r[0]!='factor']):
                     total*=Fraction(named(v,'factor'))
             return total
+        if quote:
+            return block(gates['sh78_funded']), block(gates['sh78_live'],'network',networks[0])
         a,b=weight(original[BUDGET]),weight(updated[BUDGET])
         if b!=a:
             need(not block(gates['sh90_inquiry']) and not block(gates['sh_inquiry_envelope']),
                  'Two spending routes active')
         return a,b
 
+    return run,station
+
+
+def check(game,mod,before):
+    run,station=replay(game,mod,before)
     topics=('','f','t','ft')
     count=0
     for args in product((250,251),(19,20,40,60,80),(9,10),topics,topics,(False,True)):

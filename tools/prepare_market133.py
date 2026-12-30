@@ -80,15 +80,35 @@ def guard(good):
     protects = [f'sh_due46 = {{ GOOD = {item} MONTHS = 3 }}' for item in earlier]
     for item in GOODS[:3]:
         if item == good == 'consumer_goods':
-            # The named local rescue must run out in <=2 months. Stellar
-            # marks this very stock critical at <=3. Do not make its own
-            # urgency veto the quote. Other critical stocks still veto it.
+            # Stellar marks goods critical at <=3 months. Its own alarm
+            # must not veto a <=2 month rescue. In addition to local quotes,
+            # admit a verified follow-up (not an initial offer) while the
+            # public price and the named source in sh_quote28_budget hold.
+            # Other critical stocks still veto this change of order.
             protects.append("""AND = {
   stellarai_consumer_goods_critical = yes
-  NAND = {
-    has_country_flag = sh_supplier_spot
-    has_country_flag = sh_make_consumer_goods
-    sh_market65_priority = yes
+  NOR = {
+    AND = {
+      has_country_flag = sh_supplier_spot
+      has_country_flag = sh_make_consumer_goods
+      sh_market65_priority = yes
+    }
+    AND = {
+      has_country_flag = sh_supplier_signal
+      has_country_flag = sh_vendor_fresh
+      has_country_flag = sh_supply28_considered
+      has_country_flag = sh_make_consumer_goods
+      sh_supplier_quote = yes
+      sh_due46 = { GOOD = consumer_goods MONTHS = 2 }
+      NOR = {
+        has_country_flag = sh_make_energy
+        has_country_flag = sh_make_food
+        has_country_flag = sh_make_minerals
+        has_country_flag = sh_funds28_local
+        sh_deficit = yes
+        sh_due46 = { GOOD = minerals MONTHS = 2 }
+      }
+    }
   }
 }""")
         else:

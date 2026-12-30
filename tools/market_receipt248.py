@@ -54,17 +54,30 @@ def instrument(text):
       set_variable = { which = sh248_obs_count value = stellarai_market_purchase_count }
 '''.replace('GOOD',item)
         if item=='consumer_goods':
+            from prepare_market133 import eligible
             first+='''      if = {
         limit = { stellarai_consumer_goods_critical = yes has_country_flag = sh_supplier_spot }
         set_variable = { which = sh248_obs_rescue value = 1 }
       }
-'''
+      else_if = {
+        limit = {
+          stellarai_consumer_goods_critical = yes
+          has_country_flag = sh_supplier_signal
+          has_country_flag = sh_vendor_fresh
+          sh_due46 = { GOOD = consumer_goods MONTHS = 2 }
+          FOOD_ELIGIBLE
+        }
+        set_variable = { which = sh248_obs_rescue value = 2 }
+      }
+'''.replace('FOOD_ELIGIBLE',eligible('food').replace('\n','\n          '))
         def note(what):
             # Effect templates consume the escapes before evaluating scope text.
             return 'log = "SIHAI248 BUY '+item+' '+what+r' / \\[Root.GetName]"'
         receipt=note('paid')
         if item=='consumer_goods':
-            receipt=('if = { limit = { is_variable_set = sh248_obs_rescue } '+note('rescue')+' }\n'
+            receipt=('if = { limit = { is_variable_set = sh248_obs_rescue '
+                     'check_variable = { which = sh248_obs_rescue value = 2 } } '+note('verified')+' }\n'
+                     '        else_if = { limit = { is_variable_set = sh248_obs_rescue } '+note('rescue')+' }\n'
                      '        else = { '+receipt+' }')
         last='''      export_resource_stockpile_to_variable = { resource = trade variable = sh248_obs_after }
       export_resource_stockpile_to_variable = { resource = GOOD variable = sh248_obs_received }
@@ -91,7 +104,7 @@ def instrument(text):
     return text
 
 
-_RECORD=re.compile(r'SIHAI248 BUY (energy|consumer_goods) (rescue|paid|unconfirmed) / (.+)')
+_RECORD=re.compile(r'SIHAI248 BUY (energy|consumer_goods) (rescue|paid|verified|unconfirmed) / (.+)')
 _SOURCE=re.compile(r'SIHAI133 MARKET (quote|signal) (energy|consumer_goods)')
 
 
@@ -200,6 +213,8 @@ def report(rows):
             continue
         if hit[2]=='rescue' and (mode!='quote' or item!='consumer_goods'):
             continue
+        if hit[2]=='verified' and (mode!='signal' or item!='consumer_goods'):
+            continue
         flag=rows[i+2][1]
         valid=flag=='SIHAI133 MARKET marked '+item
         if not valid and (hit[2]!='unconfirmed' or flag!='SIHAI133 MARKET unconfirmed '+item):
@@ -209,14 +224,18 @@ def report(rows):
             counts['incomplete']+=1
         else:
             counts[mode]+=1
+            if hit[2]=='verified':
+                counts['verified']+=1
             if hit[2]=='rescue':
                 counts['rescue']+=1
                 rescues[i+1]=hit[3]
     matched=counts['quote']+counts['signal']+counts['incomplete']
     minerals = mineral_result(rows,markers[0])
+    updates = (f"同一来源复核后，粮食仍符合采购条件时优先实付紧急消费品 {counts['verified']} 次。"
+               if counts['verified'] else '')
     return [f"消费品及能源优先采购 {len(tickets)} 次。同一调用内采购计数增加、贸易库存减少且目标库存增加，"
             f"其中本地报价 {counts['quote']} 次（含紧急消费品 {counts['rescue']} 次），供应信号 {counts['signal']} 次。"
             f"余额或标记不足 {counts['incomplete']} 次，来源未配对 {len(tickets)-matched} 次，另有孤立记录 {len(receipts)} 条。"
-            "只确认该国市场采购，不能据此认定他国履约。"] + early_goods(rows,markers[0],rescues) + ([minerals] if minerals else []) + source_receipts(
+            + updates + "只确认该国市场采购，不能据此认定他国履约。"] + early_goods(rows,markers[0],rescues) + ([minerals] if minerals else []) + source_receipts(
                 rows, markers[0], 'refusal', 257, '明确拒绝后本地重询') + source_receipts(
                 rows, markers[0], 'search', 262, '查无可询对象后本地询价')

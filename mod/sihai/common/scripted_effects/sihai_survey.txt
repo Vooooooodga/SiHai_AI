@@ -31,7 +31,13 @@ sh247_classify = {
             limit = {
                 OR = {
                     sh_chart28_mine = yes
-                    count_neighbor_system = { count >= 2 limit = { is_owned_by = root } }
+                    count_neighbor_system = {
+                        count >= 2
+                        limit = {
+                            has_hyperlane_to = prev is_owned_by = root exists = starbase
+                            starbase = { is_controlled_by = root }
+                        }
+                    }
                 }
             }
             log = "SIHAI238 PROSPECT also \\[Root.GetName] / \\[This.GetName]"

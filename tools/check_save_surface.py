@@ -609,6 +609,21 @@ def reviewed_retirements(version, scripts, markers, local, bodies, actions, text
         retired.add(('country', name))
         dropped.update((op, 'country', name) for op in operations)
 
+    if ('country', 'sh_mode30_low') in markers:
+        # A generic old warning has no reliable resource or depletion horizon.
+        # Keep the old reader/removal checks. Retire only the old timed writer.
+        writers = re.findall(r'\bset_(?:timed_)?country_flag = (?:\{ flag = )?sh_mode30_low\b([^}]*)', old)
+        tick = local['sh_mode30_tick']
+        require(writers and all(x.strip() == 'days = 45' for x in writers)
+                and len(re.findall(r'\bsh_mode30_low\b', text)) == 2
+                and 'if = { limit = { has_country_flag = sh_mode30_low } remove_country_flag = sh_mode30_low ' in tick
+                and 'remove_country_flag = sh_mode30_sustained sh264_shortage = { GOOD = energy }' in tick
+                and 'flag = sh270_risk_$GOOD$ days = 45' in local['sh264_shortage']
+                and all('sh264_shortage = { GOOD = '+good+' }' in tick and
+                        'has_country_flag = sh270_risk_'+good in local['sh_mode30_recent']
+                        for good in ('energy','minerals','food','consumer_goods')),
+                'Review retirement of the untyped shortage warning')
+        retired.add(('country','sh_mode30_low'))
     if ('country', 'sh_open_check') in markers:
         timed('sh_open_check', 1, (0, 39, 0), ('has', 'remove'))
         require('if = { limit = { has_closed_borders = from } remove_country_flag = sh_appeal48_owned@from '
@@ -908,7 +923,8 @@ def check(require_upgrade=False, candidate=None, baseline_version=None):
     require(calls <= defs, 'Unknown SiHai calls ' + str(calls-defs))
     actions = '\n'.join(code(v) for k, v in current.items() if k.startswith('common/on_actions/'))
     bodies = event_bodies(current)
-    local = {k:' '.join(b.split()) for k,b,d in blocks(text) if not d and k.startswith('sh_')}
+    local = {k:' '.join(b.split()) for k,b,d in blocks(text)
+             if not d and (k.startswith('sh_') or k=='sh264_shortage')}
     check_reload_cleanup(local)
     # A permanent single-player flag replaces even a pending old timed flag.
     require(not RETIRED_TRANSPORT & defs

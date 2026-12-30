@@ -303,9 +303,19 @@ def check_inquiry_budget(game, core, adapter):
                'NOT = { sh_grant28_native = { SELF = root } }'),
         (extra,'NOR = { sh_joint_alert = yes has_country_flag = sh_hit_unknown '
                'has_country_flag = sh_observing has_country_flag = sh_gathering has_country_flag = sh_defend '
-               +conflict+' } any_spynetwork = { owner = { is_same_value = root } '
+               +conflict+' } OR = { has_resource = { type = influence amount > 205 } '
+               'check_modifier_value = { modifier = operations_cost_mult value <= 0 } '+
+               ''.join('AND = { has_resource = { type = influence amount > '+str(200+i)+' } '
+                       'check_modifier_value = { modifier = operations_cost_mult value <= '+format(i/20,'.2f')+' } } '
+                       for i in (4,3,2,1))+
+               '} any_spynetwork = { owner = { is_same_value = root } '
                'OR = { owner = { OR = { has_resource = { type = influence amount > 250 } '
-               'sh_inquiry_payback = yes } } sh90_dual_repay = yes } '+eligible+' }'),
+               'sh_inquiry_payback = yes } } sh90_dual_repay = yes } '+eligible+
+               ' OR = { owner = { OR = { has_resource = { type = influence amount > 250 } '
+               'check_modifier_value = { modifier = operations_cost_mult value <= 0 } '
+               'resource_income_compare = { resource = influence value >= 5 } } } '
+               'AND = { sh90_dual_repay = yes owner = { OR = { resource_income_compare = { resource = influence value >= 4 } '
+               'check_modifier_value = { modifier = operations_cost_mult value <= 0.05 } } } } } }'),
         (case,'sh_probe28_station = yes is_running_espionage_operation = no OR = { '
               'AND = { has_spynetwork_flag = sh78_nominated has_spynetwork_flag = sh86_bid_probe '
               'owner = { has_country_flag = sh78_window has_country_flag = sh86_peer@prev.target } '

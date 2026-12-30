@@ -36,6 +36,11 @@ def check(player=None):
             return all(evaluate(row,scope) for row in body)
         def evaluate(row,scope):
             k,v,loc=row
+            if k=='check_modifier_value':  # unmodified operations prices in this fixture
+                value=next(r for r in v if r[0]=='value')
+                need(named(v,'modifier') in ('operations_cost_mult','operations_upkeep_mult')
+                     and value.operator=='<=','Unknown modifier')
+                return 0<=float(value[1])
             if k in ('AND','OR','NOR','NOT'):
                 hits=(evaluate(r,scope) for r in v)
                 if k=='AND':

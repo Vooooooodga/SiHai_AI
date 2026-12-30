@@ -1698,10 +1698,12 @@ def check_reports(base, local, events, links, ids, docs):
            'else_if = { limit = { is_at_war = yes } sh_mode30_enter = { CODE = 5 }')
     pieces(effects['sh_mode30_enter'],'set_variable = { which = sh_mode30 value = $CODE$ } remove_country_flag = sh_mode30_calm')
     pieces(effects['sh_mode30_tick'],
-           'set_timed_country_flag = { flag = sh_mode30_low days = 45 } } '
-           'else = { if = { limit = { NAND = { has_country_flag = sh_mode30_valid '
-           'check_variable = { which = sh_mode30 value = 3 } } } '
-           'remove_country_flag = sh_mode30_low } remove_country_flag = sh_mode30_sustained }')
+           'limit = { has_country_flag = sh_mode30_low } remove_country_flag = sh_mode30_low')
+    expect(effects['sh_mode30_tick'].count('sh_mode30_low')==2 and
+           effects['sh_mode30_tick'].count('sh_mode30_recent = yes')==3,
+           'No cross-resource low-stock clock')
+    pieces(effects['sh_mode30_tick'],
+           'remove_country_flag = sh_mode30_sustained sh264_shortage = { GOOD = energy }')
     entry = effects['sh_mode30_enter']
     pieces(entry, 'is_at_war = no has_country_flag = sh_mode30_rebuild sh_risk46 = { MONTHS = 2 }',
                   'flag = sh118_stabilize days = 90')
@@ -1869,13 +1871,15 @@ def check_reports(base, local, events, links, ids, docs):
     pieces(frame,'SIHAI FRAME open [Root.GetName]', 'SIHAI FRAME end34 [Root.GetName]')
     pieces(triggers['sh_mode30_civil'],'sh_task290_live = no',
            'NOT = { AND = { '+triggers['sh_mode30_inputs'].strip()+' } }')
-    pieces(effects['sh264_shortage'],'has_country_flag = sh264_low_$GOOD$',
-           'sh_mode30_sustained days = 45','sh264_low_$GOOD$ days = 45')
+    pieces(effects['sh264_shortage'],'has_country_flag = sh270_risk_$GOOD$',
+           'sh_due46 = { GOOD = $GOOD$ MONTHS = 6 } AND = { sh_tight_$GOOD$ = yes sh_due46 = { GOOD = $GOOD$ MONTHS = 12 } }',
+           'sh_mode30_sustained days = 45','sh270_risk_$GOOD$ days = 45')
     for good in ('energy','minerals','food','consumer_goods'):
         pieces(effects['sh_mode30_tick'],'sh264_shortage = { GOOD = '+good+' }')
-    pieces(effects['sh_mode30_tick'],'sh_mode30_low days = 45',
-           'check_variable = { which = sh_mode30 value = 3 } has_country_flag = sh_mode30_low',
-           'has_country_flag = sh_mode30_calm has_country_flag = sh_mode30_low')
+        pieces(triggers['sh_mode30_recent'],'has_country_flag = sh270_risk_'+good)
+    pieces(effects['sh_mode30_tick'],
+           'check_variable = { which = sh_mode30 value = 3 } sh_mode30_recent = yes',
+           'has_country_flag = sh_mode30_calm sh_mode30_recent = yes')
     pieces(bodies[191],'remove_country_flag = sh_missed_grant@from')
     expect('id = sihaiwater.192' not in bodies[191], 'Do not reschedule the second access check')
     pieces(effects['sh_mode30_tick'],'sh_mode30_calm days = 45','sh_mode30_rebuild days = 90',

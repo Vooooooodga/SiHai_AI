@@ -40,6 +40,21 @@ sh78_funded = {
             sh_peace39_clear = yes
         }
     }
+    # Check our net operations modifiers, including discounts. The largest
+    # local surcharge is 25%. Keep the original 20/4 floors. Round positive
+    # surcharges up to whole units. The engine alone settles the actual bill.
+    OR = {
+        has_resource = { type = influence amount >= 25 }
+        check_modifier_value = { modifier = operations_cost_mult value <= 0 }
+        AND = { has_resource = { type = influence amount >= 24 } check_modifier_value = { modifier = operations_cost_mult value <= 0.20 } }
+        AND = { has_resource = { type = influence amount >= 23 } check_modifier_value = { modifier = operations_cost_mult value <= 0.15 } }
+        AND = { has_resource = { type = influence amount >= 22 } check_modifier_value = { modifier = operations_cost_mult value <= 0.10 } }
+        AND = { has_resource = { type = influence amount >= 21 } check_modifier_value = { modifier = operations_cost_mult value <= 0.05 } }
+    }
+    OR = {
+        has_monthly_income = { resource = energy value >= 5 }
+        check_modifier_value = { modifier = operations_upkeep_mult value <= 0 }
+    }
 }
 
 # Country scope. A funding pause retains the destination. Restrict only

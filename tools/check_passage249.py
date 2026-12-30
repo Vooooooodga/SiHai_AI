@@ -190,17 +190,17 @@ def setup(mod):
             if holds(named(event,'trigger')):
                 run(named(event,'immediate'))
 
-        def fund(score=None):
+        def fund(score=None,*,target='A'):
             # Bind just this station's valid 90-day ticket. The other
             # national guards are intentionally held true throughout.
             flags.update(('sh_advice39_edge','sh_site63_guide_post','sh_trace44_live',
                           'sh232_live','sh_chart28_route','sh_aim31_edge','sh232_selected'))
             for i,letter in enumerate('abcd'):
                 variables['sh_trace44_'+letter]=variables['sh232_'+letter]=i+1
-            refs[SITE]='A'
-            ends['A','sh232_target@root']=now+90
+            refs[SITE]=target
+            ends[target,'sh232_target@root']=now+90
             if score is not None:
-                refs['event_target:sh230_post']='A'
+                refs['event_target:sh230_post']=target
                 variables['sh230_post_score']=score
                 for lease in leases:
                     if score>0 and holds(named(lease,'limit')):

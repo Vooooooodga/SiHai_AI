@@ -1568,6 +1568,16 @@ sh_mode30_war = {
         AND = { has_country_flag = sh_mode30_valid check_variable = { which = sh_mode30 value = 6 } }
     }
 }
+# While already recovering, the last warning still counts for a single
+# monthly pulse. Do not carry over a resource the country no longer uses.
+sh_mode30_recent = {
+    OR = {
+        has_country_flag = sh270_risk_energy
+        has_country_flag = sh270_risk_minerals
+        AND = { country_uses_food = yes has_country_flag = sh270_risk_food }
+        AND = { country_uses_consumer_goods = yes has_country_flag = sh270_risk_consumer_goods }
+    }
+}
 sh_mode30_alarm = {
     OR = {
         has_country_flag = sh_home_breached

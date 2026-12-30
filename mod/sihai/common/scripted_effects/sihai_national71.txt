@@ -137,22 +137,30 @@ sh_basic34_tick = {
     }
 }
 
-# Only a second warning for the same input confirms a persistent shortage.
-# Keep each reading for one monthly pulse. Different inputs can overlap.
+# A low balance with a slow drain can merit an individual supply action
+# without cancelling the country's other work. Only a threatened balance
+# enters the monthly vote. Each good has its own one-pulse observation.
 sh264_shortage = {
     if = {
-        limit = { OR = { sh_tight_$GOOD$ = yes sh_due46 = { GOOD = $GOOD$ MONTHS = 6 } } }
+        limit = {
+            OR = {
+                sh_due46 = { GOOD = $GOOD$ MONTHS = 6 }
+                AND = {
+                    sh_tight_$GOOD$ = yes
+                    sh_due46 = { GOOD = $GOOD$ MONTHS = 12 }
+                }
+            }
+        }
         if = {
             limit = {
-                has_country_flag = sh_mode30_low
-                has_country_flag = sh264_low_$GOOD$
+                has_country_flag = sh270_risk_$GOOD$
                 NOT = { has_country_flag = sh_mode30_sustained }
             }
             set_timed_country_flag = { flag = sh_mode30_sustained days = 45 }
             log = "SIHAI264 SHORTAGE repeat=$GOOD$ country=\\[This.GetName]"
         }
-        remove_country_flag = sh264_low_$GOOD$
-        set_timed_country_flag = { flag = sh264_low_$GOOD$ days = 45 }
+        remove_country_flag = sh270_risk_$GOOD$
+        set_timed_country_flag = { flag = sh270_risk_$GOOD$ days = 45 }
     }
 }
 
@@ -183,30 +191,23 @@ sh_mode30_tick = {
         limit = { has_country_flag = sh_w81_pending NOT = { has_country_flag = sh_w30_window } }
         sh_w30_cancel = yes
     }
+    # Discard pre-upgrade observations. Their low balance test did not
+    # require a loss within one year, so none can serve as a first vote.
     if = {
-        limit = { OR = { sh_rationing = yes sh_risk46 = { MONTHS = 6 } } }
-        # Rebuild the verdict from consecutive evidence before checking
-        # an existing mandate. Keep the general warning for the calm test.
-        remove_country_flag = sh_mode30_sustained
-        sh264_shortage = { GOOD = energy }
-        sh264_shortage = { GOOD = minerals }
-        if = { limit = { country_uses_food = yes } sh264_shortage = { GOOD = food } }
-        if = { limit = { country_uses_consumer_goods = yes } sh264_shortage = { GOOD = consumer_goods } }
+        limit = { has_country_flag = sh_mode30_low }
         remove_country_flag = sh_mode30_low
-        set_timed_country_flag = { flag = sh_mode30_low days = 45 }
+        remove_country_flag = sh264_low_energy
+        remove_country_flag = sh264_low_minerals
+        remove_country_flag = sh264_low_food
+        remove_country_flag = sh264_low_consumer_goods
     }
-    else = {
-        # In recovery only, let last month's warning expire on its own.
-        # One good month absorbs the warning. Two further clean monthly
-        # checks release recovery. No new clock and no delay on defence.
-        if = {
-            limit = {
-                NAND = { has_country_flag = sh_mode30_valid check_variable = { which = sh_mode30 value = 3 } }
-            }
-            remove_country_flag = sh_mode30_low
-        }
-        remove_country_flag = sh_mode30_sustained
-    }
+    # Read each goods balance once per vote. The last warning for a
+    # product expires on its own. No second, aggregate low-stock clock.
+    remove_country_flag = sh_mode30_sustained
+    sh264_shortage = { GOOD = energy }
+    sh264_shortage = { GOOD = minerals }
+    if = { limit = { country_uses_food = yes } sh264_shortage = { GOOD = food } }
+    if = { limit = { country_uses_consumer_goods = yes } sh264_shortage = { GOOD = consumer_goods } }
     if = {
         limit = { has_country_flag = sh_w30_committed sh_w30_still = no }
         if = {
@@ -323,7 +324,7 @@ sh_mode30_tick = {
             limit = {
                 NOR = {
                     has_country_flag = sh_mode30_rebuild
-                    has_country_flag = sh_mode30_low
+                    sh_mode30_recent = yes
                     has_country_flag = sh_after_war
                 }
             }
@@ -364,12 +365,12 @@ sh_mode30_tick = {
                 AND = {
                     has_country_flag = sh_mode30_valid
                     check_variable = { which = sh_mode30 value = 3 }
-                    has_country_flag = sh_mode30_low
+                    sh_mode30_recent = yes
                 }
             }
         }
         if = {
-            limit = { has_country_flag = sh_mode30_calm has_country_flag = sh_mode30_low }
+            limit = { has_country_flag = sh_mode30_calm sh_mode30_recent = yes }
             log = "SIHAI RECOVERY warning interrupted calm \\[This.GetName]"
         }
         if = {

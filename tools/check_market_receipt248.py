@@ -18,6 +18,16 @@ def buy(mode='quote', item='consumer_goods', receipt='rescue', who='Alpha', resu
 
 
 class Receipts(unittest.TestCase):
+    def test_verified_purchase(self):
+        verified=buy(mode='signal',receipt='verified')
+        tag='粮食仍符合采购条件时优先实付紧急消费品 1 次'
+        self.assertIn(tag,report(START+verified)[0])
+        for sample in (buy(receipt='verified'),buy('signal','energy','verified'),
+                       buy('signal',receipt='paid'),buy('signal',receipt='unconfirmed'),
+                       verified[:-1],verified[:2]+[(11,verified[-1][1])],
+                       [verified[0],(10,'SIHAI OTHER'),*verified[1:]]):
+            self.assertNotIn(tag,report(START+sample)[0])
+
     def test_local_minerals(self):
         quote, marked, paid, urgent, tight = [(10,'SIHAI133 MARKET '+s+' minerals')
                                               for s in ('quote','marked','settled','urgent','tight')]
