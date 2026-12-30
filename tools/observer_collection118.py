@@ -1155,10 +1155,22 @@ def trace_pending_inquiries(mod):
         stamps.append('log = "SIHAI257 OPEN ordinary [Root.GetName] / [Prev.Target.GetName]"')
         # Resolve the first failing cost at the existing three checkpoints.
         # These are tests of terms, not proof of a grant or a purchase.
+        # Reuse the country's actual proposal checks. A base-price probe
+        # would mislabel a policy surcharge as a different domestic veto.
+        payment = 'has_resource = { type = influence amount >= 20 }'
+        monthly = 'has_monthly_income = { resource = energy value >= 4 }'
+        funded = block((mod/'common/scripted_triggers/sihai_covert78.txt').read_text(), 'sh78_funded')
+        if 'value:sh_operation_units|' in funded:
+            import re
+            price,upkeep = re.findall(r'check_variable_arithmetic\s*=\s*\{[^{}]+\}',masked(funded))
+            need('operations_cost_mult|UNITS|20|' in price and 'operations_upkeep_mult|UNITS|4|' in upkeep,
+                 'Review current operations fees before diagnosing a failed bid')
+            payment = 'AND = { '+payment+' '+price+' }'
+            monthly = 'AND = { '+monthly+' '+upkeep+' }'
         split = (
-            ('price','NOT = { has_resource = { type = influence amount >= 20 } }'),
+            ('price','NOT = { '+payment+' }'),
             ('energy','OR = { NOT = { has_resource = { type = energy amount >= 400 } } '
-                      'NOT = { has_monthly_income = { resource = energy value >= 4 } } }'),
+                      'NOT = { '+monthly+' } }'),
             ('shortfall','OR = { sh_runway_short = yes sh_deficit = yes sh_mode30_alarm = yes }'),
         )
         i = next(i for i,(kind,_) in enumerate(checks) if kind=='country_gate')
@@ -1176,6 +1188,7 @@ def trace_pending_inquiries(mod):
         # modifier. Neither read is proof that the game chose this operation.
         for name,kind,before,after in (
             ('sihai_gather106','shared','has_spynetwork_flag = sh86_bid_probe sh78_live = yes sh78_probe = yes','factor = 4'),
+            ('sihai_gather106','special','has_spynetwork_flag = sh86_bid_probe sh78_live = yes sh78_probe = yes','factor = 3'),
             ('sihai_covert78','dedicated','sh78_live = yes has_spynetwork_flag = sh86_bid_probe sh78_probe = yes','weight = 30'),
         ):
             policy = mod/'common/ai_espionage/operations'/(name+'.txt')
@@ -1186,18 +1199,23 @@ def trace_pending_inquiries(mod):
             need(policy.stat().st_nlink==1 and raw.count(site)==1 and amended.replace(note,'')==raw,
                  'Review ordinary inquiry policy observer '+name)
             policy.write_text(amended, encoding='utf-8')
-        from prepare_influence268 import MARKER, STOCK
+        from prepare_influence268 import BUDGET, MARKER, STOCK
         if (mod/STOCK).is_file():
-            for file,site,kind in (
-                (mod/STOCK,MARKER,'budget'),
-                (mod/'common/ai_espionage/operations/sihai_gather106.txt','sh268_repeat = yes','repeat'),
+            gather=mod/'common/ai_espionage/operations/sihai_gather106.txt'
+            # Both menus use the same repeat check. Scope each witness to its
+            # own policy so reading one can never be attributed to the other.
+            for file,definition,site,kind in (
+                (mod/STOCK,BUDGET,MARKER,'budget'),
+                (gather,'sh106_gather','sh268_repeat = yes','repeat'),
+                (gather,'sh_special_probe','sh268_repeat = yes','special_repeat'),
             ):
                 raw=file.read_bytes()
+                section=block(raw.decode('utf-8-sig'),definition).encode()
                 site_bytes=site.encode()
                 note=(' OR = { log = "SIHAI268 READ '+kind+' [This.Owner.GetName] / [This.Target.GetName]" always = yes }').encode()
-                need(file.stat().st_nlink==1 and raw.count(site_bytes)==1 and note not in raw,
+                need(file.stat().st_nlink==1 and section.count(site_bytes)==1 and note not in raw,
                      'Review inquiry read observer '+kind)
-                file.write_bytes(raw.replace(site_bytes,site_bytes+note))
+                file.write_bytes(raw.replace(section,section.replace(site_bytes,site_bytes+note),1))
         # Only the supplemental entry can tell us its own potential was
         # evaluated. Diagnostic calls into sh90_inquiry must not count.
         # Read the staffed pair, not the balance of an unrelated network.

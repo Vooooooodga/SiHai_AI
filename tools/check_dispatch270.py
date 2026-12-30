@@ -21,6 +21,9 @@ def check(game,mod,before):
             if k=='operation_gather_information']
     need((named(named(price,'cost'),'influence'),named(named(price,'upkeep'),'energy'))
          ==('20','4'),'Review base price')
+    vanilla=compact(read(game,'common/script_values/00_script_values.txt'))
+    need('scripted_modifier_mult_capped={base=1add=modifier:$MODIFIER$min=$CAP$}' in vanilla,
+         'Review local percentage syntax')
     policy='common/policies/00_policies.txt'
     for root in (game,mod):
         text=compact(read(root,policy))

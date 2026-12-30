@@ -18,16 +18,20 @@ from evidence_inquiry import report
 
 def check(mod, baseline=False):
     gates={k:v for k,v,_ in statements(mod/'common/scripted_triggers','sihai_partner79.txt')}
-    menu,=[named(v,'weight') for k,v,_ in statements(mod/'common/ai_espionage/operations','sihai_gather106.txt')
-           if k=='sh106_gather']
-    need(('sh268_repeat' in gates)!=baseline,'Wrong baseline')
+    menus={k:named(v,'weight') for k,v,_ in statements(mod/'common/ai_espionage/operations','sihai_gather106.txt')
+           if k in ('sh106_gather','sh_special_probe')}
+    need(len(menus)==2,'Missing gather policy')
+    retained='sh268_repeat' in gates
+    need(baseline or retained,'Missing report memory')
+    need(not baseline or not any(named(v,'sh268_repeat') for k,v,_ in menus['sh_special_probe'] if k=='modifier'),
+         'Expected a prior menu without the special repeat rule')
 
     def event(filename,ident):
         body,=[v for k,v,_ in statements(mod/'events',filename+'.txt')
                if k=='espionage_operation_event' and named(v,'id')==ident]
         return named(named(body,'immediate'),'if')
 
-    if not baseline:
+    if retained:
         start=event('sihai_operation92','sihaioperation92.1')
         end=event('sihai_covert78','sihaicovert.3')
         opening,=[arm for k,b,_ in start if k=='if' and
@@ -49,7 +53,8 @@ def check(mod, baseline=False):
              'Annual census must use the observing country as the source')
     # Same two reports at finish and at score time are independently variable.
     def replay(close_info='ft', live_info='ft', age=1, controller='ai', at_read=None,
-               context=False, missing='', later='', actor=True, peer=True, operation='operation_gather_information'):
+               context=False, missing='', later='', actor=True, peer=True, operation='operation_gather_information',
+               policy='sh106_gather'):
         flags={'sh268_actor@root.owner'} if actor else set()
         if peer:
             flags.add('sh268_target@root.spynetwork.target')
@@ -95,7 +100,7 @@ def check(mod, baseline=False):
             need(k in ('always','sh_probe28_station','sh_028_active','sh86_link'),'Unexpected term '+k)
             return k!=missing
 
-        if not baseline and all(map(test,named(close,'limit'))):
+        if retained and all(map(test,named(close,'limit'))):
             b=named(close,'spynetwork')
             need({v for k,v,_ in b if k=='remove_spynetwork_flag'}=={'sh268_ai','sh268_player'},
                  'Old network memory not invalidated')
@@ -107,6 +112,7 @@ def check(mod, baseline=False):
                         memory[named(timed,'flag')]=int(named(timed,'days'))
                         break
         closing=False
+        menu=menus[policy]
         value=float(named(menu,'base'))
         for k,v,_ in menu:
             if k=='modifier' and (named(v,'sh114_current') or named(v,'sh268_repeat')):
@@ -118,22 +124,26 @@ def check(mod, baseline=False):
     for initial,live,kind,near,age in product(('','f','t','ft'),('','f','t','ft'),('ai','player'),
                                             (False,True),(0,89,90,91)):
         normal=5 if near and live=='ft' else 10
-        want=2.5 if not baseline and initial==live=='ft' and age<90 else normal
+        want=2.5 if retained and initial==live=='ft' and age<90 else normal
         need(replay(initial,live,age,kind,context=near)==want,'Memory stacking, stale report or incorrect lifetime')
+        expected_special=2.5 if not baseline and initial==live=='ft' and age<90 else 10
+        need(replay(initial,live,age,kind,context=near,policy='sh_special_probe')==expected_special,
+             'Special gather cooldown must not inherit ordinary local preferences')
         count+=1
     if not baseline:
         for stop in ('contact','target','sh78_nominated','sh78_window','sh79_partner','sh_defend',
                      'sh_joint_alert','sh_probe28_station','sh86_link','is_running_espionage_operation',
                      'is_at_war','sh166_verify','has_claim','has_rival','sh_attribution',
                      'sh_incoming_claim@prev.target','sh_watch79@prev.target','sh_028_active'):
-            need(replay(missing=stop)==10,'Unwanted repeat penalty with '+stop)
-            if stop!='sh86_link':
-                need(replay(later=stop)==10,'Did not restore weight after '+stop)
+            for policy in menus:
+                need(replay(missing=stop,policy=policy)==10,'Unwanted repeat penalty with '+stop)
+                if stop!='sh86_link':
+                    need(replay(later=stop,policy=policy)==10,'Did not restore weight after '+stop)
         for case in (dict(actor=False),dict(peer=False),dict(operation='operation_steal_technology'),
                      dict(at_read='player'),dict(controller='player',at_read='ai')):
-            need(replay(**case)==10,'Changed identity should not inherit memory')
-    print('Before' if baseline else 'Updated',count,'replays. Same reports, outside / inside ordinary context:',
-          replay(),replay(context=True))
+            need(all(replay(**case,policy=k)==10 for k in menus),'Changed identity should not inherit memory')
+    print('Before' if baseline else 'Updated',count,'replays per menu. Same reports, ordinary outside / inside local context, special:',
+          replay(),replay(context=True),replay(policy='sh_special_probe'))
 
 
 def history(rows):

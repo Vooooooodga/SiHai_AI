@@ -45,16 +45,12 @@ sh_stock46 = {
         mode = add
     }
 }
-# Same whole-unit estimate as the operations reserve. The engine debits
-# actual prices. A discount never loosens the minimum liquidity rule.
-sh274_inquiry_price = {
+# Estimate the owner's up-front payment or monthly upkeep in whole
+# units. Preserve base liquidity on discounts. The game charges the bill.
+sh_operation_units = {
     base = 1
-    complex_trigger_modifier = {
-        trigger = check_modifier_value
-        parameters = { modifier = operations_cost_mult }
-        mode = add
-    }
+    add = modifier:$MODIFIER$
     min = 1
-    mult = 20
+    mult = $UNITS$
     ceiling = yes
 }

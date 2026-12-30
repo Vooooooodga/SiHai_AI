@@ -1,7 +1,7 @@
 """Offline only. python3 -IB tools/check_market_control274.py OBSERVER_MOD
 
 Tests the generated observer, or instruments an older 248 observer in memory.
-No file writes, market orders, launch or game-state access.
+No game file writes, market orders, launch or game-state access.
 """
 from argparse import ArgumentParser
 from inspect import getclosurevars
@@ -28,7 +28,7 @@ def samples():
            (3,'SIHAI133 MARKET marked consumer_goods')]
     def pair(nums, who='A'):
         return (3,'SIHAI274 PAIR '+nums+' / '+who)
-    changed = pair('515 200 255 50 125 60 160 255 600 600 255')
+    changed = pair('515 200 255 50 125 60 160 255 600 600 255 100 255 0 255')
     result = report(opening+row+[changed])
     setup = [(0,'SIHAI START 1.1.0 single player'), (0,'SIHAI COLLECTION 1.1.0'),
              (0,'SIHAI147 OBS ready')]
@@ -45,10 +45,24 @@ def samples():
          'Missing comparison')
     need(receipts(opening+row)==receipts(opening+row+[changed]), 'Existing three-record receipt disturbed')
     local = [(d,msg.replace('signal','quote').replace('verified','rescue')) for d,msg in row]
-    same = pair('1300 400 780 200 260 60 260 780 600 1000 260')
-    tied = pair('640 200 380 50 250 60 160 380 600 700 250')
+    same = pair('1300 400 780 200 260 60 260 780 600 1000 260 200 780 400 260')
+    tied = pair('640 200 380 50 250 60 160 380 600 700 250 100 380 100 250')
     need('本地询价，两项相同 1 次' in report(opening+local+[same])[0], 'Unchanged order attributed')
     need('总额相同 1 次' in report(opening+row+[tied])[0], 'Payment and composition conflated')
+    # Old receipts cannot establish that the priority forecast matched.
+    # Synthetic counterexamples that still satisfy directional balance checks.
+    legacy = pair('515 200 255 50 125 60 160 255 600 600 255')
+    underpaid = pair('515 200 255 50 125 60 160 505 600 600 505 100 255 0 255')
+    cheap_food = pair('515 200 255 50 125 60 160 255 600 700 252 100 255 0 255')
+    precise = pair('515.98352 200 255.98352 50 125.98352 60.19256 160.19256 255.98352 '
+                   '600.035 600.035 255.98352 100 255.98352 0 255.98352')
+    need('总额改变 1 次' in report(opening+row+[precise])[0], 'Five-place values lost')
+    for candidate in (legacy,underpaid,cheap_food):
+        need('未归因 1 次' in report(opening+row+[candidate])[0], 'Bad payment attributed')
+    for idx in (11,12,13,14):
+        fields = precise[1].split()
+        fields[2+idx] = '1'
+        need('未归因 1 次' in report(opening+row+[(3,' '.join(fields))])[0], 'Unverified forecast')
     for wrong in (row[1:]+[changed],row[:-1]+[changed],row+[changed,changed],row+row+[changed],
                   row+[(4,changed[1])],row+[(3,changed[1][:-1]+'B')],
                   row+[(3,'SIHAI OTHER'),changed],row+[(3,changed[1].replace('255','[This.x]'))],
@@ -94,7 +108,7 @@ def compare(mod, replay, slots, effects, watching):
             real,paid = actual['consumer_goods']
             final,extra = actual.get('food',(0,0))
             wanted = [trade,food,trade-cost,goods,trade-cost-second,60,60+real,trade-paid,
-                      600,600+final,trade-paid-extra]
+                      600,600+final,trade-paid-extra,real,trade-paid,final,trade-paid-extra]
             got = [new.get('copy274_'+str(i)) for i in range(len(wanted))]
             need(wanted==got, f'Control disagrees with replay {trade}, {price}: {got} vs {wanted}')
             rows = [(0,'SIHAI248 MARKET ready'),(1,'SIHAI133 MARKET signal consumer_goods'),
@@ -127,7 +141,7 @@ def main():
         src = instrument(src,mod)
     line, = [line for line in src.splitlines() if 'SIHAI274 PAIR' in line]
     keys = re.findall(r'\\\\\[This\.(sh274_\w+)\]',line)
-    need(len(keys)==11 and line.endswith(r' / \\[Root.GetName]"'),'Broken log fields')
+    need(len(keys)==15 and line.endswith(r' / \\[Root.GetName]"'),'Broken log fields')
     read = Path.read_text
     with patch.object(Path,'read_text',lambda f,*a,**kw: src if f==mod/MARKET else read(f,*a,**kw)):
         check(mod)

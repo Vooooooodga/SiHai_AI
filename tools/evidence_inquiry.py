@@ -204,7 +204,7 @@ def _inquiry_handoff(data, last, issues, days):
         # No assumption about which strategy caused a choice. Never count
         # reads after an operation already started, including the same day.
         reads={(k,t[0]) for t,k in data['SIHAI257 READ']
-               if start<t and t[0]<end and k in ('shared','dedicated')
+               if start<t and t[0]<end and k in ('shared','dedicated','special')
                and (not created or t<min(created))}
         count=Counter(k for k,_ in reads)
         routes={(k,t[0]) for t,k in data['SIHAI268 READ'] if k in ('budget','supplement')
@@ -212,6 +212,8 @@ def _inquiry_handoff(data, last, issues, days):
         note=''.join(f'{title}预算读到提名 {n} 天，'
                      for k,title in [('budget','原有行动'),('supplement','补充调查')]
                      if (n:=sum(kind==k for kind,_ in routes)))
+        if count['special']:
+            note=f"特殊菜单 {count['special']} 天，"+note
         state='同向行动已创建' if created else ('观察未满' if last<end else '未见同向创建')
         yield (f"{_date(start[0])} 普通调查提名，通用菜单读到提名 {count['shared']} 天，"
                f"专用菜单 {count['dedicated']} 天，{note}{state}。评分求值可能来自预览，不能用来确认支出或归因。")
@@ -1056,9 +1058,10 @@ def report(rows, bid_days=None) -> list[str]:
         if bids:
             output.append(title+title_days+'，'+bids)
         output.extend(title+line for line in _inquiry_handoff(data,last,issues,days))
-        repeat={t[0] for t,k in data['SIHAI268 READ'] if k=='repeat'}
-        if repeat:
-            output.append(title+f'收集情报菜单读到重复降权 {len(repeat)} 天。按日期去重，不能据此确认节省了经费。')
+        for kind,menu in (('repeat','通用'),('special_repeat','特殊')):
+            repeat={t[0] for t,k in data['SIHAI268 READ'] if k==kind}
+            if repeat:
+                output.append(title+f'{menu}菜单读到重复降权 {len(repeat)} 天。按日期去重，不能据此确认节省了经费。')
         hostile = _bids(pair,data,created,last,issues,days,'hostile')
         if hostile:
             output.append(title+'只含敌对行动，提名后 120 天内，'+hostile)

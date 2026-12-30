@@ -14,6 +14,7 @@ import sys
 sys.path.insert(0,str(Path(__file__).resolve().parent))
 from check_engine_scopes import named, statements
 from prepare_dpe46 import need
+from check_envelope274 import affordability
 from prepare_influence268 import BONUS, BUDGET, MARKER, STOCK, prepare, revised
 
 
@@ -43,6 +44,8 @@ def replay(game,mod,before=None):
     gates={k:v for file in ('sihai_covert78','sihai_funding','sihai_inquiry90')
            for k,v,_ in statements(mod/'common/scripted_triggers',file+'.txt')}
 
+    can_pay = affordability(mod)
+
     def run(stock=251,level=20,power=10,topic='f',fresh='',*,extra=(),omit=(),
             second=None,net=None,energy=400,rate=4,income=4,tradition=False,cost=0,upkeep=0,
             quote=False,**facts):
@@ -70,6 +73,9 @@ def replay(game,mod,before=None):
             k,v,_=row
             if k in ('log','always'):
                 return k=='always' and v=='yes'
+            if k=='check_variable_arithmetic':
+                need(scope=='country','Foreign cost check')
+                return can_pay(v,stock,rate,cost,upkeep)
             if k=='check_modifier_value':
                 value=next(r for r in v if r[0]=='value')
                 need(named(v,'modifier') in ('operations_cost_mult','operations_upkeep_mult')

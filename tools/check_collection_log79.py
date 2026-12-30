@@ -9,11 +9,11 @@ import re
 # A trigger is never evidence of a completed effect. Only accept the
 # dedicated read marker from a trigger, not a general event or receipt.
 EFFECT = re.compile(r'\[(\d+)\.(\d+)\.(\d+)\] Log (?:effect, .*?\. (?!SIHAI155 READ front_)(?!SIHAI(?:97 READ|166 (?:READ|WEIGH|BID)|197 READ|199 EXEMPT|211 BID|223 READ|(?:230|239) (?:VISIT|READ)|232 RULE|(?:257|262|268) READ) )|'
-                    r'trigger, file: common/ai_espionage/operations/sihai_gather106\.txt line: \d+\. (?=SIHAI257 READ shared )|'
+                    r'trigger, file: common/ai_espionage/operations/sihai_gather106\.txt line: \d+\. (?=SIHAI257 READ (?:shared|special) )|'
                     r'trigger, file: common/ai_espionage/operations/sihai_covert78\.txt line: \d+\. (?=SIHAI257 READ dedicated )|'
                     r'trigger, file: common/ai_budget/04_influence_budget\.txt line: \d+\. (?=SIHAI268 READ budget )|'
                     r'trigger, file: common/ai_budget/sihai_funding\.txt line: \d+\. (?=SIHAI268 READ supplement )|'
-                    r'trigger, file: common/ai_espionage/operations/sihai_gather106\.txt line: \d+\. (?=SIHAI268 READ repeat )|'
+                    r'trigger, file: common/ai_espionage/operations/sihai_gather106\.txt line: \d+\. (?=SIHAI268 READ (?:repeat|special_repeat) )|'
                     r'trigger, file: common/game_rules/00_rules\.txt line: \d+\. (?=SIHAI232 RULE )|'
                     r'trigger, file: common/ai_budget/01_alloys_budget\.txt line: \d+\. (?=SIHAI(?:223 READ floor country=|(?:230|239) (?:VISIT|READ) |262 READ ))|'
                     r'trigger, .*?\. (?=SIHAI(?:(?:97|155|166|197) READ|166 (?:WEIGH|BID)|199 EXEMPT|211 BID) ))(SIHAI(?:\d+)? .+)$')

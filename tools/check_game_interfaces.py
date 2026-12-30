@@ -4511,8 +4511,8 @@ def check(game, docs):
     expect(len(re.findall(forecast, source)) == 1 and 'add/subtract/multiply/divide/modulo' in read(docs/'triggers.log'), 'Review monthly depletion arithmetic')
     commands = re.sub(forecast, 'check_variable_arithmetic = { }', source)
     # Scope the price and cash-flow comparisons to the inquiry margin only.
-    for rule in (r'which = value:sh_stock46\|GOOD\|influence\|\s+subtract = 180\s+value > value:sh274_inquiry_price',
-                 r'which = value:sh_net46\|GOOD\|influence\|\s+multiply = \$MONTHS\$\s+value >= value:sh274_inquiry_price'):
+    for rule in (r'which = value:sh_stock46\|GOOD\|influence\|\s+subtract = 180\s+value > value:sh_operation_units\|MODIFIER\|operations_cost_mult\|UNITS\|20\|',
+                 r'which = value:sh_net46\|GOOD\|influence\|\s+multiply = \$MONTHS\$\s+value >= value:sh_operation_units\|MODIFIER\|operations_cost_mult\|UNITS\|20\|'):
         pattern = r'check_variable_arithmetic\s*=\s*\{\s*' + rule + r'\s*\}'
         commands,hits = re.subn(pattern, 'check_variable_arithmetic = { }', commands)
         expect(hits == 1 and re.search(pattern, finance['sh_inquiry_margin']),

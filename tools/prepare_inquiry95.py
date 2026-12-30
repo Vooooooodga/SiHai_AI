@@ -560,7 +560,8 @@ sh166_blind_bid = {
     # strategy (which may also run during war). No unrequested bonuses.
     entries[output] += ('\nsh_special_probe = {\n    weight = {\n        base = 10\n'
                         '        modifier = { '+live+' factor = 3 }\n'
-                        '        '+retry+'\n    }\n}\n').encode()
+                        '        '+retry+'\n'
+                        '        modifier = { sh268_repeat = yes factor = 0.25 }\n    }\n}\n').encode()
     for filename, names in SPECIAL_INQUIRY.items():
         paths = [descriptor[:-4]+'/'+STRATEGIES+'/'+filename for descriptor in order]
         provider = next((path for path in reversed(paths) if path in entries), None)
@@ -600,10 +601,19 @@ sh146_hire = {
             sh114_can_probe = yes
             is_spynetwork_level >= 30
             has_available_spy_power >= 30
+            target = { is_primitive = no is_wilderness_empire = no }
             owner = {
                 has_resource = { type = influence amount >= 45 }
                 has_resource = { type = energy amount >= 400 }
                 has_monthly_income = { resource = energy value >= 6 }
+                check_variable_arithmetic = {
+                    which = value:sh_stock46|GOOD|influence|
+                    value >= value:sh_operation_units|MODIFIER|operations_cost_mult|UNITS|45|
+                }
+                check_variable_arithmetic = {
+                    which = value:sh_net46|GOOD|energy|
+                    value >= value:sh_operation_units|MODIFIER|operations_upkeep_mult|UNITS|6|
+                }
                 # Wait for the day-one and day-two readings. Question pauses
                 # apply to another gather, not to the alternative of hiring.
                 NOR = {

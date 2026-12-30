@@ -44,12 +44,10 @@ def _check_worker(src, mod):
          'Review basic purchase cost, lot selection and rescue floor')
 
 
-def _price(good, lots, field):
+def _need(good):
     # The admitted path is at peace, with noncritical food, critical goods,
     # both resources drawable NOW, no sales, and two open purchase slots.
-    # Use the native price for each applicable band, never a scaled unit price.
-    out = f"""set_variable = {{ which = sh274_{field} value = 0 }}
-export_resource_income_to_variable = {{ resource = {good} variable = sh274_want }}
+    return f"""export_resource_income_to_variable = {{ resource = {good} variable = sh274_want }}
 multiply_variable = {{ which = sh274_want value = @stellarai_market_need_cover_months }}
 multiply_variable = {{ which = sh274_want value = -1 }}
 export_resource_stockpile_to_variable = {{ resource = {good} variable = sh274_gap }}
@@ -63,9 +61,14 @@ if = {{
   limit = {{ check_variable = {{ which = stellarai_market_price_{good} value >= @stellarai_market_dear_price }} }}
   multiply_variable = {{ which = sh274_want value = @stellarai_market_dear_need_mult }}
 }}
-"""
+""".replace('sh274_want','sh274_want_'+good)
+
+
+def _price(good, lots, field, balance):
+    # Use the native price for each applicable band, never a scaled unit price.
+    out = f"set_variable = {{ which = sh274_{field} value = 0 }}\n"
     for i,n in enumerate(lots + (lots[-2:] if good=='consumer_goods' else ())):
-        threshold = '' if i>=4 else f'check_variable = {{ which = sh274_want value >= {n} }}'
+        threshold = '' if i>=4 else f'check_variable = {{ which = sh274_want_{good} value >= {n} }}'
         floor = '@stellarai_market_need_trade_floor' if i<5 else '@stellarai_market_energy_rescue_trade_floor'
         out += f"""if = {{
   limit = {{ check_variable = {{ which = sh274_{field} value = 0 }} {threshold} }}
@@ -73,11 +76,11 @@ if = {{
   if = {{
     limit = {{
       check_variable = {{ which = sh274_cost value > 0 }}
-      check_variable_arithmetic = {{ which = sh274_cash subtract = sh274_cost value >= {floor} }}
+      check_variable_arithmetic = {{ which = sh274_{balance} subtract = sh274_cost value >= {floor} }}
     }}
     set_variable = {{ which = sh274_{field} value = {n} }}
     multiply_variable = {{ which = sh274_cost value = -1 }}
-    change_variable = {{ which = sh274_cash value = sh274_cost }}
+    change_variable = {{ which = sh274_{balance} value = sh274_cost }}
   }}
 }}
 """
@@ -92,6 +95,18 @@ def instrument(src, mod):
     finish = '      else = { log = "SIHAI133 MARKET unconfirmed consumer_goods" }\n      sh133_market_food = yes\n'
     need('sh274_' not in src and 'SIHAI274 ' not in src and 'SIHAI248 BUY consumer_goods verified ' in src
          and all(src.count(a)==1 for a in (entry,middle,finish)), 'Expected one 248 observer, no earlier control')
+    # Quote both orders at the very same balances and prices. A difference
+    # can only be attributed if the priority forecast ALSO predicts both
+    # receipts and both payments. Never call a real purchase in a forecast.
+    forecasts = (_need('food') + _need('consumer_goods') +
+                 _price('food', FOOD, 'food', 'cash') +
+                 'set_variable = { which = sh274_left value = sh274_cash }\n' +
+                 _price('consumer_goods', GOODS, 'goods', 'cash') +
+                 _price('consumer_goods', GOODS, 'qgoods', 'qend') +
+                 'set_variable = { which = sh274_qpaid value = sh274_qend }\n' +
+                 _price('food', FOOD, 'qfood', 'qend'))
+    need('add_resource' not in forecasts and 'inline_script' not in forecasts
+         and 'sh133_market_' not in forecasts, 'Forecast must never spend')
     # No outside ledger. All scratch values are private to this branch.
     before = """if = {
   limit = {
@@ -108,9 +123,8 @@ def instrument(src, mod):
   set_variable = { which = sh274_stock value = sh248_obs_stock }
   export_resource_stockpile_to_variable = { resource = food variable = sh274_food0 }
   set_variable = { which = sh274_cash value = sh274_start }
-""" + indent(_price('food',FOOD,'food'),'  ') + """
-  set_variable = { which = sh274_left value = sh274_cash }
-""" + indent(_price('consumer_goods',GOODS,'goods'),'  ') + '}\n'
+  set_variable = { which = sh274_qend value = sh274_start }
+""" + indent(forecasts,'  ') + '}\n'
     # Recheck food eligibility *after* the real priority purchase. Losing
     # a slot, a permission or a need is not proof of a budget displacement.
     paid = """if = {
@@ -125,7 +139,7 @@ def instrument(src, mod):
   set_variable = { which = sh274_received value = sh248_obs_received }
 }
 """.replace('FOOD_ELIGIBLE',eligible('food'))
-    fields = 'start food left goods cash stock received paid food0 food1 end'.split()
+    fields = 'start food left goods cash stock received paid food0 food1 end qgoods qpaid qfood qend'.split()
     values = ' '.join(r'\\[This.sh274_'+f+']' for f in fields)
     after = """if = {
   limit = { is_variable_set = sh274_paid }
@@ -154,20 +168,23 @@ def instrument(src, mod):
 }
 """.replace('FIELDS','\n      '.join('is_variable_set = sh274_'+f for f in fields)).replace(
         'RECORD','log = "SIHAI274 PAIR '+values+r' / \\[Root.GetName]"')
-    for field in fields + ['cost','gap','want']:
+    for field in fields + ['cost','gap','want_food','want_consumer_goods']:
         key = 'sh274_'+field
         after += 'if = { limit = { is_variable_set = '+key+' } clear_variable = '+key+' }\n'
     return src.replace(entry,indent(before,'      ')+entry).replace(middle,middle+indent(paid,'      ')).replace(
         finish,finish+indent(after,'      '))
 
 
-_PAIR = re.compile('SIHAI274 PAIR' + r' ([0-9]{1,10}(?:\.[0-9]{1,8})?)'*11 + r' / (.+)')
+_PAIR = re.compile('SIHAI274 PAIR' + r' ([0-9]{1,10}(?:\.[0-9]{1,8})?)'*15 + r' / (.+)')
 _BUY = re.compile(r'SIHAI248 BUY consumer_goods (verified|rescue) / (.+)')
 
 
 def _compare(match):
-    start,food,left,goods,cash,stock,received,paid,food0,food1,end = map(Decimal,match.groups()[:-1])
+    (start,food,left,goods,cash,stock,received,paid,food0,food1,end,
+     qgoods,qpaid,qfood,qend) = map(Decimal,match.groups()[:-1])
     new_goods, new_food = received-stock, food1-food0
+    if (new_goods,paid,new_food,end) != (qgoods,qpaid,qfood,qend):
+        return
     if (food not in (*FOOD,0) or goods not in (*GOODS,0) or new_food not in (*FOOD,0) or new_goods not in GOODS
             or not start>=left>=FLOOR or (start==left)!=(food==0) or left<cash or (left==cash)!=(goods==0)
             or start<=paid or paid<end or (paid==end)!=(new_food==0)
@@ -212,7 +229,7 @@ def report(rows):
             continue
         kind,buyer = purchase.groups()
         source = 'signal' if kind=='verified' else 'quote'
-        if (buyer!=pair[12] or unique[day,buyer]!=1 or received[day,buyer]!=1 or buyer!=buyer.strip() or ' / ' in buyer
+        if (buyer!=pair[16] or unique[day,buyer]!=1 or received[day,buyer]!=1 or buyer!=buyer.strip() or ' / ' in buyer
                 or re.search(r'[\[\]\x00-\x1f]',buyer) or buyer in ('不明帝国','Unknown Empire','<gone>')
                 or rows[i-3]!=(day,'SIHAI133 MARKET '+source+' consumer_goods')
                 or rows[i-2][0]!=day or rows[i-1]!=(day,'SIHAI133 MARKET marked consumer_goods')):
@@ -225,6 +242,6 @@ def report(rows):
                 year,offset = divmod(day,360)
                 month,d = divmod(offset,30)
                 details.append(f'{year}.{month+1:02}.{d+1:02}　{label}　{buyer}　{result[1]}')
-    return ['仅比较同次调用的粮食和消费品。原顺序按购买前的资格与报价估算，未另外执行。'
+    return ['仅比较同次调用的粮食和消费品。两种顺序都按购买前的资格与报价估算，只执行实际顺序。两笔数量与两段余额均吻合才计入。'
             + ''.join(f'{label}，{status} {n} 次。' for (label,status),n in sorted(counts.items()))
             + f'证据不足或冲突，未归因 {len(pairs)-sum(counts.values())} 次。'] + details

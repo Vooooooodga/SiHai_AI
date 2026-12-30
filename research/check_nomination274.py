@@ -9,6 +9,41 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'tools'))
 from review_decisions import read_campaign
 
 
+def coverage(by_day, bids):
+    """Count named gather starts once. An ordered pair alone cannot establish causation."""
+    launches, excluded = Counter(), {}
+    for day, messages in by_day.items():
+        for msg in messages:
+            start = re.fullmatch(r'SIHAI122 OP created_probe (.+) / (.+)', msg)
+            reason = re.fullmatch(r'SIHAI211 EXCLUDE (\w+) (.+) / (.+)', msg)
+            if start:
+                launches[(day, *start.groups())] += 1
+            elif reason:
+                key = (day, reason[2], reason[3])
+                if key in excluded:
+                    raise ValueError('Ambiguous receipt for one issuer, peer and day')
+                excluded[key] = reason[1]
+    if any(n != 1 for n in launches.values()) or not set(excluded) <= set(launches):
+        raise ValueError('Unpaired exclusion or indistinguishable operation starts')
+    who = {a for _,a,_ in bids}
+    when = defaultdict(list)
+    for day,a,b in bids:
+        when[a,b].append(day)
+    counts, offsets = Counter(), []
+    for day,a,b in launches:
+        if a == b or any(' / ' in name or '[' in name or name in ('不明帝国','Unknown Empire')
+                         for name in (a,b)):
+            raise ValueError('Missing or ambiguous country name')
+        overlap = 'other_issuer' if a not in who else 'other_peer'
+        if (a,b) in when:
+            # Nearest bid, counted once even when the same pair was nominated repeatedly.
+            delta = min((day-t for t in when[a,b]), key=lambda dt:(abs(dt),dt<0))
+            offsets.append(delta)
+            overlap = 'same_direction'
+        counts[overlap,excluded.get((day,a,b),'other')] += 1
+    return counts,sorted(offsets)
+
+
 def check(log):
     _, rows, _ = read_campaign(log, require_new_trial=True)
     by_day = defaultdict(list)
@@ -51,6 +86,14 @@ def check(log):
     if actual != {'native': (5,5,0,9,4,2,4,1,0), 'growing': (1,1,0,2,1,0,1,0,0),
                   'reserve': (3,3,2,7,2,0,3,0,0)}:
         raise ValueError('This log does not reproduce the archived joint trial')
+
+    starts, offsets = coverage(by_day,bids)
+    expected = {('other_issuer','link'):19, ('other_issuer','war'):6, ('other_issuer','other'):2,
+                ('other_peer','link'):2, ('same_direction','war'):2, ('same_direction','other'):1}
+    print('Gather starts by issuer, target and first recorded exclusion',dict(starts))
+    print('Same direction, creation minus nearest bid in game days',offsets)
+    if starts!=expected or offsets!=[-6495,-3004,-1877]:
+        raise ValueError('Recheck the historical direction and dates')
 
 
 if __name__ == '__main__':

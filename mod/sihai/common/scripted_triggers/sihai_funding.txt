@@ -26,12 +26,12 @@ sh_inquiry_margin = {
             check_variable_arithmetic = {
                 which = value:sh_stock46|GOOD|influence|
                 subtract = 180
-                value > value:sh274_inquiry_price
+                value > value:sh_operation_units|MODIFIER|operations_cost_mult|UNITS|20|
             }
             check_variable_arithmetic = {
                 which = value:sh_net46|GOOD|influence|
                 multiply = $MONTHS$
-                value >= value:sh274_inquiry_price
+                value >= value:sh_operation_units|MODIFIER|operations_cost_mult|UNITS|20|
             }
         }
     }

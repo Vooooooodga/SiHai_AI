@@ -166,7 +166,11 @@ def check_muster(core, adapter):
     expect(gate('funded'), 'has_resource = { type = influence amount >= 20 }',
            'has_resource = { type = energy amount >= 400 }',
            'has_monthly_income = { resource = energy value >= 4 }',
-           'sh_runway_short = no sh_deficit = no sh_mode30_alarm = no')
+           'sh_runway_short = no sh_deficit = no sh_mode30_alarm = no',
+           'check_variable_arithmetic = { which = value:sh_stock46|GOOD|influence| '
+           'value >= value:sh_operation_units|MODIFIER|operations_cost_mult|UNITS|20| }',
+           'check_variable_arithmetic = { which = value:sh_net46|GOOD|energy| '
+           'value >= value:sh_operation_units|MODIFIER|operations_upkeep_mult|UNITS|4| }')
     expect(section(adapter,'common/scripted_triggers/sihai_covert78.txt','sh88_hostile_reserve'),
            'has_resource = { type = influence amount >= 300 }',
            'has_resource = { type = energy amount >= 800 }',
@@ -443,12 +447,17 @@ def check_final_menus(game, root, order):
             not fresh.startswith(old[:-1]+'modifier={has_spynetwork_flag=sh146_vacancyis_spynetwork_max_level<100') or
             fresh.count('modifier=')!=2 or not fresh.endswith('factor=1.5}}') or
             'num_espionage_assets=0has_nemesis=yessh114_can_probe=yes' not in fresh or
-            'is_spynetwork_level>=30has_available_spy_power>=30' not in fresh):
+            'is_spynetwork_level>=30has_available_spy_power>=30'
+            'target={is_primitive=nois_wilderness_empire=no}' not in fresh):
         raise ValueError('Review recruitment capacity, budget or network conditions')
 
     if ('sh130_pause_' in fresh or fresh.count('factor=') != 1 or
             'has_resource={type=influenceamount>=45}has_resource={type=energyamount>=400}'
-            'has_monthly_income={resource=energyvalue>=6}' not in fresh or
+            'has_monthly_income={resource=energyvalue>=6}'
+            'check_variable_arithmetic={which=value:sh_stock46|GOOD|influence|'
+            'value>=value:sh_operation_units|MODIFIER|operations_cost_mult|UNITS|45|}'
+            'check_variable_arithmetic={which=value:sh_net46|GOOD|energy|'
+            'value>=value:sh_operation_units|MODIFIER|operations_upkeep_mult|UNITS|6|}' not in fresh or
             'NOR={has_country_flag=sh120_review@prev.targethas_country_flag=sh130_review_fleet@prev.target'
             'has_country_flag=sh130_review@prev.target}' not in fresh or
             'OR={AND={has_spynetwork_flag=sh222_humantarget={sh_player28=yes}}'
@@ -522,8 +531,9 @@ def check_final_menus(game, root, order):
     # A second nomination must neither veto gathering nor double-count a network.
     probe = 'has_spynetwork_flag=sh86_bid_probesh78_live=yessh78_probe=yes'
     retry = 'modifier={sh234_retry=yes'+probe+'factor=1.75}'
-    if ''.join(policies['sh_special_probe'].split()) != 'weight={base=10modifier={'+probe+'factor=3}'+retry+'}':
-        raise ValueError('Review special inquiry live nomination and unchanged fallback')
+    if ''.join(policies['sh_special_probe'].split()) != (
+            'weight={base=10modifier={'+probe+'factor=3}'+retry+'modifier={sh268_repeat=yesfactor=0.25}}'):
+        raise ValueError('Review special inquiry live nomination and same-network repeat discount')
     partner = ('exists=ownerexists=targetowner={has_country_flag=sh79_partnerhas_country_flag=sh79_peer@prev.target}'
                'sh79_network=yesOR={sh_probe28_station=yesAND={NOT={exists=leader}'
                'owner={has_country_flag=sh79_postsh79_post_spare=yes'

@@ -3,6 +3,7 @@
 python3 -IB tools/check_inquiry_adapt262.py PLAYER/mod/sihai_collection_462
 Contact, posted envoy and current agenda are inputs. Score != order or intel.
 """
+from argparse import ArgumentParser
 from itertools import product
 from operator import ge, lt, eq
 from pathlib import Path
@@ -10,12 +11,14 @@ import sys
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from check_engine_scopes import statements, named
+from check_envelope274 import affordability
 from check_espionage_stack import menu, read, rows, STRATEGIES
 from prepare_dpe46 import need
 from prepare_inquiry95 import PEACE
 
 
-def check(mod):
+def replay(mod):
+    can_pay=affordability(mod)
     def load(folder, file, name):
         hits=[v for k,v,_ in statements(mod/folder,file+'.txt') if k==name]
         need(len(hits)==1,'Missing/duplicate '+name)
@@ -49,11 +52,12 @@ def check(mod):
                    is_at_war='no',is_running_espionage_operation='no',sh_observer28_pair='yes',
                    has_communications='prev.target',is_neighbor_of='prev.target',has_rival='none',
                    sh78_focus='yes',sh_no_reentry='no',sh_deficit='no',sh_mode30_alarm='no',
-                   influence=45,energy=400,monthly=6)
+                   influence=45,energy=400,monthly=6,cost=0,upkeep=0)
         owner.update(opts.pop('country',{}))
         net=dict(sh_probe28_station='yes',is_running_espionage_operation='no',
                  is_spynetwork_max_level=50,num_espionage_assets=0,is_spynetwork_level=30,
                  has_available_spy_power=30,has_nemesis='yes',owner=owner,root=owner,target=target)
+        changed_target=opts.pop('changed_target',{})
         net.update(opts)
         args={}
         def expand(v):
@@ -73,6 +77,9 @@ def check(mod):
             if k=='sh_trend_fresh':
                 need(scope is owner and named(v,'PEER') in ('from','prev.target'),'Wrong report owner')
                 return {'relative_fleet':'f','diplomatic_pacts':'t'}[expand(named(v,'INTEL'))] in fresh
+            if k=='check_variable_arithmetic':
+                need(scope is owner,'Wrong asset payment scope')
+                return can_pay(v,scope['influence'],scope['monthly'],scope['cost'],scope['upkeep'])
             if k in ('has_resource','has_monthly_income'):
                 value=next(i for i in v if i[0] in ('amount','value'))
                 return value.operator=='>=' and scope[named(v,'type','monthly')]>=int(value[1])
@@ -131,12 +138,18 @@ def check(mod):
         if all(test(i,owner) for i in named(review,'trigger')):
             effects(named(review,'immediate'),owner)
         fresh+=known  # information gained after review, before the paid menu
+        target.update(changed_target)
         # Ablate only this referral. Keep even the original pause flags,
         # post-review information and the selected policy identical.
         active,added=score(),network-set(carry)
         network=set(carry)
         return score(),active,added,country
 
+    return run, routes
+
+
+def check(mod, old_mod=None):
+    run,routes = replay(mod)
     cases=0
     for label,miss,fresh,human in product(('f','t','ft'),('','f','t','ft'),('','f','t','ft'),(False,True)):
         wanted=(set(label)&set(miss))-set(fresh)
@@ -171,10 +184,37 @@ def check(mod):
         cases+=1
     print(cases,'controlled reviews;',len(routes),'paid recruitment routes; repeated gap 60 -> 90')
 
+    # The host country can change between the referral and the selection.
+    # Keep the issuer, report, local balance and original random pick fixed.
+    for change in ({'is_primitive':'yes'},{'is_wilderness_empire':'yes'}):
+        old_score,new_score,added,_=run(changed_target=change)
+        need('sh146_vacancy' in added and old_score==new_score==60,'Paid an ineligible target')
+    high=dict(cost=.25,upkeep=.25)
+    if old_mod:
+        prior,_=replay(old_mod)
+        need(prior(country=high)[:2]==(60,90) and run(country=high)[:2]==(60,60),
+             'Missing same-case cost control')
+        need(prior(changed_target={'is_wilderness_empire':'yes'})[:2]==(60,90),
+             'Missing changed target control')
+    count=0
+    for price,rate,stock,income in product((-25,0,1,5,10,15,20,25),(-25,0,1,15,20,25),
+                                            range(44,59),range(5,10)):
+        # Integer oracle independent of the script-value interpreter.
+        bill=45+(45*max(0,price)+99)//100
+        maintenance=6+(6*max(0,rate)+99)//100
+        quote=dict(cost=price/100,upkeep=rate/100,influence=stock,monthly=income)
+        scores=run(country=quote)[:2]
+        expected=90 if stock>=bill and income>=maintenance else 60
+        need(scores==(60,expected), f'Wrong paid preference at {quote}: {scores}')
+        count+=1
+    print(count,'fee pairs checked. At +25%, minimum 57 influence and 8 monthly energy for the bonus.')
+
 
 if __name__=='__main__':
-    if len(sys.argv)<2:
-        raise SystemExit(__doc__)
+    parser=ArgumentParser(description=__doc__)
+    parser.add_argument('mods',type=Path,nargs='+')
+    parser.add_argument('--before',type=Path)
+    args=parser.parse_args()
     from evidence_inquiry import _border_and_sources
     offers=[(241,'SIHAI262 SOURCE offered_fleet A / B'),(241,'SIHAI262 SOURCE offered_treaties A / B')]
     for message in ('opened A / B','offered_fleet A / A','offered_fleet A / [From.GetName]','offered_fleet A / B / C'):
@@ -182,5 +222,5 @@ if __name__=='__main__':
     summary=_border_and_sources(offers+[(242,'SIHAI222 HIRE opened B / A')])
     need(summary[-2]=='A → B　连续缺军情转介招募 1，连续缺协定转介招募 1'
          and summary[-1]=='B → A　招募已启动 1', 'Network referral credited as a purchase or direction reversed')
-    for path in sys.argv[1:]:
-        check(Path(path))
+    for path in args.mods:
+        check(path,args.before)

@@ -13,30 +13,60 @@ from check_engine_scopes import named, statements
 from prepare_dpe46 import need
 
 
-def price_formula(mod):
-    def rows(folder, stem):
-        return {k:v for k,v,_ in statements(mod/'common'/folder, stem+'.txt')}
-    estimate = rows('script_values','sihai_forecast').get('sh274_inquiry_price')
-    reserve = rows('ai_budget','sihai_funding')['sihai_inquiry_reserve']
+def units_formula(mod):
+    values = {k:v for k,v,_ in statements(mod/'common/script_values','sihai_forecast.txt')}
+    shared = 'sh_operation_units' in values
+    estimate = values.get('sh_operation_units',values.get('sh274_inquiry_price'))
 
-    def price(cost):
+    def price(cost,units=20):
+        need(shared or units==20,'Earlier formula covers only gathering')
+        need(estimate,'Missing price estimate')
         value = D(0)
         for k,v,_ in estimate or ():
             if k == 'base':
                 value = D(v)
-            elif k == 'complex_trigger_modifier':
+            elif k == 'add' and shared:
+                need(v=='modifier:$MODIFIER$','Price modifier')
+                value += D(str(cost))
+            elif k == 'complex_trigger_modifier' and not shared:
                 need(named(v,'trigger')=='check_modifier_value' and named(v,'mode')=='add'
                      and named(named(v,'parameters'),'modifier')=='operations_cost_mult', 'Price input')
                 value += D(str(cost))
             elif k == 'min':
                 value = max(value,D(v))
             elif k == 'mult':
-                value *= D(v)
+                need(v==('$UNITS$' if shared else '20'),'Missing operation base')
+                value *= D(units)
             elif k == 'ceiling' and v == 'yes':
                 value = value.to_integral_value(rounding=ROUND_CEILING)
             else:
                 raise ValueError('Unknown price step '+k)
         return value
+    return price,shared
+
+
+def affordability(mod):
+    """Run the two country comparisons against the actual unit expression."""
+    price, shared = units_formula(mod)
+
+    def test(body, stock, energy_income, cost, upkeep):
+        need(shared and len(body)==2,'Missing comparison')
+        first,cmp=body
+        need(first[0]=='which' and cmp[0]=='value' and cmp.operator=='>=','Wrong affordability operator')
+        kind,amount = {'value:sh_stock46|GOOD|influence|': ('cost',stock),
+                       'value:sh_net46|GOOD|energy|': ('upkeep',energy_income)}[first[1]]
+        ref,field,name,unit,units,end=cmp[1].split('|')
+        need((ref,field,name,unit,end)==('value:sh_operation_units','MODIFIER','operations_'+kind+'_mult','UNITS',''),
+             'Wrong payment source')
+        return D(str(amount))>=price(cost if kind=='cost' else upkeep,int(units))
+    return test
+
+
+def price_formula(mod):
+    price,shared = units_formula(mod)
+    ref = ('value:sh_operation_units|MODIFIER|operations_cost_mult|UNITS|20|' if shared
+           else 'value:sh274_inquiry_price')
+    reserve = {k:v for k,v,_ in statements(mod/'common/ai_budget','sihai_funding.txt')}['sihai_inquiry_reserve']
 
     def ask(cost):
         result=[]
@@ -69,7 +99,7 @@ def price_formula(mod):
                 return D(str(cost)) <= D(cmp[1])
             need(k=='check_variable_arithmetic' and len(v)==3,'Unknown recovery gate')
             first,operation,cmp=v
-            need(first[0]=='which' and cmp[0]=='value' and cmp[1]=='value:sh274_inquiry_price','Unexpected estimate')
+            need(first[0]=='which' and cmp[0]=='value' and cmp[1]==ref,'Unexpected estimate')
             current=D(str({'value:sh_stock46|GOOD|influence|':stock,'value:sh_net46|GOOD|influence|':income}[first[1]]))
             if operation[0]=='subtract':
                 current-=D(operation[1])
