@@ -72,18 +72,13 @@ sh_mask80_stellar = {
     }
 }
 
-# A hidden country's own reserve programme can motivate peacetime shipbuilding,
-# even before first contact. The fund is a mandate, not cash for construction.
+# Concealment can motivate peacetime construction from real domestic stores,
+# even before first contact. The optional story fund never authorizes spending.
 # A signed partner commitment stays subject to its original bilateral checks.
 sh_mask128_internal = {
-    has_country_flag = sh_mask80_cast
-    has_country_flag = sh_fund121_open
+    sh_mask80_hidden = yes
     used_naval_capacity_percent < 0.85
-    NOR = {
-        has_country_flag = sh_mask80_exposed
-        has_country_flag = sh_mask88_bound
-        has_country_flag = sh_fund121_closed
-    }
+    NOT = { has_country_flag = sh_mask88_bound }
 }
 
 # This predicate runs at admission and at budget evaluation. Contact-based

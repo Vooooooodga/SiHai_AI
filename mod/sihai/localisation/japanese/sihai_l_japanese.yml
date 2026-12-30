@@ -1,4 +1,8 @@
 ﻿l_japanese:
+ SIHAI260_STANDARD:0 "標準 · 四海による追加支援なし"
+ SIHAI260_ACCEPT:0 "AI 支援と潜伏帝国の強化を有効にする"
+ SIHAI260_ACTIVE:0 "AI 支援は有効 · 閉じる"
+ SIHAI260_TERMS:0 "AI 帝国は入植や征服地の確保で資源を獲得できる。潜伏帝国は軍備、研究、諜報、アセンションで追加の恩恵を受けられる。この選択はゲーム終了まで変更できない。"
  SIHAI_START_TITLE:0 "四海 AI 1.1.0"
  SIHAI_START_TEXT:0 "Sihai AI · ゲーム内スクリプトを読み込みました"
  SIHAI_AFTER_WAR_TITLE:0 "四海 AI · 戦後の記録"

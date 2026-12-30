@@ -1,4 +1,8 @@
 ﻿l_french:
+ SIHAI260_STANDARD:0 "Règles normales · Sans aide de Sihai"
+ SIHAI260_ACCEPT:0 "Aider les IA et renforcer l’infiltré"
+ SIHAI260_ACTIVE:0 "Aide aux IA activée · Fermer"
+ SIHAI260_TERMS:0 "Les IA peuvent recevoir des ressources après une colonisation ou une conquête consolidée. L’infiltré peut obtenir des avantages militaires, scientifiques, d’espionnage et d’ascension. Ce choix vaut pour toute la partie."
  SIHAI_START_TITLE:0 "Sihai AI 1.1.0"
  SIHAI_START_TEXT:0 "Sihai AI · Scripts en jeu chargés"
  SIHAI_AFTER_WAR_TITLE:0 "Sihai AI · Bilan de guerre"

@@ -1,4 +1,8 @@
 ﻿l_polish:
+ SIHAI260_STANDARD:0 "Standard · Bez premii Sihai"
+ SIHAI260_ACCEPT:0 "Włącz wsparcie SI i wzmocnij uśpione imperium"
+ SIHAI260_ACTIVE:0 "Wsparcie SI aktywne · Zamknij"
+ SIHAI260_TERMS:0 "Imperia SI mogą otrzymać zasoby po kolonizacji lub zabezpieczeniu podbitych planet. Uśpione imperium może zyskać premie wojskowe, badawcze i szpiegowskie oraz ułatwienia przy rozwoju. Wybór obowiązuje do końca rozgrywki."
  SIHAI_START_TITLE:0 "Sihai AI 1.1.0"
  SIHAI_START_TEXT:0 "Sihai AI · Wczytano skrypty gry"
  SIHAI_AFTER_WAR_TITLE:0 "Sihai AI · Zapis wojny"

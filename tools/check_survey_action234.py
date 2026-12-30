@@ -21,6 +21,10 @@ def check_migration(mod):
     resume, = [v for k,v,_ in start if k=='event' and named(v,'id')=='sihaiwater.550']
     need(named(named(resume,'trigger'),'is_multiplayer')=='no','Unexpected multiplayer migration')
     countries = named(named(resume,'immediate'),'every_country')
+    need([k for k,_,_ in countries]==['sh260_secret_cleanup','if','if'] and
+         named(countries,'sh260_secret_cleanup')=='yes',
+         'Review bonus cleanup before survey migration')
+    countries=countries[-1][1]
     need(named(named(countries,'limit'),'is_country_type')=='default', 'Check load scope')
     migrations = [v for k,v,_ in countries if k=='if' and named(v,'remove_country_flag')=='sh234_search']
     need(len(migrations)==1, 'Expected exactly one old survey cleanup on load')

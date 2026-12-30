@@ -2197,12 +2197,18 @@ def check_reports(base, local, events, links, ids, docs):
         expect(ids.get('sihaiwater.'+str(n))=='country_event', 'Review country scope '+str(n))
     pieces(bodies[221],'is_multiplayer = no is_ai = no is_country_type = default',
            'sh_runtime71_begin = yes sh_runtime40_reset = yes','id = sihaiwater.222 days = 1')
-    pieces(bodies[550],'trigger = { is_multiplayer = no }','sh_runtime71_begin = yes every_country =',
+    pieces(bodies[550],'trigger = { is_multiplayer = no }','sh_runtime71_begin = yes if = { limit = { has_global_flag = sh260_story_selected } log = } '
+           'else = { log = } every_country = { sh260_secret_cleanup = yes '
+           'if = { limit = { has_country_flag = sh260_offer } remove_country_flag = sh260_offer } '
+           'if = { limit = { is_country_type = default }',
            'sh_runtime40_reset = yes','sh_active = yes','sh_bridge39_clear = yes','id = sihaiwater.553',
            'id = sihaiwater.307')
     pieces(bodies[552],'hide_window = yes','immediate = { remove_country_flag = sh_runtime40_announced }')
     registered='any_country = { sh_028_active = yes }'
-    pieces(bodies[551],'NOT = { '+registered+' } } text = SIHAI_NONE78')
+    pieces(bodies[551],'NOT = { '+registered+' } } text = SIHAI_NONE78',
+           'trigger = { sh260_story_offer = yes } ai_chance = { factor = 0 }',
+           'limit = { sh260_story_offer = yes } remove_country_flag = sh260_offer '
+           'set_global_flag = sh260_story_selected')
     for tier in range(7):
         for kind in ('WAIT','DONE'):
             pieces(bodies[551],registered+' } text = SIHAI_'+kind+'721_'+str(tier))
@@ -4551,6 +4557,12 @@ def check(game, docs):
     expect(ids.get('sihaiwater.550') == 'event' and ('on_single_player_save_game_load','sihaiwater.550') in links,
            'Single-player restore must have no country ROOT')
     commands = re.sub(r'(?m)^event\s*=\s*\{\s*id\s*=\s*sihaiwater\.550\b','{ id = sihaiwater.550',commands)
+    # A human-only choice. Only the opt-in has ai_chance; this does not
+    # approve that token in arbitrary effects or change the default response.
+    no_ai = 'ai_chance = { factor = 0 }'
+    expect(commands.count(no_ai)==1 and no_ai in read(game/'events/toxoids_events.txt'),
+           'Review opt-in choice, authority and vanilla option syntax')
+    commands=commands.replace(no_ai,'')
     # Whitelist only the verified arguments inside the two exact payouts.
     grants = ' '.join(read(ROOT/'events/sihai_frontier119.txt').split())
     expect('add_resource - Adds specific resource to the stockpile for the country scope' in read(docs/'effects.log')
@@ -4561,7 +4573,9 @@ def check(game, docs):
         expect((hook,'sihaiwater.'+str(num)) in links, 'Missing frontier callback '+hook)
     for amount,guard in ((150,'sh119_landing@owner'),(200,'sh119_rebuild@from')):
         payment='owner = { add_resource = { minerals = '+str(amount)+' energy = 100 } }'
-        expect(guard in grants and grants.count(payment)==1 and commands.count(payment)==1,
+        permit='sh260_landing@owner' if amount==150 else 'sh260_rebuild@from'
+        checked='limit = { sh260_story_aid = yes has_planet_flag = '+permit+' } '+payment
+        expect(guard in grants and grants.count(payment)==1 and commands.count(payment)==1 and checked in grants,
                'Review AI settlement receipt '+guard)
         commands=commands.replace(payment,'owner = { add_resource = { } }')
     expect('days = 360 scopes = { from = owner }' in grants and

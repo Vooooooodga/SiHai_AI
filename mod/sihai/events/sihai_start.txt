@@ -11,8 +11,11 @@ country_event = {
         sh_runtime71_begin = yes
         sh_runtime40_reset = yes
         set_timed_country_flag = { flag = sh_runtime40_first days = 3 }
+        # Only a new human campaign gets a choice. No load event creates it.
+        set_timed_country_flag = { flag = sh260_offer days = 30 }
         log = "SIHAI START 1.1.0 single player"
         log = "SIHAI248 CHART_DAYS 600"
+        log = "SIHAI260 MODE standard start"
         country_event = { id = sihaiwater.222 days = 1 }
     }
 }
@@ -63,59 +66,70 @@ event = {
     immediate = {
         log = "SIHAI NATIVE RESUME 1.1.0"
         sh_runtime71_begin = yes
+        if = { limit = { has_global_flag = sh260_story_selected } log = "SIHAI260 MODE story load" }
+        else = { log = "SIHAI260 MODE standard load" }
         every_country = {
-            limit = { is_country_type = default }
-            # Only former nominations with a live reference need migration.
-            # ROOT has no scope here. THIS is the original observer, PREV
-            # inside either target. Consuming the pointers makes this one-shot.
+            # Also clean legacy bonuses on countries that changed type or
+            # passed to a human. Do not enrol them or repeat a payment.
+            sh260_secret_cleanup = yes
             if = {
-                limit = {
-                    has_country_flag = sh_start
-                    has_country_flag = sh_campaign_028
-                    OR = {
-                        exists = event_target:sh234_fleet@this
-                        exists = event_target:sh234_site@this
-                    }
-                }
+                limit = { has_country_flag = sh260_offer }
+                remove_country_flag = sh260_offer
+            }
+            if = {
+                limit = { is_country_type = default }
+                # Only former nominations with a live reference need migration.
+                # ROOT has no scope here. THIS is the original observer, PREV
+                # inside either target. Consuming the pointers makes this one-shot.
                 if = {
-                    limit = { exists = event_target:sh234_fleet@this }
-                    event_target:sh234_fleet@this = {
-                        if = {
-                            limit = { is_owned_by = prev is_controlled_by = prev }
-                            remove_fleet_flag = sh234_scout
-                            remove_fleet_flag = sh234_seen
+                    limit = {
+                        has_country_flag = sh_start
+                        has_country_flag = sh_campaign_028
+                        OR = {
+                            exists = event_target:sh234_fleet@this
+                            exists = event_target:sh234_site@this
                         }
                     }
-                    clear_global_event_target = sh234_fleet@this
-                }
-                if = {
-                    limit = { exists = event_target:sh234_site@this }
-                    event_target:sh234_site@this = {
-                        remove_star_flag = sh234_scout@prev
-                        remove_star_flag = sh234_later@prev
-                        remove_star_flag = sh242_idle@prev
-                        remove_star_flag = sh242_stall@prev
+                    if = {
+                        limit = { exists = event_target:sh234_fleet@this }
+                        event_target:sh234_fleet@this = {
+                            if = {
+                                limit = { is_owned_by = prev is_controlled_by = prev }
+                                remove_fleet_flag = sh234_scout
+                                remove_fleet_flag = sh234_seen
+                            }
+                        }
+                        clear_global_event_target = sh234_fleet@this
                     }
-                    clear_global_event_target = sh234_site@this
+                    if = {
+                        limit = { exists = event_target:sh234_site@this }
+                        event_target:sh234_site@this = {
+                            remove_star_flag = sh234_scout@prev
+                            remove_star_flag = sh234_later@prev
+                            remove_star_flag = sh242_idle@prev
+                            remove_star_flag = sh242_stall@prev
+                        }
+                        clear_global_event_target = sh234_site@this
+                    }
+                    remove_country_flag = sh234_search
+                    remove_country_flag = sh234_hold
+                    remove_country_flag = sh234_notice
                 }
-                remove_country_flag = sh234_search
-                remove_country_flag = sh234_hold
-                remove_country_flag = sh234_notice
-            }
-            if = {
-                limit = { is_ai = no }
-                sh_runtime40_reset = yes
-                country_event = { id = sihaiwater.389 }
-                country_event = { id = sihaiwater.222 days = 1 }
-            }
-            else_if = {
-                limit = { sh_active = yes }
-                sh_bridge39_clear = yes
                 if = {
-                    limit = { has_country_flag = sh_campaign_028 }
-                    country_event = { id = sihaiwater.553 }
+                    limit = { is_ai = no }
+                    sh_runtime40_reset = yes
+                    country_event = { id = sihaiwater.389 }
+                    country_event = { id = sihaiwater.222 days = 1 }
                 }
-                else = { country_event = { id = sihaiwater.307 } }
+                else_if = {
+                    limit = { sh_active = yes }
+                    sh_bridge39_clear = yes
+                    if = {
+                        limit = { has_country_flag = sh_campaign_028 }
+                        country_event = { id = sihaiwater.553 }
+                    }
+                    else = { country_event = { id = sihaiwater.307 } }
+                }
             }
         }
     }
@@ -145,7 +159,31 @@ country_event = {
     desc = { trigger = { is_difficulty = 5 NOT = { has_global_flag = sh_status721_adopted } any_country = { sh_028_active = yes } } text = SIHAI_WAIT721_5 }
     desc = { trigger = { is_difficulty = 6 has_global_flag = sh_status721_adopted any_country = { sh_028_active = yes } } text = SIHAI_DONE721_6 }
     desc = { trigger = { is_difficulty = 6 NOT = { has_global_flag = sh_status721_adopted } any_country = { sh_028_active = yes } } text = SIHAI_WAIT721_6 }
-    option = { name = SIHAI_INBOX_CLOSE default_hide_option = yes }
+    option = {
+        name = SIHAI260_STANDARD
+        trigger = { sh260_story_aid = no }
+        default_hide_option = yes
+        hidden_effect = { remove_country_flag = sh260_offer }
+    }
+    option = {
+        name = SIHAI260_ACCEPT
+        trigger = { sh260_story_offer = yes }
+        ai_chance = { factor = 0 }
+        custom_tooltip = SIHAI260_TERMS
+        hidden_effect = {
+            if = {
+                limit = { sh260_story_offer = yes }
+                remove_country_flag = sh260_offer
+                set_global_flag = sh260_story_selected
+                log = "SIHAI260 MODE story chosen"
+            }
+        }
+    }
+    option = {
+        name = SIHAI260_ACTIVE
+        trigger = { sh260_story_aid = yes }
+        custom_tooltip = SIHAI260_TERMS
+    }
 }
 
 # Compatibility only. Some old saves already scheduled this callback.

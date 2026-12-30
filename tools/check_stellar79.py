@@ -1110,8 +1110,9 @@ def mask_paths(stellar):
              'has_research_agreement = prev','is_in_federation_with = prev','is_hostile = prev')
     need(compact(direction).count('has_closed_borders = prev')==2,'Check both borders')
     internal=one(source(CORE,'common/scripted_triggers/sihai_mask80.txt'),'sh_mask128_internal')
-    contains(internal,'has_country_flag = sh_mask80_cast has_country_flag = sh_fund121_open used_naval_capacity_percent < 0.85',
-             'NOR = { has_country_flag = sh_mask80_exposed has_country_flag = sh_mask88_bound has_country_flag = sh_fund121_closed }')
+    need(compact(internal)==compact('sh_mask80_hidden = yes used_naval_capacity_percent < 0.85 '
+                                     'NOT = { has_country_flag = sh_mask88_bound }'),
+         'Concealed shipbuilding must not depend on story aid')
     contains(direction,'sh_mask128_internal = yes')
     opening=one(one(effects,'sh_mask80_prepare'),'if')
     contains(one(opening,'limit'),'sh_mask87_direction = yes OR = { sh_mask128_internal = yes any_neighbor_country = {')

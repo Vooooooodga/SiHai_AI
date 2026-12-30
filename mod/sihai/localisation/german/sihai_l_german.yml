@@ -1,4 +1,8 @@
 ﻿l_german:
+ SIHAI260_STANDARD:0 "Standard · Keine Sihai-Boni"
+ SIHAI260_ACCEPT:0 "KI fördern und den Schläfer stärken"
+ SIHAI260_ACTIVE:0 "KI-Förderung aktiv · Schließen"
+ SIHAI260_TERMS:0 "KI-Reiche können nach der Besiedlung oder Sicherung eroberter Welten Ressourcen erhalten. Der Schläfer kann zusätzliche Vorteile bei Militär, Forschung, Spionage und Aufstieg erhalten. Die Wahl gilt für die gesamte Partie."
  SIHAI_START_TITLE:0 "Sihai AI 1.1.0"
  SIHAI_START_TEXT:0 "Sihai AI · Spielskripte geladen"
  SIHAI_AFTER_WAR_TITLE:0 "Sihai AI · Kriegsbilanz"

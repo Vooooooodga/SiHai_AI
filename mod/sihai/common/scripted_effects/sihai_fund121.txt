@@ -1,7 +1,25 @@
+# Clear old and suspended gifts even after a change of owner or country type.
+# Do not remove an earned perk, an established fleet, a role or a tribute receipt.
+sh260_secret_cleanup = {
+    if = {
+        limit = { sh260_story_aid = no }
+        if = { limit = { has_country_flag = sh_fund121_open } remove_country_flag = sh_fund121_open }
+        if = { limit = { has_country_flag = sh_fund121_wait } remove_country_flag = sh_fund121_wait }
+        if = { limit = { is_variable_set = sh_fund121_pool } clear_variable = sh_fund121_pool }
+        if = { limit = { has_modifier = sh_secret121_growth } remove_modifier = sh_secret121_growth }
+        if = { limit = { has_modifier = sh_secret121_forced } remove_modifier = sh_secret121_forced }
+        if = { limit = { has_modifier = sh_secret121_active } remove_modifier = sh_secret121_active }
+        if = { limit = { has_modifier = sh_secret129_capacity } remove_modifier = sh_secret129_capacity }
+        if = { limit = { has_modifier = sh_secret121_slot } remove_modifier = sh_secret121_slot }
+        if = { limit = { has_country_flag = sh_mask121_retry } remove_country_flag = sh_mask121_retry }
+        if = { limit = { is_variable_set = sh_mask121_failures } clear_variable = sh_mask121_failures }
+    }
+}
+
 # Do not remove/recreate envoy slots at every monthly growth refresh.
 sh_secret129_capacity_sync = {
     if = {
-        limit = { sh_mask121_actor = yes }
+        limit = { sh260_story_aid = yes sh_mask121_actor = yes }
         if = {
             limit = { NOT = { has_modifier = sh_secret129_capacity } }
             add_modifier = { modifier = sh_secret129_capacity days = -1 }
@@ -21,12 +39,13 @@ sh_fund121_begin = {
     # vassalage. A payout always requires the permanent exposure flag.
     # Reopen only an eligible hidden role. Never invent lost points.
     if = {
-        limit = { sh_mask80_hidden = yes has_country_flag = sh_fund121_closed }
+        limit = { sh260_story_aid = yes sh_mask80_hidden = yes has_country_flag = sh_fund121_closed }
         remove_country_flag = sh_fund121_closed
         log = "SIHAI122 RESERVE restored_unpaid"
     }
     if = {
         limit = {
+            sh260_story_aid = yes
             sh_mask80_hidden = yes
             NOR = { has_country_flag = sh_fund121_open has_country_flag = sh_fund121_closed }
         }
@@ -50,6 +69,7 @@ sh_fund121_close = {
 }
 
 sh_fund121_tick = {
+    sh260_secret_cleanup = yes
     sh_secret129_capacity_sync = yes
     if = {
         limit = { sh_mask121_actor = no }
@@ -73,7 +93,7 @@ sh_fund121_tick = {
         if = { limit = { has_modifier = sh_secret121_forced } remove_modifier = sh_secret121_forced }
     }
     else_if = {
-        limit = { sh_mask80_hidden = yes has_country_flag = sh_fund121_open }
+        limit = { sh260_story_aid = yes sh_mask80_hidden = yes has_country_flag = sh_fund121_open }
         # Short lease also expires if the country leaves the monthly dispatcher.
         remove_modifier = sh_secret121_growth
         add_modifier = { modifier = sh_secret121_growth days = 65 }
@@ -102,21 +122,31 @@ sh_fund121_tick = {
 
 # Country scope. Omitting ship_designs uses this country's AI-recruitable designs.
 sh_fund121_launch = {
-    create_random_fleet = {
-        size = $SIZE$
-        can_overflow = no
-        effect = {
-            set_location = root.capital_scope.star
-            if = {
-                limit = { fleet_size > 0 }
-                root = { subtract_variable = { which = sh_fund121_pool value = $SIZE$ } }
-                log = "SIHAI122 RESERVE fleet_observed"
+    if = {
+        limit = {
+            sh260_story_aid = yes
+            sh_mask121_actor = yes
+            has_country_flag = sh_mask80_exposed
+            has_country_flag = sh_fund121_open
+            NOT = { has_country_flag = sh_fund121_closed }
+        }
+        create_random_fleet = {
+            size = $SIZE$
+            can_overflow = no
+            effect = {
+                set_location = root.capital_scope.star
+                if = {
+                    limit = { fleet_size > 0 }
+                    root = { subtract_variable = { which = sh_fund121_pool value = $SIZE$ } }
+                    log = "SIHAI122 RESERVE fleet_observed"
+                }
             }
         }
     }
 }
 
 sh_fund121_release = {
+    sh260_secret_cleanup = yes
     if = {
         limit = {
             has_country_flag = sh_fund121_open
@@ -124,7 +154,7 @@ sh_fund121_release = {
             NOT = { has_country_flag = sh_fund121_closed }
         }
         if = {
-            limit = { sh_mask121_actor = yes }
+            limit = { sh260_story_aid = yes sh_mask121_actor = yes }
             if = {
                 limit = { has_country_flag = sh_mask121_unleashed }
                 multiply_variable = { which = sh_fund121_pool value = 1.5 }

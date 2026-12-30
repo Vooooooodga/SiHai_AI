@@ -997,6 +997,9 @@ def indirect_receipts(entries):
                 if = {
                     limit = {
                         root = { has_espionage_operation_flag = sh109_observed }
+                        sh260_story_aid = yes
+                        exists = root.owner
+                        is_same_value = root.owner
                         sh_mask80_ready = yes
                         NOT = { has_country_flag = sh_network112_aid_rest }
                     }

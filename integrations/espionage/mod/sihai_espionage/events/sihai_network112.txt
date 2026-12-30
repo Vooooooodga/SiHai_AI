@@ -6,6 +6,7 @@ country_event = {
     hide_window = yes
     is_triggered_only = yes
     trigger = {
+        sh260_story_aid = yes
         sh_mask80_ready = yes
         NOT = { has_country_flag = sh_network112_rest }
         exists = from.owner

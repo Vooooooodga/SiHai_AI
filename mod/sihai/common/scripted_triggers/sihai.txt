@@ -1,3 +1,16 @@
+# Campaign-wide, opt-in only. No country lookup, so it can guard both a
+# planet settlement and an AI spending effect without reading foreign data.
+sh260_story_aid = {
+    is_multiplayer = no
+    has_global_flag = sh_runtime40_ready
+    has_global_flag = sh260_story_selected
+}
+sh260_story_offer = {
+    sh_player28 = yes
+    has_country_flag = sh260_offer
+    NOT = { has_global_flag = sh260_story_selected }
+}
+
 # No retroactive sweep. New subjects, separatists and FTL transitions use .483.
 sh_machine = {
     is_multiplayer = no

@@ -1,4 +1,8 @@
 ﻿l_braz_por:
+ SIHAI260_STANDARD:0 "Padrão · Sem bônus do Sihai"
+ SIHAI260_ACCEPT:0 "Ativar ajuda à IA e fortalecer o infiltrado"
+ SIHAI260_ACTIVE:0 "Ajuda à IA ativada · Fechar"
+ SIHAI260_TERMS:0 "Impérios de IA podem receber recursos ao colonizar ou consolidar conquistas. O infiltrado pode obter vantagens militares, científicas, de espionagem e de ascensão. A escolha vale para toda a partida."
  SIHAI_START_TITLE:0 "Sihai AI 1.1.0"
  SIHAI_START_TEXT:0 "Sihai AI · Scripts do jogo carregados"
  SIHAI_AFTER_WAR_TITLE:0 "Sihai AI · Registro de guerra"

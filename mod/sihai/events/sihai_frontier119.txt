@@ -1,7 +1,7 @@
 namespace = sihaiwater
 
-# Flat AI-only grants across all difficulties. Never pay for declarations,
-# orbital occupation, trade, or a colonization already underway on install.
+# Keep receipts and learning in both modes. A saved 119 receipt alone
+# proves a start, never consent to pay for an already pending project.
 planet_event = {
     id = sihaiwater.1190
     hide_window = yes
@@ -13,6 +13,10 @@ planet_event = {
         NOT = { has_planet_flag = sh119_settled }
     }
     immediate = {
+        if = {
+            limit = { sh260_story_aid = yes NOT = { has_planet_flag = sh119_landing@owner } }
+            set_timed_planet_flag = { flag = sh260_landing@owner days = 1800 }
+        }
         set_timed_planet_flag = { flag = sh119_landing@owner days = 1800 }
         log = "SIHAI119 FRONTIER started [Owner.GetName] / [This.GetName]"
     }
@@ -42,7 +46,12 @@ carrier_event = {
                 sh_fit_step = { FIT = sh_frontier_fit AGAIN = sh_frontier_again POOR = sh_frontier_poor }
             }
         }
-        owner = { add_resource = { minerals = 150 energy = 100 } }
+        if = {
+            limit = { sh260_story_aid = yes has_planet_flag = sh260_landing@owner }
+            owner = { add_resource = { minerals = 150 energy = 100 } }
+            log = "SIHAI119 FRONTIER aid_landing [Owner.GetName] / [This.GetName]"
+        }
+        remove_planet_flag = sh260_landing@owner
         log = "SIHAI119 FRONTIER settled [Owner.GetName] / [This.GetName]"
     }
 }
@@ -63,6 +72,10 @@ carrier_event = {
     immediate = {
         set_planet_flag = sh119_reviewed
         set_timed_planet_flag = { flag = sh119_rebuild@owner days = 390 }
+        if = {
+            limit = { sh260_story_aid = yes }
+            set_timed_planet_flag = { flag = sh260_rebuild@owner days = 390 }
+        }
         carrier_event = { id = sihaiwater.1193 days = 360 scopes = { from = owner } }
         log = "SIHAI119 FRONTIER conquest [Owner.GetName] / [This.GetName]"
     }
@@ -86,10 +99,18 @@ carrier_event = {
                 owner = { sh_028_active = yes is_nomadic = no }
             }
             remove_planet_flag = sh119_rebuild@from
-            owner = { add_resource = { minerals = 200 energy = 100 } }
+            if = {
+                limit = { sh260_story_aid = yes has_planet_flag = sh260_rebuild@from }
+                owner = { add_resource = { minerals = 200 energy = 100 } }
+                log = "SIHAI119 FRONTIER aid_rebuild [Owner.GetName] / [This.GetName]"
+            }
             log = "SIHAI119 FRONTIER rebuilt [Owner.GetName] / [This.GetName]"
         }
         else = { log = "SIHAI119 FRONTIER ineligible [This.GetName]" }
+        if = {
+            limit = { exists = from }
+            remove_planet_flag = sh260_rebuild@from
+        }
     }
 }
 
@@ -104,6 +125,8 @@ carrier_event = {
     immediate = {
         remove_planet_flag = sh119_landing@fromfrom
         remove_planet_flag = sh119_rebuild@fromfrom
+        remove_planet_flag = sh260_landing@fromfrom
+        remove_planet_flag = sh260_rebuild@fromfrom
     }
 }
 
@@ -118,5 +141,7 @@ carrier_event = {
     immediate = {
         remove_planet_flag = sh119_landing@owner
         remove_planet_flag = sh119_rebuild@owner
+        remove_planet_flag = sh260_landing@owner
+        remove_planet_flag = sh260_rebuild@owner
     }
 }

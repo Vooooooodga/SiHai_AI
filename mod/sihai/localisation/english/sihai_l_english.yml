@@ -1,4 +1,8 @@
 ﻿l_english:
+ SIHAI260_STANDARD:0 "Standard · No extra Sihai aid"
+ SIHAI260_ACCEPT:0 "Enable AI aid and empower the sleeper"
+ SIHAI260_ACTIVE:0 "AI aid enabled · Close"
+ SIHAI260_TERMS:0 "AI empires can receive resources after settling or securing conquered worlds. The sleeper can gain extra military, research, espionage and ascension benefits. This choice is permanent for this campaign."
  SIHAI_START_TITLE:0 "Sihai AI 1.1.0"
  SIHAI_START_TEXT:0 "Sihai AI · In-game scripts loaded"
  SIHAI_AFTER_WAR_TITLE:0 "Sihai AI · War record"

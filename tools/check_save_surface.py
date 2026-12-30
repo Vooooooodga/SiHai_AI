@@ -322,8 +322,8 @@ def check_monthly_handoff(monthly, actions, local):
     # operations, including both helpers. Only the guarded AI branch may vary.
     fund = local['sh_fund121_tick']
     growth = [body for key,body,depth in blocks(fund) if not depth and key == 'else_if']
-    require(len(growth) == 1 and growth[0].startswith(' limit = { sh_mask80_hidden = yes has_country_flag = sh_fund121_open } ')
-            and fund == 'sh_secret129_capacity_sync = yes if = { limit = { sh_mask121_actor = no } '
+    require(len(growth) == 1 and growth[0].startswith(' limit = { sh260_story_aid = yes sh_mask80_hidden = yes has_country_flag = sh_fund121_open } ')
+            and fund == 'sh260_secret_cleanup = yes sh_secret129_capacity_sync = yes if = { limit = { sh_mask121_actor = no } '
             'if = { limit = { sh_028_active = yes NOT = { has_country_flag = sh_mask80_exposed } } '
             'if = { limit = { has_country_flag = sh_fund121_open } remove_country_flag = sh_fund121_open '
             'remove_country_flag = sh_fund121_wait remove_modifier = sh_secret121_growth log = } } '
@@ -336,7 +336,7 @@ def check_monthly_handoff(monthly, actions, local):
     # disclosure flag prevents a post-payment return to the hidden role.
     require('NOT = { has_country_flag = sh_mask80_exposed }' in local['sh_mask80_hidden']
             and not any('remove_country_flag = sh_mask80_exposed' in b for b in local.values())
-            and 'limit = { sh_mask80_hidden = yes has_country_flag = sh_fund121_closed } '
+            and 'limit = { sh260_story_aid = yes sh_mask80_hidden = yes has_country_flag = sh_fund121_closed } '
             'remove_country_flag = sh_fund121_closed' in local['sh_fund121_begin']
             and 'if = { limit = { is_variable_set = sh_fund121_pool } log = } '
             'else = { set_variable = { which = sh_fund121_pool value = 0 } } '
@@ -349,7 +349,7 @@ def check_monthly_handoff(monthly, actions, local):
             'set_country_flag = sh_fund121_closed remove_country_flag = sh_fund121_open '
             'remove_country_flag = sh_fund121_wait clear_variable = sh_fund121_pool remove_modifier = sh_secret121_growth'
             and local['sh_secret129_capacity_sync'] ==
-            'if = { limit = { sh_mask121_actor = yes } if = { limit = { NOT = { has_modifier = sh_secret129_capacity } } '
+            'if = { limit = { sh260_story_aid = yes sh_mask121_actor = yes } if = { limit = { NOT = { has_modifier = sh_secret129_capacity } } '
             'add_modifier = { modifier = sh_secret129_capacity days = -1 } '
             'if = { limit = { has_modifier = sh_secret129_capacity } log = } } } '
             'else_if = { limit = { has_modifier = sh_secret129_capacity } remove_modifier = sh_secret129_capacity log = }',
@@ -549,13 +549,16 @@ def check_load_activation(bodies, events, actions, text):
     )
     require(' '.join(bodies.get('sihaiwater.550','').split()) ==
             'id = sihaiwater.550 hide_window = yes is_triggered_only = yes trigger = { is_multiplayer = no } '
-            'immediate = { log = sh_runtime71_begin = yes every_country = { limit = { is_country_type = default } '
+            'immediate = { log = sh_runtime71_begin = yes if = { limit = { has_global_flag = sh260_story_selected } '
+            'log = } else = { log = } every_country = { sh260_secret_cleanup = yes '
+            'if = { limit = { has_country_flag = sh260_offer } remove_country_flag = sh260_offer } '
+            'if = { limit = { is_country_type = default } '
             + migration +
             'if = { limit = { is_ai = no } sh_runtime40_reset = yes country_event = { id = sihaiwater.389 } '
             'country_event = { id = sihaiwater.222 days = 1 } } '
             'else_if = { limit = { sh_active = yes } sh_bridge39_clear = yes '
             'if = { limit = { has_country_flag = sh_campaign_028 } country_event = { id = sihaiwater.553 } } '
-            'else = { country_event = { id = sihaiwater.307 } } } } }',
+            'else = { country_event = { id = sihaiwater.307 } } } } } }',
             'Review loaded session activation, retired survey cleanup, control transfer or enrolled AI cleanup')
     # Exact body above plus no outside reference makes cleanup single-use.
     # sh234_charted and local hearing candidates remain active.
@@ -921,7 +924,8 @@ def check(require_upgrade=False, candidate=None, baseline_version=None):
             'id = sihaiwater.221 hide_window = yes is_triggered_only = yes '
             'trigger = { is_multiplayer = no is_ai = no is_country_type = default } '
             'immediate = { sh_runtime71_begin = yes sh_runtime40_reset = yes '
-            'set_timed_country_flag = { flag = sh_runtime40_first days = 3 } log = log = '
+            'set_timed_country_flag = { flag = sh_runtime40_first days = 3 } '
+            'set_timed_country_flag = { flag = sh260_offer days = 30 } log = log = log = '
             'country_event = { id = sihaiwater.222 days = 1 } }'
             and 'sh_runtime40_ready' not in bodies['sihaiwater.1'] + local['sh_machine']
             and 'set_country_flag = sh_campaign_028 sh_d35_init = yes' in ' '.join(bodies['sihaiwater.1'].split()),

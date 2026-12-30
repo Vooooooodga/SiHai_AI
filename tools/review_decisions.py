@@ -22,6 +22,45 @@ import market_receipt248
 import evidence_alert240
 
 
+# Only Sihai's optional grants are audited. Upstream exchanges, paid CCO
+# actions and ordinary settlement receipts are valid in either campaign.
+_STORY_ONLY = (
+    'SIHAI119 FRONTIER aid_landing ', 'SIHAI119 FRONTIER aid_rebuild ',
+    'SIHAI112 NETWORK grant', 'SIHAI112 AID reimbursement',
+    'SIHAI129 CAPACITY confirmed', 'SIHAI122 RESERVE growth_confirmed',
+    'SIHAI122 RESERVE fleet_observed', 'SIHAI122 RESERVE alloys_ordered',
+    'SIHAI121 PATH perk_confirmed', 'SIHAI121 OPEN share',
+)
+
+
+def campaign_aid(rows):
+    """Read one start/load segment. Never label an older campaign as fair."""
+    switches=[(i,msg) for i,(_,msg) in enumerate(rows) if msg.startswith('SIHAI260 MODE ')]
+    if not switches:
+        return []
+    start=rows[0][1].startswith('SIHAI START ')
+    valid=('standard start',) if start else ('standard load','story load')
+    first,mode=switches[0]
+    if (mode not in ('SIHAI260 MODE '+choice for choice in valid)
+            or rows[first][0]!=rows[0][0] or len(switches)>2):
+        return ['补贴规则的开局或读档记录不完整，排除同等资源对照。']
+    enabled=first if mode=='SIHAI260 MODE story load' else None
+    if len(switches)==2:
+        i,choice=switches[1]
+        if not start or choice!='SIHAI260 MODE story chosen' or not 0<=rows[i][0]-rows[0][0]<30:
+            return ['补贴选择的时间或来源有误，排除同等资源对照。']
+        enabled=i
+    signals=[i for i,(_,msg) in enumerate(rows) if msg.startswith(_STORY_ONLY)]
+    unexpected=[i for i in signals if enabled is None or i<enabled]
+    if unexpected:
+        day,msg=rows[unexpected[0]]
+        return [f'异常记录　未授权时出现 {len(unexpected)} 条补贴专属记录。首条在 {date(day)}，{msg}。排除同等资源对照。']
+    if enabled is not None:
+        return [f'本局已启用额外补贴，检测到 {len(signals)} 条相关记录。排除同等资源对照。']
+    return ['本段为四海标准规则，未见补贴专属记录。'+
+            ('读档不能排除早期获得过补贴。' if not start else '仍需核对其他模组、起源和真实收支。')]
+
+
 def date(day):
     year, offset = divmod(day, 360)
     month, d = divmod(offset, 30)
@@ -141,6 +180,7 @@ def read_campaign(log, *, require_new_trial=False):
         raise ValueError('尚未读到 1.1.0 的合集候选编号')
     origin = '新局' if identity[1] else '读档'
     heading = [f'四海 {editions[0] if editions else version}　{origin}　{date(records[0][0])} 至 {date(records[-1][0])}']
+    heading.extend(campaign_aid(records))
     if segments > 1 or identity[2]:
         heading.append(f'日志有 {segments} 段。仅核对最后一段，先前未完成的行动可能缺少起点。')
     if partial:
