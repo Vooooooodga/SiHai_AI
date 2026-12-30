@@ -137,6 +137,25 @@ sh_basic34_tick = {
     }
 }
 
+# Only a second warning for the same input confirms a persistent shortage.
+# Keep each reading for one monthly pulse. Different inputs can overlap.
+sh264_shortage = {
+    if = {
+        limit = { OR = { sh_tight_$GOOD$ = yes sh_due46 = { GOOD = $GOOD$ MONTHS = 6 } } }
+        if = {
+            limit = {
+                has_country_flag = sh_mode30_low
+                has_country_flag = sh264_low_$GOOD$
+                NOT = { has_country_flag = sh_mode30_sustained }
+            }
+            set_timed_country_flag = { flag = sh_mode30_sustained days = 45 }
+            log = "SIHAI264 SHORTAGE repeat=$GOOD$ country=\\[This.GetName]"
+        }
+        remove_country_flag = sh264_low_$GOOD$
+        set_timed_country_flag = { flag = sh264_low_$GOOD$ days = 45 }
+    }
+}
+
 # Only the monthly pulse may count a calm observation. A single good
 # reading never releases a crisis. The second must come in the next window.
 sh_mode30_tick = {
@@ -166,7 +185,13 @@ sh_mode30_tick = {
     }
     if = {
         limit = { OR = { sh_rationing = yes sh_risk46 = { MONTHS = 6 } } }
-        if = { limit = { has_country_flag = sh_mode30_low } set_timed_country_flag = { flag = sh_mode30_sustained days = 45 } }
+        # Rebuild the verdict from consecutive evidence before checking
+        # an existing mandate. Keep the general warning for the calm test.
+        remove_country_flag = sh_mode30_sustained
+        sh264_shortage = { GOOD = energy }
+        sh264_shortage = { GOOD = minerals }
+        if = { limit = { country_uses_food = yes } sh264_shortage = { GOOD = food } }
+        if = { limit = { country_uses_consumer_goods = yes } sh264_shortage = { GOOD = consumer_goods } }
         remove_country_flag = sh_mode30_low
         set_timed_country_flag = { flag = sh_mode30_low days = 45 }
     }

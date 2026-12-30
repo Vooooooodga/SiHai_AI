@@ -21,6 +21,61 @@ _SELECT = re.compile(r'SIHAI232 SELECT '+_TICKET+r' / (.+?) / (.+)')
 _FRONT = re.compile(r'SIHAI229 FRONT(?: (claim|post)|(claim|post)\$) (-?\d+) (-?\d+) / (.+)')
 
 
+_FULFILLED = re.compile(r'SIHAI264 POST fulfilled '+_TICKET+r' / (.+?) / (.+)')
+
+
+def completed_waits(rows):
+    """Map new release markers to uniquely witnessed completions, never infer from timing."""
+    outcomes = {}
+    records = defaultdict(lambda: defaultdict(list))
+    receipts = defaultdict(list)
+    sites = Counter()
+    if not any(text.startswith('SIHAI264 POST fulfilled ') for _,text in rows):
+        return outcomes
+    for i,(day,text) in enumerate(rows):
+        if text.startswith('SIHAI239 POST '):
+            receipts[day,text.removeprefix('SIHAI239 POST ')].append(i)
+        elif claim := _FULFILLED.fullmatch(text):
+            key,actor,star = claim.groups()
+            records[key]['release'].append((i,day,actor+' / '+star))
+            outcomes[key] = None
+        elif action := _BUILT.fullmatch(text) or _SELECT.fullmatch(text):
+            key,actor,star = action.groups()
+            field = 'built' if action.re is _BUILT else 'selected'
+            records[key][field].append((i,day,actor+' / '+star))
+            if field=='built':
+                sites[day,actor+' / '+star]+=1
+        elif vote := _VOTE.fullmatch(text):
+            records[vote[2]][vote[1]].append(i)
+        elif closing := _POST.fullmatch(text):
+            if closing[1]=='close' and closing[2]=='expired':
+                records[closing[3]]['expired'].append(i)
+    for key in outcomes:
+        seq = records[key]
+        order = ('71 PROPOSAL','39 ADVICE edge','44 PROJECT post','selected','44 STEP annual',
+                 '44 STEP input_wait','built','release')
+        if any(len(seq[k])!=1 for k in order) or seq['expired']:
+            continue
+        selected,when,subject = seq['selected'][0]
+        i,day,site = seq['built'][0]
+        proposal,advice,post = (seq[k][0] for k in order[:3])
+        annual,waiting = (seq[k][0] for k in order[4:6])
+        if not (proposal < advice < post < selected < annual < waiting < i
+                and when<=rows[waiting][0]<=day<rows[waiting][0]+280 and subject==site
+                and _pair(site) and sites[day,site]==1 and seq['release']==[(i+1,day,site)]):
+            continue
+        seen = receipts[day,site]
+        if len(seen)!=1 or seen[0]<=i+1:
+            continue
+        if any(seq[k] for k in ('44 STEP input_final','44 STEP input_ready','44 STEP reopened',
+                                '44 STEP submitted','44 STEP input_lapsed')):
+            continue
+        if any(j<i for k in ('44 STEP withdrawn','44 STEP direction_ended') for j in seq[k]):
+            continue
+        outcomes[key] = i
+    return outcomes
+
+
 def frontier(rows):
     """Only correlate one campaign, one unique ballot, one actor and surveyed site."""
     records = defaultdict(lambda: defaultdict(list))

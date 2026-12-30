@@ -25,7 +25,7 @@ def check(mod, preview=None, observe=False):
     def definitions(folder, *names):
         return {k:v for name in names for k,v,_ in statements(root/folder, name+'.txt')}
     triggers = definitions('scripted_triggers', 'sihai', 'sihai_market', 'sihai_minerals', 'sihai_orders', 'sihai_strategy',
-                           'sihai_plan', 'sihai_quotes', 'stellarai_reactive_triggers')
+                           'sihai_plan', 'sihai_quotes', 'sihai_prerequisites', 'stellarai_reactive_triggers')
     effects = definitions('scripted_effects', 'sihai_strategy', 'sihai_quotes', 'sihai_plan',
                           'sihai_market','sihai_minerals','sihai_projects','sihai_memory',
                           'sihai_reputation','sihai_peace','sihai_intelligence',
@@ -83,7 +83,7 @@ def check(mod, preview=None, observe=False):
     def replay(*, permit=True, elapsed=30, changed=None, remove=(), add=(),
                ore=None, difficulty=5, loss=False, pending=(), tight=False,
                price=260, blocked=False, sold=False, war=False, urgent=False, omit=None,
-               spot_settled=None, pact_break=None, connected=True, reply=None, lead=None):
+               spot_settled=None, pact_break=None, connected=True, reply=None, lead=None, early=None):
         # Mild mineral shortfall (20 months). Food lasts six months, goods 1.5.
         stock = dict(food=600, consumer_goods=60, minerals=600, energy=900, trade=515)
         income = dict(food=-100, consumer_goods=-40, minerals=-30, energy=10, trade=25)
@@ -198,7 +198,7 @@ def check(mod, preview=None, observe=False):
                     flags.pop(address(subst(v,env)),None)
                 elif k=='export_trigger_value_to_variable':
                     need(args['trigger']=='resource_income_compare','Unexpected projection')
-                    variables[args['variable']] = income[named(named(v,'parameters'),'resource')]
+                    variables[args['variable']] = income[subst(named(named(v,'parameters'),'resource'),env)]
                 elif k=='inline_script':
                     run(scripts[args.get('script',v)],args)
                 elif k=='clear_variable':
@@ -232,7 +232,57 @@ def check(mod, preview=None, observe=False):
             sender = 'prev'
 
         connected_now = True
-        if ore is None:
+        if early is not None:
+            # A 65-day wait costs two full monthly settlements. Start the
+            # SAME worker before settlement 1, with or without an urgent quote.
+            flags['sh_d35_ready']=360
+            if early=='price':
+                unit['consumer_goods']=D('2.85')
+            if early=='food':
+                stock['food']=300
+            if early=='longer':
+                stock['consumer_goods']=81
+            if early=='limit':
+                stock['consumer_goods']=80
+            if early=='no_mineral_loss':
+                income['minerals']=0
+            if early=='control':
+                flags['sh_supplier_rest']=330
+            if early=='busy':
+                flags['sh_pace']=50
+            if early=='other':
+                flags['sh_seek_power']=100
+            if early=='competing':
+                flags['sh_quote_case']=50
+            if early=='war':
+                facts['is_at_war']='yes'
+            if early=='gestalt':
+                facts['is_gestalt']='yes'
+            if early=='focus':
+                run(effects['sh_focus34_set_minerals'])
+            else:
+                run(effects['sh_focus34_set_consumer_goods'])
+            if early=='open':
+                flags.update(sh_supplier_spot=12,sh_seek_power=12,sh_supplier_rest=230)
+            run(effects['sh_d35_arbitrate' if early=='arbiter' else 'sh_watch_shortfall'])
+            if early=='open':
+                need(not delayed and flags['sh_supplier_spot']==flags['sh_seek_power']==12
+                     and flags['sh_supplier_rest']==230 and 'sh_seek_goods' not in flags
+                     and 'sh_strategy_rest' not in flags,'Existing quote was displaced or renewed')
+                return
+            if early in ('now','limit','no_mineral_loss','arbiter'):
+                need(not delayed and flags.get('sh_supplier_spot')==32 and flags.get('sh_seek_goods')==32,
+                     'Local emergency must be decided before the second monthly settlement '+early)
+                need(flags['sh_supplier_rest']==330 and flags['sh_strategy_rest']==320 and flags['sh_pace']==90,
+                     'Emergency bypassed the ordinary action cost')
+                need('sh_quote_to@prev' not in flags and not approaches, 'Local price triggered diplomacy')
+            else:
+                need(delayed==[('sihaiwater.166',65)] and 'sh_supplier_spot' not in flags
+                     and 'sh_seek_goods' not in flags and 'sh_strategy_rest' not in flags,
+                     'Early issue outside eligible price or role '+early)
+                if early!='control':
+                    return None
+        elif ore is None:
             # Start with an admitted focus, two months of losses before .166.
             current = stock.copy()
             for good in GOODS:
@@ -431,6 +481,18 @@ def check(mod, preview=None, observe=False):
     need(urgent==(('consumer_goods','food','energy','minerals'),
                   [('trade',-260),('consumer_goods',100)],255),
          'The named urgent quote did not change spending '+str(urgent))
+    for slot in slots:
+        need(replay(early='control',elapsed=slot)==normal, 'No-quote purchase order changed')
+        for case in ('now','limit','no_mineral_loss','arbiter'):
+            need(replay(early=case,elapsed=slot)==urgent, 'Emergency quote did not reach worker '+case)
+    need(replay(early='now',elapsed=32)==normal,'Early quote survived deadline')
+    for case in ('price','food','longer','busy','other','competing','war','gestalt','focus','open'):
+        replay(early=case)
+    for change in (dict(changed={'food':300}),dict(changed={'consumer_goods':100}),
+                   dict(price=285),dict(urgent=True),dict(blocked=True),dict(sold=True)):
+        need(replay(early='now',elapsed=8,**change)==replay(early='control',elapsed=8,**change),
+             'Late market or competing need was ignored '+str(change))
+    print('Two-month consumer shortfall: ordinary trade debited in all nine slots, no second review.')
     need(replay(elapsed=74)==urgent and replay(elapsed=75)==normal,'Spot expiry')
     need(replay(changed={'consumer_goods':80})==urgent,'Two-month boundary')
     for case in (dict(changed={'consumer_goods':81}),dict(changed={'food':300}),

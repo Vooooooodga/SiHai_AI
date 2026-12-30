@@ -187,6 +187,14 @@ country_event = {
                         }
                     }
                     log = "SIHAI230 BUILT [Root.sh_trace44_a] [Root.sh_trace44_b] [Root.sh_trace44_c] [Root.sh_trace44_d] / [Root.GetName] / [From.GetName]"
+                    # The selected station can finish while its first vote
+                    # still awaits inputs. Consume only this ticket's wait
+                    # before route cleanup. Completion does not enact a bill.
+                    if = {
+                        limit = { has_country_flag = sh_input74_wait }
+                        remove_country_flag = sh_input74_wait
+                        log = "SIHAI264 POST fulfilled [Root.sh_trace44_a] [Root.sh_trace44_b] [Root.sh_trace44_c] [Root.sh_trace44_d] / [Root.GetName] / [From.GetName]"
+                    }
                     if = {
                         limit = {
                             has_country_flag = sh_account28_post

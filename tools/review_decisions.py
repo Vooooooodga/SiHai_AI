@@ -208,11 +208,20 @@ def stability(rows):
     modes = defaultdict(list)
     reasons, bands = defaultdict(list), defaultdict(list)
     local = defaultdict(list)
+    goods = {'food':'食物', 'energy':'能量币', 'minerals':'矿物', 'consumer_goods':'消费品'}
+    repeated = re.compile(r'SIHAI264 SHORTAGE repeat=(energy|minerals|food|consumer_goods)\$? country=(.+)')
+    repeats, renewed = Counter(), 0
     for_recovery = (('SIHAI78 DOMESTIC recovery ', '国内危机'),
                     ('SIHAI117 DPE consumed ', '政治冲击'),
                     ('SIHAI RECOVERY sustained shortage ', '连续两个月出现短缺或耗尽风险'),
                     ('SIHAI RECOVERY warning interrupted calm ', '短缺打断恢复'))
     for day, msg in rows:
+        if hit := repeated.fullmatch(msg):
+            if hit[2] not in ('Unknown Empire','<gone>','不明帝国') and not re.search(r'[\[\]\x00-\x1f]',hit[2]):
+                repeats[goods[hit[1]]]+=1
+                local[hit[2],day].append(goods[hit[1]]+'连续告警')
+        elif msg.startswith('SIHAI264 CRISIS renewed country='):
+            renewed+=1
         for prefix, label in for_recovery:
             if msg.startswith(prefix):
                 local[msg[len(prefix):],day].append(label)
@@ -257,6 +266,10 @@ def stability(rows):
                 initial[{('first_thin',):'三个月内有耗尽风险',('first_clear',):'未见三个月风险'}.get(prior,'无法确认')] += 1
                 returns.append((actor,cause,mid,end))
     output = ['90 天内回到前一状态，按中间状态的持续天数统计　'+_counts(changes)]
+    if repeats:
+        output.append('同一资源连续告警（同月只记第一项）　'+_counts(repeats)+'。告警本身不代表主状态已改变。')
+    if renewed:
+        output.append(f'新损失使原危机警戒补足至 60 天 {renewed} 次。')
     if uncertain:
         output.append(f'另有 {uncertain} 段同日多次写入，排除。')
     if short:
@@ -321,7 +334,8 @@ def plans(rows, withdrawals):
     deadlines, elections, released = Counter(), Counter(), Counter()
     naval = Counter()
     enacted = 0
-    for records in by_key.values():
+    settled = evidence_borders.completed_waits(rows)
+    for key,records in by_key.items():
         tags = [s for _,s,_ in records]
         if '44 STEP annual' not in tags and '44 STEP withdrawn' not in tags:
             continue
@@ -401,6 +415,14 @@ def plans(rows, withdrawals):
         signals = [s for day,s,_ in records[pos+1:] if day-start < 280]
         if reason:
             naval['同案保留首审'] += 1
+        if key in settled:
+            built = settled[key]
+            if built is None or votes or any(i < built and s in ('147 WINDOW election', '147 WINDOW succession')
+                                             for _,s,i in records[pos+1:]):
+                missing['建站结清依据冲突或不全'] += 1
+            else:
+                pending['同一前哨已建成，结清等待'] += 1
+            continue
         if '44 STEP input_final' in signals:
             at = pos+1+signals.index('44 STEP input_final')
             same_day = [s for d,s,_ in records[at+1:] if d == records[at][0]]
@@ -489,6 +511,15 @@ def plans(rows, withdrawals):
     return result
 
 
+def invitations(rows):
+    outcomes = Counter(msg for _,msg in rows if msg.startswith(('SIHAI CONTAINMENT ', 'SIHAI264 INVITATION ')))
+    silent = outcomes['SIHAI264 INVITATION unanswered']
+    if not silent:
+        return []
+    return [f"防御邀约未获响应 {silent} 次，另有未找到可询对象 {outcomes['SIHAI CONTAINMENT no eligible partner']} 次。"
+            "前者已选定对象，不推断对方的动机或库存。"]
+
+
 def main():
     parser = ArgumentParser(description=__doc__)
     parser.add_argument('log',type=Path)
@@ -518,7 +549,7 @@ def main():
         for title, group in [('决策与执行覆盖', evidence_coverage.report(rows)),
                              ('建国和临时设计', evidence_birth.report(rows, args.log if args.design_errors else None)),
                              ('主状态',stability(rows)), ('计划',plans(rows,withdrawals)),
-                             ('外交与记忆',evidence_diplomacy.report(rows)),
+                             ('外交与记忆',evidence_diplomacy.report(rows)+invitations(rows)),
                              ('调查与派遣',evidence_inquiry.report(rows, days)),
                              ('接壤后的情报',evidence_borders.report(rows)),
                               ('邻国军情的取得与应对',evidence_alert240.report(rows)),

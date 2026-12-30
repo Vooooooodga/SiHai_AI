@@ -142,6 +142,41 @@ def source_receipts(rows, start, source, number, label):
             f'未确认 {opened-matched} 次，孤立付款标记 {orphan} 条。按显示国名核对，不能区分重名国家。']
 
 
+def early_goods(rows, start, rescues):
+    """Cohort within the quote lifetime. A matching purchase alone cannot prove causality."""
+    prefix = 'SIHAI264 SUPPLY urgent goods '
+    windows = {}
+    opened = matched = ambiguous = 0
+    for i,(day,msg) in enumerate(rows):
+        if i<=start:
+            continue
+        if msg.startswith(prefix):
+            opened+=1
+            name=msg[len(prefix):]
+            if (not name or name!=name.strip() or ' / ' in name or re.search(r'[\[\]\x00-\x1f]',name)
+                    or name in ('不明帝国','Unknown Empire','<gone>')):
+                ambiguous+=1
+                continue
+            prev=windows.get(name)
+            overlap=prev is not None and day-prev[0]<32
+            if not overlap and prev is not None and prev[1] is True:
+                matched+=1
+            if overlap:
+                ambiguous+=1+int(prev[1] is not None)
+            windows[name]=(day,None if overlap else False)
+        elif i in rescues:
+            name=rescues[i]
+            if name in windows:
+                issued,used=windows[name]
+                if used is False and 0<=day-issued<32:
+                    windows[name]=(issued,True)
+    if not opened:
+        return []
+    # Count at most one confirmed purchase window per buyer and quote.
+    return [f'提前询价 {opened} 次，同名买方 32 日内见紧急消费品实付 {matched+sum(v is True for _,v in windows.values())} 次，'
+            f'重叠或身份不明 {ambiguous} 次。只核对先后，不推断新增消费。']
+
+
 def report(rows):
     # Require the synchronous source -> receipt -> result triple, never
     # join two purchases by matching the day alone.
@@ -153,6 +188,7 @@ def report(rows):
     if len(markers)!=1 or (tickets and markers[0]>=tickets[0]):
         return ['采购观测起点无效，本局不归因。']
     counts=Counter()
+    rescues={}
     for i in tickets:
         day,source=rows[i]
         mode,item=_SOURCE.fullmatch(source).groups()
@@ -173,12 +209,14 @@ def report(rows):
             counts['incomplete']+=1
         else:
             counts[mode]+=1
-            counts['rescue']+=hit[2]=='rescue'
+            if hit[2]=='rescue':
+                counts['rescue']+=1
+                rescues[i+1]=hit[3]
     matched=counts['quote']+counts['signal']+counts['incomplete']
     minerals = mineral_result(rows,markers[0])
     return [f"消费品及能源优先采购 {len(tickets)} 次。同一调用内采购计数增加、贸易库存减少且目标库存增加，"
             f"其中本地报价 {counts['quote']} 次（含紧急消费品 {counts['rescue']} 次），供应信号 {counts['signal']} 次。"
             f"余额或标记不足 {counts['incomplete']} 次，来源未配对 {len(tickets)-matched} 次，另有孤立记录 {len(receipts)} 条。"
-            "只确认该国市场采购，不能据此认定他国履约。"] + ([minerals] if minerals else []) + source_receipts(
+            "只确认该国市场采购，不能据此认定他国履约。"] + early_goods(rows,markers[0],rescues) + ([minerals] if minerals else []) + source_receipts(
                 rows, markers[0], 'refusal', 257, '明确拒绝后本地重询') + source_receipts(
                 rows, markers[0], 'search', 262, '查无可询对象后本地询价')

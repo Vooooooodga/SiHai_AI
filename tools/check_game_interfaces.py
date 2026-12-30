@@ -1869,7 +1869,11 @@ def check_reports(base, local, events, links, ids, docs):
     pieces(frame,'SIHAI FRAME open [Root.GetName]', 'SIHAI FRAME end34 [Root.GetName]')
     pieces(triggers['sh_mode30_civil'],'sh_task290_live = no',
            'NOT = { AND = { '+triggers['sh_mode30_inputs'].strip()+' } }')
-    pieces(effects['sh_mode30_tick'],'sh_mode30_low days = 45','sh_mode30_sustained days = 45',
+    pieces(effects['sh264_shortage'],'has_country_flag = sh264_low_$GOOD$',
+           'sh_mode30_sustained days = 45','sh264_low_$GOOD$ days = 45')
+    for good in ('energy','minerals','food','consumer_goods'):
+        pieces(effects['sh_mode30_tick'],'sh264_shortage = { GOOD = '+good+' }')
+    pieces(effects['sh_mode30_tick'],'sh_mode30_low days = 45',
            'check_variable = { which = sh_mode30 value = 3 } has_country_flag = sh_mode30_low',
            'has_country_flag = sh_mode30_calm has_country_flag = sh_mode30_low')
     pieces(bodies[191],'remove_country_flag = sh_missed_grant@from')

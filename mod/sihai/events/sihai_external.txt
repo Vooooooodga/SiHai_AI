@@ -97,6 +97,15 @@ country_event = {
                 sh_displace = yes
                 log = "SIHAI CRISIS LOSS"
             }
+            # Don't treat the month after a late, confirmed loss as calm.
+            # Only the loss event can extend the tail. Neither a monthly
+            # review nor this extension repeats displacement or diplomacy.
+            else_if = {
+                limit = { timed_flag_days_left = { flag = sh_hit_crisis value < 60 } }
+                remove_country_flag = sh_hit_crisis
+                set_timed_country_flag = { flag = sh_hit_crisis days = 60 }
+                log = "SIHAI264 CRISIS renewed country=[Root.GetName]"
+            }
             # sh_displace cancels earlier replies. Start this report afterwards.
             if = {
                 limit = { has_country_flag = sh_dispatch28_outgoing }

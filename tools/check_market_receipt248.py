@@ -29,6 +29,21 @@ class Receipts(unittest.TestCase):
         self.assertIn('实付到账及结束报价 0 次', report(chain+START)[-1])
         self.assertEqual(report(START+[urgent,marked]),report(START))
 
+    def test_early_goods(self):
+        offer=(1,'SIHAI264 SUPPLY urgent goods Alpha')
+        base=START+[offer]
+        stamped=lambda day: [(day,msg) for _,msg in buy()]
+        def paid(rows,count):
+            self.assertIn('32 日内见紧急消费品实付 '+str(count)+' 次',report(rows)[-1])
+        paid(base+stamped(32),1)
+        paid(base+buy()+buy(),1)
+        paid(base+buy()+[(33,offer[1])]+stamped(33),2)
+        for wrong in (buy(who='B'),stamped(33),buy()[:-1],buy(receipt='unconfirmed'),
+                      buy(receipt='paid'),buy(item='energy'),buy(mode='signal'),
+                      buy()+[(16,offer[1])], [offer]+buy()):
+            paid(base+wrong,0)
+        paid(START+buy()+[(10,offer[1])],0)
+
     def test_refusal(self):
         quote=(1,'SIHAI257 PRICE after refusal A')
         receipt=(10,'SIHAI257 PAID refusal A')

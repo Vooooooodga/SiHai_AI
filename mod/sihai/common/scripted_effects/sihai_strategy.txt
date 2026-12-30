@@ -74,7 +74,45 @@ sh_watch_shortfall = {
         limit = { sh_tight_consumer_goods = yes }
         set_timed_country_flag = { flag = sh_watch_goods days = 85 }
     }
-    country_event = { id = sihaiwater.166 days = 65 }
+    # The regular hearing is later than two monthly settlements. The current
+    # arbitration can already compare a public local price to a known deficit.
+    # Food goes first upstream and critical power already has a rescue pass.
+    if = {
+        limit = {
+            has_country_flag = sh_d35_ready
+            has_country_flag = sh_make_consumer_goods
+            has_country_flag = sh_watch_goods
+            sh_028_active = yes
+            sh_market65_priority = yes
+            sh_shortage_again = yes
+            sh_policy_room = yes
+            NOR = {
+                has_country_flag = sh_supplier_rest
+                has_country_flag = sh_supplier_spot
+                has_country_flag = sh_seek_food
+                has_country_flag = sh_seek_power
+                has_country_flag = sh_seek_goods
+                has_country_flag = sh_tight140_market
+                sh_due46 = { GOOD = energy MONTHS = 3 }
+                AND = { country_uses_food = yes sh_due46 = { GOOD = food MONTHS = 3 } }
+            }
+        }
+        set_timed_country_flag = { flag = sh_seek_goods days = 32 }
+        if = {
+            limit = { sh_supplier_ready = yes sh_supplier_quote = yes }
+            # Spend the ordinary action once. Only the existing Stellar
+            # market may buy, subject to its own live prices and priorities.
+            sh_strategy_spend = yes
+            set_timed_country_flag = { flag = sh_supplier_rest days = 330 }
+            set_timed_country_flag = { flag = sh_supplier_spot days = 32 }
+            log = "SIHAI264 SUPPLY urgent goods \\[This.GetName]"
+        }
+        else = { remove_country_flag = sh_seek_goods }
+    }
+    if = {
+        limit = { NOT = { has_country_flag = sh_supplier_spot } }
+        country_event = { id = sihaiwater.166 days = 65 }
+    }
 }
 sh_inspect_industry = {
     if = {
