@@ -37,6 +37,25 @@ def routes(mod):
     return sorted(entries)
 
 
+def align_acquire(older, newer):
+    """Exclude only the SiHai receipt appended after the native hiring call."""
+    if older == newer:
+        return older
+    from prepare_operations92 import ACQUIRE
+    entry=block(block(older,'operation_acquire_asset'),'on_create')
+    current=block(block(newer,'operation_acquire_asset'),'on_create')
+    need(current.endswith(ACQUIRE+'}') and newer.count(ACQUIRE)==1, 'Unrecognized recruitment tail')
+    prefix=current[:-len(ACQUIRE)-1]
+    need(entry.startswith(prefix) and older.count(entry)==1,'Upstream recruitment changed')
+    previous=entry[len(prefix):-1]
+    need(previous.startswith('\n        if = {\n            limit = {\n                exists = spynetwork\n')
+         and previous.count('has_spynetwork_flag = sh146_vacancy')==1
+         and previous.count('set_espionage_operation_flag = sh223_')==5
+         and previous.count('remove_spynetwork_flag = sh')==7
+         and previous.endswith('\n        }\n    '),'Unknown previous recruitment witness')
+    return older.replace(entry,current)
+
+
 def compare(before,after):
     need(routes(before)==routes(after),'Unexpected policy rerouting')
     for folder in (STRATEGIES,POLICIES,OPS):
@@ -44,10 +63,10 @@ def compare(before,after):
             return {p.name:p.read_bytes() for p in (mod/folder).glob('*.txt')}
         expected,actual=files(before),files(after)
         if folder==OPS and expected!=actual:
-            # Isolate the 30-day dispute scoring change from the newer,
-            # independently exercised AI wait. No other line may differ.
+            # Both the AI wait and the receipt have their own paired checks.
             from prepare_operations92 import defer_repeat
-            expected['operations.txt']=defer_repeat(expected['operations.txt'].decode()).encode()
+            source=defer_repeat(expected['operations.txt'].decode())
+            expected['operations.txt']=align_acquire(source,actual['operations.txt'].decode()).encode()
         need(expected==actual,'Changed actions or weights in '+folder)
     source=(before/PATH).read_text()
     updated=(after/PATH).read_text()

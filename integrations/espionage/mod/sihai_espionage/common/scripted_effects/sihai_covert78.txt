@@ -1,3 +1,35 @@
+# Country receipt. Only retire the answered question on our outgoing
+# network. Never re-date the other topic, alter a paid operation, or
+# attribute the new intel to the service that happened to finish.
+sh292_resolved = {
+    every_spynetwork = {
+        limit = {
+            has_spynetwork_flag = sh146_vacancy
+            has_spynetwork_flag = $TOPIC$
+            exists = owner
+            exists = target
+            owner = { is_same_value = root }
+            target = { is_same_value = from }
+            OR = {
+                AND = { has_spynetwork_flag = sh222_human target = { sh_player28 = yes } }
+                AND = { NOT = { has_spynetwork_flag = sh222_human } target = { sh_active = yes } }
+            }
+        }
+        remove_spynetwork_flag = $TOPIC$
+        if = {
+            limit = {
+                NOR = {
+                    has_spynetwork_flag = sh222_fleet
+                    has_spynetwork_flag = sh222_terms
+                }
+            }
+            remove_spynetwork_flag = sh146_vacancy
+            remove_spynetwork_flag = sh222_human
+        }
+        log = "SIHAI292 RESOLVED $TOPIC$ \\[Root.GetName] / \\[From.GetName]"
+    }
+}
+
 # ROOT is the operation in all three on_actions. A match requires the
 # nominated network and one of its original types, or a same-pair partner
 # inquiry. Its first callback consumes only that mandate. A subsequent

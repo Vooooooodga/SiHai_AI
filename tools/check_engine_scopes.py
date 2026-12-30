@@ -1555,6 +1555,12 @@ def check_scopes(mod, docs, base, profile=None, collection=None, *, observer=Fal
                 if key in ('sh78_related','sh86_link','sh78_focus','sh114_context','sh114_can_probe','sh130_same',
                            'sh223_fit','sh223_same','sh223_repeat','sh268_repeat','sh114_current'):
                     defs[key]=body
+        for key,body,_ in statements(folder/'scripted_effects','sihai_covert78.txt'):
+            if key=='sh292_resolved':
+                defs[key]=body
+                check_role(body,'effect')
+                for topic in ('sh222_fleet','sh222_terms'):
+                    walk(body,('country',),('country','country'),{'TOPIC':topic},key,key)
         def operation(filename,ident):
             body,=[rows for kind,rows,_ in statements(events_dir,filename+'.txt')
                    if kind=='espionage_operation_event' and named(rows,'id')==ident]

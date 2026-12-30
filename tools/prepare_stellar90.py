@@ -532,7 +532,27 @@ sh289_tied = {
         }
         fleet_power >= root.trigger:fleet_power
     }
-    NOT = { any_controlled_fleet = { sh_local_contact = yes } }
+    # The engaged fleet does not tie down a second independent force.
+    # Reuse the local-contact pass. Keep any incursion urgent regardless
+    # of its size, and compare only a visible, free, regular formation.
+    NOT = { any_controlled_fleet = {
+        OR = {
+            sh_local_contact = yes
+            AND = {
+                is_in_sensor_range_of_country = root
+                is_cloaked = no
+                is_ship_class = shipclass_military
+                is_owned_by = prev
+                is_leased = no
+                is_alliance_fleet = no
+                has_ship_owner_type = country
+                is_disabled = no
+                is_in_combat = no
+                exists = solar_system
+                fleet_power >= root.trigger:fleet_power
+            }
+        }
+    } }
 }
 # Only a fresh disadvantage plus a concrete bilateral threat can switch
 # on Stellar's strong readiness. It never stacks with our routine bias.

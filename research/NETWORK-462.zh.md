@@ -326,6 +326,31 @@ python3 -IB tools/check_reply291.py "$OBSERVER"
 python3 -IB tools/check_culture291.py "$GAME" "$PLAYER" "$OBSERVER" --log "$LOG"
 ```
 
+## 结案两天后的军情与行动
+
+**旧局实测。** 两局前 50 年分别配对了 30 和 85 次调查。只看结案当天，有 10 次从缺报变为可见。再追踪两天，单独看开工和结案时都缺军情的 25 次，结果如下。
+
+| 两天后的军情 | 第一局 | 第二局 | 可确定的范围 |
+|---|---:|---:|---|
+| 已能判断相对军力 | 5 | 11 | 10 次对手不接壤，5 次本国持平或占优，1 次本国落后 |
+| 仍看不清 | 1 | 7 | 保留调查理由 |
+| 无法归到这次调查 | 0 | 1 | 同方向又开工，停止配对 |
+
+16 次里有 2 次结案当天已补齐协定，和前面的 10 次有重叠。不能直接相加。5 次结案当天曾考虑招募军事线人。日志能证明当时考虑过，无法证明实际花钱招募，也无法仅凭时序判定哪次调查提供了消息。
+
+例如，2225 年 5 月 4 日，普洛斯纳坎产销部对齐诺尔联合集团的调查结案。当天仍缺相对军力，出现 `SIHAI222 HIRE fleet`。5 日出现 `SIHAI92 GAP current`。6 日评估为本国落后、没有具体威胁，先后出现 `SIHAI240 ASSESS defend` 和 `SIHAI166 REVIEW insufficient`。本次复核已能判断军力，但条件还不足以触发额外防御储备。
+
+**修订后离线对照。** 下表比较相同输入下生成的游戏脚本。结果仅代表对应的选择、预算或资格，实际行动仍要在新局核对。
+
+| 情境 | 旧规则 | 现规则 |
+|---|---|---|
+| 只缺军情，结案后确认，后来又过期 | 旧缺报使招募评分回到 90，后续相关线人可再加权 1.25 倍 | 招募评分 60，后续系数 1。协定仍缺时继续为协定招募。玩家包和观察包各核对 384 组 |
+| 已勘测矿区或宜居星系，新前哨打通第二条受控航道 | 第 370 天建站错过第 379 天评议，第 371 天建站却可参加 | 两天均可参加。核对 353 个时点、重复事件和过期。每份记录仅能因第二条航道延长一次 |
+| 看到强邻的一支舰队在远处交战，同时看到它另一支未参战的舰队足以匹敌本国海军 | 合金权重 1.10，库存 400 时暂缓最后一笔 | 维持 1.21，对照中花费 520 贸易额买入 100 合金。看不见第二支舰队时仍暂缓 |
+| 国内政治动荡期间复议商贸和科研协定 | 局势恢复后，64 组仍保留动荡时新增的支持 | 这 64 组均不再新增支持。另 192 组不变，已有协议和独立救援依据保留 |
+
+招募修订只清除同一国家对同一对象、已经解决的那项理由。付款和结案时再次核对，保留其他问题，既有行动不会被取消。新局需找 `SIHAI292 RESOLVED`，再核对同一间谍网的实际开工和结果。前哨方面，最近一局有 21 次出现时间上可能相关的同国建站，旧日志不足以确认它们是否打通第二条航道。
+
 ## 复核方法
 
 PLAYER、OBSERVER 和 BEFORE 分别指本机新生成的玩家、观察和此前留存的合集模组根目录。LOG 指一局完整且连续的 game.log。GAME 指本机游戏目录，DOCS 指隔离局导出的脚本文档目录。缺少旧快照时可省略所有 --before 参数和边境检查的第二个参数。
@@ -333,6 +358,11 @@ PLAYER、OBSERVER 和 BEFORE 分别指本机新生成的玩家、观察和此前
 观察副本在收集情报结案时还会读回同一网络上的 90 天标记。`SIHAI283 REPEAT` 分开记下目标控制者、未写入和当时满足的各项条件。宣称、宿敌、战时、边境警戒等可以同时成立。读到这些条件只能解释结案时的处理，不能确定下次行动是哪个菜单选出的。旧日志缺这些信号，统计为未知。
 
 ```sh
+python3 -IB tools/check_follow289.py --self-test "$LOG"
+python3 -IB tools/check_late292.py "$PLAYER" "$OBSERVER" --before "$BEFORE"
+python3 -IB tools/check_government292.py "$PLAYER" "$OBSERVER" --before "$BEFORE"
+python3 -IB tools/check_frontier292.py "$PLAYER" "$OBSERVER" --before "$BEFORE" --log "$LOG"
+python3 -IB tools/check_capacity292.py "$PLAYER" --observer "$OBSERVER" --before "$BEFORE"
 python3 -IB tools/check_repeats283.py "$PLAYER" "$OBSERVER"
 python3 -IB tools/check_repeat268.py "$PLAYER" "$OBSERVER" --before "$BEFORE" --log "$LOG"
 python3 -IB tools/check_influence268.py "$GAME" "$PLAYER" --before "$BEFORE"

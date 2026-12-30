@@ -245,6 +245,10 @@ sh_ratified79 = {
 
 # Also used outside the event root. Resolve the peer before switching scope.
 sh_ratify89_open = {
+    # Do not bank a new civil endorsement during domestic disruption.
+    # DPE can sample the shock after this month's general review. The
+    # arbiter also covers local unrest. Aid has its own independent proof.
+    NOR = { has_country_flag = sh_dpe79_shock has_country_flag = sh_domestic78_recent }
     NOT = { has_closed_borders = $PEER$ }
     $PEER$ = { NOT = { has_closed_borders = prev } }
     NOR = {

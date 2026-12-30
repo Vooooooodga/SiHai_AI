@@ -82,8 +82,12 @@ def check(mod, previous=False):
     axis = named(named(fresh, 'limit'), 'sh_trend_fresh')
     need(named(axis, 'PEER') == 'from' and named(axis, 'INTEL') == 'diplomatic_pacts',
          'Stale or foreign evidence')
-    need(not list(branch_actions(rejected)) and list(branch_actions(fresh)) ==
-         [('remove_country_flag', 'sh130_miss_treaties@from')] and list(branch_actions(missing)) ==
+    armed = any(k=='sh292_resolved' for k,_,_ in statements(mod/'common/scripted_effects','sihai_covert78.txt'))
+    resolved = [('remove_country_flag', 'sh130_miss_treaties@from')]
+    if armed:
+        need(named(named(fresh,'sh292_resolved'),'TOPIC')=='sh222_terms','Retired the wrong question')
+        resolved.append(('sh292_resolved',''))
+    need(not list(branch_actions(rejected)) and list(branch_actions(fresh)) == resolved and list(branch_actions(missing)) ==
          [('set_timed_country_flag', 'sh130_pause_treaties@from')], 'Wrong review outcome')
     tag, = [v for k,v,_ in arm if k == 'if' and named(v,'set_espionage_operation_flag') == 'sh280_passive']
     need(named(named(named(tag, 'limit'), 'spynetwork'), 'sh114_context') == 'no',

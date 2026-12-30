@@ -39,19 +39,28 @@ ACQUIRE="""
                         }
                     }
                 }
-                set_espionage_operation_flag = sh223_owner@root.owner
-                set_espionage_operation_flag = sh223_peer@root.spynetwork.target
                 if = {
-                    limit = { spynetwork = { has_spynetwork_flag = sh222_fleet } }
+                    limit = {
+                        spynetwork = { has_spynetwork_flag = sh222_fleet }
+                        owner = { NOT = { sh_trend_fresh = { PEER = root.spynetwork.target INTEL = relative_fleet } } }
+                    }
                     set_espionage_operation_flag = sh223_fleet
                 }
                 if = {
-                    limit = { spynetwork = { has_spynetwork_flag = sh222_terms } }
+                    limit = {
+                        spynetwork = { has_spynetwork_flag = sh222_terms }
+                        owner = { NOT = { sh_trend_fresh = { PEER = root.spynetwork.target INTEL = diplomatic_pacts } } }
+                    }
                     set_espionage_operation_flag = sh223_terms
                 }
                 if = {
-                    limit = { spynetwork = { has_spynetwork_flag = sh222_human } }
-                    set_espionage_operation_flag = sh223_human
+                    limit = { OR = { has_espionage_operation_flag = sh223_fleet has_espionage_operation_flag = sh223_terms } }
+                    set_espionage_operation_flag = sh223_owner@root.owner
+                    set_espionage_operation_flag = sh223_peer@root.spynetwork.target
+                    if = {
+                        limit = { spynetwork = { has_spynetwork_flag = sh222_human } }
+                        set_espionage_operation_flag = sh223_human
+                    }
                 }
             }
             spynetwork = {
@@ -64,7 +73,7 @@ ACQUIRE="""
                 remove_spynetwork_flag = sh223_human
             }
             if = {
-                limit = { owner = { sh_028_active = yes } exists = spynetwork.target }
+                limit = { has_espionage_operation_flag = sh223_owner@root.owner }
                 log = "SIHAI146 HIRE started"
                 spynetwork.target = { log = "SIHAI222 HIRE opened [Root.Owner.GetName] / [This.GetName]" }
             }

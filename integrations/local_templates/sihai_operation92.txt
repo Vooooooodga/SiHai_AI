@@ -578,6 +578,7 @@ country_event = {
                 sh_trend_fresh = { PEER = from INTEL = opinion_breakdown }
             }
             log = "SIHAI103 TERMS current [Root.GetName] / [From.GetName]"
+            sh292_resolved = { TOPIC = sh222_terms }
         }
         else = {
             log = "SIHAI103 TERMS still_unknown [Root.GetName] / [From.GetName]"
@@ -624,6 +625,7 @@ country_event = {
             }
             remove_country_flag = sh130_miss_treaties@from
             log = "SIHAI130 TERMS current [Root.GetName] / [From.GetName]"
+            sh292_resolved = { TOPIC = sh222_terms }
         }
         else = {
             log = "SIHAI130 TERMS still_unknown [Root.GetName] / [From.GetName]"
@@ -812,6 +814,16 @@ country_event = {
             else_if = { limit = { has_country_flag = sh_parity@from } log = "SIHAI120 PROBE hold [Root.GetName] / [From.GetName]" }
             else = { log = "SIHAI120 PROBE unresolved [Root.GetName] / [From.GetName]" }
         }
+        # The fleet comparison may become visible after the operation ends.
+        # Day two also covers independent investigations without a day-one vote.
+        if = {
+            limit = {
+                has_country_flag = sh120_contact@from
+                sh130_same = { PEER = from HUMAN = sh120_human }
+                sh_trend_fresh = { PEER = from INTEL = relative_fleet }
+            }
+            sh292_resolved = { TOPIC = sh222_fleet }
+        }
         remove_country_flag = sh120_contact@from
         remove_country_flag = sh120_human@from
         remove_country_flag = sh189_follow@from
@@ -843,15 +855,24 @@ espionage_operation_event = {
                 }
             }
             if = {
-                limit = { has_espionage_operation_flag = sh223_fleet }
+                limit = {
+                    has_espionage_operation_flag = sh223_fleet
+                    owner = { NOT = { sh_trend_fresh = { PEER = root.spynetwork.target INTEL = relative_fleet } } }
+                }
                 spynetwork = { set_timed_spynetwork_flag = { flag = sh223_fleet days = 540 } }
             }
             if = {
-                limit = { has_espionage_operation_flag = sh223_terms }
+                limit = {
+                    has_espionage_operation_flag = sh223_terms
+                    owner = { NOT = { sh_trend_fresh = { PEER = root.spynetwork.target INTEL = diplomatic_pacts } } }
+                }
                 spynetwork = { set_timed_spynetwork_flag = { flag = sh223_terms days = 540 } }
             }
             if = {
-                limit = { has_espionage_operation_flag = sh223_human }
+                limit = {
+                    has_espionage_operation_flag = sh223_human
+                    spynetwork = { OR = { has_spynetwork_flag = sh223_fleet has_spynetwork_flag = sh223_terms } }
+                }
                 spynetwork = { set_timed_spynetwork_flag = { flag = sh223_human days = 540 } }
             }
             if = {

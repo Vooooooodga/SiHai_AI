@@ -526,7 +526,12 @@ def check_fleet_core():
          'timed_flag_days_left = { flag = sh143_navy@from value < 239 } '
          'OR = { has_country_flag = sh189_follow@from sh196_selected_watch = yes }',
          'Only re-evaluate an earlier report for the same outstanding question')
-    contains(one(one(follow, 'if'), 'limit'), 'NOT = { has_country_flag = sh120_contact@from } '
+    invalid, answered = [s for key,s in top(follow) if key=='if']
+    need(compact(answered)==('limit = { has_country_flag = sh120_contact@from '
+         'sh130_same = { PEER = from HUMAN = sh120_human } '
+         'sh_trend_fresh = { PEER = from INTEL = relative_fleet } } '
+         'sh292_resolved = { TOPIC = sh222_fleet }'), 'Review the fleet source retirement')
+    contains(one(invalid, 'limit'), 'NOT = { has_country_flag = sh120_contact@from } '
              'NOT = { sh130_same = { PEER = from HUMAN = sh120_human } }')
     contains(follow, 'NOT = { sh_trend_fresh = { PEER = from INTEL = relative_fleet } }',
              'NOR = { '+weaker+' '+holding+' } } sh_view28_fleet_end = { PEER = from }',
@@ -813,7 +818,10 @@ def check_fleet_evidence(route, budgets):
              'is_ship_class = shipclass_military is_owned_by = prev is_leased = no is_alliance_fleet = no '
              'has_ship_owner_type = country is_disabled = no is_in_combat = yes exists = solar_system '
              'solar_system = { NOR = { is_within_borders_of = root any_neighbor_system = { is_within_borders_of = root } } } '
-             'fleet_power >= root.trigger:fleet_power } NOT = { any_controlled_fleet = { sh_local_contact = yes } }')
+             'fleet_power >= root.trigger:fleet_power } NOT = { any_controlled_fleet = { OR = { sh_local_contact = yes '
+             'AND = { is_in_sensor_range_of_country = root is_cloaked = no is_ship_class = shipclass_military '
+             'is_owned_by = prev is_leased = no is_alliance_fleet = no has_ship_owner_type = country '
+             'is_disabled = no is_in_combat = no exists = solar_system fleet_power >= root.trigger:fleet_power } } } }')
     rearm = compact(one(route, 'sh_intel123_rearm')).removesuffix(' any_neighbor_country = { sh128_pair = yes }')
     contains(one(route,'sh128_alarm'), 'has_country_flag = sh_defend '+rearm+' any_neighbor_country = { sh128_disadvantage = yes '
              'prev = { OR = { has_country_flag = sh_incoming_claim@prev AND = { '

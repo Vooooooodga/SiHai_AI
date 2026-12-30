@@ -20,6 +20,21 @@ sh_chart28_reconsider = {
 sh247_classify = {
     # A was recorded on its own merits. A later survey can supply its
     # first passage, but an already known route is never fresh evidence.
+    # A second controlled lane is new information once per chart.
+    # Never let repeat observations renew a two-sided site.
+    remove_star_flag = sh292_joined@root
+    if = {
+        limit = {
+            count_neighbor_system = {
+                count >= 2
+                limit = {
+                    has_hyperlane_to = prev is_owned_by = root exists = starbase
+                    starbase = { is_controlled_by = root }
+                }
+            }
+        }
+        set_timed_star_flag = { flag = sh292_joined@root days = 600 }
+    }
     remove_star_flag = sh252_direct@root
     if = {
         limit = { sh250_route = no }
@@ -31,13 +46,7 @@ sh247_classify = {
             limit = {
                 OR = {
                     sh_chart28_mine = yes
-                    count_neighbor_system = {
-                        count >= 2
-                        limit = {
-                            has_hyperlane_to = prev is_owned_by = root exists = starbase
-                            starbase = { is_controlled_by = root }
-                        }
-                    }
+                    has_star_flag = sh292_joined@root
                 }
             }
             log = "SIHAI238 PROSPECT also \\[Root.GetName] / \\[This.GetName]"
@@ -62,28 +71,38 @@ sh247_border = {
                     is_surveyed = { who = root status = yes }
                     OR = {
                         NOT = { has_star_flag = sh_chart28_mine@root }
-                        # The original hearing window closed. A new post can
-                        # reconnect a prospect or make a two-sided gap. The
-                        # latter also applies to sites first charted for ore.
+                        # A heard proposal needs >230 days left. If the
+                        # annual review has run, a second usable lane can
+                        # arrive too late for the next one even while the
+                        # old chart is technically eligible. Leave it alone
+                        # if it already covers the next 360 days.
+                        AND = {
+                            NOT = { has_star_flag = sh292_joined@root }
+                            count_neighbor_system = {
+                                count = 2
+                                limit = {
+                                    has_hyperlane_to = prev is_owned_by = root exists = starbase
+                                    starbase = { is_controlled_by = root }
+                                }
+                            }
+                            OR = {
+                                timed_flag_days_left = { flag = sh_chart28_mine@root value <= 230 }
+                                AND = {
+                                    timed_flag_days_left = { flag = sh_chart28_mine@root value <= 590 }
+                                    root = { has_country_flag = sh_consult39_rest }
+                                }
+                            }
+                        }
+                        # Reconnecting a previously isolated habitable
+                        # system still requires an expired hearing.
                         AND = {
                             timed_flag_days_left = { flag = sh_chart28_mine@root value <= 230 }
-                            OR = {
-                                count_neighbor_system = {
-                                    count = 2
-                                    limit = {
-                                        has_hyperlane_to = prev is_owned_by = root exists = starbase
-                                        starbase = { is_controlled_by = root }
-                                    }
-                                }
-                                AND = {
-                                    sh238_prospect = yes
-                                    NOT = {
-                                        any_neighbor_system = {
-                                            has_hyperlane_to = prev
-                                            is_owned_by = root
-                                            NOT = { is_same_value = from }
-                                        }
-                                    }
+                            sh238_prospect = yes
+                            NOT = {
+                                any_neighbor_system = {
+                                    has_hyperlane_to = prev
+                                    is_owned_by = root
+                                    NOT = { is_same_value = from }
                                 }
                             }
                         }

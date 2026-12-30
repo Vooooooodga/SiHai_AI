@@ -19,7 +19,7 @@ from review_decisions import read_campaign
 TOPICS = ('军情', '协定')
 FIELDS = ('relative_fleet', 'diplomatic_pacts')
 SLASH = re.compile(r'(SIHAI(?:122 OP (?:created|finished|cancelled|chapter)_\w+'
-                   r'|123 (?:relative_fleet|diplomatic_pacts) fresh'
+                   r'|123 (?:relative_fleet|diplomatic_pacts) fresh|222 HIRE fleet|292 RESOLVED sh222_fleet'
                    r'|129 WAR (?:parity|stronger|weaker)|130 WINDOW \w+|120 PROBE \w+|117 (?:BID|RESULT) \w+|130 TERMS \w+|211 TERMS \w+'
                    r'|198 VOTE \w+|160 PLAN \w+ \w+ \w+|92 CREATE \w+)|'
                    + '|'.join(map(re.escape, [*_PAIR, *_SNAP])) + r') (.+)')
@@ -107,6 +107,32 @@ def analyse(rows):
             counts['fleet_gap'] += not before[0]
             counts['terms_gap'] += not before[1]
             gain = [k for k in range(2) if not before[k] and after[k]]
+            # Never infer a gain from a missing close. A day-two result
+            # is a separate observation, not a second paid operation.
+            if not before[0] and not after[0]:
+                counts['fleet_unanswered'] += 1
+                end_day, finish = last
+                next_op = next((i for i,t in events if i>finish and t.startswith('SIHAI122 OP created_')),len(rows))
+                check = _review(rows, events, pair, first[1], finish, next_op, links)
+                verdict = check['verdict']
+                # The event checks for a fresh report BEFORE these branches.
+                if verdict in ('hold','defend','recent','distant','protected','unresolved'):
+                    counts['later'] += 1
+                    counts['later_'+verdict] += 1
+                    counts['later_overlap'] += bool(gain)
+                    counts['later_watch'] += check['paid_watch']
+                    referrals=[i for i,t in events if finish<i<next_op and rows[i][0]==end_day
+                               and t=='SIHAI222 HIRE fleet']
+                    if len(referrals)==1:
+                        counts['later_referral'] += 1
+                        closed=[i for i,t in events if referrals[0]<i<next_op and rows[i][0]==end_day+2
+                                and t=='SIHAI292 RESOLVED sh222_fleet']
+                        if len(closed)==1:
+                            counts['later_retired'] += 1
+                elif verdict=='unknown':
+                    counts['later_unknown'] += 1
+                else:
+                    counts['later_unconfirmed'] += 1
             if not gain:
                 continue
             start_day, start = first
@@ -169,6 +195,13 @@ def report(rows):
            f"协定补齐 {c['协定']} 次，原缺 {c['terms_gap']} 次）。"
            f"调查期间同向年度快照已有效 {c['prior_fresh']}，结案前章节已有效 {c['chapter_fresh']}，"
            f"创建时确认采用该国关注目标 {c['watch']}，结案后窗内具名行动 {c['action']}。"]
+    if c['fleet_unanswered']:
+        out.append(f"开工和结案时军情都缺失 {c['fleet_unanswered']} 次，结案两天后可见 {c['later']} 次"
+                   f"（远方 {c['later_distant']}，持平或占优 {c['later_hold']}，落后 {c['later_defend']}，"
+                   f"与结案时协定补齐重叠 {c['later_overlap']}）。仍缺报 {c['later_unknown']} 次，"
+                   f"未确认 {c['later_unconfirmed']} 次。两天后可见的样本中，结案日曾考虑招募军事线人 "
+                   f"{c['later_referral']} 次，读到撤销理由 {c['later_retired']} 次。旧日志没有撤销记录。"
+                   "可见性变化不能证明来源，也不代表实际招募。")
     if issues:
         out.append('未配对　'+str(dict(issues)))
 
@@ -240,6 +273,16 @@ def self_test():
                       +ended+verdict)[0]['watch'])
     for msg in ('SIHAI166 HANDOFF push', 'SIHAI166 CLEAR'):
         check(analyse(active+ended+[(102,msg+' country=A target=B')])[0]['action']==1)
+    no_view = block(101,'finished','unknown') + ended[-1:]
+    late = active+no_view+[(101,'SIHAI222 HIRE fleet A / B')]
+    marker = (103,'SIHAI292 RESOLVED sh222_fleet A / B')
+    c, records, _ = analyse(late+verdict+[marker])
+    check(not records and c['later']==c['later_referral']==c['later_retired']==1 and c['later_watch']==1)
+    for unrelated in ([],verdict*2,[(103,'SIHAI120 PROBE hold B / A')],[(104,verdict[0][1])],
+                      reopen+verdict,[(103,'SIHAI120 PROBE ineligible A / B')]):
+        check(not analyse(late+unrelated)[0]['later'])
+    check(not analyse(late+verdict+[marker,marker])[0]['later_retired'])
+    check(analyse(late+[(103,'SIHAI120 PROBE unknown A / B')])[0]['later_unknown']==1)
     try:
         analyse(finish+start)
     except ValueError:

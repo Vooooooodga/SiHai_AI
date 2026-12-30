@@ -13,7 +13,7 @@ sys.path.insert(0,str(Path(__file__).resolve().parent))
 from check_collection_log79 import EFFECT
 from check_engine_scopes import statements, named
 from check_repeat268 import check
-from check_renew285 import routes
+from check_renew285 import routes, align_acquire
 from evidence_repeats283 import report
 from observe_repeats283 import ACCESS_MARK
 from prepare_dpe46 import need, compact, block
@@ -98,6 +98,6 @@ if __name__=='__main__':
     normal=controls(args.player)
     need(normal==controls(args.observer,observe=True),'Observer changed upstream actions')
     if args.before:
-        need(normal==controls(args.before,old=True),'Another action, price or callback changed')
+        need(normal==align_acquire(controls(args.before,old=True),normal),'Another action, price or callback changed')
         need(routes(args.before)==routes(args.player)==routes(args.observer),'Menu routing changed')
     print('Controller, native vetoes, changing evidence and read-site controls passed.')
