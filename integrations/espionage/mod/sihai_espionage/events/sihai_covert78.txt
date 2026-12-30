@@ -73,7 +73,14 @@ country_event = {
                                 set_timed_country_flag = { flag = sh130_need_fleet@prev.target days = 250 }
                                 if = {
                                     limit = { has_country_flag = sh130_miss_fleet@prev.target }
-                                    log = "SIHAI224 REOFFER fleet [Root.GetName] / [Prev.Target.GetName]"
+                                    if = {
+                                        limit = { sh130_same = { PEER = prev.target HUMAN = sh130_miss_human_fleet } }
+                                        log = "SIHAI224 REOFFER fleet [Root.GetName] / [Prev.Target.GetName]"
+                                    }
+                                    else = {
+                                        remove_country_flag = sh130_miss_fleet@prev.target
+                                        remove_country_flag = sh130_miss_human_fleet@prev.target
+                                    }
                                 }
                                 log = "SIHAI129 NEED fleet [Root.GetName] / [Prev.Target.GetName]"
                             }
@@ -82,7 +89,14 @@ country_event = {
                                 set_timed_country_flag = { flag = sh130_need_treaties@prev.target days = 250 }
                                 if = {
                                     limit = { has_country_flag = sh130_miss_treaties@prev.target }
-                                    log = "SIHAI224 REOFFER treaties [Root.GetName] / [Prev.Target.GetName]"
+                                    if = {
+                                        limit = { sh130_same = { PEER = prev.target HUMAN = sh130_miss_human_treaties } }
+                                        log = "SIHAI224 REOFFER treaties [Root.GetName] / [Prev.Target.GetName]"
+                                    }
+                                    else = {
+                                        remove_country_flag = sh130_miss_treaties@prev.target
+                                        remove_country_flag = sh130_miss_human_treaties@prev.target
+                                    }
                                 }
                                 log = "SIHAI129 NEED treaties [Root.GetName] / [Prev.Target.GetName]"
                             }

@@ -394,7 +394,43 @@ def committed_lots(body, root, targets):
         test += (' NAND = { is_variable_set = sh142_bid check_variable = { which = sh142_bid value = 10 } '
                  'sh166_'+kind+' = no }')
         body = body.replace(old, old.replace(' = yes }', ' = yes '+test+' }'))
-    return body
+    return order_mixed_navy(body,targets)
+
+
+def order_mixed_navy(body, targets):
+    """Swap the two existing calls only in an ordinary intelligence bid.
+
+    A dual-input navy can spend its single slot topping up food despite
+    having the planning reserve in hand. Prefer its scarce mineral input
+    when the stock difference is at least one small batch. Stellar still
+    tests legality, price, surplus and the common single-purchase cap.
+    """
+    def branch(kind):
+        return block(body, r'if(?=\s*=\s*\{\s*limit\s*=\s*\{\s*stellarai_'+kind+r'_navy\s*=\s*yes\s+NAND)')
+    food, minerals = branch('food'), branch('mineral')
+    normal = food+'\n'+minerals
+    need(body.count(normal)==1 and all(b.count('inline_script = { script = stellarai/market_ship_resource')==1
+                                     for b in (food,minerals)), 'Review adjacent ship material purchases')
+    new = f'''  if = {{
+   limit = {{
+    is_variable_set = sh142_bid
+    check_variable = {{ which = sh142_bid value = 7 }}
+    stellarai_food_navy = yes
+    stellarai_mineral_navy = yes
+    is_variable_set = sh142_old_food
+    is_variable_set = sh142_old_minerals
+    has_resource = {{ type = food amount >= {targets['food']} }}
+    resource_income_compare = {{ resource = food value >= 0 }}
+    has_resource = {{ type = minerals amount < {targets['mineral']} }}
+    check_variable_arithmetic = {{ which = sh142_old_food subtract = sh142_old_minerals value >= {SMALL_LOT} }}
+   }}
+{indent(minerals,' ')}
+{indent(food,' ')}
+  }}
+  else = {{
+{indent(normal,' ')}
+  }}'''
+    return body.replace(normal,new)
 
 
 # Called only in the existing country market, after the other seven uses.
@@ -734,8 +770,12 @@ def verify(base, root):
              'has_resource={type=mineralsamount>650}resource_income_compare={resource=mineralsvalue>6}')
     need(gates.count(mixed) == 2 and mixed in compact(reserve_receipt('food')),
          '请复核混合舰最后一笔食物补买的矿物余量和回执')
+    # Only one arm runs. Check the original guards in both copies.
+    order = re.findall(r'script=stellarai/market_ship_resourceRESOURCE=(\w+)BUFFER_MULT=', gates)
+    need(order==['alloys','minerals','food','food','minerals'], 'Review mixed or normal ship purchasing order')
     for good,threshold in (('alloys',450),('food',650),('minerals',650)):
-        need(gates.count(f'which=sh142_bidvalue=8}}has_resource={{type={good}amount>{threshold}}}') == 1,
+        copies = order.count(good)
+        need(gates.count(f'which=sh142_bidvalue=8}}has_resource={{type={good}amount>{threshold}}}') == copies,
              '请复核待审动员所缺的舰材 '+good)
         before='limit={check_variable={which=stellarai_market_bought_'+good+'value=0}}export_resource_stockpile_to_variable={resource='+good+'variable=sh142_old_'+good+'}'
         after='limit={is_variable_set=sh142_old_'+good+'check_variable={which=stellarai_market_bought_'+good+'value=1}}'
@@ -749,14 +789,14 @@ def verify(base, root):
         for arm, lot in (('if',25),('else_if',50)):
             branch += (arm + '={limit={has_resource={type=' + good + 'amount>=' + str(targets[kind]-lot)
                        + '}}set_variable={which=stellarai_market_batch_capvalue=' + str(lot) + '}}')
-        need(gates.count(guard) == 1 and gates.count(branch+'}') == 1,
+        need(gates.count(guard) == copies and gates.count(branch+'}') == 1,
              '请复核末批采购只使用当前舰制的主材 '+good)
         receipt = 'log = "SIHAI142 NAVY paid '+good+r' country=\\[Root.GetName]"'
         need(naval.count(receipt+'\n'+reserve_receipt(good)) == 1,
              '仅本笔已确认、与主材相符的末批采购可转交核心 '+good)
         confirmation = gates.split(after, 1)[-1].split('}log=', 1)[0]
-        need(all(gates.count(test)==1 for test in (before, after, charge))
-             and gates.index(before)<gates.index(charge)<gates.index(after)
+        need(gates.count(before)==gates.count(after)==1 and gates.count(charge)==copies
+             and gates.index(before)<gates.index(charge)<=gates.rindex(charge)<gates.index(after)
              and 'which=sh142_paidvalue<sh142_old_trade' in confirmation
              and 'which=sh142_receivedvalue>sh142_old_'+good in confirmation
              and all('NAND={is_variable_set=sh142_old_'+other+'check_variable={which=stellarai_market_bought_'+other+'value=1}}'

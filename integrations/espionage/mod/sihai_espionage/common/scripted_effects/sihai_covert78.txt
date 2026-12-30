@@ -25,10 +25,12 @@ sh86_observe = {
                     if = {
                         limit = { has_country_flag = sh130_need_fleet@root.spynetwork.target }
                         remove_country_flag = sh130_miss_fleet@root.spynetwork.target
+                        remove_country_flag = sh130_miss_human_fleet@root.spynetwork.target
                     }
                     if = {
                         limit = { has_country_flag = sh130_need_treaties@root.spynetwork.target }
                         remove_country_flag = sh130_miss_treaties@root.spynetwork.target
+                        remove_country_flag = sh130_miss_human_treaties@root.spynetwork.target
                     }
                 }
             }
@@ -82,13 +84,24 @@ sh130_check_gap = {
         if = {
             limit = { sh_trend_fresh = { PEER = from INTEL = $INTEL$ } }
             remove_country_flag = sh130_miss_$QUESTION$@from
+            remove_country_flag = sh130_miss_human_$QUESTION$@from
         }
         else_if = {
             limit = { has_country_flag = sh130_miss_$QUESTION$@from }
             remove_country_flag = sh130_miss_$QUESTION$@from
+            remove_country_flag = sh130_miss_human_$QUESTION$@from
             set_timed_country_flag = { flag = sh130_pause_$QUESTION$@from days = 900 }
             sh130_retry_$QUESTION$ = yes
         }
-        else = { set_timed_country_flag = { flag = sh130_miss_$QUESTION$@from days = 1080 } }
+        else = {
+            set_timed_country_flag = { flag = sh130_miss_$QUESTION$@from days = 1080 }
+            # The short-lived offer identity is cleared after this event.
+            # Snapshot it separately for each unresolved question.
+            remove_country_flag = sh130_miss_human_$QUESTION$@from
+            if = {
+                limit = { has_country_flag = sh130_human@from }
+                set_timed_country_flag = { flag = sh130_miss_human_$QUESTION$@from days = 1080 }
+            }
+        }
     }
 }

@@ -762,10 +762,15 @@ def check_receipts(adapter, creation=False, *, operation_root=None):
         if gates['sh224_'+key] != ('NOR = { '+reviews+'has_country_flag = sh130_pause_'+key+
                 '@prev.target sh_trend_fresh = { PEER = prev.target INTEL = '+intel+' } } '
                 'OR = { NOT = { has_country_flag = sh130_miss_'+key+'@prev.target } '
+                'NOT = { sh130_same = { PEER = prev.target HUMAN = sh130_miss_human_'+key+' } } '
                 'has_resource = { type = influence amount > 250 } sh_inquiry_payback = yes }'):
             raise ValueError('Review pair-specific retry finance and pending question: '+key)
         expect(annual, 'limit = { sh224_'+key+' = yes } set_timed_country_flag = { '
-               'flag = sh130_need_'+key+'@prev.target days = 250 }')
+               'flag = sh130_need_'+key+'@prev.target days = 250 } '
+               'if = { limit = { has_country_flag = sh130_miss_'+key+'@prev.target } '
+               'if = { limit = { sh130_same = { PEER = prev.target HUMAN = sh130_miss_human_'+key+' } } log = } '
+               'else = { remove_country_flag = sh130_miss_'+key+'@prev.target '
+               'remove_country_flag = sh130_miss_human_'+key+'@prev.target } }')
         retries.append('AND = { has_country_flag = sh130_need_'+key+'@prev.target '
                        'has_country_flag = sh130_miss_'+key+'@prev.target sh224_'+key+' = yes }')
         questions.append('AND = { has_country_flag = sh130_need_'+key+'@$PEER$ NOR = { '

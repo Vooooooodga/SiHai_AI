@@ -1,8 +1,10 @@
 """Private observer. Compare one fresh neighbouring fleet report with the
 other available reasons for THIS purchase. No mutation, reroll or second order.
 """
+import re
+
 from prepare_dpe46 import block, compact, need
-from prepare_market133 import PREFLIGHT, RECOVERY
+from prepare_market133 import PREFLIGHT, RECOVERY, MATERIALS
 
 SNAPSHOT = 'export_resource_stockpile_to_variable = { resource = trade variable = sh142_old_trade }'
 CLEAR = '  clear_variable = sh142_bid\n'
@@ -17,6 +19,35 @@ def alternative(test):
     no_bid = 'NOT = { is_variable_set = sh142_bid }'
     need(test.startswith(no_bid) and test.count('sh142_bid') == 1, 'Review subordinate motive')
     return test[len(no_bid):].strip()
+
+
+BUFFER_END = '  clear_variable = stellarai_market_buffer\n'
+
+
+def ledger(src, mod):
+    # Both size variables vanish before settlement. Read the real thresholds
+    # before cleanup and the material only inside its confirmed paid branch.
+    # A stock increase in another slot is not a ship-material purchase.
+    settings = (mod/'common/scripted_variables/stellarai_vars_market.txt').read_text(encoding='utf-8-sig')
+    need(src.count(BUFFER_END) == 1 and 'SIHAI287 ' not in src and
+         re.findall(r'(?m)^@stellarai_market_food_mineral_buffer_mult\s*=\s*(\S+)',settings) == ['2'],
+         'Review ship material thresholds')
+    factors = re.findall(r'script=stellarai/market_ship_resourceRESOURCE=(\w+)BUFFER_MULT=(.+?)MAX_UNIT_PRICE=',compact(src))
+    mult = '@stellarai_market_food_mineral_buffer_mult'
+    normal = [('alloys','1'),('food',mult),('minerals',mult)]
+    need(factors in (normal, normal[:1]+normal[:0:-1]+normal[1:]), 'Review effective ship material targets')
+    threshold = (
+        '  if = { limit = { is_variable_set = sh142_bid '+GATE+
+        ' check_variable = { which = stellarai_market_strategic_done value = 1 } } '
+        r'log = "SIHAI287 BUFFER \\[This.stellarai_market_buffer] \\[This.stellarai_market_batch_cap] '+ACTOR+'" }\n')
+    src = src.replace(BUFFER_END,threshold+BUFFER_END)
+    for good in MATERIALS:
+        paid = 'log = "SIHAI142 NAVY paid '+good+' '+ACTOR+'"'
+        need(src.count(paid)==1, 'Review receipt '+good)
+        line = ('\n    if = { limit = { '+GATE+' } log = "SIHAI287 STOCK '+good+
+                r' \\[This.sh142_old_'+good+r'] \\[This.sh142_received] \\[This.sh142_old_trade] \\[This.sh142_paid] '+ACTOR+'" }')
+        src = src.replace(paid,paid+line)
+    return src
 
 
 def instrument(src, mod):
@@ -64,4 +95,4 @@ def instrument(src, mod):
     else = {{ log = "{TAG}multiple {ACTOR}" }}
    }}'''
     leave = f'  if = {{ limit = {{ {GATE} }} log = "{TAG}end {ACTOR}" }}\n'
-    return src.replace(SNAPSHOT, SNAPSHOT+entry).replace(CLEAR, leave+CLEAR)
+    return ledger(src.replace(SNAPSHOT, SNAPSHOT+entry).replace(CLEAR, leave+CLEAR),mod)

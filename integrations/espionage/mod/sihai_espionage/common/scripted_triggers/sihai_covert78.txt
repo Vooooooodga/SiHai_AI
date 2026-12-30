@@ -128,6 +128,8 @@ sh88_hostile_reserve = {
 # engine may have an existing allocation even below the new-budget floor.
 # After an unfilled window prefer a different question until the reserve
 # or payback test recovers, or the pair's existing miss expires.
+# A new controller gets the first-offer test. Only the selected question
+# discards the previous controller's miss, before any menu can read it.
 sh224_fleet = {
     NOR = {
         has_country_flag = sh120_review@prev.target
@@ -137,6 +139,7 @@ sh224_fleet = {
     }
     OR = {
         NOT = { has_country_flag = sh130_miss_fleet@prev.target }
+        NOT = { sh130_same = { PEER = prev.target HUMAN = sh130_miss_human_fleet } }
         has_resource = { type = influence amount > 250 }
         sh_inquiry_payback = yes
     }
@@ -149,6 +152,7 @@ sh224_treaties = {
     }
     OR = {
         NOT = { has_country_flag = sh130_miss_treaties@prev.target }
+        NOT = { sh130_same = { PEER = prev.target HUMAN = sh130_miss_human_treaties } }
         has_resource = { type = influence amount > 250 }
         sh_inquiry_payback = yes
     }

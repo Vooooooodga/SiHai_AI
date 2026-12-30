@@ -5,7 +5,7 @@ Contact, posted envoy and current agenda are inputs. Score != order or intel.
 """
 from argparse import ArgumentParser
 from itertools import product
-from operator import ge, lt, eq
+from operator import ge, gt, lt, eq
 from pathlib import Path
 import sys
 
@@ -38,7 +38,7 @@ def replay(mod):
     need((named(named(cost,'cost'),'influence'),named(named(cost,'upkeep'),'energy'),
           named(action,'spy_power_cost'))==('45','6','30'),'Recheck recruitment price')
 
-    def run(need_set='t',miss='t',fresh='',*,human=False,carry=(),flags=(),known='',**opts):
+    def run(need_set='t',miss='t',fresh='',*,human=False,carry=(),flags=(),known='',offer=(),**opts):
         def tags(kind, topics):
             return {'sh130_'+kind+'_'+q+'@from' for k,q in [('f','fleet'),('t','treaties')] if k in topics}
         country={'sh130_pending',*tags('need',need_set),*tags('miss',miss),*flags}
@@ -86,18 +86,20 @@ def replay(mod):
                 return can_pay(v,scope['influence'],scope['monthly'],scope['cost'],scope['upkeep'])
             if k in ('has_resource','has_monthly_income'):
                 value=next(i for i in v if i[0] in ('amount','value'))
-                return value.operator=='>=' and scope[named(v,'type','monthly')]>=int(value[1])
+                return {'>':gt,'>=':ge}[value.operator](scope[named(v,'type','monthly')],int(value[1]))
             if k=='exists' and scope is net:
                 return v in scope
-            if k in ('sh114_context','sh114_can_probe'):
+            if k in ('sh114_context','sh114_can_probe','sh224_fleet','sh224_treaties'):
                 return all(test(item,scope) for item in triggers[k])
+            if k=='sh_inquiry_payback' and offer:
+                return False  # Controlled retry with insufficient payback.
             if k=='sh130_same':
                 args.update({key:val for key,val,_ in v})
                 same=all(test(item,scope) for item in triggers[k])
                 args.clear()
                 return same
             if k=='$PEER$':
-                need(expand(k)=='from','Changed peer')
+                need(expand(k)==('prev.target' if offer else 'from'),'Changed peer')
                 return all(test(item,target) for item in v)
             if k in ('sh_observer28_pair','sh78_focus','sh_no_reentry'):
                 return scope[k]=='yes'
@@ -127,7 +129,8 @@ def replay(mod):
                     args.clear()
                 elif k in ('set_timed_country_flag','set_timed_spynetwork_flag'):
                     stamp=expand(named(v,'flag'))
-                    need(named(v,'days')==('1080' if stamp.startswith('sh130_miss') else '900'),
+                    expected='250' if offer else ('1080' if stamp.startswith('sh130_miss') else '900')
+                    need(named(v,'days')==expected,
                          'Pause or source lifetime changed')
                     (country if k=='set_timed_country_flag' else network).add(stamp)
                 else:
@@ -139,6 +142,9 @@ def replay(mod):
                 if all(test(i,net) for i in v if i[0] not in ('weight','factor')):
                     result=float(named(v,'weight',result))*float(named(v,'factor','1'))
             return result
+        if offer:
+            effects(offer,owner)
+            return country
         if all(test(i,owner) for i in named(review,'trigger')):
             effects(named(review,'immediate'),owner)
         fresh+=known  # information gained after review, before the paid menu

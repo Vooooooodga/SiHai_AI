@@ -78,6 +78,11 @@ def prepare(game, source, dest):
     from observe_reserve166 import instrument as observe_reserve
     observe_reserve(dest/mod)
     trace_quantity_targets(dest/mod)
+    # Attach the ledger last so the refit observer cannot split a paid receipt.
+    from prepare_market133 import NAVAL
+    from observe_naval286 import instrument as naval_comparison
+    naval = dest/mod/NAVAL
+    naval.write_text(naval_comparison(naval.read_text(encoding='utf-8'),dest/mod),encoding='utf-8')
     trace_transfers(dest/mod)
     trace_transitions(dest/mod)
     trace_progress(dest/mod)
@@ -615,8 +620,7 @@ def trace_market(mod):
    else = { log = "SIHAI142 NAVY waiting no_snapshot country=[Root.GetName]" }
   }
 '''+tail)
-    from observe_naval286 import instrument as naval_comparison
-    naval.write_text(naval_comparison(text,mod), encoding='utf-8')
+    naval.write_text(text, encoding='utf-8')
 
 
 def trace_delivery(mod):

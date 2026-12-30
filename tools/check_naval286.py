@@ -9,10 +9,10 @@ import re
 import sys
 
 sys.path.insert(0,str(Path(__file__).resolve().parent))
-from evidence_navy286 import match, MOTIVE, END
-from observe_naval286 import instrument, TAG, GATE, CLEAR, SNAPSHOT
+from evidence_navy286 import match, report, MOTIVE, END
+from observe_naval286 import instrument, ledger, TAG, GATE, CLEAR, SNAPSHOT
 from prepare_dpe46 import block, compact, need
-from prepare_market133 import MATERIALS, NAVAL, SHIP_BUY
+from prepare_market133 import MATERIALS, NAVAL, SHIP_BUY, order_mixed_navy, reserve_targets, RESERVE_CORE
 from review_decisions import read_campaign, date
 
 
@@ -52,34 +52,50 @@ def check_source(mod):
 
 
 def compare(src,before,mod):
-    # Insertions occur in the two brackets only. Eliminate both and require
-    # the original observer byte for byte, including all earlier diagnostics.
-    need(instrument(before,mod)==src, 'Existing naval call or instrumentation changed')
+    # Accept either the uninstrumented control or the previous paired trace.
+    # Replay the player-side reorder independently of the observer. All other
+    # purchase code must be identical, including the unmodified default arm.
+    if src.count('script = stellarai/market_ship_resource')==5 and before.count('script = stellarai/market_ship_resource')==3:
+        before = order_mixed_navy(before,reserve_targets((mod/RESERVE_CORE).read_text(encoding='utf-8-sig')))
+    if 'SIHAI287 BUFFER ' in before:
+        expected = before
+    else:
+        render = ledger if TAG in before else instrument
+        expected = render(before,mod)
+    need(expected==src, 'Existing naval call or instrumentation changed')
     delta = src[len(before.partition(SNAPSHOT)[0])+len(SNAPSHOT):]
     entry = delta[:delta.index('   if = {\n    limit = { check_variable = { which = sh142_bid value = 8 } }')]
     tail = src.split(CLEAR)[0].splitlines()[-1]
-    for statement in (entry,tail):
+    audit = [line for line in src.splitlines() if 'SIHAI287 ' in line]
+    need(len(audit)==4 and src.index('SIHAI287 BUFFER ') < src.index('clear_variable = stellarai_market_buffer')
+         and all(GATE in line for line in audit), 'Lost amount or motive')
+    for good in MATERIALS:
+        paid = src.index('SIHAI142 NAVY paid '+good)
+        need('SIHAI287 STOCK '+good+' ' in src[paid:].splitlines()[1], 'Misplaced stock observation')
+    for statement in (entry,tail,*audit):
         need(not re.search(r'\b(?:set|change|clear|remove|add|export|buy|random)_\w+\s*=|inline_script|country_event',statement),
              'Side effect inside observer')
     need(src.count(TAG)==6 and 'count_neighbor_country={count=1limit={sh128_pair=yes}}' in compact(entry)
          and 'has_country_flag=sh_w98_wait' in compact(entry)
          and 'has_country_flag=sh_refit28_due' in compact(entry) and END in tail, 'Incomplete paired check')
-    print('Before/after differ only by read-only checks surrounding the existing purchase.')
+    print('Verified player ordering and read-only diagnostics, including exact prior call sites.')
 
 
 def validate(rows,log,src):
+    labels = re.compile(r'SIHAI(?:142 NAVY (?:reason intel|paid (?:alloys|food|minerals))'
+                        r'|287 (?:STOCK (?:alloys|food|minerals)|BUFFER)'
+                        r'|286 NAVAL (?:parity|behind|multiple|alternative|inconsistent|end)) ')
     sites = {}
     for n,line in enumerate(src.splitlines(),1):
-        if 'SIHAI142 NAVY reason intel' in line or 'SIHAI142 NAVY paid ' in line:
-            sites[n] = line.split('log = "')[1].partition(' country=')[0]
+        if 'log = "' in line and (tag:=labels.match(line.split('log = "')[1])):
+            sites[n] = tag[0].strip()
     records = Counter()
     for line in log.read_text(encoding='utf-8-sig').splitlines():
-        if '. '+MOTIVE not in line and '. SIHAI142 NAVY paid ' not in line:
+        if '. SIHAI' not in line or not (tag:=labels.match('SIHAI'+line.partition('. SIHAI')[2])):
             continue
         slot = re.search(re.escape(NAVAL)+r':(\d+) @ scripted effect '+SHIP_BUY+r' at ',line)
         need(slot and ' @ scripted effect stellarai_run_monthly_market at ' in line and
-             sites.get(int(slot[1])) == 'SIHAI142 NAVY '+line.split('. SIHAI142 NAVY ')[-1].partition(' country=')[0],
-             'Mismatched game call site')
+             sites.get(int(slot[1])) == tag[0].strip(), 'Mismatched game call site')
         records[sites[int(slot[1])]] += 1
     counts,payments=match(rows)
     need(records['SIHAI142 NAVY reason intel'] == counts['motive'], 'History mismatch')
@@ -88,7 +104,41 @@ def validate(rows,log,src):
     print('Confirmed named military intelligence purchases:',len(payments),'of',counts['motive'])
 
 
+def ledger_cases():
+    def call(day=1, good='alloys', buffer='500 100', stock='300 400 3000 2480'):
+        return [(day,line) for line in [
+            TAG+'parity A / B','SIHAI287 BUFFER '+buffer+' country=A', MOTIVE+'A',
+            'SIHAI142 NAVY paid '+good+' country=A',
+            'SIHAI287 STOCK '+good+' '+stock+' country=A', END+'A']]
+    def confirmed(rows):
+        return match(rows)[1]==[(1,'A','alloys','parity','B')]
+    first=call()
+    need(confirmed(first),'Missing purchase')
+    for good in MATERIALS:
+        for buffer,cap in ((500,100),(1500,250),(3000,500)):
+            target=buffer*(1 if good=='alloys' else 2)
+            for n in (25,50,100,250,500):
+                ok=call(good=good,buffer=f'{buffer} {cap}',stock=f'{target-n} {target} 3400.25 1000')
+                need(('支付贸易 2400.25' in ''.join(report(ok)))==(n<=cap),'Bad lot or target')
+    for stock in ('400 600 5000 4520','480 505 5000 4950','275 330 5000 4700',
+                  '200 250 5000 5000','0 100 100 120','0 100 [This.foo] 0'):
+        need(not confirmed(call(stock=stock)),'Invalid stock observation')
+    for i in (1,4):
+        for changed in ((2,first[i][1]), (1,first[i][1].replace('=A','=B'))):
+            need(not confirmed(first[:i]+[changed]+first[i+1:]),'Mixed calls')
+        need(not confirmed(first[:i]+first[i+1:]) and not confirmed(first[:i]+first[i:]+[first[i]]),
+             'Partial or duplicate observation')
+    text=''.join(report(first+call(181,stock='350 450 2000 1480')))
+    need('库存净变化 -50，目标变化 +0' in text,'Missing intervening stock change')
+    text=''.join(report(first+call(181,buffer='1500 250',stock='400 650 2000 700')))
+    need('库存净变化 +0，目标变化 +1000' in text,'Changed target misread')
+    for second in (call(182),call(181,good='food'),call(181,stock='0 100 0 0')):
+        need('库存净变化' not in ''.join(report(first+second)), 'Separated purchases merged')
+    print('Price, lot, balance, size threshold and 180-day material comparisons passed.')
+
+
 def cases():
+    ledger_cases()
     def paid(actor='A',good='alloys'):
         return 'SIHAI142 NAVY paid '+good+' country='+actor
     baseline=[(1,TAG+'parity A / B'),(1,MOTIVE+'A'),(1,paid()),(1,END+'A')]
