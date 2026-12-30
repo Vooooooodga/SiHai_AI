@@ -111,6 +111,8 @@ def check(mod, preview=None, observe=False, *, supplier_cases=None):
         def address(key):
             return key.replace('@from','@'+sender)
         def num(x):
+            if x=='value:sh282_ore_cost':
+                return unit['minerals']*100
             if x.startswith('value:'):
                 func,_,good,*args = x.split('|')
                 if func=='value:sh_net46':
@@ -473,9 +475,11 @@ def check(mod, preview=None, observe=False, *, supplier_cases=None):
             flags = {k:n-(30-elapsed) for k,n in flags.items() if n>30-elapsed}
             for item in stock:
                 stock[item] += income[item]
+            lost_liquidity = ('sh282_payable_ore' in triggers and
+                              stock['trade']-unit['minerals']*100 < D(constants['@stellarai_market_need_trade_floor']))
             run(effects['sh_review_quote'])
             run([inquiry])
-            need(approaches==([120] if spot_settled else []) and flags.get('sh_quote_lock')==330,
+            need(approaches==([120] if spot_settled or lost_liquidity else []) and flags.get('sh_quote_lock')==330,
                  'Purchase did not release the next source search correctly '+str(flags))
             if spot_settled:
                 need(stock['minerals']==367 and elapsed in slots,'Review second market fixture')
@@ -568,10 +572,12 @@ def check(mod, preview=None, observe=False, *, supplier_cases=None):
                                                ('trade',-260),('food',200)],410),'Review paid spot lot')
     for missing in ('trade','minerals'):
         quote(800,omit=missing)
-    need(quote(305)==(ore_first[0],[],305),'Unfilled quote fixture changed')
+    # Balance fell from 515 to 305. A 130 lot must leave at least 250.
+    dry_order=GOODS if 'sh282_payable_ore' in triggers else ore_first[0]
+    need(quote(305)==(dry_order,[],305),'Unfilled quote fixture changed')
     need(quote(1600,food=600)==(GOODS,[('trade',-520),('food',400),('trade',-130),('minerals',100)],950),
          'Unrelated ordinary mineral purchase fixture changed')
-    print('Paid local minerals reopen source search next month. Unfilled, incomplete and ordinary buys do not.')
+    print('Paid or newly unaffordable quotes release the search. Incomplete and unrelated buys do not.')
     need(replay(ore=(30,30),elapsed=30,tight=True)==small,'Addressed TIGHT lost')
     for stage in ('hearing','market'):
         for peer,expected in (('other',small),('prev',food_first)):

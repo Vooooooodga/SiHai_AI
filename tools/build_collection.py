@@ -310,6 +310,13 @@ def build(game, ws, out):
         for path in set(size_dir.glob('*.txt'))-prior:
             ordinary(path)
             files[path.relative_to(base).as_posix()] = path
+        # Apply the progress floor only to effective events in this fresh copy.
+        from prepare_progress282 import prepare as protect_progress
+        protect_progress(game, base)
+        from prepare_trust283 import prepare as protect_trust, REL as trust_event
+        protect_trust(game, base)
+        ordinary(base / trust_event)
+        files[trust_event] = base / trust_event
         from prepare_market133 import verify as verify_market
         verify_market(base, ws/WORKSHOP['Stellar'])
         check_player_fixes(base)

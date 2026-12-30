@@ -1315,6 +1315,37 @@ def _wartime_front(rows):
     ]
 
 
+def _mutual_views(intel):
+    """One unordered pair per date, with an unambiguous view in each direction."""
+    for (day, pair), statuses in intel.items():
+        reverse = intel.get((day, pair[::-1]), set())
+        if pair[0] < pair[1] and len(statuses) == len(reverse) == 1:
+            yield day, pair, statuses, reverse
+
+
+def _view_periods(fleets, treaties):
+    """Do not let a large late-game census hide a change in report availability."""
+    table = defaultdict(Counter)
+    pairs = defaultdict(set)
+    days = defaultdict(set)
+    for title, data in [('相对军力', fleets), ('外交协定', treaties)]:
+        for day, pair, left, right in _mutual_views(data):
+            key = (day // 3600 * 10, title)
+            pairs[key].add(pair)
+            days[key].add(day)
+            table[key]['total'] += 1
+            table[key]['different' if left != right else next(iter(left))] += 1
+    if not table:
+        return []
+    lines = ['按十年分组，仅计实际采样日。每个日期的每对国名只计一次。两边都有有效情报，也可能作出不同判断。']
+    for key, n in sorted(table.items()):
+        year, title = key
+        lines.append(f'{year} 年代{title}　{len(days[key])} 个采样日，{len(pairs[key])} 对国名，'
+                     f'{n["total"]} 对次。状态不同 {n["different"]}，双方有效 {n["fresh"]}，'
+                     f'双方缺报 {n["missing"]}，双方过期 {n["stale"]}。')
+    return lines
+
+
 def report(rows) -> list[str]:
     """Use only the segment selected by review_decisions.read_campaign."""
     if not rows:
@@ -1342,6 +1373,7 @@ def report(rows) -> list[str]:
     # Compare opposing views only on the same game date. A duplicate
     # observation with different freshness makes that direction ambiguous.
     intel = defaultdict(set)
+    treaties = defaultdict(set)
     reviews = Counter()
     agreements = Counter()
     claims = set()
@@ -1359,7 +1391,8 @@ def report(rows) -> list[str]:
                 totals[site] += 1
                 if site == 'VIEW' and record[2]['eligible'] == 'shared':
                     totals['eligible'] += 1
-        if not msg.startswith(('SIHAI123 relative_fleet ', 'SIHAI117 VER ', 'SIHAI117 BID operation ',
+        if not msg.startswith(('SIHAI123 relative_fleet ', 'SIHAI123 diplomatic_pacts ',
+                               'SIHAI117 VER ', 'SIHAI117 BID operation ',
                                'SIHAI147 PAIR ', 'SIHAI92 CREATE ')):
             continue
         fields = msg.split(' ', 3)
@@ -1370,7 +1403,8 @@ def report(rows) -> list[str]:
         if not pair:
             continue
         if source == 'SIHAI123' and action in ('fresh', 'missing', 'stale'):
-            intel[day, pair].add(action)
+            reports = intel if domain == 'relative_fleet' else treaties
+            reports[day, pair].add(action)
         elif domain == 'BID':
             bids[pair[0]] += 1
         elif source == 'SIHAI117':
@@ -1393,13 +1427,11 @@ def report(rows) -> list[str]:
     mutual = 0
     differences = Counter()
     pairs = set()
-    for (day, pair), statuses in intel.items():
-        reverse = intel.get((day, pair[::-1]), set())
-        if pair[0] < pair[1] and len(statuses) == len(reverse) == 1:
-            mutual += 1
-            if statuses != reverse:
-                differences[frozenset(statuses | reverse)] += 1
-                pairs.add(pair)
+    for _, pair, statuses, reverse in _mutual_views(intel):
+        mutual += 1
+        if statuses != reverse:
+            differences[frozenset(statuses | reverse)] += 1
+            pairs.add(pair)
     fresh_missing = differences[frozenset(('fresh', 'missing'))]
     fresh_stale = differences[frozenset(('fresh', 'stale'))]
     stale_missing = differences[frozenset(('stale', 'missing'))]
@@ -1412,6 +1444,7 @@ def report(rows) -> list[str]:
     lines.extend([
         f"信息差　同日可核对双向相对军力情报 {mutual} 对次。状态不同 {sum(differences.values())} 对次，涉及 {len(pairs)} 对国名。"
         f"有效与缺失 {fresh_missing}，有效与过期 {fresh_stale}，过期与缺失 {stale_missing}。不能据此判断谁误判。",
+        *_view_periods(intel, treaties),
         f"记忆与外交　凭贸易或科研记录送审 {hits('SIHAI118 GATE memory_trade_submit ', 'SIHAI118 GATE memory_research_submit ')}，具名内部批准 {hits('SIHAI118 RESULT hearing_democracy_approved_after_review ')}。另有签约回调 {hits('SIHAI73 PACT signed ')}，无法据此归给复议。",
         f"战争　宣称回调 {totals['claim']}，已知双方的开战记录 {totals['war']}，其中此前同方向有宣称记录 {totals['claim_before']}。另计开战时确认动员目标 {hits('SIHAI WAR planned offensive bound ', 'SIHAI134 WAR subject bound ')}。",
         f"谍报　具名创建 {totals['created']}，其中游戏标为匹配提名或伙伴调查 {totals['matched']}。匹配结案记录 {hits('SIHAI92 MATCH finished ')}，不能据此认定取得情报。",

@@ -880,8 +880,20 @@ def check_receipts(adapter, creation=False, *, operation_root=None):
                'OR = { has_espionage_operation_flag = sh188_valid has_espionage_operation_flag = sh79_observed }',
                'has_espionage_operation_flag = sh146_owner@root.owner '
                'has_espionage_operation_flag = sh146_peer@root.spynetwork.target num_espionage_assets = 0 '
-               'spynetwork = { num_espionage_assets = 0 NOT = { has_spynetwork_flag = sh146_vacancy } }')
+               'spynetwork = { num_espionage_assets = 0 } OR = { '
+               'spynetwork = { NOT = { has_spynetwork_flag = sh146_vacancy } } AND = { OR = { '
+               'AND = { has_espionage_operation_flag = sh146_human spynetwork = { has_spynetwork_flag = sh222_human } } '
+               'AND = { NOT = { has_espionage_operation_flag = sh146_human } '
+               'spynetwork = { NOT = { has_spynetwork_flag = sh222_human } } } }')
         for topic, stamp, intel in (('fleet','sh222_fleet','relative_fleet'),('terms','sh146_treaty','diplomatic_pacts')):
+            old,answered=('terms','diplomatic_pacts') if topic=='fleet' else ('fleet','relative_fleet')
+            expect(independent, 'has_espionage_operation_flag = '+stamp+' spynetwork = { '
+                   'has_spynetwork_flag = sh222_'+old+' NOT = { has_spynetwork_flag = sh222_'+topic+' } } '
+                   'owner = { sh_trend_fresh = { PEER = root.spynetwork.target INTEL = '+answered+' } '
+                   'NOT = { sh_trend_fresh = { PEER = root.spynetwork.target INTEL = '+intel+' } } }',
+                   'limit = { spynetwork = { has_spynetwork_flag = sh146_vacancy '
+                   'has_spynetwork_flag = sh222_'+topic+' } } spynetwork = { remove_spynetwork_flag = sh222_'+old+' '
+                   'remove_spynetwork_flag = sh146_vacancy remove_spynetwork_flag = sh222_human }')
             expect(independent, 'has_espionage_operation_flag = '+stamp+' '
                    'owner = { NOT = { sh_trend_fresh = { PEER = root.spynetwork.target INTEL = '+intel+' } } } } '
                    'spynetwork = { set_timed_spynetwork_flag = { flag = sh222_'+topic+' days = 1080 } }')

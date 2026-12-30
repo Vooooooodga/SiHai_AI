@@ -220,6 +220,17 @@ def settle_reserve(src):
 
 
 def prepare(root):
+    # sh282_payable_ore matches the least expensive peacetime need lot.
+    # A different floor or minimum lot requires reviewing that precheck.
+    prices = masked(read(root, 'common/scripted_variables/stellarai_vars_market.txt'))
+    price_path = 'common/inline_scripts/stellarai/'
+    need(re.findall(r'(?m)^\s*@stellarai_market_need_trade_floor\s*=\s*(\S+)',prices)==['250']
+         and 'PEACE_FLOOR=@stellarai_market_need_trade_floor' in
+             compact(read(root,price_path+'market_buy_need_lot.txt'))
+         and 'MARKUP=1TRADE_FLOOR=$PEACE_FLOOR$' in compact(read(root,price_path+'market_buy_by_war_state.txt'))
+         and 'subtract=stellarai_market_trade_valuevalue>=$TRADE_FLOOR$' in
+             compact(read(root,price_path+'market_buy_shortage.txt')),
+         'Review public mineral prices and the Stellar peacetime floor')
     src = read(root, MARKET)
     entry = compact(block(src, 'stellarai_run_monthly_market'))
     need('stellarai_market_begin=yes' in entry and
@@ -238,6 +249,9 @@ def prepare(root):
              and compact(block(src, 'stellarai_market_begin')).count(
                  'script=stellarai/market_marks_resetRESOURCE='+good+'}') == 1,
              '请复核 Stellar 采购条件 '+good)
+        if good=='minerals':
+            need('script=stellarai/market_buy_needRESOURCE=mineralsB1=100B2=' in compact(part),
+                 'Review the smallest mineral need lot')
         chunks[good] = part
     # Keep one eligible path per call. Untouched emergency, war and rare
     # resource sections stay outside the choice.

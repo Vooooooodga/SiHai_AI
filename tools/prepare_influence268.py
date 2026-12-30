@@ -23,7 +23,28 @@ def adjustment(extra):
     return '        modifier = { '+lower+upper+GATE+' add = '+str(extra)+' }\n'
 
 
-FLOOR = '\n'+''.join(adjustment(x) for x in range(1,6))
+HIRE_MARKER = 'sh282_hire_network = yes'
+HIRE_GATE = 'sh282_hire_review = yes any_spynetwork = { ' + HIRE_MARKER + ' }'
+
+
+def hire_floor(price):
+    # One existing operations entry. Ask for the asset price only if a
+    # current paid-source option would actually receive the preference.
+    # A non-positive surcharge keeps our conservative base-price estimate.
+    cost = 'check_modifier_value = { modifier = operations_cost_mult value '
+    if price == 45:
+        guard = cost+'<= 0 } '
+    else:
+        # Use the very same rounded value as the menu. Never compare an
+        # inexact percentage to a rounded repeating fraction of 1/45.
+        guard = (cost+'> 0 } check_variable_arithmetic = { which = '
+                 'value:sh_operation_units|MODIFIER|operations_cost_mult|UNITS|45| '
+                 'value = '+str(price)+' } ')
+    return '        modifier = { '+guard+HIRE_GATE+' add = '+str(price-20)+' }\n'
+
+
+HIRE_BANDS = [(hire_floor(n),'min'+str(n)) for n in range(45,58)]
+FLOOR = '\n'+''.join(adjustment(x) for x in range(1,6))+''.join(s for s,_ in HIRE_BANDS)
 _DECL = re.compile(r'\b'+BUDGET+r'\s*=', re.I)
 
 
@@ -52,7 +73,7 @@ def revised(game):
          'Ambiguous operations budget')
     body = root.replace(minimum,minimum[:-1]+FLOOR+'}').replace(weight,weight[:-1]+BONUS+'}')
     edited = text.replace(root,body)
-    need(edited.count(MARKER)==6 and edited.replace(FLOOR,'',1).replace(BONUS,'',1).encode()==raw,
+    need(edited.count(MARKER)==6 and edited.count(HIRE_MARKER)==13 and edited.replace(FLOOR,'',1).replace(BONUS,'',1).encode()==raw,
          'Unrelated influence change')
     return edited.encode()
 

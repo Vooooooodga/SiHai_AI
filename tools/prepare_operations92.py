@@ -649,7 +649,37 @@ sh146_receipt = {
             has_espionage_operation_flag = sh146_owner@root.owner
             has_espionage_operation_flag = sh146_peer@root.spynetwork.target
             num_espionage_assets = 0
-            spynetwork = { num_espionage_assets = 0 NOT = { has_spynetwork_flag = sh146_vacancy } }
+            spynetwork = { num_espionage_assets = 0 }
+            # A single answered referral cannot occupy the network forever.
+            # Replace it only for the other, still unanswered question on
+            # this paid investigation. Never refresh a repeat or a dual case.
+            OR = {
+                spynetwork = { NOT = { has_spynetwork_flag = sh146_vacancy } }
+                AND = {
+                    OR = {
+                        AND = { has_espionage_operation_flag = sh146_human spynetwork = { has_spynetwork_flag = sh222_human } }
+                        AND = { NOT = { has_espionage_operation_flag = sh146_human } spynetwork = { NOT = { has_spynetwork_flag = sh222_human } } }
+                    }
+                    OR = {
+                        AND = {
+                            has_espionage_operation_flag = sh146_treaty
+                            spynetwork = { has_spynetwork_flag = sh222_fleet NOT = { has_spynetwork_flag = sh222_terms } }
+                            owner = {
+                                sh_trend_fresh = { PEER = root.spynetwork.target INTEL = relative_fleet }
+                                NOT = { sh_trend_fresh = { PEER = root.spynetwork.target INTEL = diplomatic_pacts } }
+                            }
+                        }
+                        AND = {
+                            has_espionage_operation_flag = sh222_fleet
+                            spynetwork = { has_spynetwork_flag = sh222_terms NOT = { has_spynetwork_flag = sh222_fleet } }
+                            owner = {
+                                sh_trend_fresh = { PEER = root.spynetwork.target INTEL = diplomatic_pacts }
+                                NOT = { sh_trend_fresh = { PEER = root.spynetwork.target INTEL = relative_fleet } }
+                            }
+                        }
+                    }
+                }
+            }
         }
         remove_espionage_operation_flag = sh146_vacant
         # Keep the original questions on this network, not the whole country.
@@ -662,6 +692,15 @@ sh146_receipt = {
             }
             spynetwork = { set_timed_spynetwork_flag = { flag = sh222_fleet days = 1080 } }
             spynetwork.target = { log = "SIHAI222 HIRE fleet \\[Root.Owner.GetName] / \\[This.GetName]" }
+            if = {
+                limit = { spynetwork = { has_spynetwork_flag = sh146_vacancy has_spynetwork_flag = sh222_fleet } }
+                spynetwork = {
+                    remove_spynetwork_flag = sh222_terms
+                    remove_spynetwork_flag = sh146_vacancy
+                    remove_spynetwork_flag = sh222_human
+                }
+                spynetwork.target = { log = "SIHAI282 SWITCH fleet \\[Root.Owner.GetName] / \\[This.GetName]" }
+            }
         }
         if = {
             limit = {
@@ -670,6 +709,15 @@ sh146_receipt = {
             }
             spynetwork = { set_timed_spynetwork_flag = { flag = sh222_terms days = 1080 } }
             spynetwork.target = { log = "SIHAI222 HIRE terms \\[Root.Owner.GetName] / \\[This.GetName]" }
+            if = {
+                limit = { spynetwork = { has_spynetwork_flag = sh146_vacancy has_spynetwork_flag = sh222_terms } }
+                spynetwork = {
+                    remove_spynetwork_flag = sh222_fleet
+                    remove_spynetwork_flag = sh146_vacancy
+                    remove_spynetwork_flag = sh222_human
+                }
+                spynetwork.target = { log = "SIHAI282 SWITCH terms \\[Root.Owner.GetName] / \\[This.GetName]" }
+            }
         }
         if = {
             limit = { spynetwork = { OR = { has_spynetwork_flag = sh222_fleet has_spynetwork_flag = sh222_terms } } }

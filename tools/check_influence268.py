@@ -14,7 +14,8 @@ import sys
 sys.path.insert(0,str(Path(__file__).resolve().parent))
 from check_engine_scopes import named, statements
 from prepare_dpe46 import need, compact, block as parsed_block
-from check_envelope274 import affordability
+from check_envelope274 import affordability, units_formula
+from prepare_influence268 import HIRE_MARKER, HIRE_BANDS
 from prepare_influence268 import BONUS, BUDGET, FLOOR, MARKER, STOCK, prepare, revised, adjustment
 
 
@@ -44,6 +45,9 @@ def replay(game,mod,before=None,*,weight_only=False):
         for segment,kind in [(BONUS,'budget')]+[(adjustment(n),'min'+str(n+20)) for n in range(1,6)]:
             note=' OR = { log = "SIHAI268 READ '+kind+' [This.Owner.GetName] / [This.Target.GetName]" always = yes }'
             data=data.replace(segment.replace(MARKER,MARKER+note).encode(),segment.encode(),1)
+        for segment,kind in HIRE_BANDS:
+            note=' OR = { log = "SIHAI282 FUND '+kind+' [This.Owner.GetName] / [This.Target.GetName]" always = yes }'
+            data=data.replace(segment.replace(HIRE_MARKER,HIRE_MARKER+note).encode(),segment.encode(),1)
         need(data==revised(game) and data.replace(BONUS.encode(),b'',1).replace(FLOOR.encode(),b'',1)==old.read_bytes(),
              'Changes outside the priority and the requested minimum')
     for key,payload in [('mod/last/'+STOCK.upper(),b''),
@@ -61,10 +65,11 @@ def replay(game,mod,before=None,*,weight_only=False):
     need(named(named(decisions,'potential'),'always')=='yes','Review competing decisions budget')
     competition=sum(Fraction(named(named(original[key],'weight'),'weight'))
                     for key in ('influence_expenditure_decisions','influence_expenditure_stations'))
-    gates={k:v for file in ('sihai_covert78','sihai_funding','sihai_inquiry90')
+    gates={k:v for file in ('sihai_covert78','sihai_funding','sihai_inquiry90','sihai_partner79','sihai_network')
            for k,v,_ in statements(mod/'common/scripted_triggers',file+'.txt')}
 
     can_pay = affordability(mod)
+    price,_ = units_formula(mod)
 
     def run(stock=251,level=20,power=10,topic='f',fresh='',*,extra=(),omit=(),
             second=None,net=None,energy=400,rate=4,income=4,tradition=False,cost=0,upkeep=0,
@@ -75,17 +80,19 @@ def replay(game,mod,before=None,*,weight_only=False):
         flags.difference_update(omit)
         def network(peer,**overrides):
             return dict(dict(peer=peer,owner=True,leader=True,posted=True,level=level,
-                             power=power,bid=True,nominated=True,busy=False,primitive=False),**overrides)
+                             power=power,bid=True,nominated=True,busy=False,primitive=False,
+                             marks=(),assets=0,limit=50,wild=False),**overrides)
         networks=[network('B',**(net or {}))]
         if second is not None:
             other=dict(level=80,power=99,bid=False,nominated=False)
             other.update(second)
             networks.append(network('C',**other))
         baseline={'sh_028_active','has_nemesis','sh_mode30_civil','sh_active','has_communications',
-                  'has_rival','sh78_focus','sh130_same','sh_runtime40_ready'}
+                  'has_rival','sh78_focus','sh130_same','sh_runtime40_ready','is_playable'}
         absent={'is_at_war','is_neighbor_of','has_overlord','is_in_federation_with','has_defensive_pact',
                 'sh_no_reentry','sh_mode30_inputs','sh_d35_hold','sh_joint_alert','sh_deficit',
-                'sh_mode30_alarm','sh_runway_short','is_running_espionage_operation','sh_player28'}
+                'sh_mode30_alarm','sh_runway_short','is_running_espionage_operation','sh_player28',
+                'is_galactic_emperor','is_homicidal','has_ascension_perk'}
         need(set(facts)<=baseline|absent,'Unused fixture')
         def block(body,scope='country',n=None):
             return all(test(row,scope,n) for row in body)
@@ -95,6 +102,9 @@ def replay(game,mod,before=None,*,weight_only=False):
                 return k=='always' and v=='yes'
             if k=='check_variable_arithmetic':
                 need(scope=='country','Foreign cost check')
+                if named(v,'which')=='value:sh_operation_units|MODIFIER|operations_cost_mult|UNITS|45|':
+                    need(len(v)==2 and v[1].operator=='=' and v[1][0]=='value','Bad hire band')
+                    return price(cost,45)==int(v[1][1])
                 return can_pay(v,stock,rate,cost,upkeep)
             if k=='check_modifier_value':
                 value=next(r for r in v if r[0]=='value')
@@ -127,8 +137,16 @@ def replay(game,mod,before=None,*,weight_only=False):
                 return n['owner'] and v in ('root','$SELF$')
             if k=='is_primitive':
                 return n['primitive']==(v=='yes')
+            if k=='is_wilderness_empire':
+                need(scope=='target','Only the actual target can be wilderness')
+                return n['wild']==(v=='yes')
+            if k in ('is_spynetwork_max_level','num_espionage_assets'):
+                need(scope=='network','Wrong vacancy scope')
+                return n['limit']<int(v) if k=='is_spynetwork_max_level' else n['assets']==int(v)
             if k=='has_spynetwork_flag':
                 need(scope=='network','Wrong network flag scope')
+                if v in ('sh146_vacancy','sh222_human','sh222_fleet','sh222_terms'):
+                    return v in n['marks']
                 return n[{'sh86_bid_probe':'bid','sh78_nominated':'nominated'}[v]]
             if k=='has_country_flag':
                 need(scope=='country','Wrong question scope')

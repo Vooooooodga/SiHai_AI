@@ -4510,6 +4510,14 @@ def check(game, docs):
     forecast = r"check_variable_arithmetic\s*=\s*\{\s*which = value:sh_net46\|GOOD\|\$GOOD\$\|\s+multiply = \$MONTHS\$\s+add = value:sh_stock46\|GOOD\|\$GOOD\$\|\s+value <= 0\s*\}"
     expect(len(re.findall(forecast, source)) == 1 and 'add/subtract/multiply/divide/modulo' in read(docs/'triggers.log'), 'Review monthly depletion arithmetic')
     commands = re.sub(forecast, 'check_variable_arithmetic = { }', source)
+    # Check the live 100-mineral quote and the retained trade balance as a pair.
+    ore = (r'check_variable_arithmetic\s*=\s*\{\s*which = value:sh_stock46\|GOOD\|trade\|\s+'
+           r'subtract = value:sh282_ore_cost\s+value >= 250\s*\}')
+    commands, hits = re.subn(ore, 'check_variable_arithmetic = { }', commands)
+    expect(hits == 1 and re.search(ore, read(local/'scripted_triggers'/'sihai_market.txt'))
+           and 'trigger = market_resource_price parameters = { resource = minerals amount = 100 trade_type = market_buy } mode = add'
+               in ' '.join(read(local/'script_values'/'sihai_forecast.txt').split())
+           and 'market_resource_price' in known, 'Review trade balance after buying 100 minerals')
     # Scope the price and cash-flow comparisons to the inquiry margin only.
     for rule in (r'which = value:sh_stock46\|GOOD\|influence\|\s+subtract = 180\s+value > value:sh_operation_units\|MODIFIER\|operations_cost_mult\|UNITS\|20\|',
                  r'which = value:sh_net46\|GOOD\|influence\|\s+multiply = \$MONTHS\$\s+value >= value:sh_operation_units\|MODIFIER\|operations_cost_mult\|UNITS\|20\|'):

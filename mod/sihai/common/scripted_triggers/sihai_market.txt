@@ -57,6 +57,21 @@ sh_market65_priority = {
     }
 }
 
+# Match the smallest peacetime need lot and the trade left after payment.
+# A quote can displace an inquiry only while that lot is actually affordable.
+# The ordinary market still decides lot size, price and whether to settle.
+sh282_payable_ore = {
+    has_resource = { type = trade amount > 260 }
+    can_buy_on_market = minerals
+    market_resource_price = { resource = minerals amount = 100 trade_type = market_buy value > 0 }
+    market_resource_price = { resource = minerals amount = 100 trade_type = market_buy value < 160 }
+    check_variable_arithmetic = {
+        which = value:sh_stock46|GOOD|trade|
+        subtract = value:sh282_ore_cost
+        value >= 250
+    }
+}
+
 # Domestic quote for 100 minerals including fees. Never infer that an order was filled.
 sh_spot_terms = {
     sh_speaker = yes
@@ -74,10 +89,7 @@ sh_spot_terms = {
     }
     has_resource = { type = minerals amount > 250 }
     resource_income_compare = { resource = minerals value > -35 }
-    has_resource = { type = trade amount > 260 }
-    can_buy_on_market = minerals
-    market_resource_price = { resource = minerals amount = 100 trade_type = market_buy value > 0 }
-    market_resource_price = { resource = minerals amount = 100 trade_type = market_buy value < 160 }
+    sh282_payable_ore = yes
     OR = {
         is_difficulty < 5
         AND = {
@@ -104,10 +116,7 @@ sh_inquiry28_liquid = {
     is_at_war = no
     sh_special_danger = no
     is_difficulty > 2
-    can_buy_on_market = minerals
-    has_resource = { type = trade amount > 260 }
-    market_resource_price = { resource = minerals amount = 100 trade_type = market_buy value > 0 }
-    market_resource_price = { resource = minerals amount = 100 trade_type = market_buy value < 160 }
+    sh282_payable_ore = yes
     NOR = {
         has_country_flag = sh_quote_case
         has_country_flag = sh_market_review

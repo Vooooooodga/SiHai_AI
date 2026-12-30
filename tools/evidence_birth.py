@@ -68,8 +68,21 @@ def _timeline(game):
     return out
 
 
+def _setbacks(rows):
+    labels={'debit':'执行原扣减','held':'保护后回读 1','low':'原进度不超过 1，未扣减',
+            'mismatch':'保护后未读到 1','fail':'进入原有失败处理'}
+    seen=Counter()
+    for _,msg in rows:
+        match=re.fullmatch(r'SIHAI282 PROGRESS (fircon\.2625|fircon\.2630|primitivesexpanded\.224|upstream) '
+                           r'(debit|held|low|mismatch|fail) (?:country=.+|no_owner)',msg)
+        if match and (match[1]=='upstream')==(match[2]=='fail'):
+            seen[match[1],match[2]]+=1
+    return [f'前太空科技进度　{key}　{labels[kind]} {n} 次。' for (key,kind),n in sorted(seen.items())]
+
+
 def report(rows, game=None):
     out = _timeline(game) if game is not None else []
+    out.extend(_setbacks(rows))
     groups = defaultdict(dict)
     bad = set()
     for day, msg in rows:

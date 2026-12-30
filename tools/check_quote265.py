@@ -22,7 +22,7 @@ class Buyer:
         self.triggers = {k:v for f in ('sihai','sihai_market','sihai_source')
                          for k,v,_ in statements(mod/'common/scripted_triggers', f+'.txt')
                          if k in ('sh_can_ask','sh_ask29_inbox','sh_wait_possible','sh_need',
-                                  'sh_deficit','sh_spot_first','sh_spot_terms','sh_inquiry28_liquid')}
+                                  'sh_deficit','sh282_payable_ore','sh_spot_first','sh_spot_terms','sh_inquiry28_liquid')}
         self.events = {named(v,'id'):v for k,v,_ in statements(mod/'events','sihai.txt')
                        if k=='country_event'}
         self.monthly = monthly
@@ -44,7 +44,7 @@ class Buyer:
                           is_hostile=False,has_rival=False,has_communications=True,
                           sh_valid_referrer=True,sh_valid_pick=True)
         self.variables,self.orders,self.rolls = {},0,0
-        self.price,self.direct,self.missing = 100,False,False
+        self.price,self.trade,self.direct,self.missing = 100,515,False,False
 
     def test(self, s):
         k,v,loc = s
@@ -58,13 +58,17 @@ class Buyer:
         if k=='is_variable_set': return v in self.variables
         if k=='is_difficulty': return COMPARE[s.operator](self.level,int(v))
         if k=='can_buy_on_market': return v=='minerals'
+        if k=='check_variable_arithmetic':
+            need(named(v,'which')=='value:sh_stock46|GOOD|trade|' and
+                 named(v,'subtract')=='value:sh282_ore_cost','Unmodelled quote comparison')
+            return COMPARE[v[-1].operator](self.trade-self.price,int(named(v,'value')))
         if k=='has_intel':
             need(named(v,'who')=='root' and named(v,'intel')=='resource_production','unexpected intel')
             return self.direct
         if k in ('has_resource','check_variable','resource_income_compare','has_monthly_income','market_resource_price'):
             field,op = v[0][1],v[-1]
             if k=='check_variable': current = self.variables[field]
-            elif k=='has_resource': current = {'minerals':self.stock,'trade':300,'energy':0}[field]
+            elif k=='has_resource': current = {'minerals':self.stock,'trade':self.trade,'energy':0}[field]
             elif k=='market_resource_price': current = self.price
             else: current = {'minerals':self.net,'trade':10,'energy':0}[field]
             return COMPARE[op.operator](current,int(op[1]))

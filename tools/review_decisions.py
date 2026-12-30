@@ -11,6 +11,7 @@ if __name__ == '__main__' and sys.flags.isolated:
 from check_collection_log79 import EFFECT
 import evidence_diplomacy
 import evidence_inquiry
+import evidence_repeats283
 import evidence_muster
 import evidence_personality
 import evidence_coverage
@@ -578,6 +579,7 @@ def main():
                              ('主状态',stability(rows)), ('计划',plans(rows,withdrawals)),
                              ('外交与记忆',evidence_diplomacy.report(rows)+invitations(rows)),
                              ('调查与派遣',evidence_inquiry.report(rows, days)),
+                             ('同向调查复查',evidence_repeats283.report(rows)),
                              ('接壤后的情报',evidence_borders.report(rows)),
                               ('邻国军情的取得与应对',evidence_alert240.report(rows)),
                              ('邻近开发经验',evidence_frontier231.report(rows)),

@@ -607,7 +607,7 @@ def paid_recruitment(entries):
         need(text.count('sh146_hire')==len(names) and text.replace('sh146_hire',policy)==original,
              'Review unchanged recruitment target values')
         entries[path]=text.encode()
-    entries[ADAPTER+POLICIES+'/sihai_gather106.txt']+=b"""
+    recruitment = """
 sh146_hire = {
     weight = {
         modifier = { is_spynetwork_max_level < 100 weight = 60 }
@@ -659,7 +659,19 @@ sh146_hire = {
     }
 }
 """
-
+    entries[ADAPTER+POLICIES+'/sihai_gather106.txt'] += recruitment.encode()
+    # The network in the budget must pass the same checks as the menu.
+    # Keep the actual operation selector at its original trigger depth.
+    start = 'has_spynetwork_flag = sh146_vacancy'
+    test = recruitment[recruitment.index(start):recruitment.index('factor = 1.5')].rstrip()
+    need(compact(block(recruitment,'weight')).endswith('modifier={'+compact(test)+'factor=1.5}}'),
+         'Review paid recruitment eligibility')
+    entries[ADAPTER+'common/scripted_triggers/sihai_inquiry90.txt'] += ("""
+sh282_hire_network = {
+    owner = { is_same_value = root }
+    """+test.replace('\n        ','\n')+"""
+}
+""").encode()
 
 
 def public_crisis_priority(entries, order):

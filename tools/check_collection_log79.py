@@ -8,7 +8,15 @@ import re
 
 # A trigger is never evidence of a completed effect. Only accept the
 # dedicated read marker from a trigger, not a general event or receipt.
-EFFECT = re.compile(r'\[(\d+)\.(\d+)\.(\d+)\] Log (?:effect, .*?\. (?!SIHAI155 READ front_)(?!SIHAI(?:97 READ|166 (?:READ|WEIGH|BID)|197 READ|199 EXEMPT|211 BID|223 READ|(?:230|239) (?:VISIT|READ)|232 RULE|(?:257|262|268) READ) )|'
+EFFECT = re.compile(r'\[(\d+)\.(\d+)\.(\d+)\] Log (?:effect, .*?\. (?!SIHAI155 READ front_)(?!SIHAI(?:97 READ|166 (?:READ|WEIGH|BID)|197 READ|199 EXEMPT|211 BID|223 READ|(?:230|239) (?:VISIT|READ)|232 RULE|(?:257|262|268) READ|282 (?:CHECK|FUND|PROGRESS|REPORT)|283 REPEAT) )|'
+                    r'effect, file: events/sihai_covert78\.txt line: \d+\. (?=SIHAI283 REPEAT )|'
+                    r'effect, file: events/!nemesis_operations_diplo_events\.txt line: \d+\. (?=SIHAI282 REPORT )|'
+                    r'effect, file: events/first_contact_dlc_events\.txt line: \d+\. (?=SIHAI282 PROGRESS fircon\.26(?:25|30) )|'
+                    r'effect, file: events/diplo_primitive_events\.txt line: \d+\. (?=SIHAI282 PROGRESS primitivesexpanded\.224 )|'
+                    r'effect, file: common/situations/03_AI_empire_situations\.txt line: \d+\. (?=SIHAI282 PROGRESS upstream fail )|'
+                    r'trigger, file: common/ai_espionage/operations/sihai_gather106\.txt line: \d+\. (?=SIHAI282 (?:CHECK (?:shared|special)_(?:entry|live)|FUND policy) )|'
+                    r'trigger, file: common/ai_espionage/operations/sihai_covert78\.txt line: \d+\. (?=SIHAI282 CHECK dedicated_(?:entry|live) )|'
+                    r'trigger, file: common/ai_budget/04_influence_budget\.txt line: \d+\. (?=SIHAI282 FUND min(?:4[5-9]|5[0-7]) )|'
                     r'trigger, file: common/ai_espionage/operations/sihai_gather106\.txt line: \d+\. (?=SIHAI257 READ (?:shared|special) )|'
                     r'trigger, file: common/ai_espionage/operations/sihai_covert78\.txt line: \d+\. (?=SIHAI257 READ dedicated )|'
                     r'trigger, file: common/ai_espionage/spynetworks/00_base_strategies\.txt line: \d+\. (?=SIHAI268 READ net_(?:default|agro|corp|diplo|crisis)_empire )|'
@@ -825,7 +833,7 @@ def last_campaign(game, version, edition=None):
         if MASTER.match(message) or message.startswith(('SIHAI117 ', 'SIHAI118 ', 'SIHAI119 ','SIHAI120 ','SIHAI121 ','SIHAI122 ', 'SIHAI158 ', 'SIHAI85 COVERT candidate ', 'SIHAI92 CREATE ',
                                'SIHAI123 ', 'SIHAI124 ', 'SIHAI128 ', 'SIHAI129 ', 'SIHAI ACCOUNT ', 'SIHAI CONTAINMENT ', 'SIHAI101 VERIFY ', 'SIHAI79 PARTNER ', 'SIHAI78 COVERT nominated')):
             intent_records.append((date,message))
-        elif message.startswith(EVIDENCE_PREFIXES+('SIHAI268 READ ', 'SIHAI257 OPEN ', 'SIHAI257 READ ', 'SIHAI146 ', 'SIHAI145 ', 'SIHAI144 ', 'SIHAI130 ', 'SIHAI BORDER130 ', 'SIHAI89 MUSTER ', 'SIHAI98 MUSTER ',
+        elif message.startswith(EVIDENCE_PREFIXES+('SIHAI282 CHECK ', 'SIHAI282 OPEN ', 'SIHAI282 FUND ', 'SIHAI282 SWITCH ', 'SIHAI282 PROGRESS ', 'SIHAI282 REPORT ', 'SIHAI268 READ ', 'SIHAI257 OPEN ', 'SIHAI257 READ ', 'SIHAI146 ', 'SIHAI145 ', 'SIHAI144 ', 'SIHAI130 ', 'SIHAI BORDER130 ', 'SIHAI89 MUSTER ', 'SIHAI98 MUSTER ',
                                  'SIHAI MUSTER ', 'SIHAI PRIORITY ', 'SIHAI FRONT entered ', 'SIHAI ROUTE human ',
                                  'SIHAI MINERALS human ', 'SIHAI SUPPLY human ', 'SIHAI APPEAL explanation ',
                                  'SIHAI DISPATCH player ', 'SIHAI AID player ')):
@@ -1170,6 +1178,10 @@ def report(user):
 
 
 if __name__=='__main__':
+    # Isolated Python omits this directory, including the sibling evidence modules.
+    import sys
+    if sys.flags.isolated:
+        sys.path.insert(0, str(Path(__file__).resolve().parent))
     ap=ArgumentParser(description=__doc__)
     mode=ap.add_mutually_exclusive_group(required=True)
     mode.add_argument('isolated_user',type=Path,nargs='?')

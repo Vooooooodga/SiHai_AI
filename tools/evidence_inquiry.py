@@ -3,6 +3,11 @@ from collections import Counter, defaultdict
 from pathlib import Path
 import re
 
+if __package__:
+    from .evidence_coverage import _pair
+else:
+    from evidence_coverage import _pair
+
 
 # Conditions are replayed at creation only, while THIS is the actual
 # network. They cannot explain the engine's earlier choice or its cost.
@@ -187,6 +192,35 @@ def _bids(pair, data, created, last, issues, days, mode='operation'):
     return '，'.join(f'{k} {v} 次' for k,v in results.items())
 
 
+def _menu_progress(data, start, end, created, reads, issues):
+    """Only compare stages for the same directed pair, menu and game day."""
+    def inside(t):
+        return start<t and t[0]<end and (not created or t<created[0])
+    opened=[t for t,k in data['SIHAI282 OPEN'] if k=='ordinary' and t[0]==start[0]]
+    if not opened:  # Older logs have no pre-gate observation.
+        return ''
+    if len(opened)!=1 or not inside(opened[0]):
+        issues['菜单检查窗口有歧义']+=1
+        return ''
+    visits=defaultdict(set)
+    for t,k in data['SIHAI282 CHECK']:
+        if opened[0]<t and inside(t):
+            visits[k].add(t[0])
+    detail=[]
+    for menu,label in (('shared','通用'),('special','特殊'),('dedicated','专用')):
+        entry,live=visits[menu+'_entry'],visits[menu+'_live']
+        passed={day for k,day in reads if k==menu}
+        if not (passed<=live<=entry):
+            detail.append(label+'菜单记录不全')
+            continue
+        if entry:
+            # Only count a day as blocked if no evaluation in this menu
+            # reached the next gate that day. Duplicated previews are common.
+            detail.append(f'{label}菜单入口 {len(entry)} 天（未见通过 sh78_live {len(entry-live)} 天、'
+                          f'未见通过 sh78_probe {len(live-passed)} 天）')
+    return ('，'.join(detail) if detail else '未见同向提名的三个菜单入口求值')+'，'
+
+
 def _inquiry_handoff(data, last, issues, days):
     """Read the qualified modifier only in the stamped pair and offer lifetime."""
     bids = [t for t,k in data['SIHAI117 BID'] if k=='operation']
@@ -232,6 +266,7 @@ def _inquiry_handoff(data, last, issues, days):
                      if (n:=sum(kind==k for kind,_ in routes)))
         if count['special']:
             note=f"特殊菜单 {count['special']} 天，"+note
+        note+=_menu_progress(data,start,end,created,reads,issues)
         targets={(k[4:],t[0]) for t,k in data['SIHAI268 READ'] if k.startswith('net_')
                  and start<t and t[0]<end and (not created or t<min(created))}
         if targets:
@@ -484,6 +519,32 @@ def _gather_changes(rows, groups):
                 changes[key+'_gain'] += not x and y
                 changes[key+'_loss'] += x and not y
     return changes,issues
+
+
+def _reports(rows):
+    """Keep the option result distinct from a finished operation or an intel gain."""
+    categories={'government':'政体','diplomacy':'外交','military':'军事','economy':'经济',
+                'technology':'科技','intel':'通用情报'}
+    chosen=defaultdict(list)
+    ended=Counter()
+    for day,msg in rows:
+        if msg.startswith('SIHAI122 OP finished_probe '):
+            if pair:=_pair(msg.split(' ',3)[3]):
+                ended[day,pair]+=1
+        elif result:=re.fullmatch(r'SIHAI282 REPORT ((?:government|diplomacy|military|economy|technology)_[123]|intel_(?:5|10|15)) (.+)',msg):
+            if pair:=_pair(result[2]):
+                chosen[day,pair].append(result[1])
+    if not chosen:
+        return
+    grouped=Counter(values[0] for key,values in chosen.items() if len(values)==1 and ended[key]==1)
+    ignored=sum(map(len,chosen.values()))-sum(grouped.values())
+    fields=[]
+    for key,n in sorted(grouped.items()):
+        area,tier=key.split('_')
+        fields.append(categories[area]+(' +' if area=='intel' else ' ')+tier+' ×'+str(n))
+    yield ('调查发放选项与结案按同日同向唯一配对 '+str(sum(grouped.values()))+' 次，'
+           +('、'.join(fields)+'。' if fields else '')+'无法唯一配对 '+str(ignored)
+           +' 条。选项执行后仍需独立核对情报是否有效。')
 
 
 def _gather_summary(rows, groups):
@@ -1035,7 +1096,18 @@ def _border_and_sources(rows):
               'relevant':'专长与未解问题相符', 'gather':'后续为调查', 'other':'后续为其他行动'}
     referrals = {'offered_fleet':'连续缺军情转介招募', 'offered_treaties':'连续缺协定转介招募'}
     traces = defaultdict(Counter)
+    reads = set()
     for day, message in rows:
+        if hit := re.fullmatch(r'SIHAI282 FUND (min(?:4[5-9]|5[0-7])|policy) (.+?) / (.+)',message):
+            kind,actor,target = hit.groups()
+            if _pair(actor+' / '+target)==(actor,target):
+                reads.add((actor,target,day,kind))
+            continue
+        if hit := re.fullmatch(r'SIHAI282 SWITCH (fleet|terms) (.+?) / (.+)',message):
+            kind, actor, target = hit.groups()
+            if _pair(actor+' / '+target)==(actor,target):
+                traces[actor,target]['转介改查'+('舰力' if kind=='fleet' else '协定')] += 1
+            continue
         if not message.startswith(('SIHAI222 ', 'SIHAI223 ', 'SIHAI262 SOURCE ')):
             continue
         border = re.fullmatch(r'SIHAI22[23] BORDER (\w+) country=(.+?) target=(.+)', message)
@@ -1050,10 +1122,15 @@ def _border_and_sources(rows):
                 for n in (actor, target))):
             continue
         traces[actor,target][label] += 1
+    for actor,target,_,kind in sorted(reads):
+        label = '读到招募加权' if kind=='policy' else '读到招募预算下限'+kind[3:]
+        traces[actor,target][label] += 1
     if not traces:
         return []
     out = ['边境核查和招募按方向、显示国名分列。暂缓只涉及新的自愿通行承诺。'
            '同次调查可缺两项情报。已启动不代表招到线人，也不能证明加权决定了选择。']
+    if reads:
+        out.append('招募预算下限与行动加权按同向同日同项去重。预算下限是申请额，不能证明已拨款或付款。')
     if any(name in counts for counts in traces.values() for name in referrals.values()):
         out.append('转介按缺报议题计数，同一网络可有两项。未将转介计为启动、付款或获取情报。')
     if any(msg.startswith('SIHAI223 HIRE ') for _, msg in rows):
@@ -1073,7 +1150,7 @@ def report(rows, bid_days=None) -> list[str]:
     blocked, gaps = Counter(), Counter()
     levels = {'target':'无目标','leader':'有目标但无领袖','level':'有领袖但等级不足 10',
               'power':'等级够但可用谍报能力不足 10','changed':'复核时条件已变化'}
-    tags = {'SIHAI122 OP', 'SIHAI268 READ', 'SIHAI257 READ', 'SIHAI257 OPEN', 'SIHAI117 BID', 'SIHAI117 REVIEW', 'SIHAI117 RESULT', 'SIHAI92 CREATE', 'SIHAI92 GAP', 'SIHAI120 PROBE',
+    tags = {'SIHAI122 OP', 'SIHAI282 OPEN', 'SIHAI282 CHECK', 'SIHAI268 READ', 'SIHAI257 READ', 'SIHAI257 OPEN', 'SIHAI117 BID', 'SIHAI117 REVIEW', 'SIHAI117 RESULT', 'SIHAI92 CREATE', 'SIHAI92 GAP', 'SIHAI120 PROBE',
             'SIHAI158 POST','SIHAI158 POSTCHECK','SIHAI158 NETWORK','SIHAI218 VERIFY',
             'SIHAI130 TERMS', 'SIHAI103 START', 'SIHAI103 TERMS', 'SIHAI211 BID', 'SIHAI211 TERMS', 'SIHAI211 EXCLUDE', 'SIHAI280 DEBT',
             'SIHAI146 ASSET', 'SIHAI146 TRY', 'SIHAI146 VERIFIED', 'SIHAI146 END'}
@@ -1146,6 +1223,7 @@ def report(rows, bid_days=None) -> list[str]:
         output.append(f"谍报筛选中无己方网络 {blocked['no_network']} 次，有网络但未就绪 {unavailable} 次。"
                       + ('，'.join(detail)+'。' if detail else '')+'按检查次数统计，同一次只记首个不满足的条件。')
     output.extend(_gather_summary(rows, groups))
+    output.extend(_reports(rows))
     for pair,data in groups.items():
         title = ' → '.join(pair)+'　'
         bids = _bids(pair,data,created,last,issues,days)

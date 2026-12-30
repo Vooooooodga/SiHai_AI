@@ -66,6 +66,10 @@ def replay(mod):
             return v.replace('@prev.target','@from')
         def test(row,scope):
             k,v,_=row
+            # The lexer removes quoted log payloads. Only the observer's
+            # unconditional pair can be ignored by the decision simulator.
+            if k=='OR' and [t[0] for t in v]==['log','always'] and v[1][1]=='yes':
+                return True
             if k in ('OR','NOR','NOT','AND'):
                 hits=(test(item,scope) for item in v)
                 return all(hits) if k=='AND' else any(hits)==(k=='OR')

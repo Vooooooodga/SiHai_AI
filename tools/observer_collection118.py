@@ -80,6 +80,8 @@ def prepare(game, source, dest):
     trace_quantity_targets(dest/mod)
     trace_transfers(dest/mod)
     trace_transitions(dest/mod)
+    trace_progress(dest/mod)
+    trace_reports(dest/mod)
     age = dest/mod/'common/scripted_effects/pre_ftl_scripted_effects.txt'
     age.write_text(trace_machine_age(game, age.read_text(encoding='utf-8')), encoding='utf-8')
     trace_solarpunk(dest/mod)
@@ -91,8 +93,88 @@ def prepare(game, source, dest):
     from observe_personality162 import instrument as observe_personality
     observe_defence(dest/mod)
     observe_personality(dest/mod)
+    from observe_repeats283 import instrument as observe_repeats
+    observe_repeats(dest/mod)
     (dest/'dlc_load.json').write_text('{"disabled_dlcs":[],"enabled_mods":["mod/sihai_collection_462.mod"]}\n',encoding='utf-8')
     print('Observer setup only. Check actual roster on start. No event outcome forced.')
+
+def trace_reports(mod):
+    """Record only the executed reward option. Preserve its random draw and effects."""
+    import re
+    from prepare_eed80 import event_spans
+    from prepare_owners80 import spans
+    path=mod/'events/!nemesis_operations_diplo_events.txt'
+    data=path.read_bytes()
+    source=data.decode('utf-8')
+    (event,)= [source[i:j] for key,kind,i,j in event_spans(source)
+               if key=='operation.7000' and kind=='espionage_operation_event']
+    body=event[event.index('{')+1:-1]
+    changed=body
+    wanted={f'{k}_{n}' for k in ('government','diplomacy','economy','technology','military')
+            for n in (1,2,3)} | {'intel_5','intel_10','intel_15'}
+    inserted=[]
+    for name,i,j in spans(body):
+        if name!='option':
+            continue
+        option=body[i:j]
+        (area,tier),=re.findall(r'has_espionage_operation_flag\s*=\s*intel_report_(\w+?)_(\d+)\b',
+                                 masked(option))
+        category={'gov':'government','dip':'diplomacy','eco':'economy','tec':'technology',
+                  'mil':'military','intel':'intel'}[area]
+        label=category+'_'+tier
+        pay=('add_intel={amount='+tier+'who=from}' if area=='intel' else
+             'add_intel_report={category='+category+'level='+tier+'days=360who=from}')
+        need(label in wanted and compact(block(option,'owner'))=='owner={'+pay+'}'
+             and changed.count(option)==1, 'Review gather reward '+label)
+        wanted.remove(label)
+        marker=(' hidden_effect = { if = { limit = { exists = owner exists = from owner = { is_ai = yes } } '
+                'log = "SIHAI282 REPORT '+label+' [Owner.GetName] / [From.GetName]" } } ')
+        changed=changed.replace(option,option[:-1]+marker+'}',1)
+        inserted.append(marker)
+    restored=changed
+    for marker in inserted:
+        restored=restored.replace(marker,'')
+    need(not wanted and restored==body and source.count(body)==1,'Review gather option coverage')
+    path.write_bytes(source.replace(body,changed,1).encode('utf-8'))
+
+
+def trace_progress(mod):
+    """Distinguish a handled setback from the upstream failure and restart."""
+    from prepare_progress282 import TARGETS, guard
+    def mark(label):
+        return ('if = { limit = { exists = owner } log = "SIHAI282 PROGRESS '+label+
+                ' country=[Owner.GetName]" } else = { log = "SIHAI282 PROGRESS '+label+' no_owner" }')
+
+    def write(rel, patches):
+        path = mod/rel
+        source = data = path.read_bytes()
+        undo = []
+        for before,after in patches:
+            need(data.count(before.encode())==1, 'Review pre-FTL probe '+rel)
+            data = data.replace(before.encode(),after.encode())
+            undo.append((after,before))
+        restored = data
+        for after,before in undo:
+            need(restored.count(after.encode())==1, 'Overlapping pre-FTL probe')
+            restored = restored.replace(after.encode(),before.encode())
+        need(source==restored, 'Unexpected pre-FTL observer change')
+        path.write_bytes(data)
+
+    for rel, events in TARGETS.items():
+        patches=[]
+        for label,loss in events.items():
+            original=guard(loss)
+            debit=f'add_situation_progress = -{loss}'
+            capped='set_situation_progress = 1'
+            measured = original.replace(debit,debit+' '+mark(label+' debit'))
+            measured = measured.replace(capped,capped+' if = { limit = { situation_progress = 1 } '
+                                        +mark(label+' held')+' } else = { '+mark(label+' mismatch')+' }')
+            measured += ' else = { '+mark(label+' low')+' }'
+            patches.append((original,measured))
+        write(rel,patches)
+    line='log_error = "pre_ftl_tech_progress_situation situation failed, this is not meant to happen"'
+    write('common/situations/03_AI_empire_situations.txt',[(line,mark('upstream fail')+' '+line)])
+
 
 def trace_machine_age(game, source):
     """Observe the non-gestalt draw itself. Identical snapshots do not prove failure."""
@@ -1090,6 +1172,24 @@ def trace_inquiry_targets(mod):
         file.write_bytes(raw)
 
 
+def inquiry_menu_witnesses(kind, before, after):
+    """Trace progress through the existing tests, with no second eligibility pass."""
+    pair = '[This.Owner.GetName] / [This.Target.GetName]'
+    def mark(stage):
+        return ('OR = { AND = { has_spynetwork_flag = sh78_nominated '
+                'has_spynetwork_flag = sh86_bid_probe exists = owner exists = target '
+                'owner = { has_country_flag = sh86_peer@prev.target } '
+                f'log = "SIHAI282 CHECK {kind}_{stage} {pair}" }} always = yes }} ')
+    entry, live = mark('entry'), mark('live')
+    read = 'OR = { log = "SIHAI257 READ '+kind+' '+pair+'" always = yes } '
+    # The dedicated policy checks sh78_live first. In every menu the bid and
+    # live tests both precede the probe, so keep their original order.
+    traced = entry + before.replace('sh78_probe = yes',live+'sh78_probe = yes')+' '+read+after
+    need(traced.replace(entry,'').replace(live,'').replace(read,'')==before+' '+after,
+         'Unexpected change to gather eligibility '+kind)
+    return traced
+
+
 def trace_pending_inquiries(mod):
     """Check the original pair during its bid, never keep a network alive."""
     events=mod/'events'
@@ -1182,6 +1282,7 @@ def trace_pending_inquiries(mod):
     if dual:
         # This stamp makes zero reads distinguishable from older trials.
         stamps.append('log = "SIHAI257 OPEN ordinary [Root.GetName] / [Prev.Target.GetName]"')
+        stamps.append('log = "SIHAI282 OPEN ordinary [Root.GetName] / [Prev.Target.GetName]"')
         # Resolve the first failing cost at the existing three checkpoints.
         # These are tests of terms, not proof of a grant or a purchase.
         # Reuse the country's actual proposal checks. A base-price probe
@@ -1223,13 +1324,13 @@ def trace_pending_inquiries(mod):
             policy = mod/'common/ai_espionage/operations'/(name+'.txt')
             raw = policy.read_text()
             site = 'modifier = { '+before+' '+after+' }'
-            note = 'OR = { log = "SIHAI257 READ '+kind+' [This.Owner.GetName] / [This.Target.GetName]" always = yes } '
-            amended = raw.replace(site,site.replace(after,note+after))
-            need(policy.stat().st_nlink==1 and raw.count(site)==1 and amended.replace(note,'')==raw,
+            traced = inquiry_menu_witnesses(kind,before,after)
+            amended = raw.replace(site,'modifier = { '+traced+' }')
+            need(policy.stat().st_nlink==1 and raw.count(site)==1 and 'SIHAI282 CHECK '+kind+'_' not in raw,
                  'Review ordinary inquiry policy observer '+name)
             policy.write_text(amended, encoding='utf-8')
         trace_inquiry_targets(mod)
-        from prepare_influence268 import BONUS, MARKER, STOCK, adjustment
+        from prepare_influence268 import BONUS, MARKER, STOCK, adjustment, HIRE_BANDS, HIRE_MARKER
         if (mod/STOCK).is_file():
             gather=mod/'common/ai_espionage/operations/sihai_gather106.txt'
             # Both menus use the same repeat check. Scope each witness to its
@@ -1243,7 +1344,17 @@ def trace_pending_inquiries(mod):
                 note=' OR = { log = "SIHAI268 READ '+kind+' [This.Owner.GetName] / [This.Target.GetName]" always = yes }'
                 need(raw.count(section.encode())==1 and section.count(MARKER)==1,'Review '+kind+' budget')
                 raw=raw.replace(section.encode(),section.replace(MARKER,MARKER+note).encode(),1)
+            for section,kind in HIRE_BANDS:
+                note=' OR = { log = "SIHAI282 FUND '+kind+' [This.Owner.GetName] / [This.Target.GetName]" always = yes }'
+                need(raw.count(section.encode())==1 and section.count(HIRE_MARKER)==1,'Review hire floor')
+                raw=raw.replace(section.encode(),section.replace(HIRE_MARKER,HIRE_MARKER+note).encode(),1)
             file.write_bytes(raw)
+            raw=gather.read_bytes()
+            section=block(raw.decode('utf-8-sig'),'sh146_hire').encode()
+            note=b'OR = { log = "SIHAI282 FUND policy [This.Owner.GetName] / [This.Target.GetName]" always = yes } '
+            need(gather.stat().st_nlink==1 and section.count(b'factor = 1.5')==1 and note not in raw,
+                 'Review hire policy observer')
+            gather.write_bytes(raw.replace(section,section.replace(b'factor = 1.5',note+b'factor = 1.5'),1))
             for file,definition,site,kind in (
                 (gather,'sh106_gather','sh268_repeat = yes','repeat'),
                 (gather,'sh_special_probe','sh268_repeat = yes','special_repeat'),

@@ -94,6 +94,37 @@ sh90_dual_repay = {
     }
 }
 
+# The eight ordinary peace menus can propose recruiting a source after a
+# failed investigation. Only change the shared minimum when one staffed
+# network qualifies. Keep the weight and ordinary influence pool intact.
+sh282_hire_review = {
+    has_global_flag = sh_runtime40_ready
+    is_playable = yes
+    is_galactic_emperor = no
+    is_homicidal = no
+    NOT = { has_ascension_perk = ap_become_the_crisis }
+    has_monthly_income = { resource = influence value > 0 }
+    NOR = {
+        has_country_flag = sh78_window
+        has_country_flag = sh79_partner
+        has_country_flag = sh130_pending
+        has_country_flag = sh166_alert
+        has_country_flag = sh_defend
+        has_country_flag = sh_hit_unknown
+        has_country_flag = sh_gathering
+        sh_joint_alert = yes
+    }
+    sh78_funded = yes
+    sh_d35_hold = no
+    sh_mode30_inputs = no
+    NOT = {
+        count_spynetwork = {
+            count >= 2
+            limit = { owner = { is_same_value = root } exists = leader }
+        }
+    }
+}
+
 # Country scope in the existing operations budget. Only the single staffed,
 # ordinary inquiry may affect both its priority and its requested minimum.
 # The entry itself requires >250 influence and an owned level-20 network.

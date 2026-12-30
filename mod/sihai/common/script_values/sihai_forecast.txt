@@ -45,6 +45,15 @@ sh_stock46 = {
         mode = add
     }
 }
+# Current public buy price including fees. No stored estimate or seller access.
+sh282_ore_cost = {
+    base = 0
+    complex_trigger_modifier = {
+        trigger = market_resource_price
+        parameters = { resource = minerals amount = 100 trade_type = market_buy }
+        mode = add
+    }
+}
 # Estimate the owner's up-front payment or monthly upkeep in whole
 # units. Preserve base liquidity on discounts. The game charges the bill.
 sh_operation_units = {

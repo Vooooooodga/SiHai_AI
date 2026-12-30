@@ -221,7 +221,50 @@ def prepare(game, entries):
          'Review the industrial pre-FTL transition and stock observer civic pair')
     revised = changed.replace(industrial, preserved, 1)
     need(revised.replace(preserved, industrial, 1) == changed, 'Unexpected industrial edits')
+    revised = preserve_feudal_realms(game, revised)
     entries[path]=src.replace(age,revised,1).encode('utf-8')
+
+
+def preserve_feudal_realms(game, age):
+    """Leave an already valid feudal government alone across same-civic ages."""
+    source = read(game, 'common/governments/00_ai_governments.txt')
+    possible = block(block(source, 'gov_feudal_realms'), 'possible')
+    ordinary = block(age, r'^\t\tif')
+    need(compact(possible) == ('possible={is_ai=yeshas_valid_civic=civic_landed_nobility'
+                               'has_valid_civic=civic_flat_world_theory}')
+         and compact(ordinary).startswith('if={limit={is_gestalt=no}switch={trigger=has_country_flag')
+         and age.count(ordinary) == 1, 'Review pre-FTL feudal government requirements')
+    original = block(block(ordinary, 'iron_age'), 'change_government')
+    need(compact(original) == ('change_government={authority=randomcivics={'
+                               'civic=civic_landed_nobilitycivic=civic_flat_world_theory}}'),
+         'Review first feudal civic assignment')
+    revised = ordinary
+    for stage in ('late_medieval_age', 'renaissance_age', 'steam_age'):
+        branch = block(ordinary, stage)
+        draw = block(branch, 'change_government')
+        need(draw == original and revised.count(branch) == 1, 'Review government at ' + stage)
+        # A changed civic, special government or first assignment still uses the game draw.
+        # Leave the flag, buildings, situation and subsequent population effects untouched.
+        pad = '\t' * 5
+        retain = '\n'.join(pad + line for line in (
+            'if = {',
+            '\tlimit = {',
+            '\t\tis_country_type = primitive',
+            '\t\tis_ai = yes',
+            '\t\tis_gestalt = no',
+            '\t\tis_hive_empire = no',
+            '\t\tis_machine_empire = no',
+            '\t\thas_government = gov_feudal_realms',
+            '\t\thas_valid_civic = civic_landed_nobility',
+            '\t\thas_valid_civic = civic_flat_world_theory',
+            '\t}',
+            '\tlog = "SIHAI282 AGE ' + stage + r' retained country=\\[This.GetName]"',
+            '}',
+            'else = {',
+        ))
+        guarded = retain + '\n' + '\n'.join('\t' + line for line in draw.splitlines()) + '\n' + pad + '}'
+        revised = revised.replace(branch, branch.replace(draw, guarded, 1), 1)
+    return age.replace(ordinary, revised, 1)
 
 
 def council_traits(game, entries):

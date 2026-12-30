@@ -320,7 +320,20 @@ sh202_annual_alert = {
         set_timed_country_flag = { flag = sh166_alert@prev days = 385 }
     }
     log = "SIHAI166 ALERT country=\\[Root.GetName] target=\\[This.GetName]"
-    sh224_rival_station = yes
+    # The annual review can see the same evidence as a paid report.
+    # Date the warning normally, but never turn a one-day fleet bid
+    # into a 55-day station permit or bypass the spending cooldown.
+    if = {
+        limit = {
+            sh240_station_case = yes
+            sh166_alert_peer = yes
+            root = {
+                NOT = { has_country_flag = sh166_rest }
+                sh206_alert_for = { DAYS = 55 }
+            }
+        }
+        sh224_rival_station = yes
+    }
 }
 
 # Once per annual review. Minimum spacing also protects A/B reuse if
