@@ -245,17 +245,30 @@ sh_quote28_budget = {
     # A former source may no longer exist when the closing event would fire.
     # Local purchases authorized without an inquiry retain their own window.
     OR = {
-        NOR = { has_country_flag = sh_market_review has_country_flag = sh_quote28_fallback }
+        AND = {
+            has_country_flag = sh_supplier_spot
+            sh_supplier_quote = yes
+            NOR = {
+                has_country_flag = sh_supplier_signal
+                has_country_flag = sh_market_review
+                has_country_flag = sh_quote28_fallback
+            }
+        }
         AND = {
             has_country_flag = sh_market_review
             timed_flag_days_left = { flag = sh_market_review value > 19 }
-        }
-    }
-    OR = {
-        AND = { has_country_flag = sh_supplier_spot sh_supplier_quote = yes }
-        AND = {
-            has_country_flag = sh_supplier_signal
-            has_country_flag = sh_market_review
+            OR = {
+                AND = {
+                    has_country_flag = sh_supplier_signal
+                    NOR = { has_country_flag = sh_supplier_spot has_country_flag = sh_quote28_fallback }
+                }
+                AND = {
+                    has_country_flag = sh_quote28_fallback
+                    has_country_flag = sh_supplier_spot
+                    NOT = { has_country_flag = sh_supplier_signal }
+                    sh_supplier_quote = yes
+                }
+            }
             sh_speaker = yes
             any_relation = {
                 has_communications = root
@@ -263,7 +276,12 @@ sh_quote28_budget = {
                 root = {
                     has_country_flag = sh_market_review@prev
                     timed_flag_days_left = { flag = sh_market_review@prev value > 19 }
-                    NOT = { has_intel = { who = prev intel = resource_production } }
+                    # Direct intel supersedes a foreign signal. A public
+                    # domestic price does not claim any foreign inventory.
+                    OR = {
+                        has_country_flag = sh_supplier_spot
+                        NOT = { has_intel = { who = prev intel = resource_production } }
+                    }
                     NOT = { sh_disputed = { PEER = prev } }
                 }
                 sh_quote28_partner = yes

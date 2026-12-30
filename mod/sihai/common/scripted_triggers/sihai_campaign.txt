@@ -764,6 +764,20 @@ sh_war39_keep_support = {
             # or newer war with the same ally never inherits the veto.
             prev = { has_war_flag = sh_sol_case@prev }
             prevprev = { has_country_flag = sh_aid28_watch@prev }
+            # Confirm the live request and its reply, not just the pact.
+            has_country_flag = sh_aid28_open
+            has_country_flag = sh_aid28_invited@prevprev
+            has_country_flag = sh_aid28_try@prevprev
+        }
+        # A co-attacker may leave before the war ends. Bind this veto to
+        # the invader named in our reply. PREVPREV is the responder, not
+        # the war's principal or a caller-supplied ROOT.
+        any_attacker = {
+            prevprev = {
+                has_country_flag = sh_aid28_against@prev
+                has_communications = prev
+                is_at_war_with = prev
+            }
         }
     }
 }

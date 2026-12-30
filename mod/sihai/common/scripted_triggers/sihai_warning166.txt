@@ -272,6 +272,27 @@ sh166_danger = {
                         has_country_flag = sh_trend69_race@prev
                         timed_flag_days_left = { flag = sh_trend69_race@prev value > $DAYS$ }
                     }
+                    # A prior setback never stands alone. The new deficit,
+                    # live comparison and the same controller must all hold.
+                    AND = {
+                        has_country_flag = sh281_repeat@prev
+                        timed_flag_days_left = { flag = sh281_repeat@prev value > $DAYS$ }
+                        has_country_flag = sh_trend_fleet_gap@prev
+                        timed_flag_days_left = { flag = sh_trend_fleet_gap@prev value > $DAYS$ }
+                        relative_power = { who = prev category = fleet value < equivalent }
+                        OR = {
+                            AND = {
+                                has_country_flag = sh281_fall_ai@prev
+                                timed_flag_days_left = { flag = sh281_fall_ai@prev value > $DAYS$ }
+                                prev = { is_ai = yes }
+                            }
+                            AND = {
+                                has_country_flag = sh281_fall_player@prev
+                                timed_flag_days_left = { flag = sh281_fall_player@prev value > $DAYS$ }
+                                prev = { is_ai = no }
+                            }
+                        }
+                    }
                     is_militarist = yes
                     AND = {
                         is_xenophobe = yes

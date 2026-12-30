@@ -24,6 +24,20 @@ class AlertProof(unittest.TestCase):
         for label in expected:
             self.assertIn(label,text)
 
+    def test_reversal(self):
+        prior = self.start+[mark(10,'240 ASSESS defend'),mark(10,'281 BORDER first')]
+        recovery = [mark(370,'240 ASSESS hold')]
+        repeat = [mark(730,'240 ASSESS defend'),mark(730,'281 BORDER repeat')]
+        alert = [mark(730,'166 ALERT'),mark(730,'166 REVIEW rest')]
+        self.check(prior+recovery+repeat+alert, '中间追平 1', '有效警报 1')
+        for body in (repeat+alert, recovery+repeat+repeat+alert, recovery+alert+repeat,
+                     recovery+repeat+alert+alert, recovery+repeat+[mark(730,'166 ALERT',' country=B target=A')],
+                     recovery+repeat+[mark(730,'166 ALERT'),mark(730,'166 REVIEW expired')],
+                     recovery+[mark(1090,'240 ASSESS defend'),mark(1090,'281 BORDER repeat'),
+                               mark(1090,'166 ALERT'),mark(1090,'166 REVIEW rest')],
+                     recovery+[(371,'SIHAI243 ACTOR 101 1 B'),(371,'SIHAI243 ACTOR 101 2 B')]+repeat+alert):
+            self.check(prior+body,'有效警报 0')
+
     def test_direct(self):
         reading = [mark(121,'240 LOOK fresh'),mark(121,'240 ASSESS defend'),mark(121,'166 SIGHT')]
         verdict = [mark(121,'166 ALERT'),mark(121,'166 REVIEW referred')]

@@ -47,6 +47,9 @@ sh_trend_clear_axis = {
         }
         remove_country_flag = sh_trend69_cut@$PEER$
         remove_country_flag = sh_trend69_race@$PEER$
+        remove_country_flag = sh281_fall_ai@$PEER$
+        remove_country_flag = sh281_fall_player@$PEER$
+        remove_country_flag = sh281_repeat@$PEER$
         if = {
             limit = { has_country_flag = sh_trend69_peer@$PEER$ }
             remove_country_flag = sh_trend69_peer@$PEER$
@@ -69,6 +72,17 @@ sh_trend69_release = {
 sh_trend69_measure = {
     remove_country_flag = sh_trend69_cut@from
     remove_country_flag = sh_trend69_race@from
+    remove_country_flag = sh281_repeat@from
+    if = {
+        limit = {
+            OR = {
+                AND = { has_country_flag = sh281_fall_ai@from from = { is_ai = no } }
+                AND = { has_country_flag = sh281_fall_player@from from = { is_ai = yes } }
+            }
+        }
+        remove_country_flag = sh281_fall_ai@from
+        remove_country_flag = sh281_fall_player@from
+    }
     if = {
         limit = {
             has_country_flag = sh_trend69_live
@@ -100,6 +114,39 @@ sh_trend69_measure = {
                 limit = { check_variable = { which = sh_trend69_high value <= trigger:fleet_power } }
                 set_timed_country_flag = { flag = sh_trend69_race@from days = 310 }
                 log = "SIHAI TREND behind despite local growth"
+            }
+            # Restore our old power from the 80% floor just before release.
+            # Only two parity-to-deficit crossings count. Remaining behind
+            # has no second baseline. Never infer intent or foreign stocks.
+            multiply_variable = { which = sh_trend69_floor value = 1.25 }
+            if = {
+                limit = { check_variable = { which = sh_trend69_floor value > trigger:fleet_power } }
+                remove_country_flag = sh281_fall_ai@from
+                remove_country_flag = sh281_fall_player@from
+            }
+            else_if = {
+                limit = {
+                    has_country_flag = sh_trend_fleet_even@from
+                    has_country_flag = sh143_navy@from
+                    NOT = { has_research_agreement = from }
+                }
+                if = {
+                    limit = {
+                        OR = { has_country_flag = sh281_fall_ai@from has_country_flag = sh281_fall_player@from }
+                    }
+                    set_timed_country_flag = { flag = sh281_repeat@from days = 310 }
+                    log = "SIHAI281 BORDER repeat country=\\[Root.GetName] target=\\[From.GetName]"
+                }
+                else = { log = "SIHAI281 BORDER first country=\\[Root.GetName] target=\\[From.GetName]" }
+                if = {
+                    limit = { from = { is_ai = yes } }
+                    remove_country_flag = sh281_fall_ai@from
+                    set_timed_country_flag = { flag = sh281_fall_ai@from days = 1080 }
+                }
+                else = {
+                    remove_country_flag = sh281_fall_player@from
+                    set_timed_country_flag = { flag = sh281_fall_player@from days = 1080 }
+                }
             }
         }
         remove_country_flag = sh_trend69_peer@from
@@ -134,16 +181,30 @@ sh_trend69_suspend = {
         limit = {
             OR = {
                 has_country_flag = sh_any_assessment
-                any_relation = { prev = { has_country_flag = sh189_follow@prev } }
+                any_relation = {
+                    prev = {
+                        OR = { has_country_flag = sh189_follow@prev has_country_flag = sh281_fall_ai@prev has_country_flag = sh281_fall_player@prev }
+                    }
+                }
             }
         }
         every_relation = {
             limit = {
-                prev = { OR = { has_country_flag = sh143_navy@prev has_country_flag = sh189_follow@prev } }
+                prev = {
+                    OR = {
+                        has_country_flag = sh143_navy@prev
+                        has_country_flag = sh189_follow@prev
+                        has_country_flag = sh281_fall_ai@prev
+                        has_country_flag = sh281_fall_player@prev
+                    }
+                }
             }
             prev = {
                 remove_country_flag = sh143_navy@prev
                 remove_country_flag = sh189_follow@prev
+                remove_country_flag = sh281_fall_ai@prev
+                remove_country_flag = sh281_fall_player@prev
+                remove_country_flag = sh281_repeat@prev
             }
         }
     }

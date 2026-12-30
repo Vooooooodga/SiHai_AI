@@ -23,6 +23,7 @@ country_event = {
             limit = {
                 OR = {
                     AND = { has_country_flag = sh_dpe84_clear has_country_flag = cc_interspecies_genocide }
+                    AND = { has_country_flag = sh281_no_crackdown has_country_flag = cc_emancipation_oppress }
                     AND = { has_country_flag = cc_xeno_clashes_militia_formed NOT = { has_country_flag = sh_dpe79_militia } }
                     AND = { has_country_flag = dpe_uncovered_authoritarian_conspiracy NOT = { has_country_flag = sh_dpe79_plot } }
                     AND = { has_country_flag = dpe_navy_might_demand_more NOT = { has_country_flag = sh_dpe79_navy } }
@@ -30,6 +31,7 @@ country_event = {
                 }
             }
             if = { limit = { has_country_flag = sh_dpe84_clear has_country_flag = cc_interspecies_genocide } log = "SIHAI117 DPE genocide [Root.GetName]" }
+            if = { limit = { has_country_flag = sh281_no_crackdown has_country_flag = cc_emancipation_oppress } log = "SIHAI117 DPE crackdown [Root.GetName]" }
             if = { limit = { has_country_flag = cc_xeno_clashes_militia_formed NOT = { has_country_flag = sh_dpe79_militia } } log = "SIHAI117 DPE militia [Root.GetName]" }
             if = { limit = { has_country_flag = dpe_uncovered_authoritarian_conspiracy NOT = { has_country_flag = sh_dpe79_plot } } log = "SIHAI117 DPE plot [Root.GetName]" }
             if = { limit = { has_country_flag = dpe_navy_might_demand_more NOT = { has_country_flag = sh_dpe79_navy } } log = "SIHAI117 DPE navy [Root.GetName]" }
@@ -47,6 +49,14 @@ country_event = {
                         AND = {
                             has_country_flag = sh_dpe84_clear
                             has_country_flag = cc_interspecies_genocide
+                        }
+                        # cc_emancipation.6 CCOPPRESS. Only a country-wide
+                        # crackdown, never a colony incident or emancipation.
+                        AND = {
+                            has_country_flag = sh281_no_crackdown
+                            has_country_flag = cc_emancipation_oppress
+                            has_country_flag = cc_emancipation_movement
+                            allows_slavery = yes
                         }
                         # cc_xeno_clashes.31 and its alternate militia outcomes.
                         AND = {
@@ -111,6 +121,13 @@ country_event = {
         if = {
             limit = { NOT = { has_country_flag = cc_interspecies_genocide } }
             set_timed_country_flag = { flag = sh_dpe84_clear days = 45 }
+        }
+        # A ten-year DPE flag is not evidence of a new incident after
+        # an upgrade. Require the prior monthly reading to be clean.
+        remove_country_flag = sh281_no_crackdown
+        if = {
+            limit = { allows_slavery = yes NOT = { has_country_flag = cc_emancipation_oppress } }
+            set_timed_country_flag = { flag = sh281_no_crackdown days = 45 }
         }
         remove_country_flag = sh_dpe79_militia
         remove_country_flag = sh_dpe79_plot

@@ -13,8 +13,21 @@ sh_market65_priority = {
         has_country_flag = sh_funds28_local
         has_country_flag = sh_inquiry28_urgent
         has_country_flag = sh_supplier_signal
-        has_country_flag = sh_market_review
-        has_country_flag = sh_quote28_fallback
+    }
+    OR = {
+        NOR = { has_country_flag = sh_market_review has_country_flag = sh_quote28_fallback }
+        # A withdrawn offer can become a fresh LOCAL quote (.197/.317),
+        # as can a repeat reversal at .316. The market still checks the
+        # exact review address, deadline and live price in sh_quote28_budget.
+        AND = {
+            has_country_flag = sh_quote28_fallback
+            has_country_flag = sh_market_review
+            timed_flag_days_left = { flag = sh_market_review value > 19 }
+            has_country_flag = sh_supplier_spot
+            has_country_flag = sh_seek_goods
+            has_country_flag = sh_make_consumer_goods
+            sh_deficit = no
+        }
     }
     OR = {
         AND = {

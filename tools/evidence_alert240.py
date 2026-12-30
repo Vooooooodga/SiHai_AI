@@ -65,6 +65,42 @@ def _decision(history, day, lo, hi, counts, *, direct=False):
         counts['insufficient'] += reason=='insufficient'
 
 
+def _reversals(rows, by_pair):
+    """Match observed reversals only, without inferring changes in unseen power."""
+    marks = defaultdict(list)
+    for i,(day,msg) in enumerate(rows):
+        if m := re.fullmatch(r'SIHAI281 BORDER (first|repeat) country=([^=]+) target=([^=]+)',msg):
+            pair = _pair(m[2]+' / '+m[3])
+            if pair and pair==(m[2],m[3]):
+                marks[pair].append((i,day,m[1]))
+    if not marks:
+        return []
+    registered = Counter(s.split(' ',4)[-1] for _,s in rows if s.startswith('SIHAI243 ACTOR '))
+    counts = Counter()
+    for pair, history in marks.items():
+        records = by_pair[pair]
+        per_day = Counter(d for _,d,_ in history)
+        previous = None
+        for index,day,kind in history:
+            counts[kind] += 1
+            reads = [(i,k) for i,d,k in records if d==day and k.startswith('ASSESS ')]
+            if (per_day[day]!=1 or len(reads)!=1 or reads[0][1]!='ASSESS defend'
+                    or reads[0][0]>=index or any(registered[n]>1 for n in pair)):
+                previous = None
+                continue
+            if (previous is not None and kind=='repeat' and 480<=day-previous<1080
+                    and any(previous<d<day and k=='ASSESS hold' for _,d,k in records)):
+                counts['linked'] += 1
+                events = [k for _,d,k in records if d==day and (k=='ALERT' or k.startswith('REVIEW '))]
+                if (len(events)==2 and events[0]=='ALERT'
+                        and any(i>index and d==day and k=='ALERT' for i,d,k in records)
+                        and events[1][7:] in _ALERTED-{'expired'}):
+                    counts['alert'] += 1
+            previous = day
+    return [f"边境反超记录　首次 {counts['first']}，再次 {counts['repeat']}。同方向且中间追平 {counts['linked']}，"
+            f"其中同日随后出现有效警报 {counts['alert']}。只能确认先后，无法据此认定唯一动因或实际造舰。"]
+
+
 def report(rows):
     if not any(s.startswith(('SIHAI166 ','SIHAI240 ')) for _,s in rows):
         return []
@@ -154,8 +190,9 @@ def report(rows):
                     if not any(tick==d and k=='SIGHT' for _,tick,k in history):
                         _decision(history,d,i,j,c)
 
+    reversals = _reversals(rows,by_pair)
     if not c['watch'] and not c['ambiguous']:
-        return ['没有具名缺报关注，不能用其他军力观察或匿名判断代替。']
+        return reversals+['没有具名缺报关注，不能用其他军力观察或匿名判断代替。']
     out = [f"缺报关注 {c['watch']} 次，涉及 {len(seen)} 个有向对象组合，过期 {c['stale']} 次。"
            f"满 120 天 {c['due']} 次，仍缺军情 {c['look_unknown']}，可比较 {c['look_fresh']}，"
            f"不可比较 {c['look_incomparable']}，已有调查 {c['look_reserved']}，无唯一复查记录 {c['due']-c['look']}。"]
@@ -173,4 +210,4 @@ def report(rows):
         f"明确暂不追加警戒 {c['quiet']} 次，其中证据不足 {c['insufficient']} 次。冲突记录 {c['ambiguous']} 组。"
         "按国名和对象的方向匹配，重名、改名或缺行可能中断归因。没有记录不算拒绝。"
     ])
-    return out
+    return reversals+out

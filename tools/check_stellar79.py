@@ -505,8 +505,11 @@ def check_fleet_core():
     contains(one(watch,'sh_view28_fleet_end'),'remove_country_flag = sh143_navy@$PEER$')
     contains(one(source(CORE,'common/scripted_effects/sihai_trend.txt'),'sh_trend69_suspend'),
              'remove_country_flag = sh166_alert remove_country_flag = sh166_watch',
-             'any_relation = { prev = { has_country_flag = sh189_follow@prev } }',
-             'prev = { remove_country_flag = sh143_navy@prev remove_country_flag = sh189_follow@prev }')
+             'any_relation = { prev = { OR = { has_country_flag = sh189_follow@prev '
+             'has_country_flag = sh281_fall_ai@prev has_country_flag = sh281_fall_player@prev } } }',
+             'prev = { remove_country_flag = sh143_navy@prev remove_country_flag = sh189_follow@prev '
+             'remove_country_flag = sh281_fall_ai@prev remove_country_flag = sh281_fall_player@prev '
+             'remove_country_flag = sh281_repeat@prev }')
     contains(one(age, 'sh_forget_fleet_views'),
              'any_relation = { root = { has_country_flag = sh189_follow@prev } }',
              'has_country_flag = sh166_alert@prev has_country_flag = sh189_follow@prev')
