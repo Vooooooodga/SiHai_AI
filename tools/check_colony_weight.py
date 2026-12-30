@@ -12,7 +12,7 @@ import sys
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from check_engine_scopes import check_outpost_scope, statements, named
 from prepare_dpe46 import block, compact, read, need
-from prepare_reserve166 import COLONY_ROW, COLONY_MODIFIER
+from prepare_reserve166 import COLONY_ROW, COLONY_MODIFIER, COLONY_FOLLOW
 
 
 def row(mod):
@@ -196,8 +196,8 @@ def month_boundary(mod):
 def check(generated, stellar):
     upstream, original = row(stellar)
     text, local = row(generated)
-    need(text.count(COLONY_MODIFIER) == 1 and
-         compact(text.replace(COLONY_MODIFIER, '')) == compact(upstream),
+    need(text.count(COLONY_MODIFIER) == text.count(COLONY_FOLLOW) == 1 and
+         compact(text.replace(COLONY_MODIFIER,'').replace(COLONY_FOLLOW,'')) == compact(upstream),
          'Unexpected edits to the Stellar colony row')
     (extra,) = [v for k,v,_ in local if k == 'modifier' and named(v,'sh239_funded')]
     factors = {k:v for k,v,_ in statements(stellar/'common/scripted_variables','stellarai_vars_*.txt')
@@ -226,7 +226,7 @@ def check(generated, stellar):
                  stellarai_managed_empire='yes', stellarai_energy_critical='no', stellarai_economic_crisis='no',
                  stellarai_colonization_push='yes', stellarai_opening_colonization_push='yes',
                  stellarai_war_fleet_push='no', sh_bid33_sh_settle_colony_alloys='yes',
-                 any_owned_starbase=[station()], any_owned_fleet=[])
+                 any_owned_starbase=[station()], any_owned_fleet=[], sh262_colony_follow='no')
     count = 0
 
     def case(eligible, base=None, **changes):
@@ -275,7 +275,7 @@ def review(mod):
     flags = {'sh_settle_check_posts','sh_bill_site','sh_site63_colony'}
     system = {'any_system_planet':[{'sh239_world':'yes'}]}
     station = dict(is_controlled_by='root',has_starbase_module='shipyard',exists='fleet',
-                   fleet={'is_disabled':'no'},sh239_post='yes',solar_system=system)
+                   fleet={'is_disabled':'no','is_in_combat':'no'},sh239_post='yes',solar_system=system)
     base = dict(has_country_flag=flags,sh_follow_plan='yes',sh_mode30_build='yes',
                 sh_settle_room='yes',sh_settle_colony_cost='yes',any_owned_fleet=[],
                 any_owned_starbase=[station],sh_access_start='yes')
@@ -298,6 +298,7 @@ def review(mod):
     controls += [dict(any_owned_fleet=[dict(is_ship_class='shipclass_colonizer')])]
     controls += [dict(any_owned_starbase=[obj]) for obj in (
         yard,site,dict(station, fleet={'is_disabled':'yes'}),
+        dict(station, fleet={'is_disabled':'no','is_in_combat':'yes'}),
         dict(station,solar_system={'any_system_planet':[{'sh239_world':'no'}]}))]
     for change in controls:
         need(chosen(**change) == 'else_if', f'Unrelated review blocked by {change}')

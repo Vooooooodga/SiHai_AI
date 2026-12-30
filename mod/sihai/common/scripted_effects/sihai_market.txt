@@ -136,11 +136,20 @@ sh_inquiry28_external = {
     # monthly deficit check must independently qualify. Do not cancel mail.
     if = {
         limit = { sh_mode30_supply = yes }
+        # An introduction must still be usable to outrank the current price.
+        # Keep referral validation and the one contact search in the same tick.
+        if = {
+            limit = { has_country_flag = sh_hint NOT = { has_country_flag = sh_probe } }
+            sh_screen_tip = yes
+        }
         if = {
             limit = { sh_spot_first = yes }
             sh_open_ore_quote = yes
         }
-        else = {
+        else_if = {
+            # Even an empty search costs 120 days. Only a dispatched request
+            # spends sh_out and sh_pace. Local solvency stays observable.
+            limit = { NOT = { has_country_flag = sh_probe } }
             set_timed_country_flag = { flag = sh_probe days = 120 }
             sh_approach = yes
         }

@@ -337,7 +337,6 @@ sh_arm43_prepare = {
             modifier = { factor = 1.15 has_country_flag = sh_w30_won@from }
             modifier = { factor = 0.8 has_country_flag = sh_w30_costly@from NOT = { has_country_flag = sh_writ28_costly@from } }
             modifier = { factor = 0.6 has_country_flag = sh_writ28_costly@from }
-            modifier = { factor = 0.45 sh_cover = yes }
             modifier = { factor = 0.65 is_megacorp = yes }
             sh_arm43_commit = yes
             set_timed_country_flag = { flag = sh_arm43_ready days = 120 }

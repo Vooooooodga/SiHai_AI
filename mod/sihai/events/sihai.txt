@@ -550,7 +550,7 @@ country_event = {
             if = {
                 limit = {
                     sh_can_ask = yes
-                    NOR = { has_country_flag = sh_queue has_country_flag = sh_probe has_country_flag = sh_retry_local has_country_flag = sh_quote_case }
+                    NOR = { has_country_flag = sh_queue has_country_flag = sh_retry_local has_country_flag = sh_quote_case }
                 }
                 sh_consider_supply = yes
                 if = {

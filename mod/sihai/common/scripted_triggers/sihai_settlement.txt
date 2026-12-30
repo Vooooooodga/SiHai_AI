@@ -245,7 +245,7 @@ sh239_colony_ready = {
         is_controlled_by = root
         has_starbase_module = shipyard
         exists = fleet
-        fleet = { is_disabled = no }
+        fleet = { is_disabled = no is_in_combat = no }
     }
 }
 # A witness for the project comparison. No extra vote per candidate.
@@ -255,6 +255,35 @@ sh_settle_post_world = {
         sh239_post = yes
         solar_system = { any_system_planet = { sh239_world = yes } }
     }
+}
+# Ordinary colony budget only. The game must already have a plan and a
+# working yard, and this AI still needs a colony ship. A recent, controlled
+# station with a legal world is evidence of opportunity, not a destination.
+# Don't require a second national project or an alloy stockpile just to
+# start budgeting. Never override another commitment or fund a second ship.
+sh262_colony_follow = {
+    is_difficulty > 1
+    sh_028_active = yes
+    NOR = {
+        has_country_flag = sh_settle_lock
+        has_country_flag = sh_settle_colony
+        has_country_flag = sh_orbit_funding
+        has_country_flag = sh_border_risk
+        has_country_flag = sh_alert_unknown
+        has_country_flag = sh_loss
+        has_country_flag = sh_stage48_prepare
+        has_country_flag = sh_stage48_recover
+        has_country_flag = sh_stage48_defend
+    }
+    sh_mode30_build = yes
+    sh_route50_pause = no
+    sh_orbit_room = yes
+    NOT = { sh_risk46 = { MONTHS = 12 } }
+    resource_income_compare = { resource = alloys value > 0 }
+    resource_income_compare = { resource = energy value > 0 }
+    # Includes ai_colonize_plans > 0, hull materials and no colonizer.
+    sh239_colony_ready = yes
+    sh_settle_post_world = yes
 }
 # The budget also requires sh_bid33_sh_settle_colony_alloys, which checks
 # plans, peace, affordability, the mandate and its 110-day funding window.

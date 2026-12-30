@@ -41,6 +41,72 @@ country_event = {
                 log = "SIHAI130 WINDOW unmatched [Root.GetName] / [From.GetName]"
             }
             else = { log = "SIHAI130 WINDOW current [Root.GetName] / [From.GetName]" }
+            # Read the previous miss before check_gap consumes it. A second
+            # unresolved question can favour a paid source during its normal
+            # gather pause. This is neither an operation nor a failed report.
+            if = {
+                limit = {
+                    has_nemesis = yes
+                    OR = {
+                        has_country_flag = sh130_miss_fleet@from
+                        has_country_flag = sh130_miss_treaties@from
+                    }
+                }
+                random_spynetwork = {
+                    limit = {
+                        sh_probe28_station = yes
+                        owner = { is_same_value = root }
+                        target = { is_same_value = from is_primitive = no is_wilderness_empire = no }
+                        is_running_espionage_operation = no
+                        is_spynetwork_max_level >= 30
+                        is_spynetwork_max_level < 100
+                        num_espionage_assets = 0
+                        NOR = {
+                            has_spynetwork_flag = sh78_nominated
+                            has_spynetwork_flag = sh146_vacancy
+                            has_spynetwork_flag = sh222_fleet
+                            has_spynetwork_flag = sh222_terms
+                            has_spynetwork_flag = sh222_human
+                        }
+                    }
+                    if = {
+                        limit = {
+                            root = {
+                                has_country_flag = sh130_need_fleet@from
+                                has_country_flag = sh130_miss_fleet@from
+                                NOR = {
+                                    has_country_flag = sh130_pause_fleet@from
+                                    sh_trend_fresh = { PEER = from INTEL = relative_fleet }
+                                }
+                            }
+                        }
+                        set_timed_spynetwork_flag = { flag = sh222_fleet days = 900 }
+                        log = "SIHAI262 SOURCE offered_fleet [Root.GetName] / [From.GetName]"
+                    }
+                    if = {
+                        limit = {
+                            root = {
+                                has_country_flag = sh130_need_treaties@from
+                                has_country_flag = sh130_miss_treaties@from
+                                NOR = {
+                                    has_country_flag = sh130_pause_treaties@from
+                                    sh_trend_fresh = { PEER = from INTEL = diplomatic_pacts }
+                                }
+                            }
+                        }
+                        set_timed_spynetwork_flag = { flag = sh222_terms days = 900 }
+                        log = "SIHAI262 SOURCE offered_treaties [Root.GetName] / [From.GetName]"
+                    }
+                    if = {
+                        limit = { OR = { has_spynetwork_flag = sh222_fleet has_spynetwork_flag = sh222_terms } }
+                        set_timed_spynetwork_flag = { flag = sh146_vacancy days = 900 }
+                        if = {
+                            limit = { root = { has_country_flag = sh130_human@from } }
+                            set_timed_spynetwork_flag = { flag = sh222_human days = 900 }
+                        }
+                    }
+                }
+            }
             sh130_check_gap = { QUESTION = fleet INTEL = relative_fleet }
             sh130_check_gap = { QUESTION = treaties INTEL = diplomatic_pacts }
         }

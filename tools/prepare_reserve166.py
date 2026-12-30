@@ -30,19 +30,23 @@ POST_ROW = 'alloys_expenditure_starbases_expand'
 POST_FACTORS = {'advance': '1.25', 'caution': '0.8'}
 COLONY_ROW = 'alloys_expenditure_colonies_expand'
 # Gate the existing ordinary Stellar row, never the infernal row or the
-# desired minimum/maximum. Look for an actual settlement vote before
-# inspecting a recent station. A prospect outside the borders is not a plan.
-COLONY_MODIFIER = (
-    'modifier = { factor = 1.2 has_country_flag = sh_settle_funding '
-    'has_country_flag = sh_settle_colony has_country_flag = sh_settle_check_posts '
+# desired minimum/maximum. A prior vote and a native plan can never stack.
+COLONY_COMMON = (
+    'has_country_flag = sh_settle_check_posts '
     'has_global_flag = sh_runtime40_ready is_ai = yes is_same_value = root '
     'has_country_flag = sh_stellar79 is_at_war = no country_uses_bio_ships = no '
     'NOR = { has_country_flag = sh166_push has_country_flag = sh166_save '
     'has_country_flag = sh_military_call has_country_flag = sh_defend '
     'has_country_flag = sh_settle_consolidate has_country_flag = sh230_advance } '
     'stellarai_managed_empire = yes stellarai_war_fleet_push = no '
-    'stellarai_energy_critical = no stellarai_economic_crisis = no '
+    'stellarai_energy_critical = no stellarai_economic_crisis = no ')
+COLONY_MODIFIER = (
+    'modifier = { factor = 1.2 has_country_flag = sh_settle_funding '
+    'has_country_flag = sh_settle_colony '+COLONY_COMMON+
     'sh_bid33_sh_settle_colony_alloys = yes sh239_funded = yes }')
+COLONY_FOLLOW = (
+    'modifier = { factor = 1.1 NOT = { has_country_flag = sh_settle_funding } '+
+    COLONY_COMMON+'sh262_colony_follow = yes }')
 
 
 def _colony(entry):
@@ -56,7 +60,7 @@ def _colony(entry):
              'NOT={stellarai_opening_colonization_push=yes}}'
              'modifier={factor=@stellarai_war_colony_budget_factorstellarai_war_fleet_push=yes}}')
          and 'sh239_' not in entry, 'Review ordinary settlement weight and eligible plans')
-    return entry.replace(weight, weight[:-1].rstrip()+'\n\t\t'+COLONY_MODIFIER+'\n\t}',1)
+    return entry.replace(weight, weight[:-1].rstrip()+'\n\t\t'+COLONY_MODIFIER+'\n\t\t'+COLONY_FOLLOW+'\n\t}',1)
 
 
 def post_modifier(stance):

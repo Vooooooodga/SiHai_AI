@@ -60,6 +60,7 @@ def check(mod, preview=None, observe=False):
              'Malformed domestic receipt subject')
     # The normal parser hides all strings. Keep the upstream quoted inline script.
     clean = TEXT.sub(lambda m: ' ' if m[0].startswith('#') else
+                     'search' if m[0].startswith('"SIHAI262 PAID search ') else
                      'refusal' if m[0].startswith('"SIHAI257 PAID refusal ') else
                      m[0].split()[3] if m[0].startswith('"SIHAI248 BUY ') else
                      m[0][1:-1] if m[0].startswith('"stellarai/') else 'Q',src)
@@ -82,7 +83,7 @@ def check(mod, preview=None, observe=False):
     def replay(*, permit=True, elapsed=30, changed=None, remove=(), add=(),
                ore=None, difficulty=5, loss=False, pending=(), tight=False,
                price=260, blocked=False, sold=False, war=False, urgent=False, omit=None,
-               spot_settled=None, pact_break=None, connected=True, reply=None):
+               spot_settled=None, pact_break=None, connected=True, reply=None, lead=None):
         # Mild mineral shortfall (20 months). Food lasts six months, goods 1.5.
         stock = dict(food=600, consumer_goods=60, minerals=600, energy=900, trade=515)
         income = dict(food=-100, consumer_goods=-40, minerals=-30, energy=10, trade=25)
@@ -140,7 +141,7 @@ def check(mod, preview=None, observe=False):
                 flag,remaining = v
                 return compare[remaining.operator](flags.get(address(flag[1]),0),int(remaining[1]))
             if k in ('root','from','any_relation'):
-                need(tight,'Unexpected partner lookup')
+                need(tight or lead in ('withdrawn','ignored','valid'), 'Unexpected partner lookup')
                 return all(test(t,env) for t in v)
             if k=='sh_contact':
                 need(tight and v=='yes','Unexpected contact')
@@ -173,7 +174,7 @@ def check(mod, preview=None, observe=False):
             env = env or {}
             taken = False
             for k,v,at in body:
-                if k=='log' and v in ('rescue','paid','unconfirmed','refusal'):
+                if k=='log' and v in ('rescue','paid','unconfirmed','refusal','search'):
                     witnesses.append(v)
                 if k in ('limit','log'):
                     continue
@@ -187,7 +188,7 @@ def check(mod, preview=None, observe=False):
                 args = params(v,env)
                 if k=='country_event':
                     delayed.append((args['id'],int(args['days'])))
-                elif k=='sh_approach' and spot_settled is not None:
+                elif k=='sh_approach' and (spot_settled is not None or lead):
                     # Stop at the request to choose a source. No guarantee
                     # that an eligible trading contact exists or replies.
                     approaches.append(flags.get('sh_probe'))
@@ -326,13 +327,42 @@ def check(mod, preview=None, observe=False):
                      'Changing a supplier reset an inquiry cooldown')
                 connected_now = connected
             else:
+                if lead:
+                    if lead in ('withdrawn','ignored','valid'):
+                        # Supply public eligibility only, with no access to the seller's ledger.
+                        flags.update(sh_hint=500)
+                        flags['sh_via@prev']=500
+                        facts.update(sh_valid_referrer='yes',sh_valid_pick='no' if lead=='withdrawn' else 'yes')
+                        if lead=='ignored':
+                            flags['sh_tip45_unproductive@prev']=300
+                    else:
+                        # At 180/lot an earlier search found no eligible contact. No mail sent.
+                        unit['minerals']=D('1.8')
+                        stock['minerals']=330
+                        run([inquiry])
+                        need(approaches==[120] and 'sh_out' not in flags, 'Empty source search fixture')
+                        flags={k:n-30 for k,n in flags.items() if n>30}
+                        flags.update(sh_short=44,sh_confirmed_short=44)
+                        stock['minerals']=300
+                        if lead!='unaffordable':
+                            unit['minerals']=D('1.3')
                 run([inquiry])
+                if lead:
+                    if lead in ('valid','unaffordable'):
+                        need(approaches==[120] and 'sh_quote_case' not in flags, 'Repeat query or premature quote '+lead)
+                        if lead=='valid':
+                            need(flags.get('sh_tip_valid')==1, 'Use a verified lead before market')
+                    else:
+                        need(flags.get('sh_quote_wait')==55, 'Missed fresh local price after '+lead)
+                        need(approaches==([120] if lead=='no_contact' else []), 'Unnecessary supplier search '+lead)
+                    if lead in ('unaffordable','no_contact'):
+                        need(flags.get('sh_probe')==90, 'Supplier scan cooldown changed')
                 horizon = 5 if difficulty>4 and not loss else 2
                 alarm = ore[0]*horizon>=stock['minerals']
                 need(('sh_inquiry28_urgent' in flags)==(permit and alarm and not pending),
                      'Wrong alarm at issue')
                 need(not any(k.startswith('sh_inquiry28_') for k in variables),'Stale projection')
-                if not alarm and not pending:
+                if not alarm and not pending and not lead:
                     need('sh_quote_wait' in flags,'No ordinary market quote')
                 need(all(flags.get(key)==60 for key in pending),'Pending reply modified')
             income['minerals'] = -ore[1]
@@ -361,6 +391,9 @@ def check(mod, preview=None, observe=False):
             if reply=='declined' and order[0]=='minerals' and not omit:
                 expected=['refusal']
                 need('sh257_obs_price' not in flags,'Unconsumed receipt origin')
+            if lead=='no_contact' and order[0]=='minerals' and not omit:
+                expected=['search']
+                need('sh262_obs_search' not in flags,'Unconsumed search receipt')
             need(witnesses==expected, 'Unexpected receipts '+str((witnesses,expected,order)))
         need(sorted(order)==sorted(GOODS),'Missing or repeated purchase routine')
         need(stock['trade']>=0 and variables['stellarai_market_purchase_count']*2==len(trades),
@@ -432,6 +465,10 @@ def check(mod, preview=None, observe=False):
     # Neither received the urgent ticket. They have separate guards.
     small = (ore_first[0],[('trade',-130),('minerals',100),('trade',-130),('food',100)],255)
     need(replay(ore=(30,30),elapsed=8,changed={'food':700})==small,'Ordinary quote lost')
+    for lead in ('no_contact','withdrawn','ignored','valid','unaffordable'):
+        result = replay(ore=(30,30),elapsed=8,lead=lead,changed={'food':700})
+        need(result==(food_first if lead in ('valid','unaffordable') else small), 'Local quote decision '+lead+str(result))
+    print('Empty source search and unusable leads allow a local purchase. A confirmed lead keeps priority.')
     def after(reply, **extras):
         return replay(ore=(30,30),reply=reply,elapsed=8,changed={'food':700},**extras)
     need(after('declined')==small, 'Refusal should cause local repricing after the cooldown')
@@ -442,6 +479,7 @@ def check(mod, preview=None, observe=False):
         need(after('declined',**blocked)==food_first,'Conflict after refusal '+str(blocked))
     for missing in ('trade','minerals'):
         after('declined',omit=missing)
+        replay(ore=(30,30),elapsed=8,lead='no_contact',changed={'food':700},omit=missing)
     print('Same public price and 515 trade: refusal repriced 100 minerals + 100 food, silence bought 200 food.')
     # A quote lasts 55 days. Paying for one promoted lot closes it even if
     # the monthly drain continues. Unfilled or unrelated orders do not.

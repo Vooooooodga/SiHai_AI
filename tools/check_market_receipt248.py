@@ -40,6 +40,15 @@ class Receipts(unittest.TestCase):
                       proof+[(11,receipt[1])],proof]:
             self.assertIn('实际买入矿物 0 次',report(start+wrong)[-1])
 
+    def test_empty_search_is_local(self):
+        start=START+[(1,'SIHAI262 PRICE after search A')]
+        paid=(10,'SIHAI262 PAID search A')
+        proof=[(10,'SIHAI133 MARKET '+x+' minerals') for x in ('quote','marked','settled')]
+        self.assertIn('查无可询对象后本地询价 1 次，同一买方在有效期内实际买入矿物 1 次',report(start+proof+[paid])[-1])
+        for wrong in [proof[1:]+[paid],proof+[paid,paid],proof+[(10,'SIHAI257 PAID refusal A')],
+                      proof+[(10,'SIHAI262 PAID search B')],[(56,msg) for _,msg in proof+[paid]]]:
+            self.assertIn('实际买入矿物 0 次',report(start+wrong)[-1])
+
     def test_joint_profile(self):
         rows = START+buy()+buy('signal','energy','paid','Beta')+buy(receipt='paid')
         self.assertEqual(_chart_rules(rows),(600,370))

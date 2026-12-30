@@ -233,7 +233,7 @@ def post_sites(mod):
 
 
 def colony_sites(mod):
-    from prepare_reserve166 import COLONY_MODIFIER
+    from prepare_reserve166 import COLONY_MODIFIER, COLONY_FOLLOW
     if 'SIHAI COLLECTION 1.1.0 RC43"' not in read(mod,'events/sihai_start.txt'):
         return {}
     # Country-scoped budget, never infer that the engine has chosen a world.
@@ -242,7 +242,11 @@ def colony_sites(mod):
     need(COLONY_MODIFIER.count(live) == 1, 'Review the live colony priority')
     visit = ' OR = { log = "SIHAI239 VISIT [This.GetName]" always = yes }'
     ready = ' OR = { log = "SIHAI239 READ [This.GetName]" always = yes }'
-    return {COLONY_MODIFIER: observed(COLONY_MODIFIER.replace(live,live+visit),ready)}
+    sites = {COLONY_MODIFIER: observed(COLONY_MODIFIER.replace(live,live+visit),ready)}
+    if 'sh262_colony_follow =' in read(mod,'common/scripted_triggers/sihai_settlement.txt'):
+        # A native budget read is not a domestic vote or a particular planet.
+        sites[COLONY_FOLLOW] = observed(COLONY_FOLLOW,' OR = { log = "SIHAI262 READ [This.GetName]" always = yes }')
+    return sites
 
 
 def check_sites(mod):
@@ -277,8 +281,9 @@ def check_sites(mod):
     refs=Counter()
     for path in mod.rglob('*.txt'):
         raw=path.read_bytes()
-        for tag in (b'SIHAI239 READ ', b'SIHAI239 VISIT '):
-            need(raw.count(tag) == (len(colonies) if path == mod/'common/ai_budget/01_alloys_budget.txt' else 0),
+        for tag in (b'SIHAI239 READ ', b'SIHAI239 VISIT ', b'SIHAI262 READ '):
+            markers = sum(tag.decode() in probe for probe in colonies.values())
+            need(raw.count(tag) == (markers if path == mod/'common/ai_budget/01_alloys_budget.txt' else 0),
                  'Settlement evidence belongs only to the colony budget')
         need(raw.count(b'SIHAI230 READ ') == (len(posts) if path == mod/'common/ai_budget/01_alloys_budget.txt' else 0),
              'Expansion evidence belongs only to the starbase expansion row')

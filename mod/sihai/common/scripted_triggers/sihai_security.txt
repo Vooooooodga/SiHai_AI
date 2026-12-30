@@ -57,12 +57,33 @@ sh_pressure = {
         }
     }
 }
+# Only the national guard choice can use this signal. A regional warning
+# names its sender, not an enemy or a fleet. The 720-day correspondence
+# history can survive a retraction or the end of the 150-day notice.
 sh_cover = {
     is_difficulty > 3
+    has_country_flag = sh_notice
+    sh_warning59_first = yes
     any_relation = {
-        has_defensive_pact = prev
-        # A recent warning plus an actual sensor link, never promised reinforcements.
-        prev = { is_neighbor_of = prev has_sensor_link_from = prev has_country_flag = sh_warned@prev }
+        root = {
+            has_country_flag = sh_warned@prev
+            OR = {
+                has_country_flag = sh_first@prev
+                AND = { has_country_flag = sh_extra has_country_flag = sh_second@prev }
+            }
+            NAND = { has_country_flag = sh_first@prev has_country_flag = sh_second@prev }
+            is_neighbor_of = prev
+            has_defensive_pact = prev
+            has_sensor_link_from = prev
+            NOR = {
+                has_country_flag = sh_former@prev
+                has_country_flag = sh_late_peer@prev
+                has_country_flag = sh_two_late@prev
+            }
+            sh_rep28_reliable = { PEER = prev }
+        }
+        has_country_flag = sh_warning59_live
+        sh_warning_link = yes
     }
 }
 sh_discretionary = {

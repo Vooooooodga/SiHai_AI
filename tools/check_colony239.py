@@ -47,6 +47,33 @@ class ColonyAttribution(unittest.TestCase):
                    '未见有效适居记录 1 处，合格提案 1，同票选中 1，同票同星建成回执 1',
                    '普通勘测和自然建站不计为四海发令')
 
+    def test_engine_trigger_to_report(self):
+        # Exercise the raw engine record parser, not just the extracted strings.
+        from tempfile import TemporaryDirectory
+        from review_decisions import read_campaign
+        def line(source,msg):
+            return '[08:00:00][sample.cpp:1]: [2200.1.5] Log '+source+'. '+msg+'\r\n'
+        effect='effect, file: events/sihai.txt line: 7'
+        budget='trigger, file: common/ai_budget/01_alloys_budget.txt line: 677'
+        data=''.join(line(effect,msg) for _,msg in self.rows[:2])+line(effect,'SIHAI147 OBS ready')
+        reads=['SIHAI239 VISIT A','SIHAI239 READ A','SIHAI262 READ B']
+        for msg in reads:
+            data+=line(budget,msg)+line(effect,msg+' wrong')+line(budget.replace('01_alloys','other'),msg+' wrong')
+        data+=line(budget,'SIHAI262 PAID search B')+line(budget,'SIHAI262 SOURCE offered_fleet B / C')
+        with TemporaryDirectory() as d:
+            path=Path(d)/'game.log'
+            path.write_bytes(data.encode())
+            _,rows,_=read_campaign(path,require_new_trial=True)
+        self.assertEqual([s for _,s in rows[3:]],reads)
+        self.check(rows,'普通殖民预算读取 1 次','预算读取 0 个','未能唯一绑定的读取 1 条')
+
+    def test_ordinary_reads_have_no_plan_or_planet_key(self):
+        reads = [(7,'SIHAI262 READ A')]*3 + [(7,'SIHAI262 READ B'), (7,'SIHAI262 READ A / S'),
+                                          (7,'SIHAI262 READ <gone>'), (8,'SIHAI262 READ A')]
+        self.check(self.rows[:2]+reads, '普通殖民预算读取 5 次，按显示国名和日期去重 3 个国家日，排除异常 2 条',
+                   '预算读取 0 个','同球开始殖民 0 处')
+        self.check(self.rows[:2]+reads+[(0,'SIHAI262 READ A')],'未跨局')
+
     def test_mixed_cohorts_and_natural_construction(self):
         rows = self.rows[:4]+[(1,'SIHAI234 CHART B / S'),(1,'SIHAI234 CHART A / T')]
         rows += self.rows[4:12]+[(5,'SIHAI239 POST B / S'),(5,'SIHAI239 POST A / T')]

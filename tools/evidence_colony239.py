@@ -337,7 +337,7 @@ def _preference(rows, verified):
 
 def report(rows):
     """Counts are per prospect, per domestic funding window, or raw event, never mixed."""
-    if not any(s==_OUTPOST or s.startswith(('SIHAI234 CHART','SIHAI238 ','SIHAI239 ','SIHAI245 ')) for _,s in rows):
+    if not any(s==_OUTPOST or s.startswith(('SIHAI234 CHART','SIHAI238 ','SIHAI239 ','SIHAI245 ','SIHAI262 READ ')) for _,s in rows):
         return []
     starts = [s for _,s in rows if s.startswith(('SIHAI START ','SIHAI NATIVE RESUME ','SIHAI COLLECTION '))]
     dates = [day for day,_ in rows]
@@ -469,6 +469,15 @@ def report(rows):
     border = _new_border(rows,events,confirmed,progress,sites)
     if late_report:
         late_report.append("以下旧票期限内建成统计不补入后续观察。殖民进度可沿后续确认的唯一新站继续核对。")
+    # The ordinary budget has neither a project ticket nor a planet.
+    # Repeated engine reads on one day must not inflate the number of plans.
+    ordinary = [(day,s.removeprefix('SIHAI262 READ ')) for day,s in rows if s.startswith('SIHAI262 READ ')]
+    if ordinary:
+        known = [(day,name) for day,name in ordinary if name and name.strip()==name
+                 and name not in ('不明帝国','Unknown Empire','<gone>') and ' / ' not in name
+                 and not re.search(r'[\[\]=\x00-\x1f]',name)]
+        late_report.append(f'已有计划的普通殖民预算读取 {len(known)} 次，按显示国名和日期去重 {len(set(known))} 个国家日，'
+                           f'排除异常 {len(ordinary)-len(known)} 条。未计入四海审批、派船或同星殖民。')
     return station_report + border + late_report + _preference(rows,eligible_posts) + _chart_report(sites,prospects,progress,dates,count['CHART'],life,window) + [
         f"适居前景勘测 {len(charts)} 处，其中仅靠适居入选 {only} 处，兼有矿区或补缺 {len(charts)-only} 处。"
         f"未关联前哨提案 {len(charts)-n['bid']} 处，同票提案 {n['bid']}，国家选中 {n['selected']}，"

@@ -97,7 +97,6 @@ sh_reopen = {
     set_timed_country_flag = { flag = sh_reset days = 95 }
 }
 sh_approach = {
-    sh_screen_tip = yes
     random_relation = {
         limit = {
             OR = {

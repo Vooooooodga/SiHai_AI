@@ -192,7 +192,6 @@ sh_inquest28_decide = {
             modifier = { factor = 1.55 sh_use_fleet_prior = yes has_country_flag = sh_outmatched@from has_country_flag = sh_read_short@from }
             modifier = { factor = 1.25 sh_use_fleet_prior = yes has_country_flag = sh_outmatched@from NOT = { has_country_flag = sh_read_short@from } }
             modifier = { factor = 1.4 is_difficulty > 2 sh_probe_option = yes OR = { has_country_flag = sh_lost_to@from has_country_flag = sh_repeated_claim@from } }
-            modifier = { factor = 0.5 sh_cover = yes }
             modifier = { factor = 0.35 has_country_flag = sh_cancel@from }
             modifier = { factor = 1.5 sh_assigned = yes }
             modifier = { factor = 0.4 sh_last_envoy = yes }

@@ -205,7 +205,6 @@ sh_probe_conversion = {
     resource_income_to_expenditure_balance_ratio = { resource = consumer_goods value > 1 }
     resource_income_compare = { resource = alloys value < 20 }
     sh_committed_build = no
-    sh_cover = no
     NOR = { has_country_flag = sh_cg_cost has_country_flag = sh_after_war has_ai_expansion_plan = yes }
     OR = {
         has_country_flag = sh_lost_to@from

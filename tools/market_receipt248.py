@@ -11,7 +11,17 @@ def mark_reprice(text):
     accepted = '            sh_open_ore_quote = yes\n            log = "SIHAI257 PRICE after refusal'
     need(text.count(opening)==text.count(accepted)==1 and 'sh257_obs_price' not in text,
          'Review the monitored local quote')
-    return text.replace(opening,opening+'    remove_country_flag = sh257_obs_price\n').replace(
+    regular = '            limit = { sh_spot_first = yes }\n            sh_open_ore_quote = yes\n'
+    need(text.count(regular)==1 and 'sh262_obs_search' not in text, 'Review local quote after a search')
+    # No request was dispatched. The normal outward cooldown is longer
+    # than the search throttle. Record only the local path, never an answer.
+    text = text.replace(regular,regular+r'''            if = {
+                limit = { has_country_flag = sh_probe NOT = { has_country_flag = sh_out } }
+                set_timed_country_flag = { flag = sh262_obs_search days = 55 }
+                log = "SIHAI262 PRICE after search \\[Root.GetName]"
+            }
+''')
+    return text.replace(opening,opening+'    remove_country_flag = sh257_obs_price\n    remove_country_flag = sh262_obs_search\n').replace(
         accepted, accepted.replace('            log =',
             '            set_timed_country_flag = { flag = sh257_obs_price days = 55 }\n            log ='))
 
@@ -26,6 +36,11 @@ def instrument(text):
             limit = { has_country_flag = sh257_obs_price }
             log = "SIHAI257 PAID refusal \\[Root.GetName]"
             remove_country_flag = sh257_obs_price
+          }
+          else_if = {
+            limit = { has_country_flag = sh262_obs_search }
+            log = "SIHAI262 PAID search \\[Root.GetName]"
+            remove_country_flag = sh262_obs_search
           }
 ''')
     for item in ('consumer_goods','energy'):
@@ -99,8 +114,8 @@ def mineral_result(rows, start):
             '不能据此认定他国履约。')
 
 
-def after_refusal(rows, start):
-    price,paid='SIHAI257 PRICE after refusal ','SIHAI257 PAID refusal '
+def source_receipts(rows, start, source, number, label):
+    price,paid=f'SIHAI{number} PRICE after {source} ',f'SIHAI{number} PAID {source} '
     chain=['SIHAI133 MARKET '+s+' minerals' for s in ('quote','marked','settled')]
     opened,matched,orphan=0,0,0
     pending={}
@@ -117,13 +132,13 @@ def after_refusal(rows, start):
         issued=pending.pop(buyer,None)
         if (issued is not None and 0<=day-issued<55 and i-3>start
                 and rows[i-3:i]==[(day,s) for s in chain]
-                and (i+1==len(rows) or not rows[i+1][1].startswith(paid))):
+                and (i+1==len(rows) or not rows[i+1][1].startswith(('SIHAI257 PAID ','SIHAI262 PAID ')))):
             matched+=1
         else:
             orphan+=1
     if not opened and not orphan:
         return []
-    return [f'明确拒绝后本地重询 {opened} 次，同一买方在有效期内实际买入矿物 {matched} 次，'
+    return [f'{label} {opened} 次，同一买方在有效期内实际买入矿物 {matched} 次，'
             f'未确认 {opened-matched} 次，孤立付款标记 {orphan} 条。按显示国名核对，不能区分重名国家。']
 
 
@@ -164,4 +179,6 @@ def report(rows):
     return [f"消费品及能源优先采购 {len(tickets)} 次。同一调用内采购计数增加、贸易库存减少且目标库存增加，"
             f"其中本地报价 {counts['quote']} 次（含紧急消费品 {counts['rescue']} 次），供应信号 {counts['signal']} 次。"
             f"余额或标记不足 {counts['incomplete']} 次，来源未配对 {len(tickets)-matched} 次，另有孤立记录 {len(receipts)} 条。"
-            "只确认该国市场采购，不能据此认定他国履约。"] + ([minerals] if minerals else []) + after_refusal(rows,markers[0])
+            "只确认该国市场采购，不能据此认定他国履约。"] + ([minerals] if minerals else []) + source_receipts(
+                rows, markers[0], 'refusal', 257, '明确拒绝后本地重询') + source_receipts(
+                rows, markers[0], 'search', 262, '查无可询对象后本地询价')

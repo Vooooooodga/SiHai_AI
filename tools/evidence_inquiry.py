@@ -936,18 +936,20 @@ def _border_and_sources(rows):
               'finished':'招募结案', 'staffed':'结案时已有线人', 'cancelled':'招募取消',
               'available':'后续行动时有线人', 'empty':'后续行动时无线人',
               'relevant':'专长与未解问题相符', 'gather':'后续为调查', 'other':'后续为其他行动'}
+    referrals = {'offered_fleet':'连续缺军情转介招募', 'offered_treaties':'连续缺协定转介招募'}
     traces = defaultdict(Counter)
     for day, message in rows:
-        if not message.startswith(('SIHAI222 ', 'SIHAI223 ')):
+        if not message.startswith(('SIHAI222 ', 'SIHAI223 ', 'SIHAI262 SOURCE ')):
             continue
         border = re.fullmatch(r'SIHAI22[23] BORDER (\w+) country=(.+?) target=(.+)', message)
         hiring = re.fullmatch(r'SIHAI22[23] (?:HIRE|SOURCE|NEXT) (\w+) (.+?) / (.+)', message)
-        if not (border or hiring):
+        referral = re.fullmatch(r'SIHAI262 SOURCE (\w+) (.+?) / (.+)', message)
+        if not (border or hiring or referral):
             continue
-        kind, actor, target = (border or hiring).groups()
-        label = (reasons if border else topics).get(kind)
+        kind, actor, target = (border or hiring or referral).groups()
+        label = (reasons if border else referrals if referral else topics).get(kind)
         if (not label or actor == target or any(
-                n in ('不明帝国','Unknown Empire','<gone>') or ' / ' in n or re.search(r'[\[\]=\x00-\x1f]', n)
+                not n.strip() or n!=n.strip() or n in ('不明帝国','Unknown Empire','<gone>') or ' / ' in n or re.search(r'[\[\]=\x00-\x1f]', n)
                 for n in (actor, target))):
             continue
         traces[actor,target][label] += 1
@@ -955,6 +957,8 @@ def _border_and_sources(rows):
         return []
     out = ['边境核查和招募按方向、显示国名分列。暂缓只涉及新的自愿通行承诺。'
            '同次调查可缺两项情报。已启动不代表招到线人，也不能证明加权决定了选择。']
+    if any(name in counts for counts in traces.values() for name in referrals.values()):
+        out.append('转介按缺报议题计数，同一网络可有两项。未将转介计为启动、付款或获取情报。')
     if any(msg.startswith('SIHAI223 HIRE ') for _, msg in rows):
         out.append('结案、后来拥有线人及下一次行动分别统计。未确认线人的来源或其具体贡献。')
     for (actor,target), counts in traces.items():

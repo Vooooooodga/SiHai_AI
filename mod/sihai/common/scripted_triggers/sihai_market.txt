@@ -78,8 +78,8 @@ sh_spot_first = {
     NOT = { has_country_flag = sh_quote_lock }
     sh_spot_terms = yes
     sh_need = yes
-    # Give a recent referral a chance first.
-    NOT = { has_country_flag = sh_hint }
+    # Defer for an unreviewed lead or a confirmed introduction this tick.
+    NOR = { has_country_flag = sh_hint has_country_flag = sh_tip_valid }
 }
 
 # Buyer country. The urgency test never substitutes for stock market access.
