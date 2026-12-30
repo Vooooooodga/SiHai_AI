@@ -21,6 +21,10 @@ def replay(mod):
     gates=load('scripted_triggers','sihai_covert78','sihai_inquiry90','sihai_funding')
     policies=load('ai_espionage/operations','sihai_covert78','sihai_gather106')
 
+    if 'sh_inquiry_margin' in gates:
+        from check_envelope274 import price_formula
+        margin=price_formula(mod)[2]
+
     def run(questions='ft', miss='', fresh='', review='', pause='', stock=201, income=3,
             *, extra=(), same=True, pending=True, power=10, tier=4, cost=0):
         net={'sh78_nominated','sh86_bid_probe'}
@@ -44,6 +48,9 @@ def replay(mod):
             return all(test(row,owner) for row in body)
         def test(row,owner):
             k,v,_=row
+            if k=='sh_inquiry_margin':
+                need(owner,'Wrong recovery scope')
+                return margin(gates[k],named(v,'MONTHS'),stock,income,cost)
             if k=='check_modifier_value':
                 value=next(r for r in v if r[0]=='value')
                 need(named(v,'modifier') in ('operations_cost_mult','operations_upkeep_mult')

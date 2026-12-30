@@ -262,10 +262,15 @@ def check_inquiry_budget(game, core, adapter):
             raise ValueError('Unexpected change to native operations funding')
         grants.remove(BUDGET)
     grant=load(core,'common/ai_budget/sihai_funding.txt','sihai_inquiry_reserve')
+    # Compare both desired amounts. A 20-point check with a 25-point
+    # price must not leave the old 20-point request in either field.
+    bands = ' '.join('modifier = { check_modifier_value = { modifier = operations_cost_mult value > '+v+
+                     ' } add = 1 }' for v in ('0','0.05','0.10','0.15','0.20'))
+    quote = ' '.join(key+' = { base = 20 '+bands+' }' for key in ('desired_min','desired_max'))
     if (grants!=['sihai_inquiry_reserve'] or
             'potential = { has_global_flag = sh_runtime40_ready '
             'OR = { AND = { sh_mode30_civil = yes sh_inquiry_envelope = yes } sh90_inquiry = yes } }' not in grant
-            or 'desired_min = { base = 20 } desired_max = { base = 20 }' not in grant):
+            or not grant.endswith(quote)):
         raise ValueError('Review sole operations supplement')
     path='common/scripted_triggers/sihai_inquiry90.txt'
     if core!=adapter and load(core,path,'sh90_inquiry')!='always = no':
@@ -291,7 +296,9 @@ def check_inquiry_budget(game, core, adapter):
     if (load(core,finance,'sh_inquiry_payback') !=
             'is_difficulty > 3 has_resource = { type = influence amount > 200 } '
             'resource_income_compare = { resource = influence value >= 4 } '
-            'resource_income_compare = { resource = energy value > 9 } NOT = { has_country_flag = sh_hazard }'
+            'resource_income_compare = { resource = energy value > 9 } NOT = { has_country_flag = sh_hazard } '
+            'sh_inquiry_margin = { MONTHS = 5 }'
+            or 'sh_inquiry_margin = { MONTHS = 7 }' not in load(adapter,path,'sh90_dual_repay')
             or load(core,finance,'sh_inquiry_finance') !=
             'OR = { has_resource = { type = influence amount > 250 } AND = { has_country_flag = sh_capacity '
             'sh_inquiry_payback = yes } }' or 'sh_capacity' in extra or 'is_spynetwork_level <' in extra):
@@ -303,19 +310,9 @@ def check_inquiry_budget(game, core, adapter):
                'NOT = { sh_grant28_native = { SELF = root } }'),
         (extra,'NOR = { sh_joint_alert = yes has_country_flag = sh_hit_unknown '
                'has_country_flag = sh_observing has_country_flag = sh_gathering has_country_flag = sh_defend '
-               +conflict+' } OR = { has_resource = { type = influence amount > 205 } '
-               'check_modifier_value = { modifier = operations_cost_mult value <= 0 } '+
-               ''.join('AND = { has_resource = { type = influence amount > '+str(200+i)+' } '
-                       'check_modifier_value = { modifier = operations_cost_mult value <= '+format(i/20,'.2f')+' } } '
-                       for i in (4,3,2,1))+
-               '} any_spynetwork = { owner = { is_same_value = root } '
+               +conflict+' } any_spynetwork = { owner = { is_same_value = root } '
                'OR = { owner = { OR = { has_resource = { type = influence amount > 250 } '
-               'sh_inquiry_payback = yes } } sh90_dual_repay = yes } '+eligible+
-               ' OR = { owner = { OR = { has_resource = { type = influence amount > 250 } '
-               'check_modifier_value = { modifier = operations_cost_mult value <= 0 } '
-               'resource_income_compare = { resource = influence value >= 5 } } } '
-               'AND = { sh90_dual_repay = yes owner = { OR = { resource_income_compare = { resource = influence value >= 4 } '
-               'check_modifier_value = { modifier = operations_cost_mult value <= 0.05 } } } } } }'),
+               'sh_inquiry_payback = yes } } sh90_dual_repay = yes } '+eligible+' }'),
         (case,'sh_probe28_station = yes is_running_espionage_operation = no OR = { '
               'AND = { has_spynetwork_flag = sh78_nominated has_spynetwork_flag = sh86_bid_probe '
               'owner = { has_country_flag = sh78_window has_country_flag = sh86_peer@prev.target } '

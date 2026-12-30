@@ -374,7 +374,8 @@ def trace_market(mod):
         after+='        if = { limit = { is_variable_set = '+name+' } clear_variable = '+name+' }\n'
     src=src.replace(site+buy,site+before+buy+after+'      }\n')
     from market_receipt248 import instrument, mark_reprice
-    src=instrument(src)
+    import market_control274
+    src=market_control274.instrument(instrument(src),mod)
     buyer=mod/'common/scripted_effects/sihai_market.txt'
     buyer.write_text(mark_reprice(buyer.read_text(encoding='utf-8')),encoding='utf-8')
     f.write_text(src,encoding='utf-8')
@@ -1197,6 +1198,29 @@ def trace_pending_inquiries(mod):
                 need(file.stat().st_nlink==1 and raw.count(site_bytes)==1 and note not in raw,
                      'Review inquiry read observer '+kind)
                 file.write_bytes(raw.replace(site_bytes,site_bytes+note))
+        # Only the supplemental entry can tell us its own potential was
+        # evaluated. Diagnostic calls into sh90_inquiry must not count.
+        # Read the staffed pair, not the balance of an unrelated network.
+        fund=mod/'common/ai_budget/sihai_funding.txt'
+        original=fund.read_text()
+        edge='            sh90_inquiry = yes\n        }\n'
+        witness="""        OR = {
+            AND = {
+                has_country_flag = sh78_window
+                any_spynetwork = {
+                    exists = owner exists = target exists = leader
+                    has_spynetwork_flag = sh78_nominated
+                    has_spynetwork_flag = sh86_bid_probe
+                    owner = { is_same_value = root has_country_flag = sh86_peer@prev.target }
+                    log = "SIHAI268 READ supplement [This.Owner.GetName] / [This.Target.GetName]"
+                }
+            }
+            always = yes
+        }
+"""
+        need(fund.stat().st_nlink==1 and original.count(edge)==1 and witness not in original,
+             'Review supplemental funding observer')
+        fund.write_text(original.replace(edge,edge+witness),encoding='utf-8')
     traces=['namespace = sihaiobserve131']
     requests=[]
     for day in (30,120,225):

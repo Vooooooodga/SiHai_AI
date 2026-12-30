@@ -207,9 +207,11 @@ def _inquiry_handoff(data, last, issues, days):
                if start<t and t[0]<end and k in ('shared','dedicated')
                and (not created or t<min(created))}
         count=Counter(k for k,_ in reads)
-        budget={t[0] for t,k in data['SIHAI268 READ'] if k=='budget' and start<t and t[0]<end
-                and (not created or t<min(created))}
-        note=f'原有行动预算读到提名 {len(budget)} 天，' if budget else ''
+        routes={(k,t[0]) for t,k in data['SIHAI268 READ'] if k in ('budget','supplement')
+                and start<t and t[0]<end and (not created or t<min(created))}
+        note=''.join(f'{title}预算读到提名 {n} 天，'
+                     for k,title in [('budget','原有行动'),('supplement','补充调查')]
+                     if (n:=sum(kind==k for kind,_ in routes)))
         state='同向行动已创建' if created else ('观察未满' if last<end else '未见同向创建')
         yield (f"{_date(start[0])} 普通调查提名，通用菜单读到提名 {count['shared']} 天，"
                f"专用菜单 {count['dedicated']} 天，{note}{state}。评分求值可能来自预览，不能用来确认支出或归因。")

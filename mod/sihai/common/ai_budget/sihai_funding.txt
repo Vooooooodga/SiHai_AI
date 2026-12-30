@@ -13,6 +13,22 @@ sihai_inquiry_reserve = {
         }
     }
     weight = { weight = 0.05 }
-    desired_min = { base = 20 }
-    desired_max = { base = 20 }
+    # Request one investigation at today's net price, rounded up. Keep
+    # the original floor, and the 25 maximum of the supported policies.
+    desired_min = {
+        base = 20
+        modifier = { check_modifier_value = { modifier = operations_cost_mult value > 0 } add = 1 }
+        modifier = { check_modifier_value = { modifier = operations_cost_mult value > 0.05 } add = 1 }
+        modifier = { check_modifier_value = { modifier = operations_cost_mult value > 0.10 } add = 1 }
+        modifier = { check_modifier_value = { modifier = operations_cost_mult value > 0.15 } add = 1 }
+        modifier = { check_modifier_value = { modifier = operations_cost_mult value > 0.20 } add = 1 }
+    }
+    desired_max = {
+        base = 20
+        modifier = { check_modifier_value = { modifier = operations_cost_mult value > 0 } add = 1 }
+        modifier = { check_modifier_value = { modifier = operations_cost_mult value > 0.05 } add = 1 }
+        modifier = { check_modifier_value = { modifier = operations_cost_mult value > 0.10 } add = 1 }
+        modifier = { check_modifier_value = { modifier = operations_cost_mult value > 0.15 } add = 1 }
+        modifier = { check_modifier_value = { modifier = operations_cost_mult value > 0.20 } add = 1 }
+    }
 }

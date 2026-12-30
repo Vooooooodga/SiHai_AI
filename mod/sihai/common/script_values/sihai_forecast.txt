@@ -45,3 +45,16 @@ sh_stock46 = {
         mode = add
     }
 }
+# Same whole-unit estimate as the operations reserve. The engine debits
+# actual prices. A discount never loosens the minimum liquidity rule.
+sh274_inquiry_price = {
+    base = 1
+    complex_trigger_modifier = {
+        trigger = check_modifier_value
+        parameters = { modifier = operations_cost_mult }
+        mode = add
+    }
+    min = 1
+    mult = 20
+    ceiling = yes
+}

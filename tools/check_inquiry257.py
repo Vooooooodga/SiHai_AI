@@ -46,7 +46,7 @@ def check(player=None):
                 if k=='AND':
                     return all(hits)
                 return any(hits)==(k=='OR')
-            if k in ('sh_inquiry_payback','sh90_case','sh90_dual_repay','sh_grant28_native'):
+            if k in ('sh_inquiry_margin','sh_inquiry_payback','sh90_case','sh90_dual_repay','sh_grant28_native'):
                 return check_block(triggers[k],scope)==(v!="no")
             if k=='owner':
                 need(scope in ('N','M'),'Wrong owner scope')

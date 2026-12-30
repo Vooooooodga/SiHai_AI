@@ -4510,6 +4510,18 @@ def check(game, docs):
     forecast = r"check_variable_arithmetic\s*=\s*\{\s*which = value:sh_net46\|GOOD\|\$GOOD\$\|\s+multiply = \$MONTHS\$\s+add = value:sh_stock46\|GOOD\|\$GOOD\$\|\s+value <= 0\s*\}"
     expect(len(re.findall(forecast, source)) == 1 and 'add/subtract/multiply/divide/modulo' in read(docs/'triggers.log'), 'Review monthly depletion arithmetic')
     commands = re.sub(forecast, 'check_variable_arithmetic = { }', source)
+    # Scope the price and cash-flow comparisons to the inquiry margin only.
+    for rule in (r'which = value:sh_stock46\|GOOD\|influence\|\s+subtract = 180\s+value > value:sh274_inquiry_price',
+                 r'which = value:sh_net46\|GOOD\|influence\|\s+multiply = \$MONTHS\$\s+value >= value:sh274_inquiry_price'):
+        pattern = r'check_variable_arithmetic\s*=\s*\{\s*' + rule + r'\s*\}'
+        commands,hits = re.subn(pattern, 'check_variable_arithmetic = { }', commands)
+        expect(hits == 1 and re.search(pattern, finance['sh_inquiry_margin']),
+               'Review the paid inquiry stock and recovery horizon')
+    for threshold in ('0','0.05','0.10','0.15','0.20'):
+        step = 'modifier = { check_modifier_value = { modifier = operations_cost_mult value > ' + threshold + ' } add = 1 }'
+        expect(commands.count(step) == 2 and finance['sihai_inquiry_reserve'].count(step) == 2,
+               'Review the supplemental inquiry minimum and maximum')
+        commands = commands.replace(step, 'modifier = { }')
     # Peacetime fleet spending has two explicit horizons, both on the
     # applicant's own consumer stocks. Do not accept arithmetic elsewhere.
     for months in ('20','8'):

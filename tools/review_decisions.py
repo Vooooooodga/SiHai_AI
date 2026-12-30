@@ -19,6 +19,7 @@ import evidence_borders
 import evidence_frontier231
 import evidence_colony239
 import market_receipt248
+import market_control274
 import evidence_alert240
 
 
@@ -564,7 +565,7 @@ def main():
         checks = scenario_report(rows, args.log if args.design_errors else None)
         if checks:
             print('\n受控条件', *checks, sep='\n')
-        for result in market_receipt248.report(rows):
+        for result in market_receipt248.report(rows) + market_control274.report(rows):
             print('\n市场成交核对',result,sep='\n')
         if any(msg=='SIHAI247 OBS ready' for _,msg in rows):
             import site_funnel247
