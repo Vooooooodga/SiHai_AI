@@ -55,7 +55,30 @@ def _gates(before, ticket):
     """One outcome per existing civil ballot. Never repeat a witness/planet scan."""
     def note(reason):
         kind = 'GATE '+reason if reason else 'HEARING'
-        return 'log = "SIHAI247 '+kind+' '+ticket+r' / \\[Root.GetName]"'
+        gate = 'log = "SIHAI247 '+kind+' '+ticket+r' / \\[Root.GetName]"'
+        if reason != 'direction':
+            return gate
+        # Measure what would still block a fresh post if the current aim
+        # expired today. Never reset a term, visit a star or draw again.
+        cases = [
+            ('OR = { is_difficulty < 3 country_uses_bio_ships = yes }', 'type'),
+            ('NOT = { has_country_flag = sh_chart28_lead }', 'absent'),
+            ('NOT = { timed_flag_days_left = { flag = sh_chart28_lead value > 230 } }', 'stale'),
+            ('has_ai_expansion_plan = no', 'plan'),
+            ('OR = { has_country_flag = sh_settle_consolidate has_country_flag = sh_settle_lock }', 'settle'),
+            ('sh_settle_outpost_cost = no', 'influence'),
+            ('NOT = { has_country_flag = sh_chart28_route }', 'route'),
+            ('has_country_flag = sh_repeat41_edge', 'repeat'),
+            ('NOT = { has_country_flag = sh_scout }', 'scout'),
+            ('OR = { sh_orbital_margin = no sh_project_safe = no sh_deficit = yes '
+             'NOT = { has_monthly_income = { resource = energy value > 0 } } }', 'safety'),
+            ('has_country_flag = sh_c71_fragile', 'risk'),
+        ]
+        def marker(tag):
+            return gate.replace('SIHAI247 GATE direction', 'SIHAI288 FOCUS '+tag)
+        lines = [('if' if i==0 else 'else_if')+' = { limit = { '+test+' } '+marker(tag)+' }'
+                 for i,(test,tag) in enumerate(cases)]
+        return '\n        '.join([gate, *lines, 'else = { '+marker('screened')+' }'])
 
     def reasons(cases, last):
         return '\n    '.join(['else_if = { limit = { '+test+' } '+note(tag)+' }'

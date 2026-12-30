@@ -38,7 +38,8 @@ def replay(mod):
     need((named(named(cost,'cost'),'influence'),named(named(cost,'upkeep'),'energy'),
           named(action,'spy_power_cost'))==('45','6','30'),'Recheck recruitment price')
 
-    def run(need_set='t',miss='t',fresh='',*,human=False,carry=(),flags=(),known='',offer=(),**opts):
+    def run(need_set='t',miss='t',fresh='',*,human=False,carry=(),flags=(),known='',offer=(),
+            post_hire=(),**opts):
         def tags(kind, topics):
             return {'sh130_'+kind+'_'+q+'@from' for k,q in [('f','fleet'),('t','treaties')] if k in topics}
         country={'sh130_pending',*tags('need',need_set),*tags('miss',miss),*flags}
@@ -51,6 +52,7 @@ def replay(mod):
         owner=dict(sh_028_active='yes',is_same_value='root',exists='from',has_nemesis='yes',
                    is_at_war='no',is_running_espionage_operation='no',sh_observer28_pair='yes',
                    has_communications='prev.target',is_neighbor_of='prev.target',has_rival='none',
+                   has_overlord='none',has_defensive_pact='none',is_in_federation_with='none',
                    sh78_focus='yes',sh_no_reentry='no',sh_deficit='no',sh_mode30_alarm='no',
                    influence=45,energy=400,monthly=6,cost=0,upkeep=0)
         owner.update(opts.pop('country',{}))
@@ -89,7 +91,7 @@ def replay(mod):
                 return {'>':gt,'>=':ge}[value.operator](scope[named(v,'type','monthly')],int(value[1]))
             if k=='exists' and scope is net:
                 return v in scope
-            if k in ('sh114_context','sh114_can_probe','sh224_fleet','sh224_treaties'):
+            if k in ('sh114_context','sh114_can_probe','sh224_fleet','sh224_treaties','sh223_fit','sh223_same'):
                 return all(test(item,scope) for item in triggers[k])
             if k=='sh_inquiry_payback' and offer:
                 return False  # Controlled retry with insufficient payback.
@@ -103,8 +105,11 @@ def replay(mod):
                 return all(test(item,target) for item in v)
             if k in ('sh_observer28_pair','sh78_focus','sh_no_reentry'):
                 return scope[k]=='yes'
+            if k in ('is_neighbor_of','has_rival','has_overlord','has_defensive_pact','is_in_federation_with'):
+                need(scope is owner and v in ('from','prev.target'),'Foreign diplomatic guard')
+                return scope[k] in ('from','prev.target')
             if isinstance(scope[k],int):
-                return {'>=':ge,'<':lt,'=':eq}[row.operator](scope[k],int(v))
+                return {'>=':ge,'>':gt,'<':lt,'=':eq}[row.operator](scope[k],int(v))
             return scope[k]==v
 
         def effects(body,scope):
@@ -142,6 +147,10 @@ def replay(mod):
                 if all(test(i,net) for i in v if i[0] not in ('weight','factor')):
                     result=float(named(v,'weight',result))*float(named(v,'factor','1'))
             return result
+        if post_hire:
+            country.discard('sh130_pending')
+            return (float(named(post_hire,'factor'))
+                    if all(test(row,net) for row in post_hire if row[0]!='factor') else 1.0)
         if offer:
             effects(offer,owner)
             return country

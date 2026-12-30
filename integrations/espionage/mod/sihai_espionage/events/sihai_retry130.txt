@@ -27,11 +27,71 @@ country_event = {
             log = "SIHAI130 WINDOW ineligible [Root.GetName] / [From.GetName]"
         }
         else_if = {
-            limit = { is_running_espionage_operation = yes }
-            log = "SIHAI130 WINDOW busy [Root.GetName] / [From.GetName]"
+            # Recheck the public relationship from sh78_pair, without
+            # retaining a network or pretending the offer was paid.
+            limit = {
+                OR = {
+                    is_running_espionage_operation = yes
+                    NOR = { is_neighbor_of = from has_rival = from has_country_flag = sh_incoming_claim@from }
+                    has_overlord = from
+                    NOT = { sh78_focus = { PEER = from } }
+                    is_in_federation_with = from
+                    has_defensive_pact = from
+                    sh_no_reentry = { PEER = from }
+                    has_country_flag = sh_watch79@from
+                }
+            }
+            # An interruption is not a failed offer. An answered question
+            # still cancels its own first miss after identity was checked.
+            if = {
+                limit = {
+                    has_country_flag = sh130_need_fleet@from
+                    sh_trend_fresh = { PEER = from INTEL = relative_fleet }
+                }
+                sh130_check_gap = { QUESTION = fleet INTEL = relative_fleet }
+            }
+            if = {
+                limit = {
+                    has_country_flag = sh130_need_treaties@from
+                    sh_trend_fresh = { PEER = from INTEL = diplomatic_pacts }
+                }
+                sh130_check_gap = { QUESTION = treaties INTEL = diplomatic_pacts }
+            }
+            if = {
+                limit = { is_running_espionage_operation = yes }
+                log = "SIHAI130 WINDOW busy [Root.GetName] / [From.GetName]"
+            }
+            else = { log = "SIHAI130 WINDOW ineligible [Root.GetName] / [From.GetName]" }
         }
         else = {
+            # An independent receipt due tomorrow, or an existing pause,
+            # already owns that topic. Do not create a second failure or
+            # restart its timer. A fresh report can still clear old debt.
             if = {
+                limit = {
+                    has_country_flag = sh130_need_fleet@from
+                    OR = {
+                        has_country_flag = sh120_review@from
+                        has_country_flag = sh130_review_fleet@from
+                        has_country_flag = sh130_pause_fleet@from
+                    }
+                    NOT = { sh_trend_fresh = { PEER = from INTEL = relative_fleet } }
+                }
+                remove_country_flag = sh130_need_fleet@from
+            }
+            if = {
+                limit = {
+                    has_country_flag = sh130_need_treaties@from
+                    OR = { has_country_flag = sh130_review@from has_country_flag = sh130_pause_treaties@from }
+                    NOT = { sh_trend_fresh = { PEER = from INTEL = diplomatic_pacts } }
+                }
+                remove_country_flag = sh130_need_treaties@from
+            }
+            if = {
+                limit = { NOR = { has_country_flag = sh130_need_fleet@from has_country_flag = sh130_need_treaties@from } }
+                log = "SIHAI130 WINDOW busy [Root.GetName] / [From.GetName]"
+            }
+            else_if = {
                 limit = {
                     OR = {
                         AND = { has_country_flag = sh130_need_fleet@from NOT = { sh_trend_fresh = { PEER = from INTEL = relative_fleet } } }
@@ -48,8 +108,8 @@ country_event = {
                 limit = {
                     has_nemesis = yes
                     OR = {
-                        has_country_flag = sh130_miss_fleet@from
-                        has_country_flag = sh130_miss_treaties@from
+                        AND = { has_country_flag = sh130_need_fleet@from has_country_flag = sh130_miss_fleet@from }
+                        AND = { has_country_flag = sh130_need_treaties@from has_country_flag = sh130_miss_treaties@from }
                     }
                 }
                 random_spynetwork = {

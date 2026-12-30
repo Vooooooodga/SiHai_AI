@@ -89,6 +89,9 @@ sh_spot_terms = {
     }
     has_resource = { type = minerals amount > 250 }
     resource_income_compare = { resource = minerals value > -35 }
+    # Opening, monthly review and payment share one horizon. A lapsed
+    # quote cannot displace supplier search or revive after another expense.
+    sh_due46 = { GOOD = minerals MONTHS = 12 }
     sh282_payable_ore = yes
     OR = {
         is_difficulty < 5
@@ -103,9 +106,6 @@ sh_spot_first = {
     NOT = { has_country_flag = sh_quote_lock }
     sh_spot_terms = yes
     sh_need = yes
-    # A longer runway cannot qualify for the monthly mineral priority.
-    # Keep the supplier search available without reserving a local quote.
-    sh_due46 = { GOOD = minerals MONTHS = 12 }
     # Defer for an unreviewed lead or a confirmed introduction this tick.
     NOR = { has_country_flag = sh_hint has_country_flag = sh_tip_valid }
 }

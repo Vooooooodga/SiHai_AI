@@ -3220,8 +3220,11 @@ def check_reports(base, local, events, links, ids, docs):
            'NOT = { has_country_flag = sh_exchange67_guide_pact } sh_new_capital = yes',
            'NOT = { has_country_flag = sh_exchange67_guide_firm } sh_coalition = yes')
     pieces(output,'has_country_flag = sh_course48_term','sh_risk46 = { MONTHS = 24 } } set_country_flag = sh_c71_fragile',
-           'country_uses_bio_ships = yes','country_uses_bio_ships = no',
-           'has_country_flag = sh_c71_lab_short','has_country_flag = sh_c71_edge_short')
+           'has_country_flag = sh_c71_lab_short','sh_w98_stock = no } set_country_flag = sh_c71_edge_short')
+    pieces(regular,'has_country_flag = sh_c71_edge_short NAND = { check_variable = { which = sh_c71_site value = 2 }',
+           'sh166_alloy = yes has_resource = { type = alloys amount >= 200 }',
+           'has_monthly_income = { resource = alloys value > 6 } resource_income_compare = { resource = alloys value > 0 }')
+    expect('sh_c71_edge_delay' not in output + regular, 'Duplicate frontier delay')
     pieces(identity,'check_variable = { which = sh_c71_$AXIS$ value > 99 }')
     expect('sh_c71_yield' not in identity and 'has_country_flag = sh_c71_vacant_' not in output,
            'A new decision consumed a retired local yield or vacancy')
@@ -3275,8 +3278,10 @@ def check_reports(base, local, events, links, ids, docs):
         pieces(effects['sh_cover54_accept'],gate,'has_country_flag = sh_offer39_cover_'+good+' } sh_focus34_set_'+good+' = yes')
     for axis in ('home','lab','edge','exchange'):
         pieces(triggers['sh_admission39_'+axis],'NOT = { sh_risk46 = { MONTHS = 12 } }')
-    for route in ('lab','edge'):
-        pieces(regular,'has_country_flag = sh_c71_'+route+'_delay } subtract_variable = { which = sh_c71_'+route+' value = 2 }')
+    pieces(regular,'has_country_flag = sh_c71_lab_delay } subtract_variable = { which = sh_c71_lab value = 2 }',
+           'NOT = { has_country_flag = sh_course48_term } has_country_flag = sh_c71_edge_short',
+           'has_country_flag = sh_border_risk has_country_flag = sh_recent_defeat } } } subtract_variable = { which = sh_c71_edge value = 2 }')
+    expect(regular.count('has_country_flag = sh_c71_edge_short')==1, 'Repeated civilian stock penalty')
     # Retire the ambiguous legacy signal even in campaigns imported mid-plan.
     # Observation must not change the original reward for higher difficulty.
     pieces(effects['sh_enact'], 'flag = sh_plan_midpoint days = 210', 'sh_civic73_begin = yes', 'sh_lab73_start = yes')
