@@ -71,7 +71,7 @@ def check(mod):
     flags = {'sh_aim31_edge','sh_site63_guide_post','sh232_selected','sh_chart28_route',
              'sh_chart28_lead','sh232_live','sh230_advance'}
     def can_plan(amount=150,net=10,remove=(),extra=(),**kw):
-        env=dict(has_country_flag=flags.difference(remove).union(extra),
+        env=dict(has_country_flag=flags.difference(remove).union(extra),sh251_mine_valid='yes',
                  has_resource=dict(alloys=amount,influence=126),has_monthly_income=dict(influence=1),
                  resource_income_compare=dict(alloys=net),has_ai_expansion_plan='yes',
                  is_at_war='no',is_machine_empire='no',country_uses_bio_ships='no',
@@ -88,6 +88,9 @@ def check(mod):
     for flag in flags-{'sh_aim31_edge'}:
         need(not can_plan(remove=[flag]),'Released reserve without '+flag)
     need(can_plan(200,extra=['sh249_via']),'Normal reserve unavailable for an indirect opportunity')
+    need(not can_plan(199,extra=['sh251_ore'],sh251_mine_valid='no')
+         and can_plan(150,extra=['sh251_ore']) and can_plan(200,extra=['sh251_ore'],sh251_mine_valid='no'),
+         'Only the discretionary 150–199 allowance depends on a live mineral case')
     for danger in ('sh230_caution','sh249_via','sh166_save','sh166_push','sh_military_call','sh_defend',
                    'sh_border_risk','sh_recent_defeat'):
         need(not can_plan(extra=[danger]),'Released reserve despite '+danger)

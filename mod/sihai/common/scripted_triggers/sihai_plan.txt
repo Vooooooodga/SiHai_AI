@@ -1355,6 +1355,7 @@ sh230_alloy_gap = {
             AND = {
                 has_country_flag = sh232_live
                 has_country_flag = sh230_advance
+                sh251_mine_valid = yes
                 is_machine_empire = no
                 ai_colonize_plans < 1
                 has_resource = { type = alloys amount >= 150 }

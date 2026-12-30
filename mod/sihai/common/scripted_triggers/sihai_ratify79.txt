@@ -256,8 +256,8 @@ sh_ratify89_intake = {
     }
 }
 
-# Both signatories can have their own review. These keys are separate
-# from the general vote, the 1800-day intake cooldown and the pact journal.
+# Re-signing also retires evidence used in the general vote. It can
+# outlive pending/passed, or exist without either (reciprocal passage).
 sh_ratify97_pair = {
     is_multiplayer = no
     exists = from
@@ -265,10 +265,16 @@ sh_ratify97_pair = {
     OR = {
         has_country_flag = sh_ratify97_pending@from
         has_country_flag = sh_ratify97_passed@from
+        has_country_flag = sh_ratify89_trade@from
+        has_country_flag = sh_ratify89_science@from
+        has_country_flag = sh_ratify88_passage@from
         from = {
             OR = {
                 has_country_flag = sh_ratify97_pending@root
                 has_country_flag = sh_ratify97_passed@root
+                has_country_flag = sh_ratify89_trade@root
+                has_country_flag = sh_ratify89_science@root
+                has_country_flag = sh_ratify88_passage@root
             }
         }
     }

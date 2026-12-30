@@ -79,9 +79,16 @@ country_event = {
             if = {
                 limit = { NOT = { has_country_flag = sh_repeat@from } }
                 set_timed_country_flag = { flag = sh_repeat@from days = 90 }
-                # A different supplier's report and stance review stay live.
-                sh_inquiry28_end = yes
-                sh_funds28_end = yes
+                # sh_break_contact already cancelled this signatory's TIGHT
+                # reply. Preserve a different respondent's pending handoff
+                # until .440 or the market rechecks its source and deadline.
+                if = {
+                    limit = {
+                        NOR = { has_country_flag = sh_pivot28_due has_country_flag = sh_tight140_market }
+                    }
+                    sh_inquiry28_end = yes
+                    sh_funds28_end = yes
+                }
                 sh_end_quote = yes
                 sh_drop_project = yes
                 remove_country_flag = sh_loss
@@ -442,6 +449,7 @@ country_event = {
                     remove_country_flag = sh230_advance
                     remove_country_flag = sh230_caution
                     remove_country_flag = sh249_via
+                    remove_country_flag = sh251_ore
                 }
                 if = {
                     limit = { NOT = { has_country_flag = sh_d35_review_wait } }

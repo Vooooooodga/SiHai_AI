@@ -54,6 +54,9 @@ sh229_tool_claim = {
 # colony is not evidence for the mineral budget.
 sh_chart28_mine = {
     sh_chart28_open = yes
+    sh251_deposit = yes
+}
+sh251_deposit = {
     is_surveyed = { who = root status = yes }
     any_system_planet = {
         is_in_sensor_range_of_country = root
@@ -239,11 +242,25 @@ sh232_candidate = {
     sh232_witness = yes
     event_target:sh232_site@root = { has_star_flag = sh232_target@root }
 }
+# Only withdraw the conditional spending preference. A legal project
+# can still finish, and a completion keeps the original country/site key.
+sh251_mine_valid = {
+    OR = {
+        NOT = { has_country_flag = sh251_ore }
+        AND = {
+            is_same_value = root
+            resource_income_compare = { resource = minerals value < 15 }
+            exists = event_target:sh232_site@root
+            event_target:sh232_site@root = { sh_chart28_open = yes sh251_deposit = yes }
+        }
+    }
+}
 # Consumers need the national decision too. No renewed window after
 # waiting for an inquiry, resuming a bill or seeing a construction ship.
 sh232_ready = {
     has_country_flag = sh232_selected
     sh232_candidate = yes
+    sh251_mine_valid = yes
     sh_settle_outpost_cost = yes
 }
 

@@ -6,14 +6,36 @@ sh79_partner_inquiry = {
             has_country_flag = sh79_partner
             sh79_clear = yes
             sh78_funded = yes
+            # Recheck the original neighbour. An envoy task and the
+            # network's leader may appear on different days. Wait for
+            # both before gathering, and never bid for a second envoy.
             any_relation = {
-                root = { has_country_flag = sh79_peer@prev sh79_same = { PEER = prev } }
-            }
-            OR = {
-                AND = { has_country_flag = sh79_post sh79_post_spare = yes }
-                any_spynetwork = {
-                    owner = { is_same_value = root has_country_flag = sh79_peer@prev.target }
-                    sh_probe28_station = yes
+                root = {
+                    has_country_flag = sh79_peer@prev
+                    sh79_same = { PEER = prev }
+                    OR = {
+                        any_spynetwork = {
+                            exists = owner
+                            owner = { is_same_value = root }
+                            exists = target
+                            target = { is_same_value = prevprevprev }
+                            sh_probe28_station = yes
+                        }
+                        AND = {
+                            has_country_flag = sh79_post
+                            sh79_post_spare = yes
+                            NOT = { any_envoy = { has_envoy_task = { task = spy_network target = prevprev } } }
+                            NOT = {
+                                any_spynetwork = {
+                                    exists = owner
+                                    owner = { is_same_value = root }
+                                    exists = target
+                                    target = { is_same_value = prevprevprev }
+                                    exists = leader
+                                }
+                            }
+                        }
+                    }
                 }
             }
             weight = 8
@@ -27,7 +49,11 @@ sh79_partner_inquiry = {
                 sh_probe28_station = yes
                 AND = {
                     NOT = { exists = leader }
-                    owner = { has_country_flag = sh79_post sh79_post_spare = yes }
+                    owner = {
+                        has_country_flag = sh79_post
+                        sh79_post_spare = yes
+                        NOT = { any_envoy = { has_envoy_task = { task = spy_network target = prevprev.target } } }
+                    }
                 }
             }
             weight = 20

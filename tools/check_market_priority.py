@@ -27,11 +27,18 @@ def check(mod, preview=None, observe=False):
     triggers = definitions('scripted_triggers', 'sihai', 'sihai_market', 'sihai_minerals', 'sihai_orders', 'sihai_strategy',
                            'sihai_plan', 'sihai_quotes', 'stellarai_reactive_triggers')
     effects = definitions('scripted_effects', 'sihai_strategy', 'sihai_quotes', 'sihai_plan',
-                          'sihai_market','sihai_minerals')
+                          'sihai_market','sihai_minerals','sihai_projects','sihai_memory',
+                          'sihai_reputation','sihai_peace','sihai_intelligence',
+                          'sihai_estimate','sihai_arsenal')
     review, = [v for k,v,_ in statements(mod/'events','sihai_strategy.txt')
                if k=='country_event' and named(v,'id')=='sihaiwater.166']
-    monthly, = [named(v,'immediate') for k,v,_ in statements(mod/'events','sihai.txt')
-                if k=='country_event' and named(v,'id')=='sihaiwater.6']
+    events = {named(v,'id'):named(v,'immediate') for k,v,_ in statements(mod/'events','sihai.txt')
+              if k=='country_event'}
+    monthly = events['sihaiwater.6']
+    # The buyer is the first signatory in .2. Execute its actual bilateral
+    # cancellations and economic shock, not the other signatory's actions.
+    shock, = [row for row in events['sihaiwater.2']
+              if row[0]=='if' and named(row[1],'sh_break_contact')]
     inquiry, = [rule for k,v,_ in monthly if k=='if'
                 for rule in v if rule[0]=='if' and named(rule[1],'sh_consider_supply')=='yes']
     pivot, = [named(v,'immediate') for k,v,_ in statements(mod/'events','sihai_minerals.txt')
@@ -71,7 +78,7 @@ def check(mod, preview=None, observe=False):
     def replay(*, permit=True, elapsed=30, changed=None, remove=(), add=(),
                ore=None, difficulty=5, loss=False, pending=(), tight=False,
                price=260, blocked=False, sold=False, war=False, urgent=False, omit=None,
-               spot_settled=None):
+               spot_settled=None, pact_break=None, connected=True):
         # Mild mineral shortfall (20 months). Food lasts six months, goods 1.5.
         stock = dict(food=600, consumer_goods=60, minerals=600, energy=900, trade=515)
         income = dict(food=-100, consumer_goods=-40, minerals=-30, energy=10, trade=25)
@@ -94,9 +101,9 @@ def check(mod, preview=None, observe=False):
         approaches = []
         def params(body,env):
             return {k:subst(v,env) if isinstance(v,str) else v for k,v,_ in body} if isinstance(body,list) else {}
+        sender = 'prev'  # FROM at .440 and PREV at the market.
         def address(key):
-            # One named supplier, FROM at .440 and PREV at the market.
-            return key.replace('@from','@prev')
+            return key.replace('@from','@'+sender)
         def num(x):
             if x.startswith('value:'):
                 func,_,good,*args = x.split('|')
@@ -133,7 +140,7 @@ def check(mod, preview=None, observe=False):
                 return all(test(t,env) for t in v)
             if k=='sh_contact':
                 need(tight and v=='yes','Unexpected contact')
-                return True  # eligibility of the one public trading contact
+                return connected_now  # eligibility of the one public trading contact
             if k=='is_variable_set':
                 return subst(v,env) in variables
             if k=='can_buy_on_market':
@@ -208,6 +215,18 @@ def check(mod, preview=None, observe=False):
                         order.append(k.removeprefix('sh133_market_'))
                     run(effects[k],args)
 
+        def lose_pact(stage):
+            nonlocal sender
+            if not pact_break or pact_break[0]!=stage:
+                return
+            sender = pact_break[1]
+            run([shock])
+            need(flags.get('sh_former@'+sender)==720 and flags.get('sh_loss')==720 and
+                 flags.get('sh_acute')==360 and ('sihaiwater.3',1) in delayed,
+                 'Pact shock or review was suppressed')
+            sender = 'prev'
+
+        connected_now = True
         if ore is None:
             # Start with an admitted focus, two months of losses before .166.
             current = stock.copy()
@@ -235,11 +254,33 @@ def check(mod, preview=None, observe=False):
             if tight:
                 flags.update(sh_funds28_local=359,sh_retry_local=359)
                 flags['sh_source@prev'] = 89
+                flags.update({'sh_pivot28_due':4,'sh_pivot28_peer@prev':4,'sh_pivot28_lock':359})
                 choice = pivot[0][1]
-                need(all(test(t,{}) for t in named(choice,'limit')),'Ineligible TIGHT')
-                # Select just the offer arm of the existing random draw.
-                run([t for t in named(named(choice,'random_list'),'25') if t[0]!='modifier'])
-                need('sh_tight140_market' in flags,'TIGHT not authorized')
+                lose_pact('hearing')
+                if pact_break==('hearing','prev'):
+                    need('sh_pivot28_due' not in flags and 'sh_source@prev' not in flags,
+                         'Respondent still addressed after cancellation')
+                else:
+                    need('sh_pivot28_due' in flags and all(test(t,{}) for t in named(choice,'limit')),
+                         'Ineligible TIGHT')
+                    # Select just the offer arm of the existing random draw.
+                    run([t for t in named(named(choice,'random_list'),'25') if t[0]!='modifier'])
+                    run(pivot[1:])
+                    need('sh_tight140_market' in flags,'TIGHT not authorized')
+                    lose_pact('market')
+                    need(flags.get('sh_quote_lock')==360 and flags.get('sh_pace')==90,
+                         'Changing a supplier reset a spending cooldown')
+                    if pact_break==('market','prev'):
+                        need(not any(key in flags for key in ('sh_tight140_market','sh_tight140_peer@prev',
+                                                               'sh_source@prev','sh_funds28_local')),
+                             'Cancelled respondent retained a market instruction')
+                    else:
+                        need(flags.get('sh_tight140_market')==flags.get('sh_tight140_peer@prev')==32
+                             and flags.get('sh_source@prev')==89 and flags.get('sh_funds28_local')==359,
+                             'Lost or renewed another supplier’s market instruction')
+                need(flags.get('sh_pivot28_lock')==359 and flags.get('sh_retry_local')==359,
+                     'Changing a supplier reset an inquiry cooldown')
+                connected_now = connected
             else:
                 run([inquiry])
                 horizon = 5 if difficulty>4 and not loss else 2
@@ -358,6 +399,19 @@ def check(mod, preview=None, observe=False):
          'Unrelated ordinary mineral purchase fixture changed')
     print('Paid local minerals reopen source search next month. Unfilled, incomplete and ordinary buys do not.')
     need(replay(ore=(30,30),elapsed=30,tight=True)==small,'Addressed TIGHT lost')
+    for stage in ('hearing','market'):
+        for peer,expected in (('other',small),('prev',food_first)):
+            got = replay(ore=(30,30),tight=True,pact_break=(stage,peer))
+            need(got==expected,'Pact break changed wrong ticket '+str((stage,peer,got)))
+    for case in (dict(connected=False),dict(elapsed=31),dict(remove=['sh_source@prev'])):
+        need(replay(ore=(30,30),tight=True,pact_break=('market','other'),**case)==food_first,
+             'Pact shock revived an invalid TIGHT '+str(case))
+    for changed in ({'trade':260},{'minerals':1000},{'food':300}):
+        control = replay(ore=(30,30),tight=True,changed=changed,connected=False)
+        need(control[0]==GOODS and replay(ore=(30,30),tight=True,changed=changed,
+                                        pact_break=('market','other'))==control,
+             'Unrelated cancellation bypassed market safeguards '+str(changed))
+    print('TIGHT with 515 trade after a pact break: unrelated supplier 100 minerals + 100 food, respondent 200 food.')
     for case in (dict(elapsed=31),dict(remove=['sh_source@prev']),dict(add=['sh_decline@prev']),
                  dict(remove=['sh_tight140_peer@prev'],add=['sh_tight140_peer@other'])):
         need(replay(ore=(30,30),tight=True,**case)==food_first,'Invalid TIGHT '+str(case))

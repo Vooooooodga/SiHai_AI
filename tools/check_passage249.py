@@ -27,10 +27,10 @@ def setup(mod):
     def branches(rows):
         for k,v,_ in rows:
             if isinstance(v,list):
-                if k=='if' and named(named(v,'set_timed_country_flag'),'flag')=='sh249_via':
+                if k=='if' and named(named(v,'set_timed_country_flag'),'flag') in ('sh249_via','sh251_ore'):
                     yield v
                 yield from branches(v)
-    lease,=branches(list(statements(mod/'common/scripted_effects','sihai_bridge.txt')))
+    leases=list(branches(list(statements(mod/'common/scripted_effects','sihai_bridge.txt'))))
 
     def fixture():
         # Only H is ours. A is empty, B has the single confirmed opportunity.
@@ -38,7 +38,7 @@ def setup(mod):
         graph = dict(H=['A'],A=['H','B'],B=['A'])
         lanes = {frozenset((a,b)) for a,others in graph.items() for b in others}
         data = dict(
-            root=dict(is_difficulty=5,is_nomadic='no',sh_028_active='yes',
+            root=dict(mineral_flow=15,is_difficulty=5,is_nomadic='no',sh_028_active='yes',
                       has_ethic='ethic_militarist',is_fanatic_militarist='no',
                       num_owned_colonies=2,ai_colonize_plans=0,is_at_war='no',
                       sh_adopt65_changed='no',country_uses_bio_ships='no',
@@ -83,6 +83,8 @@ def setup(mod):
             if k in ('root','from','fromfrom','fleet','solar_system','starbase','owner',SITE,'event_target:sh230_post'):
                 return holds(v,refs[k] if k in refs else obj[k],here)
             if k=='is_same_value':
+                if v=='root':
+                    return here=='root'
                 need(v=='from.solar_system','Unexpected survey from '+v)
                 return here==data[refs['from']]['solar_system']
             if k=='has_hyperlane_to':
@@ -112,6 +114,9 @@ def setup(mod):
             if k=='has_country_flag':
                 need(here=='root','Wrong actor for '+v)
                 return v in flags or ends.get((here,v),0)>now
+            if k=='resource_income_compare':
+                need(here=='root' and named(v,'resource')=='minerals','Expected own mineral income')
+                return OPS[v[-1].operator](obj['mineral_flow'],int(named(v,'value')))
             if k=='has_valid_civic':
                 return v in civic
             if k=='has_star_flag':
@@ -188,8 +193,9 @@ def setup(mod):
             if score is not None:
                 refs['event_target:sh230_post']='A'
                 variables['sh230_post_score']=score
-                if holds(named(lease,'limit')):
-                    run(lease)
+                for lease in leases:
+                    if score>0 and holds(named(lease,'limit')):
+                        run(lease)
 
         def eligible(star='A'):
             return holds(triggers['sh229_site_post'],star) and holds(triggers['sh_chart28_witness'])

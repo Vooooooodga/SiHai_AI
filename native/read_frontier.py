@@ -78,7 +78,12 @@ def analyze(game, plugin, *, validated=None, joint=False):
     if joint:
         from read_growth243 import compare
         need(not arm.startswith('claim-'), '联合测试只接受工程船场景')
-        engineering = compare(rows, native(plugin), validated=validated)
+        # A partial or foreign native record must never count as a result.
+        # Preserve independent game.log evidence and keep the CLI failure.
+        try:
+            engineering = compare(rows, native(plugin), validated=validated)
+        except (OSError, KeyError, ValueError) as error:
+            engineering = [f'本项无法验收。{error}']
         return joint_report(rows, game, run, engineering)
     claim = arm.startswith('claim-')
     if not claim and any(s=='SIHAI COLLECTION 1.1.0 RC43' for _,s in rows):
@@ -190,6 +195,11 @@ def joint_report(rows, game, run, engineering):
     return report
 
 
+def joint_failed(lines):
+    return any(s.startswith(('本项无法验收。','标记缺失或重复，',
+                             'PERSONA　未通过','INTEL　未通过','MEMORY　未通过')) for s in lines)
+
+
 if __name__ == '__main__':
     p = ArgumentParser(description=__doc__)
     p.add_argument('game', type=Path)
@@ -199,7 +209,7 @@ if __name__ == '__main__':
     try:
         lines = analyze(args.game,args.plugin,joint=args.joint)
         print(*lines,sep='\n')
-        if args.joint and any(s.startswith(('本项无法验收。','标记缺失或重复，')) for s in lines):
+        if args.joint and joint_failed(lines):
             p.exit(1)
     except (OSError, ValueError, KeyError) as error:
         p.exit(1, f'无法归因。{error}\n')

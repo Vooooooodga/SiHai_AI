@@ -100,7 +100,9 @@ country_event = {
                 limit = { sh_ratify97_follow = { PEER = root SOURCE = science } has_research_agreement = root }
                 log = "SIHAI118 RESULT signed_trade [This.GetName] / [Root.GetName]"
             }
+            remove_country_flag = sh_ratify89_trade@root
         }
+        remove_country_flag = sh_ratify89_trade@from
         sh_ratify97_close = yes
     }
 }
@@ -119,7 +121,11 @@ country_event = {
                 limit = { sh_ratify97_follow = { PEER = root SOURCE = trade } has_commercial_pact = root }
                 log = "SIHAI118 RESULT signed_research [This.GetName] / [Root.GetName]"
             }
+            remove_country_flag = sh_ratify89_science@root
+            remove_country_flag = sh_ratify88_passage@root
         }
+        remove_country_flag = sh_ratify89_science@from
+        remove_country_flag = sh_ratify88_passage@from
         sh_ratify97_close = yes
     }
 }
@@ -130,7 +136,11 @@ country_event = {
     hide_window = yes
     is_triggered_only = yes
     trigger = { sh_ratify97_pair = yes }
-    immediate = { sh_ratify97_close = yes }
+    immediate = {
+        remove_country_flag = sh_ratify89_trade@from
+        from = { remove_country_flag = sh_ratify89_trade@root }
+        sh_ratify97_close = yes
+    }
 }
 
 # on_ruler_removed: country, FROM = former ruler. Leave the old pair

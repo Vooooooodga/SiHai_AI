@@ -24,6 +24,34 @@ def sample(trial=True):
 
 
 class Receipts(unittest.TestCase):
+    def test_joint_handles_incomplete_native_log(self):
+        from tempfile import TemporaryDirectory
+        from read_frontier import analyze, joint_failed
+        rows,events=sample()
+        messages=['SIHAI START 1.1.0 single player','SIHAI147 OBS ready','SIHAI231 OBS ready',
+                  'SIHAI228 SUITE','SIHAI247 OBS ready','SIHAI248 MARKET ready',
+                  'SIHAI248 CHART_DAYS 600','SIHAI249 OBS ready']
+        messages.extend('SIHAI228 MEMORY '+step for step in (
+            'begin Alpha','step first','step second','step partial','step restored','pass','end'))
+        messages.extend(s.replace('不明帝国','Alpha') for _,s in rows)
+        with TemporaryDirectory() as d:
+            game,plugin=Path(d,'game.log'),Path(d,'plugin.log')
+            game.write_text(''.join(f'[2200.1.1] Log effect, script.txt:1. {s}\n'
+                                    for s in messages),encoding='utf-8')
+            line=events[0][0]+' '+' '.join(f'{k}={v}' for k,v in events[0][1].items())
+            plugin.write_text(line+'\nSH_SITE ready=1 run=',encoding='utf-8')
+            validated=[]
+            result=analyze(game,plugin,joint=True,validated=validated)
+            self.assertTrue(joint_failed(result))
+            self.assertEqual(validated,[])
+            self.assertIn('MEMORY　检查通过',result)
+            self.assertIn('本项无法验收。插件记录第 2 行不完整',result)
+            with self.assertRaises(ValueError):
+                analyze(game,plugin)
+        for kind in ('MEMORY','INTEL','PERSONA'):
+            self.assertTrue(joint_failed([kind+'　未通过 fail']))
+            self.assertFalse(joint_failed([kind+'　检查通过']))
+
     def test_joint_keeps_no_evidence_separate(self):
         from read_frontier import joint_report
         rows, events = sample()

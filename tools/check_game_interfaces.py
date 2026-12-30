@@ -6,7 +6,7 @@ declarations only. This does not resolve engine execution, timing or all scopes.
 import argparse
 import re
 from pathlib import Path
-from check_loading import HEADER, TEXT
+from check_loading import TEXT
 from check_save_surface import EVENT, blocks
 
 ROOT = Path(__file__).resolve().parents[1] / 'mod' / 'sihai'
@@ -99,6 +99,12 @@ def folder(path):
     return '\n'.join(TEXT.sub(' ', read(f)) for f in sorted(path.glob('*.txt')))
 
 
+def top_level_names(source):
+    # folder() already masks comments and strings. A nested weight or an
+    # operation modifier is never an independent policy, even at column 1.
+    return [name for name,_,depth in blocks(source) if depth==0 and name]
+
+
 def expect(condition, detail):
     if not condition:
         raise ValueError(detail)
@@ -168,7 +174,7 @@ def check_security(base,local,source):
            and 'modifier = opinion_blackmailed_espionage' in triggers['sh_no_reentry']
            and all('has_country_flag = sh_burned@$PEER$' in triggers[key] for key in ('sh_no_reentry','sh_sensitive_link')),
            'Sensitive-link protection must match the exposure and no-reentry checks')
-    opinions = set(HEADER.findall(folder(base/'opinion_modifiers')))
+    opinions = set(top_level_names(folder(base/'opinion_modifiers')))
     used = set(re.findall(r'\bmodifier\s*=\s*(opinion_\w+)\b',source))
     expect(attribution <= used <= opinions,'Review opinion modifiers ' + str(sorted(used-opinions)))
     expect('espionage_operation_targeted_by' not in source, 'Private target marker used')
@@ -176,7 +182,7 @@ def check_security(base,local,source):
 
     network = folder(local/'ai_espionage'/'spynetworks')
     policy = folder(local/'ai_espionage'/'operations')
-    policies = set(HEADER.findall(policy))
+    policies = set(top_level_names(policy))
     references = set(re.findall(r'\boperation_policy\s*=\s*(\w+)',network))
     expect(references == policies == {'sihai_collect'},'Review operation selection')
     selected = ' '.join(network.split())
@@ -1109,7 +1115,7 @@ def check_trade_review(base, links, events, effects, triggers):
     contains(options['trade_policy_consumer_goods'],'tr_mercantile_adaptive_economic_policies',
              'trade_federation_passive','set_trade_conversions = { trade = 0.5 consumer_goods = 0.25 }',
              'trade_conversion_consumer_goods')
-    expect('trade_policy' in HEADER.findall(folder(base/'economic_categories')),
+    expect('trade_policy' in top_level_names(folder(base/'economic_categories')),
            'Unknown ledger category trade_policy')
     for event,hook in ((116,'on_monthly_pulse_country'),(454,'on_policy_changed')):
         expect({k for k,v in links if v=='sihaiwater.'+str(event)}=={hook},'Trade review callback')
@@ -1384,7 +1390,7 @@ def check_reports(base, local, events, links, ids, docs):
            and ('on_commercial_pact_broken','sihaiwater.2') in links
            and all(ids['sihaiwater.'+str(n)]=='country_event' for n in range(427,431)),
            'Review bilateral signing and annual observation hooks')
-    stock_opinions = set(HEADER.findall(folder(base/'opinion_modifiers')))
+    stock_opinions = set(top_level_names(folder(base/'opinion_modifiers')))
     start = effects['sh_bond28_record']
     watch = effects['sh_bond28_read']
     def pieces(text, *need):
@@ -3609,7 +3615,7 @@ def check_reports(base, local, events, links, ids, docs):
         expect('sh_helped@from' not in text and 'factor = 1.15 OR = { from =' in text, 'Stacked courtesy bonus')
     expect('sh_two_prompt@from' not in triggers['sh_uses_one_way_route'], 'Correspondence vetoes self-interest')
     for name in set(re.findall(r'has_ai_personality = (\w+)',own)):
-        expect(name in set(HEADER.findall(folder(base/'personalities'))),'Unknown personality '+name)
+        expect(name in set(top_level_names(folder(base/'personalities'))),'Unknown personality '+name)
     # Empire-specific choices, the raid callback and its restricted memory.
     for k in ('sh_approach','sh_request_access','sh_supplier_choice'):
         expect('sh_helped@prev' not in effects[k], 'Commercial signature counted again by '+k)
@@ -3645,7 +3651,7 @@ def check_reports(base, local, events, links, ids, docs):
 
     # Loss as attacker is distinct from a grievance, a truce or an ally's loss.
     goals = {'wg_conquest', 'wg_subjugation', 'wg_tribute', 'wg_megacorp_subjugate'}
-    expect(goals <= set(HEADER.findall(folder(base/'war_goals'))), 'Missing stock war goals')
+    expect(goals <= set(top_level_names(folder(base/'war_goals'))), 'Missing stock war goals')
     philosophy = next(compact(b) for k,b,d in blocks(folder(base/'policies'))
                       if not d and k == 'war_philosophy')
     pieces(philosophy, 'allow = { is_at_war = no }', 'policy_flags = { unrestricted_wars }',
@@ -4080,7 +4086,7 @@ def check_economic_plans(base, local):
     """Leave all economic planning to the game or other mods."""
     tiers = ['basic','intermediate','advanced','mature','endgame','beyond_endgame']
     plans = {t+'_economy_plan':t for t in tiers}
-    known = set(HEADER.findall(folder(base/'economic_plans')))
+    known = set(top_level_names(folder(base/'economic_plans')))
     expect(plans.keys() <= known, 'Stock plan tiers changed')
     expect(not any((local/'economic_plans').rglob('*.txt')), 'Local economic plans are forbidden')
     print('Stock economic tiers:',len(tiers),'no local economic plans')
@@ -4371,7 +4377,7 @@ def check_claim_war(base, docs, rules, commands):
         r'attacker_war_goal = <war goal>\s*\}\s*^Supported Scopes: ([^\r\n]+)',
         read(docs/'triggers.log'))
     expect(signature and 'country' in signature[1].split()
-           and 'wg_conquest' in HEADER.findall(folder(base/'war_goals')),
+           and 'wg_conquest' in top_level_names(folder(base/'war_goals')),
            'Check claim war eligibility signature')
     goal = 'target = prev attacker_war_goal = wg_conquest'
     test = 'can_declare_war = { '+goal+' }'
@@ -4475,9 +4481,9 @@ def check(game, docs):
     for name in ('effects', 'triggers', 'scopes'):
         known.update(re.findall(r'(?m)^(\w+) - ', read(docs / (name + '.log'))))
     for sub in ('scripted_effects','scripted_triggers'):
-        known.update(HEADER.findall(folder(base / sub)))
-        known.update(HEADER.findall(folder(local / sub)))
-    known.update(HEADER.findall(folder(local / 'ai_budget')))
+        known.update(top_level_names(folder(base / sub)))
+        known.update(top_level_names(folder(local / sub)))
+    known.update(top_level_names(folder(local / 'ai_budget')))
     defines = folder(local/'defines')
     base_ai = [b for k,b,d in blocks(folder(base/'defines')) if k=='NAI' and d==0]
     expect(" ".join(defines.split()) == "NAI = { FLEET_SUPERIORITY_FACTOR = 1.8 VOIDWORMS_MAXIMUM_POPS_TO_KILL_CIVILIAN = 300 }"
@@ -4548,7 +4554,7 @@ def check(game, docs):
     # Whitelist only the verified arguments inside the two exact payouts.
     grants = ' '.join(read(ROOT/'events/sihai_frontier119.txt').split())
     expect('add_resource - Adds specific resource to the stockpile for the country scope' in read(docs/'effects.log')
-           and {'minerals','energy'} <= set(HEADER.findall(folder(base/'strategic_resources')))
+           and {'minerals','energy'} <= set(top_level_names(folder(base/'strategic_resources')))
            and grants.count('add_resource =')==2, 'Check AI settlement grants')
     for hook,num in [('on_colonization_started',1190),('on_colonized',1191),('on_colony_conquer',1192),
                      ('on_colony_transfer',1194),('on_colony_ownerless',1194),('on_colony_destroyed',1195)]:
@@ -4584,7 +4590,7 @@ def check(game, docs):
     print('Distinct simple command/definition names:',len(used))
     total = 0
     for sub, keywords in LITERAL.items():
-        available = set(HEADER.findall(folder(base / sub)))
+        available = set(top_level_names(folder(base / sub)))
         keys = set(re.findall(r'\b(?:'+'|'.join(keywords)+r')\s*=\s*([a-z_]\w*)\b(?!\$)',source))
         expect(available and keys and keys <= available, 'Review ' + sub + ': ' + str(sorted(keys-available)))
         total += len(keys)
@@ -4622,7 +4628,7 @@ def check(game, docs):
 def check_agendas(base,source):
     """Match requests and receipts to the actual 4.6.2 agenda records."""
     agendas = {k:b for k,b,d in blocks(folder(base/'council_agendas')) if d == 0}
-    finish = set(HEADER.findall(folder(base / 'static_modifiers')))
+    finish = set(top_level_names(folder(base / 'static_modifiers')))
     picks, records = (set(re.findall(r'\bsh_council28_'+verb+r'\s*=\s*\{\s*TOPIC\s*=\s*(\w+)\s*\}',source))
                       for verb in ('select','remember'))
     expected_topics = set(('chart_the_unknown superior_colonies departmental_efficiency inner_stability '

@@ -421,7 +421,7 @@ def check_owners(bodies, actions, text):
                     'event_target:sh232_site@this = { remove_star_flag = sh232_target@prev } '
                     'clear_global_event_target = sh232_site@this } '
                     'remove_country_flag = sh230_advance remove_country_flag = sh230_caution '
-                    'remove_country_flag = sh249_via '
+                    'remove_country_flag = sh249_via remove_country_flag = sh251_ore '
                     'remove_country_flag = sh232_live remove_country_flag = sh232_selected '
                     'clear_variable = sh232_a clear_variable = sh232_b '
                     'clear_variable = sh232_c clear_variable = sh232_d',

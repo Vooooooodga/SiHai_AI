@@ -226,6 +226,16 @@ sh_bridge39_accept = {
             if = {
                 limit = { check_variable = { which = sh230_post_score value > 0 } }
                 set_timed_country_flag = { flag = sh230_advance days = 90 }
+                # A mineral shortfall is worth two quarters. Only remember
+                # it when removing that reason would erase the entire lead.
+                if = {
+                    limit = {
+                        check_variable = { which = sh230_post_score value <= 500 }
+                        resource_income_compare = { resource = minerals value < 15 }
+                        event_target:sh230_post = { sh_chart28_mine = yes }
+                    }
+                    set_timed_country_flag = { flag = sh251_ore days = 90 }
+                }
                 # Only a one-quarter lead could fall to neutral by losing
                 # the indirect opportunity. Share the existing expiry.
                 if = {

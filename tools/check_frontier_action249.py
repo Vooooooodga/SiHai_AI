@@ -13,7 +13,7 @@ sys.path.insert(0,str(Path(__file__).resolve().parent))
 from check_colony_weight import holds
 from check_engine_scopes import named, statements
 from check_horizon248 import ballot, load, site
-from check_passage249 import compare
+from check_passage249 import compare, setup
 from prepare_dpe46 import need
 
 
@@ -128,6 +128,35 @@ def check(mod):
     for order in ([gap,mine],[mine,gap]):
         need(ballot(rules,order,income=15)==('gap',0,0,2),'Normal yield')
         need(ballot(rules,order,income=14)==('mine',250,250,2),'Shortage did not change preference')
+    # Keep the same ticket, improve domestic mineral income before spending.
+    # A remains legal. Releasing the incentive must not cancel the project.
+    fixture=setup(mod)
+    for retired,deposit in ((0,1),(1,1),(1,3)):
+        a=site('A',1,1,retired=retired,minerals=True)
+        a['planets'][0]['num_minerals']=deposit
+        score=ballot(rules,[a],income=14)[2]
+        still_positive=ballot(rules,[a],income=15)[2]>0
+        f=fixture()
+        f.data['root']['mineral_flow']=14
+        f.data['mine']=dict(a['planets'][0],surveyed=False,has_owner='no',is_colony='no',
+                            is_under_colonization='no',is_terraforming='no',is_colonizable='no')
+        f.planets['A'].append('mine')
+        f.observe('A',1)
+        f.fund(score)
+        need(score>0 and budget(score,f.evaluate()[1])==promoted,'Missed legitimate mineral project')
+        f.data['root']['mineral_flow']=15
+        after=budget(score,f.evaluate()[1])
+        need(f.witness() and after==(promoted if still_positive else ordinary),
+             f'Recovered mineral income, A score {score}: weight {after}, independent={still_positive}')
+        if not still_positive:
+            need(f.ends['root','sh251_ore']==91,'Different deadline for the same site')
+            f.data['root']['mineral_flow']=14
+            f.observe('B',10)
+            f.data['mine']['num_minerals']=0
+            need(f.witness() and budget(score,f.evaluate()[1])==ordinary,
+                 'A valid onward passage cannot stand in for lost minerals')
+        else:
+            need(('root','sh251_ore') not in f.ends,'Independent approval tied to mineral income')
     mine['sh_chart28_mine']='no'
     need(ballot(rules,[gap,mine],income=-5)==('gap',0,0,2),'No mineral, no mining premium')
     print('Offline: authorized A with surveyed B, base',ordinary,'->',promoted,'->',budget(actual,withdrawn),

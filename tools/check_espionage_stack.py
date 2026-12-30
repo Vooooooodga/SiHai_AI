@@ -230,9 +230,11 @@ def check_muster(core, adapter):
     expect(spare, 'sh_dispatch_available = yes OR = { NOT = { any_active_first_contact = { always = yes } } '
            'count_envoy = { count >= 2 limit = { has_envoy_task = { task = none } has_envoy_cooldown = no } } }')
     strategy = section(adapter, STRATEGIES+'/sihai_partner79.txt', 'sh79_partner_inquiry')
-    expect(strategy, 'AND = { has_country_flag = sh79_post sh79_post_spare = yes }',
-           'NOT = { exists = leader } owner = { has_country_flag = sh79_post sh79_post_spare = yes }',
-           'sh_probe28_station = yes')
+    expect(strategy, 'AND = { has_country_flag = sh79_post sh79_post_spare = yes '
+           'NOT = { any_envoy = { has_envoy_task = { task = spy_network target = prevprev } } }',
+           'NOT = { exists = leader } owner = { has_country_flag = sh79_post sh79_post_spare = yes '
+           'NOT = { any_envoy = { has_envoy_task = { task = spy_network target = prevprev.target } } }',
+           'target = { is_same_value = prevprevprev } sh_probe28_station = yes')
     if re.findall(r'\boperation_\w+\s*=\s*\{',strategy) != ['operation_gather_information = {']:
         raise ValueError('Inquiry must never allow sabotage')
     print('Verified static muster mandate: owner -> nominated network target, pause, truce, cancellation and research exceptions.')
@@ -510,7 +512,8 @@ def check_final_menus(game, root, order):
         raise ValueError('Review special inquiry live nomination and unchanged fallback')
     partner = ('exists=ownerexists=targetowner={has_country_flag=sh79_partnerhas_country_flag=sh79_peer@prev.target}'
                'sh79_network=yesOR={sh_probe28_station=yesAND={NOT={exists=leader}'
-               'owner={has_country_flag=sh79_postsh79_post_spare=yes}}}')
+               'owner={has_country_flag=sh79_postsh79_post_spare=yes'
+               'NOT={any_envoy={has_envoy_task={task=spy_networktarget=prevprev.target}}}}}}')
     direct_net = ('sh114_context=yesis_running_espionage_operation=no'
                   'owner={sh_observer28_pair={PEER=prev.target}NOT={sh_probe62_pause={PEER=prev.target}}sh78_funded=yes}'
                   'OR={sh_probe28_station=yesAND={NOT={exists=leader}owner={sh79_clear=yessh79_post_spare=yes'

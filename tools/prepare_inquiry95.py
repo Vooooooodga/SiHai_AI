@@ -36,6 +36,24 @@ def special_inquiry_slots(text, names):
     return text
 
 
+def _staffing_terms(guard):
+    # A pending assignment is visible before the leader joins the
+    # network. Only the same target's posting is already spoken for.
+    return ('OR = { sh_probe28_station = yes AND = { NOT = { exists = leader } '
+            'owner = { '+guard+' sh79_post_spare = yes '
+            'NOT = { any_envoy = { has_envoy_task = { task = spy_network target = prevprev.target } } } } } }')
+
+
+def partner_terms(inquiry):
+    # An operation score cannot help recruit the envoy it requires.
+    # Keep the shared menus aligned with the inquiry's network weight.
+    posting=block(block(inquiry,'network_weight'),'modifier')
+    partner='sh79_network = yes '+_staffing_terms('has_country_flag = sh79_post')
+    need(compact(posting)=='modifier={'+compact(partner)+'weight=20}',
+         'Review partner posting and staffed network guards')
+    return partner
+
+
 def _direct_network_terms():
     # A direct bid may keep a growing network or suggest an idle envoy. Only the
     # operation policy tests level and spy power. Check the live pair before
@@ -43,9 +61,7 @@ def _direct_network_terms():
     return ('sh114_context = yes is_running_espionage_operation = no '
              'owner = { sh_observer28_pair = { PEER = prev.target } '
              'NOT = { sh_probe62_pause = { PEER = prev.target } } sh78_funded = yes } '
-             'OR = { sh_probe28_station = yes AND = { NOT = { exists = leader } '
-             'owner = { sh79_clear = yes sh79_post_spare = yes '
-             'NOT = { any_envoy = { has_envoy_task = { task = spy_network target = prevprev.target } } } } } }')
+             + _staffing_terms('sh79_clear = yes'))
 
 
 def watch_network_terms():
@@ -174,13 +190,7 @@ def prepare(entries, order):
     # Short-circuit unrelated networks before the full funding checks.
     pair='exists = owner exists = target owner = { has_country_flag = sh79_partner has_country_flag = sh79_peer@prev.target } '
     ready=pair+conditions
-    # An operation score cannot help recruit the envoy it requires. Use the
-    # inquiry menu's existing staffing guard for network selection only.
-    posting=block(block(inquiry,'network_weight'),'modifier')
-    partner=('sh79_network = yes OR = { sh_probe28_station = yes AND = { NOT = { exists = leader } '
-             'owner = { has_country_flag = sh79_post sh79_post_spare = yes } } }')
-    need(compact(posting)=='modifier={'+compact(partner)+'weight=20}',
-         'Review partner posting and staffed network guards')
+    partner=partner_terms(inquiry)
     # Only inspect the selected network, after the observer and subject
     # identities have been recorded. No new monthly scan or country flags.
     event=ADAPTER+'events/sihai_covert78.txt'
