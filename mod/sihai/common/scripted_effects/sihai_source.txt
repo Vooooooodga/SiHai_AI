@@ -212,6 +212,12 @@ sh_ask29_lapse = {
         }
         else_if = {
             limit = { sh_need = no }
+            # The recipient may still have a negative balance. Distinguish
+            # invalid control, restored stock, a mild loss and a lapsed alarm.
+            if = { limit = { sh_active = no } log = "SIHAI257 NEED inactive" }
+            else_if = { limit = { has_resource = { type = minerals amount >= 1000 } } log = "SIHAI257 NEED stock" }
+            else_if = { limit = { resource_income_compare = { resource = minerals value >= -1 } } log = "SIHAI257 NEED mild" }
+            else = { log = "SIHAI257 NEED alarm" }
             log = "SIHAI86 REPORT closed need"
         }
         else_if = {

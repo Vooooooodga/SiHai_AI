@@ -33,7 +33,8 @@ def site(name, own, external, *, retired=0, hidden=0, habitat=False, minerals=Fa
     friendly = [dict(is_owned_by='root',is_in_sensor_range_of_country='root',
                      exits=[dict(is_owned_by='other',is_in_sensor_range_of_country='root')
                             for _ in range(1+int(j>=retired))]) for j in range(own)]
-    visible = [dict(is_owned_by='other',is_in_sensor_range_of_country='root') for _ in range(external)]
+    visible = [dict(is_owned_by='other',is_in_sensor_range_of_country='root',has_hyperlane_to='prev')
+               for _ in range(external)]
     # Missing fact reads must raise instead of silently returning false.
     dark = [dict(is_owned_by='unknown',is_in_sensor_range_of_country='none',known=True) for _ in range(hidden)]
     planet = dict(is_in_sensor_range_of_country='root',is_surveyed='yes',
@@ -46,10 +47,10 @@ def site(name, own, external, *, retired=0, hidden=0, habitat=False, minerals=Fa
 
 
 def ballot(rules, candidates, flags=(), civics=(), pacifist=False, tool=False, democratic=False,
-           *, militarist=False, seeking=False, income=15, other_score=100500):
+           *, militarist=False, seeking=False, income=15, other_score=100500, xenophobe=False):
     rank,submit=rules
     stations=[dict(is_controlled_by='root',solar_system=dict(is_owned_by='root',neighbours=candidates))]
-    country=dict(is_at_war='no',is_pacifist='yes' if pacifist else 'no', is_xenophobe='no',
+    country=dict(is_at_war='no',is_pacifist='yes' if pacifist else 'no', is_xenophobe='yes' if xenophobe else 'no',
                  is_democratic_authority='yes' if democratic else 'no',
                  sh229_tool_post='yes' if tool else 'no',ai_colonize_plans=0 if seeking else 1,
                  num_owned_colonies=1, is_militarist='yes' if militarist else 'no',
@@ -137,6 +138,7 @@ def ballot(rules, candidates, flags=(), civics=(), pacifist=False, tool=False, d
                 raise AssertionError(k)
     params={'KIND':'post'}
     run(rank,country)
+    need('sh257_exits' not in values,'A local exposure count escaped the hearing')
     best=targets['event_target:sh230_post']['name']
     neutral,actual=values['sh229_plain'],values['sh229_self']
     # Two already eligible site projects. Keep the existing project at
@@ -195,6 +197,7 @@ def check(mod,prior=None):
                 actual=ballot(rules,[here],flags,{'civic_citizen_service'} if guard else (),
                               peace,tool,democracy)
                 view=raw+(tool-peace)*(edge>0)+guard*((posts<0)-(posts>0))
+                view-=int(guard and external>2 and edge>=0 and posts>=0)
                 if hidden:
                     view+=(-1 if flags&{'sh_temper31_careful','sh_recent_defeat'} else
                            int('sh_temper31_enterprising' in flags))-democracy

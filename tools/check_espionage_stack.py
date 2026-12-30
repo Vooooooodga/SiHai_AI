@@ -292,13 +292,15 @@ def check_inquiry_budget(game, core, adapter):
             'sh_inquiry_payback = yes } }' or 'sh_capacity' in extra or 'is_spynetwork_level <' in extra):
         raise ValueError('Review independent inquiry mandates and shared repayment terms')
     for body,part in [
-        (extra,'OR = { has_resource = { type = influence amount > 250 } sh_inquiry_payback = yes } '
+        (extra,'has_resource = { type = influence amount > 200 } '
                'sh78_funded = yes sh_d35_hold = no sh_mode30_inputs = no '
                'has_monthly_income = { resource = influence value > 0 } '
                'NOT = { sh_grant28_native = { SELF = root } }'),
         (extra,'NOR = { sh_joint_alert = yes has_country_flag = sh_hit_unknown '
                'has_country_flag = sh_observing has_country_flag = sh_gathering has_country_flag = sh_defend '
-               +conflict+' } any_spynetwork = { owner = { is_same_value = root } '+eligible+' }'),
+               +conflict+' } any_spynetwork = { owner = { is_same_value = root } '
+               'OR = { owner = { OR = { has_resource = { type = influence amount > 250 } '
+               'sh_inquiry_payback = yes } } sh90_dual_repay = yes } '+eligible+' }'),
         (case,'sh_probe28_station = yes is_running_espionage_operation = no OR = { '
               'AND = { has_spynetwork_flag = sh78_nominated has_spynetwork_flag = sh86_bid_probe '
               'owner = { has_country_flag = sh78_window has_country_flag = sh86_peer@prev.target } '

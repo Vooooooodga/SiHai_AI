@@ -1485,6 +1485,21 @@ def check_scopes(mod, docs, base, profile=None, collection=None, *, observer=Fal
         for name,body,_ in statements(folder/'scripted_effects','stellarai_market_effects.txt'):
             if name=='stellarai_market_cover_deficits':
                 check_market_order(body)
+                # A buyer's refusal flag is set in the observer core, but its
+                # only reader must follow the generated settlement effect.
+                marker='sh257_obs_price'
+                uses=[v for _,v,_ in selected(body,'has_country_flag') if v==marker]
+                clears=[v for _,v,_ in selected(body,'remove_country_flag') if v==marker]
+                if (mod/'events/sihai_fleet136.txt').is_file():
+                    receipt=''.join(merged_effects[name].split())
+                    settled=('sh_end_quote=yeslog=Qif={limit={has_country_flag='+marker+
+                             '}log=Qremove_country_flag='+marker+'}')
+                    if (uses!=[marker] or clears!=[marker] or ('country',marker) not in written
+                            or receipt.count(settled)!=1):
+                        raise ValueError('Review observer-only attribution after local mineral payment')
+                    used_flags.add(('country',marker))
+                elif uses or clears:
+                    raise ValueError('Observer-only mineral receipt in player rules')
             if name.startswith('sh133_market_') or name=='stellarai_market_cover_deficits':
                 check_role(body,'effect')
         ship_market = [body for name,body,_ in statements(folder/'scripted_effects','stellarai_market_strategy_effects.txt')

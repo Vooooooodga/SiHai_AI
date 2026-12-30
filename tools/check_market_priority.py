@@ -17,7 +17,7 @@ from check_engine_scopes import check_market_order, named, statements, subst
 from check_loading import TEXT
 from prepare_dpe46 import need
 from prepare_market133 import BUY, GOODS, MARKET, prepare
-from market_receipt248 import instrument
+from market_receipt248 import instrument, mark_reprice
 
 
 def check(mod, preview=None, observe=False):
@@ -50,6 +50,9 @@ def check(mod, preview=None, observe=False):
     src = prepare(preview) if preview else (mod/MARKET).read_text(encoding='utf-8-sig')
     if observe:
         src = instrument(src)
+        buyer=root/'scripted_effects/sihai_market.txt'
+        sample=TEXT.sub(lambda m:' ' if m[0].startswith('#') else 'Q',mark_reprice(buyer.read_text()))
+        effects.update({k:v for k,v,_ in statements(buyer.parent,buyer.name,extract=lambda _:sample)})
     watching = 'SIHAI248 BUY ' in src
     if watching:
         receipts = [s for s in src.splitlines() if 'SIHAI248 BUY ' in s]
@@ -57,6 +60,7 @@ def check(mod, preview=None, observe=False):
              'Malformed domestic receipt subject')
     # The normal parser hides all strings. Keep the upstream quoted inline script.
     clean = TEXT.sub(lambda m: ' ' if m[0].startswith('#') else
+                     'refusal' if m[0].startswith('"SIHAI257 PAID refusal ') else
                      m[0].split()[3] if m[0].startswith('"SIHAI248 BUY ') else
                      m[0][1:-1] if m[0].startswith('"stellarai/') else 'Q',src)
     effects.update({k:v for k,v,_ in statements(mod,MARKET,extract=lambda _: clean)})
@@ -78,7 +82,7 @@ def check(mod, preview=None, observe=False):
     def replay(*, permit=True, elapsed=30, changed=None, remove=(), add=(),
                ore=None, difficulty=5, loss=False, pending=(), tight=False,
                price=260, blocked=False, sold=False, war=False, urgent=False, omit=None,
-               spot_settled=None, pact_break=None, connected=True):
+               spot_settled=None, pact_break=None, connected=True, reply=None):
         # Mild mineral shortfall (20 months). Food lasts six months, goods 1.5.
         stock = dict(food=600, consumer_goods=60, minerals=600, energy=900, trade=515)
         income = dict(food=-100, consumer_goods=-40, minerals=-30, energy=10, trade=25)
@@ -169,7 +173,7 @@ def check(mod, preview=None, observe=False):
             env = env or {}
             taken = False
             for k,v,at in body:
-                if k=='log' and v in ('rescue','paid','unconfirmed'):
+                if k=='log' and v in ('rescue','paid','unconfirmed','refusal'):
                     witnesses.append(v)
                 if k in ('limit','log'):
                     continue
@@ -248,10 +252,50 @@ def check(mod, preview=None, observe=False):
             stock.update(minerals=300,consumer_goods=600)
             income.update(minerals=-ore[0],consumer_goods=0)
             flags.update(sh_short=44,sh_confirmed_short=44)
-            flags.update(dict.fromkeys(pending,60))
+            flags.update(dict.fromkeys(pending,120 if reply else 60))
             if loss:
                 flags['sh_loss'] = 720
-            if tight:
+            if reply is not None:
+                # Actual buyer effect at a valid refusal, compared to silence.
+                # The public price initially prevented a local quote. The
+                # market later charges 130 per 100 units in both arms.
+                need(not tight and ore==(30,30), 'Review refusal scenario')
+                stock['minerals'] = 390
+                unit['minerals'] = D('1.8')
+                need(not all(test(t,{}) for t in triggers['sh_spot_first']), 'A local quote would have preceded the question')
+                unit['minerals'] = D('1.3')
+                flags.update(sh_out=330,sh_pace=60,sh_asking=15)
+                flags['sh_wait@root'] = 15
+                stock['minerals'] = 360
+                if reply!='silent':
+                    run(named(effects['sh_mineral28_decline'],'from'))
+                    need(flags.get('sh_decline@root')==720 and flags.get('sh_ore28_retry')==180 and
+                         'sh_asking' not in flags, 'Refusal lost or extended')
+                for days in (30,60):
+                    flags = {k:n-30 for k,n in flags.items() if n>30}
+                    stock['minerals'] -= 30
+                    flags.update(sh_short=44,sh_confirmed_short=44)
+                    if reply=='recovered' and days==30:
+                        stock['minerals'] = 1000
+                    if days==60:
+                        stock['minerals'] = 300
+                    if reply=='expired':
+                        flags.pop('sh_ore28_retry',None)
+                    if reply=='costly':
+                        unit['minerals'] = D('1.8')
+                    if reply=='interrupted':
+                        facts['is_at_war']='yes' if days==30 else 'no'
+                    run(effects['sh_review_quote'])
+                    if days==30:
+                        need('sh_quote_wait' not in flags,'Preempted outgoing cooldown')
+                unit['minerals'] = D('1.3')
+                expected=reply=='declined' and not pending and permit and not loss
+                need(('sh_quote_wait' in flags)==expected and flags.get('sh_out')==270,
+                     'Unexpected local quote after '+reply+' '+str(flags))
+                if expected:
+                    need('sh_ore28_retry' not in flags and flags.get('sh_quote_lock')==360 and
+                         flags.get('sh_decline@root')==660, 'Reopened refusal or changed cooldown')
+            elif tight:
                 flags.update(sh_funds28_local=359,sh_retry_local=359)
                 flags['sh_source@prev'] = 89
                 flags.update({'sh_pivot28_due':4,'sh_pivot28_peer@prev':4,'sh_pivot28_lock':359})
@@ -314,6 +358,9 @@ def check(mod, preview=None, observe=False):
         if watching:
             need(not any(k.startswith('sh248_obs_') for k in variables),'Purchase probe leaked')
             expected = (['unconfirmed' if omit else 'rescue'] if order[0]=='consumer_goods' else [])
+            if reply=='declined' and order[0]=='minerals' and not omit:
+                expected=['refusal']
+                need('sh257_obs_price' not in flags,'Unconsumed receipt origin')
             need(witnesses==expected, 'Unexpected receipts '+str((witnesses,expected,order)))
         need(sorted(order)==sorted(GOODS),'Missing or repeated purchase routine')
         need(stock['trade']>=0 and variables['stellarai_market_purchase_count']*2==len(trades),
@@ -385,6 +432,17 @@ def check(mod, preview=None, observe=False):
     # Neither received the urgent ticket. They have separate guards.
     small = (ore_first[0],[('trade',-130),('minerals',100),('trade',-130),('food',100)],255)
     need(replay(ore=(30,30),elapsed=8,changed={'food':700})==small,'Ordinary quote lost')
+    def after(reply, **extras):
+        return replay(ore=(30,30),reply=reply,elapsed=8,changed={'food':700},**extras)
+    need(after('declined')==small, 'Refusal should cause local repricing after the cooldown')
+    for other in ('silent','expired','recovered','interrupted','costly'):
+        need(after(other)==food_first,'Stale or absent evidence overrode normal order: '+other)
+    for blocked in (dict(loss=True),dict(permit=False),dict(pending=['sh_supplier_signal']),
+                    dict(pending=['sh_market_review']),dict(pending=['sh_hint'])):
+        need(after('declined',**blocked)==food_first,'Conflict after refusal '+str(blocked))
+    for missing in ('trade','minerals'):
+        after('declined',omit=missing)
+    print('Same public price and 515 trade: refusal repriced 100 minerals + 100 food, silence bought 200 food.')
     # A quote lasts 55 days. Paying for one promoted lot closes it even if
     # the monthly drain continues. Unfilled or unrelated orders do not.
     def quote(trade,food=700,settled=False,omit=None):

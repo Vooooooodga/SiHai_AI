@@ -81,6 +81,7 @@ def weight_fn(mod):
 def check(mod):
     rules=load(mod)
     budget=weight_fn(mod)
+    check_frontage(rules,budget)
     (enabled, funded),(lost, withdrawn)=compare(mod)
     need((enabled,funded,lost,withdrawn)==(True,True,False,False),'Approach evidence')
     a=site('A',1,1,retired=1)
@@ -163,6 +164,42 @@ def check(mod):
           'after B lost. Same gate, 89/90 days and emergency guards checked.')
     print('Fixed competitors: outward settlement changes project. Income 15 -> 14 changes gap to mine.')
     print('No measured budget allocation, ship orders, expenditure or colony completion.')
+
+
+def check_frontage(rules,budget):
+    # Both sites have zero net border change. Holding all facts, ethics and
+    # draw constant, add only Citizen Service. No dependence on tie order or
+    # on encountering the same hub through a second owned neighbour.
+    hub=site('hub',3,3,retired=1,minerals=True,habitat=True)
+    gap=site('gap',2,2,retired=2)
+    guard={'civic_citizen_service'}
+    for order in ([hub,gap],[gap,hub],[hub,hub,gap]):
+        regular=ballot(rules,order,militarist=True)
+        defended=ballot(rules,order,militarist=True,civics=guard)
+        need(regular==('hub',500,500,2) and defended==('gap',500,500,2),
+             'Concentrated approaches must distinguish two otherwise equal border deltas')
+    # At the project threshold, a cautious voter can instead keep the
+    # already eligible competing project. With a weaker competitor the
+    # same station still wins but receives the actual cautious budget.
+    hub=site('hub',3,3,retired=1)
+    base=ballot(rules,[hub])
+    delayed=ballot(rules,[hub],xenophobe=True)
+    planned=ballot(rules,[hub],xenophobe=True,other_score=100250)
+    need(base==('hub',0,0,2) and delayed==('hub',0,-250,1)
+         and planned==('hub',0,-250,2),'No change in competing project or outpost priority')
+    need((budget(base[2]),budget(planned[2]),budget(planned[2],age=90))==
+         tuple(map(Decimal,('0.20','0.16','0.20'))),'Stellar did not consume the limited preference')
+    need(ballot(rules,[hub],militarist=True,civics=guard,xenophobe=True)==delayed,
+         'The same exposed station paid twice')
+    for exempt in (site('shrinking',4,3,retired=1),site('freed',3,3,retired=2),
+                   site('rumour',2,2,hidden=1,retired=1),
+                   site('corridor',1,1,retired=1),site('narrow',2,2,retired=1)):
+        need(ballot(rules,[exempt])==ballot(rules,[exempt],xenophobe=True),
+             'A narrow or consolidating outpost was penalized')
+    hub['neighbours'][-1]['has_hyperlane_to']='none'
+    need(ballot(rules,[hub],xenophobe=True)==base,'Non-lane counted as a third approach')
+    print('Same border delta, Citizen Service switches hub to gap. Single-site vote 2 -> 1; '
+          'if still selected, budget 0.20 -> 0.16 -> 0.20 at 90 days.')
 
 
 if __name__=='__main__':

@@ -373,8 +373,10 @@ def trace_market(mod):
         name='sh140_obs_'+key
         after+='        if = { limit = { is_variable_set = '+name+' } clear_variable = '+name+' }\n'
     src=src.replace(site+buy,site+before+buy+after+'      }\n')
-    from market_receipt248 import instrument
+    from market_receipt248 import instrument, mark_reprice
     src=instrument(src)
+    buyer=mod/'common/scripted_effects/sihai_market.txt'
+    buyer.write_text(mark_reprice(buyer.read_text(encoding='utf-8')),encoding='utf-8')
     f.write_text(src,encoding='utf-8')
     # Count attempts in the existing monthly slot. The player package
     # does not log the identity of a participant's secret programme.
@@ -1087,6 +1089,10 @@ def trace_pending_inquiries(mod):
     # its own nominated network. Store one short-lived diagnostic marker on
     # that network only. A passive sighting, partner request, other action
     # or rebuilt network cannot establish a matched investigation.
+    # Preserve the historical observer when replaying an earlier package.
+    dual = 'sh90_dual_repay' in masked((mod/'common/scripted_triggers/sihai_inquiry90.txt').read_text())
+    extended = ('NOR = { has_resource = { type = influence amount > 250 } sh_inquiry_payback = yes } '
+                'sh90_inquiry = yes')
     routes=(
         ('native','sh_grant28_native = { SELF = root }'),
         ('paused','OR = { NOT = { has_global_flag = sh_runtime40_ready } sh78_funded = no sh_d35_hold = yes sh_mode30_inputs = yes }'),
@@ -1096,6 +1102,8 @@ def trace_pending_inquiries(mod):
         ('shared','any_spynetwork = { owner = { is_same_value = root } exists = leader sh90_case = no }'),
         ('other','always = yes'),
     )
+    if dual:
+        routes = routes[:2]+(('dual', extended),)+routes[2:]
     stamps=[]
     matched=[]
     for route,check in routes:
@@ -1141,12 +1149,48 @@ def trace_pending_inquiries(mod):
                     'sh_trend_fresh = { PEER = from INTEL = diplomatic_pacts }'),
         ('inquiry_gate',absent(bid+' sh78_live = yes sh78_probe = yes')),
     )
+    if dual:
+        # This stamp makes zero reads distinguishable from older trials.
+        stamps.append('log = "SIHAI257 OPEN ordinary [Root.GetName] / [Prev.Target.GetName]"')
+        # Resolve the first failing cost at the existing three checkpoints.
+        # These are tests of terms, not proof of a grant or a purchase.
+        split = (
+            ('price','NOT = { has_resource = { type = influence amount >= 20 } }'),
+            ('energy','OR = { NOT = { has_resource = { type = energy amount >= 400 } } '
+                      'NOT = { has_monthly_income = { resource = energy value >= 4 } } }'),
+            ('shortfall','OR = { sh_runway_short = yes sh_deficit = yes sh_mode30_alarm = yes }'),
+        )
+        i = next(i for i,(kind,_) in enumerate(checks) if kind=='country_gate')
+        checks = checks[:i]+split+checks[i:]+(
+            ('native','sh_grant28_native = { SELF = root }'),
+            ('paused','OR = { NOT = { has_global_flag = sh_runtime40_ready } sh_d35_hold = yes sh_mode30_inputs = yes }'),
+            ('dual',extended),
+            ('supplement','sh90_inquiry = yes'),
+            ('reserve','NOT = { has_resource = { type = influence amount > 200 } }'),
+            ('shared','count_spynetwork = { count >= 2 limit = { owner = { is_same_value = root } exists = leader } }'),
+            ('repayment','NOR = { has_resource = { type = influence amount > 250 } sh_inquiry_payback = yes '
+                         'any_spynetwork = { '+pair+' sh90_dual_repay = yes } }'),
+        )
+        # Distinguish an eligible proposal from a read of the live gather
+        # modifier. Neither read is proof that the game chose this operation.
+        for name,kind,before,after in (
+            ('sihai_gather106','shared','has_spynetwork_flag = sh86_bid_probe sh78_live = yes sh78_probe = yes','factor = 4'),
+            ('sihai_covert78','dedicated','sh78_live = yes has_spynetwork_flag = sh86_bid_probe sh78_probe = yes','weight = 30'),
+        ):
+            policy = mod/'common/ai_espionage/operations'/(name+'.txt')
+            raw = policy.read_text()
+            site = 'modifier = { '+before+' '+after+' }'
+            note = 'OR = { log = "SIHAI257 READ '+kind+' [This.Owner.GetName] / [This.Target.GetName]" always = yes } '
+            amended = raw.replace(site,site.replace(after,note+after))
+            need(policy.stat().st_nlink==1 and raw.count(site)==1 and amended.replace(note,'')==raw,
+                 'Review ordinary inquiry policy observer '+name)
+            policy.write_text(amended, encoding='utf-8')
     traces=['namespace = sihaiobserve131']
     requests=[]
     for day in (30,120,225):
         ident='sihaiobserve131.'+str(day)
         requests.append(f'country_event = {{ id = {ident} days = {day} scopes = {{ from = prev.target }} }}')
-        lines=first_reason(checks,'SIHAI131 PROBE d'+str(day),'eligible')
+        lines=first_reason(checks,'SIHAI131 PROBE d'+str(day),'other_budget' if dual else 'eligible')
         traces.append('country_event = {\n    id = '+ident+
                       '\n    is_triggered_only = yes\n    hide_window = yes\n    immediate = {\n'+
                       '\n'.join('        '+row for row in lines.splitlines())+'\n    }\n}')

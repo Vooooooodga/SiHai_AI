@@ -5,8 +5,29 @@ import re
 from prepare_dpe46 import need
 
 
+def mark_reprice(text):
+    """Observer only. Each new quote replaces its own source attribution."""
+    opening = 'sh_open_ore_quote = {\n'
+    accepted = '            sh_open_ore_quote = yes\n            log = "SIHAI257 PRICE after refusal'
+    need(text.count(opening)==text.count(accepted)==1 and 'sh257_obs_price' not in text,
+         'Review the monitored local quote')
+    return text.replace(opening,opening+'    remove_country_flag = sh257_obs_price\n').replace(
+        accepted, accepted.replace('            log =',
+            '            set_timed_country_flag = { flag = sh257_obs_price days = 55 }\n            log ='))
+
+
 def instrument(text):
     need('sh248_obs_' not in text and 'SIHAI248 BUY ' not in text,'Market probe already present')
+    paid = '          log = "SIHAI133 MARKET settled minerals"\n'
+    need(text.count(paid)==1, 'Review the paid local mineral quote')
+    # On this path the worker has verified the current quote, both balance
+    # changes and the purchase count. The flag never authorizes a transaction.
+    text=text.replace(paid,paid+r'''          if = {
+            limit = { has_country_flag = sh257_obs_price }
+            log = "SIHAI257 PAID refusal \\[Root.GetName]"
+            remove_country_flag = sh257_obs_price
+          }
+''')
     for item in ('consumer_goods','energy'):
         anchor='      else = { log = "SIHAI133 MARKET quote '+item+'" }\n'
         buy='      sh133_market_'+item+' = yes\n'
@@ -78,6 +99,34 @@ def mineral_result(rows, start):
             '不能据此认定他国履约。')
 
 
+def after_refusal(rows, start):
+    price,paid='SIHAI257 PRICE after refusal ','SIHAI257 PAID refusal '
+    chain=['SIHAI133 MARKET '+s+' minerals' for s in ('quote','marked','settled')]
+    opened,matched,orphan=0,0,0
+    pending={}
+    for i,(day,msg) in enumerate(rows):
+        if i<=start or not msg.startswith((price,paid)):
+            continue
+        buyer=msg.partition(price if msg.startswith(price) else paid)[2].strip()
+        valid=buyer and not re.search(r'[\[\]\x00-\x1f]',buyer) and buyer not in ('不明帝国','Unknown Empire','<gone>')
+        if msg.startswith(price):
+            opened+=1
+            if valid:
+                pending[buyer]=day
+            continue
+        issued=pending.pop(buyer,None)
+        if (issued is not None and 0<=day-issued<55 and i-3>start
+                and rows[i-3:i]==[(day,s) for s in chain]
+                and (i+1==len(rows) or not rows[i+1][1].startswith(paid))):
+            matched+=1
+        else:
+            orphan+=1
+    if not opened and not orphan:
+        return []
+    return [f'明确拒绝后本地重询 {opened} 次，同一买方在有效期内实际买入矿物 {matched} 次，'
+            f'未确认 {opened-matched} 次，孤立付款标记 {orphan} 条。按显示国名核对，不能区分重名国家。']
+
+
 def report(rows):
     # Require the synchronous source -> receipt -> result triple, never
     # join two purchases by matching the day alone.
@@ -115,4 +164,4 @@ def report(rows):
     return [f"消费品及能源优先采购 {len(tickets)} 次。同一调用内采购计数增加、贸易库存减少且目标库存增加，"
             f"其中本地报价 {counts['quote']} 次（含紧急消费品 {counts['rescue']} 次），供应信号 {counts['signal']} 次。"
             f"余额或标记不足 {counts['incomplete']} 次，来源未配对 {len(tickets)-matched} 次，另有孤立记录 {len(receipts)} 条。"
-            "只确认该国市场采购，不能据此认定他国履约。"] + ([minerals] if minerals else [])
+            "只确认该国市场采购，不能据此认定他国履约。"] + ([minerals] if minerals else []) + after_refusal(rows,markers[0])

@@ -1,4 +1,5 @@
-# ROOT respondent, FROM requester. A refusal only limits repeat inquiries.
+# ROOT respondent, FROM requester. A refusal pauses repeat inquiries.
+# A still-short buyer may reprice locally, with no inference about the peer.
 sh_mineral28_decline = {
     from = {
         remove_country_flag = sh_asking

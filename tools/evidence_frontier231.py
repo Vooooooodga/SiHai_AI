@@ -9,6 +9,7 @@ else:
 
 
 _LOCAL = re.compile(r'SIHAI231 (SITE|SCORES|POST|PROJECT|AXIS) '+_TICKET+r' (.+)')
+_WIDTH = re.compile(r'SIHAI257 WIDTH '+_TICKET+r' (\d{1,4}) (yes|no) / (.+?) / (.+)')
 _FIELDS = {
     'SITE': r'(-?\d{1,4}) (-?\d{1,4}) / (.+?) / (.+)',
     'SCORES': r'(-?\d{1,4}) (-?\d{1,4}) (-?\d{1,4}) (-?\d{1,4}) / (.+?) / (.+)',
@@ -157,6 +158,30 @@ def _compare(seq, full=False):
     return result
 
 
+def _frontage(seq):
+    """Replay the one-quarter charge only on an already verified ballot."""
+    sites = {}
+    if len(seq['width']) != len(seq['SCORES']):
+        return None
+    for (i, day, exits, paid, actor, site), (j, when, fields) in zip(seq['width'], seq['SCORES']):
+        item = int(fields[3]), exits, paid
+        if (i+1 != j or day != when or (actor,site) != fields[-2:] or paid and exits <= 2
+                or sites.setdefault(site,item) != item):
+            return None
+    def winner(with_charge):
+        scores = {site:v if with_charge else v+paid for site,(v,_,paid) in sites.items()}
+        high = max(scores.values())
+        best = [s for s in sites if scores[s] == high]
+        return best[0], len(best), _stance(high)
+    original, n, old_band = winner(False)
+    selected, m, new_band = winner(True)
+    # Integer scores differ by at least a quarter. One quarter can
+    # create or resolve a tie, never replace one strict lead by another.
+    return Counter(checked=1, charged=sum(v[2] for v in sites.values()),
+                   charge_order=original != selected, charge_band=old_band != new_band,
+                   charge_breaks=n>1 and m==1, charge_makes=n==1 and m>1)
+
+
 def report(rows):
     """No experiment section for older, regular, resumed or unmarked games."""
     if not any(msg == 'SIHAI231 OBS ready' for _,msg in rows):
@@ -177,8 +202,15 @@ def report(rows):
     records = defaultdict(lambda: defaultdict(list))
     active = set()
     stats = Counter()
+    width = sum(s=='SIHAI257 OBS ready' for _,s in rows)
+    missing = 0
     for i,(day,msg) in enumerate(rows):
-        if msg.startswith('SIHAI231 ') and msg != 'SIHAI231 OBS ready':
+        if msg.startswith('SIHAI257 WIDTH '):
+            if marker := _WIDTH.fullmatch(msg):
+                records[marker[1]]['width'].append((i,day,int(marker[2]),marker[3]=='yes',marker[4],marker[5]))
+            else:
+                missing += 1
+        elif msg.startswith('SIHAI231 ') and msg != 'SIHAI231 OBS ready':
             m = _LOCAL.fullmatch(msg)
             if not m:
                 stats['malformed'] += 1
@@ -205,6 +237,12 @@ def report(rows):
             stats['excluded'] += 1
         else:
             stats.update(result)
+            if width == 1 and full and numbered:
+                extra = _frontage(records[key])
+                if extra is None:
+                    missing += 1
+                else:
+                    stats.update(extra)
     out = [f"同票保留性格、地理和抽签，只移除近期开发反馈，核实 {stats['ballots']} 轮前哨评估。"]
     if full and stats['ballots']:
         out.append(f"共 {stats['sites']} 个候选次，{stats['multi']} 轮有多个不同地点。"
@@ -212,6 +250,15 @@ def report(rows):
                    f"再加入开发经验后有 {stats['target']} 轮改选，其中 {stats['combined']} 轮回到原地点。"
                    f"最终与起点不同 {stats['net']} 轮。固定开发经验只改变性格时，有 {stats['learned_persona']} 轮改选。"
                    "比较范围仅限四海内部提案，无法证明工程船去向已被改变。")
+    if width:
+        if (width != 1 or not numbered or not full or missing or
+                any(records[k]['width'] for k in records.keys()-active)):
+            out.append('枢纽守备记录缺失或不一致，不能分离其影响。')
+        else:
+            out.append(f"对照枢纽守备成本，核对 {stats['checked']} 轮，按票号和地点去重有 {stats['charged']} 处减分。"
+                       f"加入这项成本后打破并列 {stats['charge_breaks']} 轮，产生并列 {stats['charge_makes']} 轮。"
+                       f"按原遍历顺序首选变化 {stats['charge_order']} 轮，最高分正负或中性分档变化 {stats['charge_band']} 轮。"
+                       "只核对前哨排序，不推断实际支出。")
     if stats['ballots']:
         out.extend([
             f"按票号和候选星系去重，发展加分 {stats['gain']} 次，殖民受挫减分 {stats['loss']} 次。"

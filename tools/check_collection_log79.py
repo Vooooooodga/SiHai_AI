@@ -8,7 +8,9 @@ import re
 
 # A trigger is never evidence of a completed effect. Only accept the
 # dedicated read marker from a trigger, not a general event or receipt.
-EFFECT = re.compile(r'\[(\d+)\.(\d+)\.(\d+)\] Log (?:effect, .*?\. (?!SIHAI155 READ front_)(?!SIHAI(?:97 READ|166 (?:READ|WEIGH|BID)|197 READ|199 EXEMPT|211 BID|223 READ|230 (?:VISIT|READ)|232 RULE) )|'
+EFFECT = re.compile(r'\[(\d+)\.(\d+)\.(\d+)\] Log (?:effect, .*?\. (?!SIHAI155 READ front_)(?!SIHAI(?:97 READ|166 (?:READ|WEIGH|BID)|197 READ|199 EXEMPT|211 BID|223 READ|230 (?:VISIT|READ)|232 RULE|257 READ) )|'
+                    r'trigger, file: common/ai_espionage/operations/sihai_gather106\.txt line: \d+\. (?=SIHAI257 READ shared )|'
+                    r'trigger, file: common/ai_espionage/operations/sihai_covert78\.txt line: \d+\. (?=SIHAI257 READ dedicated )|'
                     r'trigger, file: common/game_rules/00_rules\.txt line: \d+\. (?=SIHAI232 RULE )|'
                     r'trigger, file: common/ai_budget/01_alloys_budget\.txt line: \d+\. (?=SIHAI(?:223 READ floor country=|230 (?:VISIT|READ) ))|'
                     r'trigger, .*?\. (?=SIHAI(?:(?:97|155|166|197) READ|166 (?:WEIGH|BID)|199 EXEMPT|211 BID) ))(SIHAI(?:\d+)? .+)$')
@@ -609,7 +611,7 @@ def report_execution(records):
     if snapshots:
         for group in ('PROBE d30','PROBE d120','PROBE d225','REFIT'):
             print(group,{reason:v for (stage,reason),v in sorted(snapshots.items()) if stage==group})
-        print('隔离诊断只列当日首项条件。closed 指跟踪已结束，eligible 仅表示四海条件满足，均不证明引擎选了行动。')
+        print('复核只列当日首项。closed 表示跟踪结束，eligible 只确认提名有效。native、supplement、dual 分别表示通过原版、常规补充和双问题预算条件，均不能证明已经拨款或启动。')
 
 
 def report_outcomes130(records, last):
@@ -816,7 +818,7 @@ def last_campaign(game, version, edition=None):
         if MASTER.match(message) or message.startswith(('SIHAI117 ', 'SIHAI118 ', 'SIHAI119 ','SIHAI120 ','SIHAI121 ','SIHAI122 ', 'SIHAI158 ', 'SIHAI85 COVERT candidate ', 'SIHAI92 CREATE ',
                                'SIHAI123 ', 'SIHAI124 ', 'SIHAI128 ', 'SIHAI129 ', 'SIHAI ACCOUNT ', 'SIHAI CONTAINMENT ', 'SIHAI101 VERIFY ', 'SIHAI79 PARTNER ', 'SIHAI78 COVERT nominated')):
             intent_records.append((date,message))
-        elif message.startswith(EVIDENCE_PREFIXES+('SIHAI146 ', 'SIHAI145 ', 'SIHAI144 ', 'SIHAI130 ', 'SIHAI BORDER130 ', 'SIHAI89 MUSTER ', 'SIHAI98 MUSTER ',
+        elif message.startswith(EVIDENCE_PREFIXES+('SIHAI257 OPEN ', 'SIHAI257 READ ', 'SIHAI146 ', 'SIHAI145 ', 'SIHAI144 ', 'SIHAI130 ', 'SIHAI BORDER130 ', 'SIHAI89 MUSTER ', 'SIHAI98 MUSTER ',
                                  'SIHAI MUSTER ', 'SIHAI PRIORITY ', 'SIHAI FRONT entered ', 'SIHAI ROUTE human ',
                                  'SIHAI MINERALS human ', 'SIHAI SUPPLY human ', 'SIHAI APPEAL explanation ',
                                  'SIHAI DISPATCH player ', 'SIHAI AID player ')):

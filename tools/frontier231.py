@@ -119,6 +119,21 @@ def _ballot(before):
         body = extra.replace('@ticket', ticket).replace('\n', '\n'+pad)
         before = before.replace(anchor, (anchor+'\n'+pad+body if after else body+'\n'+pad+anchor))
 
+    # Print one row for both branches, adjacent to its scored approach.
+    # Never evaluate the scoring condition a second time.
+    start = 'check_variable = { which = sh257_exits value > 2 }'
+    finish = 'subtract_variable = { which = sh229_view value = 1 }'
+    need(before.count(start)==1 and before.count('# A garrison-minded polity')==1,
+         'Review concentration cost in frontier rank')
+    segment = before.split(start,1)[1].split('# A garrison-minded polity',1)[0]
+    need(segment.count(finish)==1 and segment.split(finish)[1].strip()=='}',
+         'Unexpected concentration score')
+    marker = r'log = "SIHAI257 WIDTH @ticket \\[Root.sh257_exits] PAID / \\[Root.GetName] / \\[Prev.GetName]"'
+    tail = segment.replace(finish,finish+'\n                        '+marker.replace('PAID','yes'))
+    tail += ('else_if = {\n                        limit = { prev = { has_owner = no } }\n'
+             '                        '+marker.replace('PAID','no')+'\n                    }\n                    ')
+    before = before.replace(start+segment,start+tail.replace('@ticket',ticket),1)
+
     # Preserve both pre-learning scores. The original feedback and its
     # eligibility checks stay in place, with no additional draw or order.
     insert('if = {\n                        limit = {\n                            NOT = { check_variable = { which = sh231_step value = 0 } }',
@@ -271,7 +286,7 @@ def stage(mod):
          and 'SIHAI249 VIA' not in sources[bridge], 'Review conditional frontier preference')
     mark = bids[0].replace('SIHAI230 BID ', 'SIHAI249 VIA ').replace(score, '')
     sources[bridge] = sources[bridge].replace(via,via+'\n                    '+mark)
-    sources[start] = sources[start].replace(ready, ready+'\n        log = "SIHAI231 OBS ready"\n        log = "SIHAI247 OBS ready"\n        log = "SIHAI249 OBS ready"')
+    sources[start] = sources[start].replace(ready, ready+'\n        log = "SIHAI231 OBS ready"\n        log = "SIHAI247 OBS ready"\n        log = "SIHAI249 OBS ready"\n        log = "SIHAI257 OBS ready"')
     need(all(s.count('{') == s.count('}') for s in sources.values()), 'Unbalanced local feedback')
     for file, text in sources.items():
         (mod/file).write_text(text, encoding='utf-8')

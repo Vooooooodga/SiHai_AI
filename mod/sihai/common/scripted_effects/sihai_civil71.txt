@@ -292,6 +292,7 @@ sh229_rank = {
                 }
                 root = {
                     set_variable = { which = sh229_edges value = 0 }
+                    set_variable = { which = sh257_exits value = 0 }
                     set_variable = { which = sh229_posts value = 0 }
                     set_variable = { which = sh229_doubt value = 0 }
                     set_variable = { which = sh229_cover value = 0 }
@@ -403,6 +404,10 @@ sh229_rank = {
                     else_if = {
                         limit = { is_in_sensor_range_of_country = root }
                         root = { change_variable = { which = sh229_edges value = 1 } }
+                        if = {
+                            limit = { has_hyperlane_to = prev }
+                            root = { change_variable = { which = sh257_exits value = 1 } }
+                        }
                     }
                     else = { root = { set_variable = { which = sh229_doubt value = 1 } } }
                 }
@@ -538,6 +543,26 @@ sh229_rank = {
                             change_variable = { which = sh229_view value = 1 }
                         }
                     }
+                    # A 3-in/3-out hub adds as many border lanes as a 1-in/1-out
+                    # passage but concentrates three approaches at one new post.
+                    # Retain the two-exit tolerance of sh250_route. Ignore claims,
+                    # direct cover and genuine savings in posts or border lanes.
+                    if = {
+                        limit = {
+                            check_variable = { which = sh257_exits value > 2 }
+                            check_variable = { which = sh229_edges value >= 0 }
+                            check_variable = { which = sh229_posts value >= 0 }
+                            check_variable = { which = sh229_cover value = 0 }
+                            prev = { has_owner = no }
+                            OR = {
+                                is_xenophobe = yes
+                                has_valid_civic = civic_inwards_perfection
+                                has_valid_civic = civic_sovereign_guardianship
+                                has_valid_civic = civic_citizen_service
+                            }
+                        }
+                        subtract_variable = { which = sh229_view value = 1 }
+                    }
                     # A garrison-minded polity values each existing garrison
                     # it can free. Never reward a narrow lane just for degree.
                     if = {
@@ -618,6 +643,7 @@ sh229_rank = {
         multiply_variable = { which = sh229_self value = 250 }
         log = "SIHAI229 FRONT $KIND$ \\[Root.sh229_plain] \\[Root.sh229_self] / \\[Root.GetName]"
         clear_variable = sh229_edges
+        clear_variable = sh257_exits
         clear_variable = sh229_posts
         clear_variable = sh229_cover
         clear_variable = sh229_doubt

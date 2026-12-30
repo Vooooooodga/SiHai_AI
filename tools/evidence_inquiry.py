@@ -187,6 +187,31 @@ def _bids(pair, data, created, last, issues, days, mode='operation'):
     return '，'.join(f'{k} {v} 次' for k,v in results.items())
 
 
+def _inquiry_handoff(data, last, issues, days):
+    """Read the qualified modifier only in the stamped pair and offer lifetime."""
+    bids = [t for t,k in data['SIHAI117 BID'] if k=='operation']
+    for start,kind in data['SIHAI257 OPEN']:
+        if kind!='ordinary':
+            continue
+        linked=[t for t in bids if t<start and start[0]-t[0]<days]
+        if len(linked)!=1 or linked[0][0]!=start[0] or any(
+                start<t and t[0]-start[0]<days for t in bids) or sum(
+                t[0]==start[0] for t,_ in data['SIHAI257 OPEN'])!=1:
+            issues['普通调查观察窗口有歧义']+=1
+            continue
+        end=start[0]+days
+        created=[t for t,k in data['SIHAI92 CREATE'] if start<t and t[0]<end]
+        # No assumption about which strategy caused a choice. Never count
+        # reads after an operation already started, including the same day.
+        reads={(k,t[0]) for t,k in data['SIHAI257 READ']
+               if start<t and t[0]<end and k in ('shared','dedicated')
+               and (not created or t<min(created))}
+        count=Counter(k for k,_ in reads)
+        state='同向行动已创建' if created else ('观察未满' if last<end else '未见同向创建')
+        yield (f"{_date(start[0])} 普通调查提名，通用菜单读到提名 {count['shared']} 天，"
+               f"专用菜单 {count['dedicated']} 天，{state}。评分求值可能来自预览，不能用来确认支出或归因。")
+
+
 def _posting_history(data, start, last, issues):
     """Names are labels. Don't merge observations across two plausible mandates."""
     starts = [s for s, p in data['SIHAI117 BID'] if p == 'post']
@@ -947,7 +972,7 @@ def report(rows, bid_days=None) -> list[str]:
     blocked, gaps = Counter(), Counter()
     levels = {'target':'无目标','leader':'有目标但无领袖','level':'有领袖但等级不足 10',
               'power':'等级够但可用谍报能力不足 10','changed':'复核时条件已变化'}
-    tags = {'SIHAI117 BID', 'SIHAI117 REVIEW', 'SIHAI117 RESULT', 'SIHAI92 CREATE', 'SIHAI92 GAP', 'SIHAI120 PROBE',
+    tags = {'SIHAI257 READ', 'SIHAI257 OPEN', 'SIHAI117 BID', 'SIHAI117 REVIEW', 'SIHAI117 RESULT', 'SIHAI92 CREATE', 'SIHAI92 GAP', 'SIHAI120 PROBE',
             'SIHAI158 POST','SIHAI158 POSTCHECK','SIHAI158 NETWORK','SIHAI218 VERIFY',
             'SIHAI130 TERMS', 'SIHAI103 START', 'SIHAI103 TERMS', 'SIHAI211 BID', 'SIHAI211 TERMS', 'SIHAI211 EXCLUDE',
             'SIHAI146 ASSET', 'SIHAI146 TRY', 'SIHAI146 VERIFIED', 'SIHAI146 END'}
@@ -1021,6 +1046,7 @@ def report(rows, bid_days=None) -> list[str]:
         bids = _bids(pair,data,created,last,issues,days)
         if bids:
             output.append(title+title_days+'，'+bids)
+        output.extend(title+line for line in _inquiry_handoff(data,last,issues,days))
         hostile = _bids(pair,data,created,last,issues,days,'hostile')
         if hostile:
             output.append(title+'只含敌对行动，提名后 120 天内，'+hostile)

@@ -2,6 +2,13 @@ sh_end_quote = {
     remove_country_flag = sh_quote_case
     remove_country_flag = sh_quote_wait
 }
+# Ordinary and post-refusal prices use the same local market, lifetime and lock.
+sh_open_ore_quote = {
+    set_timed_country_flag = { flag = sh_quote_wait days = 55 }
+    set_timed_country_flag = { flag = sh_quote_case days = 100 }
+    set_timed_country_flag = { flag = sh_quote_lock days = 360 }
+    log = "SIHAI MARKET TRY"
+}
 sh_review_quote = {
     # Discard a pre-upgrade mining sample before considering any new quote.
     if = {
@@ -23,6 +30,47 @@ sh_review_quote = {
             limit = { OR = { NOT = { has_country_flag = sh_quote_wait } sh_spot_terms = no } }
             sh_end_quote = yes
             log = "SIHAI MARKET RECONSIDER"
+        }
+    }
+    # A refusal ends this inquiry. It says nothing about the other empire's
+    # supplies. Reuse the buyer's 180-day retry only for a fresh local quote.
+    # Do not shorten the existing diplomatic or strategic cooldown.
+    if = {
+        limit = { has_country_flag = sh_ore28_retry }
+        if = {
+            limit = {
+                OR = {
+                    sh_028_active = no
+                    is_at_war = yes
+                    sh_deficit = no
+                    has_country_flag = sh_reset
+                    has_country_flag = sh_loss
+                    has_country_flag = sh_quote_lock
+                    NOT = { has_country_flag = sh_out }
+                }
+            }
+            remove_country_flag = sh_ore28_retry
+        }
+        else_if = {
+            limit = {
+                has_country_flag = sh_confirmed_short
+                sh_mode30_supply = yes
+                sh_executive_room = yes
+                sh_urgent_front = no
+                sh_spot_first = yes
+                sh_due46 = { GOOD = minerals MONTHS = 12 }
+                NOR = {
+                    has_country_flag = sh_quote_case
+                    has_country_flag = sh_market_review
+                    has_country_flag = sh_supplier_spot
+                    has_country_flag = sh_supplier_signal
+                    has_country_flag = sh_inquiry28_urgent
+                    has_country_flag = sh_tight140_market
+                }
+            }
+            remove_country_flag = sh_ore28_retry
+            sh_open_ore_quote = yes
+            log = "SIHAI257 PRICE after refusal \\[This.GetName]"
         }
     }
 }
@@ -90,10 +138,7 @@ sh_inquiry28_external = {
         limit = { sh_mode30_supply = yes }
         if = {
             limit = { sh_spot_first = yes }
-            set_timed_country_flag = { flag = sh_quote_wait days = 55 }
-            set_timed_country_flag = { flag = sh_quote_case days = 100 }
-            set_timed_country_flag = { flag = sh_quote_lock days = 360 }
-            log = "SIHAI MARKET TRY"
+            sh_open_ore_quote = yes
         }
         else = {
             set_timed_country_flag = { flag = sh_probe days = 120 }

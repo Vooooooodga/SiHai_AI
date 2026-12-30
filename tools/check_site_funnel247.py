@@ -55,6 +55,23 @@ def change(rows, focus, old, new):
 
 
 class Outposts(unittest.TestCase):
+    def test_concentration_cost_requires_adjacent_confirmed_scores(self):
+        rows = change(case(),'231 POST','250 250 1','250 250 2')
+        rows.insert(len(campaign()),(0,'SIHAI257 OBS ready'))
+        i = next(i for i,(_,m) in enumerate(rows) if '231 SCORES' in m)
+        rows[i:i+1] = [(2,f'SIHAI257 WIDTH {T} 3 yes / Alpha / Hub'),
+                       (2,f'SIHAI231 SCORES {T} N=1 1 0 1 0 / Alpha / Hub'),
+                       (2,f'SIHAI257 WIDTH {T} 2 no / Alpha / Starlight'),
+                       (2,f'SIHAI231 SCORES {T} N=2 1 1 1 1 / Alpha / Starlight')]
+        text = ''.join(replay(rows))
+        self.assertIn('打破并列 1 轮',text)
+        self.assertIn('按原遍历顺序首选变化 1 轮',text)
+        for bad in (rows[:i]+rows[i+1:],change(rows,'257 WIDTH','3 yes','2 yes'),
+                    change(rows,'257 WIDTH','Hub','Other'),rows[:i]+[rows[i]]+rows[i:],
+                    [(d+int('257 WIDTH' in m),m) for d,m in rows]):
+            self.assertIn('枢纽守备记录缺失或不一致',''.join(replay(bad)))
+        self.assertNotIn('枢纽守备',''.join(replay(case())))
+
     def test_via_requires_declaration_and_adjacent_matching_ticket(self):
         rows = case()
         self.assertNotIn('两跳机会',''.join(report(rows)))
@@ -279,6 +296,10 @@ class Outposts(unittest.TestCase):
         self.assertEqual(observed.count('set_timed_'),survey.count('set_timed_'))
         _check_rules(src.parents[2],original)
         observer = _ballot(original)
+        self.assertNotIn('SIHAI257 WIDTH', original)
+        self.assertEqual(observer.count('SIHAI257 WIDTH'),2)
+        self.assertLess(observer.rindex('SIHAI257 WIDTH'),observer.index('SIHAI231 SCORES'))
+        self.assertEqual(observer.count('which = sh257_exits'),original.count('which = sh257_exits'))
         self.assertEqual(set(re.findall(r'SIHAI247 GATE (\w+)',observer)),set(_CAUSES))
         self.assertEqual(observer.count('SIHAI247 HEARING '),1)
         self.assertEqual(observer.count('{'),observer.count('}'))

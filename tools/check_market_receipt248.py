@@ -29,6 +29,17 @@ class Receipts(unittest.TestCase):
         self.assertIn('实付到账及结束报价 0 次', report(chain+START)[-1])
         self.assertEqual(report(START+[urgent,marked]),report(START))
 
+    def test_refusal(self):
+        quote=(1,'SIHAI257 PRICE after refusal A')
+        receipt=(10,'SIHAI257 PAID refusal A')
+        proof=[(10,'SIHAI133 MARKET '+name+' minerals') for name in ('quote','marked','settled')]
+        start=START+[quote]
+        self.assertIn('实际买入矿物 1 次',report(start+proof+[receipt])[-1])
+        for wrong in [proof[1:]+[receipt],proof+[(10,'SIHAI257 PAID refusal B')],
+                      proof+[receipt,receipt],[(56,msg) for _,msg in proof+[receipt]],
+                      proof+[(11,receipt[1])],proof]:
+            self.assertIn('实际买入矿物 0 次',report(start+wrong)[-1])
+
     def test_joint_profile(self):
         rows = START+buy()+buy('signal','energy','paid','Beta')+buy(receipt='paid')
         self.assertEqual(_chart_rules(rows),(600,370))
