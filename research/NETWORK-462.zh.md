@@ -374,6 +374,18 @@ python3 -IB tools/check_culture291.py "$GAME" "$PLAYER" "$OBSERVER" --log "$LOG"
 - 卖家拒绝供矿后，买方可以等待普通报价，但空等报价曾阻止紧急补矿。上将档离线对照中，库存 345 矿物、每月净亏 75、贸易额 515。在 9 个市场时点，拒绝后原先花 260 买 200 粮食，修正后与沉默时一样买 200 矿物。已有报价、过高的价格和更急的民生需求仍能阻止交易。两局没有该修订的真实成交回执。
 - 协防初审和第 22 天再审改用本国造舰材料。用矿物替代合金时，仍要保证民用合金能撑过一年。需要食物和矿物的舰队须两项都够。450 组对照中，24 组重新获得检查可用舰队的资格，50 组因缺料不再进入检查。另 45 组排除条件通过。尚未据此确认派遣或抵达。
 
+## 实际控制、可用舰队和引荐时效
+
+下表来自生成后的玩家脚本和隔离观察脚本。固定输入，比较选择和预算权重。采购金额来自本地市场模拟。本轮没有运行游戏。
+
+| 只改变一个条件 | 离线检查结果 | 证据边界 |
+|---|---|---|
+| 两条己方入口、一条外连的矿区，一座星站失守 | 原先仍给 +250 分，现在给 −500 分，有更紧凑的候选时改选。若该矿区仍胜出，批准时前哨预算权重为 0.16，收复后重新评议为 0.25 | 改变国家评议，游戏仍选择工程船和施工地点。未改已有项目的期限 |
+| 强邻主力正在远处交战，另有两支战力 60、40 的空闲舰队，本国总战力 100 | 两队同星系且可见，原先权重 1.10、暂缓最后一批。现在为 1.21，在给定价格下付 520 贸易买 100 合金。若两队相距较远且远离本国边境，仍暂缓 | 只对准将及以上、具备有效军力和舰队详细情报的常规采购适用。不会汇总不可见舰队，也不把不同国家或不同星系的两支舰队合在一起 |
+| 两次月检间与介绍人或供货方恢复通讯 | 每 100 矿物报价 130 时，从再次发信改为先查本地价格。报价 180 时仍可以询问，但旧推荐权重 1.2 或 1.68 回到 1。12 组中 8 组改变选择或权重，4 组无关通讯不变 | 保留其他来源、原冷却和直接信用。旧局没有引荐记录，无法估计局内频率 |
+
+合算时先看单支舰队。只有发现一支战力至少相当于本国一半的空闲舰队，才查同星系是否还有另一支。两支都必须是同一邻国拥有并控制的可见常规军舰，排除参战、租借、隐形、失能和联盟舰队。若三支以上必须全部相加才达到门槛，本规则不会据此提高警戒。没有增加定时扫描或发令。
+
 ## 复核方法
 
 PLAYER、OBSERVER 和 BEFORE 分别指本机新生成的玩家、观察和此前留存的合集模组根目录。LOG 指一局完整且连续的 game.log。GAME 指本机游戏目录，DOCS 指隔离局导出的脚本文档目录。缺少旧快照时可省略所有 --before 参数和边境检查的第二个参数。
@@ -392,7 +404,11 @@ python3 -IB tools/check_ability293.py "$PLAYER" "$OBSERVER" --before "$BEFORE"
 python3 -IB tools/check_late292.py "$PLAYER" "$OBSERVER" --before "$BEFORE"
 python3 -IB tools/check_government292.py "$PLAYER" "$OBSERVER" --before "$BEFORE"
 python3 -IB tools/check_frontier292.py "$PLAYER" "$OBSERVER" --before "$BEFORE" --log "$LOG"
-python3 -IB tools/check_capacity292.py "$PLAYER" --observer "$OBSERVER" --before "$BEFORE"
+# PREV 指这三项修订前的玩家合集。缺少旧副本时去掉对应比较参数。
+python3 -IB tools/check_capacity292.py "$PLAYER" --observer "$OBSERVER" --separate "$PREV"
+python3 -IB tools/check_sources274.py "$PLAYER" "$OBSERVER" --before-reconnect "$PREV"
+python3 -IB tools/check_horizon248.py "$PLAYER" --before-control "$PREV"
+python3 -IB tools/check_learning265.py "$PLAYER"
 python3 -IB tools/check_repeats283.py "$PLAYER" "$OBSERVER"
 python3 -IB tools/check_repeat268.py "$PLAYER" "$OBSERVER" --before "$BEFORE" --log "$LOG"
 python3 -IB tools/check_influence268.py "$GAME" "$PLAYER" --before "$BEFORE"

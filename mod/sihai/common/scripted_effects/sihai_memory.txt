@@ -196,7 +196,13 @@ sh_tip45_result = {
         }
     }
 }
+# Either end of a pending introduction can lose its channel. The
+# anti-replay lock still outlives the two addresses. Keep direct credit.
 sh_tip45_cancel = {
+    if = {
+        limit = { OR = { has_country_flag = sh_via@$PEER$ has_country_flag = sh_pick@$PEER$ } }
+        remove_country_flag = sh_hint
+    }
     remove_country_flag = sh_tip45_supplier@$PEER$
     remove_country_flag = sh_tip45_broker@$PEER$
     remove_country_flag = sh_tip45_useful@$PEER$

@@ -38,7 +38,8 @@ class Restock(Market):
             return self.details=='live'
         if k=='any_controlled_fleet':
             need(self.details=='live','Missing detailed report')
-            return any(all(self.track(r,ship) for r in v) for ship in self.fleets)
+            return any(all(self.track(r,ship) for r in v) for ship in self.fleets
+                       if ship.get('is_controlled_by','prev')=='prev')
         if k=='any_neighbor_country' and self.extra is not None:
             # Both assessed en route. Only the first has a visible clash.
             if super().test(row,env):

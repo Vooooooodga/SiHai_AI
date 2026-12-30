@@ -27,6 +27,11 @@ sh_contact_memory = {
         has_country_flag = sh_dispatch28_answer@$PEER$
         has_country_flag = sh_dispatch28_confirm@$PEER$
         has_country_flag = sh_counter28_peer@$PEER$
+        # A fresh introduction can be the only record before first use.
+        AND = {
+            has_country_flag = sh_hint
+            OR = { has_country_flag = sh_via@$PEER$ has_country_flag = sh_pick@$PEER$ }
+        }
         has_country_flag = sh_tip45_broker@$PEER$
         has_country_flag = sh_tip45_supplier@$PEER$
         has_country_flag = sh_tip45_useful@$PEER$

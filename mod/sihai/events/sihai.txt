@@ -73,10 +73,6 @@ country_event = {
             remove_country_flag = sh_former@from
             set_timed_country_flag = { flag = sh_former@from days = 720 }
             if = {
-                limit = { OR = { has_country_flag = sh_via@from has_country_flag = sh_pick@from } }
-                remove_country_flag = sh_hint
-            }
-            if = {
                 limit = { NOT = { has_country_flag = sh_repeat@from } }
                 set_timed_country_flag = { flag = sh_repeat@from days = 90 }
                 # sh_break_contact already cancelled this signatory's TIGHT

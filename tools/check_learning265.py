@@ -20,13 +20,6 @@ class LocalObject(dict):
     # expression. For nested station/ship blocks evaluate that expression.
     def __eq__(self, expression):
         need(isinstance(expression,list),'Expected a scoped station test')
-        if named(expression,'NOT'):
-            # This local station is already a starport, so the separate
-            # exposed-colony defence term cannot confound the risk test.
-            guard,=named(expression,'NOT')
-            need(len(expression)==1 and guard[0:2]==('has_starbase_size','starbase_starport')
-                 and guard.operator=='>=','Check local coverage')
-            return False
         return holds(expression,self)
 
 
@@ -58,9 +51,9 @@ def check(mod, prior=None):
 
     def source(target,slot=0,*,age=0,mine=False,owner='root',change=None,**changes):
         system = target['neighbours'][slot]
-        ship = dict(is_owned_by='root',is_disabled='no',is_in_combat='no',
+        ship = LocalObject(is_owned_by='root',is_disabled='no',is_in_combat='no',
                     has_ship_flag=receipt(station,age,owner) if mine else set())
-        system.update(starbase=LocalObject(is_controlled_by='root',exists={'ship'},ship=ship),
+        system.update(starbase=dict(is_controlled_by='root',port=True,exists={'ship'},ship=ship),
                       has_hyperlane_to='prev')
         orbit = LocalObject(is_owned_by='root',is_controlled_by='root')
         world = dict(has_planet_flag=set() if mine else receipt(colony,age,owner),
@@ -124,11 +117,15 @@ def check(mod, prior=None):
               dict(change=lambda s,h,o: o.update(is_controlled_by='other')),
               dict(change=lambda s,h,o: o.update(is_owned_by='other')),
               dict(change=lambda s,h,o: s.update(has_hyperlane_to='none')),
-              dict(change=lambda s,h,o: s['starbase'].update(is_controlled_by='other')),
               dict(change=lambda s,h,o: h.update(is_owned_by='other')),
               dict(change=lambda s,h,o: h.update(is_in_combat='yes'))]
     for control in controls:
         need(vote(mining(**control))==declined,f'False mineral precedent {control}')
+    # An unavailable station leaves a second external approach. One
+    # other controlled approach keeps the candidate legal as a mine.
+    lost=mining(change=lambda s,h,o: s['starbase'].update(is_controlled_by='other'))
+    lost['neighbours'].append(site('other',1,0)['neighbours'][0])
+    need(vote(lost)==('ore',-500,-500,1),'Occupied approach still discounted exposure')
     for active in (flags-{'sh_settle_check_posts'},flags|{'sh_recent_defeat'}):
         need(vote(mining(),active=active)==declined,'Inactive or defeated')
     risk=mining()
@@ -146,6 +143,15 @@ def check(mod, prior=None):
     print('Same sites, opposite local histories select east or west. '
           'Mineral-only project ignores settlement pressure. Energy-only precedent rejected.')
     if budget:
+        # Lower the competing project's score so either version of the
+        # same mine still wins. The lost approach reverses the preference.
+        def weight(controller):
+            lost['neighbours'][0]['starbase']['is_controlled_by']=controller
+            _,_,score,winner=ballot(rules,[lost],other_score=100000)
+            need(winner==2,'A different project won the approval')
+            return budget(score)
+        need((weight('root'),weight('other'),weight('root'))==
+             tuple(map(Decimal,('0.25','0.16','0.25'))),'Uncontrolled station improved expansion budget')
         # Here the other project is weaker. Both proposals still win and
         # the accepted site, not the competing project, enters the budget.
         def funded(age,when=1):

@@ -1,7 +1,7 @@
-"""Replay .2 with the buyer as FROM, then the monthly .6 mineral choice.
+"""Replay .2 (pact break), .121 (recontact) and the monthly .6 mineral choice.
 
-python3 -IB tools/check_sources274.py [MOD ...] [--before PRIOR_MOD]
-Contacts stay open. Replay the buyer's cancellation branch, candidate weight
+python3 -IB tools/check_sources274.py [MOD ...] [--before-reconnect PRIOR_MOD]
+Contacts are open at the next decision. Replay referral cleanup, candidate weight
 and a controlled SPARE receipt. No simulated roll, payment or trade.
 """
 from argparse import ArgumentParser
@@ -60,8 +60,8 @@ class Sources(Buyer):
             return COMPARE[v[-1].operator](-1 if self.stronger else 0,0)
         return super().test(row)
 
-    def break_pact(self, peer):
-        # Bind the event's ROOT before .6 changes the scope back to the buyer.
+    def bound(self, body, peer):
+        # Bind the event address before .6 changes the scope back to the buyer.
         def expand(rows, args):
             for row in rows:
                 k,v,loc = row
@@ -70,8 +70,11 @@ class Sources(Buyer):
                 else:
                     value = list(expand(v,args)) if isinstance(v,list) else subst(v,args)
                     yield Statement(k,row.operator,value,loc)
+        return list(expand(body,{'PEER':peer}))
+
+    def break_pact(self, peer):
         need(named(named(named(self.cancel,'if'),'sh_mineral28_cancel'),'PEER')=='root','Wrong signatory')
-        self.execute(list(expand(self.cancel,{})))
+        self.execute(self.bound(self.cancel,peer))
 
     def weight(self):
         self.peer = 'root'
@@ -95,6 +98,55 @@ class Sources(Buyer):
                 v = [Statement(key,'=',subst(val,{'KIND':'sh_spare'}),at) for key,val,at in v]
             self.execute([Statement(k,row.operator,v,loc)])
         raise ValueError('Missing receipt review')
+
+
+def recontact(mod, old=False):
+    # Break and restore the link between monthly reviews. No outstanding
+    # record on the opposite side. Contacts are legal again before .6.
+    b = Sources(mod)
+    event, = (v for k,v,_ in statements(mod/'events','sihai_age.txt')
+              if k=='country_event' and named(v,'id')=='sihaiwater.121')
+    gate=named(named(event,'trigger'),'OR')
+    action=named(event,'immediate')
+    for side,effects,target in ((gate,action,'from'),(named(gate,'from'),named(action,'from'),'root')):
+        need(named(named(side,'sh_contact_memory'),'PEER')==target and
+             named(named(named(effects,'if'),'sh_break_contact'),'PEER')==target,
+             'Wrong recontact address')
+    trigger, = (v for k,v,_ in statements(mod/'common/scripted_triggers','sihai_stakes.txt')
+                if k=='sh_contact_memory')
+    need(named(named(b.effects['sh_break_contact'],'sh_tip45_cancel'),'PEER')=='$PEER$',
+         'Lost referral cancellation')
+    total=0
+    for peer in ('broker','root','other'):
+        for prior in (False,True):
+            for price in (130,180):
+                b.reset()
+                b.stock,b.net,b.price=300,-30,price
+                b.facts['sh_has_quote_memory']=False
+                if not prior: del b.flags['sh_tip45_useful@broker']
+                # Evaluate the installed memory selector. Only replay the
+                # referral ledger of the buyer, not unrelated aid or war effects.
+                gate=b.bound(trigger,peer)
+                if all(map(b.test,gate)):
+                    b.execute(b.bound(b.effects['sh_tip45_cancel'],peer))
+                # The stale addresses are tombstones. They must not keep
+                # firing .121 after the hint was retired.
+                need(not all(map(b.test,gate)), 'Reopened expired endorsement')
+                usable=old or peer=='other'
+                need(('sh_hint' in b.flags)==usable and b.flags['sh_tip_lock']==225 and
+                     b.flags['sh_prompt@root']==310,'Stale lead or damaged cooldown')
+                b.ask()
+                search=usable or price==180
+                need((b.orders,b.flags.get('sh_quote_wait'))==((1,None) if search else (0,55)),
+                     'Wrong monthly decision')
+                if search:
+                    boosted=prior and peer!='broker'
+                    expected='1.68' if boosted else '1.2'
+                    need(b.weight()==Decimal(expected if usable else '1'), 'Wrong supplier bonus')
+                total+=1
+    print('Recontact',total,'cases. Endpoints at 130 / 180:',
+          'search / search x1.2 or x1.68' if old else 'local quote / search x1',
+          '| other contacts: bonus unchanged')
 
 
 def replay(mod, before=False):
@@ -155,6 +207,10 @@ if __name__=='__main__':
     parser = ArgumentParser(description=__doc__)
     parser.add_argument('mods',nargs='*',type=Path)
     parser.add_argument('--before',type=Path)
+    parser.add_argument('--before-reconnect',type=Path)
     args = parser.parse_args()
     if args.before: replay(args.before,True)
-    for mod in (DEFAULT,*args.mods): replay(mod)
+    if args.before_reconnect: recontact(args.before_reconnect,True)
+    for mod in (DEFAULT,*args.mods):
+        replay(mod)
+        recontact(mod)

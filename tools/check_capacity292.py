@@ -1,6 +1,6 @@
 """Replay incomplete and competing information about a stronger neighbour.
 
-python3 -IB tools/check_capacity292.py PLAYER [--observer OBSERVER] [--before OLD_PLAYER]
+python3 -IB tools/check_capacity292.py PLAYER [--observer OBSERVER] [--before OLD_PLAYER] [--separate BEFORE_SPLIT]
 Budget multipliers come from the installed scripts. Prices, knowledge and
 visible ships are supplied inputs. Replay payments are not live game receipts.
 """
@@ -36,7 +36,7 @@ class TwoBorders(Restock):
             self.fleets,self.facts,self.fresh=saved
 
 
-def check(mod, old=False, observer=None):
+def check(mod, old=False, observer=None, *, separate=False):
     player=load(mod)
     budget=Deployment(mod)
     budgets=[budget]
@@ -75,6 +75,32 @@ def check(mod, old=False, observer=None):
     attempt(AWAY,AWAY|dict(distance=1),keep=False)
     attempt(AWAY,AWAY,keep=False)
     attempt(AWAY,FREE|dict(power=55),FREE|dict(power=55),keep=False)
+    # Hold the observer, market, remote battle and aggregate power fixed.
+    # Two verified forces together can match us, even if neither can alone.
+    group=not (old or separate)
+    for own in (99,100,101):
+        for left in (2,30,49,50,70,97):
+            for total in (own-1,own,own+1):
+                a=FREE|dict(system='relay',power=left)
+                b=FREE|dict(system='relay',power=total-left)
+                battle=AWAY|dict(power=own)
+                keep=group and total>=own
+                result=attempt(battle,a,b,keep=keep,own=own)
+                need(attempt(b,a,battle,keep=keep,own=own)==result,'Order of reserve groups')
+                attempt(battle,a,b|dict(system='elsewhere'),keep=False,own=own)
+    a,b=(FREE|dict(system='relay',power=x) for x in (60,40))
+    attempt(AWAY,a,keep=False)
+    attempt(AWAY,a,b|dict(is_controlled_by='other'),keep=False)
+    attempt(AWAY,a,b|dict(is_owned_by='other',is_controlled_by='other'),keep=False)
+    for change in (dict(is_owned_by='other'),dict(is_leased='yes'),dict(is_alliance_fleet='yes'),
+                   dict(is_ship_class='shipclass_science_ship'),dict(is_disabled='yes'),
+                   dict(is_in_combat='yes'),dict(has_ship_owner_type='federation')):
+        attempt(AWAY,a,b|change,keep=False)
+    for hidden in (dict(is_in_sensor_range_of_country='none'),
+                   dict(is_in_sensor_range_of_country='root',is_cloaked='yes')):
+        attempt(AWAY,a,hidden|dict(system='relay'),keep=False)
+    attempt(AWAY,a,b,keep=True,details='stale',reads=0)
+    print('Paired 60+40, own 100:',attempt(AWAY,a,b,keep=group))
     for own in (50,100,1000):
         for delta in (-1,0,1):
             attempt(AWAY|dict(power=2*own),FREE|dict(power=own+delta),
@@ -130,7 +156,9 @@ if __name__=='__main__':
     cli.add_argument('player',type=Path)
     cli.add_argument('--observer',type=Path)
     cli.add_argument('--before',type=Path)
+    cli.add_argument('--separate',type=Path,help='Prior package with single-formation checks only')
     args=cli.parse_args()
+    if args.separate: check(args.separate,separate=True)
     if args.before:
         check(args.before,old=True)
     check(args.player,observer=args.observer)

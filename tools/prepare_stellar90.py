@@ -549,7 +549,38 @@ sh289_tied = {
                 is_disabled = no
                 is_in_combat = no
                 exists = solar_system
-                fleet_power >= root.trigger:fleet_power
+                OR = {
+                    fleet_power >= root.trigger:fleet_power
+                    # A split reserve in one system can still match us.
+                    # Only the larger half needs to look for a partner.
+                    AND = {
+                        check_variable_arithmetic = {
+                            which = trigger:fleet_power
+                            multiply = 2
+                            value >= root.trigger:fleet_power
+                        }
+                        solar_system = {
+                            any_fleet_in_system = {
+                                is_in_sensor_range_of_country = root
+                                is_cloaked = no
+                                NOT = { is_same_value = prevprev }
+                                is_ship_class = shipclass_military
+                                is_owned_by = prevprevprev
+                                is_controlled_by = prevprevprev
+                                is_leased = no
+                                is_alliance_fleet = no
+                                has_ship_owner_type = country
+                                is_disabled = no
+                                is_in_combat = no
+                                check_variable_arithmetic = {
+                                    which = trigger:fleet_power
+                                    add = prevprev.trigger:fleet_power
+                                    value >= root.trigger:fleet_power
+                                }
+                            }
+                        }
+                    }
+                }
             }
         }
     } }

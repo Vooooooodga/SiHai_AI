@@ -821,7 +821,13 @@ def check_fleet_evidence(route, budgets):
              'fleet_power >= root.trigger:fleet_power } NOT = { any_controlled_fleet = { OR = { sh_local_contact = yes '
              'AND = { is_in_sensor_range_of_country = root is_cloaked = no is_ship_class = shipclass_military '
              'is_owned_by = prev is_leased = no is_alliance_fleet = no has_ship_owner_type = country '
-             'is_disabled = no is_in_combat = no exists = solar_system fleet_power >= root.trigger:fleet_power } } } }')
+             'is_disabled = no is_in_combat = no exists = solar_system OR = { fleet_power >= root.trigger:fleet_power '
+             'AND = { check_variable_arithmetic = { which = trigger:fleet_power multiply = 2 value >= root.trigger:fleet_power } '
+             'solar_system = { any_fleet_in_system = { is_in_sensor_range_of_country = root is_cloaked = no '
+             'NOT = { is_same_value = prevprev } is_ship_class = shipclass_military is_owned_by = prevprevprev '
+             'is_controlled_by = prevprevprev is_leased = no is_alliance_fleet = no has_ship_owner_type = country '
+             'is_disabled = no is_in_combat = no check_variable_arithmetic = { which = trigger:fleet_power '
+             'add = prevprev.trigger:fleet_power value >= root.trigger:fleet_power } } } } } } } } }')
     rearm = compact(one(route, 'sh_intel123_rearm')).removesuffix(' any_neighbor_country = { sh128_pair = yes }')
     contains(one(route,'sh128_alarm'), 'has_country_flag = sh_defend '+rearm+' any_neighbor_country = { sh128_disadvantage = yes '
              'prev = { OR = { has_country_flag = sh_incoming_claim@prev AND = { '

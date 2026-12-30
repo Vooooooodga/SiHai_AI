@@ -28,10 +28,10 @@ class Deployment(Route):
         self.local = named(statements(mod/'common/scripted_triggers','sihai_local.txt'),'sh_local_contact')
         need(self.local,'No border contact test')
 
-    def track(self, term, ship):
+    def track(self, term, ship, anchor=None):
         k,v,where = term
         if k in ('AND','OR','NOT','NOR','solar_system'):
-            checks = (self.track(x,ship) for x in v)
+            checks = (self.track(x,ship,anchor) for x in v)
             return all(checks) if k in ('AND','solar_system') else any(checks)==(k=='OR')
         if k=='sh_local_contact':
             return all(self.track(x,ship) for x in self.local)==(v=='yes')
@@ -41,6 +41,32 @@ class Deployment(Route):
         if k=='any_neighbor_system':
             need(len(v)==1 and v[0][0]=='is_within_borders_of' and v[0][1]=='root',str(where))
             return ship['distance']==1
+        if k=='any_fleet_in_system':
+            # Without a confirmed shared system the second force cannot
+            # be added. Do not infer a common system from equal distances.
+            return any(all(self.track(row,other,ship) for row in v) for other in self.fleets
+                       if ship.get('system') and other.get('system')==ship['system'])
+        if k=='is_same_value':
+            need(v=='prevprev' and anchor is not None,'Expected the first formation')
+            return ship is anchor
+        if k in ('is_controlled_by','is_owned_by') and anchor is not None:
+            need(v=='prevprevprev','Expected the same assessed neighbour')
+            return ship.get(k,'prev')=='prev'
+        if k=='check_variable_arithmetic':
+            source,term2,goal=v
+            need(source[:2]==('which','trigger:fleet_power') and goal[:2]==('value','root.trigger:fleet_power')
+                 and self.details=='live' and ship.get('is_in_sensor_range_of_country')=='root'
+                 and ship.get('is_cloaked')=='no', 'Unverified formation strength')
+            if anchor is None:
+                need(term2[:2]==('multiply','2'), 'Expected half-power test')
+                amount=ship['power']*2
+            else:
+                need(term2[:2]==('add','prevprev.trigger:fleet_power') and ship is not anchor
+                     and anchor.get('is_in_sensor_range_of_country')=='root' and anchor.get('is_cloaked')=='no',
+                     'Invalid second fleet or duplicated strength')
+                amount=ship['power']+anchor['power']
+            self.measured += 1
+            return COMPARE[goal.operator](amount,self.own)
         if k=='fleet_power':
             need(v=='root.trigger:fleet_power' and self.details=='live'
                  and ship.get('is_in_sensor_range_of_country')=='root' and ship.get('is_cloaked')=='no',
@@ -57,7 +83,8 @@ class Deployment(Route):
             return self.details=='stale' if k=='has_stale_intel' else self.details!='missing'
         if k=='any_controlled_fleet':
             need(self.peer and self.details=='live', 'Scanned fleets without current detailed intelligence')
-            return any(all(self.track(x,ship) for x in v) for ship in self.fleets)
+            return any(all(self.track(x,ship) for x in v) for ship in self.fleets
+                       if ship.get('is_controlled_by','prev')=='prev')
         if k=='any_neighbor_country' and self.second:
             # A second equally strong and independently assessed neighbour,
             # with no observed commitment. Do not share the first one's ships.

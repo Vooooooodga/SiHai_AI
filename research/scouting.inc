@@ -56,6 +56,16 @@ Mask investigate(const Menu& menu,unsigned explorer,unsigned builder,int build,i
         hypothetical.traits=g::passage;
         int change=g::Outpost::value(hypothetical,builder)-best;
         if (change<=0) continue;
+        // One result applies to every approach to the same system. All
+        // uncredited eligible approaches get the same builder bonus. A
+        // peer already as good therefore blocks a strict win on that exit,
+        // even when it is today's leader and not itself worth a detour.
+        for (const auto& peer:menu) {
+            if (peer.star==c.star || peer.star==build || !possible(peer) ||
+                peer.beyondHabitable.any() || base(peer)<base(c)) continue;
+            candidates&=~peer.beyondUncharted;
+        }
+        if (candidates.none()) continue;
         if (change>gain) { gain=change; eligible.reset(); }
         if (change==gain) eligible|=candidates;
     }
@@ -85,6 +95,17 @@ void fixture() {
         return investigate(menu,p,b,1,scout,mode,s);
     };
     check(probe(4)==Mask{}.set(6) && probe(-1)==Mask{}.set(5));
+    // A single survey reveals a destination to every approach. The
+    // current leader gains too, and two equal approaches stay tied.
+    menu[1].beyondUncharted.set(6);
+    check(probe(4).none());
+    menu[2].facts.open=1;
+    check(probe(4).none());
+    menu[2].facts.open=2;
+    menu[2].beyondUncharted.set(7);
+    check(probe(4)==Mask{}.set(7)); // only the unshared exit can change the order
+    menu[1].beyondUncharted.reset(6);
+    menu[2].beyondUncharted.reset(7);
     check(probe(4,0).none() && probe(4,2,3).none() && probe(4,6).none());
     check(probe(-1,2,2,Decisive).none());
     menu[2].facts.traits=g::risky; check(probe(4).none());
@@ -98,6 +119,27 @@ void fixture() {
     menu={{1,true,{1,1,0}}};
     menu[0].beyondUncharted.set(5);
     check(probe(-1)==Mask{}.set(5));
+
+    // Oracle: score the entire local engineering menu before and after a
+    // hypothetical survey of one common exit. Toggle its membership in
+    // each of three approaches and vary their open and owned lane counts.
+    for (unsigned builder:{2u,3u}) for (unsigned bits=0;bits<512;++bits) {
+        Menu options{{1,true,{1,1,0}},{2,false,{1,1,0}}};
+        g::Ballot<g::Outpost,3> before,after;
+        for (unsigned i=0;i<3;++i) {
+            const unsigned fields=bits>>(3*i);
+            g::View v{1+(fields&1),1+((fields>>1)&1),0};
+            options.push_back({int(3+i),true,v});
+            check(before.add(3+i,v,i,builder));
+            if (fields&4) {
+                options.back().beyondUncharted.set(6);
+                v.traits=g::passage;
+            }
+            check(after.add(3+i,v,i,builder));
+        }
+        bool decisive=!after.tied() && (before.tied() || before.winner()->system!=after.winner()->system);
+        check(investigate(options,2,builder,1,2,Selective,s).test(6)==decisive);
+    }
 }
 
 Outcome trial(const Map& m,int seat,bool reverse,unsigned explorer,unsigned builder,

@@ -318,7 +318,13 @@ sh229_rank = {
                         }
                     }
                     if = {
-                        limit = { is_owned_by = root }
+                        # Losing a station leaves nominal ownership intact.
+                        # Only a controlled approach can reduce exposure or
+                        # retire one of our existing border posts.
+                        limit = {
+                            is_owned_by = root exists = starbase
+                            starbase = { is_controlled_by = root }
+                        }
                         root = { subtract_variable = { which = sh229_edges value = 1 } }
                         # THIS is one of our systems adjoining the candidate in PREV. Reuse the
                         # 1080-day settlement receipts and their own-world conditions. Inspect no
@@ -335,9 +341,7 @@ sh229_rank = {
                                 }
                                 is_in_sensor_range_of_country = root
                                 has_hyperlane_to = prev
-                                exists = starbase
                                 starbase = {
-                                    is_controlled_by = root
                                     exists = ship
                                     ship = { is_owned_by = root is_disabled = no is_in_combat = no }
                                 }
@@ -408,7 +412,10 @@ sh229_rank = {
                                             is_in_sensor_range_of_country = root
                                             root = { intel_level = { level >= low system = prev } }
                                         }
-                                        NOT = { is_owned_by = root }
+                                        NAND = {
+                                            is_owned_by = root exists = starbase
+                                            starbase = { is_controlled_by = root }
+                                        }
                                     }
                                 }
                             }
@@ -431,7 +438,13 @@ sh229_rank = {
                     limit = {
                         OR = {
                             root = { check_variable = { which = sh229_doubt value = 1 } }
-                            any_neighbor_system = { is_in_sensor_range_of_country = root NOT = { is_owned_by = root } }
+                            any_neighbor_system = {
+                                is_in_sensor_range_of_country = root
+                                NAND = {
+                                    is_owned_by = root exists = starbase
+                                    starbase = { is_controlled_by = root }
+                                }
+                            }
                         }
                     }
                     root = { change_variable = { which = sh229_posts value = 1 } }
@@ -442,7 +455,7 @@ sh229_rank = {
                         any_neighbor_system = {
                             is_owned_by = root
                             exists = starbase
-                            starbase = { NOT = { has_starbase_size >= starbase_starport } }
+                            starbase = { is_controlled_by = root NOT = { has_starbase_size >= starbase_starport } }
                             any_system_planet = {
                                 is_colony = yes is_owned_by = root is_controlled_by = root
                                 is_under_colonization = no

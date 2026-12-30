@@ -1,9 +1,10 @@
 """Replay the player frontier score and ballot on known local facts.
-Usage: python3 -IB tools/check_horizon248.py [MOD [PRIOR_MOD]]
+Usage: python3 -IB tools/check_horizon248.py [MOD [PRIOR_MOD]] [--before-control BEFORE]
 
 Stations/candidates are supplied, already legal. No movement, spending or
 engine semantics inferred. A hidden neighbour has no inspectable contents.
 """
+from argparse import ArgumentParser
 from itertools import product
 import operator
 from pathlib import Path
@@ -31,6 +32,7 @@ def load(mod):
 def site(name, own, external, *, retired=0, hidden=0, habitat=False, minerals=False):
     need(own>0 and 0<=retired<=own, 'Only adjacent sites are eligible')
     friendly = [dict(is_owned_by='root',is_in_sensor_range_of_country='root',
+                     starbase=dict(is_controlled_by='root',port=True), has_hyperlane_to='prev',
                      exits=[dict(is_owned_by='other',is_in_sensor_range_of_country='root')
                             for _ in range(1+int(j>=retired))]) for j in range(own)]
     visible = [dict(is_owned_by='other',is_in_sensor_range_of_country='root',has_hyperlane_to='prev')
@@ -62,9 +64,9 @@ def ballot(rules, candidates, flags=(), civics=(), pacifist=False, tool=False, d
     def test(row,scope,prev):
         k,v,_=row
         k=subst(k,params)
-        if k in ('OR','AND','NOT','NOR'):
+        if k in ('OR','AND','NOT','NOR','NAND'):
             hits=(test(r,scope,prev) for r in v)
-            return all(hits) if k=='AND' else any(hits)==(k=='OR')
+            return all(hits)==(k=='AND') if k in ('AND','NAND') else any(hits)==(k=='OR')
         if k=='check_variable':
             which,rhs=v
             return ops[rhs.operator](values[which[1]],number(rhs[1]))
@@ -83,7 +85,10 @@ def ballot(rules, candidates, flags=(), civics=(), pacifist=False, tool=False, d
             return v in targets if v.startswith('event_target:') else v in scope
         if k=='is_same_value':
             return scope is targets[subst(v,params)]
-        if k in ('root','prev','solar_system'):
+        if k=='has_starbase_size':
+            need(row.operator=='>=' and v=='starbase_starport','Unexpected port check')
+            return scope['port']
+        if k in ('root','prev','solar_system','starbase'):
             obj=country if k=='root' else prev if k=='prev' else scope[k]
             return all(test(x,obj,scope) for x in v)
         if k in ('any_neighbor_system','any_system_planet','any_owned_starbase'):
@@ -91,8 +96,8 @@ def ballot(rules, candidates, flags=(), civics=(), pacifist=False, tool=False, d
             return any(all(test(x,obj,scope) for x in v) for obj in data)
         if k=='count_neighbor_system':
             limit=named(v,'limit')
-            cond=named(limit,'NOT')
-            need(named(cond,'is_owned_by')=='root' and len(cond)==1 and len(v)==2
+            cond=named(limit,'NOT') or named(limit,'NAND')
+            need(named(cond,'is_owned_by')=='root' and len(v)==2
                  and v[0].operator=='=' and named(v,'count')=='1','Retirement predicate changed')
             return sum(all(test(r,obj,scope) for r in limit) for obj in scope['exits'])==1
         if k=='intel_level':
@@ -154,8 +159,58 @@ def ballot(rules, candidates, flags=(), civics=(), pacifist=False, tool=False, d
     return best,neutral,actual,values['sh_c71_pick']
 
 
+def control(rules, *, legacy=False):
+    # The second working approach still makes the mine eligible. The first
+    # one can cease to be friendly without a transfer of sovereignty.
+    mine=site('ore',2,1,retired=1,minerals=True)
+    mine['planets'][0]['num_minerals']=1
+    gap=site('gap',2,2,retired=1)
+    first=mine['neighbours'][0]
+    secured=('ore',250,250,2)
+    need(ballot(rules,[mine])==secured,'Controlled mine')
+    for state in (dict(is_controlled_by='other'),None):
+        if state:
+            first['starbase']=state
+        else:
+            del first['starbase']
+        need(ballot(rules,[mine])==(secured if legacy else ('ore',-500,-500,1)),
+             'Exposed outpost counted as an owned approach')
+        for ordered in ([mine,gap],[gap,mine]):
+            need(ballot(rules,ordered)==(secured if legacy else ('gap',0,0,2)),
+                 'A false contraction won the ballot')
+    first['starbase']=dict(is_controlled_by='root')
+    need(ballot(rules,[gap,mine])==secured,'Recovery did not restore the preference')
+
+    # An occupied exit on the inner ring still requires the rear guard.
+    colony=site('world',1,1,retired=1,habitat=True)
+    rear=dict(is_owned_by='root',is_in_sensor_range_of_country='root',
+              starbase=dict(is_controlled_by='other'))
+    colony['neighbours'][0]['exits'].append(rear)
+    need(ballot(rules,[colony])[2]==(250 if legacy else 0),'Retired an exposed rear guard')
+    rear['starbase']['is_controlled_by']='root'
+    need(ballot(rules,[colony])[2]==250,'A restored lane did not free the rear guard')
+
+    # One known lost station is itself an exposed exit, even if there
+    # are no other foreign entries on the boundary.
+    mine['neighbours'].pop()
+    first['starbase']['is_controlled_by']='other'
+    need(ballot(rules,[mine])[2]==(750 if legacy else -250),'Exposed site looked interior')
+
+    # A known threatened colony only counts as protected by this new
+    # outpost when the approach to that colony is still under our control.
+    mine['sh229_risk_post']='yes'
+    first['planets']=[dict(is_colony='yes',is_owned_by='root',is_controlled_by='root',
+                           is_under_colonization='no')]
+    first['starbase']['port']=False
+    need(ballot(rules,[mine],militarist=True)[2]==(1000 if legacy else -250),
+         'Lost approach awarded a military cover bonus')
+    first['starbase']['is_controlled_by']='root'
+    need(ballot(rules,[mine],militarist=True)[2]==1000,'Valid military cover was not restored')
+
+
 def check(mod,prior=None):
     rules=load(mod)
+    control(rules)
     # A rich fork and an empty gap. The additional hidden exit must not
     # make three revealed lanes free. Both outcomes are strict, not ties.
     fork=site('fork',1,3,hidden=1,habitat=True,minerals=True)
@@ -164,6 +219,7 @@ def check(mod,prior=None):
         return ballot(r,[fork],flags={'sh_temper31_enterprising'}),ballot(r,[fork,compact])[0]
     if prior:
         base=load(prior)
+        control(base,legacy=True)
         before=example(base)
         need(before==(('fork',250,500,2),'fork') and ballot(base,[compact,fork])[0]=='fork',
              'Review prior control '+str(before))
@@ -214,5 +270,11 @@ def check(mod,prior=None):
 
 
 if __name__=='__main__':
-    check(Path(sys.argv[1]) if len(sys.argv)>1 else Path(__file__).resolve().parents[1]/'mod/sihai',
-          Path(sys.argv[2]) if len(sys.argv)>2 else None)
+    parser=ArgumentParser(description=__doc__)
+    parser.add_argument('mod',type=Path,nargs='?',default=Path(__file__).resolve().parents[1]/'mod/sihai')
+    parser.add_argument('prior',type=Path,nargs='?',help='Before the unknown-lane correction')
+    parser.add_argument('--before-control',type=Path,help='Before the occupation correction')
+    args=parser.parse_args()
+    if args.before_control:
+        control(load(args.before_control),legacy=True)
+    check(args.mod,args.prior)
