@@ -76,16 +76,29 @@ sh_sortie28_ready = {
     has_resource = { type = energy amount > 600 }
     resource_income_compare = { resource = energy value > 3 }
     has_resource = { type = minerals amount > 300 }
+    # Match the respondent's own withdrawal and ship budget inputs.
+    # A mixed fleet needs both bulk supplies. Where minerals replace
+    # alloys, still protect civilian alloy solvency as in sh_arm43_funds.
     OR = {
+        sh166_alloy = no
         AND = {
-            country_uses_bio_ships = yes
+            has_resource = { type = alloys amount > 400 }
+            resource_income_compare = { resource = alloys value > 0 }
+        }
+    }
+    OR = {
+        sh166_food = no
+        AND = {
             has_resource = { type = food amount > 600 }
             resource_income_compare = { resource = food value > 3 }
         }
+    }
+    OR = {
+        sh166_needs_minerals = no
         AND = {
-            country_uses_bio_ships = no
-            has_resource = { type = alloys amount > 400 }
-            resource_income_compare = { resource = alloys value > 0 }
+            has_resource = { type = minerals amount > 600 }
+            resource_income_compare = { resource = minerals value > 3 }
+            NOT = { sh_due46 = { GOOD = alloys MONTHS = 12 } }
         }
     }
     NOT = {

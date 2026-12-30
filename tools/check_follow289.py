@@ -86,7 +86,7 @@ def _review(rows, events, pair, start, finish, next_op, linked):
     return review
 
 
-def analyse(rows):
+def analyse(rows, *, late_reviews=None):
     grouped = index(rows)
     links = probe_followups(rows)
     counts, issues = Counter(), Counter()
@@ -118,6 +118,8 @@ def analyse(rows):
                 # The event checks for a fresh report BEFORE these branches.
                 if verdict in ('hold','defend','recent','distant','protected','unresolved'):
                     counts['later'] += 1
+                    if late_reviews is not None:
+                        late_reviews.append((pair,finish,next_op,verdict))
                     counts['later_'+verdict] += 1
                     counts['later_overlap'] += bool(gain)
                     counts['later_watch'] += check['paid_watch']
@@ -276,7 +278,10 @@ def self_test():
     no_view = block(101,'finished','unknown') + ended[-1:]
     late = active+no_view+[(101,'SIHAI222 HIRE fleet A / B')]
     marker = (103,'SIHAI292 RESOLVED sh222_fleet A / B')
-    c, records, _ = analyse(late+verdict+[marker])
+    seen = []
+    batch = late+verdict+[marker]
+    c, records, _ = analyse(batch,late_reviews=seen)
+    check(seen==[(('A','B'),len(active),len(batch),'distant')])
     check(not records and c['later']==c['later_referral']==c['later_retired']==1 and c['later_watch']==1)
     for unrelated in ([],verdict*2,[(103,'SIHAI120 PROBE hold B / A')],[(104,verdict[0][1])],
                       reopen+verdict,[(103,'SIHAI120 PROBE ineligible A / B')]):

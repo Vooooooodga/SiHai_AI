@@ -10,9 +10,11 @@ import sys
 
 sys.path.insert(0,str(Path(__file__).resolve().parent))
 from evidence_navy286 import match, report, MOTIVE, END
-from observe_naval286 import instrument, ledger, TAG, GATE, CLEAR, SNAPSHOT, OLD_BID, LIVE_BID, DEFER_LINE
+from observe_hold293 import HOLD, instrument as observe_wait
+from observe_naval286 import (instrument, ledger, TAG, GATE, CLEAR, SNAPSHOT, OLD_BID, LIVE_BID,
+                              DEFER_LINE, alternative, without_rearm)
 from prepare_dpe46 import block, compact, need
-from prepare_market133 import MATERIALS, NAVAL, SHIP_BUY, order_mixed_navy, reserve_targets, RESERVE_CORE
+from prepare_market133 import MATERIALS, NAVAL, SHIP_BUY, order_mixed_navy, reserve_targets, RESERVE_CORE, PREFLIGHT, RECOVERY
 from review_decisions import read_campaign, date
 
 
@@ -69,6 +71,14 @@ def compare(src,before,mod):
     else:
         render = ledger if TAG in before else instrument
         expected = render(before,mod)
+    old = 'OR = { AND = { '+alternative(PREFLIGHT)+' } AND = { '+alternative(RECOVERY)+' } }'
+    new = without_rearm(mod)
+    if old in expected and new in src:
+        need(expected.count(old)==1, 'Duplicated historical alternative check')
+        expected = expected.replace(old,new)
+    need(src.count(new)==1,'Observer must test both replacement routes without the intelligence veto')
+    if HOLD in src and HOLD not in expected:
+        expected = observe_wait(expected)
     need(expected==src, 'Existing naval call or instrumentation changed')
     need(src.count(SNAPSHOT)==1 and src.count(DEFER_LINE)==int(LIVE_BID in src),
          'Review snapshot or extra diagnostic')
@@ -81,7 +91,7 @@ def compare(src,before,mod):
     for good in MATERIALS:
         paid = src.index('SIHAI142 NAVY paid '+good)
         need('SIHAI287 STOCK '+good+' ' in src[paid:].splitlines()[1], 'Misplaced stock observation')
-    for statement in (entry,tail,DEFER_LINE,*audit):
+    for statement in (entry,tail,DEFER_LINE,HOLD,*audit):
         need(not re.search(r'\b(?:set|change|clear|remove|add|export|buy|random)_\w+\s*=|inline_script|country_event',statement),
              'Side effect inside observer')
     need(src.count(TAG)==6 and 'count_neighbor_country={count=1limit={sh128_pair=yes}}' in compact(entry)

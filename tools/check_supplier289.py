@@ -98,7 +98,7 @@ def run(mod, old=False):
             need(case(day,silence=False,count=101) == ore, 'Normal emergency changed')
             for scenario in (dict(count=376),dict(count=151,level=4),dict(subject=True)):
                 need(case(day,alarm=False,**scenario) == base, 'Ineligible priority')
-            for flag in ('sh_probe','sh_asking','sh_queue','sh_quote_lock','sh_ore28_retry',
+            for flag in ('sh_probe','sh_asking','sh_queue','sh_quote_lock','sh_inquiry28_pause','sh_pivot28_due',
                          'sh_retry_local','sh_market_review','sh_strategy_rest'):
                 need(case(day,pending=flag,alarm=False) == base, 'Overrode '+flag)
             need(case(day,available=120,alarm=False) == (GOODS,[],120), 'Unfunded approval')

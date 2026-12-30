@@ -3,7 +3,7 @@ other available reasons for THIS purchase. No mutation, reroll or second order.
 """
 import re
 
-from prepare_dpe46 import block, compact, need
+from prepare_dpe46 import block, compact, masked, need
 from prepare_market133 import PREFLIGHT, RECOVERY, MATERIALS
 
 SNAPSHOT = 'export_resource_stockpile_to_variable = { resource = trade variable = sh142_old_trade }'
@@ -19,6 +19,39 @@ def alternative(test):
     no_bid = 'NOT = { is_variable_set = sh142_bid }'
     need(test.startswith(no_bid) and test.count('sh142_bid') == 1, 'Review subordinate motive')
     return test[len(no_bid):].strip()
+
+
+def without_rearm(mod):
+    """Evaluate the same priority list with only sh_intel123_rearm disabled.
+
+    A live report both enables reason 7 and vetoes two other reasons.
+    Re-evaluate the vetoed branches from the installed definitions. Keep
+    every inventory, yard, posture and pact check. Never hide actual intel
+    from any other trigger or suppress the engine's transaction.
+    """
+    triggers = mod/'common/scripted_triggers'
+    route = (triggers/'sihai_mask80_route.txt').read_text(encoding='utf-8-sig')
+    refit = (triggers/'sihai_refit.txt').read_text(encoding='utf-8-sig')
+    def body(src, key):
+        return ' '.join(masked(block(src,'^'+key)).split('{',1)[1][:-1].split())
+
+    clear = body(route,'sh135_refit_clear')
+    veto = ' sh_intel123_rearm = no'
+    need(clear.endswith(veto) and clear.count('sh_intel123_rearm')==1,
+         'Review the intelligence veto on postwar procurement')
+    def release(script):
+        test = 'sh135_refit_clear = yes'
+        need(script.count(test)==1, 'Unrecognized postwar priority')
+        return script.replace(test, clear[:-len(veto)])
+
+    build = [release(body(route,'sh135_build_'+item)) for item in ('alloys','food')]
+    priority = release(body(refit,'sh139_refit_priority'))
+    need(RECOVERY.endswith('sh139_refit_priority = yes'), 'Review recovery bid')
+    catchup = alternative(RECOVERY).replace('sh139_refit_priority = yes',priority)
+    # Only a sole qualifying report can be the difference. Multiple
+    # neighbours keep rearm active if just one of them is removed.
+    arms = ' '.join('AND = { '+term+' }' for term in [*build,alternative(PREFLIGHT),catchup])
+    return 'OR = { '+arms+' } count_neighbor_country = { count = 1 limit = { sh128_pair = yes } }'
 
 
 BUFFER_END = '  clear_variable = stellarai_market_buffer\n'
@@ -71,10 +104,12 @@ def instrument(src, mod):
     if bid==LIVE_BID:
         src=src.replace(bid,bid+DEFER_LINE)
     gates = compact(src.partition(SNAPSHOT)[0])
-    # Reasons 1..6 already lost to 7. Reason 10 can displace 7 as well
+    # Reason 1 is vetoed by the report, reasons 2..6 already lost to 7.
+    # Reason 10 can displace 7 as well
     # as an empty bid, and has already run by the time of the snapshot.
     need('NOT={OR={stellarai_opportunity_ready=yesstellarai_war_fleet_push=yes'
          'stellarai_long_war_refit=yes}}' in gates
+         and 'if={limit={OR={sh135_build_alloys=yessh135_build_food=yes}}set_variable={which=sh142_bidvalue=1}}' in gates
          and compact(bid) in gates
          and all('if={limit={'+compact(test)+'}set_variable={which=sh142_bidvalue='+str(n)+'}}'
                  in gates for n,test in [(8,PREFLIGHT),(9,RECOVERY)])
@@ -91,7 +126,7 @@ def instrument(src, mod):
      log = "{TAG}inconsistent {ACTOR}"
     }}
     else_if = {{
-     limit = {{ OR = {{ AND = {{ {alternative(PREFLIGHT)} }} AND = {{ {alternative(RECOVERY)} }} }} }}
+     limit = {{ {without_rearm(mod)} }}
      log = "{TAG}alternative {ACTOR}"
     }}
     else_if = {{

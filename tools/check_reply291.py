@@ -140,7 +140,10 @@ def run(mod, old=False):
                 need(trial(day,reply,urgent=True)==(GOODS,[('trade',-260),('energy',200)],255),
                      'Emergency energy displaced')
                 need(not trial(day,reply,war=True),'Peace decision survived war entry')
-            need(trial(day,'decline',alarm=False)==food,'Refusal bypassed repricing')
+            # A loss of 100 a month precludes a normal quote. Check the
+            # buyer at day 120 after its outreach cooldown has elapsed.
+            need(trial(day,'decline')==(food if old else ore),'Lost urgent response after refusal')
+            need(trial(day,'decline',net=-95,alarm=False)==food,'Refusal alone raised urgency')
         # Neither the new domestic decision nor its expiry allows a second
         # letter during this year's contact lock, even once eligibility returns.
         for reply,buyer in samples.items():

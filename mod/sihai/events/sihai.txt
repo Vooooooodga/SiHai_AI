@@ -591,7 +591,10 @@ country_event = {
                         has_country_flag = sh_probe
                         has_country_flag = sh_queue
                         has_country_flag = sh_pivot28_due
-                        has_country_flag = sh_ore28_retry
+                        # A refusal permits another local quote. If that
+                        # quote passed today's review, sh_quote_lock already
+                        # protects it. An unused opportunity cannot reserve
+                        # the next six months against a real shortage.
                         has_country_flag = sh_inquiry28_pause
                         has_country_flag = sh_quote_lock
                         has_country_flag = sh_supplier_spot

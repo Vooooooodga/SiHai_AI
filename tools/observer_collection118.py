@@ -82,7 +82,9 @@ def prepare(game, source, dest):
     from prepare_market133 import NAVAL
     from observe_naval286 import instrument as naval_comparison
     naval = dest/mod/NAVAL
-    naval.write_text(naval_comparison(naval.read_text(encoding='utf-8'),dest/mod),encoding='utf-8')
+    from observe_hold293 import instrument as observe_wait
+    src = observe_wait(naval.read_text(encoding='utf-8'))
+    naval.write_text(naval_comparison(src,dest/mod),encoding='utf-8')
     trace_transfers(dest/mod)
     trace_transitions(dest/mod)
     trace_progress(dest/mod)

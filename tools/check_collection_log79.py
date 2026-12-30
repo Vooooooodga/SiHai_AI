@@ -8,10 +8,10 @@ import re
 
 # A trigger is never evidence of a completed effect. Only accept the
 # dedicated read marker from a trigger, not a general event or receipt.
-EFFECT = re.compile(r'\[(\d+)\.(\d+)\.(\d+)\] Log (?:effect, .*?\. (?!SIHAI155 READ front_)(?!SIHAI(?:97 READ|166 (?:READ|WEIGH|BID)|197 READ|199 EXEMPT|211 BID|223 READ|(?:230|239) (?:VISIT|READ)|232 RULE|(?:257|262|268) READ|282 (?:CHECK|FUND|PROGRESS|REPORT)|283 REPEAT|289 READ|290 (?:DEFER|LOCAL)|291 (?:CHECK|START|ORE)|292 RESOLVED) )|'
+EFFECT = re.compile(r'\[(\d+)\.(\d+)\.(\d+)\] Log (?:effect, .*?\. (?!SIHAI155 READ front_)(?!SIHAI(?:97 READ|166 (?:READ|WEIGH|BID)|197 READ|199 EXEMPT|211 BID|223 READ|(?:230|239) (?:VISIT|READ)|232 RULE|(?:257|262|268) READ|282 (?:CHECK|FUND|PROGRESS|REPORT)|283 REPEAT|289 READ|290 (?:DEFER|LOCAL)|291 (?:CHECK|START|ORE)|292 RESOLVED|293 HOLD) )|'
                     r'effect, common/scripted_effects/sihai_warning166\.txt:\d+ @ scripted effect sh166_report at .*? line: \d+\. (?=SIHAI290 LOCAL report country=)|'
                     r'effect, common/scripted_effects/sihai_warning166\.txt:\d+ @ scripted effect sh202_annual_alert at .*? line: \d+\. (?=SIHAI290 LOCAL annual country=)|'
-                    r'effect, common/scripted_effects/stellarai_market_strategy_effects\.txt:\d+ @ scripted effect stellarai_ship_resource_market_purchase at .*? line: \d+\. (?=SIHAI290 DEFER topup country=)|'
+                    r'effect, common/scripted_effects/stellarai_market_strategy_effects\.txt:\d+ @ scripted effect stellarai_ship_resource_market_purchase at .*? line: \d+\. (?=SIHAI(?:290 DEFER topup|293 HOLD (?:yard|foundation|upkeep|recovery|rare|unknown)) country=)|'
                     r'trigger, file: common/espionage_operation_types/operations\.txt line: \d+\. (?=SIHAI291 CHECK wait )|'
                     r'effect, common/scripted_effects/sihai_covert78\.txt:\d+ @ scripted effect sh292_resolved at file: events/sihai_operation92\.txt line: \d+\. (?=SIHAI292 RESOLVED sh222_(?:fleet|terms) )|'
                     r'effect, file: events/sihai\.txt line: \d+\. (?=SIHAI291 ORE authorized )|'
@@ -234,6 +234,11 @@ def report_war_windows(records, start, last):
                   '成交标志未证实收支', sum(v for k,v in navy.items() if k.startswith('unconfirmed ')),
                   '仅观察版，未取得采购前库存、进入采购但未成交',
                   navy['waiting no_snapshot'],navy['waiting no_deal'],'均不能证明已下单造舰。')
+            reasons = ('yard','foundation','upkeep','recovery','rare','unknown')
+            holds = [count('SIHAI293 HOLD '+key+' country=') for key in reasons]
+            if any(holds):
+                print('常规军情申请未进入采购，首项未通过为船坞、经济基础、战时收支、民生恢复、稀有资源、未能确认',
+                      *holds, '。各项按发生次数统计。')
         deferred=count('SIHAI REFIT postwar review deferred country=')
         if deferred or count('SIHAI REFIT '):
             reasons=Counter(s.split()[2] for s in segment if re.fullmatch(
@@ -847,7 +852,7 @@ def last_campaign(game, version, edition=None):
             probe_records.append((date,message))
         elif probe_records and probe_records[-1][1]:
             probe_records.append((date,''))
-        if message.startswith(('SIHAI156 JOIN ', 'SIHAI156 REFIT ', 'SIHAI FRONT entered ', 'SIHAI FRONT national hull lost ', 'SIHAI142 NAVY ', 'SIHAI143 NAVY ',
+        if message.startswith(('SIHAI156 JOIN ', 'SIHAI156 REFIT ', 'SIHAI FRONT entered ', 'SIHAI FRONT national hull lost ', 'SIHAI142 NAVY ', 'SIHAI293 HOLD ', 'SIHAI143 NAVY ',
                                'SIHAI157 MUSTER ', 'SIHAI155 READ ', 'SIHAI199 EXEMPT ', 'SIHAI152 REFIT ', 'SIHAI153 ', 'SIHAI151 RELIEF ', 'SIHAI149 NAVY ', 'SIHAI149 PURCHASE ', 'SIHAI150 DELIVERY ', 'SIHAI150 PREFLIGHT ', 'SIHAI150 FRONTIER ', 'SIHAI ARM own launch during watch ', 'SIHAI MUSTER own launch observed ',
                                'SIHAI141 STATION ', 'SIHAI141 REFIT ', 'SIHAI139 FOOD ', 'SIHAI139 REFIT ', 'SIHAI137 REFIT ', 'SIHAI137 DEFER ', 'SIHAI REFIT ', 'SIHAI FRONT late launch cleared warning ',
                                'SIHAI85 PEACE ', 'SIHAI PEACE ', 'SIHAI WAR repeated home loss ')):
