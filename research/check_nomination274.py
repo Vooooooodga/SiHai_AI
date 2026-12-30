@@ -65,6 +65,8 @@ def check(log):
         return values[0]
 
     totals = defaultdict(Counter)
+    snapshots=Counter()
+    surrounding=[]
     for day, owner, target in bids:
         key = re.escape(owner+' / '+target)
         route = one(day, r'SIHAI144 BID (\w+) '+key)
@@ -72,9 +74,18 @@ def check(log):
         counts['bids'] += 1
         for topic in ('fleet', 'treaties'):
             counts[topic] += by_day[day].count(f'SIHAI129 NEED {topic} {owner} / {target}')
-        for age in (30, 120, 225):
-            counts[one(day+age, rf'SIHAI131 PROBE d{age} (\w+) country='+re.escape(owner))] += 1
-        counts[one(day+241, r'SIHAI130 WINDOW (\w+) '+key)] += 1
+        samples=[one(day+age, rf'SIHAI131 PROBE d{age} (\w+) country='+re.escape(owner)) for age in (30,120,225)]
+        counts.update(samples)
+        outcome=one(day+241, r'SIHAI130 WINDOW (\w+) '+key)
+        counts[outcome]+=1
+        snapshots[samples.count('eligible'),outcome]+=1
+        # These are independent policy reads, explicitly excluded while a
+        # nomination is active. The absence of this tag says nothing about
+        # other scoring paths. Deduplicate multiple previews of the same day.
+        msg=f'SIHAI166 BID security country={owner} target={target}'
+        seen=[delta for delta in range(-30,300) if msg in by_day.get(day+delta,())]
+        if seen:
+            surrounding.append(seen)
         counts['created'] += sum(s == f'SIHAI92 CREATE nominated {owner} / {target}'
                                  for t in range(day, day+240) for s in by_day.get(t, ()))
     # Columns follow the published table. No country or target names leave the machine.
@@ -87,6 +98,12 @@ def check(log):
                   'reserve': (3,3,2,7,2,0,3,0,0)}:
         raise ValueError('This log does not reproduce the archived joint trial')
 
+    print('Eligible samples per nomination vs. day-241 outcome',dict(snapshots))
+    if snapshots!={(3,'unmatched'):2,(2,'unmatched'):6,(0,'current'):1}:
+        raise ValueError('Recheck the eligibility samples for the same nomination')
+    if surrounding!=[list(range(-25,0))+list(range(248,275))]:
+        raise ValueError('Recheck the independent bid days across each nomination')
+    print('One pair with independent security reads: 25 days before, 0 inside, 27 days after')
     starts, offsets = coverage(by_day,bids)
     expected = {('other_issuer','link'):19, ('other_issuer','war'):6, ('other_issuer','other'):2,
                 ('other_peer','link'):2, ('same_direction','war'):2, ('same_direction','other'):1}

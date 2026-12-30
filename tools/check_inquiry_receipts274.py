@@ -31,6 +31,35 @@ def check(player,observer):
              '257 READ special':gather,'268 READ special_repeat':gather,
              '268 READ repeat':gather,'268 READ budget':'common/ai_budget/04_influence_budget.txt',
              '268 READ supplement':fund}
+    paths.update({'268 READ min'+str(price):paths['268 READ budget'] for price in range(21,26)})
+    from prepare_inquiry95 import PEACE, SPECIAL_INQUIRY, STRATEGIES
+    for strategies in (PEACE,SPECIAL_INQUIRY,{'sihai_covert78.txt':('sh78_cold_rivalry',)}):
+        for name,group in strategies.items():
+            path=STRATEGIES+'/'+name
+            for role in group:
+                key='268 READ net_'+role
+                paths[key]=path
+                network=block(block((observer/path).read_text(),role),'network_weight')
+                need(network.count('SIHAI'+key+' ')==1,'Wrong target weight witness '+role)
+    for file in set(PEACE)|set(SPECIAL_INQUIRY)|{'sihai_covert78.txt'}:
+        path=STRATEGIES+'/'+file
+        source=(player/path).read_bytes()
+        traced=(observer/path).read_bytes()
+        for key,origin in paths.items():
+            if origin!=path:
+                continue
+            marker='log = "SIHAI'+key+' [This.Owner.GetName] / [This.Target.GetName]"'
+            if file=='sihai_covert78.txt':
+                marker='AND = { has_spynetwork_flag = sh86_bid_probe sh78_probe = yes '+marker+' }'
+            note=(' OR = { '+marker+' always = yes }').encode()
+            need(traced.count(note)==1,'Wrong network witness count '+key)
+            traced=traced.replace(note,b'',1)
+        if file in PEACE:
+            prior=(b' OR = { NOT = { owner = { timed_flag_days_left = { flag = sh166_watch value > 353 } } } '
+                   b'log = "SIHAI166 WEIGH country=[This.Owner.GetName] target=[This.Target.GetName]" always = yes } ')
+            need(traced.count(prior)==len(PEACE[file]),'Unexpected existing WATCH observation')
+            traced=traced.replace(prior,b'')
+        need(traced==source,'Observation modified network rules '+file)
     def emit(day,msg,path='events/sihai_start.txt',kind='effect'):
         m,d=divmod(day-1,30)
         return f'[10:00:00][test]: [2200.{m+1}.{d+1}] Log {kind}, file: {path} line: 5. SIHAI{msg}\n'
@@ -66,9 +95,13 @@ def check(player,observer):
            emit(2,'117 BID operation A / B'),emit(2,'257 OPEN ordinary A / B'),
            trigger(2,'268 READ supplement'),trigger(2,'268 READ supplement'),
            trigger(3,'268 READ budget'),trigger(3,'268 READ supplement','B / A'),
+           trigger(3,'268 READ net_default_empire'),trigger(3,'268 READ net_default_empire'),
+           trigger(3,'268 READ net_crisis_empire','B / A'),
            trigger(4,'257 READ shared'),trigger(4,'257 READ dedicated'),
            trigger(4,'257 READ special'),trigger(4,'257 READ special'),
-           emit(5,'92 CREATE nominated A / B'),trigger(5,'268 READ budget'),trigger(5,'257 READ special'),
+           trigger(4,'268 READ min25'),trigger(4,'268 READ min25'),trigger(4,'268 READ min24','B / A'),
+           emit(5,'122 OP created_probe A / B'),emit(5,'92 CREATE nominated A / B'),
+           trigger(5,'268 READ net_emperor_empire'),trigger(5,'268 READ min23'),trigger(5,'268 READ budget'),trigger(5,'257 READ special'),
            trigger(6,'268 READ repeat'),trigger(6,'268 READ repeat'),
            trigger(6,'268 READ special_repeat'),trigger(6,'268 READ special_repeat'),
            trigger(7,'268 READ special_repeat'),trigger(7,'268 READ supplement').replace('Log trigger','Log effect'),
@@ -81,10 +114,28 @@ def check(player,observer):
     need(len(events)==len(lines)-2,'Lost an observer line or accepted an event imitation')
     result='\n'.join(report(events,240))
     for term in ('原有行动预算读到提名 1 天','补充调查预算读到提名 1 天',
-                 '通用菜单读到提名 1 天，专用菜单 1 天，特殊菜单 1 天','同向行动已创建',
+                 '通用菜单读到提名 1 天，专用菜单 1 天，特殊菜单 1 天','同向收集情报已创建，匹配本次提名',
+                 '原有预算最低申请额 25 影响力（1 天）','目标网络评分读到提名（default_empire 1 天）',
                  '通用菜单读到重复降权 1 天','特殊菜单读到重复降权 2 天'):
         need(term in result,'Lost handoff in report '+term)
-    print(checked,'trigger markers recognized. Seven reads verified from raw lines with source, window and direction controls.')
+    need('24 影响力' not in result and '23 影响力' not in result,'Leaked another bill into the report')
+    stamp=next(r for r in events if '122 OP created_probe' in r[1])
+    for kind,desc in [('tech','首笔为其他行动'),('probe B / A','类型未唯一核实'),
+                      ('duplicate','类型未唯一核实'),('outside','未匹配本次提名'),
+                      ('missing','类型未唯一核实')]:
+        rows=list(events)
+        ix=rows.index(stamp)
+        if kind=='duplicate':
+            rows.insert(ix,stamp)
+        elif kind=='missing':
+            rows.pop(ix)
+        elif kind=='outside':
+            rows[ix+1]=(stamp[0],'SIHAI92 CREATE outside A / B')
+        else:
+            rows[ix]=(stamp[0],'SIHAI122 OP created_'+(kind if '/' in kind else kind+' A / B'))
+        revised='\n'.join(report(rows,240))
+        need(desc in revised and '，匹配本次提名' not in revised,'Misattributed probe '+kind)
+    print(checked,'trigger markers recognized. Verified',len(paths),'reads, five negative controls and one typed nomination.')
 
 
 if __name__=='__main__':

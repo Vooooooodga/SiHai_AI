@@ -91,7 +91,7 @@ def check(game, docs):
             'Missing standalone corporate preference')
     require(compact(block(treaties,'sh97_ratified')) ==
             'sh97_ratified={has_country_flag=sh_ratify97_passed@fromis_democratic_authority=yes'
-            'has_country_flag=sh_ratify79_vote@fromsh_ratify89_open={PEER=from}sh_pass37_consent={PEER=from}}',
+            'has_country_flag=sh_ratify79_vote@fromsh_ratify89_same={PEER=from}sh_ratify89_open={PEER=from}sh_pass37_consent={PEER=from}}',
             'Review the deciding democracy and its current bilateral approval')
     for name, evidence, pact, interest in (
             ('commercial_pact', 'science', 'research_agreement', 'OR={is_xenophile=yeshas_valid_civic=civic_diplomatic_corps}'),

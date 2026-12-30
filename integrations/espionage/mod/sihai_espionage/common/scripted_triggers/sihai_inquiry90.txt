@@ -93,3 +93,39 @@ sh90_dual_repay = {
         }
     }
 }
+
+# Country scope in the existing operations budget. Only the single staffed,
+# ordinary inquiry may affect both its priority and its requested minimum.
+# The entry itself requires >250 influence and an owned level-20 network.
+sh279_native_review = {
+    has_global_flag = sh_runtime40_ready
+    has_country_flag = sh78_window
+    has_country_flag = sh130_pending
+    has_monthly_income = { resource = influence value > 0 }
+    sh_d35_hold = no
+    sh_mode30_inputs = no
+    NOR = {
+        has_country_flag = sh79_partner
+        sh_joint_alert = yes
+        has_country_flag = sh_hit_unknown
+        has_country_flag = sh_observing
+        has_country_flag = sh_gathering
+        has_country_flag = sh_defend
+        count_spynetwork = {
+            count >= 2
+            limit = { owner = { is_same_value = root } exists = leader }
+        }
+    }
+}
+
+# Network scope, ROOT is the owner of the budget. The nominated network
+# must meet the level threshold itself even if another one already does.
+sh279_native_network = {
+    owner = { is_same_value = root }
+    has_spynetwork_flag = sh86_bid_probe
+    is_spynetwork_level >= 20
+    exists = target
+    target = { is_primitive = no }
+    sh78_live = yes
+    sh78_probe = yes
+}

@@ -62,16 +62,28 @@ sh247_border = {
                     is_surveyed = { who = root status = yes }
                     OR = {
                         NOT = { has_star_flag = sh_chart28_mine@root }
-                        # An older border reached B before. Only reopen a
-                        # lapsed proposal if this is now its sole approach.
+                        # The original hearing window closed. A new post can
+                        # reconnect a prospect or make a two-sided gap. The
+                        # latter also applies to sites first charted for ore.
                         AND = {
                             timed_flag_days_left = { flag = sh_chart28_mine@root value <= 230 }
-                            sh238_prospect = yes
-                            NOT = {
-                                any_neighbor_system = {
-                                    has_hyperlane_to = prev
-                                    is_owned_by = root
-                                    NOT = { is_same_value = from }
+                            OR = {
+                                count_neighbor_system = {
+                                    count = 2
+                                    limit = {
+                                        has_hyperlane_to = prev is_owned_by = root exists = starbase
+                                        starbase = { is_controlled_by = root }
+                                    }
+                                }
+                                AND = {
+                                    sh238_prospect = yes
+                                    NOT = {
+                                        any_neighbor_system = {
+                                            has_hyperlane_to = prev
+                                            is_owned_by = root
+                                            NOT = { is_same_value = from }
+                                        }
+                                    }
                                 }
                             }
                         }

@@ -7,28 +7,45 @@ A normalized weight is neither a paid operation nor an allocation receipt.
 from argparse import ArgumentParser
 from fractions import Fraction
 from itertools import product
-from operator import gt, ge
+from operator import gt, ge, le
 from pathlib import Path
 import sys
 
 sys.path.insert(0,str(Path(__file__).resolve().parent))
 from check_engine_scopes import named, statements
-from prepare_dpe46 import need
+from prepare_dpe46 import need, compact, block as parsed_block
 from check_envelope274 import affordability
-from prepare_influence268 import BONUS, BUDGET, MARKER, STOCK, prepare, revised
+from prepare_influence268 import BONUS, BUDGET, FLOOR, MARKER, STOCK, prepare, revised, adjustment
 
 
-def replay(game,mod,before=None):
+def replay(game,mod,before=None,*,weight_only=False):
     if before:
         need((before/'common/ai_budget').is_dir(),'Missing prior mod root')
     old=(before/STOCK if before and (before/STOCK).exists() else game/STOCK)
-    need(old.read_bytes()==(game/STOCK).read_bytes(),'Previous operations rule differs from stock')
+    if before and old.read_bytes()!=(game/STOCK).read_bytes():
+        # A previous player build may already have the nomination weight.
+        # Replay it as well, and still compare all unrelated bytes to stock.
+        prior,_=replay(game,before,weight_only=True)
+        need(prior(cost=.25,minimum=True)==20 and prior(cost=.25)[1]==Fraction(3,40),
+             'The prior build must have only the original preference')
+        old=game/STOCK
     data=(mod/STOCK).read_bytes()
-    observer=b' OR = { log = "SIHAI268 READ budget [This.Owner.GetName] / [This.Target.GetName]" always = yes }'
-    if observer in data:
-        data=data.replace(MARKER.encode()+observer,MARKER.encode(),1)
-    need(data==revised(game) and data.replace(BONUS.encode(),b'',1)==old.read_bytes(),
-         'Changes beyond the single reviewed weight')
+    if weight_only:
+        # Archived control for the dispatch/price regression. Verify that only
+        # one native weight was appended and the minimum remained unmodified.
+        text=data.decode('utf-8')
+        body=parsed_block(text,BUDGET)
+        weight=parsed_block(body,'weight')
+        first=weight.index('modifier = {\n            factor = 1.5\n            has_global_flag = sh_runtime40_ready')
+        section=parsed_block(weight[first:],'modifier')
+        need('sh78_live=yessh78_probe=yes' in compact(section)
+             and compact(text.replace(section,'',1))==compact(old.read_text()),'Bad archived budget')
+    else:
+        for segment,kind in [(BONUS,'budget')]+[(adjustment(n),'min'+str(n+20)) for n in range(1,6)]:
+            note=' OR = { log = "SIHAI268 READ '+kind+' [This.Owner.GetName] / [This.Target.GetName]" always = yes }'
+            data=data.replace(segment.replace(MARKER,MARKER+note).encode(),segment.encode(),1)
+        need(data==revised(game) and data.replace(BONUS.encode(),b'',1).replace(FLOOR.encode(),b'',1)==old.read_bytes(),
+             'Changes outside the priority and the requested minimum')
     for key,payload in [('mod/last/'+STOCK.upper(),b''),
                         ('mod/first/common/ai_budget/z.txt',(BUDGET+' = {}').encode())]:
         try:
@@ -40,7 +57,10 @@ def replay(game,mod,before=None):
     def budgets(path):
         return {k:v for k,v,_ in statements(path.parent,path.name)}
     original,updated=budgets(old),budgets(mod/STOCK)
-    station=Fraction(named(named(original['influence_expenditure_stations'],'weight'),'weight'))
+    decisions=original['influence_expenditure_decisions']
+    need(named(named(decisions,'potential'),'always')=='yes','Review competing decisions budget')
+    competition=sum(Fraction(named(named(original[key],'weight'),'weight'))
+                    for key in ('influence_expenditure_decisions','influence_expenditure_stations'))
     gates={k:v for file in ('sihai_covert78','sihai_funding','sihai_inquiry90')
            for k,v,_ in statements(mod/'common/scripted_triggers',file+'.txt')}
 
@@ -48,7 +68,7 @@ def replay(game,mod,before=None):
 
     def run(stock=251,level=20,power=10,topic='f',fresh='',*,extra=(),omit=(),
             second=None,net=None,energy=400,rate=4,income=4,tradition=False,cost=0,upkeep=0,
-            quote=False,**facts):
+            quote=False,minimum=False,**facts):
         flags={'sh78_window','sh130_pending','sh86_peer@B',*extra}
         names={'f':'fleet','t':'treaties'}
         flags.update('sh130_need_'+names[k]+'@B' for k in topic)
@@ -79,8 +99,9 @@ def replay(game,mod,before=None):
             if k=='check_modifier_value':
                 value=next(r for r in v if r[0]=='value')
                 need(named(v,'modifier') in ('operations_cost_mult','operations_upkeep_mult')
-                     and value.operator=='<=','Unknown modifier')
-                return {'operations_cost_mult':cost,'operations_upkeep_mult':upkeep}[named(v,'modifier')]<=float(value[1])
+                     and value.operator in ('>','<='),'Unknown modifier')
+                actual={'operations_cost_mult':cost,'operations_upkeep_mult':upkeep}[named(v,'modifier')]
+                return {'>':gt,'<=':le}[value.operator](actual,float(value[1]))
             if k=='AND':
                 return block(v,scope,n)
             if k in ('OR','NOR','NOT'):
@@ -145,16 +166,28 @@ def replay(game,mod,before=None):
         if quote:
             return block(gates['sh78_funded']), block(gates['sh78_live'],'network',networks[0])
         a,b=weight(original[BUDGET]),weight(updated[BUDGET])
+        if minimum:
+            if not b:
+                return None
+            request=named(updated[BUDGET],'desired_min')
+            result=int(named(request,'base'))
+            hits=0
+            for key,terms,_ in request:
+                if key=='modifier' and block([r for r in terms if r[0]!='add']):
+                    hits+=1
+                    result+=int(named(terms,'add'))
+            need(hits<=1,'Overlapping bill bands')
+            return result
         if b!=a:
             need(not block(gates['sh90_inquiry']) and not block(gates['sh_inquiry_envelope']),
                  'Two spending routes active')
         return a,b
 
-    return run,station
+    return run,competition
 
 
 def check(game,mod,before):
-    run,station=replay(game,mod,before)
+    run,competition=replay(game,mod,before)
     topics=('','f','t','ft')
     count=0
     for args in product((250,251),(19,20,40,60,80),(9,10),topics,topics,(False,True)):
@@ -182,11 +215,17 @@ def check(game,mod,before):
     for case in blocked:
         a,b=run(**case)
         need(b==a,'Added preference despite '+repr(case))
+        need(run(**case,minimum=True,cost=.25)==(20 if a else None),'Wrong minimum despite '+repr(case))
     a,b=run()
     need((a,b)==(Fraction(1,20),Fraction(3,40)),'Wrong basic priority')
     need(run(second={'leader':False})[1]==b*Fraction(9,2),'Unstaffed network changed the new factor')
-    print(count,'native cases and',len(blocked),'veto cases. With only a station competing:',
-          f'{float(a/(station+a)):.2%} -> {float(b/(station+b)):.2%} of the two weights. No spend inferred.')
+    for permille,topic,fresh in product((-250,0,1,49,50,51,99,100,101,149,150,151,199,200,201,249,250),topics,topics):
+        price=20+(max(permille,0)+49)//50 if set(topic)-set(fresh) else 20
+        ask=run(minimum=True,cost=permille/1000,topic=topic,fresh=fresh)
+        need(ask==price,f'Wrong minimum at {permille}/1000: {topic}/{fresh} {ask} vs {price}')
+    need(competition==1,'Review decision and station baseline')
+    print(count,'native cases, 272 minimums and',len(blocked),'veto cases. Against basic decisions and stations:',
+          f'{float(a/(competition+a)):.2%} -> {float(b/(competition+b)):.2%} of the three weights. No spend inferred.')
 
 
 if __name__=='__main__':

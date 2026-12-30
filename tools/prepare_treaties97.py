@@ -131,6 +131,7 @@ sh97_ratified = {
     has_country_flag = sh_ratify97_passed@from
     is_democratic_authority = yes
     has_country_flag = sh_ratify79_vote@from
+    sh_ratify89_same = { PEER = from }
     sh_ratify89_open = { PEER = from }
     sh_pass37_consent = { PEER = from }
 }

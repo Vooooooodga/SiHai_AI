@@ -15,6 +15,17 @@ country_event = {
     }
     immediate = {
         remove_country_flag = sh_ratify79_hearing@from
+        # Separate fulfilled aid can still support a general vote. It cannot
+        # validate a civil submission made under another controller.
+        if = {
+            limit = {
+                has_country_flag = sh_ratify97_pending@from
+                NOT = { sh_ratify89_same = { PEER = from } }
+            }
+            remove_country_flag = sh_ratify97_pending@from
+            remove_country_flag = sh_ratify89_trade@from
+            remove_country_flag = sh_ratify89_science@from
+        }
         if = {
             limit = { NOT = { is_democratic_authority = yes } }
             log = "SIHAI118 RESULT hearing_regime_changed [Root.GetName] / [From.GetName]"

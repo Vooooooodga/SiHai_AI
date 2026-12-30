@@ -200,7 +200,25 @@ def _inquiry_handoff(data, last, issues, days):
             issues['普通调查观察窗口有歧义']+=1
             continue
         end=start[0]+days
-        created=[t for t,k in data['SIHAI92 CREATE'] if start<t and t[0]<end]
+        receipts=[(t,k) for t,k in data['SIHAI92 CREATE'] if start<t and t[0]<end]
+        created=[t for t,k in receipts]
+        # A mixed offer also allows e.g. technology theft. The pair stamp
+        # alone does not identify which bill the engine actually incurred.
+        # Stop counting reads at the first creation; never join two events
+        # from the same pair and day without a unique, preceding type.
+        state='观察未满' if last<end else '未见同向创建'
+        if receipts:
+            first,stamp=receipts[0]
+            typed=[(t,k) for t,k in data['SIHAI122 OP'] if k.startswith('created_') and t[0]==first[0]]
+            if (len(typed)!=1 or not start<typed[0][0]<first
+                    or sum(t[0]==first[0] for t,_ in data['SIHAI92 CREATE'])!=1):
+                state='同向行动已创建，类型未唯一核实'
+            elif typed[0][1]!='created_probe':
+                state='同向行动已创建，首笔为其他行动'
+            elif stamp=='nominated':
+                state='同向收集情报已创建，匹配本次提名'
+            else:
+                state='同向收集情报已创建，未匹配本次提名'
         # No assumption about which strategy caused a choice. Never count
         # reads after an operation already started, including the same day.
         reads={(k,t[0]) for t,k in data['SIHAI257 READ']
@@ -214,7 +232,16 @@ def _inquiry_handoff(data, last, issues, days):
                      if (n:=sum(kind==k for kind,_ in routes)))
         if count['special']:
             note=f"特殊菜单 {count['special']} 天，"+note
-        state='同向行动已创建' if created else ('观察未满' if last<end else '未见同向创建')
+        targets={(k[4:],t[0]) for t,k in data['SIHAI268 READ'] if k.startswith('net_')
+                 and start<t and t[0]<end and (not created or t<min(created))}
+        if targets:
+            buckets=Counter(k for k,day in targets)
+            note+='目标网络评分读到提名（'+'、'.join(f'{k} {n} 天' for k,n in sorted(buckets.items()))+'），'
+        prices={(t[0],int(k[3:])) for t,k in data['SIHAI268 READ'] if re.fullmatch(r'min2[1-5]',k)
+                and start<t and t[0]<end and (not created or t<min(created))}
+        if prices:
+            bands=Counter(fee for day,fee in prices)
+            note+='原有预算最低申请额 '+'、'.join(f'{fee} 影响力（{n} 天）' for fee,n in sorted(bands.items()))+'，'
         yield (f"{_date(start[0])} 普通调查提名，通用菜单读到提名 {count['shared']} 天，"
                f"专用菜单 {count['dedicated']} 天，{note}{state}。评分求值可能来自预览，不能用来确认支出或归因。")
 
@@ -983,7 +1010,7 @@ def report(rows, bid_days=None) -> list[str]:
     blocked, gaps = Counter(), Counter()
     levels = {'target':'无目标','leader':'有目标但无领袖','level':'有领袖但等级不足 10',
               'power':'等级够但可用谍报能力不足 10','changed':'复核时条件已变化'}
-    tags = {'SIHAI268 READ', 'SIHAI257 READ', 'SIHAI257 OPEN', 'SIHAI117 BID', 'SIHAI117 REVIEW', 'SIHAI117 RESULT', 'SIHAI92 CREATE', 'SIHAI92 GAP', 'SIHAI120 PROBE',
+    tags = {'SIHAI122 OP', 'SIHAI268 READ', 'SIHAI257 READ', 'SIHAI257 OPEN', 'SIHAI117 BID', 'SIHAI117 REVIEW', 'SIHAI117 RESULT', 'SIHAI92 CREATE', 'SIHAI92 GAP', 'SIHAI120 PROBE',
             'SIHAI158 POST','SIHAI158 POSTCHECK','SIHAI158 NETWORK','SIHAI218 VERIFY',
             'SIHAI130 TERMS', 'SIHAI103 START', 'SIHAI103 TERMS', 'SIHAI211 BID', 'SIHAI211 TERMS', 'SIHAI211 EXCLUDE',
             'SIHAI146 ASSET', 'SIHAI146 TRY', 'SIHAI146 VERIFIED', 'SIHAI146 END'}
@@ -994,6 +1021,8 @@ def report(rows, bid_days=None) -> list[str]:
         if len(parts) < 3:
             continue
         key,phase = ' '.join(parts[:2]),parts[2]
+        if key == 'SIHAI122 OP' and (not phase.startswith('created_') or phase=='created_unresolved'):
+            continue
         if key == 'SIHAI128 BLOCK':
             blocked[phase] += 1
         if key == 'SIHAI217 NETWORK' and phase in levels and i and rows[i-1][0] == day:

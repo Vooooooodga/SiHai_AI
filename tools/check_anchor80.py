@@ -54,7 +54,7 @@ def check_reconnect(stock, actions, country, gates, effects):
         'remove_country_flag = sh_relief50_bound', 'sh_sortie28_rest', 'sh_aid28_cool')),
         'Review an unscoped release or cooldown change on aid recontact')
     peer_flags = {'sh_ratify79_'+name for name in ('hearing','vote','contract','partner','record')}
-    peer_flags.update(('sh_ratify97_pending','sh_ratify97_passed'))
+    peer_flags.update(('sh_ratify97_pending','sh_ratify97_passed','sh_ratify89_ai','sh_ratify89_human'))
     peer_flags.update(('sh_ratify81_deferred','sh_ratify88_passage','sh_ratify88_rest','sh_ratify89_trade','sh_ratify89_science','sh_ratify80_archive','sh_read79','sh_watch79','sh_pause80'))
     for flag in peer_flags:
         has(gates['sh_contact_memory'],'has_country_flag = '+flag+'@$PEER$')

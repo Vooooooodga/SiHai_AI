@@ -1061,6 +1061,35 @@ def first_reason(checks, prefix, fallback):
     return '\n'.join(rows)
 
 
+def trace_inquiry_targets(mod):
+    """Observe the live inquiry branch inside network selection, not just operation scoring."""
+    from prepare_inquiry95 import PEACE, SPECIAL_INQUIRY, STRATEGIES
+    live='has_spynetwork_flag = sh86_bid_probe sh78_live = yes sh78_probe = yes'
+    dedicated='sh78_live = yes sh86_menu = yes'
+    for filename in sorted(set(PEACE)|set(SPECIAL_INQUIRY)|{'sihai_covert78.txt'}):
+        file=mod/STRATEGIES/filename
+        raw=file.read_bytes()
+        names=PEACE.get(filename,())+SPECIAL_INQUIRY.get(filename,())
+        if filename=='sihai_covert78.txt':
+            names=('sh78_cold_rivalry',)
+        need(file.stat().st_nlink==1 and b'SIHAI268 READ net_' not in raw,'Unsafe network observer')
+        for name in names:
+            strategy=block(raw.decode('utf-8-sig'),name)
+            section=block(strategy,'network_weight')
+            marker='log = "SIHAI268 READ net_'+name+' [This.Owner.GetName] / [This.Target.GetName]"'
+            site=live
+            if name=='sh78_cold_rivalry':
+                # This policy also offers hostile operations. Trace only the
+                # still-open gather, without altering the menu predicate.
+                site=dedicated
+                marker='AND = { has_spynetwork_flag = sh86_bid_probe sh78_probe = yes '+marker+' }'
+            note=' OR = { '+marker+' always = yes }'
+            need(section.count(site)==1 and raw.count(strategy.encode())==1,'Review target score '+name)
+            traced=strategy.replace(section,section.replace(site,site+note),1)
+            raw=raw.replace(strategy.encode(),traced.encode(),1)
+        file.write_bytes(raw)
+
+
 def trace_pending_inquiries(mod):
     """Check the original pair during its bid, never keep a network alive."""
     events=mod/'events'
@@ -1199,13 +1228,23 @@ def trace_pending_inquiries(mod):
             need(policy.stat().st_nlink==1 and raw.count(site)==1 and amended.replace(note,'')==raw,
                  'Review ordinary inquiry policy observer '+name)
             policy.write_text(amended, encoding='utf-8')
-        from prepare_influence268 import BUDGET, MARKER, STOCK
+        trace_inquiry_targets(mod)
+        from prepare_influence268 import BONUS, MARKER, STOCK, adjustment
         if (mod/STOCK).is_file():
             gather=mod/'common/ai_espionage/operations/sihai_gather106.txt'
             # Both menus use the same repeat check. Scope each witness to its
             # own policy so reading one can never be attributed to the other.
+            # Separate the weight read from the mutually exclusive price
+            # bands. Never infer that a desired minimum is an allocation.
+            file=mod/STOCK
+            raw=file.read_bytes()
+            need(file.stat().st_nlink==1 and b'SIHAI268 READ' not in raw,'Unsafe budget observer destination')
+            for section,kind in [(BONUS,'budget')]+[(adjustment(n),'min'+str(20+n)) for n in range(1,6)]:
+                note=' OR = { log = "SIHAI268 READ '+kind+' [This.Owner.GetName] / [This.Target.GetName]" always = yes }'
+                need(raw.count(section.encode())==1 and section.count(MARKER)==1,'Review '+kind+' budget')
+                raw=raw.replace(section.encode(),section.replace(MARKER,MARKER+note).encode(),1)
+            file.write_bytes(raw)
             for file,definition,site,kind in (
-                (mod/STOCK,BUDGET,MARKER,'budget'),
                 (gather,'sh106_gather','sh268_repeat = yes','repeat'),
                 (gather,'sh_special_probe','sh268_repeat = yes','special_repeat'),
             ):

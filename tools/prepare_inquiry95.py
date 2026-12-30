@@ -17,10 +17,27 @@ SPECIAL_INQUIRY = {
 }
 
 
-def special_inquiry_slots(text, names):
-    """Reuse only the two existing slots. No recruitment, posting or new target."""
+def special_inquiry_slots(text, names, live):
+    """Prefer an existing staffed nomination in both its network and action menu."""
     for name in names:
-        original = revised = block(text, name)
+        original = block(text, name)
+        network = block(original, 'network_weight')
+        # These three menus have positive priorities and a proximity bonus.
+        # Never append a positive term after an unreviewed upstream veto.
+        branches = list(top(masked(network).split('{',1)[1][:-1]))
+        expected = {'crisis_empire': ['100'], 'emperor_empire': ['9'],
+                    'insurrectionist_empire': ['100', '9']}[name] + ['10', '5']
+        awards = ['weight='+n for n in expected]+['factor=2']
+        need(compact(network) == 'network_weight={'+''.join(k+'={'+compact(body)+'}' for k,body in branches)+'}'
+             and len(branches)==len(awards)
+             and all(k=='modifier' and compact(body).endswith(award)
+                     and len(re.findall(r'\b(?:weight|factor|add|base|mult|subtract|set)\s*=',body))==1
+                     for (k,body),award in zip(branches,awards)),
+             'Review special network eligibility '+name)
+        # Same ten points as an ordinary live inquiry. Keep the upstream
+        # 100-point objectives and do not open a posting or a new mission.
+        preference = '\n\t\tmodifier = { '+live+' add = 10 }\n\t'
+        revised = original.replace(network,network[:-1]+preference+'}',1)
         for action, old, new in (
             ('operation_gather_information', 'fix_chance_10', 'sh_special_probe'),
             ('operation_steal_technology', 'spy_policy_steal_technology', 'sh118_tech'),
@@ -29,7 +46,8 @@ def special_inquiry_slots(text, names):
             need(compact(slot) == action+'={operation_policy='+old+'target_value={min=1}}'
                  and slot.count(old) == 1, 'Review existing '+name+' slot '+action)
             revised = revised.replace(slot, slot.replace(old, new), 1)
-        need(revised.replace('sh_special_probe', 'fix_chance_10')
+        need(revised.count(preference)==1 and revised.replace(preference, '', 1)
+             .replace('sh_special_probe', 'fix_chance_10')
              .replace('sh118_tech', 'spy_policy_steal_technology') == original,
              'Unexpected changes outside special inquiry slots '+name)
         text = text.replace(original, revised, 1)
@@ -566,7 +584,7 @@ sh166_blind_bid = {
         paths = [descriptor[:-4]+'/'+STRATEGIES+'/'+filename for descriptor in order]
         provider = next((path for path in reversed(paths) if path in entries), None)
         need(provider is not None, 'Missing special inquiry strategy provider '+filename)
-        entries[provider] = special_inquiry_slots(entries[provider].decode(), names).encode()
+        entries[provider] = special_inquiry_slots(entries[provider].decode(), names, live).encode()
     public_crisis_priority(entries, order)
     from prepare_war94 import opening_crusaders
     opening_crusaders(entries, order)

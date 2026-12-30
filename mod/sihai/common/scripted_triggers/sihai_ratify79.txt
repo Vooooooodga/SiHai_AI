@@ -16,6 +16,23 @@ sh_ratify79_clear = {
     }
 }
 
+# Keep older submissions without a role, or inconsistent records, out
+# of complementary treaty preferences. Resolve PEER before changing scope.
+sh_ratify89_same = {
+    OR = {
+        AND = {
+            has_country_flag = sh_ratify89_ai@$PEER$
+            NOT = { has_country_flag = sh_ratify89_human@$PEER$ }
+            $PEER$ = { is_ai = yes }
+        }
+        AND = {
+            has_country_flag = sh_ratify89_human@$PEER$
+            NOT = { has_country_flag = sh_ratify89_ai@$PEER$ }
+            $PEER$ = { is_ai = no }
+        }
+    }
+}
+
 # Admission is narrower than a good opinion. .149 can record a kept
 # exchange without endorsing it, and the counterpart may later default.
 sh_ratify80_evidence = {
@@ -27,6 +44,7 @@ sh_ratify80_evidence = {
                 AND = { has_country_flag = sh_ratify89_trade@$PEER$ has_commercial_pact = $PEER$ }
                 AND = { has_country_flag = sh_ratify89_science@$PEER$ has_research_agreement = $PEER$ }
             }
+            sh_ratify89_same = { PEER = $PEER$ }
             sh_ratify89_open = { PEER = $PEER$ }
         }
         # Re-check the same treaty and public access on the hearing date.
@@ -285,4 +303,5 @@ sh_ratify97_follow = {
     has_country_flag = sh_ratify97_passed@$PEER$
     has_country_flag = sh_ratify79_vote@$PEER$
     has_country_flag = sh_ratify89_$SOURCE$@$PEER$
+    sh_ratify89_same = { PEER = $PEER$ }
 }

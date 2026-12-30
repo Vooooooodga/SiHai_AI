@@ -65,6 +65,15 @@ sh_ratify97_close = {
 }
 
 sh_ratify89_submit = {
+    # Bind this submission (not the national vote) to the partner's role.
+    # The general bond record can be renewed by an unrelated signature.
+    remove_country_flag = sh_ratify89_ai@from
+    remove_country_flag = sh_ratify89_human@from
+    if = {
+        limit = { from = { is_ai = yes } }
+        set_timed_country_flag = { flag = sh_ratify89_ai@from days = 360 }
+    }
+    else = { set_timed_country_flag = { flag = sh_ratify89_human@from days = 360 } }
     remove_country_flag = sh_ratify97_passed@from
     set_timed_country_flag = { flag = sh_ratify88_rest@from days = 1800 }
     log = "SIHAI89 RATIFY recipient submitted"

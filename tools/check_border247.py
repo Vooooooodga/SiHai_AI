@@ -47,6 +47,15 @@ def check(mod):
                 return operators[days.operator](env['remaining'],int(days[1]))
             if k=='any_neighbor_system':
                 return any(holds(v,neighbor) for neighbor in env['neighbors'])
+            if k=='count_neighbor_system':
+                count,limit=v
+                need(count[0]=='count' and limit[0]=='limit','Unexpected border count')
+                n=sum(holds(limit[1],neighbor) for neighbor in env['neighbors'])
+                return operators[count.operator](n,int(count[1]))
+            if k=='exists':
+                return v in env
+            if k=='starbase':
+                return holds(v,env[k])
             if k in ('is_difficulty','ai_colonize_plans'):
                 return operators[row.operator](env[k],int(v))
             if k in ('has_resource','resource_income_compare','has_monthly_income'):
@@ -72,14 +81,17 @@ def check(mod):
                    remaining=231,sh238_prospect='yes',neighbors=[station])
         env.update(changes)
         return holds(named(discovery,'limit'),env) and holds(named(step,'limit'),env)
-    station=dict(has_hyperlane_to='prev',is_owned_by='root',is_same_value='from')
+    station=dict(has_hyperlane_to='prev',is_owned_by='root',is_same_value='from',
+                 starbase=dict(is_controlled_by='root'))
     need(opens() and opens(has_star_flag={'sh_chart28_mine@other'}),'Missed already-surveyed neighbour')
     stale = dict(has_star_flag={'sh_chart28_mine@root'},remaining=230)
     need(opens(**stale),'First renewed adjacency after the old proposal lapsed was missed')
     other=dict(station,is_same_value='elsewhere')
-    need(not opens(**stale,neighbors=[station,other]) and
+    need(opens(**stale,neighbors=[station,other]) and
+         not opens(**stale,neighbors=[station,dict(other,starbase=dict(is_controlled_by='other'))]) and
+         not opens(**stale,neighbors=[station,other,other]) and
          opens(**stale,neighbors=[station,dict(other,has_hyperlane_to='none')]),
-         'Reconnection must use real lanes to the same country')
+         'Only a second controlled approach or a reconnected world can renew a stale hearing')
     need(not opens(**stale,sh238_prospect='no') and
          not opens(**dict(stale,has_star_flag={'sh_chart28_mine@root','sh232_target@root'})),
          'A stale deposit alone or an active ticket received a new term')

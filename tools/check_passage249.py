@@ -341,8 +341,9 @@ def check(mod):
         need(f.ends==expected,'The A station changed unrelated or expired evidence')
 
     # B was surveyed when C was ours. A is built after C was lost or
-    # while C remains. Only actual reconnection reopens a lapsed hearing.
-    for connected,day,expected in ((True,400,601),(False,370,601),
+    # while C remains. Either a reconnection or a second controlled
+    # approach can now reopen B, but never renew a still eligible hearing.
+    for connected,day,expected in ((True,370,601),(True,400,1000),(False,370,601),
                                    (False,371,971),(False,400,1000)):
         f=fixture()
         f.graph['B'].append('C')
@@ -358,7 +359,7 @@ def check(mod):
         f.observe('A',330)
         need(f.eligible()==(not connected),'A was credited despite a pre-existing approach to B')
         f.built(day)
-        need(f.ends['B',MARK]==expected and f.eligible('B')==(not connected),
+        need(f.ends['B',MARK]==expected and f.eligible('B'),
              'B approval window drift after an A completion '+str((connected,day,f.ends)))
 
     # Re-evaluate the actual ticket. A has no mineral or colony alternative.

@@ -44,7 +44,7 @@ def check(game,mod,before):
         need(for_budget==expected,f'Budget {pct}% {stock} +{income}, {topics}: {for_budget}')
         n+=1
     if before:
-        prior,_=funding(game,before)
+        prior,_=funding(game,before,weight_only=True)
         old=menu(before)
         for stock,rate,expected in ((24,5,False),(25,4,False),(25,5,True)):
             case=dict(stock=stock,rate=rate,cost=.25,upkeep=.25,quote=True)
