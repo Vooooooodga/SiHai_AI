@@ -291,10 +291,21 @@ def prepare(game,entries,order):
             spynetwork = {
                 remove_spynetwork_flag = sh268_ai
                 remove_spynetwork_flag = sh268_player
+                remove_spynetwork_flag = sh285_claim
+                remove_spynetwork_flag = sh285_rival
                 if = {
                     limit = {
-                        owner = { is_at_war = no sh_observer28_pair = { PEER = prev.target } }
-                        sh114_current = yes
+                        owner = {
+                            is_at_war = no
+                            sh_observer28_pair = { PEER = prev.target }
+                            sh_trend_fresh = { PEER = prev.target INTEL = relative_fleet }
+                            sh_trend_fresh = { PEER = prev.target INTEL = diplomatic_pacts }
+                            NOR = {
+                                has_country_flag = sh_incoming_claim@prev.target
+                                has_country_flag = sh_watch79@prev.target
+                                sh_attribution = { PEER = prev.target }
+                            }
+                        }
                     }
                     if = {
                         limit = {
@@ -309,6 +320,19 @@ def prepare(game,entries,order):
                             target = { sh_active = yes }
                         }
                         set_timed_spynetwork_flag = { flag = sh268_ai days = 90 }
+                    }
+                    # Only a confirmed completion can remember a pre-existing
+                    # dispute. A new claim and a new rivalry are distinct signals.
+                    if = {
+                        limit = { OR = { has_spynetwork_flag = sh268_ai has_spynetwork_flag = sh268_player } }
+                        if = {
+                            limit = { owner = { has_claim = prev.target } }
+                            set_timed_spynetwork_flag = { flag = sh285_claim days = 30 }
+                        }
+                        if = {
+                            limit = { owner = { has_rival = prev.target } }
+                            set_timed_spynetwork_flag = { flag = sh285_rival days = 30 }
+                        }
                     }
                 }
             }

@@ -276,6 +276,10 @@ sh_bridge39_accept = {
                     if = {
                         limit = { NOT = { has_country_flag = sh_incoming_claim@prev } }
                         set_timed_country_flag = { flag = sh_claim108_first@prev days = 750 }
+                        if = {
+                            limit = { NOT = { has_rival = prev } relative_power = { who = prev category = fleet value = superior } }
+                            log = "SIHAI285 CLAIM accepted \\[This.GetName] / \\[Prev.GetName]"
+                        }
                         log = "SIHAI108 CLAIM first accepted"
                     }
                 }

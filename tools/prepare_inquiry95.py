@@ -412,7 +412,21 @@ sh268_repeat = {
             sh_joint_alert = yes
         }
     }
-    sh114_current = yes
+    # A fresh report already covered our standing claim or rivalry for
+    # 30 days. No waiver for a new signal of either kind, incoming claims,
+    # a watch or attributed interference. Keep the ordinary neutral score
+    # (sh114_current) independent so a claim alone never incurs its x0.5.
+    OR = { has_spynetwork_flag = sh285_claim owner = { NOT = { has_claim = prev.target } } }
+    OR = { has_spynetwork_flag = sh285_rival owner = { NOT = { has_rival = prev.target } } }
+    owner = {
+        sh_trend_fresh = { PEER = prev.target INTEL = relative_fleet }
+        sh_trend_fresh = { PEER = prev.target INTEL = diplomatic_pacts }
+        NOR = {
+            has_country_flag = sh_incoming_claim@prev.target
+            has_country_flag = sh_watch79@prev.target
+            sh_attribution = { PEER = prev.target }
+        }
+    }
     sh166_verify = no
 }
 sh114_can_probe = {

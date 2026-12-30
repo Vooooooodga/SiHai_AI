@@ -743,6 +743,37 @@ def trace_conquest(mod):
         ('alarm','OR = { sh_mode30_alarm = yes sh_urgent_front = yes }'),
         ('forecast','is_difficulty > 3 sh_risk46 = { MONTHS = 24 }'),
     ],'SIHAI145 HEARING','other_outer')
+    # The annual direction is chosen *after* the muster report. Check the
+    # actual first-claim pool at nomination, before the one random draw.
+    # No diplomatic-bloc inspection outside the guarded gameplay predicate.
+    nominate='            sh_w130_nominate = yes'
+    need(text.count(nominate)==1, 'Review first-claim nomination timing')
+    reasons=first_reason([
+        ('rest','root = { has_country_flag = sh_w130_rest@prev }'),
+        ('relations','sh_w130_open = no'),
+        ('mandate','root = { sh_w89_mandate = no }'),
+        ('style','root = { sh_claim103_style = no }'),
+        ('fleet_unknown','root = { NOT = { sh_trend_fresh = { PEER = prev INTEL = relative_fleet } } }'),
+        ('no_advantage','root = { relative_power = { who = prev category = fleet value <= equivalent } }'),
+        ('traditional','root = { OR = { has_rival = prev relative_power = { who = prev category = fleet value = overwhelming } } }'),
+        ('no_frontier','root = { NOT = { has_country_flag = sh_aim31_edge } }'),
+        ('aid','root = { has_country_flag = sh_aid28_proven@prev }'),
+        ('pacts_unknown','root = { NOT = { sh_trend_fresh = { PEER = prev INTEL = diplomatic_pacts } } }'),
+        ('support','root = { NOT = { sh_claim108_initiative = { PEER = prev } } }'),
+        ('bilateral','sh_claim70_response = no'),
+        ('treasury','root = { sh_w130_means = no }'),
+    ],'SIHAI285 CHECK','eligible').replace('country=[Root.GetName]','[Root.GetName] / [This.GetName]')
+    probe='''            every_neighbor_country = {
+                limit = {
+                    is_country_type = default
+                    has_communications = root
+                    root = {
+                        has_communications = prev
+                        NOR = { has_claim = prev has_country_flag = sh_incoming_claim@prev }
+                    }
+                }
+''' + reasons + '\n            }\n'
+    text=text.replace(nominate,probe+nominate)
     event.write_text(text.replace(call,call+'\n        else = {\n'+outer+'\n        }'))
     # Record the real candidate pool at the original evaluation, with no draw.
     p=mod/'common/scripted_effects/sihai_plan.txt'

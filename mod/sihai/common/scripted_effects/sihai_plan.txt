@@ -1354,6 +1354,15 @@ sh_w130_nominate = {
             if = {
                 limit = { sh_trend_fresh = { PEER = prev INTEL = relative_fleet } }
                 remove_country_flag = sh_w130_recent_observe@prev
+                # With fresh intel the preparatory draw can only be a claim.
+                # A non-rival, non-retaliatory one-tier case was formerly excluded.
+                if = {
+                    limit = {
+                        NOR = { has_rival = prev has_country_flag = sh_incoming_claim@prev }
+                        relative_power = { who = prev category = fleet value = superior }
+                    }
+                    log = "SIHAI285 CLAIM proposed \\[This.GetName] / \\[Prev.GetName]"
+                }
                 log = "SIHAI130 PREP contest \\[This.GetName] / \\[Prev.GetName]"
                 sh_w130_cooldown = { KIND = contest }
             }

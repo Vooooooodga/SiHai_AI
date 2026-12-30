@@ -756,14 +756,17 @@ sh_war39_keep_support = {
         is_total_war = no
         is_war_participant = { who = prev side = defenders }
         defender_war_exhaustion < 0.35
-        defender = {
+        # Keep the principal's peace decision independent. The home that
+        # requested aid can be any co-defender, just as in sh_aid28_channel.
+        defender = { NOT = { is_same_value = prevprev } }
+        any_defender = {
             NOT = { is_same_value = prevprev }
-            has_communications = prevprev
-            OR = { is_in_federation_with = prevprev has_defensive_pact = prevprev }
+            prevprev = { has_country_flag = sh_aid28_watch@prev }
             # The request must originate on this exact war. A concurrent
             # or newer war with the same ally never inherits the veto.
             prev = { has_war_flag = sh_sol_case@prev }
-            prevprev = { has_country_flag = sh_aid28_watch@prev }
+            has_communications = prevprev
+            OR = { is_in_federation_with = prevprev has_defensive_pact = prevprev }
             # Confirm the live request and its reply, not just the pact.
             has_country_flag = sh_aid28_open
             has_country_flag = sh_aid28_invited@prevprev

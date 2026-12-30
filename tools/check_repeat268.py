@@ -22,9 +22,10 @@ def check(mod, baseline=False):
            if k in ('sh106_gather','sh_special_probe')}
     need(len(menus)==2,'Missing gather policy')
     retained='sh268_repeat' in gates
+    standing=False
     need(baseline or retained,'Missing report memory')
-    need(not baseline or not any(named(v,'sh268_repeat') for k,v,_ in menus['sh_special_probe'] if k=='modifier'),
-         'Expected a prior menu without the special repeat rule')
+    special=any(named(v,'sh268_repeat') for k,v,_ in menus['sh_special_probe'] if k=='modifier')
+    need((baseline or special) and (not special or retained),'Review special repeat menu')
 
     def event(filename,ident):
         body,=[v for k,v,_ in statements(mod/'events',filename+'.txt')
@@ -44,6 +45,14 @@ def check(mod, baseline=False):
              'Lost actor, peer or controller')
         close,=[b for k,b,_ in end if k=='if' and named(b,'remove_espionage_operation_flag')=='sh268_actor@root.owner']
         raw=(mod/'events/sihai_covert78.txt').read_text()
+        standing='sh285_claim' in raw
+        need(not baseline or not standing,'Baseline already has the standing-dispute rule')
+        for signal in ('claim','rival'):
+            key='sh285_'+signal
+            need(raw.count('flag = '+key+' days = 30')==int(standing)
+                 and raw.count('remove_spynetwork_flag = '+key)==int(standing)
+                 and (mod/'common/scripted_triggers/sihai_partner79.txt').read_text().count(
+                     'has_spynetwork_flag = '+key)==int(standing),'Broken snapshot '+signal)
         need(raw.count('set_timed_spynetwork_flag = { flag = sh268_')==2 and
              raw.count('remove_espionage_operation_flag = sh268_actor@')==1,
              'Extra memory source or consumer')
@@ -53,20 +62,23 @@ def check(mod, baseline=False):
              'Annual census must use the observing country as the source')
     # Same two reports at finish and at score time are independently variable.
     def replay(close_info='ft', live_info='ft', age=1, controller='ai', at_read=None,
-               context=False, missing='', later='', actor=True, peer=True, operation='operation_gather_information',
-               policy='sh106_gather'):
+               context=False, missing='', later=None, actor=True, peer=True, operation='operation_gather_information',
+               policy='sh106_gather', prior=None, same_network=True):
         flags={'sh268_actor@root.owner'} if actor else set()
         if peer:
             flags.add('sh268_target@root.spynetwork.target')
         if controller=='player':
             flags.add('sh268_player')
-        memory={}
-        initial_stop=missing
+        memory=dict(prior or {})
+        def signals(value):
+            return {value} if isinstance(value,str) else set(value)
+        initial_stop=signals(missing)
+        end_stop=initial_stop if later is None else signals(later)
         closing=True
 
         def test(row):
             k,v,_=row
-            missing=initial_stop if closing or not later else later
+            missing=initial_stop if closing else end_stop
             if k in ('NOT','NOR','OR'):
                 return any(map(test,v))==(k=='OR')
             if k in ('AND','owner','target','root'):
@@ -76,18 +88,18 @@ def check(mod, baseline=False):
             if k=='has_espionage_operation_flag':
                 return v in flags
             if k=='has_spynetwork_flag':
-                return age<memory.get(v,0) or v==missing
+                return (0 if closing else age)<memory.get(v,0) or v in missing
             if k=='has_country_flag':
-                return v==missing
+                return v in missing
             if k=='exists':
-                return v!=missing
+                return v not in missing
             if k=='sh_trend_fresh':
                 need(named(v,'PEER')=='prev.target','Foreign information')
                 return {'relative_fleet':'f','diplomatic_pacts':'t'}[named(v,'INTEL')] in (close_info if closing else live_info)
             if k in ('sh114_current','sh268_repeat'):
                 return all(map(test,gates[k]))==(v=='yes')
             if k=='sh_observer28_pair':
-                return missing!='contact'
+                return 'contact' not in missing
             if k=='sh114_context':
                 return context
             if k in ('sh_active','sh_player28'):
@@ -96,22 +108,40 @@ def check(mod, baseline=False):
                 return False
             if k in ('is_running_espionage_operation','is_at_war','sh166_verify','sh_joint_alert',
                      'has_rival','has_claim','sh_attribution'):
-                return (k==missing)==(v!='no')
+                need(k not in ('has_claim','has_rival') or v=='prev.target','Changed relation scope')
+                return (k in missing)==(v!='no')
             need(k in ('always','sh_probe28_station','sh_028_active','sh86_link'),'Unexpected term '+k)
-            return k!=missing
+            return k not in missing
+
+        def effects(body):
+            taken=False
+            for k,v,_ in body:
+                if k in ('limit','log'):
+                    continue
+                if k in ('if','else_if','else'):
+                    if k=='if':
+                        taken=False
+                    if not taken and (k=='else' or all(map(test,named(v,'limit')))):
+                        taken=True
+                        effects(v)
+                elif k=='remove_spynetwork_flag':
+                    memory.pop(v,None)
+                elif k=='set_timed_spynetwork_flag':
+                    memory[named(v,'flag')]=int(named(v,'days'))
+                else:
+                    raise AssertionError('Unknown network effect '+k)
 
         if retained and all(map(test,named(close,'limit'))):
             b=named(close,'spynetwork')
-            need({v for k,v,_ in b if k=='remove_spynetwork_flag'}=={'sh268_ai','sh268_player'},
+            expected={'sh268_ai','sh268_player'}
+            if standing:
+                expected.update(('sh285_claim','sh285_rival'))
+            need({v for k,v,_ in b if k=='remove_spynetwork_flag'}==expected,
                  'Old network memory not invalidated')
-            update=named(b,'if')
-            if all(map(test,named(update,'limit'))):
-                for k,v,_ in update:
-                    if k in ('if','else_if') and all(map(test,named(v,'limit'))):
-                        timed=named(v,'set_timed_spynetwork_flag')
-                        memory[named(timed,'flag')]=int(named(timed,'days'))
-                        break
+            effects(b)
         closing=False
+        if not same_network:
+            memory.clear()
         menu=menus[policy]
         value=float(named(menu,'base'))
         for k,v,_ in menu:
@@ -126,17 +156,18 @@ def check(mod, baseline=False):
         normal=5 if near and live=='ft' else 10
         want=2.5 if retained and initial==live=='ft' and age<90 else normal
         need(replay(initial,live,age,kind,context=near)==want,'Memory stacking, stale report or incorrect lifetime')
-        expected_special=2.5 if not baseline and initial==live=='ft' and age<90 else 10
+        expected_special=2.5 if special and initial==live=='ft' and age<90 else 10
         need(replay(initial,live,age,kind,context=near,policy='sh_special_probe')==expected_special,
              'Special gather cooldown must not inherit ordinary local preferences')
         count+=1
-    if not baseline:
+    if not baseline or special:
         for stop in ('contact','target','sh78_nominated','sh78_window','sh79_partner','sh_defend',
                      'sh_joint_alert','sh_probe28_station','sh86_link','is_running_espionage_operation',
                      'is_at_war','sh166_verify','has_claim','has_rival','sh_attribution',
                      'sh_incoming_claim@prev.target','sh_watch79@prev.target','sh_028_active'):
             for policy in menus:
-                need(replay(missing=stop,policy=policy)==10,'Unwanted repeat penalty with '+stop)
+                expected=2.5 if standing and stop in ('has_claim','has_rival') else 10
+                need(replay(missing=stop,policy=policy)==expected,'Wrong repeat score with '+stop)
                 if stop!='sh86_link':
                     need(replay(later=stop,policy=policy)==10,'Did not restore weight after '+stop)
         for case in (dict(actor=False),dict(peer=False),dict(operation='operation_steal_technology'),
@@ -144,6 +175,7 @@ def check(mod, baseline=False):
             need(all(replay(**case,policy=k)==10 for k in menus),'Changed identity should not inherit memory')
     print('Before' if baseline else 'Updated',count,'replays per menu. Same reports, ordinary outside / inside local context, special:',
           replay(),replay(context=True),replay(policy='sh_special_probe'))
+    return replay
 
 
 def history(rows):

@@ -110,11 +110,14 @@ def replay(mod, before=False):
         need(('sh_hint' in b.flags)==usable, 'Wrong introduction after break with '+peer)
         for source in ('broker','other'):
             need(('sh_tip45_useful@'+source in b.flags)==(before or peer!=source),'Wrong referral history')
+        # Compare both domestic prices inside the same twelve-month window.
+        b.stock,b.net = 300,-30
         b.ask()
         need((b.orders,b.flags.get('sh_quote_wait'))==((1,None) if usable else (0,55)),peer)
         # When the local quote is too expensive the supplier remains eligible
         # on its own merits. No blanket ban follows a lapsed endorsement.
         b.reset()
+        b.stock,b.net = 300,-30
         b.price = 180
         b.break_pact(peer)
         b.ask()

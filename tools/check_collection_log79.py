@@ -724,6 +724,10 @@ def report_outcomes130(records, last):
         print('初筛通过的不同显示名',len(names),'单一显示名最多通过',max(names.values()))
     if groups('SIHAI145 HEARING '):
         print('年度动员初筛未通过的首个原因',groups('SIHAI145 HEARING '))
+    if groups('SIHAI285 CHECK '):
+        print('确定年度方向后，尚未宣称且近期未受宣称的邻国逐对复查',groups('SIHAI285 CHECK '))
+    if groups('SIHAI285 CLAIM '):
+        print('舰力领先一档且未见防务支援的首次宣称，方案阶段',groups('SIHAI285 CLAIM '))
     if groups('SIHAI129 POOL '):
         print('通过后按相邻国家逐对检查',groups('SIHAI129 POOL '))
     if groups('SIHAI145 MUSTER ') or groups('SIHAI145 ARM '):

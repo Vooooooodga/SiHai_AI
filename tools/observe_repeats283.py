@@ -25,7 +25,10 @@ DISPUTES=(('rival','has_rival = prev.target'),('claim','has_claim = prev.target'
 PLAYER='root = { has_espionage_operation_flag = sh268_player } target = { sh_player28 = yes }'
 AI='root = { NOT = { has_espionage_operation_flag = sh268_player } } target = { sh_active = yes }'
 CONTROLLER='OR = { AND = { '+PLAYER+' } AND = { '+AI+' } }'
-LIVE='owner = { is_at_war = no '+PAIR+' } sh114_current = yes'
+# The two standing relationships are context on a failed write. Only
+# incoming claims, a watch and attribution veto the updated snapshot.
+LIVE=('owner = { is_at_war = no '+PAIR+' '+' '.join(test for _,test in REPORTS)
+      +' NOR = { '+' '.join(test for _,test in DISPUTES[2:])+' } }')
 WRITER=("""
     if = {
         limit = { has_espionage_type = operation_gather_information sh86_link = yes
@@ -34,6 +37,8 @@ WRITER=("""
         spynetwork = {
             remove_spynetwork_flag = sh268_ai
             remove_spynetwork_flag = sh268_player
+            remove_spynetwork_flag = sh285_claim
+            remove_spynetwork_flag = sh285_rival
             if = {
                 limit = { """+LIVE+""" }
                 if = {
@@ -43,6 +48,17 @@ WRITER=("""
                 else_if = {
                     limit = { """+AI+""" }
                     set_timed_spynetwork_flag = { flag = sh268_ai days = 90 }
+                }
+                if = {
+                    limit = { OR = { has_spynetwork_flag = sh268_ai has_spynetwork_flag = sh268_player } }
+                    if = {
+                        limit = { owner = { has_claim = prev.target } }
+                        set_timed_spynetwork_flag = { flag = sh285_claim days = 30 }
+                    }
+                    if = {
+                        limit = { owner = { has_rival = prev.target } }
+                        set_timed_spynetwork_flag = { flag = sh285_rival days = 30 }
+                    }
                 }
             }
         }
@@ -116,7 +132,7 @@ def instrument(mod):
     need(compact(finish[start:stop]+' } }')==compact(WRITER),'Review the 90-day memory writer')
     pre=indent(_missing(),' '*8)+'\n'
     post=indent(_readback(),' '*16)+'\n'
-    allowed=set(('if else_if else limit log AND OR NOT owner spynetwork root target '
+    allowed=set(('if else_if else limit log AND OR NOR NOT owner spynetwork root target '
                  'has_espionage_type has_espionage_operation_flag has_spynetwork_flag '
                  'has_country_flag is_at_war has_claim has_rival sh86_link sh114_current '
                  'sh_observer28_pair sh_trend_fresh sh_attribution sh_active sh_player28 '

@@ -323,7 +323,7 @@ sh_claim103_style = {
     OR = {
         is_fanatic_militarist = yes
         # The same expansionists already considered in sh_w30_contact.
-        # Initiative still needs a rival or an observed overwhelming advantage.
+        # Personality alone does not select a target.
         AND = { is_authoritarian = yes is_militarist = yes }
         AND = { is_xenophobe = yes has_valid_civic = civic_distinguished_admiralty }
         has_valid_civic = civic_nationalistic_zeal
@@ -342,6 +342,26 @@ sh_claim108_initiative = {
             has_intel = { who = $PEER$ intel = relative_fleet }
             NOT = { has_stale_intel = { who = $PEER$ intel = relative_fleet } }
             relative_power = { who = $PEER$ category = fleet value = overwhelming }
+        }
+        # A current frontier mandate can exploit a one-tier advantage.
+        # No active war, outstanding aid debt or recent costly campaign.
+        # Never examine a neighbour's relations through a stale report.
+        AND = {
+            has_country_flag = sh_aim31_edge
+            is_at_war = no
+            NOR = { has_country_flag = sh_aid28_proven@$PEER$ has_country_flag = sh_w30_costly@$PEER$ }
+            if = {
+                limit = {
+                    sh_trend_fresh = { PEER = $PEER$ INTEL = relative_fleet }
+                    sh_trend_fresh = { PEER = $PEER$ INTEL = diplomatic_pacts }
+                }
+                relative_power = { who = $PEER$ category = fleet value = superior }
+                $PEER$ = {
+                    sh198_no_bloc = yes
+                    NOT = { any_relation = { is_guaranteeing = prev } }
+                }
+            }
+            else = { always = no }
         }
     }
     NOR = { has_research_agreement = $PEER$ is_guaranteeing = $PEER$ }
@@ -379,7 +399,7 @@ sh_claim70_rival = {
     }
 }
 sh_claim70_response = {
-    # Respond to a known claim or initiate against our own rival.
+    # Respond to a known claim or test a first claim on this neighbour.
     prev = {
         OR = {
             has_country_flag = sh_incoming_claim@prev

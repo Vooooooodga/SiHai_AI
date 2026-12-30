@@ -103,6 +103,9 @@ sh_spot_first = {
     NOT = { has_country_flag = sh_quote_lock }
     sh_spot_terms = yes
     sh_need = yes
+    # A longer runway cannot qualify for the monthly mineral priority.
+    # Keep the supplier search available without reserving a local quote.
+    sh_due46 = { GOOD = minerals MONTHS = 12 }
     # Defer for an unreviewed lead or a confirmed introduction this tick.
     NOR = { has_country_flag = sh_hint has_country_flag = sh_tip_valid }
 }

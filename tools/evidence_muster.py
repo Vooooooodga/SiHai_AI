@@ -61,6 +61,8 @@ _PAIR = {
     'SIHAI130 FOLLOW unresolved': '军情仍不足',
     'SIHAI130 FOLLOW yielded': '未保留调查目标',
     'SIHAI130 PREP contest': '提名争夺',
+    'SIHAI285 CLAIM proposed': '舰力高一档且未见支援的首次宣称提名',
+    'SIHAI285 CLAIM accepted': '按同一条件接纳首次宣称方案',
     'SIHAI130 FOLLOW claim_bid': '提出宣称方案',
     'SIHAI130 FOLLOW claim_accepted': '接纳宣称方案',
     'SIHAI147 PAIR claim': '实际宣称回调',
@@ -87,11 +89,18 @@ _PAIR = {
     'SIHAI WAR planned offensive won': '进攻获胜',
     'SIHAI WAR planned offensive lost': '进攻失败',
 }
+_OPEN = 'SIHAI285 CHECK '
+_OPENING = dict(rest='对该国仍在冷却', relations='双边关系或战时限制', mandate='战略方向限制',
+                style='性格或难度不符', fleet_unknown='军情缺失或过期', no_advantage='未占舰力优势',
+                traditional='既有宿敌或压倒性优势路径', no_frontier='没有边疆目标',
+                aid='受过该国援助', pacts_unknown='协定缺报或过期', support='已知有防务或从属关系',
+                bilateral='双边复核未过', treasury='本国申报条件不足', eligible='新增路径可提名')
 _POOL = 'SIHAI129 POOL '
 _BLOCK = 'SIHAI130 MUSTER blocked '
 _SNAP = {'SIHAI129 WAR claim': '持有宣称', 'SIHAI129 WAR committed': '动员标记仍在'}
 _LABELS = (set(_PAIR) | set(_SINGLE) | set(_SNAP) |
            {tag+reason for tag in (_POOL, _BLOCK) for reason in _REASONS} |
+           {_OPEN+reason for reason in _OPENING} |
            {'SIHAI145 HEARING '+reason for reason in _HEARING})
 _RECORD = re.compile('('+'|'.join(map(re.escape, sorted(_LABELS)))+r')(?: (.*))?')
 _BOUND = {'SIHAI WAR planned offensive bound', 'SIHAI134 WAR subject bound'}
@@ -413,6 +422,8 @@ def report(rows: list[tuple[int, str]]) -> list[str]:
             continue
         if tag in _PAIR:
             pairs[pair].append((day, tag))
+        elif tag.startswith(_OPEN):
+            evidence[pair]['年度方向确定后，首次宣称复核'][_OPENING[tag.split()[-1]]] += 1
         elif tag in _SNAP:
             evidence[pair]['年度快照'][_SNAP[tag]] += 1
         else:

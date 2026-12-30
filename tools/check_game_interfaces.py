@@ -2510,7 +2510,14 @@ def check_reports(base, local, events, links, ids, docs):
     pieces(triggers['sh_site70_build'],'NOT = { has_country_flag = sh_site63_guide_claim }')
     for typ in ('post','colony','mega'):
         pieces(triggers['sh_site70_contest'],'has_country_flag = sh_site63_guide_'+typ)
-    pieces(triggers['sh_claim108_initiative'],'sh_claim103_style = yes OR = { has_rival = $PEER$ AND = { has_intel = { who = $PEER$ intel = relative_fleet } NOT = { has_stale_intel = { who = $PEER$ intel = relative_fleet } } relative_power = { who = $PEER$ category = fleet value = overwhelming } } }',
+    pieces(triggers['sh_claim108_initiative'],'sh_claim103_style = yes OR = { has_rival = $PEER$ AND = { has_intel = { who = $PEER$ intel = relative_fleet } NOT = { has_stale_intel = { who = $PEER$ intel = relative_fleet } } relative_power = { who = $PEER$ category = fleet value = overwhelming } } '
+           'AND = { has_country_flag = sh_aim31_edge is_at_war = no '
+           'NOR = { has_country_flag = sh_aid28_proven@$PEER$ has_country_flag = sh_w30_costly@$PEER$ } '
+           'if = { limit = { sh_trend_fresh = { PEER = $PEER$ INTEL = relative_fleet } '
+           'sh_trend_fresh = { PEER = $PEER$ INTEL = diplomatic_pacts } } '
+           'relative_power = { who = $PEER$ category = fleet value = superior } '
+           '$PEER$ = { sh198_no_bloc = yes NOT = { any_relation = { is_guaranteeing = prev } } } } '
+           'else = { always = no } } }',
            'NOR = { has_research_agreement = $PEER$ is_guaranteeing = $PEER$ }')
     pieces(triggers['sh_claim70_response'],'NOT = { has_claim = prev } sh_claim108_initiative = { PEER = prev }')
     pieces(triggers['sh_counterclaim'],'has_country_flag = sh_claim108_first@prev NOT = { has_claim = prev } sh_claim108_initiative = { PEER = prev }')

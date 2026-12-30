@@ -57,6 +57,9 @@ class Buyer:
         if k=='has_global_flag': return v=='sh_runtime40_ready'
         if k=='is_variable_set': return v in self.variables
         if k=='is_difficulty': return COMPARE[s.operator](self.level,int(v))
+        if k=='sh_due46':
+            need(named(v,'GOOD')=='minerals','Unexpected early supply check')
+            return self.net<0 and self.stock+self.net*int(named(v,'MONTHS'))<=0
         if k=='can_buy_on_market': return v=='minerals'
         if k=='check_variable_arithmetic':
             need(named(v,'which')=='value:sh_stock46|GOOD|trade|' and
@@ -152,7 +155,7 @@ def replay(mod, monthly=False):
         b.ask()
         need(b.orders==1,'repeat request after '+action)
     for hint in ('none','valid','invalid'):
-        b.start(400,-10,*(['sh_hint'] if hint!='none' else []))
+        b.start(300,-30,*(['sh_hint'] if hint!='none' else []))
         b.facts['sh_valid_pick'] = hint=='valid'
         b.ask()
         need(b.orders==(hint=='valid') and ('sh_quote_wait' in b.flags)==(hint!='valid'),hint)
