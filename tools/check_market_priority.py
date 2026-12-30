@@ -60,6 +60,7 @@ def check(mod, preview=None, observe=False, *, supplier_cases=None):
              'Malformed domestic receipt subject')
     # The normal parser hides all strings. Keep the upstream quoted inline script.
     clean = TEXT.sub(lambda m: ' ' if m[0].startswith('#') else
+                     'repaid' if m[0].startswith('"SIHAI291 ORE paid ') else
                      'search' if m[0].startswith('"SIHAI262 PAID search ') else
                      'refusal' if m[0].startswith('"SIHAI257 PAID refusal ') else
                      m[0].split()[3] if m[0].startswith('"SIHAI248 BUY ') else
@@ -181,7 +182,7 @@ def check(mod, preview=None, observe=False, *, supplier_cases=None):
             env = env or {}
             taken = False
             for k,v,at in body:
-                if k=='log' and v in ('rescue','verified','paid','unconfirmed','refusal','search'):
+                if k=='log' and v in ('rescue','verified','paid','unconfirmed','refusal','search','repaid'):
                     witnesses.append(v)
                 if k in ('limit','log'):
                     continue
@@ -460,6 +461,11 @@ def check(mod, preview=None, observe=False, *, supplier_cases=None):
             if lead=='no_contact' and order[0]=='minerals' and not omit:
                 expected=['search']
                 need('sh262_obs_search' not in flags,'Unconsumed search receipt')
+            local = {'sh_inquiry28_urgent','sh_retry_local','sh_funds28_local'}
+            if ('SIHAI291 ORE paid ' in src and local.issubset(before) and order[0]=='minerals'
+                    and not omit and any(g=='minerals' and a>0 for g,a in trades)):
+                expected=['repaid']
+            need(not any(k.startswith('sh291_obs_') for k in variables),'Local receipt leaked')
             need(witnesses==expected, 'Unexpected receipts '+str((witnesses,expected,order)))
         need(sorted(order)==sorted(GOODS),'Missing or repeated purchase routine')
         need(stock['trade']>=0 and variables['stellarai_market_purchase_count']*2==len(trades),

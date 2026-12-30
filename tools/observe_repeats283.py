@@ -144,3 +144,41 @@ def instrument(mod):
          and all(masked(p).count('{')==masked(p).count('}') for p in (pre,post)),
          'Unexpected change to the gather handler')
     path.write_bytes(changed.encode('utf-8'))
+
+ACCESS_MARK = (' OR = { log = "SIHAI291 CHECK wait [This.Owner.GetName] / [This.Target.GetName]" always = yes }')
+
+
+def access(mod):
+    """Read a rejected repeat check and a same-network early start separately."""
+    from prepare_operations92 import RECHECK
+    ops='common/espionage_operation_types/operations.txt'
+    events='events/sihai_operation92.txt'
+    src,evt=read(mod,ops),read(mod,events)
+    block91=block(block(src,'operation_gather_information'),'allow')
+    if 'sh268_repeat' not in block91:
+        return  # previous player profile
+    need((mod/'events/sihai_observe131.txt').is_file() and not mod.is_symlink()
+         and all((mod/path).stat().st_nlink==1 and (mod/path).read_bytes()==text.encode('utf-8')
+                 and 'SIHAI291 ' not in text for path,text in ((ops,src),(events,evt)))
+         and src.count(RECHECK)==block91.count(RECHECK)==1,'Require a private repeat check')
+    marked=RECHECK.replace('sh268_repeat = yes','sh268_repeat = yes'+ACCESS_MARK)
+    changed=src.replace(RECHECK,marked)
+    # An operation can be checked while the network is idle and started later.
+    # At the new receipt the network is already busy. Compare the same facts
+    # except for this unavoidable change. Never reuse the network under ROOT.
+    recent=RECHECK.partition('NAND = {')[2].partition('sh268_repeat = yes')[0]
+    active=block(read(mod,'common/scripted_triggers/sihai_partner79.txt'),'sh268_repeat')
+    need(active.count('is_running_espionage_operation = no')==1 and 'root' not in masked(active),
+         'Review post-start repeat scopes')
+    current=masked(active).split('{',1)[1].rsplit('}',1)[0].replace('is_running_espionage_operation = no','')
+    entry='if = { limit = { has_espionage_type = operation_gather_information } spynetwork.target = { log = "SIHAI122 OP created_probe [Root.Owner.GetName] / [This.GetName]" } }'
+    seen='[This.Owner.GetName] / [This.Target.GetName]'
+    probe=('\nif = { limit = { has_espionage_type = operation_gather_information } spynetwork = { '
+           'if = { limit = { '+' '.join(recent.split())+' } '
+           'if = { limit = { '+' '.join(current.split())+' } log = "SIHAI291 START same '+seen+'" } '
+           'else = { log = "SIHAI291 START changed '+seen+'" } } } }')
+    need(evt.count(entry)==1 and probe.count('{')==probe.count('}')
+         and changed.replace(ACCESS_MARK,'')==src and changed.count(ACCESS_MARK)==1,
+         'Review early operation markers')
+    (mod/ops).write_bytes(changed.encode('utf-8'))
+    (mod/events).write_bytes(evt.replace(entry,entry+probe).encode('utf-8'))

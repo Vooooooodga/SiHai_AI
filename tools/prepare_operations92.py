@@ -2,7 +2,7 @@
 from pathlib import Path
 import re
 
-from prepare_dpe46 import need, read, masked, block
+from prepare_dpe46 import need, read, masked, block, compact
 from prepare_owners80 import spans, PREFIX
 
 FOLDER='common/espionage_operation_types/'
@@ -191,6 +191,42 @@ def independent_terms():
         'OLD_GATE',question_gate('sh146_human','sh130_review'))
 
 
+# Network scope. Give an idle AI one monthly decision after a paid,
+# still-current answer. Use the existing completion's remaining life,
+# never extend it on a menu read. The test does not affect other actions.
+RECHECK = """
+        NAND = {
+            exists = owner
+            owner = { is_ai = yes is_difficulty > 2 }
+            OR = {
+                AND = {
+                    has_spynetwork_flag = sh268_ai
+                    timed_flag_days_left = { flag = sh268_ai value > 60 }
+                }
+                AND = {
+                    has_spynetwork_flag = sh268_player
+                    timed_flag_days_left = { flag = sh268_player value > 60 }
+                }
+            }
+            sh268_repeat = yes
+        }
+    """
+
+
+def defer_repeat(source):
+    """Keep EED's own idle check, callbacks, effects and prices intact."""
+    gather = block(source,'operation_gather_information')
+    gate = block(gather,'allow')
+    need(compact(gate)==('allow={custom_tooltip={is_running_espionage_operation=no'
+                         'fail_text=operation_one_at_a_time}}')
+         and source.count(gather)==1 and gather.count(gate)==1 and RECHECK not in source,
+         'Review EED gather availability')
+    changed = source.replace(gather,gather.replace(gate,gate[:-1]+RECHECK+'}'))
+    need(changed.count(RECHECK)==1 and changed.replace(RECHECK,'')==source,
+         'Unexpected change outside gather availability')
+    return changed
+
+
 def prepare(game,entries,order):
     need('on_create = <effect>' in read(game,FOLDER+'example.txt') and
          order[-1]=='mod/sihai_local80.mod','Review operation creation contract')
@@ -232,6 +268,7 @@ def prepare(game,entries,order):
                  'Review asset recruitment costs and entry')
             after=after.replace(recruitment,recruitment.replace(entry,entry[:-1]+ACQUIRE+'}',1),1)
             need(after.replace(ACQUIRE,'').replace(CALL,'')==before,'Changed asset recruitment conditions')
+            after=defer_repeat(after)
         list(spans(after))
         entries[PREFIX+path]=after.encode()
     groups=check_asset_contract(game,definitions)

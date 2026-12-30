@@ -89,6 +89,8 @@ def prepare(game, source, dest):
     trace_reports(dest/mod)
     age = dest/mod/'common/scripted_effects/pre_ftl_scripted_effects.txt'
     age.write_text(trace_machine_age(game, age.read_text(encoding='utf-8')), encoding='utf-8')
+    from observe_culture291 import instrument as observe_culture
+    observe_culture(game, dest/mod)
     trace_solarpunk(dest/mod)
     from observe_birth163 import instrument as observe_birth
     observe_birth(dest/mod)
@@ -98,8 +100,9 @@ def prepare(game, source, dest):
     from observe_personality162 import instrument as observe_personality
     observe_defence(dest/mod)
     observe_personality(dest/mod)
-    from observe_repeats283 import instrument as observe_repeats
+    from observe_repeats283 import instrument as observe_repeats, access as observe_rechecks
     observe_repeats(dest/mod)
+    observe_rechecks(dest/mod)
     (dest/'dlc_load.json').write_text('{"disabled_dlcs":[],"enabled_mods":["mod/sihai_collection_462.mod"]}\n',encoding='utf-8')
     print('Observer setup only. Check actual roster on start. No event outcome forced.')
 
@@ -460,9 +463,9 @@ def trace_market(mod):
         name='sh140_obs_'+key
         after+='        if = { limit = { is_variable_set = '+name+' } clear_variable = '+name+' }\n'
     src=src.replace(site+buy,site+before+buy+after+'      }\n')
-    from market_receipt248 import instrument, mark_reprice
+    from market_receipt248 import instrument, mark_reprice, observe_reply
     import market_control274
-    src=market_control274.instrument(instrument(src),mod)
+    src=observe_reply(market_control274.instrument(instrument(src),mod),mod)
     buyer=mod/'common/scripted_effects/sihai_market.txt'
     buyer.write_text(mark_reprice(buyer.read_text(encoding='utf-8')),encoding='utf-8')
     f.write_text(src,encoding='utf-8')

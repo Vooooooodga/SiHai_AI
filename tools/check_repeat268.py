@@ -63,7 +63,7 @@ def check(mod, baseline=False):
     # Same two reports at finish and at score time are independently variable.
     def replay(close_info='ft', live_info='ft', age=1, controller='ai', at_read=None,
                context=False, missing='', later=None, actor=True, peer=True, operation='operation_gather_information',
-               policy='sh106_gather', prior=None, same_network=True):
+               policy='sh106_gather', prior=None, same_network=True, gate=None, level=5, auto=True):
         flags={'sh268_actor@root.owner'} if actor else set()
         if peer:
             flags.add('sh268_target@root.spynetwork.target')
@@ -81,6 +81,18 @@ def check(mod, baseline=False):
             missing=initial_stop if closing else end_stop
             if k in ('NOT','NOR','OR'):
                 return any(map(test,v))==(k=='OR')
+            if k=='NAND':
+                return not all(map(test,v))
+            if k=='is_ai':
+                return auto==(v=='yes')
+            if k=='is_difficulty':
+                need(row.operator=='>','Review repeat tier')
+                return level>int(v)
+            if k=='timed_flag_days_left':
+                need(not closing and v[-1].operator=='>' and named(v,'flag') in memory, 'Undated network')
+                return memory[named(v,'flag')]-age > int(named(v,'value'))
+            if k=='custom_tooltip':
+                return all(test(t) for t in v if t[0]!='fail_text')
             if k in ('AND','owner','target','root'):
                 return all(map(test,v))
             if k=='has_espionage_type':
@@ -142,6 +154,8 @@ def check(mod, baseline=False):
         closing=False
         if not same_network:
             memory.clear()
+        if gate is not None:
+            return all(map(test,gate))
         menu=menus[policy]
         value=float(named(menu,'base'))
         for k,v,_ in menu:

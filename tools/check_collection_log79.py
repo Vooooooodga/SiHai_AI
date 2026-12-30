@@ -8,10 +8,14 @@ import re
 
 # A trigger is never evidence of a completed effect. Only accept the
 # dedicated read marker from a trigger, not a general event or receipt.
-EFFECT = re.compile(r'\[(\d+)\.(\d+)\.(\d+)\] Log (?:effect, .*?\. (?!SIHAI155 READ front_)(?!SIHAI(?:97 READ|166 (?:READ|WEIGH|BID)|197 READ|199 EXEMPT|211 BID|223 READ|(?:230|239) (?:VISIT|READ)|232 RULE|(?:257|262|268) READ|282 (?:CHECK|FUND|PROGRESS|REPORT)|283 REPEAT|289 READ|290 (?:DEFER|LOCAL)) )|'
+EFFECT = re.compile(r'\[(\d+)\.(\d+)\.(\d+)\] Log (?:effect, .*?\. (?!SIHAI155 READ front_)(?!SIHAI(?:97 READ|166 (?:READ|WEIGH|BID)|197 READ|199 EXEMPT|211 BID|223 READ|(?:230|239) (?:VISIT|READ)|232 RULE|(?:257|262|268) READ|282 (?:CHECK|FUND|PROGRESS|REPORT)|283 REPEAT|289 READ|290 (?:DEFER|LOCAL)|291 (?:CHECK|START|ORE)) )|'
                     r'effect, common/scripted_effects/sihai_warning166\.txt:\d+ @ scripted effect sh166_report at .*? line: \d+\. (?=SIHAI290 LOCAL report country=)|'
                     r'effect, common/scripted_effects/sihai_warning166\.txt:\d+ @ scripted effect sh202_annual_alert at .*? line: \d+\. (?=SIHAI290 LOCAL annual country=)|'
                     r'effect, common/scripted_effects/stellarai_market_strategy_effects\.txt:\d+ @ scripted effect stellarai_ship_resource_market_purchase at .*? line: \d+\. (?=SIHAI290 DEFER topup country=)|'
+                    r'trigger, file: common/espionage_operation_types/operations\.txt line: \d+\. (?=SIHAI291 CHECK wait )|'
+                    r'effect, file: events/sihai\.txt line: \d+\. (?=SIHAI291 ORE authorized )|'
+                    r'effect, common/scripted_effects/stellarai_market_effects\.txt:\d+ @ scripted effect stellarai_market_cover_deficits at .*? line: \d+\. (?=SIHAI291 ORE paid )|'
+                    r'effect, file: events/sihai_operation92\.txt line: \d+\. (?=SIHAI291 START (?:same|changed) )|'
                     r'effect, file: events/sihai_covert78\.txt line: \d+\. (?=SIHAI283 REPEAT )|'
                     r'effect, file: events/!nemesis_operations_diplo_events\.txt line: \d+\. (?=SIHAI282 REPORT )|'
                     r'effect, file: events/first_contact_dlc_events\.txt line: \d+\. (?=SIHAI282 PROGRESS fircon\.26(?:25|30) )|'

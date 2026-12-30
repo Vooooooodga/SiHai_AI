@@ -1059,9 +1059,9 @@ def check_scopes(mod, docs, base, profile=None, collection=None, *, observer=Fal
             if key=='timed_flag_days_left' and group:
                 label=family(named(rhs,'flag'),args)
                 if re.match(r'sh(?:v?\d+)?_',label):
-                    # On galactic_object the corresponding writer is
-                    # set_timed_star_flag, not set_timed_galactic_object_flag.
-                    flag_scope = 'star' if current == 'galactic_object' else current
+                    # Match the engine's set_timed_star_flag and
+                    # set_timed_spynetwork_flag naming for these two scopes.
+                    flag_scope = {'galactic_object':'star','spy_network':'spynetwork'}.get(current,current)
                     used_flags.add((flag_scope,label))
                     readers.setdefault((flag_scope,label),set()).add(('',loc[0]))
             if key=='queue_actions' and group:
@@ -1585,8 +1585,13 @@ def check_scopes(mod, docs, base, profile=None, collection=None, *, observer=Fal
                if key=='sh146_hire']
         check_role(hire,'condition')
         walk(hire,('spy_network',),('spy_network',),{},'sh146_hire','sh146_hire')
-        recruitment,=[rows for key,rows,_ in statements(folder/'espionage_operation_types','operations.txt')
-                      if key=='operation_acquire_asset']
+        actions=list(statements(folder/'espionage_operation_types','operations.txt'))
+        gather,=[named(rows,'allow') for key,rows,_ in actions if key=='operation_gather_information']
+        for clause in gather:
+            if clause[0]=='NAND':
+                check_role([clause],'condition')
+                walk([clause],('spy_network',),('spy_network',),{},'operation_gather_information','allow')
+        recruitment,=[rows for key,rows,_ in actions if key=='operation_acquire_asset']
         consume,=[item for item in named(recruitment,'on_create') if item[0]=='if' and
                   any(value=='sh146_vacancy' for _,value,_ in selected(item[1],'remove_spynetwork_flag'))]
         check_role([consume],'effect')

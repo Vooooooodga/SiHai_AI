@@ -42,7 +42,13 @@ def compare(before,after):
     for folder in (STRATEGIES,POLICIES,OPS):
         def files(mod):
             return {p.name:p.read_bytes() for p in (mod/folder).glob('*.txt')}
-        need(files(before)==files(after),'Changed actions or weights in '+folder)
+        expected,actual=files(before),files(after)
+        if folder==OPS and expected!=actual:
+            # Isolate the 30-day dispute scoring change from the newer,
+            # independently exercised AI wait. No other line may differ.
+            from prepare_operations92 import defer_repeat
+            expected['operations.txt']=defer_repeat(expected['operations.txt'].decode()).encode()
+        need(expected==actual,'Changed actions or weights in '+folder)
     source=(before/PATH).read_text()
     updated=(after/PATH).read_text()
     need('sh285_' not in source and 'sh285_claim' in updated and

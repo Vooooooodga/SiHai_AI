@@ -571,13 +571,26 @@ country_event = {
                 limit = {
                     has_country_flag = sh_confirmed_short
                     OR = {
-                        has_country_flag = sh_out
-                        has_resource = { type = minerals amount <= 100 }
+                        AND = {
+                            NOT = { has_country_flag = sh_retry_local }
+                            OR = {
+                                has_country_flag = sh_out
+                                has_resource = { type = minerals amount <= 100 }
+                            }
+                        }
+                        # A corrected or unresolved SPARE closes foreign
+                        # mail, not emergency spending on our own evidence.
+                        # A TIGHT reply has a separate buy-or-wait decision.
+                        AND = {
+                            has_country_flag = sh_retry_local
+                            has_country_flag = sh_funds28_local
+                            NOT = { has_country_flag = sh_pivot28_lock }
+                        }
                     }
                     NOR = {
                         has_country_flag = sh_probe
                         has_country_flag = sh_queue
-                        has_country_flag = sh_retry_local
+                        has_country_flag = sh_pivot28_due
                         has_country_flag = sh_ore28_retry
                         has_country_flag = sh_inquiry28_pause
                         has_country_flag = sh_quote_lock

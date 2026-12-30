@@ -108,6 +108,74 @@ _RECORD=re.compile(r'SIHAI248 BUY (energy|consumer_goods) (rescue|paid|verified|
 _SOURCE=re.compile(r'SIHAI133 MARKET (quote|signal) (energy|consumer_goods)')
 
 
+def observe_reply(src, mod):
+    """In the private profile only, verify the promoted call, never issue a buy."""
+    from prepare_market133 import local_quote_receipt
+    from textwrap import indent
+
+    event=mod/'events/sihai.txt'
+    need(event.is_file() and not event.is_symlink() and event.stat().st_nlink==1,
+         'Expected a private copy of the monthly event')
+    pulse=event.read_text(encoding='utf-8')
+    site='                sh_inquiry28_screen = yes\n'
+    gate='has_country_flag = sh_retry_local\n                            has_country_flag = sh_funds28_local'
+    if gate not in pulse:
+        return src
+    need(pulse.count(site)==pulse.count(gate)==1 and 'SIHAI291 ORE' not in pulse,
+         'Review the local approval site')
+    condition=('has_country_flag = sh_retry_local has_country_flag = sh_funds28_local '
+               'has_country_flag = sh_inquiry28_urgent')
+    note=('                if = { limit = { '+condition+' } '
+          'log = "SIHAI291 ORE authorized [This.GetName]" }\n')
+    start='      else = { log = "SIHAI133 MARKET quote minerals" }\n'
+    buy='      sh133_market_minerals = yes\n'
+    need(src.count(start)==1 and 'sh291_obs_' not in src,'Review mineral priority')
+    i=src.index(buy,src.index(start))
+    need('log =' not in src[src.index(start)+len(start):i],'Unrecognized payment site')
+    # Reuse the existing receipt predicate, but never close a quote or touch
+    # its live variables. Only the private snapshot exists during this call.
+    guard='has_country_flag = sh_quote_wait has_country_flag = sh_quote_case'
+    settle='    sh_end_quote = yes\n    log = "SIHAI133 MARKET settled minerals"'
+    before,after=local_quote_receipt()
+    need(before.count(guard)==after.count(guard)==after.count(settle)==1,'Review mineral receipt')
+    after=after.replace(settle,r'    log = "SIHAI291 ORE paid \\[Root.GetName]"')
+    def probe(fragment):
+        return indent(fragment.replace(guard,condition).replace('sh250_spot_','sh291_obs_'),' '*6)+'\n'
+    event.write_text(pulse.replace(site,site+note),encoding='utf-8')
+    return src[:i]+probe(before)+buy+probe(after)+src[i+len(buy):]
+
+
+def reply_result(rows, start):
+    """One unambiguous same-buyer approval, then one synchronous purchase."""
+    approval='SIHAI291 ORE authorized '
+    paid='SIHAI291 ORE paid '
+    pending={}
+    issued=settled=orphan=0
+    for i,(day,msg) in enumerate(rows):
+        if i<=start or not msg.startswith((approval,paid)):
+            continue
+        name=msg.split(' ',3)[-1]
+        valid=(name and name==name.strip() and name not in ('不明帝国','Unknown Empire','<gone>')
+               and not re.search(r'[\[\]\x00-\x1f]',name))
+        if msg.startswith(approval):
+            issued+=1
+            if valid:
+                prior=pending.get(name)
+                pending[name]=(day,prior is not None and day-prior[0]<28)
+            continue
+        previous=pending.pop(name,None)
+        if (previous and not previous[1] and 0<=day-previous[0]<28 and i-1>start
+                and rows[i-1]==(day,'SIHAI133 MARKET urgent minerals')
+                and rows[i+1:i+2]==[(day,'SIHAI133 MARKET marked minerals')]):
+            settled+=1
+        else:
+            orphan+=1
+    if not issued and not orphan:
+        return []
+    return [f'询问结束后，本地紧急补矿获准 {issued} 次。28 天内同名买方扣款、到账且采购计数增加 {settled} 次，'
+            f'未确认 {issued-settled} 次，孤立付款标记 {orphan} 条。仅核对本地采购，无法区分同名国家。']
+
+
 def mineral_result(rows, start):
     """The mineral call emits its own payment proof after the buyer's mark."""
     quote, marked, settled = ('SIHAI133 MARKET '+s+' minerals'
@@ -236,6 +304,6 @@ def report(rows):
     return [f"消费品及能源优先采购 {len(tickets)} 次。同一调用内采购计数增加、贸易库存减少且目标库存增加，"
             f"其中本地报价 {counts['quote']} 次（含紧急消费品 {counts['rescue']} 次），供应信号 {counts['signal']} 次。"
             f"余额或标记不足 {counts['incomplete']} 次，来源未配对 {len(tickets)-matched} 次，另有孤立记录 {len(receipts)} 条。"
-            + updates + "只确认该国市场采购，不能据此认定他国履约。"] + early_goods(rows,markers[0],rescues) + ([minerals] if minerals else []) + source_receipts(
+            + updates + "只确认该国市场采购，不能据此认定他国履约。"] + reply_result(rows,markers[0]) + early_goods(rows,markers[0],rescues) + ([minerals] if minerals else []) + source_receipts(
                 rows, markers[0], 'refusal', 257, '明确拒绝后本地重询') + source_receipts(
                 rows, markers[0], 'search', 262, '查无可询对象后本地询价')

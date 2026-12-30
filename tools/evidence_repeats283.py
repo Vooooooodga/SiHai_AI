@@ -84,7 +84,43 @@ def _summary(episodes):
             f'读取未知 {reads["unknown"]} 次。结案标记 {counts(markers)}。' + extra)
 
 
+def _rechecks(rows):
+    checks=set()
+    opened=Counter()
+    reading=Counter()
+    bad=0
+    for day,msg in rows:
+        m=re.fullmatch(r'SIHAI(291 CHECK wait|291 START same|291 START changed|122 OP created_probe) (.+)',msg)
+        if not m:
+            continue
+        item, pair=m[1],_pair(m[2])
+        if not pair:
+            bad+=int(item.startswith('291'))
+            continue
+        key=day,pair
+        if item=='291 CHECK wait':
+            checks.add(key)
+        elif item=='122 OP created_probe':
+            opened[key]+=1
+        elif opened[key]!=1:
+            bad+=1
+        else:
+            reading[key,item.rsplit(' ',1)[-1]]+=1
+    if not (checks or reading or bad):
+        return []
+    valid=Counter()
+    for (key,kind),count in reading.items():
+        if opened[key]==1 and count==1 and (key,'same' if kind=='changed' else 'changed') not in reading:
+            valid[kind]+=1
+        else:
+            bad+=count
+    return [f'结案后 30 天内，暂缓条件按同向国名和日期去重读到 {len(checks)} 次。'
+            f'同一网络标记仍在且实际重启，条件已变 {valid["changed"]} 次，条件仍成立 {valid["same"]} 次，'
+            f'无法核对 {bad} 条。条件仍成立需复查引擎是否沿用早先的决定。读取次数不能当作阻止的行动数。']
+
+
 def report(rows) -> list[str]:
+    rows=list(rows)
     indexed = _index(rows)
     if indexed is None:
         return ['游戏日期发生倒退，已停止配对短期重复调查。']
@@ -125,6 +161,7 @@ def report(rows) -> list[str]:
         f'其中 0 至 6 天内再启动 {len(rapid)} 次，同日 {sum(gap == 0 for gap, _, _ in rapid)} 次。'
         f'单独满足双项有效的结案 {fresh["finished"]} 次、启动 {fresh["created"]} 次。'
     ]
+    output.extend(_rechecks(rows))
     if rapid:
         output.append('短期再启动合计　' + _summary(rapid))
         for (actor, target), group in sorted(directions.items(), key=lambda item: -len(item[1]))[:5]:

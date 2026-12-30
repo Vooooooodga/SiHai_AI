@@ -115,7 +115,12 @@ sh78_dispute = {
         OR = {
             has_rival = prev.target
             has_country_flag = sh_incoming_claim@prev.target
-            sh_attribution = { PEER = prev.target }
+            # A smear can name its victim. While that attribution is in
+            # dispute, a standing accusation alone cannot justify escalation.
+            AND = {
+                sh_attribution = { PEER = prev.target }
+                NOT = { sh_disputed = { PEER = prev.target } }
+            }
         }
     }
 }

@@ -177,7 +177,8 @@ def check_muster(core, adapter):
            'has_monthly_income = { resource = energy value >= 12 }')
     expect(gate('dispute'), 'owner = { OR = { sh_task290_live = no sh_mode30_muster = yes } sh88_hostile_reserve = yes is_subject = no is_neighbor_of = prev.target NOT = { has_truce = prev.target }',
            'NOR = { has_non_aggression_pact = prev.target has_research_agreement = prev.target has_commercial_pact = prev.target }',
-           'OR = { has_rival = prev.target has_country_flag = sh_incoming_claim@prev.target sh_attribution = { PEER = prev.target } }')
+           'OR = { has_rival = prev.target has_country_flag = sh_incoming_claim@prev.target '
+           'AND = { sh_attribution = { PEER = prev.target } NOT = { sh_disputed = { PEER = prev.target } } } }')
     expect(gate('envoy'), 'is_spynetwork_level >= 50 has_available_spy_power >= 26',
            'NOT = { has_spynetwork_flag = recently_discredited_envoy } sh78_dispute = yes',
            'target = { is_country_type = default is_galactic_community_member = yes }',
