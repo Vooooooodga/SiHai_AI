@@ -207,9 +207,12 @@ def _inquiry_handoff(data, last, issues, days):
                if start<t and t[0]<end and k in ('shared','dedicated')
                and (not created or t<min(created))}
         count=Counter(k for k,_ in reads)
+        budget={t[0] for t,k in data['SIHAI268 READ'] if k=='budget' and start<t and t[0]<end
+                and (not created or t<min(created))}
+        note=f'原有行动预算读到提名 {len(budget)} 天，' if budget else ''
         state='同向行动已创建' if created else ('观察未满' if last<end else '未见同向创建')
         yield (f"{_date(start[0])} 普通调查提名，通用菜单读到提名 {count['shared']} 天，"
-               f"专用菜单 {count['dedicated']} 天，{state}。评分求值可能来自预览，不能用来确认支出或归因。")
+               f"专用菜单 {count['dedicated']} 天，{note}{state}。评分求值可能来自预览，不能用来确认支出或归因。")
 
 
 def _posting_history(data, start, last, issues):
@@ -976,7 +979,7 @@ def report(rows, bid_days=None) -> list[str]:
     blocked, gaps = Counter(), Counter()
     levels = {'target':'无目标','leader':'有目标但无领袖','level':'有领袖但等级不足 10',
               'power':'等级够但可用谍报能力不足 10','changed':'复核时条件已变化'}
-    tags = {'SIHAI257 READ', 'SIHAI257 OPEN', 'SIHAI117 BID', 'SIHAI117 REVIEW', 'SIHAI117 RESULT', 'SIHAI92 CREATE', 'SIHAI92 GAP', 'SIHAI120 PROBE',
+    tags = {'SIHAI268 READ', 'SIHAI257 READ', 'SIHAI257 OPEN', 'SIHAI117 BID', 'SIHAI117 REVIEW', 'SIHAI117 RESULT', 'SIHAI92 CREATE', 'SIHAI92 GAP', 'SIHAI120 PROBE',
             'SIHAI158 POST','SIHAI158 POSTCHECK','SIHAI158 NETWORK','SIHAI218 VERIFY',
             'SIHAI130 TERMS', 'SIHAI103 START', 'SIHAI103 TERMS', 'SIHAI211 BID', 'SIHAI211 TERMS', 'SIHAI211 EXCLUDE',
             'SIHAI146 ASSET', 'SIHAI146 TRY', 'SIHAI146 VERIFIED', 'SIHAI146 END'}
@@ -1051,6 +1054,9 @@ def report(rows, bid_days=None) -> list[str]:
         if bids:
             output.append(title+title_days+'，'+bids)
         output.extend(title+line for line in _inquiry_handoff(data,last,issues,days))
+        repeat={t[0] for t,k in data['SIHAI268 READ'] if k=='repeat'}
+        if repeat:
+            output.append(title+f'收集情报菜单读到重复降权 {len(repeat)} 天。按日期去重，不能据此确认节省了经费。')
         hostile = _bids(pair,data,created,last,issues,days,'hostile')
         if hostile:
             output.append(title+'只含敌对行动，提名后 120 天内，'+hostile)

@@ -5,10 +5,15 @@ sh_local_contact = {
     is_cloaked = no
     is_ship_class = shipclass_military
     exists = solar_system
-    solar_system = {
-        OR = {
-            is_within_borders_of = root
-            any_neighbor_system = { is_within_borders_of = root }
+    # An incursion already inside our borders remains urgent. Outside, a
+    # visible engagement or disablement ties up this fleet only. Another
+    # free fleet can still count. Peace-time access is no invasion forecast.
+    OR = {
+        solar_system = { is_within_borders_of = root }
+        AND = {
+            is_in_combat = no
+            is_disabled = no
+            solar_system = { any_neighbor_system = { is_within_borders_of = root } }
         }
     }
 }

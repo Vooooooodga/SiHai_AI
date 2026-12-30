@@ -39,7 +39,7 @@ def replay(mod):
                    is_running_espionage_operation='no',has_rival='prev.target',is_neighbor_of='other',
                    is_same_value='root',is_xenophobe='no',has_valid_civic='none',always='yes',
                    sh_d35_hold='no',sh_mode30_inputs='no',sh_joint_alert='no',sh166_blind_bid='no',
-                   sh114_can_probe='no',sh114_context='no',sh223_repeat='no',sh223_fit='no')
+                   sh114_can_probe='no',sh114_context='no',sh268_repeat='no',sh223_repeat='no',sh223_fit='no')
         def block(body,owner=False):
             return all(test(row,owner) for row in body)
         def test(row,owner):

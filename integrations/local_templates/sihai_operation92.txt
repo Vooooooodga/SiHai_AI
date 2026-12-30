@@ -46,6 +46,15 @@ espionage_operation_event = {
             # not strategy identity, eligibility before payment or causation.
             if = {
                 limit = { has_espionage_type = operation_gather_information }
+                if = {
+                    limit = { owner = { sh_observer28_pair = { PEER = root.spynetwork.target } } }
+                    set_timed_espionage_operation_flag = { flag = sh268_actor@root.owner days = 1800 }
+                    set_espionage_operation_flag = sh268_target@root.spynetwork.target
+                    if = {
+                        limit = { spynetwork.target = { sh_player28 = yes } }
+                        set_espionage_operation_flag = sh268_player
+                    }
+                }
                 spynetwork = {
                     if = { limit = { sh114_context = no } log = "SIHAI114 CONTEXT excluded" }
                     else_if = { limit = { sh114_security = yes } log = "SIHAI114 CONTEXT security" }

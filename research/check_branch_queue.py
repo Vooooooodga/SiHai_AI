@@ -1,6 +1,6 @@
 """Check the two reported criminal branch-office queue cases on an isolated local build.
 
-Never installed by the generator. --watch control adds only observations.
+Only the abort conditions ship in the generator. --watch control omits them.
 --watch trial adds the same observations plus the two abort conditions.
 Both are local one-file overlays for isolated matches, not redistributable mods.
 """
@@ -12,25 +12,10 @@ import sys
 
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]/'tools'))
 from prepare_dpe46 import block, compact, masked, need, read
-from prepare_owners80 import spans
+from prepare_owners80 import PREFIX, spans
+from prepare_branch268 import ABORT, FILE, PAIRS, RULES, TARGETS, verify, prepare
 
-RULES = 'common/scripted_triggers/00_scripted_triggers.txt'
-FILE = 'common/buildings/14_branch_office_buildings.txt'
-TARGETS = ('building_smuggling_rings','building_pirate_haven')
-PAIRS = dict(zip(TARGETS, ('building_commercial_forum','building_military_contractors')))
 PHASES = ('queued', 'unqueued', 'built')
-# A contract before completion makes the old illicit order illegal.
-# Never create the legal counterpart, edit the price or grant a refund.
-ABORT = '''\tabort_construction_trigger = {
-\t\texists = owner
-\t\thas_branch_office = yes
-\t\texists = branch_office_owner
-\t\tbranch_office_owner? = {
-\t\t\tis_criminal_syndicate = yes
-\t\t\thas_commercial_pact = root.owner
-\t\t}
-\t}
-'''
 
 
 def fields_of(building):
@@ -39,35 +24,15 @@ def fields_of(building):
 
 
 def check(game,mod):
-    base,current = read(game,RULES),read(mod,RULES)
-    for name in ('is_legit_or_legal_criminal','is_illegal_criminal'):
-        guarded=block(current,name)
-        need(guarded.count('overlord? = {')==2 and
-             guarded.replace('overlord? = {','overlord = {')==block(base,name),
-             'Unexpected subject check in '+name)
-    need('abort_construction_trigger' in read(game,'common/buildings/00_example.txt'),
-         'Review 4.6.2 building example')
-    old=read(mod,FILE)
-    trial=old
-    for name in TARGETS:
-        b=block(old,name)
-        need(b==block(read(game,FILE),name),'Different provider for '+name)
-        fields=fields_of(b)
-        need('owner_type=corporate' in compact(b)
-             and fields.get('potential')=='potential={has_branch_office=yesbranch_office_owner={is_illegal_criminal=yes}}'
-             and fields.get('destroy_trigger')=='destroy_trigger={exists=ownerbranch_office_owner={is_legit_or_legal_criminal=yes}}'
-             and fields.get('convert_to') == 'convert_to={'+PAIRS[name]+'}'
-             and 'abort' not in masked(b),
-             'Review build, abort and conversion rules for '+name)
-        other=fields_of(block(old, PAIRS[name]))
-        need(other.get('convert_to') == 'convert_to={'+name+'}' and
-             'branch_office_owner={is_legit_or_legal_criminal=yes}' in other.get('potential','') and
-             'branch_office_owner={is_illegal_criminal=yes}' in other.get('destroy_trigger',''),
-             'Review reverse conversion for '+PAIRS[name])
-        before=block(b,'destroy_trigger')
-        trial=trial.replace(b,b.replace(before,ABORT+before,1),1)
-    need(trial.count(ABORT)==2 and trial.replace(ABORT,'')==old,'Unrelated building change')
-    return trial
+    current=read(mod,FILE)
+    rules=read(mod,RULES)
+    if ABORT in current:
+        verify(game,current.replace(ABORT,''),rules,current)
+        return current
+    # Replay an archived collection with the identical guard generator.
+    entries={PREFIX+FILE:current.encode(),PREFIX+RULES:rules.encode()}
+    prepare(game,entries)
+    return entries[PREFIX+FILE].decode()
 
 
 def marker(name, phase):
@@ -146,7 +111,7 @@ def main():
     p.add_argument('--log',type=Path,help='Show actual callbacks in an isolated game.log')
     args=p.parse_args()
     src=check(args.game,args.collection)
-    control=observe(read(args.collection,FILE))
+    control=observe(src.replace(ABORT,''))
     trial=observe(src)
     need(trial.replace(ABORT,'')==control and ABORT not in control,
          'Control and trial have different observations')
@@ -176,7 +141,7 @@ def main():
             if k=='exists':return exists[v]
             if k=='has_branch_office' and v=='yes':return office
             need(k=='branch_office_owner?' and named(v,'is_criminal_syndicate')=='yes'
-                 and named(v,'has_commercial_pact')=='root.owner' and len(v)==2,'Unexpected condition')
+                 and named(v,'has_commercial_pact')=='prev.owner' and len(v)==2,'Unexpected condition')
             return not firm or (criminal and commercial)
         need(all(test(k,v) for k,v,_ in body)==all(flags),'Unexpected queue cancellation')
     if args.watch:

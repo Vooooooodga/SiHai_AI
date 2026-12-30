@@ -502,6 +502,10 @@ country_event = {
         from prepare_pop122 import prepare as population_checks
         scope_checks(game, entries)
         commercial_forum(game, entries)
+        from prepare_branch268 import prepare as branch_guard
+        from prepare_influence268 import prepare as influence_priority
+        branch_guard(game, entries)
+        influence_priority(game, entries)
         civic_checks(game, entries)
         council_traits(game, entries)
         observation_target(entries)

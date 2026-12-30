@@ -857,10 +857,10 @@ country_event = {
     immediate = {
         every_relation = {
             limit = { is_country_type = default has_communications = root }
-            if = { limit = { is_neighbor_of = root } log = "SIHAI123 EDGE near [Root.GetName] / [This.GetName]" }
+            if = { limit = { root = { is_neighbor_of = prev } } log = "SIHAI123 EDGE near [Root.GetName] / [This.GetName]" }
             else = { log = "SIHAI123 EDGE far [Root.GetName] / [This.GetName]" }
             if = {
-                limit = { is_neighbor_of = root }
+                limit = { root = { is_neighbor_of = prev } }
                 root = {
                     if = {
                         limit = {
@@ -1185,6 +1185,18 @@ def trace_pending_inquiries(mod):
             need(policy.stat().st_nlink==1 and raw.count(site)==1 and amended.replace(note,'')==raw,
                  'Review ordinary inquiry policy observer '+name)
             policy.write_text(amended, encoding='utf-8')
+        from prepare_influence268 import MARKER, STOCK
+        if (mod/STOCK).is_file():
+            for file,site,kind in (
+                (mod/STOCK,MARKER,'budget'),
+                (mod/'common/ai_espionage/operations/sihai_gather106.txt','sh268_repeat = yes','repeat'),
+            ):
+                raw=file.read_bytes()
+                site_bytes=site.encode()
+                note=(' OR = { log = "SIHAI268 READ '+kind+' [This.Owner.GetName] / [This.Target.GetName]" always = yes }').encode()
+                need(file.stat().st_nlink==1 and raw.count(site_bytes)==1 and note not in raw,
+                     'Review inquiry read observer '+kind)
+                file.write_bytes(raw.replace(site_bytes,site_bytes+note))
     traces=['namespace = sihaiobserve131']
     requests=[]
     for day in (30,120,225):

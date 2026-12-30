@@ -273,7 +273,43 @@ def prepare(game,entries,order):
         }'''
         replacement=replacement.replace('PHASE',phase)
         if phase=='finished':
-            replacement+='\n        sh146_report = yes'
+            replacement+="""
+        # A finish is not proof of discovery. Re-read both reports here
+        # and at selection. A cancellation or chapter never renews memory.
+        if = {
+            limit = {
+                has_espionage_type = operation_gather_information
+                sh86_link = yes
+                has_espionage_operation_flag = sh268_actor@root.owner
+                has_espionage_operation_flag = sh268_target@root.spynetwork.target
+            }
+            remove_espionage_operation_flag = sh268_actor@root.owner
+            spynetwork = {
+                remove_spynetwork_flag = sh268_ai
+                remove_spynetwork_flag = sh268_player
+                if = {
+                    limit = {
+                        owner = { is_at_war = no sh_observer28_pair = { PEER = prev.target } }
+                        sh114_current = yes
+                    }
+                    if = {
+                        limit = {
+                            root = { has_espionage_operation_flag = sh268_player }
+                            target = { sh_player28 = yes }
+                        }
+                        set_timed_spynetwork_flag = { flag = sh268_player days = 90 }
+                    }
+                    else_if = {
+                        limit = {
+                            root = { NOT = { has_espionage_operation_flag = sh268_player } }
+                            target = { sh_active = yes }
+                        }
+                        set_timed_spynetwork_flag = { flag = sh268_ai days = 90 }
+                    }
+                }
+            }
+        }
+        sh146_report = yes"""
         if phase in ('finished','cancelled'):
             replacement+='\n        sh146_receipt = { PHASE = '+phase+' }'
             closed = ('\n            spynetwork.target = { log = "SIHAI211 TERMS cancelled '

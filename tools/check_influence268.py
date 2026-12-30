@@ -1,0 +1,179 @@
+"""Replay the existing operations entry in a generated local collection.
+
+python3 -IB tools/check_influence268.py GAME MOD [--before PRIOR_MOD]
+The actor, diplomatic facts and network snapshots are controlled inputs.
+A normalized weight is neither a paid operation nor an allocation receipt.
+"""
+from argparse import ArgumentParser
+from fractions import Fraction
+from itertools import product
+from operator import gt, ge
+from pathlib import Path
+import sys
+
+sys.path.insert(0,str(Path(__file__).resolve().parent))
+from check_engine_scopes import named, statements
+from prepare_dpe46 import need
+from prepare_influence268 import BONUS, BUDGET, MARKER, STOCK, prepare, revised
+
+
+def check(game,mod,before):
+    if before:
+        need((before/'common/ai_budget').is_dir(),'Missing prior mod root')
+    old=(before/STOCK if before and (before/STOCK).exists() else game/STOCK)
+    need(old.read_bytes()==(game/STOCK).read_bytes(),'Previous operations rule differs from stock')
+    data=(mod/STOCK).read_bytes()
+    observer=b' OR = { log = "SIHAI268 READ budget [This.Owner.GetName] / [This.Target.GetName]" always = yes }'
+    if observer in data:
+        data=data.replace(MARKER.encode()+observer,MARKER.encode(),1)
+    need(data==revised(game) and data.replace(BONUS.encode(),b'',1)==old.read_bytes(),
+         'Changes beyond the single reviewed weight')
+    for key,payload in [('mod/last/'+STOCK.upper(),b''),
+                        ('mod/first/common/ai_budget/z.txt',(BUDGET+' = {}').encode())]:
+        try:
+            prepare(game,{key:payload})
+        except ValueError as error:
+            need('Conflicting influence provider' in str(error),str(error))
+        else:
+            raise AssertionError('Accepted duplicate provider '+key)
+    def budgets(path):
+        return {k:v for k,v,_ in statements(path.parent,path.name)}
+    original,updated=budgets(old),budgets(mod/STOCK)
+    station=Fraction(named(named(original['influence_expenditure_stations'],'weight'),'weight'))
+    gates={k:v for file in ('sihai_covert78','sihai_funding','sihai_inquiry90')
+           for k,v,_ in statements(mod/'common/scripted_triggers',file+'.txt')}
+
+    def run(stock=251,level=20,power=10,topic='f',fresh='',*,extra=(),omit=(),
+            second=None,net=None,energy=400,rate=4,income=4,tradition=False,**facts):
+        flags={'sh78_window','sh130_pending','sh86_peer@B',*extra}
+        names={'f':'fleet','t':'treaties'}
+        flags.update('sh130_need_'+names[k]+'@B' for k in topic)
+        flags.difference_update(omit)
+        def network(peer,**overrides):
+            return dict(dict(peer=peer,owner=True,leader=True,posted=True,level=level,
+                             power=power,bid=True,nominated=True,busy=False,primitive=False),**overrides)
+        networks=[network('B',**(net or {}))]
+        if second is not None:
+            other=dict(level=80,power=99,bid=False,nominated=False)
+            other.update(second)
+            networks.append(network('C',**other))
+        baseline={'sh_028_active','has_nemesis','sh_mode30_civil','sh_active','has_communications',
+                  'has_rival','sh78_focus','sh130_same','sh_runtime40_ready'}
+        absent={'is_at_war','is_neighbor_of','has_overlord','is_in_federation_with','has_defensive_pact',
+                'sh_no_reentry','sh_mode30_inputs','sh_d35_hold','sh_joint_alert','sh_deficit',
+                'sh_mode30_alarm','sh_runway_short','is_running_espionage_operation','sh_player28'}
+        need(set(facts)<=baseline|absent,'Unused fixture')
+        def block(body,scope='country',n=None):
+            return all(test(row,scope,n) for row in body)
+        def test(row,scope,n):
+            k,v,_=row
+            if k in ('log','always'):
+                return k=='always' and v=='yes'
+            if k=='AND':
+                return block(v,scope,n)
+            if k in ('OR','NOR','NOT'):
+                return any(test(r,scope,n) for r in v)==(k=='OR')
+            if k in ('count_spynetwork','any_spynetwork'):
+                need(scope=='country' and n is None,'Nested or foreign network')
+                if k=='any_spynetwork':
+                    return any(block(v,'network',p) for p in networks)
+                count=next(r for r in v if r[0]=='count')
+                need(count.operator=='>=','Unexpected comparison')
+                return sum(block(named(v,'limit'),'network',p) for p in networks)>=int(count[1])
+            if k in ('owner','target','leader'):
+                need(scope=='network','Wrong network parent')
+                return block(v,'country' if k=='owner' else k,n)
+            if k=='exists':
+                return n['peer'] is not None if v=='target' else n[v]
+            if k in ('is_owned_by','has_envoy_task'):
+                need(scope=='leader','Wrong posted agent scope')
+                if k=='is_owned_by':
+                    return n['owner'] and v=='prev.owner'
+                return n['posted'] and named(v,'task')=='spy_network' and named(v,'target')=='prev.target'
+            if k=='is_same_value':
+                return n['owner'] and v in ('root','$SELF$')
+            if k=='is_primitive':
+                return n['primitive']==(v=='yes')
+            if k=='has_spynetwork_flag':
+                need(scope=='network','Wrong network flag scope')
+                return n[{'sh86_bid_probe':'bid','sh78_nominated':'nominated'}[v]]
+            if k=='has_country_flag':
+                need(scope=='country','Wrong question scope')
+                return (v.replace('@prev.target','@'+n['peer']).replace('@$PEER$','@'+n['peer'])
+                        if n else v) in flags
+            if k=='has_global_flag':
+                return facts.get(v,v in baseline)
+            if k=='has_tradition':
+                return tradition and v=='tr_subterfuge_finish'
+            if k=='sh_trend_fresh':
+                need(n['peer']=='B','Wrong target for evidence')
+                return {'relative_fleet':'f','diplomatic_pacts':'t'}[named(v,'INTEL')] in fresh
+            if k in ('is_spynetwork_level','has_available_spy_power'):
+                return {'>=':ge}[row.operator](n['level' if k=='is_spynetwork_level' else 'power'],int(v))
+            if k in ('has_resource','has_monthly_income'):
+                field=next(r for r in v if r[0] in ('amount','value'))
+                pair=(stock,energy) if k=='has_resource' else (income,rate)
+                amount=dict(zip(('influence','energy'),pair))[named(v,'type') or named(v,'resource')]
+                return {'>':gt,'>=':ge}[field.operator](amount,int(field[1]))
+            if k=='is_running_espionage_operation' and scope=='network':
+                return n['busy']==(v=='yes')
+            if k in baseline|absent:
+                return facts.get(k,k in baseline)==(v!='no')
+            return block(gates[k],scope,n)==(v!='no')
+
+        def weight(budget):
+            if not block(named(budget,'potential')):
+                return Fraction()
+            clauses=named(budget,'weight')
+            total=Fraction(named(clauses,'weight'))
+            for k,v,_ in clauses:
+                if k=='modifier' and block([r for r in v if r[0]!='factor']):
+                    total*=Fraction(named(v,'factor'))
+            return total
+        a,b=weight(original[BUDGET]),weight(updated[BUDGET])
+        if b!=a:
+            need(not block(gates['sh90_inquiry']) and not block(gates['sh_inquiry_envelope']),
+                 'Two spending routes active')
+        return a,b
+
+    topics=('','f','t','ft')
+    count=0
+    for args in product((250,251),(19,20,40,60,80),(9,10),topics,topics,(False,True)):
+        stock,level,power,topic,fresh,tradition=args
+        a,b=run(*args[:-1],tradition=tradition)
+        active=stock>250 and level>=20 and power>=10 and bool(set(topic)-set(fresh))
+        need(b==a*(Fraction(3,2) if active else 1),f'Wrong native weight {args}: {a} -> {b}')
+        count+=1
+    blocked=[dict(extra=[key]) for key in ('sh78_rest','sh130_review_fleet@B','sh120_review@B',
+        'sh130_pause_fleet@B','sh79_partner','sh_hit_unknown','sh_observing','sh_gathering','sh_defend',
+        'sh_watch79@B','sh_probe_spacing','sh_field','sh_cancel@B')]
+    blocked.extend(dict(omit=[key]) for key in ('sh78_window','sh130_pending','sh86_peer@B'))
+    blocked.extend(dict(net={key:False}) for key in ('owner','posted','leader','bid','nominated'))
+    blocked.extend([dict(net={'busy':True}),dict(net={'primitive':True}),dict(second={}),
+                    dict(level=19,second={'leader':False}),dict(power=9,second={'leader':False}),
+                    dict(topic='',extra=['sh130_need_fleet@C'],second={'leader':False}),
+                    dict(omit=['sh86_peer@B'],extra=['sh86_peer@C'],second={'leader':False}),
+                    dict(net={'leader':False},second={}),dict(net={'posted':False},second={'leader':False}),
+                    dict(stock=250,second={'leader':False}),dict(energy=399),dict(rate=3),dict(income=0)])
+    for key in ('sh_runtime40_ready','sh_028_active','sh_active','has_nemesis','sh130_same','has_communications'):
+        blocked.append({key:False})
+    for key in ('is_at_war','sh_joint_alert','sh_mode30_inputs','sh_d35_hold','sh_deficit',
+                'is_running_espionage_operation','sh_mode30_alarm','has_defensive_pact'):
+        blocked.append({key:True})
+    for case in blocked:
+        a,b=run(**case)
+        need(b==a,'Added preference despite '+repr(case))
+    a,b=run()
+    need((a,b)==(Fraction(1,20),Fraction(3,40)),'Wrong basic priority')
+    need(run(second={'leader':False})[1]==b*Fraction(9,2),'Unstaffed network changed the new factor')
+    print(count,'native cases and',len(blocked),'veto cases. With only a station competing:',
+          f'{float(a/(station+a)):.2%} -> {float(b/(station+b)):.2%} of the two weights. No spend inferred.')
+
+
+if __name__=='__main__':
+    cli=ArgumentParser(description=__doc__)
+    cli.add_argument('game',type=Path)
+    cli.add_argument('mod',type=Path)
+    cli.add_argument('--before',type=Path)
+    args=cli.parse_args()
+    check(args.game,args.mod,args.before)

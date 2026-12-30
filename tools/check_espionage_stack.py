@@ -256,6 +256,11 @@ def check_inquiry_budget(game, core, adapter):
         raise ValueError('Review native influence and network allocation thresholds')
     grants=[k for root in dict.fromkeys((core,adapter)) for k,b in rows(read(root,'common/ai_budget'))
             if re.search(r'\bcategory\s*=\s*operations\b',b)]
+    if core==adapter:
+        from prepare_influence268 import BUDGET, STOCK, revised
+        if grants.count(BUDGET)!=1 or (core/STOCK).read_bytes()!=revised(game):
+            raise ValueError('Unexpected change to native operations funding')
+        grants.remove(BUDGET)
     grant=load(core,'common/ai_budget/sihai_funding.txt','sihai_inquiry_reserve')
     if (grants!=['sihai_inquiry_reserve'] or
             'potential = { has_global_flag = sh_runtime40_ready '
@@ -557,7 +562,8 @@ def check_final_menus(game, root, order):
                 'modifier={sh114_can_probe=yessh114_security=nosh114_market=nosh124_gap=nosh166_verify=yessh166_blind_bid=nofactor=1.5}'
                 'modifier={sh223_repeat=yessh166_blind_bid=nosh211_pact_bid=nofactor=0.25}'
                 'modifier={sh223_fit=yessh114_can_probe=yessh166_blind_bid=nosh211_pact_bid=nofactor=1.25}'
-                'modifier={sh114_context=yessh114_current=yessh166_verify=nofactor=0.5}}'):
+                'modifier={sh114_context=yessh114_current=yessh166_verify=nosh268_repeat=nofactor=0.5}'
+                'modifier={sh268_repeat=yesfactor=0.25}}'):
         raise ValueError('Review direct investigation factors and nomination priority')
     if ''.join(policies['fix_chance_10'].split()) != 'weight={base=10}':
         raise ValueError('Review upstream gather fallback score')

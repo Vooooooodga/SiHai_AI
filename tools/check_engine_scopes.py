@@ -1549,7 +1549,7 @@ def check_scopes(mod, docs, base, profile=None, collection=None, *, observer=Fal
         for filename in ('sihai_covert78.txt','sihai_partner79.txt'):
             for key,body,_ in statements(folder/'scripted_triggers',filename):
                 if key in ('sh78_related','sh86_link','sh78_focus','sh114_context','sh114_can_probe','sh130_same',
-                           'sh223_fit','sh223_same','sh223_repeat'):
+                           'sh223_fit','sh223_same','sh223_repeat','sh268_repeat','sh114_current'):
                     defs[key]=body
         def operation(filename,ident):
             body,=[rows for kind,rows,_ in statements(events_dir,filename+'.txt')
@@ -1604,6 +1604,17 @@ def check_scopes(mod, docs, base, profile=None, collection=None, *, observer=Fal
             check_role([follow],'effect')
             walk([follow],types,types,{},'operation_follow','on_create')
             print('Verified recruitment completion and cancellation scopes.')
+        if 'sh268_repeat' in defs:
+            check_role(defs['sh268_repeat'],'condition')
+            walk(defs['sh268_repeat'],('spy_network',),('spy_network',),{},'sh268_repeat','sh268_repeat')
+            for body,action in ((create,'set_timed_espionage_operation_flag'),
+                                (operation('sihai_covert78','sihaicovert.3'),'remove_espionage_operation_flag')):
+                outer=named(named(body,'immediate'),'if')
+                candidates=([r for k,b,line in outer if k=='if' for r in b] if body is create else outer)
+                arm,=[r for r in candidates if r[0]=='if'
+                      if any((named(v,'flag') if isinstance(v,list) else v)=='sh268_actor@root.owner'
+                             for k,v,line in r[1] if k==action)]
+                origins.append(([arm],action))
         for rows,origin in origins:
             check_role(rows,'effect')
             walk(rows,types,types,{},'assets.'+origin,origin)

@@ -372,6 +372,31 @@ sh114_current = {
         }
     }
 }
+# A paid gather just ended with both reports current on THIS network.
+# Even a distant contact can repeat. Do not require the neighbour gate.
+sh268_repeat = {
+    exists = target
+    OR = {
+        AND = { has_spynetwork_flag = sh268_ai target = { sh_active = yes } }
+        AND = { has_spynetwork_flag = sh268_player target = { sh_player28 = yes } }
+    }
+    sh_probe28_station = yes
+    is_running_espionage_operation = no
+    NOT = { has_spynetwork_flag = sh78_nominated }
+    owner = {
+        sh_028_active = yes
+        is_at_war = no
+        sh_observer28_pair = { PEER = prev.target }
+        NOR = {
+            has_country_flag = sh78_window
+            has_country_flag = sh79_partner
+            has_country_flag = sh_defend
+            sh_joint_alert = yes
+        }
+    }
+    sh114_current = yes
+    sh166_verify = no
+}
 sh114_can_probe = {
     sh114_context = yes
     sh_probe28_station = yes
@@ -498,7 +523,8 @@ sh166_blind_bid = {
                        '        modifier = { sh114_can_probe = yes sh114_security = no sh114_market = no sh124_gap = no sh166_verify = yes sh166_blind_bid = no factor = 1.5 }\n'
                        '        modifier = { sh223_repeat = yes sh166_blind_bid = no sh211_pact_bid = no factor = 0.25 }\n'
                        '        modifier = { sh223_fit = yes sh114_can_probe = yes sh166_blind_bid = no sh211_pact_bid = no factor = 1.25 }\n'
-                       '        modifier = { sh114_context = yes sh114_current = yes sh166_verify = no factor = 0.5 }\n    }\n}\n').encode()
+                       '        modifier = { sh114_context = yes sh114_current = yes sh166_verify = no sh268_repeat = no factor = 0.5 }\n'
+                       '        modifier = { sh268_repeat = yes factor = 0.25 }\n    }\n}\n').encode()
     # Gather multipliers leave the operation's eligibility intact. No change to the
     # separate partner selector, budgets, operation costs or target_value.
     for filename,names in PEACE.items():
