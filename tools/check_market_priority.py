@@ -70,7 +70,8 @@ def check(mod, preview=None, observe=False):
 
     def replay(*, permit=True, elapsed=30, changed=None, remove=(), add=(),
                ore=None, difficulty=5, loss=False, pending=(), tight=False,
-               price=260, blocked=False, sold=False, war=False, urgent=False, omit=None):
+               price=260, blocked=False, sold=False, war=False, urgent=False, omit=None,
+               spot_settled=None):
         # Mild mineral shortfall (20 months). Food lasts six months, goods 1.5.
         stock = dict(food=600, consumer_goods=60, minerals=600, energy=900, trade=515)
         income = dict(food=-100, consumer_goods=-40, minerals=-30, energy=10, trade=25)
@@ -90,6 +91,7 @@ def check(mod, preview=None, observe=False):
             variables['stellarai_market_price_'+good] = 1
         order, trades, closed, delayed = [], [], set(), []
         witnesses = []
+        approaches = []
         def params(body,env):
             return {k:subst(v,env) if isinstance(v,str) else v for k,v,_ in body} if isinstance(body,list) else {}
         def address(key):
@@ -174,6 +176,10 @@ def check(mod, preview=None, observe=False):
                 args = params(v,env)
                 if k=='country_event':
                     delayed.append((args['id'],int(args['days'])))
+                elif k=='sh_approach' and spot_settled is not None:
+                    # Stop at the request to choose a source. No guarantee
+                    # that an eligible trading contact exists or replies.
+                    approaches.append(flags.get('sh_probe'))
                 elif k=='set_timed_country_flag':
                     flags[address(args['flag'])] = int(args['days'])
                 elif k=='remove_country_flag':
@@ -260,7 +266,9 @@ def check(mod, preview=None, observe=False):
             # Only check authorization. The upstream war purchase tree is out of scope.
             facts['is_at_war'] = 'yes'
             return all(test(t,{}) for t in named(cover[end-2][1],'limit'))
+        before = flags.copy()
         run(cover[start:end+1])
+        need(not any(k.startswith('sh250_spot_') for k in variables),'Local mineral receipt leaked')
         need('sh_tight140_market' not in flags,'An addressed one-shot ticket survived the worker')
         if watching:
             need(not any(k.startswith('sh248_obs_') for k in variables),'Purchase probe leaked')
@@ -269,7 +277,31 @@ def check(mod, preview=None, observe=False):
         need(sorted(order)==sorted(GOODS),'Missing or repeated purchase routine')
         need(stock['trade']>=0 and variables['stellarai_market_purchase_count']*2==len(trades),
              'Invalid purchase count or trade balance')
-        return tuple(order), trades, stock['trade']
+        first = tuple(order), list(trades), stock['trade']
+        if spot_settled is not None:
+            need('sh_quote_wait' in before and 'sh_quote_case' in before and not approaches,
+                 'Expected one outstanding local mineral quote')
+            if spot_settled:
+                del before['sh_quote_wait'], before['sh_quote_case']
+            need(flags==before,'Quote settlement changed a cooldown, peer history or wrong ticket '+str(flags))
+            # Next monthly reading. Both shortage flags still have time left.
+            flags = {k:n-(30-elapsed) for k,n in flags.items() if n>30-elapsed}
+            for item in stock:
+                stock[item] += income[item]
+            run(effects['sh_review_quote'])
+            run([inquiry])
+            need(approaches==([120] if spot_settled else []) and flags.get('sh_quote_lock')==330,
+                 'Purchase did not release the next source search correctly '+str(flags))
+            if spot_settled:
+                need(stock['minerals']==367 and elapsed in slots,'Review second market fixture')
+                flags = {k:n-elapsed for k,n in flags.items() if n>elapsed}
+                order.clear()
+                trades.clear()
+                run(levels)
+                run(cover[start:end+1])
+                need(tuple(order)==GOODS and trades==[('trade',-130),('food',100)],
+                     'A paid local quote preempted food in the second month '+str((order,trades)))
+        return first
 
     normal = replay(permit=False)
     urgent = replay()
@@ -312,6 +344,19 @@ def check(mod, preview=None, observe=False):
     # Neither received the urgent ticket. They have separate guards.
     small = (ore_first[0],[('trade',-130),('minerals',100),('trade',-130),('food',100)],255)
     need(replay(ore=(30,30),elapsed=8,changed={'food':700})==small,'Ordinary quote lost')
+    # A quote lasts 55 days. Paying for one promoted lot closes it even if
+    # the monthly drain continues. Unfilled or unrelated orders do not.
+    def quote(trade,food=700,settled=False,omit=None):
+        return replay(ore=(33,33),elapsed=8,changed={'food':food,'trade':trade},
+                      add=['sh_followed@prev','sh_decline@other'],spot_settled=settled,omit=omit)
+    need(quote(800,settled=True)==(ore_first[0],[('trade',-130),('minerals',100),
+                                               ('trade',-260),('food',200)],410),'Review paid spot lot')
+    for missing in ('trade','minerals'):
+        quote(800,omit=missing)
+    need(quote(305)==(ore_first[0],[],305),'Unfilled quote fixture changed')
+    need(quote(1600,food=600)==(GOODS,[('trade',-520),('food',400),('trade',-130),('minerals',100)],950),
+         'Unrelated ordinary mineral purchase fixture changed')
+    print('Paid local minerals reopen source search next month. Unfilled, incomplete and ordinary buys do not.')
     need(replay(ore=(30,30),elapsed=30,tight=True)==small,'Addressed TIGHT lost')
     for case in (dict(elapsed=31),dict(remove=['sh_source@prev']),dict(add=['sh_decline@prev']),
                  dict(remove=['sh_tight140_peer@prev'],add=['sh_tight140_peer@other'])):

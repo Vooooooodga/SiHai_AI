@@ -1,6 +1,7 @@
 """Offline RC43 map checks. python3 -IB native/check_local_map243.py [path/to/sihai_collection_462]"""
 from argparse import ArgumentParser
 from dataclasses import dataclass
+from itertools import product
 from operator import eq, gt, ge, lt
 from pathlib import Path
 import re
@@ -110,6 +111,9 @@ def wiring(view, arm):
         need('sh246_' not in clear, 'Unexpected keyed receipts in survey arm')
     need(sample.count('any_system_planet') == sample.count('shlh$PAIR$') == int(status=='yes'),
          'Survey must not inspect prospective worlds')
+    need(sample.count('sh250_route = yes')==sample.count('shli$PAIR$')==int(status=='yes')
+         and sample.count('has_country_flag = sh_temper31_outward')==int(status=='yes'),
+         'Only construction can use verified two-hop opportunities')
     need('flag = '+ARMS[arm]+'$PAIR$' in sample and 'flag = sh243_sampled' in sample
          and set(re.findall(r'days\s*=\s*(\d+)',sample)) == {'29'}, 'Possible overlap on monthly expiry')
     need('sh_028_active=yesis_ironman=nois_difficulty>2is_nomadic=nois_at_war=no'
@@ -129,7 +133,7 @@ class Edge:
     contact: bool = True
 
 
-def place(rows, edges, habitable=False):
+def place(rows, edges, habitable=False, *, seeking=False, route=False):
     """Evaluate the emitted counting and packing clauses on one star, not the scheduler."""
     var, flags = {}, set()
     def predicate(row, e):
@@ -141,6 +145,10 @@ def place(rows, edges, habitable=False):
             return {'=':eq,'>':gt,'>=':ge,'<':lt}[v[1].operator](var[named(v,'which')],int(named(v,'value')))
         if key=='any_system_planet':
             return habitable  # Full visible planet predicate checked separately in retire().
+        if key=='sh249_seeking':
+            return seeking
+        if key=='sh250_route':
+            return route  # Replayed independently from the collection in check_passage249.
         if key=='exists' and v=='root.species':
             return True
         if key=='has_hyperlane_to':
@@ -222,6 +230,12 @@ def fixtures(view,arm):
         need(place(rows,[home,edge]) == expected,'Information leak or wrong threat: '+str(edge))
     need(place(rows,[home],True) == (base if arm.startswith('survey-') else base|{'shlh'}),
          'Unsuitable colony feature')
+    for seeking,route,direct,edge in product((False,True),(False,True),(False,True),
+                                            (Edge(),Edge(visible=False),Edge(hostile=True))):
+        facts = place(rows,[home,edge],direct,seeking=seeking,route=route)
+        allowed = not arm.startswith('survey-') and seeking and route and not direct and edge.visible and not edge.hostile
+        need(('shli' in facts)==allowed and not {'shlh','shli'}<=facts,
+             'Two-hop bonus leaked, stacked, or ignored a withdrawal')
 
 
 def scopes(view, game, docs):

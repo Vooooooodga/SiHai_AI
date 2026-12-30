@@ -423,9 +423,11 @@ struct Stats {
 #include "growth_value247.inc"
 #include "growth_depth248.inc"
 #include "growth_opportunity249.inc"
+#include "route250.inc"
 } // namespace
 
 int main(int argc,char** argv) {
+    if (argc==2 && std::string_view(argv[1])=="--route") return route250::study();
     if (argc==2 && std::string_view(argv[1])=="--opportunity") return opportunity249::study();
     if (argc==2 && std::string_view(argv[1])=="--opportunity-local") return opportunity249::study(true);
     if (argc==2 && std::string_view(argv[1])=="--depth") return depth248::study(false);

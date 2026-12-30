@@ -21,16 +21,21 @@ def load(mod):
     submit, = [v for k,v,_ in hearing if k=='if' and named(v,'sh_c71_submit')]
     args = named(submit,'sh_c71_submit')
     need((named(args,'ID'),named(args,'DRAW'))==('2','ticket39_b'),'Recheck the post vote')
-    return fx['sh229_rank'],fx['sh_c71_submit']
+    intro=[s for s in hearing if s[0]=='if' and named(s[1],'save_event_target_as')=='sh250_near']
+    if intro:
+        need(len(intro)==1 and hearing.index(intro[0]) < next(i for i,s in enumerate(hearing)
+             if s[0]=='sh229_rank'),'Check direct availability before scoring the full menu')
+    return [*intro,*fx['sh229_rank']],fx['sh_c71_submit']
 
 
 def site(name, own, external, *, retired=0, hidden=0, habitat=False, minerals=False):
     need(own>0 and 0<=retired<=own, 'Only adjacent sites are eligible')
     friendly = [dict(is_owned_by='root',is_in_sensor_range_of_country='root',
-                     other_exits=1+int(j>=retired)) for j in range(own)]
+                     exits=[dict(is_owned_by='other',is_in_sensor_range_of_country='root')
+                            for _ in range(1+int(j>=retired))]) for j in range(own)]
     visible = [dict(is_owned_by='other',is_in_sensor_range_of_country='root') for _ in range(external)]
     # Missing fact reads must raise instead of silently returning false.
-    dark = [dict(is_owned_by='unknown',is_in_sensor_range_of_country='none') for _ in range(hidden)]
+    dark = [dict(is_owned_by='unknown',is_in_sensor_range_of_country='none',known=True) for _ in range(hidden)]
     planet = dict(is_in_sensor_range_of_country='root',is_surveyed='yes',
                   has_orbital_station='no',has_deposit_for='shipclass_mining_station',
                   num_minerals=3 if minerals else 0)
@@ -80,14 +85,19 @@ def ballot(rules, candidates, flags=(), civics=(), pacifist=False, tool=False, d
         if k in ('root','prev','solar_system'):
             obj=country if k=='root' else prev if k=='prev' else scope[k]
             return all(test(x,obj,scope) for x in v)
-        if k in ('any_neighbor_system','any_system_planet'):
-            data=scope['planets' if k=='any_system_planet' else 'neighbours']
+        if k in ('any_neighbor_system','any_system_planet','any_owned_starbase'):
+            data=stations if k=='any_owned_starbase' else scope['planets' if k=='any_system_planet' else 'neighbours']
             return any(all(test(x,obj,scope) for x in v) for obj in data)
         if k=='count_neighbor_system':
-            cond=named(named(v,'limit'),'NOT')
+            limit=named(v,'limit')
+            cond=named(limit,'NOT')
             need(named(cond,'is_owned_by')=='root' and len(cond)==1 and len(v)==2
                  and v[0].operator=='=' and named(v,'count')=='1','Retirement predicate changed')
-            return scope['other_exits']==1
+            return sum(all(test(r,obj,scope) for r in limit) for obj in scope['exits'])==1
+        if k=='intel_level':
+            need(scope is country and named(v,'level')=='low' and v[0].operator=='>='
+                 and named(v,'system')=='prev','Observer or unknown-exit threshold changed')
+            return prev['known']
         if k=='is_surveyed':
             need(named(v,'who')=='root','Wrong observer')
             return scope[k]==named(v,'status')
@@ -156,6 +166,17 @@ def check(mod,prior=None):
     need(after==(('fork',-500,-250,1),'compact'),'Wrong margin or site '+str(after))
     need(ballot(rules,[compact,fork])[0]=='compact','Preference depends on candidate order')
     print('Current controlled vote:',after)
+
+    # Unmapped exits may change neither the candidate nor its neighbours'
+    # retirement. A known route with unknown ownership is still uncertain.
+    probe=site('safe',1,0,retired=1)
+    original=ballot(rules,[probe])
+    dark=dict(is_in_sensor_range_of_country='none',known=False)
+    probe['neighbours'].append(dark)
+    probe['neighbours'][0]['exits'].append(dark)
+    need(ballot(rules,[probe])==original,'Unseen lane changed score or retirement')
+    dark.update(known=True,is_owned_by='unknown')
+    need(ballot(rules,[probe])[1]<original[1],'Revealing an uncertain route changed nothing')
 
     count=0
     for own,external,hidden in product(range(1,5),range(5),(0,1,3)):

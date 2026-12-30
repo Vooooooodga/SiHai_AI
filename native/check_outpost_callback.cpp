@@ -131,6 +131,43 @@ void run() {
     claimed.clear(); auth.note("shpd",1,false); auth.note("shps",1,false);
     std::swap(r.candidates[0],r.candidates[1]);
     check(r,&a,&b,true,true);
+    // Identical legal candidates, A's exit leads to a surveyed world.
+    // Use only the deciding observer's current evidence, even with the
+    // two candidate IDs listed in the opposite order.
+    auth={}; first={}; second={};
+    for (auto* site : {&first,&second}) {
+        site->note("shlo",1,true); site->note("shla",1,true);
+        site->note("shzk",1,true);
+    }
+    first.note("shzb",1,true); second.note("shza",1,true);
+    first.note("shnb",1,true); second.note("shna",1,true);
+    first.note("shli",2,true);
+    auth.note("shpe",1,false);
+    claimed.clear();
+    check(r,&b,&b,false);
+    first.note("shli",1,true);
+    check(r,&b,&a,true,true);
+    std::swap(r.candidates[0],r.candidates[1]);
+    claimed.clear(); check(r,&b,&a,true,true);
+    claimed.clear(); auth.note("shps",1,false);
+    check(r,&b,&b,false);
+    auth={}; auth.note("shpe",1,false); auth.note("shpd",1,false);
+    check(r,&b,&b,false);
+    auth={}; auth.note("shpe",1,false);
+    first.note("shlh",1,true); // contradictory sample, never double count
+    check(r,&b,&b,false);
+    for (bool reversed:{false,true}) {
+        using namespace growth243;
+        Ballot<Outpost,3> menu;
+        View facts[]={{1,2,passage},{1,2,0},{1,6,habitable}};
+        for (unsigned j=0;j<3;++j) {
+            const unsigned i=reversed?2-j:j;
+            assert(menu.add(i,facts[i],j,outward));
+        }
+        assert(!menu.tied() && menu.winner()->system==2 && menu.winner()->score==0);
+        auto observed=menu.rows[reversed ? 2 : 0];
+        assert(observed.view.traits==passage && observed.score==-2);
+    }
     std::printf("outpost comparisons passed: %u\n",cases);
 }
 } // namespace frontier

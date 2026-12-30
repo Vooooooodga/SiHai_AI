@@ -24,6 +24,30 @@ def sample(trial=True):
 
 
 class Receipts(unittest.TestCase):
+    def test_joint_keeps_no_evidence_separate(self):
+        from read_frontier import joint_report
+        rows, events = sample()
+        rows = [(d,s.replace('不明帝国','Alpha')) for d,s in rows]
+        engineering = report(rows, events)
+        rows[0:0] = [(0, 'SIHAI START 1.1.0 single player'), (0, 'SIHAI147 OBS ready'),
+                     (0, 'SIHAI231 OBS ready')]
+        lines = joint_report(rows, None, RUN, [engineering])
+        self.assertIn('SIHAI248 MARKET', lines[1])
+        self.assertNotIn('SIHAI246 READY', lines[1])
+        self.assertIn('次日同国同星确认 1 处', '\n'.join(lines))
+        self.assertNotIn('PERSONA　检查通过', lines)
+        rows[2:2] = [(0,s) for s in ('SIHAI228 SUITE','SIHAI247 OBS ready',
+                        'SIHAI248 MARKET ready','SIHAI248 CHART_DAYS 600','SIHAI249 OBS ready')]
+        lines = joint_report(rows, None, RUN, [engineering])
+        self.assertNotIn('标记缺失或重复', lines[1])
+        self.assertNotIn('PERSONA　检查通过', lines)
+        self.assertIn('未覆盖或记录不完整','\n'.join(lines))
+        self.assertNotIn('本项无法验收。','\n'.join(lines))
+        hidden = [(d,s.replace('Alpha','不明帝国')) for d,s in rows]
+        text = '\n'.join(joint_report(hidden,None,RUN,[engineering]))
+        self.assertIn('前哨评议与预算\n本项无法验收。',text)
+        self.assertIn('次日同国同星确认 1 处',text)
+
     def test_generated_tags(self):
         register,check = effects().split('sh246_check =')
         check,post = check.split('sh246_post =')

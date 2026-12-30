@@ -303,13 +303,18 @@ country_event = {
                             has_country_flag = sh232_selected sh232_ticket = yes sh232_bill = yes
                             has_country_flag = sh_aim31_edge sh_direction41_single = yes
                             exists = event_target:sh232_site@root
-                            event_target:sh232_site@root = {
-                                has_star_flag = sh_chart28_mine@root
-                                is_in_sensor_range_of_country = root
-                                is_surveyed = { who = root status = yes }
-                                OR = {
-                                    has_owner = no
-                                    AND = { is_owned_by = root has_star_flag = sh244_selected@root }
+                            # A stale survey flag alone is not evidence. The
+                            # site still needs a live reason, not the 90-day
+                            # spending window. A verified .243 in progress
+                            # can already have changed the system's owner.
+                            OR = {
+                                sh232_witness = yes
+                                event_target:sh232_site@root = {
+                                    is_owned_by = root
+                                    has_star_flag = sh244_selected@root
+                                    has_star_flag = sh_chart28_mine@root
+                                    is_in_sensor_range_of_country = root
+                                    is_surveyed = { who = root status = yes }
                                 }
                             }
                         }

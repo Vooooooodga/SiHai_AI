@@ -104,6 +104,42 @@ def purchase(good):
     return 'sh133_market_'+good+' = yes'
 
 
+def local_quote_receipt():
+    # The mineral priority guard excludes urgency and TIGHT when a local
+    # quote is active. Scope the receipt to its purchase, before any other
+    # routine can spend trade. No foreign contact supplied these minerals.
+    before = """if = {
+  limit = { has_country_flag = sh_quote_wait has_country_flag = sh_quote_case }
+  export_resource_stockpile_to_variable = { resource = trade variable = sh250_spot_trade }
+  export_resource_stockpile_to_variable = { resource = minerals variable = sh250_spot_ore }
+  set_variable = { which = sh250_spot_count value = stellarai_market_purchase_count }
+}"""
+    after = """if = {
+  limit = { has_country_flag = sh_quote_wait has_country_flag = sh_quote_case }
+  export_resource_stockpile_to_variable = { resource = trade variable = sh250_spot_paid }
+  export_resource_stockpile_to_variable = { resource = minerals variable = sh250_spot_received }
+  if = {
+    limit = {
+      is_variable_set = sh250_spot_trade
+      is_variable_set = sh250_spot_ore
+      is_variable_set = sh250_spot_count
+      is_variable_set = sh250_spot_paid
+      is_variable_set = sh250_spot_received
+      check_variable = { which = stellarai_market_bought_minerals value = 1 }
+      check_variable = { which = stellarai_market_purchase_count value > sh250_spot_count }
+      check_variable = { which = sh250_spot_paid value < sh250_spot_trade }
+      check_variable = { which = sh250_spot_received value > sh250_spot_ore }
+    }
+    sh_end_quote = yes
+    log = "SIHAI133 MARKET settled minerals"
+  }
+"""
+    for key in ('trade','ore','count','paid','received'):
+        name = 'sh250_spot_'+key
+        after += f'  if = {{ limit = {{ is_variable_set = {name} }} clear_variable = {name} }}\n'
+    return before, after+'}'
+
+
 def first(good):
     # The flag is explicitly zero at entry and checked immediately after
     # this one purchase routine, before other goods or buffer refills.
@@ -132,7 +168,11 @@ else = {{ log = "SIHAI133 MARKET quote {good}" }}"""
 }}
 else = {{ log = "SIHAI133 MARKET unconfirmed {good}" }}"""
     order = (good,) + tuple(item for item in GOODS if item != good)
-    parts = [source, purchase(good), check] + [purchase(item) for item in order[1:]]
+    parts = [source, purchase(good), check]
+    if good == 'minerals':
+        before, after = local_quote_receipt()
+        parts = [before, *parts, after]
+    parts += [purchase(item) for item in order[1:]]
     body = '\n'.join(parts)
     need(tuple(re.findall(r'sh133_market_(\w+)\s*=\s*yes', masked(body))) == order,
          '采购次序或次数异常')

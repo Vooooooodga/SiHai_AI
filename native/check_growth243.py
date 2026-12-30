@@ -62,6 +62,36 @@ def control(tick, survey=True, fleet='6', slot='v', country='17', original='11')
 
 
 class Growth(unittest.TestCase):
+    def test_passage_replay_is_role_and_evidence_specific(self):
+        rows,events=fixture(False,False)
+        events[3][1].update(open='1',traits='0',value='0')
+        events[4][1].update(own='1',open='2',traits='8',value='1')
+        events[5][1].update(persona='2')
+        self.assertIn('唯一首选改变 1 种',report(rows,events))
+        self.assertIn('性格改变首选 1/1',report(rows,events))
+        # The direct opportunity has score zero, and is cheaper to reach.
+        # Keeping an indirect +3 would incorrectly put the other site first.
+        rows2,alt=fixture(False,False)
+        alt[3][1].update(open='6',traits='4',value='0')
+        alt[4][1].update(own='1',open='2',traits='8',value='-2')
+        alt[5][1].update(persona='2',leader='11')
+        self.assertIn('唯一首选改变 0 种',report(rows2,alt))
+        alt[4][1]['value']='1'
+        with self.assertRaises(ValueError):
+            report(rows2,alt)
+        for persona,expected in [(0,-2),(1,-3),(3,-2),(6,-3),(7,-4)]:
+            events[5][1].update(persona=str(persona),leader='11')
+            events[4][1].update(value=str(expected))
+            self.assertIn('唯一首选改变 0 种',report(rows,events))
+        for opened in ('0','3'):
+            events[4][1].update(open=opened,value=str(score(False,1,int(opened),8,7)))
+            with self.assertRaises(ValueError):
+                report(rows,events)
+        rows,events=fixture(True,False)
+        events[3][1].update(open='1',traits='8')
+        with self.assertRaises(ValueError):
+            report(rows,events)
+
     def test_repeated_views_are_one_scene_even_with_another_ship(self):
         rows, events = fixture(True,False)
         events.pop()  # only the second occurrence has a matching request

@@ -104,6 +104,10 @@ sh249_seeking = {
 # System A is the approach. Allow one extra exposed lane at most and
 # only if taking A would open a previously non-adjacent surveyed world B.
 sh249_passage = {
+    sh250_motive = yes
+    sh250_route = yes
+}
+sh250_motive = {
     root = {
         sh249_seeking = yes
         # Expand the first level of is_militarist to keep the full chain
@@ -113,14 +117,29 @@ sh249_passage = {
             sh229_tool_post = yes has_country_flag = sh_temper31_outward
         }
     }
+}
+# One local fact shared by the ballot and the engineering comparison.
+# The viewer's willingness to use it is evaluated separately. A known
+# exit without sensors is uncertain. An undiscovered exit contributes
+# neither risk nor a veto, even if the engine can enumerate it.
+sh250_route = {
     sh_chart28_open = yes
     is_surveyed = { who = root status = yes }
     any_neighbor_system = {
         has_hyperlane_to = prev is_owned_by = root exists = starbase
         starbase = { is_controlled_by = root }
     }
-    NOT = { any_neighbor_system = { has_hyperlane_to = prev NOT = { is_in_sensor_range_of_country = root } } }
-    count_neighbor_system = { count <= 2 limit = { has_hyperlane_to = prev NOT = { is_owned_by = root } } }
+    NOT = {
+        any_neighbor_system = {
+            has_hyperlane_to = prev
+            NOT = { is_in_sensor_range_of_country = root }
+            root = { intel_level = { level >= low system = prev } }
+        }
+    }
+    count_neighbor_system = {
+        count <= 2
+        limit = { has_hyperlane_to = prev is_in_sensor_range_of_country = root NOT = { is_owned_by = root } }
+    }
     sh229_risk_post = no
     any_neighbor_system = {
         has_hyperlane_to = prev
@@ -141,7 +160,9 @@ sh234_charted = {
             count_neighbor_system = { count >= 2 limit = { is_owned_by = root } }
         }
         sh238_prospect = yes
-        sh249_passage = yes
+        # Same two terms as sh249_passage. Keep the long resource
+        # revalidation path at most eight levels deep.
+        AND = { sh250_motive = yes sh250_route = yes }
     }
 }
 

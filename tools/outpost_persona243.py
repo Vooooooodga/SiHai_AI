@@ -44,8 +44,9 @@ def _effect(before, after):
 def _toggle(ballot, bit):
     """Keep every other flag and every observed system fixed."""
     actual = int(ballot.choice['persona'])
+    immediate = any(v[2]&4 for _,v in ballot.sites)
     def vector(mask):
-        return [score(False,*view,mask) for _,view in ballot.sites]
+        return [score(False,*view,mask,immediate=immediate) for _,view in ballot.sites]
     return _effect(vector(actual),vector(actual ^ bit))
 
 
@@ -54,7 +55,8 @@ def _habitat_test(views, mask):
     expand = bool(mask & 2) and not mask & 4
     protect = bool(mask & 5)
     delta = 5*(int(expand)-int(protect))
-    before = [2*score(False,*v,mask) for v in views]
+    immediate = any(v[2]&4 for v in views)
+    before = [2*score(False,*v,mask,immediate=immediate) for v in views]
     after = [s+(delta if v[2]&4 else 0) for s,v in zip(before,views)]
     return _effect(before,after)
 

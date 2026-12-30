@@ -5,6 +5,7 @@
 #include <cstdint>
 #include <cstring>
 #include <string_view>
+#include <type_traits>
 
 // The map is per observer. Neither rule accepts a fleet, an empire, a target
 // name/handle or a stock score. IDs in the adapter are for joining receipts.
@@ -13,12 +14,15 @@ using Id = std::uint32_t;
 constexpr Id invalid = UINT32_MAX;
 constexpr std::size_t limit = 256;
 enum Context : unsigned { cautious=1, outward=2, setback=4 };
-enum Feature : unsigned { uncertain=1, risky=2, habitable=4 };
+enum Feature : unsigned { uncertain=1, risky=2, habitable=4, passage=8 };
 
 struct View {
     unsigned own{}, open{}, traits{};
     bool valid() const noexcept {
-        return own && own<=31 && open<=31 && traits<=7;
+        // An approach to a surveyed habitat has a visible exit to it.
+        // Unknown, unsafe, or immediately habitable sites cannot stack it.
+        return own && own<=31 && open<=31 &&
+               (traits<=7 || (traits==passage && open>=1 && open<=2));
     }
     bool operator==(const View&) const noexcept = default;
 };
@@ -26,7 +30,7 @@ struct View {
 // Facts about the same system may differ by observer. The script emits
 // 5 bits for each count, plus a presence bit (zero is a valid open count).
 struct Perception {
-    Id seen{}, fog{}, risk{}, colony{}, guarded{}, seeks{}, setbacks{};
+    Id seen{}, fog{}, risk{}, colony{}, route{}, guarded{}, seeks{}, setbacks{};
     std::array<Id,5> home{}, foreign{};
     // A local receipt number, opaque to both policies. It is unique only
     // in this observer's new game and retires at the first build callback.
@@ -46,6 +50,7 @@ struct Perception {
         else if (prefix=="shlu") fog|=bit;
         else if (prefix=="shlr") risk|=bit;
         else if (prefix=="shlh") colony|=bit;
+        else if (prefix=="shli") route|=bit;
         else if (prefix[3]>='a' && prefix[3]<='e') {
             auto i=prefix[3]-'a';
             if (prefix.starts_with("shl")) home[i]|=bit;
@@ -67,7 +72,7 @@ struct Perception {
             if (foreign[i]&bit) v.open|=1u<<i;
         }
         v.traits=unsigned(bool(fog&bit)) | (unsigned(bool(risk&bit))<<1)
-                 | (unsigned(bool(colony&bit))<<2);
+                 | (unsigned(bool(colony&bit))<<2) | (unsigned(bool(route&bit))<<3);
         return v;
     }
     unsigned posture(Id bit) const noexcept {
@@ -79,7 +84,7 @@ struct Perception {
 // A scout can profit from resolving uncertainty. Never give a scout
 // credit for resources or habitability it has not yet surveyed.
 struct Survey {
-    static constexpr bool accepts(View v) { return !(v.traits & habitable); }
+    static constexpr bool accepts(View v) { return !(v.traits & (habitable|passage)); }
     static constexpr int value(View v, unsigned p) {
         const int breadth=std::min(v.open,3u), overlap=std::min(v.own-1,2u);
         const int c=bool(p&cautious), e=bool(p&outward), d=bool(p&setback);
@@ -98,7 +103,11 @@ struct Outpost {
         const int delta=int(v.open)-int(v.own);
         const int c=bool(p&cautious), e=bool(p&outward), d=bool(p&setback);
         const bool fog=v.traits&uncertain;
-        return int(habitat)*bool(v.traits&habitable)-(2+c+d)*delta
+        // One lane costs 2. Three points prefer a confirmed approach
+        // over saving a single lane, never two. A cautious explorer
+        // breaks equal-cost ties only. A recent defeat suspends credit.
+        const int opportunity=(v.traits==passage && e && !d) ? (c ? 1 : 3) : 0;
+        return opportunity+int(habitat)*bool(v.traits&habitable)-(2+c+d)*delta
                -(2+c-e)*fog-(5+2*c+2*d-e)*bool(v.traits&risky);
     }
 };
@@ -111,12 +120,31 @@ template<class Rule, std::size_t Max=limit>
 struct Ballot {
     std::array<Entry,Max> rows;
     std::size_t size{}, best{};
+    bool immediate{};
     bool add(Id system, View v, std::size_t source, unsigned persona) noexcept {
         if (size>=Max || system==invalid || persona>7 || !v.valid() || !Rule::accepts(v))
             return false;
         for (std::size_t i=0; i<size; ++i)
             if (rows[i].system==system || rows[i].source==source) return false;
-        const int score=Rule::value(v,persona);
+        // A second station is speculative. Where the legal menu already
+        // contains a direct prospect, no route premium applies. Recompute
+        // once at most, so neither enumeration order nor an early partial
+        // winner can decide which observations count.
+        if constexpr (std::is_same_v<Rule,Outpost>) {
+            if (!immediate && (v.traits&habitable)) {
+                immediate=true;
+                best=0;
+                for (std::size_t i=0;i<size;++i) {
+                    auto prior=rows[i].view;
+                    prior.traits&=~passage;
+                    rows[i].score=Rule::value(prior,persona);
+                    if (rows[i].score>rows[best].score) best=i;
+                }
+            }
+        }
+        auto rated=v;
+        if (immediate) rated.traits&=~passage;
+        const int score=Rule::value(rated,persona);
         if (!size || score>rows[best].score) best=size;
         rows[size++]={system,v,source,score};
         return true;

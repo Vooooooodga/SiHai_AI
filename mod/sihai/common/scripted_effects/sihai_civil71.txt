@@ -301,6 +301,14 @@ sh229_rank = {
                 # when this was its last outward lane. A blind approach
                 # cannot erase the cost of defending already visible lanes.
                 every_neighbor_system = {
+                    # Keep unresolved contacts, but never let a wholly
+                    # unknown lane change a vote or its defensive savings.
+                    limit = {
+                        OR = {
+                            is_in_sensor_range_of_country = root
+                            root = { intel_level = { level >= low system = prev } }
+                        }
+                    }
                     if = {
                         limit = { is_owned_by = root }
                         root = { subtract_variable = { which = sh229_edges value = 1 } }
@@ -378,7 +386,17 @@ sh229_rank = {
                             }
                         }
                         if = {
-                            limit = { count_neighbor_system = { count = 1 limit = { NOT = { is_owned_by = root } } } }
+                            limit = {
+                                count_neighbor_system = { count = 1
+                                    limit = {
+                                        OR = {
+                                            is_in_sensor_range_of_country = root
+                                            root = { intel_level = { level >= low system = prev } }
+                                        }
+                                        NOT = { is_owned_by = root }
+                                    }
+                                }
+                            }
                             root = { subtract_variable = { which = sh229_posts value = 1 } }
                         }
                     }
@@ -496,6 +514,7 @@ sh229_rank = {
                     else_if = {
                         limit = {
                             NOT = { has_country_flag = sh_c71_fragile }
+                            NOT = { exists = event_target:sh250_near }
                             prev = { has_owner = no sh249_passage = yes }
                         }
                         change_variable = { which = sh229_view value = 1 }
@@ -658,6 +677,27 @@ sh_c71_sites = {
         if = { limit = { sh_direction34_edge_civic = yes } change_variable = { which = sh_c71_cost value = 1 } }
         if = { limit = { has_country_flag = sh_c71_inward } subtract_variable = { which = sh_c71_cost value = 2 } }
         if = { limit = { has_country_flag = sh_settle_unclear_outpost } subtract_variable = { which = sh_c71_cost value = 2 } }
+        # Only at this hearing, before comparing any sites. Record the
+        # existence of a direct alternative, never a destination. Its
+        # normal score and all ordinary eligibility checks still apply.
+        if = {
+            limit = {
+                sh249_seeking = yes
+                NOT = { has_country_flag = sh_c71_fragile }
+                any_owned_starbase = {
+                    is_controlled_by = root
+                    exists = solar_system
+                    solar_system = {
+                        is_owned_by = root
+                        any_neighbor_system = {
+                            sh229_site_post = yes
+                            sh238_prospect = yes
+                        }
+                    }
+                }
+            }
+            save_event_target_as = sh250_near
+        }
         sh229_rank = { KIND = post }
         if = {
             limit = { is_variable_set = sh229_self }

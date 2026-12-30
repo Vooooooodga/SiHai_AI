@@ -232,6 +232,7 @@ sh_bridge39_accept = {
                     limit = {
                         check_variable = { which = sh230_post_score value = 250 }
                         NOT = { has_country_flag = sh_c71_fragile }
+                        NOT = { exists = event_target:sh250_near }
                         event_target:sh230_post = { sh238_prospect = no sh249_passage = yes }
                     }
                     set_timed_country_flag = { flag = sh249_via days = 90 }

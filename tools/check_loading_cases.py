@@ -37,6 +37,17 @@ plain = {
 """, encoding='utf-8-sig')
         self.defs = check_loading.definitions(folder)
 
+    def test_nested_column_one_is_not_a_definition(self):
+        folder = self.root / 'definitions'
+        test = folder / 'observer.txt'
+        test.write_text('  hook = {\nif = { log = "}" } # {\nif = { x = $X$ }\n}\n')
+        defs = check_loading.definitions(folder)
+        self.assertNotIn('if', defs)
+        self.assertEqual(check_loading.call_signature(defs['hook'][1])[0], {'X'})
+        test.write_text('hook = {\n}\n   hook = { }\n')
+        with self.assertRaisesRegex(ValueError, 'Duplicate definition hook'):
+            check_loading.definitions(folder)
+
     def check_source(self, source):
         (self.root / 'caller.txt').write_text(
             'event = {\n' + source + '\n}\n', encoding='utf-8-sig')

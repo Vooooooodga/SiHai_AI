@@ -1211,11 +1211,17 @@ def check_scopes(mod, docs, base, profile=None, collection=None, *, observer=Fal
     if events['sihaiwater.7237'][0]!='planet':
         raise ValueError('Legacy employment cleanup needs the original planet')
     # Queued 0.80.14 (7c6bed5) calls retain their original scopes.
-    # sihai_strategy.txt:144 dispatches .167 on a planet with FROM = ROOT.
+    # scripted_effects/sihai_{strategy:144,workforce:57,development:113,
+    # extraction:83/86}.txt send .167/.194/.232/.332/.431 to planets
+    # with FROM = the country ROOT. events/sihai_extraction.txt:179
+    # forwards that same FROM from .431 to .439. Conversely the planet
+    # event .496 (events/sihai_orders.txt:161) sends .512 to its country
+    # with FROM = the planet ROOT. These old receivers have no new sender.
     # sihai_envoy.txt: random_envoy -> envoy_location_country -> ROOT
     # passes PREV (country), PREVPREV (leader) to .396/.484. Their requests
     # forward both to .397/.485. Only .486 drops the leader.
-    for number,kind,env in [(167,'planet',('country',)), (397,'country',('country','leader')),
+    for number,kind,env in [(n,'planet',('country',)) for n in (167,194,232,332,431,439)] + [
+                            (512,'country',('planet',)), (397,'country',('country','leader')),
                             (398,'country',('country','leader')), (485,'country',('country','leader')),
                             (486,'country',('country',))]:
         name = 'sihaiwater.'+str(number)

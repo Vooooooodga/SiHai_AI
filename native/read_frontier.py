@@ -71,10 +71,15 @@ def witness(rows, run, slot, claim, treatment):
     return actor, star, bool(results) if treatment else None
 
 
-def analyze(game, plugin, *, validated=None):
+def analyze(game, plugin, *, validated=None, joint=False):
     _, rows, _ = read_campaign(game, require_new_trial=True)
     need(any(s in ('SIHAI COLLECTION 1.1.0 RC38', 'SIHAI COLLECTION 1.1.0 RC39', 'SIHAI COLLECTION 1.1.0 RC40', 'SIHAI COLLECTION 1.1.0 RC41', 'SIHAI COLLECTION 1.1.0 RC42', 'SIHAI COLLECTION 1.1.0 RC43') for _,s in rows), '仅支持 RC38 至 RC43 新局')
     run, arm = one([m.groups() for _,s in rows if (m := RUN.fullmatch(s))], '隔离场景')
+    if joint:
+        from read_growth243 import compare
+        need(not arm.startswith('claim-'), '联合测试只接受工程船场景')
+        engineering = compare(rows, native(plugin), validated=validated)
+        return joint_report(rows, game, run, engineering)
     claim = arm.startswith('claim-')
     if not claim and any(s=='SIHAI COLLECTION 1.1.0 RC43' for _,s in rows):
         from read_growth243 import compare
@@ -153,12 +158,48 @@ def analyze(game, plugin, *, validated=None):
     return report
 
 
+def joint_report(rows, game, run, engineering):
+    """Reuse a single observation stream. Never turn missing coverage into a pass."""
+    import review_decisions as review
+    import site_funnel247
+    counts = Counter(s for _, s in rows)
+    markers = ('SIHAI228 SUITE', 'SIHAI246 READY '+run, 'SIHAI247 OBS ready',
+               'SIHAI248 MARKET ready', 'SIHAI248 CHART_DAYS 600', 'SIHAI249 OBS ready')
+    missing = [' '.join(m.split()[:2]) for m in markers if counts[m] != 1]
+    report = [f'联合观察　{review.date(rows[0][0])} 至 {review.date(rows[-1][0])}。'
+              '受控检查、自然选择与实际结果分别统计。']
+    if missing:
+        report.append('标记缺失或重复，相关项目不能验收。'+'、'.join(missing))
+    # A missing display name can invalidate a named proposal. It should
+    # not erase an independently verified engineering receipt with IDs.
+    for name, read in (
+        ('开局检查', lambda: review.scenario_report(rows, game)),
+        ('工程船', lambda: engineering),
+        ('各国自然行为', lambda: review.evidence_coverage.report(rows)),
+        ('前哨评议与预算', lambda: site_funnel247.report(rows)),
+        ('建成和殖民', lambda: review.evidence_colony239.report(rows)),
+        ('开发经验', lambda: review.evidence_frontier231.report(rows)),
+        ('市场', lambda: review.market_receipt248.report(rows)),
+        ('情报与谍报', lambda: review.evidence_inquiry.report(rows, 240)),
+    ):
+        try:
+            lines = read()
+        except ValueError as error:
+            lines = [f'本项无法验收。{error}']
+        report.extend(['',name,*(lines or ['未见可核对的记录。'])])
+    return report
+
+
 if __name__ == '__main__':
     p = ArgumentParser(description=__doc__)
     p.add_argument('game', type=Path)
     p.add_argument('plugin', type=Path)
+    p.add_argument('--joint', action='store_true', help='按同一局工程对照或单次改选记录核对其他项目')
     args = p.parse_args()
     try:
-        print(*analyze(args.game,args.plugin),sep='\n')
+        lines = analyze(args.game,args.plugin,joint=args.joint)
+        print(*lines,sep='\n')
+        if args.joint and any(s.startswith(('本项无法验收。','标记缺失或重复，')) for s in lines):
+            p.exit(1)
     except (OSError, ValueError, KeyError) as error:
         p.exit(1, f'无法归因。{error}\n')

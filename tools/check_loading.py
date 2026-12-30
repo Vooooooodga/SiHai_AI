@@ -6,7 +6,7 @@ from pathlib import Path
 
 # Match comments without treating a '#' in a quoted string as a comment.
 TEXT = re.compile(r'"(?:[^"\\]|\\.)*"|#[^\n]*')
-HEADER = re.compile(r'(?m)^([a-zA-Z_]\w*)\s*=\s*\{')
+HEADER = re.compile(r'(?m)^[ \t]*([a-zA-Z_]\w*)\s*=\s*\{')
 LOG_SCOPE = re.compile(r'\blog\s*=\s*"[^"\n]*(?<!\\\\)\[\w+\.\w+\]')
 # Project margin for vanilla/external triggers that this check cannot count.
 MAX_DEPTH = 8
@@ -43,7 +43,17 @@ def definitions(folder):
     for path in sorted(folder.glob("*.txt")):
         text = path.read_text(encoding="utf-8-sig")
         code = TEXT.sub(lambda m: ' ' * len(m[0]), text)
-        headers = list(HEADER.finditer(code))
+        # Observer inserts can begin at column one inside another effect.
+        # Indentation is not scope. Quotes and comments are already masked.
+        headers = []
+        depth = last = 0
+        for match in HEADER.finditer(code):
+            depth += code.count('{', last, match.start()) - code.count('}', last, match.start())
+            if depth == 0:
+                headers.append(match)
+            last = match.start()
+        if depth + code.count('{', last) - code.count('}', last):
+            raise ValueError(f"Unbalanced definition braces in {path}")
         for i, match in enumerate(headers):
             start = match.end()
             end = headers[i+1].start() if i+1 < len(headers) else len(code)

@@ -26,13 +26,16 @@ def _check_rules(mod, civil):
     clauses = review.split('any_owned_colony = {')
     need(len(clauses) == 3 and 'sh_settle_consolidate' in clauses[1]
          and 'sh_settle_thriving' in clauses[2], 'Review settlement feedback sources')
-    rank = block(civil, '^sh229_rank')
+    rank = ' '.join(block(civil, '^sh229_rank').split())
     # Check the inline branch in the existing owned-neighbour loop. An
     # additional scripted effect here would exceed the engine depth limit.
     start = 'root = { subtract_variable = { which = sh229_edges value = 1 } }'
     end = 'limit = { count_neighbor_system = { count = 1'
     need(rank.count(start) == rank.count(end) == 1 and rank.index(start) < rank.index(end),
          'Review owned neighbour loop')
+    observed = 'OR = { is_in_sensor_range_of_country = root root = { intel_level = { level >= low system = prev } } }'
+    need(rank.count(observed)==2 and observed in rank.split(start)[0] and observed in rank.split(end)[1],
+         'Only known exits can change the boundary or retire a defensive site')
     neighbour = ' '.join(rank.split(start)[1].split(end)[0].split())
     for section in clauses[1:]:
         world = ' '.join(block(section, 'planet').split())

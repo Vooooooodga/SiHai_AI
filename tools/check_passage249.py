@@ -88,6 +88,10 @@ def setup(mod):
             if k=='has_hyperlane_to':
                 other = prev if v=='prev' else refs[v]
                 return frozenset((here,other)) in lanes
+            if k=='intel_level':
+                need(here=='root' and named(v,'level')=='low' and v[0].operator=='>='
+                     and named(v,'system')=='prev','Intel must refer to the observing country and adjacent star')
+                return data[prev].get('known',True)
             if k=='any_owned_starbase':
                 need(here=='root','Wrong station owner')
                 return any(holds(v,s,here) for s in ('station','station_A') if s in data)
@@ -205,6 +209,8 @@ def setup(mod):
 
         return SimpleNamespace(data=data,graph=graph,lanes=lanes,flags=flags,civics=civic,values=variables,planets=planets,
                                ends=ends,writes=writes,observe=observe,fund=fund,eligible=eligible,
+                               witness=lambda: holds(triggers['sh232_witness']),
+                               route=lambda: holds(triggers['sh250_route'],'A'),
                                evaluate=evaluate,built=built)
 
     return fixture
@@ -341,10 +347,16 @@ def check(mod):
     need(f.evaluate()==yes,'Unrelated contacts changed known lane count or blocked it')
     f.lanes.add(frozenset('AC'))
     need(f.evaluate()==no,'A hidden approach was treated as clear')
+    f.data['C']['known']=False
+    need(f.evaluate()==yes,'An undiscovered edge vetoed a known path')
     f.data['C']['is_in_sensor_range_of_country']='root'
     need(f.evaluate()==yes,'One additional lane should be affordable')
     f.lanes.add(frozenset('AD'))
     need(f.evaluate()==no,'Two extra exposed approaches were admitted')
+    f.data['D'].update(is_in_sensor_range_of_country='none',known=False)
+    need(f.evaluate()==yes,'A third unknown edge was counted as visible')
+    f.data['D'].update(known=True)
+    need(f.evaluate()==no,'A known unresolved exit must preclude early credit')
 
     # A confirmed rival claim near either end blocks the speculative
     # corridor, but hidden foreign ownership cannot be used as evidence.

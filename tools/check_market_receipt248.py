@@ -18,6 +18,17 @@ def buy(mode='quote', item='consumer_goods', receipt='rescue', who='Alpha', resu
 
 
 class Receipts(unittest.TestCase):
+    def test_local_minerals(self):
+        quote, marked, paid, urgent, tight = [(10,'SIHAI133 MARKET '+s+' minerals')
+                                              for s in ('quote','marked','settled','urgent','tight')]
+        chain = [quote,marked,paid]
+        self.assertIn('实付到账及结束报价 1 次', report(START+chain)[-1])
+        for rows in [[urgent,marked,paid],[tight,marked,paid],chain[:-1],chain+[paid],
+                     [quote,marked,(11,paid[1])],[quote,marked,(10,'SIHAI OTHER'),paid]]:
+            self.assertIn('实付到账及结束报价 0 次', report(START+rows)[-1])
+        self.assertIn('实付到账及结束报价 0 次', report(chain+START)[-1])
+        self.assertEqual(report(START+[urgent,marked]),report(START))
+
     def test_joint_profile(self):
         rows = START+buy()+buy('signal','energy','paid','Beta')+buy(receipt='paid')
         self.assertEqual(_chart_rules(rows),(600,370))

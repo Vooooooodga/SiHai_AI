@@ -17,10 +17,12 @@ int main() {
     for (unsigned s : {0u,1u})
         for (unsigned a=1; a<=31; ++a)
             for (unsigned b=0; b<=31; ++b)
-                for (unsigned t=0; t<=7; ++t)
+                for (unsigned t=0; t<=15; ++t)
                     for (unsigned p=0; p<=7; ++p) {
                         View v{a,b,t};
-                        if (!v.valid()) return 2;
+                        const bool route=t==8 && b>=1 && b<=2;
+                        if (v.valid()!=(t<8 || route)) return 2;
+                        if (!v.valid()) continue;
                         if (!(s ? Survey::accepts(v) : Outpost::accepts(v))) continue;
                         std::printf("%u %u %u %u %u %d\n",s,a,b,t,p,
                                     s ? Survey::value(v,p) : Outpost::value(v,p));
@@ -37,13 +39,15 @@ def check():
         rows = iter(subprocess.check_output([str(exe)], text=True).splitlines())
         n = 0
         for survey in (0, 1):
-            for args in product(range(1,32), range(32), range(4 if survey else 8), range(8)):
+            for args in product(range(1,32), range(32), range(4 if survey else 9), range(8)):
+                if args[2]==8 and args[1] not in (1,2):
+                    continue
                 expected = (survey, *args, score(survey, *args))
                 actual = tuple(map(int, next(rows, "").split()))
                 if expected != actual:
                     raise AssertionError((expected, actual))
                 n += 1
-        if n != 95232 or next(rows, None) is not None:
+        if n != 95728 or next(rows, None) is not None:
             raise AssertionError("unexpected score coverage")
         print(f"{n} local scores agree, including every valid survey and outpost input.")
 

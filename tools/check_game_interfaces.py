@@ -2367,9 +2367,12 @@ def check_reports(base, local, events, links, ids, docs):
     expect(triggers['sh249_habitat'].count('is_surveyed = { who = root status = yes }') == 2
            and 'can_colonize =' not in triggers['sh238_prospect']+triggers['sh249_habitat'],
            'Prospect is outside the border')
-    pieces(triggers['sh249_passage'], 'sh_chart28_open = yes', 'sh249_habitat = yes',
+    pieces(triggers['sh250_motive'],'sh249_seeking = yes', 'has_ethic = ethic_militarist')
+    for candidate in ('sh249_passage','sh234_charted'):
+        pieces(triggers[candidate],'sh250_motive = yes sh250_route = yes')
+    pieces(triggers['sh250_route'], 'sh_chart28_open = yes', 'sh249_habitat = yes',
            'has_hyperlane_to = prev', 'NOT = { any_neighbor_system = { has_hyperlane_to = prev is_owned_by = root } }',
-           'is_surveyed = { who = root status = yes }','sh249_seeking = yes')
+           'is_surveyed = { who = root status = yes }', 'intel_level = { level >= low system = prev }')
     pieces(bodies[142], 'has_country_flag = sh_site63_colony', 'sh_settle_room = yes',
            'sh239_colony_ready = yes sh_settle_post_world = yes',
            'sh_home_choice = yes } else_if = { limit = { sh_access_start = yes }')
@@ -4571,6 +4574,11 @@ def check(game, docs):
         expect(commands.count(fragment)==1,'Check special command '+fragment)
         commands=commands.replace(fragment,fragment.split()[0]+' = { }')
     commands=re.sub(r'create_random_fleet\s*=\s*\{\s*size\s*=\s*\$SIZE\$\s*can_overflow\s*=\s*no\s*effect\s*=\s*\{','create_random_fleet = { {',commands)
+    # Don't allow "level" or "system" as free-standing script commands.
+    intel = 'intel_level = { level >= low system = prev }'
+    expect(commands.count(intel)==3 and 'intel_level = { level > low system = <target> }' in read(docs/'triggers.log'),
+           'Review country intel threshold and system scope on frontier exits')
+    commands=commands.replace(intel,'intel_level = { }')
     used = set(re.findall(r'(?<![.$\w:])([a-z_]\w*)\s*[=<>]',commands)) - FIELDS
     expect(not used-known, 'Review command spellings: ' + str(sorted(used-known)))
     print('Distinct simple command/definition names:',len(used))

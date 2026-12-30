@@ -12,6 +12,7 @@ import sys
 sys.path.insert(0,str(Path(__file__).resolve().parent))
 from check_engine_scopes import named, statements, subst
 from check_colony_weight import holds
+from check_passage249 import setup as survey_fixture
 from prepare_dpe46 import need
 
 
@@ -249,7 +250,45 @@ def check(mod,game=None):
     need(authorization<durations['sh_account28_terms']<durations['sh232_selected']<build+confirm,
          'Expected the base station to outlive the normal plan and selection')
 
-    def await_post(climate='open', *, mismatch=False, hold=False, retain=False):
+    fixture = survey_fixture(mod)
+    def checkpoint_site(case):
+        # A was approved because it led to a surveyed world in B. Keep
+        # the recorded system but let the short spending flags expire.
+        f = fixture()
+        if case=='independent_mine':
+            f.data['mine'] = dict(is_in_sensor_range_of_country='root', surveyed=False,
+                                  has_orbital_station='no', has_deposit_for='shipclass_mining_station',
+                                  num_minerals=1, has_owner='no', is_colony='no', is_under_colonization='no',
+                                  is_terraforming='no', is_colonizable='no')
+            f.planets['A'].append('mine')
+        f.observe('A',1)
+        f.observe('B',10)
+        f.fund(250)
+        need(f.evaluate()==(True,True),'No valid initial outpost ticket')
+        # An incomplete survey advances this fixture's clock without a new site.
+        f.observe('C',10+authorization,complete=False)
+        f.flags.remove('sh232_live')
+        a = f.data['A']
+        marks = {'sh_chart28_mine@root'}
+        if case in ('lost_passage','independent_mine'):
+            f.data['B']['surveyed']=False
+        elif case=='blocked':
+            a['has_access_fleet']='other'
+        elif case=='hostile':
+            a['hostile_military_power']=1
+        elif case=='lost_approach':
+            f.data['station']['is_controlled_by']='other'
+        elif case in ('just_built','no_snapshot','foreign_snapshot','foreign_system'):
+            party = 'other' if case=='foreign_system' else 'root'
+            a.update(has_owner='yes',owner=party,is_owned_by=party)
+            if case!='no_snapshot':
+                marks.add('sh244_selected@other' if case=='foreign_snapshot' else 'sh244_selected@root')
+        need(not f.evaluate()[1],'Expired short preference still active')
+        facts['sh232_witness']='yes' if f.witness() else 'no'
+        return dict(has_star_flag=marks,is_in_sensor_range_of_country=a['is_in_sensor_range_of_country'],
+                    is_surveyed=dict(who='root',status='yes'),has_owner=a['has_owner'],is_owned_by=a['is_owned_by'])
+
+    def await_post(climate='open', *, mismatch=False, hold=False, retain=False, case=None):
         if not retain:
             sites.clear()
         flags.intersection_update({x for x in flags if x.startswith(('sh_recent39_','sh245_'))})
@@ -264,8 +303,7 @@ def check(mod,game=None):
             values['sh_bill44_d'] += 1
         if hold:
             flags.add('sh_hold')
-        star = dict(has_star_flag={'sh_chart28_mine@root'},is_in_sensor_range_of_country='root',
-                    is_surveyed=dict(who='root',status='yes'),has_owner='no')
+        star = checkpoint_site(case)
         sites[selected] = star
         run([checkpoint])
         need('sh_claim130_reviewed' not in flags and 'sh_task290_active' not in flags,
@@ -293,10 +331,26 @@ def check(mod,game=None):
         need('sh_progress_site' not in flags and 'sh_claim130_reviewed' not in flags and
              (flags & account)==(account if new_bill else set()),'Receipt spent a new mandate')
     values.clear()
+    for case in ('lost_passage','blocked','hostile','lost_approach','foreign_system','foreign_snapshot','no_snapshot'):
+        star = await_post(case=case)
+        need(watch not in sites,'Invalid observation at the 150-day review: '+case)
+        sites['from'] = star
+        run(receipt)
+        need(not values,'Learned from an invalidated site: '+case)
+    for case in ('independent_mine','just_built'):
+        star = await_post(case=case)
+        need(sites.get(watch) is star,'Lost valid evidence at the 150-day review: '+case)
+        finish(star,authorization+confirm if case=='just_built' else build+confirm)
+        need(watch not in sites and values.get('sh_value39_open_site')==D('.2'),
+             'Lost the original same-system receipt: '+case)
+        values.clear()
+        flags.clear()
     for mismatch,hold in ((True,False),(False,True)):
         await_post(mismatch=mismatch,hold=hold)
         need(watch not in sites,'Mismatched or blocked project started watching')
     first = await_post()
+    await_post(retain=True,case='lost_passage')
+    need(sites.get(watch) is first,'A rejected site displaced earlier valid evidence')
     second = await_post(retain=True)
     need(sites[watch] is second,'A newer approved observation did not replace the old one')
     finish(first,361)
@@ -339,6 +393,7 @@ def check(mod,game=None):
             finish(star,day,climate,True)
             need(watch not in sites and values[field]==goal and ballot(2,climate)==winner,
                  'Delayed station was lost, counted twice, or ignored by next ballot')
+    print('Day 150: lost route, access, control or snapshot rejected. Independent mine and own snapshot retained.')
     print('Post timeline: day 150 closed the account, confirmations on days 361 and 509 learned; day 510 expired.')
     print('Post feedback (offline): open / risk 0 -> 0.20 -> 0.32; same draws, home -> home -> edge.')
     print('Only post ID 2 changes, fixed home 100600 vs edge 100400 / 101400.')

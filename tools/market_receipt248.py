@@ -59,6 +59,25 @@ _RECORD=re.compile(r'SIHAI248 BUY (energy|consumer_goods) (rescue|paid|unconfirm
 _SOURCE=re.compile(r'SIHAI133 MARKET (quote|signal) (energy|consumer_goods)')
 
 
+def mineral_result(rows, start):
+    """The mineral call emits its own payment proof after the buyer's mark."""
+    quote, marked, settled = ('SIHAI133 MARKET '+s+' minerals'
+                              for s in ('quote','marked','settled'))
+    calls = [i for i,(_,s) in enumerate(rows) if s==quote]
+    ends = {i for i,(_,s) in enumerate(rows) if s==settled}
+    if not calls and not ends:
+        return ''
+    paid = 0
+    for i in calls:
+        day = rows[i][0]
+        if (i > start and rows[i+1:i+3]==[(day,marked),(day,settled)]
+                and (i+3 >= len(rows) or rows[i+3]!=(day,settled))):
+            paid += 1
+    return (f'本地矿物优先 {len(calls)} 次，连续核对采购标记、实付到账及结束报价 {paid} 次，'
+            f'未确认 {len(calls)-paid} 次，无法匹配的结算记录 {len(ends)-paid} 条。'
+            '不能据此认定他国履约。')
+
+
 def report(rows):
     # Require the synchronous source -> receipt -> result triple, never
     # join two purchases by matching the day alone.
@@ -92,7 +111,8 @@ def report(rows):
             counts[mode]+=1
             counts['rescue']+=hit[2]=='rescue'
     matched=counts['quote']+counts['signal']+counts['incomplete']
+    minerals = mineral_result(rows,markers[0])
     return [f"消费品及能源优先采购 {len(tickets)} 次。同一调用内采购计数增加、贸易库存减少且目标库存增加，"
             f"其中本地报价 {counts['quote']} 次（含紧急消费品 {counts['rescue']} 次），供应信号 {counts['signal']} 次。"
             f"余额或标记不足 {counts['incomplete']} 次，来源未配对 {len(tickets)-matched} 次，另有孤立记录 {len(receipts)} 条。"
-            "只确认该国市场采购，不能据此认定他国履约。"]
+            "只确认该国市场采购，不能据此认定他国履约。"] + ([minerals] if minerals else [])

@@ -28,14 +28,15 @@ def _number(f, key, low=0, high=EMPTY-1):
     return int(raw)
 
 
-def score(survey, own, opened, traits, persona, *, legacy=False):
+def score(survey, own, opened, traits, persona, *, legacy=False, immediate=False):
     """Independent integer calculation. Equal scores keep the earliest input."""
     c,e,d = persona & 1, (persona >> 1) & 1, (persona >> 2) & 1
     u,r,h = traits & 1, (traits >> 1) & 1, (traits >> 2) & 1
     if survey:
         information = (2+e)*min(opened,3)+(4+2*e)*u
         return information+(1+c+d)*min(own-1,2)-(4+2*c+2*d)*r
-    return (6 if legacy else 10)*h-(2+c+d)*(opened-own)-(2+c-e)*u-(5+2*c+2*d-e)*r
+    opportunity = (3-2*c) if traits==8 and e and not d and not immediate else 0
+    return opportunity+(6 if legacy else 10)*h-(2+c+d)*(opened-own)-(2+c-e)*u-(5+2*c+2*d-e)*r
 
 
 @dataclass
@@ -94,15 +95,17 @@ def _ranking(f, options, survey, trial):
         _need(not trial or complete, '试验组不得使用不完整视野')
     persona = _number(f,'persona',0,7)
     sites = {}
+    immediate = not survey and any(_number(row,'traits',0,8)&4 for row in options)
     def points(facts,bits):
-        return score(survey,*facts,bits,legacy=total is None)
+        return score(survey,*facts,bits,legacy=total is None,immediate=immediate)
 
     for rank,row in enumerate(options,1):
         _need(set(row)==OPTION and all(row[k]==f[k] for k in IDENTITY)
               and _number(row,'rank',1,count)==rank, '候选批次、对象或次序不一致')
         key = _number(row,'option')
         facts = (_number(row,'own',1,31), _number(row,'open',0,31),
-                 _number(row,'traits',0,3 if survey else 7))
+                 _number(row,'traits',0,3 if survey else 7 if total is None else 8))
+        _need(facts[2]!=8 or facts[1] in (1,2),'间接宜居机会与已知出口不符')
         _need(key not in sites and _number(row,'value',-256,256)==points(facts,persona),
               '星系重复或局部评分重算不符')
         sites[key] = facts
@@ -172,10 +175,26 @@ def _scenes(pairs, survey):
               f'有匹配待办 {len(matches)} 种，其中严格不同 {sum(b.strict for b in matches)} 种。']
     if not first:
         return result
+    if not survey:
+        routed=[b for b in first if any(site[2]==8 for _,site in b.sites)]
+        if routed:
+            # Strip exactly the extra fact. Never substitute a different
+            # country, break a tie, or count the control request as a change.
+            changed=ties=0
+            for b in routed:
+                costs={k:score(False,a,o,t & 7,int(b.choice['persona'])) for k,(a,o,t) in b.sites}
+                top=max(costs.values())
+                if b.tied or list(costs.values()).count(top)>1:
+                    ties+=1
+                else:
+                    changed+=costs[int(b.choice['leader'])]<top
+            result.append(f'有已勘测两跳机会 {len(routed)} 种。只撤去该机会后，唯一首选改变 {changed} 种，'
+                          f'任一侧并列 {ties} 种。这里仅比较局部规则。')
     # Compare unique maxima only. A tie broken by input order is not a personality effect.
     def unique(b, mask):
         p = int(b.choice['persona']) & mask
-        values = [(score(survey, *data, p), k) for k, data in b.sites]
+        immediate = any(data[2]&4 for _,data in b.sites)
+        values = [(score(survey, *data, p, immediate=immediate), k) for k, data in b.sites]
         top = max(v for v,_ in values)
         best = [k for v,k in values if v == top]
         return best[0] if len(best)==1 else None

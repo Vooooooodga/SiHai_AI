@@ -80,7 +80,19 @@ def _sample(arm):
                 {WORLD}
             }}
             {_flag('star','shlh')}
+        }}
+        else_if = {{
+            limit = {{
+                check_variable = {{ which = sh243_unknown value = 0 }}
+                check_variable = {{ which = sh243_risk value = 0 }}
+                root = {{ sh249_seeking = yes }}
+                sh250_route = yes
+            }}
+            {_flag('star','shli')}
         }}"""
+    # Geography is sampled before applying the observer's personality.
+    # Do not change the survey policy or show scouts any planet values.
+    outward = '' if survey else ' has_country_flag = sh_temper31_outward'
     # A known route beyond sensor range conveys no ownership or threat.
     # Entirely unknown exits are invisible even as a count or risk bit.
     return f"""
@@ -161,7 +173,7 @@ sh243_sample = {{
         {_flag('country','shps')}
     }}
     if = {{
-        limit = {{ OR = {{ sh229_tool_post = yes is_militarist = yes }} }}
+        limit = {{ OR = {{ sh229_tool_post = yes is_militarist = yes{outward} }} }}
         {_flag('country','shpe')}
     }}
     if = {{

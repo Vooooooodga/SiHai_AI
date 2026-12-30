@@ -111,6 +111,16 @@ def check(mod):
          'Fragility must not receive the expansion point')
     near['sh249_passage']='yes'
     need(settle(militarist=True)[2]==250,'Immediate and remote opportunities stacked')
+    # One indirect scoring candidate and a directly habitable alternative.
+    # A remains eligible on its own merits. It must get no route premium,
+    # even if it is evaluated before the second candidate.
+    for order in ([a,near],[near,a]):
+        pick=ballot(rules,order,militarist=True,seeking=True)
+        need(pick[0]=='near' and pick[2]==250,'A passage competed with immediate settlement')
+        near['sh229_site_post']='no'
+        need(ballot(rules,order,militarist=True,seeking=True)==choice,
+             'An ineligible direct settlement blocked the approach')
+        near['sh229_site_post']='yes'
     # Swap two strictly ordered legal sites by changing only the mineral outlook.
     mine=site('mine',1,1,minerals=True)
     mine['planets'][0]['num_minerals']=1
