@@ -25,6 +25,9 @@ def load(mod):
         return {k:v for k,v,_ in statements(common/folder,name+'.txt')}
     defs_trig = defs('scripted_triggers','sihai_mask80_route')
     rules = {k:defs_trig[k] for k in ('sh128_pair','sh128_ship_bias','sh_intel123_rearm','sh_mask80_route')}
+    if 'sh290_defer' in defs_trig:
+        for name in ('sh290_defer','sh289_tied'):
+            rules[name]=defs_trig[name]
     reserve = defs('scripted_triggers','sihai_reserve166')
     for name in ('ready','food','mineral','needs_minerals','alloy'):
         rules['sh166_'+name] = reserve['sh166_'+name]
@@ -99,7 +102,12 @@ class Market:
         if k=='resource_income_compare':
             need(named(v,'resource')=='food','Wrong stability measure')
             return COMPARE[v[-1].operator](self.food_income,self.number(named(v,'value')))
-        if k=='sh_trend_fresh': return self.fresh
+        if k=='is_difficulty': return COMPARE[row.operator](5,int(v))
+        if k=='fleet_power':
+            need(v=='0' and row.operator=='>','Unexpected strength read')
+            return True
+        if k=='sh_trend_fresh':
+            return self.fresh and named(v,'INTEL')=='relative_fleet'
         if k=='can_buy_on_market': return subst(v,env) not in self.closed
         if k in ('used_naval_capacity_percent','max_naval_capacity'):
             return COMPARE[row.operator](D('0.6') if k.startswith('used') else self.cap,self.number(v))

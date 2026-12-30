@@ -50,6 +50,15 @@ def ledger(src, mod):
     return src
 
 
+OLD_BID = 'else_if = { limit = { sh128_ship_bias = yes } set_variable = { which = sh142_bid value = 7 } }'
+LIVE_BID = OLD_BID.replace('sh128_ship_bias = yes','sh128_ship_bias = yes sh290_defer = no')
+# Reached only after the same market failed reasons 1..7. A live bias here
+# proves only that the new check suppressed a routine bid. No price, payment
+# or use of that slot by the lower-priority alternatives is inferred.
+DEFER_LINE = ('\n   else_if = { limit = { sh128_ship_bias = yes sh150_muster_yard = yes } '
+              'log = "SIHAI290 DEFER topup '+ACTOR+'" }')
+
+
 def instrument(src, mod):
     need(src.count(SNAPSHOT) == src.count(CLEAR) == 1 and TAG not in src, 'Review naval slots')
     route = (mod/'common/scripted_triggers/sihai_mask80_route.txt').read_text(encoding='utf-8-sig')
@@ -57,12 +66,16 @@ def instrument(src, mod):
          and 'any_neighbor_country={sh128_pair=yes}' in compact(block(route, '^sh_intel123_rearm'))
          and 'sh_trend_fresh={PEER=prevINTEL=relative_fleet}' in compact(block(route, '^sh128_pair')),
          'Ordinary ship bias no longer requires this report')
+    bid=LIVE_BID if 'sh290_defer = {' in route else OLD_BID
+    need(src.count(bid)==1 and 'SIHAI290 DEFER ' not in src, 'Review change of ordinary bid')
+    if bid==LIVE_BID:
+        src=src.replace(bid,bid+DEFER_LINE)
     gates = compact(src.partition(SNAPSHOT)[0])
     # Reasons 1..6 already lost to 7. Reason 10 can displace 7 as well
     # as an empty bid, and has already run by the time of the snapshot.
     need('NOT={OR={stellarai_opportunity_ready=yesstellarai_war_fleet_push=yes'
          'stellarai_long_war_refit=yes}}' in gates
-         and 'else_if={limit={sh128_ship_bias=yes}set_variable={which=sh142_bidvalue=7}}' in gates
+         and compact(bid) in gates
          and all('if={limit={'+compact(test)+'}set_variable={which=sh142_bidvalue='+str(n)+'}}'
                  in gates for n,test in [(8,PREFLIGHT),(9,RECOVERY)])
          and 'NAND={is_variable_set=sh142_bidNOT={check_variable={which=sh142_bidvalue=7}}}' in gates

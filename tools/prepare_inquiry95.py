@@ -234,8 +234,17 @@ def prepare(entries, order):
     score = 'sh106_gather'
     output = ADAPTER+POLICIES+'/sihai_gather106.txt'
     need(output not in entries, 'Duplicate investigation policy')
-    # Score the network already being considered. A country need not have
-    # been solvent on its annual review date. Explicit mandates take priority.
+    # Copy only the current gather price and upkeep checks. An existing
+    # network can be used without a new allocation or an annual nomination.
+    # Keep sh114_context usable after payment, when stock has changed.
+    covert = entries[ADAPTER+'common/scripted_triggers/sihai_covert78.txt'].decode()
+    funded = masked(block(covert,'sh78_funded')).split('{',1)[1][:-1]
+    price = [(key, ' '.join(body.split())) for key,body in top(funded)
+             if key in ('has_resource','has_monthly_income','check_variable_arithmetic')]
+    need([key for key,_ in price] == ['has_resource','has_resource','has_monthly_income',
+                                      'check_variable_arithmetic','check_variable_arithmetic'],
+         'Review live gather charges')
+    charges = '\n        '.join(key+' = { '+body+' }' for key,body in price)
     direct = """
 # Network scope. Also readable at creation, after the operation is running.
 sh114_context = {
@@ -435,7 +444,11 @@ sh114_can_probe = {
     is_running_espionage_operation = no
     is_spynetwork_level >= 10
     has_available_spy_power >= 10
-    owner = { sh_deficit = no sh_mode30_alarm = no }
+    owner = {
+        sh_deficit = no
+        sh_mode30_alarm = no
+        """+charges+"""
+    }
 }
 # Verify only this network's WATCH. A rotating pair protects against a
 # former neighbour carrying an older, still unexpired target mark.

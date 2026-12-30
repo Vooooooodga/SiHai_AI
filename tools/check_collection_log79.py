@@ -8,7 +8,10 @@ import re
 
 # A trigger is never evidence of a completed effect. Only accept the
 # dedicated read marker from a trigger, not a general event or receipt.
-EFFECT = re.compile(r'\[(\d+)\.(\d+)\.(\d+)\] Log (?:effect, .*?\. (?!SIHAI155 READ front_)(?!SIHAI(?:97 READ|166 (?:READ|WEIGH|BID)|197 READ|199 EXEMPT|211 BID|223 READ|(?:230|239) (?:VISIT|READ)|232 RULE|(?:257|262|268) READ|282 (?:CHECK|FUND|PROGRESS|REPORT)|283 REPEAT|289 READ) )|'
+EFFECT = re.compile(r'\[(\d+)\.(\d+)\.(\d+)\] Log (?:effect, .*?\. (?!SIHAI155 READ front_)(?!SIHAI(?:97 READ|166 (?:READ|WEIGH|BID)|197 READ|199 EXEMPT|211 BID|223 READ|(?:230|239) (?:VISIT|READ)|232 RULE|(?:257|262|268) READ|282 (?:CHECK|FUND|PROGRESS|REPORT)|283 REPEAT|289 READ|290 (?:DEFER|LOCAL)) )|'
+                    r'effect, common/scripted_effects/sihai_warning166\.txt:\d+ @ scripted effect sh166_report at .*? line: \d+\. (?=SIHAI290 LOCAL report country=)|'
+                    r'effect, common/scripted_effects/sihai_warning166\.txt:\d+ @ scripted effect sh202_annual_alert at .*? line: \d+\. (?=SIHAI290 LOCAL annual country=)|'
+                    r'effect, common/scripted_effects/stellarai_market_strategy_effects\.txt:\d+ @ scripted effect stellarai_ship_resource_market_purchase at .*? line: \d+\. (?=SIHAI290 DEFER topup country=)|'
                     r'effect, file: events/sihai_covert78\.txt line: \d+\. (?=SIHAI283 REPEAT )|'
                     r'effect, file: events/!nemesis_operations_diplo_events\.txt line: \d+\. (?=SIHAI282 REPORT )|'
                     r'effect, file: events/first_contact_dlc_events\.txt line: \d+\. (?=SIHAI282 PROGRESS fircon\.26(?:25|30) )|'
@@ -728,6 +731,10 @@ def report_outcomes130(records, last):
         print('初筛通过的不同显示名',len(names),'单一显示名最多通过',max(names.values()))
     if groups('SIHAI145 HEARING '):
         print('年度动员初筛未通过的首个原因',groups('SIHAI145 HEARING '))
+    if groups('SIHAI290 LOCAL '):
+        print('仅近境舰队足以解释的警报，按触发入口统计',groups('SIHAI290 LOCAL '))
+    if groups('SIHAI290 DEFER '):
+        print('暂缓军情追加采购提议，未据此推算节省金额',groups('SIHAI290 DEFER '))
     if groups('SIHAI289 READ '):
         print('远处交战使军力劣势附加权重失效，按预算读取次数统计',groups('SIHAI289 READ '))
     if groups('SIHAI285 CHECK '):
@@ -843,7 +850,7 @@ def last_campaign(game, version, edition=None):
         if MASTER.match(message) or message.startswith(('SIHAI117 ', 'SIHAI118 ', 'SIHAI119 ','SIHAI120 ','SIHAI121 ','SIHAI122 ', 'SIHAI158 ', 'SIHAI85 COVERT candidate ', 'SIHAI92 CREATE ',
                                'SIHAI123 ', 'SIHAI124 ', 'SIHAI128 ', 'SIHAI129 ', 'SIHAI ACCOUNT ', 'SIHAI CONTAINMENT ', 'SIHAI101 VERIFY ', 'SIHAI79 PARTNER ', 'SIHAI78 COVERT nominated')):
             intent_records.append((date,message))
-        elif message.startswith(EVIDENCE_PREFIXES+('SIHAI289 READ ', 'SIHAI282 CHECK ', 'SIHAI282 OPEN ', 'SIHAI282 FUND ', 'SIHAI282 SWITCH ', 'SIHAI282 PROGRESS ', 'SIHAI282 REPORT ', 'SIHAI268 READ ', 'SIHAI257 OPEN ', 'SIHAI257 READ ', 'SIHAI146 ', 'SIHAI145 ', 'SIHAI144 ', 'SIHAI130 ', 'SIHAI BORDER130 ', 'SIHAI89 MUSTER ', 'SIHAI98 MUSTER ',
+        elif message.startswith(EVIDENCE_PREFIXES+('SIHAI290 LOCAL ', 'SIHAI290 DEFER ', 'SIHAI289 READ ', 'SIHAI282 CHECK ', 'SIHAI282 OPEN ', 'SIHAI282 FUND ', 'SIHAI282 SWITCH ', 'SIHAI282 PROGRESS ', 'SIHAI282 REPORT ', 'SIHAI268 READ ', 'SIHAI257 OPEN ', 'SIHAI257 READ ', 'SIHAI146 ', 'SIHAI145 ', 'SIHAI144 ', 'SIHAI130 ', 'SIHAI BORDER130 ', 'SIHAI89 MUSTER ', 'SIHAI98 MUSTER ',
                                  'SIHAI MUSTER ', 'SIHAI PRIORITY ', 'SIHAI FRONT entered ', 'SIHAI ROUTE human ',
                                  'SIHAI MINERALS human ', 'SIHAI SUPPLY human ', 'SIHAI APPEAL explanation ',
                                  'SIHAI DISPATCH player ', 'SIHAI AID player ')):

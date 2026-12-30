@@ -10,7 +10,7 @@ import sys
 
 sys.path.insert(0,str(Path(__file__).resolve().parent))
 from evidence_navy286 import match, report, MOTIVE, END
-from observe_naval286 import instrument, ledger, TAG, GATE, CLEAR, SNAPSHOT
+from observe_naval286 import instrument, ledger, TAG, GATE, CLEAR, SNAPSHOT, OLD_BID, LIVE_BID, DEFER_LINE
 from prepare_dpe46 import block, compact, need
 from prepare_market133 import MATERIALS, NAVAL, SHIP_BUY, order_mixed_navy, reserve_targets, RESERVE_CORE
 from review_decisions import read_campaign, date
@@ -19,6 +19,12 @@ from review_decisions import read_campaign, date
 def check_source(mod):
     src = (mod/NAVAL).read_text(encoding='utf-8-sig')
     s = compact(src)
+    route = (mod/'common/scripted_triggers/sihai_mask80_route.txt').read_text(encoding='utf-8-sig')
+    bid = LIVE_BID if 'sh290_defer = {' in route else OLD_BID
+    if bid==LIVE_BID:
+        need(src.count(LIVE_BID+DEFER_LINE)==src.count('SIHAI290 DEFER ')==1 and
+             'sh128_pair=yesOR={prev={relative_power={who=prevcategory=fleetvalue=equivalent}}sh289_tied=no}' in
+             compact(block(route,'^sh290_defer')), 'Top-up marker missing its paired gate')
     # Attribution needs the guard in the actual installed file, not the
     # current template or just the name printed next to a payment.
     need(s.startswith(SHIP_BUY+'={') and
@@ -26,9 +32,8 @@ def check_source(mod):
          'stellarai_long_war_refit=yes}}' in s and
          'check_variable={which=stellarai_market_strategic_donevalue=0}' in s and
          s.count('set_variable={which=sh142_bidvalue=7}') == 1 and
-         'else_if={limit={sh128_ship_bias=yes}set_variable={which=sh142_bidvalue=7}}' in s,
+         compact(bid) in s,
          'Unexpected issuer or unguarded intelligence bid')
-    route = (mod/'common/scripted_triggers/sihai_mask80_route.txt').read_text(encoding='utf-8-sig')
     need('sh_intel123_rearm=yes' in compact(block(route,'^sh128_ship_bias')) and
          'any_neighbor_country={sh128_pair=yes}' in compact(block(route,'^sh_intel123_rearm')) and
          'sh_trend_fresh={PEER=prevINTEL=relative_fleet}'
@@ -57,13 +62,17 @@ def compare(src,before,mod):
     # purchase code must be identical, including the unmodified default arm.
     if src.count('script = stellarai/market_ship_resource')==5 and before.count('script = stellarai/market_ship_resource')==3:
         before = order_mixed_navy(before,reserve_targets((mod/RESERVE_CORE).read_text(encoding='utf-8-sig')))
+    if LIVE_BID in src and OLD_BID in before:
+        before=before.replace(OLD_BID,LIVE_BID+(DEFER_LINE if TAG in before else ''))
     if 'SIHAI287 BUFFER ' in before:
         expected = before
     else:
         render = ledger if TAG in before else instrument
         expected = render(before,mod)
     need(expected==src, 'Existing naval call or instrumentation changed')
-    delta = src[len(before.partition(SNAPSHOT)[0])+len(SNAPSHOT):]
+    need(src.count(SNAPSHOT)==1 and src.count(DEFER_LINE)==int(LIVE_BID in src),
+         'Review snapshot or extra diagnostic')
+    delta = src.partition(SNAPSHOT)[2]
     entry = delta[:delta.index('   if = {\n    limit = { check_variable = { which = sh142_bid value = 8 } }')]
     tail = src.split(CLEAR)[0].splitlines()[-1]
     audit = [line for line in src.splitlines() if 'SIHAI287 ' in line]
@@ -72,7 +81,7 @@ def compare(src,before,mod):
     for good in MATERIALS:
         paid = src.index('SIHAI142 NAVY paid '+good)
         need('SIHAI287 STOCK '+good+' ' in src[paid:].splitlines()[1], 'Misplaced stock observation')
-    for statement in (entry,tail,*audit):
+    for statement in (entry,tail,DEFER_LINE,*audit):
         need(not re.search(r'\b(?:set|change|clear|remove|add|export|buy|random)_\w+\s*=|inline_script|country_event',statement),
              'Side effect inside observer')
     need(src.count(TAG)==6 and 'count_neighbor_country={count=1limit={sh128_pair=yes}}' in compact(entry)
@@ -82,7 +91,7 @@ def compare(src,before,mod):
 
 
 def validate(rows,log,src):
-    labels = re.compile(r'SIHAI(?:142 NAVY (?:reason intel|paid (?:alloys|food|minerals))'
+    labels = re.compile(r'SIHAI(?:290 DEFER topup|142 NAVY (?:reason intel|paid (?:alloys|food|minerals))'
                         r'|287 (?:STOCK (?:alloys|food|minerals)|BUFFER)'
                         r'|286 NAVAL (?:parity|behind|multiple|alternative|inconsistent|end)) ')
     sites = {}

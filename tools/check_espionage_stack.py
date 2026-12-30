@@ -601,8 +601,14 @@ def check_direct_pauses(source):
         raise ValueError('Review shared eligibility, mandate priority and target-specific exclusions')
     if rules.get('sh114_can_probe') != (
             'sh114_context = yes sh_probe28_station = yes is_running_espionage_operation = no '
-            'is_spynetwork_level >= 10 has_available_spy_power >= 10 owner = { sh_deficit = no sh_mode30_alarm = no }'):
-        raise ValueError('A prospective posting must not qualify for an operation boost')
+            'is_spynetwork_level >= 10 has_available_spy_power >= 10 owner = { sh_deficit = no sh_mode30_alarm = no '
+            'has_resource = { type = influence amount >= 20 } has_resource = { type = energy amount >= 400 } '
+            'has_monthly_income = { resource = energy value >= 4 } '
+            'check_variable_arithmetic = { which = value:sh_stock46|GOOD|influence| '
+            'value >= value:sh_operation_units|MODIFIER|operations_cost_mult|UNITS|20| } '
+            'check_variable_arithmetic = { which = value:sh_net46|GOOD|energy| '
+            'value >= value:sh_operation_units|MODIFIER|operations_upkeep_mult|UNITS|4| } }'):
+        raise ValueError('Review posting, power, gather cost or upkeep before an operation boost')
     guards = []
     for name, question, intel in (('sh114_security', 'fleet', 'relative_fleet'),
                                   ('sh114_market', 'treaties', 'diplomatic_pacts')):

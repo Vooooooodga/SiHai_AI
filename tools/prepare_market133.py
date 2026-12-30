@@ -535,6 +535,57 @@ def reserve_receipt(good):
 RESERVE_PROBE = ' # SIHAI142 before naval material purchase\n'
 
 
+def optional_topup(root, core):
+    """Defer at most the last ordinary lot. All required materials must
+    already cover mobilization and be within one batch of Stellar's target.
+    No order, extra purchase, cooldown, or alternate budget is created here.
+    """
+    settings = masked(read(root, 'common/scripted_variables/stellarai_vars_market.txt'))
+    def value(k):
+        found = re.findall(r'(?m)^\s*@stellarai_market_'+k+r'\s*=\s*(\S+)',settings)
+        need(len(found)==1 and found[0].isdigit() and int(found[0])>0,'Review fleet sizing '+k)
+        return int(found[0])
+    targets = reserve_targets(core)
+    mult = value('food_mineral_buffer_mult')
+    need(value('medium_navy_capacity')<value('large_navy_capacity') and mult==2,
+         'Review market capacity tiers')
+    bands=[]
+    for size in ('small','medium','large'):
+        cap = []
+        if size!='small':
+            cap.append('max_naval_capacity >= @stellarai_market_'+size+'_navy_capacity')
+        if size!='large':
+            next_size = 'medium' if size=='small' else 'large'
+            cap.append('max_naval_capacity < @stellarai_market_'+next_size+'_navy_capacity')
+        target, lot = value(size+'_buffer'),value(size+'_batch')
+        need(target>lot and lot in (25,50,100,250,500), 'Review fleet batch size')
+        for kind,good,scale in (('alloy','alloys',1),('food','food',mult),('mineral','minerals',mult)):
+            threshold = max(targets[kind], target*scale-lot)
+            cap.append('OR = { stellarai_'+kind+'_navy = no has_resource = { type = '+good+
+                       ' amount >= '+str(threshold)+' } }')
+        bands.append('        AND = {\n            '+'\n            '.join(cap)+'\n        }')
+    return '''# Call only after sh128_ship_bias, which already requires a qualifying
+# neighbour. Retain the bid if even one assessed peer is at parity or
+# cannot be confirmed engaged away. Unknown deployments never count.
+sh290_defer = {
+    is_difficulty > 3
+    OR = { stellarai_alloy_navy = yes stellarai_food_navy = yes stellarai_mineral_navy = yes }
+    OR = {
+'''+'\n'.join(bands)+'''
+    }
+    NOT = {
+        any_neighbor_country = {
+            sh128_pair = yes
+            OR = {
+                prev = { relative_power = { who = prev category = fleet value = equivalent } }
+                sh289_tied = no
+            }
+        }
+    }
+}
+'''
+
+
 def ship_market(root, core):
     """Let an active fleet commitment use Stellar's own last purchase slot.
 
@@ -564,7 +615,7 @@ def ship_market(root, core):
         ('truce', 'sh149_after_truce = yes'),
         ('secret', 'sh_mask80_stellar = yes'),
         ('alarm', 'sh128_alarm = yes'),
-        ('intel', 'sh128_ship_bias = yes'),
+        ('intel', 'sh128_ship_bias = yes sh290_defer = no'),
         ('preflight', PREFLIGHT),
         ('recovery', RECOVERY),
         ('reserve', reserve_lot(targets)),
@@ -720,6 +771,8 @@ def verify(base, root):
     naval = read(base, NAVAL)
     core = read(base, RESERVE_CORE)
     need(naval == ship_market(root, core), '舰船材料采购被覆盖')
+    route = read(base,'common/scripted_triggers/sihai_mask80_route.txt')
+    need(route.count(optional_topup(root,core))==1, '军情采购与舰容目标不符')
     gates = compact(naval)
     naval_bids = ''.join('check_variable={which=sh142_bidvalue='+str(i)+'}' for i in range(2,9))
     need(gates.count('AND={OR={'+naval_bids+'}sh150_muster_yard=yes}') == 1

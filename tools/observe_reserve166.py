@@ -507,6 +507,36 @@ def _danger_vetoes(warning):
     yield _fail('view_reasons', 'from = { prev = { NOT = { '+reasons+' } } }')
 
 
+def trace_local_alert(source, warning):
+    """A matched alert only counts if none of the older danger paths suffices."""
+    from check_stellar79 import one
+    definition = one(masked(warning), 'sh166_pressure')
+    observer, = _terms('trigger = { '+definition.replace('$DAYS$', '0')+' }')
+    terms = _terms(observer)
+    need(observer.startswith('prev = {') and terms[-2].startswith('OR = {')
+         and terms[-1].startswith('relative_power = {'), 'Review local pressure scopes')
+    paths = _terms(terms[-2])
+    if len(paths)==3 and 'any_controlled_fleet' not in observer:
+        return source
+    old, local = paths[:-1], paths[-1]
+    need(len(old)==3 and all(k in p for k,p in zip(
+        ('sh_repeated_claim@prev', 'sh_hurt28_invaded@prev', 'has_rival = prev'),old))
+        and 'any_controlled_fleet' in local and 'prevprev.trigger:fleet_power' in local,
+        'Review independent military alarm paths')
+    # Same scopes and same day as the live check. A prior trend or
+    # a rival may explain the same alert even with a ship at the border.
+    test = ('sh166_danger = { DAYS = 0 } NOR = { sh166_fleet = { DAYS = 0 } '
+            'sh200_contest = { DAYS = 0 } prev = { OR = { '+' '.join(old)+' } } }')
+    for peer,route in (('From','report'),('This','annual')):
+        marker = r'log = "SIHAI166 ALERT country=\\[Root.GetName] target=\\['+peer+'.GetName]"'
+        need(source.count(marker)==1, 'Review alert assignment '+route)
+        condition = 'from = { '+test+' }' if peer=='From' else test
+        label = marker.replace('SIHAI166 ALERT', 'SIHAI290 LOCAL '+route)
+        pad = ' ' * (12 if peer=='From' else 4)
+        source = source.replace(marker, 'if = { limit = { '+condition+' } '+label+' }\n'+pad+marker)
+    return source
+
+
 def trace_watch_followup(mod, gates, priority, yard):
     """One diagnostic snapshot. Keep the original peer, never a network pointer."""
     from prepare_inquiry95 import watch_network_terms
@@ -515,6 +545,7 @@ def trace_watch_followup(mod, gates, priority, yard):
     if 'sh166_report = {' in source:
         if 'sihaiwater.16605' in source:
             warning = read(mod, 'common/scripted_triggers/sihai_warning166.txt')
+            source = trace_local_alert(source, warning)
             source = _blocked(source, 'REVIEW insufficient', _danger_vetoes(warning), directed=True)
         source = _blocked(source, 'REVIEW blocked', gates, directed=True)
         if yard:
