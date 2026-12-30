@@ -164,6 +164,10 @@ def independent_terms():
             owner = {
                 set_timed_country_flag = { flag = sh130_review@root.spynetwork.target days = 4 }
                 if = {
+                    limit = { root = { has_espionage_operation_flag = sh280_passive } }
+                    set_timed_country_flag = { flag = sh280_passive@root.spynetwork.target days = 4 }
+                }
+                if = {
                     limit = { root.spynetwork.target = { sh_player28 = yes } }
                     set_timed_country_flag = { flag = sh130_review_human@root.spynetwork.target days = 4 }
                 }
@@ -324,6 +328,7 @@ def prepare(game,entries,order):
             remove_espionage_operation_flag = sh211_owner@root.owner
             remove_espionage_operation_flag = sh211_terms@root.spynetwork.target
             remove_espionage_operation_flag = sh211_human
+            remove_espionage_operation_flag = sh280_passive
         }
         if = {
             limit = { has_espionage_operation_flag = sh188_valid }

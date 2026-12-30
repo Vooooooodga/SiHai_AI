@@ -423,29 +423,84 @@ def _dispatch(data, issues):
             yield f'{_date(day)} {label}{proof}，{result}'
 
 
-def _probe_snapshot(rows, stamp, stage):
-    # RC26 emits the operation kind, two views and the probe callback in
-    # sequence. Require the whole block, including the exact ordered pair.
+def _gather_view(rows, stamp, stage, names, after=None):
+    """Two adjacent views emitted by ONE callback. Only WATCH can intervene."""
     day, i = stamp
-    if i < 3 or any(d != day for d, _ in rows[i-3:i]):
-        return ''
-    target = rows[i][1].split(' ', 3)[3]
-    # A WATCH hit adds exactly one message between OP and the two views.
-    # Do not search past a different country, an extra callback or a day change.
-    op = i-3
-    if stage == 'created' and rows[op][1] == 'SIHAI166 PROBE country='+target.replace(' / ', ' target=', 1):
-        op -= 1
-    if op < 0 or rows[op] != (day, f'SIHAI122 OP {stage}_probe {target}'):
-        return ''
+    if not 0 <= i < len(rows) or rows[i] != (day, f'SIHAI122 OP {stage}_probe {names}'):
+        return None
+    j = i+1
+    if (stage == 'created' and j < len(rows) and
+            rows[j] == (day, 'SIHAI166 PROBE country='+names.replace(' / ', ' target=', 1))):
+        j += 1
     values = []
-    for offset, field in ((2, 'relative_fleet'), (1, 'diplomatic_pacts')):
-        labels = {f'SIHAI122 VIEW {stage}_{field}_{key} {target}': label
-                  for key, label in (('fresh', '有效'), ('unknown', '无有效记录'))}
-        value = labels.get(rows[i-offset][1])
-        if not value:
-            return ''
-        values.append(value)
-    return f'（军力{values[0]}、协定{values[1]}）'
+    for field in ('relative_fleet', 'diplomatic_pacts'):
+        prefix = f'SIHAI122 VIEW {stage}_{field}_'
+        if j >= len(rows) or rows[j] not in ((day, prefix+'fresh '+names), (day, prefix+'unknown '+names)):
+            return None
+        values.append(rows[j][1] == prefix+'fresh '+names)
+        j += 1
+    if after is not None and j != after:
+        return None
+    if j < len(rows) and rows[j][0] == day and rows[j][1].startswith(f'SIHAI122 VIEW {stage}_'):
+        return None
+    return tuple(values)
+
+
+def _probe_snapshot(rows, stamp, stage):
+    day, i = stamp
+    names = rows[i][1].split(' ', 3)[3]
+    op = i-3
+    if stage == 'created' and op >= 0 and rows[op][1].startswith('SIHAI166 PROBE '):
+        op -= 1
+    view = _gather_view(rows, (day, op), stage, names, after=i)
+    if not view:
+        return ''
+    fleet, terms = ('有效' if v else '无有效记录' for v in view)
+    return f'（军力{fleet}、协定{terms}）'
+
+
+def _gather_changes(rows, groups):
+    # The engine can finish and restart on the same date. Keep log order.
+    # Do not count chapters or infer a gain from an eligible investigation.
+    changes, issues = Counter(), Counter()
+    for pair, data in groups.items():
+        events = [(stamp,p) for stamp,p in data['SIHAI122 OP']
+                  if p in ('created_probe','finished_probe','cancelled_probe')]
+        names = ' / '.join(pair)
+        for start,end,phase in _lifetimes(events, {'created_probe'}, {'finished_probe','cancelled_probe'}, issues):
+            if not end or phase == 'cancelled_probe':
+                changes['unclosed' if not end else 'cancelled'] += 1
+                continue
+            before = _gather_view(rows, start, 'created', names)
+            after = _gather_view(rows, end, 'finished', names)
+            if before is None or after is None:
+                issues['缺少成对快照'] += 1
+                continue
+            changes['paired'] += 1
+            changes['already'] += all(before)
+            changes['any'] += any(not x and y for x,y in zip(before,after))
+            for key,x,y in zip(('fleet','terms'),before,after):
+                changes[key+'_gap'] += not x
+                changes[key+'_gain'] += not x and y
+                changes[key+'_loss'] += x and not y
+    return changes,issues
+
+
+def _gather_summary(rows, groups):
+    c, issues = _gather_changes(rows, groups)
+    if c['paired']:
+        def ratio(key):
+            count = c[key+'_gap']
+            return f"{c[key+'_gain']}/{count}" if count else '无待补记录'
+        yield (f"收集情报按同向国名和先后顺序配对，{c['paired']} 次结案可比较。"
+               f"创建时两项均有效 {c['already']} 次，结案时至少一项由缺报转为有效 {c['any']} 次。"
+               f"军力补齐 {ratio('fleet')}，协定补齐 {ratio('terms')}，"
+               f"分母各为创建时该项缺报的次数。原有效报告失效分别为 {c['fleet_loss']}、{c['terms_loss']} 次。"
+               "只比较两端可见性，其他来源也可能带来新情报。")
+    if issues or c['cancelled'] or c['unclosed']:
+        other = '，'.join(f'{k} {v}' for k,v in issues.items())
+        yield (f"收集情报未计入比较的记录有取消 {c['cancelled']} 次、未见结案 {c['unclosed']} 次"
+               + ('，'+other if other else '')+'。')
 
 
 _PROBE_REASONS = {
@@ -881,7 +936,15 @@ def _independent_terms(data, last, issues):
             issues['独立协定调查时限或归属不明'] += 1
             yield text+' 已排复查，未归因'
             continue
-        yield text+' 已排复查'+_review(reviews,end,1,last,issues,treaties=True)
+        line = text+' 已排复查'+_review(reviews,end,1,last,issues,treaties=True)
+        # The effect checks the specific debt immediately before consumption.
+        # A fresh report alone does not prove that there was anything to clear.
+        due = end[0]+1
+        receipts = [i for (d,i),p in reviews if d==due and p in REVIEWS]
+        cleared = [i for (d,i),p in data['SIHAI280 DEBT'] if d==due and p=='cleared']
+        if len(receipts)==len(cleared)==1 and receipts[0]==cleared[0]+1 and ((due,receipts[0]),'current') in reviews:
+            line += '，解除对该国上次协定调查未匹配的记录'
+        yield line
 
 
 def _inquiries(data, last, issues, rows, followups):
@@ -1012,7 +1075,7 @@ def report(rows, bid_days=None) -> list[str]:
               'power':'等级够但可用谍报能力不足 10','changed':'复核时条件已变化'}
     tags = {'SIHAI122 OP', 'SIHAI268 READ', 'SIHAI257 READ', 'SIHAI257 OPEN', 'SIHAI117 BID', 'SIHAI117 REVIEW', 'SIHAI117 RESULT', 'SIHAI92 CREATE', 'SIHAI92 GAP', 'SIHAI120 PROBE',
             'SIHAI158 POST','SIHAI158 POSTCHECK','SIHAI158 NETWORK','SIHAI218 VERIFY',
-            'SIHAI130 TERMS', 'SIHAI103 START', 'SIHAI103 TERMS', 'SIHAI211 BID', 'SIHAI211 TERMS', 'SIHAI211 EXCLUDE',
+            'SIHAI130 TERMS', 'SIHAI103 START', 'SIHAI103 TERMS', 'SIHAI211 BID', 'SIHAI211 TERMS', 'SIHAI211 EXCLUDE', 'SIHAI280 DEBT',
             'SIHAI146 ASSET', 'SIHAI146 TRY', 'SIHAI146 VERIFIED', 'SIHAI146 END'}
     for i,(day,msg) in enumerate(rows):
         if i and day < rows[i-1][0]:
@@ -1021,7 +1084,8 @@ def report(rows, bid_days=None) -> list[str]:
         if len(parts) < 3:
             continue
         key,phase = ' '.join(parts[:2]),parts[2]
-        if key == 'SIHAI122 OP' and (not phase.startswith('created_') or phase=='created_unresolved'):
+        if key == 'SIHAI122 OP' and phase not in ('finished_probe','cancelled_probe') and (
+                not phase.startswith('created_') or phase=='created_unresolved'):
             continue
         if key == 'SIHAI128 BLOCK':
             blocked[phase] += 1
@@ -1081,6 +1145,7 @@ def report(rows, bid_days=None) -> list[str]:
             detail.append(f'无配对明细 {unavailable-sum(gaps.values())}')
         output.append(f"谍报筛选中无己方网络 {blocked['no_network']} 次，有网络但未就绪 {unavailable} 次。"
                       + ('，'.join(detail)+'。' if detail else '')+'按检查次数统计，同一次只记首个不满足的条件。')
+    output.extend(_gather_summary(rows, groups))
     for pair,data in groups.items():
         title = ' → '.join(pair)+'　'
         bids = _bids(pair,data,created,last,issues,days)

@@ -888,12 +888,11 @@ def check_receipts(adapter, creation=False, *, operation_root=None):
         expect(create,
                'has_espionage_type = operation_gather_information NOR = { '
                'has_espionage_operation_flag = sh92_checked has_espionage_operation_flag = sh86_matched '
-               'has_espionage_operation_flag = sh79_observed } spynetwork = { sh114_context = yes } '
-               'owner = { sh_observer28_pair = { PEER = root.spynetwork.target } NOR = { '
-               'has_country_flag = sh130_pause_treaties@root.spynetwork.target '
-               'sh_trend_fresh = { PEER = root.spynetwork.target INTEL = diplomatic_pacts } } } } '
+               'has_espionage_operation_flag = sh79_observed } '
+               'owner = { sh280_paid_terms = { PEER = root.spynetwork.target } } } '
                'set_espionage_operation_flag = sh211_owner@root.owner '
                'set_espionage_operation_flag = sh211_terms@root.spynetwork.target',
+               'limit = { spynetwork = { sh114_context = no } } set_espionage_operation_flag = sh280_passive',
                'set_espionage_operation_flag = sh211_human',
                'has_espionage_operation_flag = sh146_independent '
                'has_espionage_operation_flag = sh211_terms@root.spynetwork.target } '
@@ -907,6 +906,8 @@ def check_receipts(adapter, creation=False, *, operation_root=None):
                'else = { has_espionage_operation_flag = sh188_valid OR = { AND = { '
                'has_espionage_operation_flag = sh146_human root.spynetwork.target = { sh_player28 = yes } }',
                'has_espionage_operation_flag = sh146_used has_espionage_operation_flag = sh146_topic_terms',
+               'limit = { root = { has_espionage_operation_flag = sh280_passive } } '
+               'set_timed_country_flag = { flag = sh280_passive@root.spynetwork.target days = 4 }',
                'country_event = { id = sihaioperation92.5 days = 1 scopes = { from = root.spynetwork.target } }')
         if (create.index('set_espionage_operation_flag = sh211_terms@') > create.index('num_espionage_assets > 0')
                 or independent.count('id = sihaioperation92.5 ') != 1 or 'sh146_report = yes' in cancel):
@@ -1027,6 +1028,10 @@ def check_receipts(adapter, creation=False, *, operation_root=None):
             ('fleet','relative_fleet','sh130_fleet','sh130_fleet_human','sh130_review_fleet','sihaioperation92.6'),
         ):
             review = event('sihai_operation92.txt',event_id,operation_root or adapter)
+            if question == 'treaties':
+                expect(review, 'has_country_flag = sh280_passive@from has_country_flag = sh130_pause_treaties@from',
+                       'remove_country_flag = sh280_passive@from',
+                       'remove_country_flag = sh130_miss_treaties@from')
             flag = stamp+'@root.spynetwork.target'
             pause = 'sh130_pause_'+question
             expect(annual,'flag = sh130_need_'+question+'@prev.target days = 250')

@@ -262,6 +262,23 @@ sh78_probe = {
         }
     }
 }
+# Observer country at creation of an already paid independent gather.
+# A war or a remote contact can preclude NEW spending, not reading reports.
+# Keep the operation and both next-day questions exclusive to this pair.
+sh280_paid_terms = {
+    sh_028_active = yes
+    sh_observer28_pair = { PEER = $PEER$ }
+    NOR = {
+        has_country_flag = sh78_window
+        has_country_flag = sh79_partner
+        has_country_flag = sh_cancel@$PEER$
+        has_country_flag = sh188_reserved@$PEER$
+        has_country_flag = sh130_review@$PEER$
+        has_country_flag = sh130_review_fleet@$PEER$
+        has_country_flag = sh130_pause_treaties@$PEER$
+        sh_trend_fresh = { PEER = $PEER$ INTEL = diplomatic_pacts }
+    }
+}
 # Observer country. A change of controller invalidates a delayed review.
 sh130_same = {
     sh_observer28_pair = { PEER = $PEER$ }

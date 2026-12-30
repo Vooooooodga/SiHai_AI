@@ -114,7 +114,6 @@ sh_approach = {
                         AND = { sh_middle = yes has_research_agreement = prev }
                         AND = { sh_late = yes has_defensive_pact = prev }
                         opinion = { who = prev value > 50 }
-                        has_country_flag = sh_two_prompt@prev
                         AND = {
                             is_difficulty > 1
                             OR = { has_country_flag = sh_followed@prev has_country_flag = sh_corrected@prev }
@@ -122,6 +121,9 @@ sh_approach = {
                     }
                 }
             }
+            # Keep repeat correspondence separate from the first reply or
+            # a pact. Mirror the second step of the respondent's .4 draw.
+            modifier = { factor = 1.25 root = { is_difficulty > 3 has_country_flag = sh_two_prompt@prev } }
             modifier = { factor = 1.2 root = { has_country_flag = sh_tip_valid has_country_flag = sh_pick@prev } }
             modifier = { factor = 1.4 root = { has_country_flag = sh_tip_valid has_country_flag = sh_pick@prev has_country_flag = sh_tip45_prefer } }
             modifier = { factor = 1.25 root = { sh_role44_stake = { PEER = prev } } }
@@ -130,13 +132,13 @@ sh_approach = {
                 factor = 0.5
                 root = {
                     OR = {
-                        has_country_flag = sh_two_late@prev
                         sh_bond28_wary = { PEER = prev }
                         AND = { is_difficulty > 1 has_country_flag = sh_late_peer@prev }
                         has_country_flag = sh_raid32_harm@prev
                     }
                 }
             }
+            modifier = { factor = 0.8 root = { is_difficulty > 3 has_country_flag = sh_two_late@prev } }
             # If I concealed supply or failed to send a correction, I am less
             # inclined to rely on this contact when my own situation reverses.
             modifier = {

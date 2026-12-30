@@ -1,19 +1,17 @@
-"""Check the two reported criminal branch-office queue cases on an isolated local build.
+"""Validate two criminal branch-office pairs on a local build.
 
-Only the abort conditions ship in the generator. --watch control omits them.
---watch trial adds the same observations plus the two abort conditions.
-Both are local one-file overlays for isolated matches, not redistributable mods.
+--watch trial and --watch control are aliases for the same read-only callbacks.
+Only isolated local tests receive this one-file overlay.
 """
 from argparse import ArgumentParser
-from itertools import product
 from pathlib import Path
 import re
 import sys
 
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]/'tools'))
 from prepare_dpe46 import block, compact, masked, need, read
-from prepare_owners80 import PREFIX, spans
-from prepare_branch268 import ABORT, FILE, PAIRS, RULES, TARGETS, verify, prepare
+from prepare_owners80 import spans
+from prepare_branch268 import FILE, PAIRS, RULES, TARGETS, verify
 
 PHASES = ('queued', 'unqueued', 'built')
 
@@ -26,13 +24,8 @@ def fields_of(building):
 def check(game,mod):
     current=read(mod,FILE)
     rules=read(mod,RULES)
-    if ABORT in current:
-        verify(game,current.replace(ABORT,''),rules,current)
-        return current
-    # Replay an archived collection with the identical guard generator.
-    entries={PREFIX+FILE:current.encode(),PREFIX+RULES:rules.encode()}
-    prepare(game,entries)
-    return entries[PREFIX+FILE].decode()
+    verify(game,current,rules)
+    return current
 
 
 def marker(name, phase):
@@ -107,16 +100,13 @@ def main():
     p.add_argument('collection',type=Path)
     p.add_argument('--out',type=Path,help='New local test directory only')
     p.add_argument('--watch',choices=('control','trial'),
-                   help='Record SIHAI257 on both building pairs. Only trial includes abort gates.')
+                   help='Record SIHAI257 on both building pairs. Both options are read-only.')
     p.add_argument('--log',type=Path,help='Show actual callbacks in an isolated game.log')
     args=p.parse_args()
     src=check(args.game,args.collection)
-    control=observe(src.replace(ABORT,''))
-    trial=observe(src)
-    need(trial.replace(ABORT,'')==control and ABORT not in control,
-         'Control and trial have different observations')
+    observed=observe(src)
     for name in (*TARGETS,*PAIRS.values()):
-        definition=block(control,name)
+        definition=block(observed,name)
         for phase in PHASES:
             hook=block(definition,'on_'+phase)
             keys=set(re.findall(r'(\w+)\s*=',masked(hook)))
@@ -124,37 +114,16 @@ def main():
                         'branch_office_owner','is_criminal_syndicate','has_commercial_pact','log'}
                  and hook.count('SIHAI257 BRANCH '+name+' '+phase+' ')==4,
                  'Branch observation must be read-only')
-    # Exercise the actual parsed gate. Conditions use the local building
-    # and planet context only, no opinions or assumptions about other deals.
-    import tempfile
-    from check_engine_scopes import statements,named
-    with tempfile.TemporaryDirectory() as d:
-        gates={block(block(trial,n),'abort_construction_trigger') for n in TARGETS}
-        need(gates=={ABORT.rstrip()},'Different cancellation predicates')
-        (Path(d)/'test.txt').write_text(gates.pop(),encoding='utf-8')
-        (key,body,_),=list(statements(Path(d)))
-    need(key=='abort_construction_trigger','Missing queue guard')
-    for flags in product((False,True),repeat=5):
-        host,office,firm,criminal,commercial=flags
-        exists={'owner':host,'branch_office_owner':firm}
-        def test(k,v):
-            if k=='exists':return exists[v]
-            if k=='has_branch_office' and v=='yes':return office
-            need(k=='branch_office_owner?' and named(v,'is_criminal_syndicate')=='yes'
-                 and named(v,'has_commercial_pact')=='prev.owner' and len(v)==2,'Unexpected condition')
-            return not firm or (criminal and commercial)
-        need(all(test(k,v) for k,v,_ in body)==all(flags),'Unexpected queue cancellation')
     if args.watch:
-        src = control if args.watch=='control' else trial
+        src=observed
     if args.out:
         args.out.mkdir(exist_ok=False)
         f=args.out/FILE
         f.parent.mkdir(parents=True)
         with f.open('x',encoding='utf-8') as stream:
             stream.write(src)
-        print('Wrote isolated '+(args.watch or 'unobserved trial')+' overlay.')
-    print('2 predicates, 2 illegal buildings, 2 reverse conversions, 32 modeled inputs. '
-          'No engine loading or queue test.')
+        print('Wrote isolated '+('read-only observation' if args.watch else 'unmodified')+' overlay.')
+    print('4 branch buildings, 12 read-only callbacks checked. No in-game queue test.')
     if args.log:
         from review_decisions import read_campaign
         _,rows,_=read_campaign(args.log,require_new_trial=True)
@@ -163,7 +132,7 @@ def main():
             print('分部经营国 / 东道国 / 殖民地。离队回调不能证明施工中止或退款。')
             print(*lines,sep='\n')
         else:
-            print('未见分部回调，无法判定是否有施工或中止。')
+            print('未见分部回调，无法判定施工状态。')
 
 
 if __name__=='__main__':

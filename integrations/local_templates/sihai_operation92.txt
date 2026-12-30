@@ -289,17 +289,15 @@ espionage_operation_event = {
                         has_espionage_operation_flag = sh86_matched
                         has_espionage_operation_flag = sh79_observed
                     }
-                    spynetwork = { sh114_context = yes }
-                    owner = {
-                        sh_observer28_pair = { PEER = root.spynetwork.target }
-                        NOR = {
-                            has_country_flag = sh130_pause_treaties@root.spynetwork.target
-                            sh_trend_fresh = { PEER = root.spynetwork.target INTEL = diplomatic_pacts }
-                        }
-                    }
+                    owner = { sh280_paid_terms = { PEER = root.spynetwork.target } }
                 }
                 set_espionage_operation_flag = sh211_owner@root.owner
                 set_espionage_operation_flag = sh211_terms@root.spynetwork.target
+                # Passive reports cannot impose a failed-dispatch cooldown.
+                if = {
+                    limit = { spynetwork = { sh114_context = no } }
+                    set_espionage_operation_flag = sh280_passive
+                }
                 if = {
                     limit = { root.spynetwork.target = { sh_player28 = yes } }
                     set_espionage_operation_flag = sh211_human
@@ -616,17 +614,31 @@ country_event = {
         }
         else_if = {
             limit = { sh_trend_fresh = { PEER = from INTEL = diplomatic_pacts } }
+            # Clear only the old request debt for the answered question.
+            # War planning still requires a live treaty report at vote time.
+            if = {
+                limit = { has_country_flag = sh130_miss_treaties@from }
+                log = "SIHAI280 DEBT cleared [Root.GetName] / [From.GetName]"
+            }
+            remove_country_flag = sh130_miss_treaties@from
             log = "SIHAI130 TERMS current [Root.GetName] / [From.GetName]"
         }
         else = {
             log = "SIHAI130 TERMS still_unknown [Root.GetName] / [From.GetName]"
             if = {
-                limit = { is_at_war = no NOT = { has_country_flag = sh130_pause_treaties@from } }
+                limit = {
+                    is_at_war = no
+                    NOR = {
+                        has_country_flag = sh280_passive@from
+                        has_country_flag = sh130_pause_treaties@from
+                    }
+                }
                 set_timed_country_flag = { flag = sh130_pause_treaties@from days = 540 }
                 log = "SIHAI130 TERMS deferred [Root.GetName] / [From.GetName]"
             }
         }
         remove_country_flag = sh130_review_human@from
+        remove_country_flag = sh280_passive@from
     }
 }
 
