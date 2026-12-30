@@ -20,7 +20,8 @@ def check(mod):
          'The one-ring check must follow station confirmation')
     discovery = named(survey['sh247_border'],'if')
     step = named(named(discovery,'from'),'every_neighbor_system')
-    need([k for k,_,_ in step]==['limit','set_timed_star_flag','root','log','sh247_classify'],
+    need([k for k,_,_ in step]==['limit','remove_star_flag','set_timed_star_flag','root','log','sh247_classify']
+         and named(step,'remove_star_flag')=='sh_chart28_mine@root',
          'Extra writes or work at a new border')
     for flag,key in ((named(step,'set_timed_star_flag'),'sh_chart28_mine@root'),
                      (named(named(step,'root'),'set_timed_country_flag'),'sh_chart28_lead')):
@@ -38,6 +39,12 @@ def check(mod):
                 return all(tested) if k=='AND' else not all(tested) if k=='NAND' else any(tested)==(k=='OR')
             if k in ('has_country_flag','has_star_flag'):
                 return v in env[k]
+            if k=='timed_flag_days_left':
+                flag,days=v
+                need(flag[1]=='sh_chart28_mine@root' and days[0]=='value','Unexpected border timer')
+                return operators[days.operator](env['remaining'],int(days[1]))
+            if k=='any_neighbor_system':
+                return any(holds(v,neighbor) for neighbor in env['neighbors'])
             if k in ('is_difficulty','ai_colonize_plans'):
                 return operators[row.operator](env[k],int(v))
             if k in ('has_resource','resource_income_compare','has_monthly_income'):
@@ -59,10 +66,21 @@ def check(mod):
         # sh234_charted and sh_chart28_open are inputs from the standard
         # survey check. Only new adjacency and missing receipt change here.
         env = dict(is_nomadic='no',is_difficulty=3,has_hyperlane_to='from',has_star_flag=set(),
-                   is_surveyed='yes',sh_chart28_open='yes',sh234_charted='yes')
+                   is_surveyed='yes',sh_chart28_open='yes',sh234_charted='yes',
+                   remaining=231,sh238_prospect='yes',neighbors=[station])
         env.update(changes)
         return holds(named(discovery,'limit'),env) and holds(named(step,'limit'),env)
+    station=dict(has_hyperlane_to='prev',is_owned_by='root',is_same_value='from')
     need(opens() and opens(has_star_flag={'sh_chart28_mine@other'}),'Missed already-surveyed neighbour')
+    stale = dict(has_star_flag={'sh_chart28_mine@root'},remaining=230)
+    need(opens(**stale),'First renewed adjacency after the old proposal lapsed was missed')
+    other=dict(station,is_same_value='elsewhere')
+    need(not opens(**stale,neighbors=[station,other]) and
+         opens(**stale,neighbors=[station,dict(other,has_hyperlane_to='none')]),
+         'Reconnection must use real lanes to the same country')
+    need(not opens(**stale,sh238_prospect='no') and
+         not opens(**dict(stale,has_star_flag={'sh_chart28_mine@root','sh232_target@root'})),
+         'A stale deposit alone or an active ticket received a new term')
     for case in (dict(has_hyperlane_to='elsewhere'),dict(is_difficulty=2),dict(is_nomadic='yes'),
                  dict(has_star_flag={'sh_chart28_mine@root'}),dict(is_surveyed='no'),
                  dict(sh_chart28_open='no'),dict(sh234_charted='no')):

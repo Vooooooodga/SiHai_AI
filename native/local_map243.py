@@ -116,6 +116,13 @@ sh243_place = {{
                 limit = {{
                     OR = {{
                         hostile_military_power = {{ who = root safety_buffer = yes value > 0 }}
+                        # Occupation changes the safety of an approach,
+                        # even if the border and visible fleets did not move.
+                        AND = {{
+                            is_owned_by = root
+                            exists = starbase
+                            starbase = {{ NOT = {{ is_controlled_by = root }} }}
+                        }}
                         AND = {{
                             exists = owner
                             NOT = {{ is_owned_by = root }}

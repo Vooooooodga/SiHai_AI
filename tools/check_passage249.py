@@ -15,6 +15,7 @@ from prepare_dpe46 import need
 
 OPS = {'=':operator.eq,'>':operator.gt,'<':operator.lt,'>=':operator.ge,'<=':operator.le}
 MARK, LEAD = 'sh_chart28_mine@root', 'sh_chart28_lead'
+DIRECT = 'sh252_direct@root'
 SITE = 'event_target:sh232_site@root'
 
 
@@ -85,6 +86,8 @@ def setup(mod):
             if k=='is_same_value':
                 if v=='root':
                     return here=='root'
+                if v=='from':
+                    return here==refs['from']
                 need(v=='from.solar_system','Unexpected survey from '+v)
                 return here==data[refs['from']]['solar_system']
             if k=='has_hyperlane_to':
@@ -96,7 +99,8 @@ def setup(mod):
                 return data[prev].get('known',True)
             if k=='any_owned_starbase':
                 need(here=='root','Wrong station owner')
-                return any(holds(v,s,here) for s in ('station','station_A') if s in data)
+                return any(holds(v,data[x]['starbase'],here) for x in graph
+                           if data[x].get('is_owned_by')=='root' and 'starbase' in data[x])
             if k=='any_neighbor_system':
                 return any(holds(v,x,here) for x in graph[here])
             if k=='count_neighbor_system':
@@ -165,6 +169,9 @@ def setup(mod):
                     key=(here,named(v,'flag'))
                     ends[key]=now+int(named(v,'days'))
                     writes.append(key)
+                elif k=='remove_star_flag':
+                    need(here in graph,'Removed evidence outside a system')
+                    ends.pop((here,v),None)
                 elif k in effects and v=='yes':
                     run(effects[k],here,prev)
                 else:
@@ -238,17 +245,63 @@ def check(mod):
     fixture=setup(mod)
     yes,no=(True,True),(False,False)
     need(compare(mod)==(yes,no),'B must remain surveyed on the original ticket')
-    for score in (250,500):
+    def mineral_site():
         f=fixture()
         f.data['mine']=dict(is_in_sensor_range_of_country='root',surveyed=False,
                             has_orbital_station='no',has_deposit_for='shipclass_mining_station',
                             num_minerals=1,has_owner='no',is_colony='no',is_under_colonization='no',
                             is_terraforming='no',is_colonizable='no')
         f.planets['A'].append('mine')
+        return f
+
+    # An older first-hop survey can have fewer than 231 days left, making
+    # it too short for a new proposal. A new second-hop fact is independent.
+    for day in (371,400,600):
+        f=mineral_site()
+        f.observe('A',1)
+        f.observe('A',day-1)
+        need(f.ends['A',MARK]==601 and f.ends['A',DIRECT]==601,'A renewed its own receipt')
+        f.observe('B',day)
+        need(f.eligible() and f.ends=={('A',MARK):day+600,('root',LEAD):day+600},
+             'First confirmed passage was lost behind a prior deposit '+str(day))
+        before=f.ends.copy()
+        f.observe('B',day+380)
+        f.observe('A',day+381)
+        need(f.ends==before and not f.eligible(),'Same evidence extended the passage')
+    f=mineral_site()
+    f.observe('A',1)
+    f.fund()
+    before=f.ends.copy()
+    f.observe('B',30)
+    del before['A',DIRECT]
+    f.observe('B',400)
+    need(f.ends==before and not f.eligible(),'A selected project acquired a new term from B')
+    f=mineral_site()
+    f.observe('A',1)
+    before=f.ends.copy()
+    f.data['fleet']['is_owned_by']='other'
+    f.observe('B',400)
+    need(f.ends==before and not f.eligible(),'A foreign survey refreshed A')
+
+    for score in (250,500):
+        f=mineral_site()
         f.observe('A',1)
         f.observe('B',10)
         f.fund(score)
         need(f.evaluate()==yes,'Validated mine and passage were not ready')
+        # A second approach is ours, but its post was captured. H stays
+        # controlled. Only a preference dependent on B should be withdrawn.
+        f.graph['A'].append('C')
+        f.data['C'].update(is_owned_by='root',owner='root',has_owner='yes',starbase='station_C')
+        f.data['station_C']=dict(is_controlled_by='other',solar_system='C')
+        need(f.evaluate()==yes,'A non-lane station blocked the route')
+        f.lanes.add(frozenset('AC'))
+        need(f.eligible() and f.evaluate()==(False,score>250),'Captured second approach ignored')
+        f.data['C'].update(is_in_sensor_range_of_country='none',known=False)
+        need(f.evaluate()==yes,'Invisible unknown station changed the route')
+        f.data['C'].update(is_in_sensor_range_of_country='root')
+        f.data['station_C']['is_controlled_by']='root'
+        need(f.evaluate()==yes,'Recovered control failed to restore the passage')
         f.data['B']['surveyed']=False
         need(f.eligible() and f.evaluate()==(False,score>250),
              'A remaining mine must not preserve a premium earned only through B')
@@ -282,8 +335,29 @@ def check(mod):
         need(f.eligible('B')==(visible=='root'),'Only a still-valid B may receive a new survey entry')
         expected={('A',MARK):610,('root',LEAD):610,('A','sh232_target@root'):100}
         if visible=='root':
-            expected.update({('B',MARK):980,('root',LEAD):980})
+            expected.update({('B',MARK):980,('B',DIRECT):980,('root',LEAD):980})
         need(f.ends==expected,'The A station changed unrelated or expired evidence')
+
+    # B was surveyed when C was ours. A is built after C was lost or
+    # while C remains. Only actual reconnection reopens a lapsed hearing.
+    for connected,day,expected in ((True,400,601),(False,370,601),
+                                   (False,371,971),(False,400,1000)):
+        f=fixture()
+        f.graph['B'].append('C')
+        f.graph['C']=['B']
+        f.lanes.add(frozenset('BC'))
+        f.data['C'].update(has_owner='yes',owner='root',is_owned_by='root',starbase='station_C')
+        f.data['station_C']=dict(is_controlled_by='root',solar_system='C')
+        f.observe('B',1)
+        need(f.eligible('B'),'B was never an ordinary C-border prospect')
+        if not connected:
+            f.data['C'].update(has_owner='no',is_owned_by='none')
+            del f.data['C']['owner'], f.data['C']['starbase']
+        f.observe('A',330)
+        need(f.eligible()==(not connected),'A was credited despite a pre-existing approach to B')
+        f.built(day)
+        need(f.ends['B',MARK]==expected and f.eligible('B')==(not connected),
+             'B approval window drift after an A completion '+str((connected,day,f.ends)))
 
     # Re-evaluate the actual ticket. A has no mineral or colony alternative.
     cases=[('station','is_controlled_by','other'),('root','ai_colonize_plans',1),
@@ -389,8 +463,8 @@ def check(mod):
         f.data['world']['habitability']=hidden
         f.observe('A',2)
         need(not f.writes and f.evaluate()==no,'Hidden B changed registration')
-    print(f'Both survey orders, no renewals, {len(cases)} single-fact withdrawals, personality, '
-          'observer visibility, ticket identity, B after A, and real lane controls passed offline.')
+    print(f'Both survey orders, first independent passage, no duplicate renewals, {len(cases)} single-fact '
+          'withdrawals, personality, visibility, ticket identity, reconnection and occupied approaches passed offline.')
 
 
 if __name__=='__main__':

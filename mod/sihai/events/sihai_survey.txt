@@ -102,13 +102,23 @@ country_event = {
                     every_neighbor_system = {
                         limit = {
                             has_hyperlane_to = from
-                            NOT = { has_star_flag = sh_chart28_mine@root }
+                            OR = {
+                                NOT = { has_star_flag = sh_chart28_mine@root }
+                                has_star_flag = sh252_direct@root
+                            }
                             sh249_passage = yes
                         }
-                        set_timed_star_flag = { flag = sh_chart28_mine@root days = 600 }
-                        root = { set_timed_country_flag = { flag = sh_chart28_lead days = 600 } }
-                        log = "SIHAI249 LINK [Root.GetName] / [This.GetName] / [From.GetName]"
-                        sh247_classify = yes
+                        # Consume the transition once, even if A already has
+                        # a bill. Never extend a selected site or its budget.
+                        remove_star_flag = sh252_direct@root
+                        if = {
+                            limit = { NOT = { has_star_flag = sh232_target@root } }
+                            remove_star_flag = sh_chart28_mine@root
+                            set_timed_star_flag = { flag = sh_chart28_mine@root days = 600 }
+                            root = { set_timed_country_flag = { flag = sh_chart28_lead days = 600 } }
+                            log = "SIHAI249 LINK [Root.GetName] / [This.GetName] / [From.GetName]"
+                            sh247_classify = yes
+                        }
                     }
                 }
             }

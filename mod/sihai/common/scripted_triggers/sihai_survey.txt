@@ -135,8 +135,19 @@ sh250_route = {
     NOT = {
         any_neighbor_system = {
             has_hyperlane_to = prev
-            NOT = { is_in_sensor_range_of_country = root }
-            root = { intel_level = { level >= low system = prev } }
+            OR = {
+                AND = {
+                    NOT = { is_in_sensor_range_of_country = root }
+                    root = { intel_level = { level >= low system = prev } }
+                }
+                # A second friendly approach cannot make an occupied one safe.
+                AND = {
+                    is_in_sensor_range_of_country = root
+                    is_owned_by = root
+                    exists = starbase
+                    starbase = { NOT = { is_controlled_by = root } }
+                }
+            }
         }
     }
     count_neighbor_system = {

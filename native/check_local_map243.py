@@ -116,6 +116,11 @@ def wiring(view, arm):
          'Only construction can use verified two-hop opportunities')
     need('flag = '+ARMS[arm]+'$PAIR$' in sample and 'flag = sh243_sampled' in sample
          and set(re.findall(r'days\s*=\s*(\d+)',sample)) == {'29'}, 'Possible overlap on monthly expiry')
+    # Removing a suffix still yields the same decoded feature name, but
+    # would share the bit with other countries surveying the same place.
+    tags = re.findall(r'set_timed_star_flag\s*=\s*\{\s*flag\s*=\s*(\S+)', masked(sample))
+    need(tags and all(tag.endswith('$PAIR$') for tag in tags) and len(set(tags))==len(tags),
+         'Missing observer scope or repeated star observation')
     need('sh_028_active=yesis_ironman=nois_difficulty>2is_nomadic=nois_at_war=no'
          'NOR={has_country_flag=sh_defendhas_country_flag=sh_military_call}' in
          compact(block(view[TRIGGERS],'sh234_eligible')), 'Review the actual actor eligibility')
@@ -131,6 +136,8 @@ class Edge:
     claim: bool = False
     treaty: bool = False
     contact: bool = True
+    base: bool = True
+    controlled: bool = True
 
 
 def place(rows, edges, habitable=False, *, seeking=False, route=False):
@@ -160,6 +167,15 @@ def place(rows, edges, habitable=False, *, seeking=False, route=False):
                  'Unknown contact disclosed')
             return e.known
         need(e.visible, 'Read hidden neighbour: '+key)
+        if key=='exists' and v=='starbase':
+            need(e.owner=='self','Foreign base inspection')
+            return e.base
+        if key=='starbase':
+            need(e.owner=='self' and e.base,'Unknown station control')
+            return all(predicate(x,e) for x in v)
+        if key=='is_controlled_by':
+            need(v=='root' and e.owner=='self' and e.base,'Wrong observer for station control')
+            return e.controlled
         return {'is_owned_by': e.owner=='self', 'hostile_military_power':e.hostile,
                 'exists':bool(e.owner), 'has_communications':e.contact,
                 'has_country_flag': e.claim and v=='sh_incoming_claim@prev',
@@ -230,6 +246,22 @@ def fixtures(view,arm):
         need(place(rows,[home,edge]) == expected,'Information leak or wrong threat: '+str(edge))
     need(place(rows,[home],True) == (base if arm.startswith('survey-') else base|{'shlh'}),
          'Unsuitable colony feature')
+    # The first base stays ours. Only control of a second owned
+    # approach changes. Keep both lanes in the geography in every case.
+    def approach(second):
+        return place(rows,[home,second,Edge()],seeking=True,route=True)
+    safe={'shlo','shlb','shna'}
+    if not arm.startswith('survey-'):
+        safe.add('shli')
+    need(approach(home)==safe,'Safe second approach lost')
+    need(approach(Edge(owner='self',controlled=False))=={'shlo','shlb','shna','shlr'},
+         'Lost control kept a safe approach or a second-hop bonus')
+    need(approach(home)==safe,'Loss survived a new sample after control returned')
+    need(approach(Edge(owner='self',base=False,controlled=False))==safe,
+         'An absent station was queried or counted as a confirmed loss')
+    for edge in (Edge(owner='other',controlled=False),Edge(owner='self',visible=False,controlled=False)):
+        need(approach(edge)==approach(Edge(owner=edge.owner,visible=edge.visible)),
+             'Control of another country or hidden station affected the sample')
     for seeking,route,direct,edge in product((False,True),(False,True),(False,True),
                                             (Edge(),Edge(visible=False),Edge(hostile=True))):
         facts = place(rows,[home,edge],direct,seeking=seeking,route=route)

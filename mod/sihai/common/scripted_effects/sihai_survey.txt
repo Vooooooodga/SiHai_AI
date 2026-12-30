@@ -18,6 +18,13 @@ sh_chart28_reconsider = {
 
 # System scope for either route. Prospects here are not colony plans.
 sh247_classify = {
+    # A was recorded on its own merits. A later survey can supply its
+    # first passage, but an already known route is never fresh evidence.
+    remove_star_flag = sh252_direct@root
+    if = {
+        limit = { sh250_route = no }
+        set_timed_star_flag = { flag = sh252_direct@root days = 600 }
+    }
     if = {
         limit = { sh238_prospect = yes }
         if = {
@@ -44,12 +51,28 @@ sh247_border = {
             every_neighbor_system = {
                 limit = {
                     has_hyperlane_to = from
-                    NOT = { has_star_flag = sh_chart28_mine@root }
+                    NOT = { has_star_flag = sh232_target@root }
                     sh_chart28_open = yes
                     is_surveyed = { who = root status = yes }
+                    OR = {
+                        NOT = { has_star_flag = sh_chart28_mine@root }
+                        # An older border reached B before. Only reopen a
+                        # lapsed proposal if this is now its sole approach.
+                        AND = {
+                            timed_flag_days_left = { flag = sh_chart28_mine@root value <= 230 }
+                            sh238_prospect = yes
+                            NOT = {
+                                any_neighbor_system = {
+                                    has_hyperlane_to = prev
+                                    is_owned_by = root
+                                    NOT = { is_same_value = from }
+                                }
+                            }
+                        }
+                    }
                     sh234_charted = yes
                 }
-                # Never renew a live site, bind a bill or pick a ship.
+                remove_star_flag = sh_chart28_mine@root
                 set_timed_star_flag = { flag = sh_chart28_mine@root days = 600 }
                 root = { set_timed_country_flag = { flag = sh_chart28_lead days = 600 } }
                 log = "SIHAI247 BORDER \\[Root.GetName] / \\[This.GetName] / \\[From.GetName]"

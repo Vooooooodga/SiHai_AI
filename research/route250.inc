@@ -3,7 +3,7 @@
 namespace route250 {
 struct Counts {
     unsigned opportunities{},changed{},lostImmediate{},excess{},built{},converted{},also{};
-    unsigned draws{},games{},unique{},entered{},residual{};
+    unsigned draws{},games{},unique{},entered{},blocked{};
     struct Entry { int time,star; Mask beyond; };
     std::vector<Entry> choices;
 };
@@ -25,23 +25,20 @@ int decision(const Menu& menu,unsigned p,int old,int turn,Counts& stats) {
     }
     check(current && prior.size);
     if (!available || !extended.winner()) return old;
-    ++stats.opportunities;
     if (extended.immediate) {
+        ++stats.blocked;
         for (unsigned i=0;i<extended.size;++i)
             check(extended.rows[i].score==prior.rows[i].score);
         return old;
     }
+    ++stats.opportunities;
     auto next=extended.winner();
     auto leader=std::find_if(menu.begin(),menu.end(),[&](auto& c){return next->system==unsigned(c.star);});
     check(leader!=menu.end() && leader->charted);
-    // This experiment uses the existing simple local control to resolve a
-    // tie, just as run(...,keep=true) does for the old C++ ballot.
+    // A tie under the new rule cannot displace a previously chosen site.
     if (extended.tied()) {
         ++stats.draws;
-        Choices ignore;
-        int control=choose<Control>(menu,true,p,ignore,false);
-        stats.residual+=control!=old;
-        return control;
+        return old;
     }
     if (leader->star==old) return old;
     check(!leader->facts.traits && leader->beyondHabitable.any());
@@ -65,7 +62,7 @@ int study() {
                 const auto m=generate(seed,family);
                 for (int seat=0;seat<P;++seat) for (bool reversed:{false,true}) {
                     Outcome w[2];
-                    const auto seen=counts.opportunities, changed=counts.changed, other=counts.residual;
+                    const auto seen=counts.opportunities, changed=counts.changed;
                     for (int treatment:{0,1}) {
                         Audit audit;
                         audit.focalPosture=int(persona);
@@ -84,7 +81,7 @@ int study() {
                         w[treatment]=run<Habitat<10>,Habitat<10>>(m,seat,(2+P-seat)%P,3,reversed,audit,true);
                         check(audit.probes==rounds && w[treatment].remote<=rounds/4);
                     }
-                    if (counts.changed==changed && counts.residual==other)
+                    if (counts.changed==changed)
                         check(w[0].completed==w[1].completed && w[0].remoteAt==w[1].remoteAt);
                     counts.entered+=counts.opportunities!=seen;
                     counts.games+=counts.changed!=changed;
@@ -111,12 +108,12 @@ int study() {
             result.block(paired);
         }
         if (!(persona&g::outward) || (persona&g::setback))
-            check(!counts.changed && !counts.residual);
+            check(!counts.changed);
         check(!counts.lostImmediate);
         std::printf("p%u gamesReady=%u gamesChanged=%u roundsReady=%u changed=%u unique=%u "
-                    "losesImmediate=%u extraOverOne=%u draws=%u tieChanged=%u built=%u thenB=%u alsoB=%u\n",
+                    "losesImmediate=%u extraOverOne=%u draws=%u directBlocked=%u built=%u thenB=%u alsoB=%u\n",
                     persona,counts.entered,counts.games,counts.opportunities,counts.changed,counts.unique,
-                    counts.lostImmediate,counts.excess,counts.draws,counts.residual,
+                    counts.lostImmediate,counts.excess,counts.draws,counts.blocked,
                     counts.built,counts.converted,counts.also);
         result.print("two-hop",persona,true);
     }
