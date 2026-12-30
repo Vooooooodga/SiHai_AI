@@ -36,7 +36,7 @@ def fixture(survey=True, trial=True):
                         original=original,leader='22',result=result,subject=sub,total='2',complete='1'))]
     if survey:
         events.append(('SH_SURVEY',dict(**actor,ranked='1',tested='1',**{'return':'1'})))
-    events.append(('SH_ACTION',dict(tick='5',run=RUN,domain='fleet',country='17',fleet='6',
+    events.append(('SH_ACTION',dict(tick='5',run=RUN,domain='frontier',country='17',fleet='6',
                  kind='FleetSurveyDepositHolder' if survey else 'FleetBuildOrbitalStation',
                  subject=sub,after='1')))
     return rows,events
@@ -232,7 +232,7 @@ class Growth(unittest.TestCase):
     def test_wrong_or_ambiguous_action(self):
         for survey in (True,False):
             for key,val in [('country','3'),('fleet','7'),('subject','77'),('tick','6'),
-                            ('kind','AddSystemClaim'),('after','0')]:
+                            ('kind','AddSystemClaim'),('after','0'),('domain','other')]:
                 rows,events = fixture(survey)
                 events[-1][1][key] = val
                 self.assertNotIn(MATCH,report(rows,events))

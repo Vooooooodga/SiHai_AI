@@ -126,6 +126,16 @@ class Receipts(unittest.TestCase):
                 del rows[-4]
             self.assertIn('回执有歧义 1 处',report(rows,ev))
 
+    def test_conflicting_labels_never_confirm(self):
+        for who,where in (("异国","甲"),("不明帝国","乙")):
+            rows,ev=sample()
+            rows[-2]=(8,f'SIHAI239 POST {who} / {where}')
+            rows[-1]=(8,f'SIHAI246 POST v_{RUN} 3 / {where}')
+            self.assertIn('回执有歧义 1 处',report(rows,ev))
+        rows,ev=sample()
+        rows[-4]=(7,'SIHAI239 CHECK open 异国 / 甲')
+        self.assertIn('回执有歧义 1 处',report(rows,ev))
+
     def test_names_do_not_bind(self):
         for new in ('0_'+RUN+' 3','v_'+RUN+' 4'):
             rows,ev = sample()

@@ -91,8 +91,10 @@ def setup(mod):
                 need(v=='from.solar_system','Unexpected survey from '+v)
                 return here==data[refs['from']]['solar_system']
             if k=='has_hyperlane_to':
-                other = prev if v=='prev' else refs[v]
-                return frozenset((here,other)) in lanes
+                # FROM is the event source, not necessarily the iterator's
+                # centre. Do not let a fixture with FROM == PREV mask a bad scope.
+                need(v=='prev' and prev in graph, 'Check a lane against the enclosing system at '+str(loc))
+                return frozenset((here,prev)) in lanes
             if k=='intel_level':
                 need(here=='root' and named(v,'level')=='low' and v[0].operator=='>='
                      and named(v,'system')=='prev','Intel must refer to the observing country and adjacent star')

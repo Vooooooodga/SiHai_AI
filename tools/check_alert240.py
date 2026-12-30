@@ -77,5 +77,26 @@ class AlertProof(unittest.TestCase):
         self.check(self.watch+[(0,'SIHAI HOLD')],'不跨读档')
 
 
+class NavyReads(unittest.TestCase):
+    def test_budget_timing(self):
+        from evidence_personality import navy_reads
+        view=[(100,'SIHAI162 VIEW '+info+' A / B') for info in (
+            'tier even','ethic fanatic_military','authority other','civic other',
+            'eligible shared','threat yes','free yes','country none')]
+        ready=[(50,'SIHAI162 OBS ready')]
+        read='SIHAI155 READ intel_alloys country=A'
+        logged=[(131,read)]*2
+        result=navy_reads(ready+view+logged)
+        self.assertEqual(len(result),2)
+        self.assertIn('间隔 31 天',result[-1])
+        self.assertIn('军力持平',result[-1])
+        for bad in (view+view+logged,view[:-1]+logged,view+[(132,read)],
+                    view+[(120,read.replace('=A','=Z'))],[(100,read)]+view,
+                    view+[(114,'SIHAI NATIVE RESUME 1.1.0')]+logged,
+                    [(50,'SIHAI243 ACTOR 123 0 A'),(50,'SIHAI243 ACTOR 123 1 A')]+view+logged,
+                    view+[(110,view[0][1].replace(' / B',' / C'))]+logged):
+            self.assertNotIn('间隔',' '.join(navy_reads(ready+bad)))
+
+
 if __name__ == '__main__':
     unittest.main()

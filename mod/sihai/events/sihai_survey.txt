@@ -101,7 +101,7 @@ country_event = {
                 from = {
                     every_neighbor_system = {
                         limit = {
-                            has_hyperlane_to = from
+                            has_hyperlane_to = prev
                             OR = {
                                 NOT = { has_star_flag = sh_chart28_mine@root }
                                 has_star_flag = sh252_direct@root

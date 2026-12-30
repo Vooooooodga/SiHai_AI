@@ -20,6 +20,8 @@ def check(mod):
          'The one-ring check must follow station confirmation')
     discovery = named(survey['sh247_border'],'if')
     step = named(named(discovery,'from'),'every_neighbor_system')
+    need(named(named(step,'limit'),'has_hyperlane_to')=='prev',
+         'The neighbour must be connected to the iterator centre, not the event source')
     need([k for k,_,_ in step]==['limit','remove_star_flag','set_timed_star_flag','root','log','sh247_classify']
          and named(step,'remove_star_flag')=='sh_chart28_mine@root',
          'Extra writes or work at a new border')
@@ -65,7 +67,7 @@ def check(mod):
     def opens(**changes):
         # sh234_charted and sh_chart28_open are inputs from the standard
         # survey check. Only new adjacency and missing receipt change here.
-        env = dict(is_nomadic='no',is_difficulty=3,has_hyperlane_to='from',has_star_flag=set(),
+        env = dict(is_nomadic='no',is_difficulty=3,has_hyperlane_to='prev',has_star_flag=set(),
                    is_surveyed='yes',sh_chart28_open='yes',sh234_charted='yes',
                    remaining=231,sh238_prospect='yes',neighbors=[station])
         env.update(changes)

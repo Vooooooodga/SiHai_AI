@@ -181,6 +181,7 @@ def joint_report(rows, game, run, engineering):
         ('开局检查', lambda: review.scenario_report(rows, game)),
         ('工程船', lambda: engineering),
         ('各国自然行为', lambda: review.evidence_coverage.report(rows)),
+        ('军情与常规造舰预算', lambda: review.evidence_personality.navy_reads(rows)),
         ('前哨评议与预算', lambda: site_funnel247.report(rows)),
         ('建成和殖民', lambda: review.evidence_colony239.report(rows)),
         ('开发经验', lambda: review.evidence_frontier231.report(rows)),

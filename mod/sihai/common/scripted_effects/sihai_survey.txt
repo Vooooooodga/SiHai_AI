@@ -50,7 +50,7 @@ sh247_border = {
         from = {
             every_neighbor_system = {
                 limit = {
-                    has_hyperlane_to = from
+                    has_hyperlane_to = prev
                     NOT = { has_star_flag = sh232_target@root }
                     sh_chart28_open = yes
                     is_surveyed = { who = root status = yes }

@@ -1,5 +1,7 @@
 """Guard missing hostile-action participants and unscoped job labels in 4.6.2."""
 
+import re
+
 from prepare_dpe46 import block, need, read
 from prepare_owners80 import PREFIX, spans
 
@@ -71,8 +73,30 @@ def prepare(game, entries):
     entries[PREFIX + LOC] = loc.encode()
 
 
+def branch_relations(game, entries):
+    """The engine also evaluates nested scopes while explaining failed construction.
+
+    Both of these vanilla predicates already require a subject. Keep that
+    requirement. Skip the scope switch when a country has no overlord.
+    """
+    path='common/scripted_triggers/00_scripted_triggers.txt'
+    raw=entries[PREFIX+path]
+    rules=raw.decode('utf-8-sig')
+    original=read(game,path)
+    for name in ('is_legit_or_legal_criminal','is_illegal_criminal'):
+        part=block(rules,name)
+        need(part==block(original,name),'Review branch office relation provider '+name)
+        guarded,count=re.subn(r'(?m)(^[ \t]*is_subject = yes\n[ \t]*overlord)( = \{)',
+                              r'\1?\2',part)
+        need(count==2 and guarded.replace('overlord? = {','overlord = {')==part,
+             'Review branch office subject scopes '+name)
+        rules=rules.replace(part,guarded,1)
+    entries[PREFIX+path]=rules.encode('utf-8-sig' if raw.startswith(b'\xef\xbb\xbf') else 'utf-8')
+
+
 def commercial_forum(game, entries):
     """A colony reference can survive its last owner during a transition."""
+    branch_relations(game,entries)
     path='common/buildings/14_branch_office_buildings.txt'
     need(not any(k.endswith('/'+path) for k in entries),'Review branch office overrides')
     source=read(game,path)

@@ -343,7 +343,8 @@ def compare(rows,events, *, validated=None) -> list[str]:
                 b = ballots.get(key)
                 if b:
                     b.requests += 1
-                    b.matched = (b.requests==1 and (not survey or b.returned is True)
+                    b.matched = (b.requests==1 and f.get('domain')=='frontier'
+                                 and (not survey or b.returned is True)
                                  and f['subject']!=str(EMPTY) and f['subject']==b.choice['subject'])
             continue
         _need(kind=='SH_GROW' or (survey and kind=='SH_SURVEY'), '混入其他试验')

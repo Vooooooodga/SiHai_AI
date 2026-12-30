@@ -131,6 +131,64 @@ def guard_wenkwort(game, entries):
          [e[:2] for e in event_spans(edited)] == [e[:2] for e in events],
          'Review Wenkwort event structure')
     entries['mod/sihai_local80/'+rel] = edited.encode('utf-8')
+    guard_patrol(game, entries, 'mod/sihai_local80/'+rel)
+
+
+def guard_patrol(game, entries, event_key):
+    """Skip missing Wenkwort destinations without changing the surviving weights."""
+    from prepare_dpe46 import block, compact
+    rel = 'common/scripted_effects/federations_event_effects.txt'
+    name = 'wenkwort_continue_patrol'
+    for key, data in entries.items():
+        if key.lower().endswith('/'+rel) or (
+            '/common/scripted_effects/' in key and key.endswith('.txt') and name.encode() in data
+            and re.search(r'(?m)^\s*'+name+r'\s*=\s*\{', data.decode('utf-8-sig'))
+        ):
+            print('Skip Wenkwort patrol guard: another provider')
+            return
+    source = read(game,rel)
+    original = block(source,name)
+    choices = block(original,'random_list')
+    move = block(original,'auto_move_to_planet')
+    need(original == name+' = {\n'+choices+'\n'+move+'\n}' and
+         'target=event_target:wenkwort_patrol_destination' in compact(move) and
+         'arrival_effect='+name in compact(move), 'Review Wenkwort patrol route')
+    candidates = re.findall(r'(?m)^\s*(\d+)\s*=\s*\{\s*event_target:(wenkwort_\w+)\s*=\s*\{'
+                            r'\s*save_event_target_as\s*=\s*wenkwort_patrol_destination\s*\}\s*\}', choices)
+    expected = {'wenkwort_'+key:weight for key,weight in
+                zip(('artem','rellrait','toxic','truin','gasgiant','moon'),'222111')}
+    body = ''
+    checks = ''
+    guarded = ''
+    for weight,target in candidates:
+        effect = 'event_target:'+target+' = { save_event_target_as = wenkwort_patrol_destination }'
+        condition = 'exists = event_target:'+target
+        body += weight+' = { '+effect+' }\n'
+        checks += '\t\t\t\t'+condition+'\n'
+        guarded += ('\t\t\t'+weight+' = {\n'
+                    '\t\t\t\tmodifier = { factor = 0 NOT = { '+condition+' } }\n'
+                    '\t\t\t\t'+effect+'\n\t\t\t}\n')
+    need(len(candidates)==len(expected) and {t:w for w,t in candidates}==expected and
+         compact(choices)==compact('random_list = {\n'+body+'}'), 'Review Wenkwort patrol choices')
+    # Only continue with a valid route. Check the selected destination again
+    # at the movement effect, independently of selection.
+    edited = (name+' = {\n\tif = {\n\t\tlimit = {\n\t\t\tOR = {\n'+checks+
+              '\t\t\t}\n\t\t}\n\t\trandom_list = {\n'+guarded+'\t\t}\n'
+              '\t\tif = {\n\t\t\tlimit = { exists = event_target:wenkwort_patrol_destination }\n'+
+              '\n'.join('\t\t'+line for line in move.splitlines())+'\n\t\t}\n\t}\n}')
+    updated = source.replace(original,edited,1)
+    need(block(updated,name)==edited and updated.replace(edited,original,1)==source,
+         'Review Wenkwort patrol boundaries')
+    # Change only the route started by the already staged event. Other
+    # federation effects and the original effect remain the game's own.
+    local_name = 'sh_wenkwort_patrol'
+    local_key = 'mod/sihai_local80/common/scripted_effects/sihai_wenkwort_patrol.txt'
+    caller = entries[event_key].decode('utf-8')
+    old_call = 'arrival_effect = '+name
+    need(caller.count(old_call)==1 and caller.count(name)==1 and edited.count(name)==2
+         and local_key not in entries, 'Review Wenkwort patrol entry or recursion')
+    entries[event_key] = caller.replace(old_call,'arrival_effect = '+local_name,1).encode('utf-8')
+    entries[local_key] = (edited.replace(name,local_name)+'\n').encode('utf-8')
 
 
 def guard_mercenary_end(game, entries):

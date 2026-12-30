@@ -184,3 +184,45 @@ def report(rows):
     lines.append('按军情和相关条件分组。思潮、制度和理念可同时不同。次数含重复观察，国名可能变化或重复。'
                  '全国倾向可能受其他邻国影响。年度选择的预算读取及后续交付见动员与战争。')
     return lines+details
+
+
+def navy_reads(rows):
+    """The observer emits READ for the first 32 days of sh_any_assessment.
+    It has a payer, no target. Pair only in time and never infer an order.
+    """
+    if not any(s.startswith('SIHAI155 READ intel_') for _,s in rows):
+        return []
+    if (sum(s=='SIHAI162 OBS ready' for _,s in rows)!=1 or
+            any(a[0]>b[0] for a,b in zip(rows,rows[1:])) or
+            any(s.startswith(('SIHAI START ', 'SIHAI NATIVE RESUME ')) for _,s in rows[1:])):
+        return ['军情与海军预算缺少唯一连续的观察记录，不跨读档。']
+    kinds={'alloys':'合金','minerals':'矿物','food':'食物','food_base':'基础食物'}
+    registered=Counter(s.split(' ',4)[-1] for _,s in rows if s.startswith('SIHAI243 ACTOR '))
+    evidence=defaultdict(list)
+    annotated=Counter()
+    issues=Counter()
+    active=False
+    for i,(day,msg) in enumerate(rows):
+        if msg=='SIHAI162 OBS ready':
+            active=True
+        start=re.fullmatch(r'SIHAI162 VIEW tier \w+ (.+?) / (.+)',msg)
+        if start:
+            view=_read(rows,i,'VIEW') if active else None
+            evidence[start[1]].append((day,view))
+        m=re.fullmatch(r'SIHAI155 READ intel_(\w+) country=([^=\[\]]+)',msg)
+        if not m or m[1] not in kinds:
+            continue
+        kind,actor=m.groups()
+        recent=[v for d,v in evidence[actor] if 0<=day-d<32]
+        if (registered[actor]>1 or actor in ('不明帝国','Unknown Empire') or
+                len(recent)!=1 or not recent[0] or recent[0][3]>i):
+            issues['unresolved']+=1
+            continue
+        observed,(_,peer),view,_=recent[0]
+        annotated[actor,peer,observed,view['tier'],view['ethic'],day,kind]+=1
+    lines=[f"常规造舰权重按国名和材料逐日合并。此前 32 天内只有一组完整军情的读取 {len(annotated)} 项，"
+           f"另有 {issues['unresolved']} 条不能唯一核对。预算不含目标，先后顺序不能证明由某国引起，也不能当成扣款。"]
+    for actor,peer,observed,tier,ethic,day,kind in list(annotated)[-12:]:
+        lines.append(f'{_date(observed)} {actor}（{_ETHIC[ethic]}）评估{peer}，军力{_TIER[tier]}。'
+                     f'{_date(day)} 同国读取{kinds[kind]}造舰权重，间隔 {day-observed} 天。')
+    return lines

@@ -16,10 +16,11 @@ def check_site(rows, run, survey, ballots):
     ready = False
     stamps = defaultdict(dict)
     ambiguous = set()
-    actors = set()
+    actors = {}
     for i,(day,line) in enumerate(rows):
         if line.startswith('SIHAI243 ACTOR '):
-            actors.add(line.split()[3])
+            _,_,_,actor_slot,label = line.split(' ',4)
+            actors[actor_slot] = label
         if not line.startswith('SIHAI246 '):
             continue
         if survey:
@@ -42,8 +43,14 @@ def check_site(rows, run, survey, ballots):
         # The ID is authoritative. A display name alone never joins two records.
         if phase!='SEEN':
             prev_day,prev=rows[i-1]
-            prefix = ('SIHAI239 CHECK ready ','SIHAI239 CHECK open ') if phase=='CHECK' else 'SIHAI239 POST '
-            if prev_day!=day or not prev.startswith(prefix) or not prev.endswith(' / '+name):
+            prefixes = (('SIHAI239 CHECK ready ','SIHAI239 CHECK open ')
+                        if phase=='CHECK' else ('SIHAI239 POST ',))
+            # Labels are vetoes only. A rename or ambiguous separator must
+            # not turn someone else's adjacent confirmation into a receipt.
+            label = actors[slot]
+            if (prev_day!=day or ' / ' in label or ' / ' in name or
+                    not any(prev==p+label+' / '+name for p in prefixes) or
+                    name!=stamps[key].get('SEEN',(None,None,None))[2]):
                 ambiguous.add(key)
         stamps[key][phase] = (i,day,name)
     if survey or not ready:
