@@ -805,8 +805,15 @@ def check_fleet_evidence(route, budgets):
     contains(one(route,'sh128_disadvantage'), 'sh128_pair = yes prev = { has_country_flag = sh_defend@prev '
              'relative_power = { who = prev category = fleet value < equivalent } }')
     need(compact(one(route,'sh128_weaker')) ==
-         'any_neighbor_country = { sh128_pair = yes prev = { relative_power = { who = prev category = fleet value < equivalent } } }',
+         'any_neighbor_country = { sh128_pair = yes prev = { relative_power = { who = prev category = fleet value < equivalent } } sh289_tied = no }',
          'Review current fleet disadvantage on the assessed neighbour')
+    contains(one(route,'sh289_tied'), 'prev = { is_same_value = root is_difficulty > 3 fleet_power > 0',
+             'sh_trend_fresh = { PEER = prev INTEL = intel_military_fleet_details } } '
+             'any_controlled_fleet = { is_in_sensor_range_of_country = root is_cloaked = no '
+             'is_ship_class = shipclass_military is_owned_by = prev is_leased = no is_alliance_fleet = no '
+             'has_ship_owner_type = country is_disabled = no is_in_combat = yes exists = solar_system '
+             'solar_system = { NOR = { is_within_borders_of = root any_neighbor_system = { is_within_borders_of = root } } } '
+             'fleet_power >= root.trigger:fleet_power } NOT = { any_controlled_fleet = { sh_local_contact = yes } }')
     rearm = compact(one(route, 'sh_intel123_rearm')).removesuffix(' any_neighbor_country = { sh128_pair = yes }')
     contains(one(route,'sh128_alarm'), 'has_country_flag = sh_defend '+rearm+' any_neighbor_country = { sh128_disadvantage = yes '
              'prev = { OR = { has_country_flag = sh_incoming_claim@prev AND = { '

@@ -564,6 +564,34 @@ country_event = {
                     sh_inquiry28_external = yes
                 }
             }
+            # A letter needs enough stock to wait and an unused annual
+            # contact. Neither is required to check our own runout once
+            # the search is over. Never send another letter on this path.
+            else_if = {
+                limit = {
+                    has_country_flag = sh_confirmed_short
+                    OR = {
+                        has_country_flag = sh_out
+                        has_resource = { type = minerals amount <= 100 }
+                    }
+                    NOR = {
+                        has_country_flag = sh_probe
+                        has_country_flag = sh_queue
+                        has_country_flag = sh_retry_local
+                        has_country_flag = sh_ore28_retry
+                        has_country_flag = sh_inquiry28_pause
+                        has_country_flag = sh_quote_lock
+                        has_country_flag = sh_supplier_spot
+                        has_country_flag = sh_supplier_signal
+                        has_country_flag = sh_tight140_market
+                    }
+                    sh_mode30_supply = yes
+                    sh_executive_room = yes
+                    sh_urgent_front = no
+                    sh_inquiry28_liquid = yes
+                }
+                sh_inquiry28_screen = yes
+            }
             if = {
                 limit = {
                     OR = { has_country_flag = sh_report has_country_flag = sh_asking }

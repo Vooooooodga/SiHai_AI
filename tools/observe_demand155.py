@@ -356,8 +356,22 @@ def check_sites(mod):
     return len(expected)+reserve_reads+retry_reads+exemptions+floor_reads
 
 
+def deployment_read(text, navy, material, condition):
+    # Only in the observer, at the actual 1.10 disadvantage premium. Once
+    # every other test passes, ask whether the old predicate alone would
+    # have paid. The diagnostic arm must stay false even if log returns yes.
+    marker = intel_factors(navy,condition)[-1][:-1]+'sh166_'+navy+'_push = no }'
+    gate = 'sh128_weaker = yes '
+    need(text.count(marker)==1 and marker.count(gate)==1, 'Review fleet deployment premium '+material)
+    trace = ('OR = { sh128_weaker = yes AND = { any_neighbor_country = { sh128_pair = yes '
+             'prev = { relative_power = { who = prev category = fleet value < equivalent } } } '
+             'log = "SIHAI289 READ '+material+' country=[This.GetName]" always = no } } }')
+    return text.replace(marker,marker.replace(gate,'')[:-1]+trace,1)
+
+
 def instrument(mod):
     common=mod/'common'
+    deployment = 'sh289_tied = no' in (common/'scripted_triggers/sihai_mask80_route.txt').read_text(encoding='utf-8-sig')
     reserve=reserve_sites(mod)
     retries=retry_sites(mod, reserve)
     fronts=front_sites(mod, reserve)
@@ -403,6 +417,8 @@ def instrument(mod):
         if reserve:
             marker=marker[:-1]+'sh166_'+(navy or 'food')+'_push = no }'
         text=insert(text,marker,'intel_'+material,intel)
+        if deployment:
+            text=deployment_read(text,navy or 'food',material,condition)
         text=insert(text,patrol_factor(navy or 'food','' if navy else base+' '),
                     'patrol_'+material,(('sh_trend_patrol',55),))
         if material=='alloys':

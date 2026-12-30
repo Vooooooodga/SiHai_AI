@@ -332,6 +332,29 @@ espionage_operation_event = {
                         has_espionage_operation_flag = sh79_observed
                     }
                 }
+                # Consume invalid legacy/partner questions before dispatch.
+                # Preserve the paid operation and its actual terminal record.
+                if = {
+                    limit = {
+                        has_espionage_type = operation_gather_information
+                        sh86_link = yes
+                        OR = {
+                            has_espionage_operation_flag = sh92_gap@root.spynetwork.target
+                            has_espionage_operation_flag = sh103_terms@root.spynetwork.target
+                        }
+                    }
+                    if = {
+                        limit = { sh289_same = no }
+                        remove_espionage_operation_flag = sh92_gap@root.spynetwork.target
+                        remove_espionage_operation_flag = sh103_terms@root.spynetwork.target
+                    }
+                    else_if = {
+                        # The operation goes away before the next-day callback.
+                        # Carry only the human exception across that one tick.
+                        limit = { has_espionage_operation_flag = sh268_player }
+                        owner = { set_timed_country_flag = { flag = sh289_human@root.spynetwork.target days = 2 } }
+                    }
+                }
                 log = "SIHAI86 COVERT matched finished"
             if = {
                 limit = { sh86_link = yes }
@@ -383,9 +406,41 @@ espionage_operation_event = {
                 has_espionage_operation_flag = sh79_observed
                 sh86_link = yes
             }
-            owner = {
-                remove_country_flag = sh79_defer@root.spynetwork.target
-                set_timed_country_flag = { flag = sh79_defer@root.spynetwork.target days = 900 }
+            # Cancellation is a fact. Rest only an unanswered original
+            # inquiry, never a replacement controller or an existing pause.
+            if = {
+                limit = {
+                    sh289_same = yes
+                    owner = {
+                        is_at_war = no
+                        NOR = {
+                            has_country_flag = sh79_defer@root.spynetwork.target
+                            has_country_flag = sh_cancel@root.spynetwork.target
+                            has_country_flag = sh_empty@root.spynetwork.target
+                        }
+                    }
+                    OR = {
+                        AND = {
+                            has_espionage_operation_flag = sh92_gap@root.spynetwork.target
+                            owner = {
+                                NOR = {
+                                    has_country_flag = sh130_pause_fleet@root.spynetwork.target
+                                    sh_trend_fresh = { PEER = root.spynetwork.target INTEL = relative_fleet }
+                                }
+                            }
+                        }
+                        AND = {
+                            has_espionage_operation_flag = sh103_terms@root.spynetwork.target
+                            owner = {
+                                NOR = {
+                                    has_country_flag = sh130_pause_treaties@root.spynetwork.target
+                                    sh_trend_fresh = { PEER = root.spynetwork.target INTEL = diplomatic_pacts }
+                                }
+                            }
+                        }
+                    }
+                }
+                owner = { set_timed_country_flag = { flag = sh79_defer@root.spynetwork.target days = 900 } }
             }
             log = "SIHAI79 PARTNER observed matching cancelled"
         }

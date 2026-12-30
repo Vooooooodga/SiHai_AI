@@ -444,6 +444,23 @@ sh86_link = {
         owner = { is_same_value = root.owner }
     }
 }
+# Operation scope, after sh86_link. Reuse the paid gather's snapshot.
+# A network can still exist after a handover or loss of contact.
+sh289_same = {
+    has_espionage_operation_flag = sh268_actor@root.owner
+    has_espionage_operation_flag = sh268_target@root.spynetwork.target
+    owner = { sh_observer28_pair = { PEER = root.spynetwork.target } }
+    OR = {
+        AND = {
+            has_espionage_operation_flag = sh268_player
+            spynetwork.target = { sh_player28 = yes }
+        }
+        AND = {
+            NOT = { has_espionage_operation_flag = sh268_player }
+            spynetwork.target = { sh_active = yes }
+        }
+    }
+}
 sh86_nomination = {
     sh86_link = yes
     owner = {

@@ -12,7 +12,7 @@ from pathlib import Path
 import sys
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from check_engine_scopes import named, statements
+from check_engine_scopes import named, statements, subst
 from check_recurrence281 import Border, COMPARE
 from prepare_dpe46 import need
 
@@ -27,6 +27,8 @@ class Route(Border):
             ('stellarai_reactive_triggers.txt', ('stellarai_fleet_readiness_focus',)),
         ):
             rules = list(statements(common/'scripted_triggers',file))
+            if named(rules,'sh289_tied'):
+                self.triggers['sh289_tied'] = named(rules,'sh289_tied')
             for key in keys:
                 self.triggers[key] = named(rules,key)
                 need(self.triggers[key], 'Missing gate '+key)
@@ -43,8 +45,16 @@ class Route(Border):
             if k == 'is_at_war':
                 self.read_notice = True
                 return self.notice == (v=='yes')
-            need(k in ('prev','is_country_type','is_overlord_to','sh128_pair','sh128_disadvantage',
+            need(k in ('prev','is_country_type','is_overlord_to','sh128_pair','sh128_disadvantage','sh289_tied',
                        'AND','NOT','NOR','OR'), 'Unreviewed foreign input at '+str(where))
+        if k in ('has_intel','has_stale_intel') and subst(named(v,'intel'),args)=='intel_military_fleet_details':
+            need(not self.peer and subst(named(v,'who'),args)=='prev', 'Wrong observer')
+            return False  # No fleet details in the public-notice cases.
+        if k=='log':
+            self.deployment_reads = getattr(self,'deployment_reads',0)+1
+            return getattr(self,'log_result',True)
+        if k=='always':
+            return v=='yes'
         if k == 'used_naval_capacity_percent':
             return COMPARE[row.operator](.6,float(v))
         return super().test(row,args)
@@ -53,7 +63,7 @@ class Route(Border):
         self.reset()
         self.read_notice = False
         self.tier, self.notice, self.stale = tier, notice, quality=='stale'
-        self.facts.update(is_militarist=True, sh_mode30_civil=True, sh_mode30_muster=False,
+        self.facts.update(is_same_value='root', is_militarist=True, sh_mode30_civil=True, sh_mode30_muster=False,
             stellarai_managed_empire=True, stellarai_war_economy_sustainable=True,
             stellarai_alloy_navy=True, stellarai_food_navy=False, stellarai_mineral_navy=False,
             stellarai_opportunity_ready=False, stellarai_science_lead_fleet_conversion=False,

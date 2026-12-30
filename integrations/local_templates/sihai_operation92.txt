@@ -535,6 +535,7 @@ country_event = {
         exists = from
         from = { is_country_type = default }
         has_communications = from
+        sh130_same = { PEER = from HUMAN = sh289_human }
     }
     immediate = {
         if = {
@@ -568,6 +569,7 @@ country_event = {
         exists = from
         from = { sh_028_active = yes }
         has_communications = from
+        sh130_same = { PEER = from HUMAN = sh289_human }
     }
     immediate = {
         if = {

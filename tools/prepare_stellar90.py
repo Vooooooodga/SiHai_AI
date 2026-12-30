@@ -494,7 +494,45 @@ sh128_weaker = {
     any_neighbor_country = {
         sh128_pair = yes
         prev = { relative_power = { who = prev category = fleet value < equivalent } }
+        sh289_tied = no
     }
+}
+# THIS is the same stronger neighbour. Only ease the additional routine
+# disadvantage premium, never the long-term assessment or a concrete alarm.
+# A visible formation matching our own navy is evidence, not a claim that
+# we know their total deployments. No inference from a public war notice.
+sh289_tied = {
+    prev = {
+        is_same_value = root
+        is_difficulty > 3
+        fleet_power > 0
+        NOT = { has_country_flag = sh_incoming_claim@prev }
+        NOT = { AND = {
+            has_country_flag = sh_hurt28_invaded@prev
+            NOT = { has_country_flag = sh_hurt28_relief@prev }
+        } }
+        sh_trend_fresh = { PEER = prev INTEL = intel_military_fleet_details }
+    }
+    any_controlled_fleet = {
+        is_in_sensor_range_of_country = root
+        is_cloaked = no
+        is_ship_class = shipclass_military
+        is_owned_by = prev
+        is_leased = no
+        is_alliance_fleet = no
+        has_ship_owner_type = country
+        is_disabled = no
+        is_in_combat = yes
+        exists = solar_system
+        solar_system = {
+            NOR = {
+                is_within_borders_of = root
+                any_neighbor_system = { is_within_borders_of = root }
+            }
+        }
+        fleet_power >= root.trigger:fleet_power
+    }
+    NOT = { any_controlled_fleet = { sh_local_contact = yes } }
 }
 # Only a fresh disadvantage plus a concrete bilateral threat can switch
 # on Stellar's strong readiness. It never stacks with our routine bias.
