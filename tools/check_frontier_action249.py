@@ -72,7 +72,13 @@ def weight_fn(mod):
         state.update(overrides)
         value=Decimal(named(w,'weight'))
         for k,v,_ in w:
-            if k=='modifier' and holds(v,state):
+            if k!='modifier':
+                continue
+            # In the observer a read marker has an unconditional true arm.
+            # Ignore exactly these annotations, retaining all real guards.
+            rules=[t for t in v if not (t[0]=='OR' and len(t[1])==2 and named(t[1],'log')
+                                         and named(t[1],'always')=='yes')]
+            if holds(rules,state):
                 value*=Decimal(named(v,'factor'))
         return value
     return evaluate

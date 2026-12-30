@@ -181,6 +181,22 @@ sh78_probe = {
             owner = { sh130_open = { PEER = prev.target } }
         }
     }
+    # The 240-day offer is not a reservation. Recheck the same
+    # questions before spending, including retry cost and pending reports.
+    # Keep pre-snapshot saves and post-debit receipts on sh130_open.
+    OR = {
+        NOT = { has_spynetwork_flag = sh86_bid_probe }
+        owner = {
+            OR = {
+                NOR = {
+                    has_country_flag = sh130_need_fleet@prev.target
+                    has_country_flag = sh130_need_treaties@prev.target
+                }
+                AND = { has_country_flag = sh130_need_fleet@prev.target sh224_fleet = yes }
+                AND = { has_country_flag = sh130_need_treaties@prev.target sh224_treaties = yes }
+            }
+        }
+    }
     owner = {
         # The alternative inquiry menu must also respect a pair's deferral.
         NOR = {

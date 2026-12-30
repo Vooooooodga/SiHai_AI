@@ -86,7 +86,30 @@ sh190_safety = {
     has_resource = { type = energy amount > 350 }
     resource_income_compare = { resource = minerals value >= 0 }
     OR = { country_uses_food = no resource_income_compare = { resource = food value >= 0 } }
-    OR = { country_uses_consumer_goods = no resource_income_compare = { resource = consumer_goods value >= 0 } }
+    # A small, covered consumer loss need not block a justified naval bid.
+    # Protect the 300-goods civilian floor for the entire route plus a
+    # quarter. Budget for up to 12 months of saving and 5 of spending
+    # until approval. Only the 5 months remain after an actual release.
+    # Re-evaluate with own current stock and flow at every existing gate.
+    OR = {
+        country_uses_consumer_goods = no
+        resource_income_compare = { resource = consumer_goods value >= 0 }
+        check_variable_arithmetic = {
+            which = value:sh_net46|GOOD|consumer_goods|
+            multiply = 20
+            add = value:sh_stock46|GOOD|consumer_goods|
+            value > 300
+        }
+        AND = {
+            has_country_flag = sh166_push
+            check_variable_arithmetic = {
+                which = value:sh_net46|GOOD|consumer_goods|
+                multiply = 8
+                add = value:sh_stock46|GOOD|consumer_goods|
+                value > 300
+            }
+        }
+    }
     # A mineral-only fleet may still save up from below this floor.
     OR = { sh166_food = no sh166_needs_minerals = no has_resource = { type = minerals amount > 650 } }
 }

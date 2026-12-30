@@ -146,6 +146,10 @@ def ballot(rules, candidates, flags=(), civics=(), pacifist=False, tool=False, d
     params={'ID':'2','DRAW':'ticket39_b'}
     values.update(sh_c71_cost=100,sh_ticket39_b=600,sh_c71_best=other_score,sh_c71_pick=1,
                   sh229_best=other_score,sh229_neutral=other_score)
+    # The observer keeps the pre-memory result as a parallel ballot.
+    # Seed the same incumbent as in the neutral and actual comparisons.
+    if 'sh231_post' in values:
+        values.update(sh231_best=other_score,sh231_pick=1)
     run(submit,country)
     return best,neutral,actual,values['sh_c71_pick']
 

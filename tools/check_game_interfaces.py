@@ -4506,6 +4506,14 @@ def check(game, docs):
     forecast = r"check_variable_arithmetic\s*=\s*\{\s*which = value:sh_net46\|GOOD\|\$GOOD\$\|\s+multiply = \$MONTHS\$\s+add = value:sh_stock46\|GOOD\|\$GOOD\$\|\s+value <= 0\s*\}"
     expect(len(re.findall(forecast, source)) == 1 and 'add/subtract/multiply/divide/modulo' in read(docs/'triggers.log'), 'Review monthly depletion arithmetic')
     commands = re.sub(forecast, 'check_variable_arithmetic = { }', source)
+    # Peacetime fleet spending has two explicit horizons, both on the
+    # applicant's own consumer stocks. Do not accept arithmetic elsewhere.
+    for months in ('20','8'):
+        horizon = (forecast.replace(r'\$GOOD\$', 'consumer_goods')
+                   .replace(r'\$MONTHS\$', months).replace('value <= 0', 'value > 300'))
+        commands,hits = re.subn(horizon, 'check_variable_arithmetic = { }', commands)
+        expect(hits==1 and re.search(horizon,finance['sh190_safety']),
+               'Review civilian reserve before fleet spending')
     # Keep arithmetic operators scoped to the three naval checks.
     for rule in (r'which = trigger:max_naval_capacity\s+subtract = trigger:used_naval_capacity_integer\s+value >= \$SIZE\$',
                  r'which = value:sh_refit68_titan_load\s+add = \$SIZE\$\s+value <= value:sh_refit68_titan_limit',

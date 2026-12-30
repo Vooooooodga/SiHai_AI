@@ -332,6 +332,88 @@ def _timeout_stock(rows, i, material, ready, events, stocks):
     return text
 
 
+def _reconsiderations(rows):
+    """Read explicit buyer actions and covered deficits. Never infer from silence.
+
+    Only a single same-day national entry (motive, decision, cover, in order)
+    can receive a subsequent same-stage budget read. End the association on
+    any intervening mandate, suspension or ambiguous identity.
+    """
+    if not any(msg.startswith('SIHAI265 ') for _,msg in rows):
+        return []
+    reasons = {'balance':'月收支恢复', 'stock':'存量恢复', 'mild':'缺口缩小',
+               'alarm':'短缺警报解除', 'cannot_wait':'不能继续等待', 'known':'已有生产情报',
+               'channel':'渠道或其他条件变化'}
+    buyer = Counter()
+    invalid = 0
+    decisions = defaultdict(list)
+    events = defaultdict(list)
+    for index,(day,msg) in enumerate(rows):
+        if msg.startswith('SIHAI265 '):
+            m = re.fullmatch(r'SIHAI265 (ASK defer_floor|WITHDRAW [a-z_]+|COVER (?:push|save)) '
+                             r'(buyer|country)=(.+)',msg)
+            if not m or (m[2]=='country') != m[1].startswith('COVER '):
+                invalid += 1
+                continue
+            action,_,actor = m.groups()
+        elif msg.startswith('SIHAI166 '):
+            m = _MOBILIZATION.fullmatch(msg)
+            if not m or m[3]:
+                continue
+            action,actor,_ = m.groups()
+        else:
+            continue
+        if not actor.strip() or actor.strip()!=actor or actor in ('不明帝国','Unknown Empire','<gone>') or re.search(r'[\[\]=\x00-\x1f]',actor):
+            invalid += int(msg.startswith('SIHAI265 '))
+            continue
+        if action.startswith(('ASK ', 'WITHDRAW ')):
+            reason = action.split()[1]
+            if action=='ASK defer_floor' or reason in reasons:
+                buyer[reason] += 1
+            else:
+                invalid += 1
+        elif action in ('SAVE','PUSH') or action.startswith(('MOTIVE ','COVER ')):
+            decisions[actor,day].append((index,action))
+            events[actor].append((index,day,action))
+        elif action in ('END','CLEAR') or action.startswith(('READ ','STOP ','WAIT ','RESUME ')):
+            events[actor].append((index,day,action))
+
+    admitted, seen = Counter(),Counter()
+    for actor, entries in events.items():
+        watching = None
+        for index,day,action in entries:
+            if action.startswith('READ '):
+                if watching:
+                    start,stage = watching
+                    if day-start < 32 and action=='READ '+stage:
+                        seen[stage] += 1
+                        watching = None
+                continue
+            watching = None
+            if action.startswith('COVER '):
+                stage = action.split()[1]
+                seq = decisions[actor,day]
+                if (len(seq)!=3 or not seq[0][1].startswith('MOTIVE ') or
+                        seq[1][1]!=stage.upper() or seq[2][0]!=index):
+                    invalid += 1
+                    continue
+                admitted[stage] += 1
+                watching = day,stage
+    result = []
+    if buyer:
+        detail = '，'.join(label+' '+str(buyer[key]) for key,label in reasons.items() if buyer[key])
+        result.append(f"矿物询价　因下月预计库存不足暂缓 {buyer['defer_floor']} 次，"
+                      f"买方在答复前撤回 {sum(buyer[k] for k in reasons)} 次。"
+                      + ('首项原因有'+detail+'。' if detail else '')+'不计为卖方拒绝或沉默。')
+    if admitted:
+        result.append(f"消费品有赤字且预计可维持　开始储备 {admitted['save']} 次，其中读到预算 {seen['save']} 次。"
+                      f"直接动员 {admitted['push']} 次，其中读到预算 {seen['push']} 次。"
+                      "只计同名国家在本阶段首 32 天内的首次读取，不能确认已下单或付款。")
+    if invalid:
+        result.append(f'身份、次序或标记不完整，未归因 {invalid} 条。')
+    return result
+
+
 def _blocked_details(rows, labels):
     """Do not ascribe a detached diagnostic to a nearby country or year."""
     stages = {'DEFER blocked':'年度评议有备战理由，未通过申请条件',
@@ -420,6 +502,7 @@ def _stop_details(rows, reserve=None, stocks=None):
         'primary_alloys_income':'合金收入不足',
         'primary_food_income':'造舰用食物收入不足', 'primary_minerals_income':'造舰用矿物收入不足',
         'food_income':'食物赤字', 'consumer_goods_income':'消费品赤字',
+        'consumer_goods_runway':'按当前消费品净流量预计无法保住 300 库存',
         'recently_lost_war':'近期战败', 'is_subject':'附庸', 'is_nomadic':'游牧政体',
         'sh_trend_patrol':'已安排巡逻', 'sh_trend_ports':'已安排港口防御',
         'sh_rationing':'正在配给', 'sh_special_danger':'特殊威胁',
@@ -1341,4 +1424,4 @@ def report(rows) -> list[str]:
         f"潜伏者现役待命　舰容使用率至少 85% 时选中 {hits('SIHAI99 MASK standby selected ')}，放弃 {counts['SIHAI99 MASK standby declined']}，无合适舰队 {counts['SIHAI99 MASK standby no available line']}。90 天复查仍符合 {hits('SIHAI99 MASK standby line observed ')}，条件改变 {hits('SIHAI99 MASK standby conditions changed ')}，舰队不可用 {hits('SIHAI99 MASK standby line unavailable ')}，中断 {counts['SIHAI99 MASK standby interrupted']}。待命不计作造舰或出击。",
         f"补舰　请求合编 {hits('SIHAI156 JOIN request country=')}，回读合编命令 {hits('SIHAI156 JOIN order country=')}，复查确认归队 {hits('SIHAI156 JOIN returned country=')}。游戏日志无法串起原生请求、订单和付款。",
     ])
-    return lines + mobilization + _wartime_front(rows) + _gaps(rows, intel)
+    return lines + _reconsiderations(rows) + mobilization + _wartime_front(rows) + _gaps(rows, intel)

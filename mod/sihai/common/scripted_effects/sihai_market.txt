@@ -104,16 +104,26 @@ sh_inquiry28_screen = {
             is_variable_set = sh_inquiry28_flow
             check_variable = { which = sh_inquiry28_flow value < 0 }
         }
+        # The first reply on day 30 still requires >100 minerals. This
+        # case cannot qualify for a spot quote (>250 and net > -35).
+        change_variable = { which = sh_inquiry28_stock value = sh_inquiry28_flow }
+        if = {
+            limit = { check_variable = { which = sh_inquiry28_stock value <= 100 } }
+            set_timed_country_flag = { flag = sh_inquiry28_pause days = 28 }
+        }
+        # Add the remaining four months (or one) to the same reading.
         if = {
             limit = { is_difficulty > 4 NOT = { has_country_flag = sh_loss } }
-            multiply_variable = { which = sh_inquiry28_flow value = 5 }
+            multiply_variable = { which = sh_inquiry28_flow value = 4 }
         }
-        else = { multiply_variable = { which = sh_inquiry28_flow value = 2 } }
         change_variable = { which = sh_inquiry28_stock value = sh_inquiry28_flow }
         if = {
             limit = { check_variable = { which = sh_inquiry28_stock value <= 0 } }
             # Do not send a question that cannot be used before depletion.
-            set_timed_country_flag = { flag = sh_inquiry28_pause days = 28 }
+            if = {
+                limit = { NOT = { has_country_flag = sh_inquiry28_pause } }
+                set_timed_country_flag = { flag = sh_inquiry28_pause days = 28 }
+            }
             if = {
                 limit = { sh_inquiry28_liquid = yes NOT = { has_country_flag = sh_quote_lock } }
                 set_timed_country_flag = { flag = sh_inquiry28_urgent days = 28 }
@@ -121,6 +131,11 @@ sh_inquiry28_screen = {
                 log = "SIHAI REPORT near depletion, market budget"
             }
             else = { log = "SIHAI REPORT near depletion, no new order" }
+        }
+        # A short wait alone is not a market order. Keep the referral.
+        else_if = {
+            limit = { has_country_flag = sh_inquiry28_pause }
+            log = "SIHAI265 ASK defer_floor buyer=\\[This.GetName]"
         }
     }
     else = {

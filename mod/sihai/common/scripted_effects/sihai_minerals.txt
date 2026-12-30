@@ -1,3 +1,25 @@
+# THIS is the buyer before the addressed AI's response draw. It can
+# withdraw its own question without sending a reason, changing a cooldown,
+# or recording a refusal. The supplier sees only the public address.
+sh265_review_request = {
+    if = {
+        limit = {
+            has_country_flag = sh_asking
+            has_country_flag = sh_wait@root
+            sh_ask29_inbox = no
+        }
+        if = { limit = { resource_income_compare = { resource = minerals value >= 0 } } log = "SIHAI265 WITHDRAW balance buyer=\\[This.GetName]" }
+        else_if = { limit = { has_resource = { type = minerals amount >= 1000 } } log = "SIHAI265 WITHDRAW stock buyer=\\[This.GetName]" }
+        else_if = { limit = { resource_income_compare = { resource = minerals value >= -1 } } log = "SIHAI265 WITHDRAW mild buyer=\\[This.GetName]" }
+        else_if = { limit = { sh_need = no } log = "SIHAI265 WITHDRAW alarm buyer=\\[This.GetName]" }
+        else_if = { limit = { sh_wait_possible = no } log = "SIHAI265 WITHDRAW cannot_wait buyer=\\[This.GetName]" }
+        else_if = { limit = { has_intel = { who = root intel = resource_production } } log = "SIHAI265 WITHDRAW known buyer=\\[This.GetName]" }
+        else = { log = "SIHAI265 WITHDRAW channel buyer=\\[This.GetName]" }
+        remove_country_flag = sh_wait@root
+        remove_country_flag = sh_asking
+    }
+}
+
 # ROOT respondent, FROM requester. A refusal pauses repeat inquiries.
 # A still-short buyer may reprice locally, with no inference about the peer.
 sh_mineral28_decline = {

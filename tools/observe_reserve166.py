@@ -120,8 +120,16 @@ def _yard_witness(source):
     return rules
 
 
+def _gate_names(source):
+    names = dict(_GATES)
+    if 'value:sh_net46|GOOD|consumer_goods|' in source:
+        names['OR={country_uses_consumer_goods=no'] = 'consumer_goods_runway'
+    return names
+
+
 def _gates(source, plan, edge=False, section='sh166_room'):
     """Invert each actual requirement, preserving exemptions and the active material."""
+    gates = _gate_names(source)
     for term in _terms(block(source, 'sh166_edge_gap' if edge else section)):
         if section == 'sh166_room' and not edge and term in ('sh190_safety = yes', 'sh190_income = yes'):
             yield from _gates(source, plan, section=term.split()[0])
@@ -133,7 +141,7 @@ def _gates(source, plan, edge=False, section='sh166_room'):
             yield from _material(term, edge)
             continue
         shape = compact(term)
-        names = [label for prefix, label in _GATES.items() if shape.startswith(prefix)]
+        names = [label for prefix, label in gates.items() if shape.startswith(prefix)]
         need(len(names) == 1, 'Review reserve requirement '+term)
         key = names[0]
         condition = 'NOT = { '+term+' }'
@@ -277,7 +285,7 @@ def trace(events, source, plan, fleet_floor=None):
         insert = ''.join(padding+line+'\n' for line in ready+rows)
         review = review.replace(anchor, before+insert+padding+marker)
     labels = re.findall(r'SIHAI168 FAIL (\w+) ', review)
-    need(set(_GATES.values()) <= set(labels) and len(labels) == len(set(labels))
+    need(set(_gate_names(source).values()) <= set(labels) and len(labels) == len(set(labels))
          and review.count('{') == review.count('}'), 'Incomplete reserve observation')
     tail = events[end:]
     if 'id = sihaiwater.16607' in tail:
@@ -439,7 +447,30 @@ def _admission(events, source, plan):
                *_yard_witness(source),
                'if = {', '    limit = { sh166_room = no }',
                *('    '+line for line in _gates(source, plan)), '}']
-    return _blocked(events.replace(opening, opening+decline, 1), 'DEFER blocked', reasons)
+    # Observe only a *new* mandate that the previous zero-loss condition
+    # would have rejected. Put the receipt after the targeted handoff.
+    if 'value:sh_net46|GOOD|consumer_goods|' in block(source,'sh190_safety'):
+        marker = '                    sh166_annual_receipt = yes\n                }'
+        need(opening.count(marker)==1, 'Review reserve admission handoff')
+        recorded = opening.replace(marker, marker+"""
+                if = {
+                    limit = {
+                        country_uses_consumer_goods = yes
+                        resource_income_compare = { resource = consumer_goods value < 0 }
+                        has_country_flag = sh166_deadline
+                    }
+                    if = {
+                        limit = { has_country_flag = sh166_save NOT = { has_country_flag = sh166_push } }
+                        log = "SIHAI265 COVER save country=[Root.GetName]"
+                    }
+                    else_if = {
+                        limit = { has_country_flag = sh166_push NOT = { has_country_flag = sh166_save } }
+                        log = "SIHAI265 COVER push country=[Root.GetName]"
+                    }
+                }""")
+    else:
+        recorded = opening
+    return _blocked(events.replace(opening, recorded+decline, 1), 'DEFER blocked', reasons)
 
 
 def _danger_vetoes(warning):

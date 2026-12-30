@@ -297,6 +297,13 @@ sh229_rank = {
                     set_variable = { which = sh229_doubt value = 0 }
                     set_variable = { which = sh229_cover value = 0 }
                     set_variable = { which = sh231_step value = 0 }
+                    # One prospect check for this site, shared by the
+                    # local settlement lesson and the ordinary site score.
+                    if = {
+                        limit = { prev = { has_owner = no sh238_prospect = yes } }
+                        set_variable = { which = sh265_habitable value = 1 }
+                    }
+                    else = { clear_variable = sh265_habitable }
                 }
                 # A retreating boundary retires an old defence site only
                 # when this was its last outward lane. A blind approach
@@ -316,7 +323,8 @@ sh229_rank = {
                         # THIS is one of our systems adjoining the candidate in PREV. Reuse the
                         # 1080-day settlement receipts and their own-world conditions. Inspect no
                         # colony, station or yield outside this controlled, visible neighbourhood.
-                        # A setback dominates every gain, irrespective of iteration order.
+                        # A settlement setback dominates every gain on a settlement site.
+                        # Neither settlement outcome predicts the value of a bare gap.
                         if = {
                             limit = {
                                 prev = { has_owner = no }
@@ -326,6 +334,7 @@ sh229_rank = {
                                     OR = { has_country_flag = sh_settle_check_colonies has_country_flag = sh_settle_check_posts }
                                 }
                                 is_in_sensor_range_of_country = root
+                                has_hyperlane_to = prev
                                 exists = starbase
                                 starbase = {
                                     is_controlled_by = root
@@ -335,7 +344,7 @@ sh229_rank = {
                             }
                             if = {
                                 limit = {
-                                    root = { has_country_flag = sh_settle_check_colonies }
+                                    root = { is_variable_set = sh265_habitable has_country_flag = sh_settle_check_colonies }
                                     any_system_planet = {
                                         sh_settle_recent_world = yes
                                         OR = {
@@ -355,7 +364,7 @@ sh229_rank = {
                                     }
                                     OR = {
                                         AND = {
-                                            root = { has_country_flag = sh_settle_check_colonies }
+                                            root = { is_variable_set = sh265_habitable has_country_flag = sh_settle_check_colonies }
                                             any_system_planet = {
                                                 sh_settle_recent_world = yes
                                                 planet_stability >= 55
@@ -367,6 +376,7 @@ sh229_rank = {
                                         AND = {
                                             starbase = { ship = { has_ship_flag = sh_settle_post@root } }
                                             root = {
+                                                has_country_flag = sh_settle_check_posts
                                                 OR = {
                                                     resource_income_compare = { resource = minerals value < 15 }
                                                     sh229_tool_post = yes
@@ -375,6 +385,10 @@ sh229_rank = {
                                             }
                                             any_system_planet = {
                                                 is_in_sensor_range_of_country = root
+                                                is_surveyed = { who = root status = yes }
+                                                # An energy-only station is not a mineral precedent.
+                                                has_owner = no
+                                                num_minerals > 0
                                                 has_mining_station = yes
                                                 exists = orbital_station
                                                 orbital_station = { is_owned_by = root is_controlled_by = root }
@@ -491,7 +505,7 @@ sh229_rank = {
                     # The same incentive never pays twice. A forward-looking
                     # polity can tolerate one more lane for immediate settlement.
                     if = {
-                        limit = { prev = { has_owner = no sh238_prospect = yes } }
+                        limit = { is_variable_set = sh265_habitable }
                         change_variable = { which = sh229_raw value = 1 }
                         change_variable = { which = sh229_view value = 1 }
                         if = {
@@ -650,6 +664,7 @@ sh229_rank = {
         clear_variable = sh229_raw
         clear_variable = sh229_view
         clear_variable = sh231_step
+        clear_variable = sh265_habitable
     }
 }
 
